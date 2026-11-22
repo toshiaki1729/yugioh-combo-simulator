@@ -2,6 +2,8 @@ export type * from './archive/archive';
 export type * from './catalog/definitions';
 export type * from './catalog/evidence';
 export type * from './deck/deck';
+export type * from './deck/openingRequest';
+export type { OpeningDiagnosticCode } from './deck/openingMessages';
 export type * from './history/chain';
 export type * from './history/history';
 export type * from './identifiers';
@@ -17,6 +19,8 @@ export { checkCatalogReferences } from './catalog/checkCatalogReferences';
 export * from './catalog/decodeDefinitions';
 export * from './catalog/decodeEvidence';
 export * from './deck/decodeDeck';
+export { createOpening } from './deck/createOpening';
+export { OPENING_HAND_SIZE } from './deck/openingRequest';
 export type { Decoder, DecodeResult, RecordPath } from './decoding/decoder';
 export {
   branchId as decodeBranchId, chainId as decodeChainId, clausePhase as decodeClausePhase,
@@ -42,3 +46,6 @@ export {
   decodeFieldPlacement, decodeFieldSlot, decodeLocatedCard, decodeLocation,
 } from './state/decodeCards';
 export { decodeGameState, decodePlayerState } from './state/decodeGameState';
+export {
+  createInitialState, FIRST_TURN, NORMAL_SUMMONS_PER_TURN, STARTING_LIFE_POINTS, startOpening,
+} from './state/initialState';
