@@ -1,0 +1,134 @@
+import type { CardAttributes, Location } from '../state/cards';
+import type { Evidence } from './evidence';
+
+/** 安定したキーと参照版で、印刷された番号のない付与効果も指定する。 */
+export interface EffectReference {
+  konamiId: number;
+  effectKey: string;
+  revision: string;
+  printedLabel: string | null;
+  domain: 'monster' | 'pendulum' | 'spellTrap' | 'procedure' | 'granted';
+}
+
+/** カード名・略称と、処理で使う属性を分ける。 */
+export interface CardDefinition {
+  konamiId: number;
+  name: string;
+  aliases: readonly string[];
+  attributes: CardAttributes;
+  revision: string;
+  effects: readonly EffectDefinition[];
+  evidenceIds: readonly string[];
+}
+
+/** 参照できる範囲と、そこで選べるカードの条件。 */
+export interface Selector {
+  zones: readonly Location['zone'][];
+  side: 'actor' | 'other' | 'either';
+  attributes?: CardAttributes;
+  konamiIds?: readonly number[];
+  relation?: 'effectSource' | 'itsMaterial' | 'triggerSource' | 'declaredName';
+  face?: 'up' | 'down';
+}
+
+/** ルートで選んだ個体と区別して定義する発動条件。 */
+export type Condition =
+  | { kind: 'present'; selector: Selector; minimum: number }
+  | { kind: 'summoned'; selector: Selector; methods: readonly SummonMethod[] }
+  | { kind: 'respondsTo'; operations: readonly ClauseAction['kind'][] }
+  | { kind: 'all' | 'any'; conditions: readonly Condition[] }
+  | { kind: 'unsupported'; evidenceId: string; sourceText: string };
+
+/** 召喚手順と、効果による特殊召喚の違いを残す。 */
+export type SummonMethod =
+  | 'normal' | 'special' | 'fusion' | 'synchro' | 'xyz' | 'link' | 'pendulum' | 'ritual';
+
+/** 発動時と解決時では、選べる情報が異なる。 */
+export type ClausePhase = 'activation' | 'resolution' | 'procedure';
+
+/** 各選択に安定したキーを与え、実際の選択と結ぶ。 */
+export type ChoiceDefinition = { key: string } & (
+  | { kind: 'cards' | 'targets'; selector: Selector; minimum: number; maximum: number }
+  | { kind: 'option'; optionKeys: readonly string[] }
+  | { kind: 'declareName'; selector?: Selector; distinctWithin?: string }
+);
+
+/** 制約が切れる時点を相対的に表す。 */
+export type Duration = 'endOfTurn' | 'whileOnField' | 'whileFaceUp' | 'endOfChain' | 'permanent';
+
+/** 召喚先や召喚元、例外はカード定義側で指定する。 */
+export type RestrictionDefinition = {
+  key: string;
+  forbidden: Selector;
+  /** どれか一つに該当すれば制約から除く。 */
+  exceptAny?: readonly Selector[];
+  starts: 'activation' | 'application' | 'fieldEntry';
+  duration: Duration;
+} & (
+  /** special は融合・儀式などを含む特殊召喚全体を指す。 */
+  | { action: 'summon'; methods?: readonly SummonMethod[] }
+  | { action: 'activate' | 'move' }
+);
+
+/** 共通処理が受け取る選択や移動先。複数の処理は節を並べて表す。 */
+export type ClauseAction =
+  | { kind: 'move'; selector: Selector; to: Location['zone']; reason: MoveReason; cause: MoveCause }
+  | { kind: 'summon'; method: SummonMethod; selector: Selector }
+  | { kind: 'attach' | 'detach' | 'reveal'; selector: Selector }
+  | { kind: 'draw' | 'banishTop'; count: number }
+  | { kind: 'shuffle' | 'declareName' | 'negateActivation' | 'negateEffect' }
+  | { kind: 'negateInstance'; selector: Selector; duration: Duration }
+  | { kind: 'payLifePoints'; amount: number }
+  | { kind: 'restrict'; restriction: RestrictionDefinition };
+
+/** 墓地に置かれても、破壊・捨てる・墓地へ送るでは意味が異なる。 */
+export type MoveReason =
+  | 'discard' | 'send' | 'destroy' | 'release' | 'material' | 'addToHand' | 'return' | 'banish';
+
+/** 捨てるなどの移動の内容とは別に、何による移動かを残す。 */
+export type MoveCause = 'cost' | 'effect' | 'rule' | 'summonMaterial';
+
+/** 順序は配列順。前の節の成否や選んだ分岐も条件にできる。 */
+export type EffectClause = {
+  key: string;
+  phase: ClausePhase;
+  isMandatory: boolean;
+  requiresApplied?: string;
+  whenOption?: { choiceKey: string; optionKey: string };
+  choices: readonly ChoiceDefinition[];
+  evidenceId: string;
+} & (
+  | { capability: 'supported'; action: ClauseAction }
+  | { capability: 'unsupported'; sourceText: string }
+);
+
+/** 発動時に仮押さえし、指定の時点で消費する。その時点に達しなければ解放する。 */
+export interface UsagePolicy {
+  key: string;
+  scope: 'player' | 'group' | 'cardName' | 'instance' | 'occurrence';
+  period: 'turn' | 'duel';
+  limit: number;
+  reserveAt: 'activation' | 'procedure';
+  consumeOn: 'use' | 'successfulActivation' | 'application';
+}
+
+/** 番号・領域・条件・コスト・選択・解決を定義の版ごとに保存する。 */
+export interface EffectDefinition extends EffectReference {
+  timing: {
+    phases: readonly Phase[];
+    opportunity: 'open' | 'trigger' | 'response' | 'continuous' | 'procedure';
+  };
+  conditions: readonly Condition[];
+  clauses: readonly EffectClause[];
+  usage: readonly UsagePolicy[];
+  evidenceIds: readonly string[];
+}
+
+/** 発動時点の照合に使うフェイズ。 */
+export type Phase = 'draw' | 'standby' | 'main1' | 'battle' | 'main2' | 'end';
+
+/** カードを追加するために読み込む定義と出典。 */
+export interface Catalog {
+  cards: readonly CardDefinition[];
+  evidence: readonly Evidence[];
+}

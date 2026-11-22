@@ -1,0 +1,68 @@
+import type { ClausePhase, EffectReference, Phase } from '../catalog/definitions';
+import type { ChainId, LinkId, NodeId, Player } from '../identifiers';
+import type { Judgment } from '../judgment/judgment';
+import type { ProcessingMode } from '../manual/manual';
+import type { RecordedOperation, UsageTransition } from '../operations/operations';
+import type { BranchPremise, Landing, MemoReference } from '../route/route';
+import type { ChainLink, RecordedChoice, ResponseWindow } from './chain';
+
+/** 不適用や失敗は理由付きで保存し、部分的に実行した操作も残す。 */
+export type ClauseOutcome = {
+  clauseKey: string;
+  /** リンク自身と異なる定義の節が適用された場合に、その版を指定する。 */
+  effect?: EffectReference;
+  phase: ClausePhase;
+  choices: readonly RecordedChoice[];
+  operations: readonly Exclude<RecordedOperation, UsageTransition>[];
+} & (
+  | { status: 'applied'; reason?: string }
+  | { status: 'skipped' | 'failed'; code: string; reason: string }
+);
+
+/** リンクを積む時点と、逆順に結果が分かる時点を別の手として保存する。 */
+export type LifecyclePoint =
+  | { kind: 'procedure'; opens: Extract<ResponseWindow, { kind: 'afterProcedure' }> }
+  | { kind: 'activate'; link: ChainLink; respondsTo?: ResponseWindow;
+      opens: Extract<ResponseWindow, { kind: 'link' }> }
+  | { kind: 'pass'; window: ResponseWindow }
+  | { kind: 'resolve'; chainId: ChainId; linkId: LinkId }
+  | { kind: 'closeChain'; chainId: ChainId;
+      opens: Extract<ResponseWindow, { kind: 'afterChain' }> };
+
+/** 規則・判定器・参照した各効果は独立して改訂される。 */
+export interface EvaluationVersions {
+  rules: string;
+  evaluator: string;
+  definitions: readonly EffectReference[];
+}
+
+/** 一手を再生するための入力。前提はこの手の処理に先立って導入する。 */
+export interface ExecutableNode {
+  id: NodeId;
+  parentId: NodeId | null;
+  actor: Player;
+  phase: Phase;
+  lifecycle: LifecyclePoint;
+  processing: ProcessingMode;
+  versions: EvaluationVersions;
+  premises: readonly BranchPremise[];
+  clauses: readonly ClauseOutcome[];
+  usageTransitions: readonly UsageTransition[];
+  memo: readonly MemoReference[];
+}
+
+/** 判定文・表示用の結果・根拠は、再生できない過去の手にも残す。 */
+export interface HistoricalView {
+  nodeId: NodeId;
+  versions: EvaluationVersions;
+  summary: string;
+  judgment: Judgment;
+  labels: readonly string[];
+  landing?: Landing;
+}
+
+/** 実行用と閲覧用をそれぞれ単独で読み込める保存単位。 */
+export interface HistoryNode {
+  executable: ExecutableNode;
+  historical: HistoricalView;
+}
