@@ -9,6 +9,24 @@ function read(archive: unknown) {
   return result.value;
 }
 
+it('checks direct and nested premise evidence at the precise path and preserves historical views', () => {
+  const first = mediusArchive.nodes[0];
+  const source = (evidenceId: string) => ({ kind: 'unsupported', evidenceId, sourceText: 'test' });
+  const requiredConditions = [source('missing-a'), { kind: 'all', conditions: [
+    source(mediusArchive.evidence[0].id), { kind: 'any', conditions: [source('missing-b')] }] }];
+  const premises = [{ kind: 'introduce', cards: [], assumptions: [], evidenceIds: [], requiredConditions }];
+  const nodes = [{ ...first, executable: { ...first.executable, premises } }, ...mediusArchive.nodes.slice(1)];
+  const result = read({ ...mediusArchive, nodes });
+  const prefix = ['nodes', 0, 'executable', 'premises', 0, 'requiredConditions'];
+  expect(result.diagnostics).toHaveLength(2);
+  expect(result.diagnostics).toEqual(expect.arrayContaining([
+    expect.objectContaining({ code: 'missing-entry', detail: 'missing-a', path: [...prefix, 0, 'evidenceId'] }),
+    expect.objectContaining({ code: 'missing-entry', detail: 'missing-b',
+      path: [...prefix, 1, 'conditions', 1, 'conditions', 0, 'evidenceId'] }),
+  ]));
+  expect(result.nodes.every(node => node.historical.ok)).toBe(true);
+});
+
 it.each([false, true])('uses the indexed baseline tip to resolve an ID collision (reverse %s)', reverse => {
   const [baseline, sibling, intact] = mediusArchive.branches;
   const impostor = { ...sibling, id: baseline.id };

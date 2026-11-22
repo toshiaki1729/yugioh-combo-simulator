@@ -59,7 +59,7 @@ const activation = recordNode({
 
 function recordPass(path: string, parentId: NodeId, window: ResponseWindow, sources: string[]) {
   return recordNode({
-    id: `node:${path}-pass`, parentId, actor: path === 'pass' ? 'opponent' : 'self',
+    id: `node:${path}-pass`, parentId, actor: path === 'pass' ? 'self' : 'opponent',
     lifecycle: { kind: 'pass', window }, summary: '両者が応答を終えました。', evidenceIds: sources,
   });
 }

@@ -90,6 +90,17 @@ function getViewers(card: StateCard, to: Location): readonly Player[] {
 }
 
 function commitLocation(state: GameState, card: StateCard, to: Location, isDeckTop?: boolean) {
+  if (isField(card.location) && (!isField(to) || to.face === 'down')) {
+    const occurrence = card.location.occurrenceId;
+    const shouldCarryOver = state.negatedEffects.some(entry =>
+      entry.occurrence.occurrenceId === occurrence && entry.negatesPendingAfterDeparture !== false);
+    if (!isField(to) && shouldCarryOver) {
+      state.departedNegatedOccurrences = [...state.departedNegatedOccurrences ?? [], occurrence];
+    }
+    state.negatedEffects = state.negatedEffects.filter(entry =>
+      entry.occurrence.occurrenceId !== occurrence
+      || (isField(to) && entry.duration !== 'whileFaceUp' && !entry.resetsWhenFaceDown));
+  }
   if (isField(card.location) && !isField(to)) {
     state.retiredOccurrences = [...state.retiredOccurrences ?? [], card.location.occurrenceId];
   }

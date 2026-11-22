@@ -1,5 +1,5 @@
 import {
-  array, byPresence, identifier, literals, object, readString, type Decoder,
+  array, byPresence, identifier, literals, object, optional, readBoolean, readString, type Decoder,
 } from './decoder';
 
 const instanceId = identifier('instance');
@@ -13,9 +13,13 @@ const player = literals('self', 'opponent');
 const face = literals('up', 'down');
 const strings = array(readString);
 const phase = literals('draw', 'standby', 'main1', 'battle', 'main2', 'end');
-const clausePhase = literals('activation', 'resolution', 'procedure');
+const clausePhases = ['activation', 'resolution', 'procedure'] as const;
+const clausePhase = literals(...clausePhases);
+const outcomePhase = literals(...clausePhases, 'chainClose');
 const handUse = literals('available', 'reserved');
 const duration = literals('endOfTurn', 'whileOnField', 'whileFaceUp', 'endOfChain', 'permanent');
+const negationPeriod = { duration, resetsWhenFaceDown: optional(readBoolean),
+  negatesPendingAfterDeparture: optional(readBoolean) };
 const summonMethod = literals('normal', 'special', 'fusion', 'synchro', 'xyz', 'link', 'pendulum',
   'ritual');
 const moveReason = literals('discard', 'send', 'destroy', 'release', 'material', 'addToHand',
@@ -34,6 +38,7 @@ function withSummonTreatments<T, F extends Record<string, Decoder<unknown>>, M>(
 
 export {
   branchId, chainId, clausePhase, duration, face, handUse, instanceId, linkId, moveCause,
+  negationPeriod, outcomePhase,
   moveReason, nodeId, occurrenceId, phase, player, strings, summonMethod, treatedAsSummon, windowId,
   withSummonTreatments,
 };

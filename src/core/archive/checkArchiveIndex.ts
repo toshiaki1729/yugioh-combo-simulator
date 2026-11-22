@@ -1,4 +1,5 @@
 import type { DecodeResult, RecordPath } from '../decoding/decoder';
+import type { Condition } from '../catalog/definitions';
 import { fail } from '../decoding/messages';
 import type { NodeId } from '../identifiers';
 import type { ReadArchive } from './readArchive';
@@ -8,12 +9,24 @@ import { branchKey, deckKey } from './decodeIndex';
 export function checkEvidenceReferences(
   archive: ReadArchive, evidenceIds: ReadonlySet<string>, path: RecordPath,
 ) {
+  function checkId(id: string, position: RecordPath) {
+    if (!evidenceIds.has(id)) {
+      archive.diagnostics.push(fail('missing-entry', [...path, ...position], id).diagnostic);
+    }
+  }
   function check(references: readonly string[], position: RecordPath) {
-    references.forEach((id, i) => {
-      if (!evidenceIds.has(id)) {
-        archive.diagnostics.push(fail('missing-entry', [...path, ...position, i], id).diagnostic);
+    references.forEach((id, i) => checkId(id, [...position, i]));
+  }
+  function checkConditions(conditions: readonly Condition[], position: RecordPath) {
+    const pending = conditions.map((condition, i) => ({ condition, at: [...position, i] }));
+    while (pending.length) {
+      const { condition, at } = pending.pop()!;
+      if (condition.kind === 'unsupported') checkId(condition.evidenceId, [...at, 'evidenceId']);
+      if (condition.kind === 'all' || condition.kind === 'any') {
+        condition.conditions.forEach((child, i) =>
+          pending.push({ condition: child, at: [...at, 'conditions', i] }));
       }
-    });
+    }
   }
   archive.evidence.forEach((entry, i) => {
     if (entry.ok) check(entry.value.derivedFrom, ['evidence', i, 'derivedFrom']);
@@ -26,7 +39,11 @@ export function checkEvidenceReferences(
     if (!executable.ok) return;
     const { premises, processing } = executable.value;
     premises.forEach((premise, j) => {
-      check(premise.evidenceIds, ['nodes', i, 'executable', 'premises', j, 'evidenceIds']);
+      const position = ['nodes', i, 'executable', 'premises', j];
+      check(premise.evidenceIds, [...position, 'evidenceIds']);
+      if (premise.requiredConditions) {
+        checkConditions(premise.requiredConditions, [...position, 'requiredConditions']);
+      }
     });
     if (processing.mode === 'manual') {
       check(processing.evidenceIds, ['nodes', i, 'executable', 'processing', 'evidenceIds']);

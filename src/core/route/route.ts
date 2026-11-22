@@ -1,3 +1,4 @@
+import type { Condition } from '../catalog/definitions';
 import type { RulesContext } from '../catalog/evidence';
 import type { HandUse } from '../deck/deck';
 import type { BranchId, InstanceId, NodeId, WindowId } from '../identifiers';
@@ -6,6 +7,8 @@ import type { CardAttributes, CardInstance, Location } from '../state/cards';
 
 /** この手から先の経路だけに導入するカードと仮定。 */
 export type BranchPremise = {
+  /** この手の行為者を基準に、応答に必要と仮定した条件を残す。 */
+  requiredConditions?: readonly Condition[];
   assumptions: readonly string[];
   evidenceIds: readonly string[];
 } & (

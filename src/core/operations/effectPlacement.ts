@@ -4,12 +4,17 @@ import { failOperation } from './operationMessages';
 import type { Player } from '../identifiers';
 import type { CardInstance, LocatedCard } from '../state/cards';
 
-/** 記録した版と節の両方が一致する効果だけを使う。 */
-export function findEffectClause(catalog: Catalog, effect: EffectReference, clauseKey: string) {
+/** 発動時に参照した版と領域に一致する定義を取得する。 */
+export function findEffectDefinition(catalog: Catalog, effect: EffectReference) {
   return catalog.cards.find(card => card.konamiId === effect.konamiId)?.effects.find(
     entry => entry.effectKey === effect.effectKey && entry.revision === effect.revision
       && entry.domain === effect.domain && entry.printedLabel === effect.printedLabel,
-  )?.clauses.find(entry => entry.key === clauseKey);
+  );
+}
+
+/** 記録した版と節の両方が一致する効果だけを使う。 */
+export function findEffectClause(catalog: Catalog, effect: EffectReference, clauseKey: string) {
+  return findEffectDefinition(catalog, effect)?.clauses.find(entry => entry.key === clauseKey);
 }
 
 /** エクストラモンスターゾーンへの移動を明示する効果だけを例外として認める。 */

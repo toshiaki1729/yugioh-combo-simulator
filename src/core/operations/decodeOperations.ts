@@ -8,7 +8,7 @@ import {
   array, byPresence, literals, object, optional, readPositive, readString, variants,
 } from '../decoding/decoder';
 import {
-  duration, face, instanceId, linkId, moveCause, moveReason, nodeId, player, summonMethod,
+  face, instanceId, linkId, moveCause, moveReason, negationPeriod, nodeId, player, summonMethod,
   withSummonTreatments,
 } from '../decoding/vocabulary';
 import {
@@ -78,7 +78,7 @@ const operations = {
   payLifePoints: { player, amount: readPositive },
   declareName: { player, historyKey: readString, konamiId: readPositive },
   negateActivation: { linkId }, negateEffect: { linkId },
-  negateInstance: { occurrence: host, duration },
+  negateInstance: { occurrence: host, ...negationPeriod },
   applyRestriction: { restriction: decodeActiveRestriction },
   expireRestriction: { restrictionId: readString },
 };

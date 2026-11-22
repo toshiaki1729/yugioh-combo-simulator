@@ -2,7 +2,7 @@ import type { Catalog } from '../catalog/definitions';
 import type { LinkId, NodeId } from '../identifiers';
 import type { Diagnostic } from '../judgment/judgment';
 import type { GameState } from '../state/gameState';
-import { matchesOccurrence } from '../state/locations';
+import { isField, matchesOccurrence } from '../state/locations';
 import { applyReveal } from './deckObservations';
 import { applyShuffle } from './applyShuffle';
 import { applyBanishTop, applyDraw } from './takeDeckTop';
@@ -43,14 +43,28 @@ function applyDetach(state: GameState, operation: Operation<'detach'>, catalog: 
   return relocateCard(state, { instanceId: material, location }, to, 'material', catalog);
 }
 
-function applyEffectNegation(state: GameState, linkId: LinkId) {
+function applyLinkNegation(
+  state: GameState, linkId: LinkId, status: 'effectNegated' | 'activationNegated',
+) {
   const chain = state.chain;
   const target = chain?.links.find(entry => entry.link.id === linkId);
   if (!chain || target?.status !== 'pending') {
     return failOperation('pending-link-missing', linkId, ['linkId']);
   }
   state.chain = { ...chain, links: chain.links.map(entry =>
-    entry === target ? { ...entry, status: 'effectNegated' } : entry) };
+    entry === target ? { ...entry, status } : entry) };
+}
+
+function applyInstanceNegation(state: GameState, operation: Operation<'negateInstance'>) {
+  const { kind, ...negation } = operation;
+  const { occurrence, duration } = negation;
+  const location = state.cards.find(card => card.instanceId === occurrence.instanceId)?.location;
+  if (!location || !isField(location) || location.face !== 'up'
+    || location.occurrenceId !== occurrence.occurrenceId) {
+    return failOperation('negation-source-missing', occurrence.instanceId, ['occurrence']);
+  }
+  const period = duration === 'endOfTurn' ? { turn: state.turn } : {};
+  state.negatedEffects = [...state.negatedEffects, { ...negation, ...period }];
 }
 
 function applyPayment(state: GameState, operation: Operation<'payLifePoints'>) {
@@ -73,7 +87,9 @@ function applyOperation(state: GameState, operation: RecordedOperation, catalog:
     case 'attach': return applyAttach(state, operation, catalog);
     case 'detach': return applyDetach(state, operation, catalog);
     case 'reveal': return applyReveal(state, operation);
-    case 'negateEffect': return applyEffectNegation(state, operation.linkId);
+    case 'negateEffect': return applyLinkNegation(state, operation.linkId, 'effectNegated');
+    case 'negateActivation': return applyLinkNegation(state, operation.linkId, 'activationNegated');
+    case 'negateInstance': return applyInstanceNegation(state, operation);
     case 'payLifePoints': return applyPayment(state, operation);
     default: return failOperation('operation-unsupported', operation.kind);
   }

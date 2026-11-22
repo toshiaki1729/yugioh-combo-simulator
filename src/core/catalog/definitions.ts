@@ -34,6 +34,7 @@ export interface Selector {
 /** ルートで選んだ個体と区別して定義する発動条件。 */
 export type Condition =
   | { kind: 'present'; selector: Selector; minimum: number }
+  | { kind: 'absent'; selector: Selector }
   | { kind: 'summoned'; selector: Selector; methods: readonly SummonMethod[] }
   | { kind: 'respondsTo'; operations: readonly ClauseAction['kind'][] }
   | { kind: 'all' | 'any'; conditions: readonly Condition[] }
@@ -65,6 +66,14 @@ export type ChoiceDefinition = { key: string } & (
 /** 制約が切れる時点を相対的に表す。 */
 export type Duration = 'endOfTurn' | 'whileOnField' | 'whileFaceUp' | 'endOfChain' | 'permanent';
 
+/** ターンなどの期限とは別に、裏側表示になった時点で無効が切れるかを記録する。 */
+export interface NegationPeriod {
+  duration: Duration;
+  resetsWhenFaceDown?: boolean;
+  /** 未指定の旧記録では、場を離れてもその登場で発動した効果の無効が続く。 */
+  negatesPendingAfterDeparture?: boolean;
+}
+
 /** 召喚先や召喚元、例外はカード定義側で指定する。 */
 export type RestrictionDefinition = {
   key: string;
@@ -86,7 +95,7 @@ export type ClauseAction =
   | { kind: 'attach' | 'detach' | 'reveal'; selector: Selector }
   | { kind: 'draw' | 'banishTop'; count: number }
   | { kind: 'shuffle' | 'declareName' | 'negateActivation' | 'negateEffect' }
-  | { kind: 'negateInstance'; selector: Selector; duration: Duration }
+  | ({ kind: 'negateInstance'; selector: Selector } & NegationPeriod)
   | { kind: 'payLifePoints'; amount: number }
   | { kind: 'restrict'; restriction: RestrictionDefinition };
 
@@ -124,6 +133,8 @@ export interface UsagePolicy {
 
 /** 番号・領域・条件・コスト・選択・解決を定義の版ごとに保存する。 */
 export interface EffectDefinition extends EffectReference {
+  /** 発動したカードが同じ登場のまま場に残っていれば、チェーン終了時に場を離れる。 */
+  requiresSourceCleanup?: boolean;
   timing: {
     phases: readonly Phase[];
     opportunity: 'open' | 'trigger' | 'response' | 'continuous' | 'procedure';

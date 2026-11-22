@@ -1,11 +1,12 @@
-import type { EffectReference, Phase, Duration } from '../catalog/definitions';
+import type { NegationPeriod, Phase } from '../catalog/definitions';
 import type { DeckRegistration } from '../deck/deck';
-import type { ChainState, ResponseWindow } from '../history/chain';
-import type { InstanceId, NodeId, OccurrenceId, Player } from '../identifiers';
+import type { ChainState, OrderedTrigger, ResponseWindow } from '../history/chain';
+import type { ChainId, InstanceId, LinkId, NodeId, OccurrenceId, Player, WindowId }
+  from '../identifiers';
 import type {
-  ActiveRestriction, DeckKnowledge, UsageCommitment, UsageSubject,
+  ActiveRestriction, DeckKnowledge, UsageCommitment, UsageSubject, UsageTransition,
 } from '../operations/operations';
-import type { CardInstance, FieldOccurrence, LocatedCard, Location } from './cards';
+import type { CardInstance, FieldOccurrence, Location } from './cards';
 
 /** 手番の残りと、実数・各プレイヤーの知識を別々に残す。 */
 export interface PlayerState {
@@ -47,12 +48,17 @@ export interface GameState {
   reserved: readonly InstanceId[];
   chain: ChainState | null;
   window: ResponseWindow | null;
-  pendingTriggers: readonly { source: LocatedCard; effect: EffectReference }[];
+  pendingTriggers: readonly OrderedTrigger[];
+  /** 開いた機会の識別子、発動・終了したチェーンの識別子、各手順の回数の変更。 */
+  history?: readonly { nodeId: NodeId; windowId?: WindowId; chainId?: ChainId; linkId?: LinkId;
+    usageTransitions: readonly UsageTransition[] }[];
   usages: readonly { subject: UsageSubject; turn: number;
     reservations: readonly UsageCommitment[]; consumed: number }[];
   declarations: readonly { player: Player; historyKey: string; turn: number; konamiId: number }[];
   restrictions: readonly ActiveRestriction[];
-  negatedEffects: readonly { occurrence: FieldOccurrence; duration: Duration }[];
+  negatedEffects: readonly (NegationPeriod & { occurrence: FieldOccurrence; turn?: number })[];
+  /** 場を離れても無効が続くと定義された、解決待ちの効果の発動元。 */
+  departedNegatedOccurrences?: readonly OccurrenceId[];
   assumptions: readonly string[];
   manualNodeIds: readonly NodeId[];
 }

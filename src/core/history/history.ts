@@ -4,14 +4,14 @@ import type { Judgment } from '../judgment/judgment';
 import type { ProcessingMode } from '../manual/manual';
 import type { RecordedOperation, UsageTransition } from '../operations/operations';
 import type { BranchPremise, Landing, MemoReference } from '../route/route';
-import type { ChainLink, RecordedChoice, ResponseWindow } from './chain';
+import type { ChainLink, OrderedTrigger, RecordedChoice, ResponseWindow } from './chain';
 
 /** 不適用や失敗は理由付きで保存し、部分的に実行した操作も残す。 */
 export type ClauseOutcome = {
   clauseKey: string;
   /** リンク自身と異なる定義の節が適用された場合に、その版を指定する。 */
   effect?: EffectReference;
-  phase: ClausePhase;
+  phase: ClausePhase | 'chainClose';
   choices: readonly RecordedChoice[];
   operations: readonly Exclude<RecordedOperation, UsageTransition>[];
 } & (
@@ -21,13 +21,17 @@ export type ClauseOutcome = {
 
 /** リンクを積む時点と、逆順に結果が分かる時点を別の手として保存する。 */
 export type LifecyclePoint =
-  | { kind: 'procedure'; opens: Extract<ResponseWindow, { kind: 'afterProcedure' }> }
+  | { kind: 'procedure'; opens: Extract<ResponseWindow, { kind: 'afterProcedure' }>;
+      triggerOrder?: readonly OrderedTrigger[] }
   | { kind: 'activate'; link: ChainLink; respondsTo?: ResponseWindow;
       opens: Extract<ResponseWindow, { kind: 'link' }> }
+  /** 両者のパスを一手にまとめる。最後にパスするのはリンクの発動者、
+   * 手順やチェーンの直後なら非ターンプレイヤー。actor にその側を記録する。 */
   | { kind: 'pass'; window: ResponseWindow }
   | { kind: 'resolve'; chainId: ChainId; linkId: LinkId }
   | { kind: 'closeChain'; chainId: ChainId;
-      opens: Extract<ResponseWindow, { kind: 'afterChain' }> };
+      opens: Extract<ResponseWindow, { kind: 'afterChain' }>;
+      triggerOrder?: readonly OrderedTrigger[] };
 
 /** 規則・判定器・参照した各効果は独立して改訂される。 */
 export interface EvaluationVersions {

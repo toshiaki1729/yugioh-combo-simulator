@@ -5,6 +5,7 @@ export type * from './deck/deck';
 export type * from './deck/openingRequest';
 export type { OpeningDiagnosticCode } from './deck/openingMessages';
 export type * from './history/chain';
+export { applyNode, type NodeResult } from './history/applyNode';
 export type * from './history/history';
 export type * from './identifiers';
 export type * from './judgment/judgment';

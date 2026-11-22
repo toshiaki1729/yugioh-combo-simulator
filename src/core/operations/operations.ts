@@ -1,5 +1,6 @@
 import type {
-  Duration, EffectReference, MoveCause, MoveReason, RestrictionDefinition, SummonSpecification,
+  EffectReference, MoveCause, MoveReason, NegationPeriod, RestrictionDefinition,
+  SummonSpecification,
 } from '../catalog/definitions';
 import type { InstanceId, LinkId, NodeId, Player } from '../identifiers';
 import type { FieldOccurrence, FieldPlacement, LocatedCard, Location } from '../state/cards';
@@ -71,7 +72,7 @@ export type RecordedOperation =
   | { kind: 'payLifePoints'; player: Player; amount: number }
   | { kind: 'declareName'; player: Player; historyKey: string; konamiId: number }
   | { kind: 'negateActivation' | 'negateEffect'; linkId: LinkId }
-  | { kind: 'negateInstance'; occurrence: FieldOccurrence; duration: Duration }
+  | ({ kind: 'negateInstance'; occurrence: FieldOccurrence } & NegationPeriod)
   | { kind: 'applyRestriction'; restriction: ActiveRestriction }
   | { kind: 'expireRestriction'; restrictionId: string }
   | UsageTransition;

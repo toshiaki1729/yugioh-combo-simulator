@@ -1,6 +1,7 @@
 import type { Diagnostic } from '../judgment/judgment';
 
 const messages = {
+  'invalid-link-window': '「{path}」の応答の機会が、チェーンまたは直前の手順の記録と合いません。',
   'invalid-identity-layout': '「{path}」の個体候補・結果 ID・デッキ順が盤面の枠と一致しません。',
   'invalid-object': '「{path}」には項目名と値の組が必要です。',
   'invalid-array': '「{path}」には配列が必要です。',

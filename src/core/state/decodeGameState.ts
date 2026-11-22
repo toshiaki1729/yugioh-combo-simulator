@@ -5,20 +5,22 @@ import { collectLayouts, MAX_IDENTITY_LAYOUTS, projectCandidates } from './layou
 import { projectOrders, type View } from './identityLayouts';
 import { getCertainResultOwners, retainResultOwners } from './resultOwners';
 import type { Decoder, RecordPath } from '../decoding/decoder';
-import { decodeEffectReference } from '../catalog/decodeDefinitions';
 import { decodeDeckRegistration } from '../deck/decodeDeck';
 import {
   array, literals, nullable, object, optional, readCount, readPositive, readString, uniqueArray,
 } from '../decoding/decoder';
 import {
-  duration, instanceId, nodeId, occurrenceId, phase, player, strings,
+  chainId, instanceId, linkId, negationPeriod, nodeId, occurrenceId, phase, player, strings,
+  windowId,
 } from '../decoding/vocabulary';
-import { decodeChainState, decodeResponseWindow } from '../history/decodeChain';
+import { decodeChainState, decodeResponseWindow, decodeTriggerOrder } from '../history/decodeChain';
+import { hasValidLinkWindow } from '../history/checkLinkWindow';
 import {
   decodeActiveRestriction, decodeDeckKnowledge, decodeUsageCommitment, decodeUsageSubject,
+  decodeUsageTransition,
 } from '../operations/decodeOperations';
 import {
-  cardFields, decodeCardInstance, decodeFieldOccurrence, decodeLocatedCard, decodeLocation,
+  cardFields, decodeCardInstance, decodeFieldOccurrence, decodeLocation,
 } from './decodeCards';
 
 /** プレイヤーの残り回数と、各プレイヤーが知るデッキの順序を読む。 */
@@ -60,8 +62,13 @@ const readState: Decoder<GameState> = object({
   retiredOccurrences: optional(uniqueArray(occurrenceId, id => id)),
   reserved: array(instanceId), chain: nullable(decodeChainState),
   window: nullable(decodeResponseWindow),
-  pendingTriggers: array(object({ source: decodeLocatedCard, effect: decodeEffectReference })),
-  ...histories, negatedEffects: array(object({ occurrence: decodeFieldOccurrence, duration })),
+  pendingTriggers: decodeTriggerOrder,
+  history: optional(uniqueArray(object({ nodeId, windowId: optional(windowId),
+    chainId: optional(chainId), linkId: optional(linkId),
+    usageTransitions: array(decodeUsageTransition) }), entry => entry.nodeId)),
+  departedNegatedOccurrences: optional(uniqueArray(occurrenceId, id => id)),
+  ...histories, negatedEffects: array(object({ occurrence: decodeFieldOccurrence, ...negationPeriod,
+    turn: optional(readPositive) })),
   assumptions: strings, manualNodeIds: array(nodeId),
 });
 
@@ -121,6 +128,7 @@ const decodeGameState: Decoder<GameState> = (input, path = []) => {
   const result = readState(input, path);
   if (!result.ok) return result;
   const state = result.value;
+  if (!hasValidLinkWindow(state)) return fail('invalid-link-window', [...path, 'window']);
   const { layouts, cards, identitySources } = state;
   if (!layouts && (state.limitedViews?.length || state.resultOwners?.length)) {
     return fail('invalid-identity-layout', [...path, 'layouts']);

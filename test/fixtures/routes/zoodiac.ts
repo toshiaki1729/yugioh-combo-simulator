@@ -40,7 +40,7 @@ const normal = recordNode({
   summary: '十二獣モルモラットを通常召喚しました。', evidenceIds: ['card-12749', 'zoodiac-md'],
 });
 const passNormal = recordNode({
-  id: 'node:pass-rat', parentId: normal.executable.id,
+  id: 'node:pass-rat', parentId: normal.executable.id, actor: 'opponent',
   lifecycle: { kind: 'pass', window: { kind: 'afterProcedure', id: 'window:rat-normal' } },
   summary: '召喚時の効果を発動せず、両者が応答を終えました。', evidenceIds: sources,
 });
@@ -65,7 +65,7 @@ const xyz = recordNode({
   summary: 'モルモラットに十二獣ワイルドボウを重ねてエクシーズ召喚しました。', evidenceIds: sources,
 });
 const passSummon = recordNode({
-  id: 'node:pass-wildbow', parentId: xyz.executable.id,
+  id: 'node:pass-wildbow', parentId: xyz.executable.id, actor: 'opponent',
   lifecycle: { kind: 'pass', window: { kind: 'afterProcedure', id: 'window:wildbow' } },
   summary: '両者が応答を終えました。', evidenceIds: sources,
 });
@@ -99,7 +99,7 @@ const commit = recordNode({
   summary: 'ワイルドボウが素材から得た効果を発動しました。', evidenceIds: sources,
 });
 const pass = recordNode({
-  id: 'node:granted-pass', parentId: commit.executable.id, actor: 'opponent',
+  id: 'node:granted-pass', parentId: commit.executable.id, actor: 'self',
   lifecycle: { kind: 'pass', window }, summary: '両者が応答を終えました。', evidenceIds: sources,
 });
 const secondRatZone = createMonsterPlacement('occurrence:rat-b', 1);

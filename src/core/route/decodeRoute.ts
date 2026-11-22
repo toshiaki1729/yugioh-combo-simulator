@@ -1,3 +1,4 @@
+import { decodeCondition } from '../catalog/decodeDefinitions';
 import { decodeRulesContext } from '../catalog/decodeEvidence';
 import type { Decoder } from '../decoding/decoder';
 import {
@@ -17,7 +18,7 @@ import type {
 const introduced = object({ ...cardFields, location: decodeLocation });
 /** この分岐で追加する個体か、既存の個体についての仮定を読む。 */
 const decodeBranchPremise: Decoder<BranchPremise> = variants('kind', {
-  assumptions: strings, evidenceIds: strings,
+  assumptions: strings, evidenceIds: strings, requiredConditions: optional(array(decodeCondition)),
 }, {
   introduce: { cards: uniqueArray(introduced, card => card.instanceId, ['instanceId']) },
   assumeAttributes: { instanceId, attributes: decodeCardAttributes },

@@ -1,6 +1,6 @@
 import type { EffectReference } from '../catalog/definitions';
 import type { ChainId, InstanceId, LinkId, NodeId, Player, WindowId } from '../identifiers';
-import type { LocatedCard } from '../state/cards';
+import type { FieldOccurrence, LocatedCard } from '../state/cards';
 
 /** 選択した時点の節にだけ保存し、未解決のサーチ先を先に決めない。 */
 export type RecordedChoice = { choiceKey: string } & (
@@ -28,9 +28,25 @@ export type ResponseWindow = { id: WindowId } & (
   | { kind: 'afterProcedure' }
 );
 
-/** 未解決のリンクに対する発動無効・効果無効を別々に保持する。 */
+/** 発動が成立したかと、解決時に効果を適用できたかを区別する。 */
+export type LinkResolution = 'normal' | 'activationNegated' | 'effectNegated' | 'instanceNegated';
+
+/** 同時に発動する効果は、プレイヤーが選んだ順でリンクに積む。 */
+export interface OrderedTrigger {
+  source: LocatedCard;
+  effect: EffectReference;
+}
+
+/** 解決を記録した後も、発動の無効と効果の無効を区別する。 */
 export interface ChainState {
   id: ChainId;
-  links: readonly { link: ChainLink; status: 'pending' | 'activationNegated' |
-    'effectNegated' | 'resolved' }[];
+  links: readonly ({
+    link: ChainLink;
+    cleanupSource?: FieldOccurrence;
+    respondsTo?: ResponseWindow;
+    activationChoices?: readonly { clauseKey: string; choices: readonly RecordedChoice[] }[];
+  } & (
+    | { status: 'pending' | 'activationNegated' | 'effectNegated'; resolution?: never }
+    | { status: 'resolved'; resolution?: LinkResolution }
+  ))[];
 }

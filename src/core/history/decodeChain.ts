@@ -6,7 +6,7 @@ import {
   array, literals, object, optional, readPositive, readString, uniqueArray, variants,
 } from '../decoding/decoder';
 import { chainId, instanceId, linkId, nodeId, player, windowId } from '../decoding/vocabulary';
-import { decodeLocatedCard } from '../state/decodeCards';
+import { decodeFieldOccurrence, decodeLocatedCard } from '../state/decodeCards';
 
 const selected = { cards: array(instanceId) };
 /** カード・対象・選択肢・宣言の記録を区別する。 */
@@ -22,20 +22,33 @@ const decodeChainLink: Decoder<ChainLink> = object({
 });
 const windows = { link: { chainId, linkId }, afterChain: { chainId }, afterProcedure: {} };
 const windowFields = { id: windowId };
+/** 選んだ発動順を盤面にも引き継ぐ。 */
+const decodeTriggerOrder = array(object({
+  source: decodeLocatedCard, effect: decodeEffectReference,
+}));
+const triggerOrder = optional(decodeTriggerOrder);
 /** 応答の機会ごとに必要な参照を読む。 */
 const decodeResponseWindow: Decoder<ResponseWindow> = variants('kind', windowFields, windows);
 /** 応答の機会とその種類が、手順の段階に合うことを確認する。 */
 const decodeLifecyclePoint: Decoder<LifecyclePoint> = variants('kind', {}, {
-  procedure: { opens: variants('kind', windowFields, { afterProcedure: windows.afterProcedure }) },
+  procedure: { triggerOrder,
+    opens: variants('kind', windowFields, { afterProcedure: windows.afterProcedure }) },
   activate: { link: decodeChainLink, respondsTo: optional(decodeResponseWindow),
     opens: variants('kind', windowFields, { link: windows.link }) },
   pass: { window: decodeResponseWindow }, resolve: { chainId, linkId },
-  closeChain: { chainId,
+  closeChain: { chainId, triggerOrder,
     opens: variants('kind', windowFields, { afterChain: windows.afterChain }) },
 });
-const chainEntry = object({
+const chainEntry = variants('status', {
   link: decodeChainLink,
-  status: literals('pending', 'activationNegated', 'effectNegated', 'resolved'),
+  cleanupSource: optional(decodeFieldOccurrence),
+  respondsTo: optional(decodeResponseWindow),
+  activationChoices: optional(array(object({ clauseKey: readString,
+    choices: array(decodeRecordedChoice) }))),
+}, {
+  pending: {}, activationNegated: {}, effectNegated: {},
+  resolved: { resolution: optional(literals('normal', 'activationNegated', 'effectNegated',
+    'instanceNegated')) },
 });
 /** リンクごとの現在の解決状況を読む。 */
 const decodeChainState: Decoder<ChainState> = object({
@@ -44,5 +57,5 @@ const decodeChainState: Decoder<ChainState> = object({
 
 export {
   decodeChainLink, decodeChainState, decodeLifecyclePoint, decodeRecordedChoice,
-  decodeResponseWindow,
+  decodeResponseWindow, decodeTriggerOrder,
 };

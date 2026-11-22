@@ -4,7 +4,7 @@ import {
 } from '../decoding/decoder';
 import type { Decoder, RecordPath } from '../decoding/decoder';
 import { fail } from '../decoding/messages';
-import { clausePhase, nodeId, phase, player, strings } from '../decoding/vocabulary';
+import { nodeId, outcomePhase, phase, player, strings } from '../decoding/vocabulary';
 import { decodeJudgment } from '../judgment/decodeJudgment';
 import { decodeProcessingMode } from '../manual/decodeProcessingMode';
 import { decodeClauseOperation, decodeUsageTransition } from '../operations/decodeOperations';
@@ -17,7 +17,8 @@ import type {
 const unsuccessful = { code: readString, reason: readString };
 /** 節の適用結果を読み、不適用や失敗ならその理由も確認する。 */
 const decodeClauseOutcome: Decoder<ClauseOutcome> = variants('status', {
-  clauseKey: readString, effect: optional(decodeEffectReference), phase: clausePhase,
+  clauseKey: readString, effect: optional(decodeEffectReference),
+  phase: outcomePhase,
   choices: array(decodeRecordedChoice), operations: array(decodeClauseOperation),
 }, { applied: { reason: optional(readString) }, skipped: unsuccessful, failed: unsuccessful });
 

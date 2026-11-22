@@ -6,7 +6,7 @@ import type { Decoder, RecordPath } from '../decoding/decoder';
 import { fail } from '../decoding/messages';
 import {
   clausePhase, duration, face, moveCause, moveReason, phase, strings, summonMethod,
-  withSummonTreatments,
+  negationPeriod, withSummonTreatments,
 } from '../decoding/vocabulary';
 import { decodeCardAttributes, zone } from '../state/decodeCards';
 import { decodeEvidence } from './decodeEvidence';
@@ -42,7 +42,7 @@ const actions = {
   attach: selected, detach: selected,
   reveal: selected, draw: { count: readPositive }, banishTop: { count: readPositive },
   shuffle: {}, declareName: {}, negateActivation: {}, negateEffect: {},
-  negateInstance: { ...selected, duration }, payLifePoints: { amount: readPositive },
+  negateInstance: { ...selected, ...negationPeriod }, payLifePoints: { amount: readPositive },
   restrict: { restriction: decodeRestrictionDefinition },
 };
 /** 節の処理に固有の引数を読む。 */
@@ -89,6 +89,7 @@ const childInputs: Decoder<unknown[]> = (input, path = []) =>
 const group = { conditions: childInputs };
 const condition = variants('kind', {}, {
   present: { ...selected, minimum: readCount },
+  absent: selected,
   summoned: { ...selected, methods: array(summonMethod) },
   respondsTo: { operations: array(actionKind) }, all: group, any: group,
   unsupported: { sourceText: readString, evidenceId: readString },
@@ -129,6 +130,7 @@ const decodeCondition: Decoder<Condition> = (input, path = []) => {
 
 /** 効果の版ごとにタイミング・節・回数制限を読む。 */
 const decodeEffectDefinition: Decoder<EffectDefinition> = object({
+  requiresSourceCleanup: optional(readBoolean),
   ...effectFields, timing: object({
     phases: array(phase),
     opportunity: literals('open', 'trigger', 'response', 'continuous', 'procedure'),
