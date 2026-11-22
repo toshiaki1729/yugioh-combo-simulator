@@ -1,0 +1,61 @@
+import { decodeEffectReference } from '../catalog/decodeDefinitions';
+import {
+  array, isObject, nullable, object, optional, readString, variants,
+} from '../decoding/decoder';
+import type { Decoder, RecordPath } from '../decoding/decoder';
+import { fail } from '../decoding/messages';
+import { clausePhase, nodeId, phase, player, strings } from '../decoding/vocabulary';
+import { decodeJudgment } from '../judgment/decodeJudgment';
+import { decodeProcessingMode } from '../manual/decodeProcessingMode';
+import { decodeClauseOperation, decodeUsageTransition } from '../operations/decodeOperations';
+import { decodeBranchPremise, decodeLanding, decodeMemoReference } from '../route/decodeRoute';
+import { decodeLifecyclePoint, decodeRecordedChoice } from './decodeChain';
+import type {
+  ClauseOutcome, EvaluationVersions, ExecutableNode, HistoricalView, HistoryNode,
+} from './history';
+
+const unsuccessful = { code: readString, reason: readString };
+/** 節の適用結果を読み、不適用や失敗ならその理由も確認する。 */
+const decodeClauseOutcome: Decoder<ClauseOutcome> = variants('status', {
+  clauseKey: readString, effect: optional(decodeEffectReference), phase: clausePhase,
+  choices: array(decodeRecordedChoice), operations: array(decodeClauseOperation),
+}, { applied: { reason: optional(readString) }, skipped: unsuccessful, failed: unsuccessful });
+
+/** 手順に保存された判定器・ルール・効果定義の版を読む。 */
+const decodeEvaluationVersions: Decoder<EvaluationVersions> = object({
+  rules: readString, evaluator: readString, definitions: array(decodeEffectReference),
+});
+/** 当時の閲覧用記録から独立して、実行用の手順を読む。 */
+const decodeExecutableNode: Decoder<ExecutableNode> = object({
+  id: nodeId, parentId: nullable(nodeId), actor: player, phase, lifecycle: decodeLifecyclePoint,
+  processing: decodeProcessingMode, versions: decodeEvaluationVersions,
+  premises: array(decodeBranchPremise),
+  clauses: array(decodeClauseOutcome), usageTransitions: array(decodeUsageTransition),
+  memo: array(decodeMemoReference),
+});
+/** 現在のカタログを使わず、保存された判定と着地点を読む。 */
+const decodeHistoricalView: Decoder<HistoricalView> = object({
+  nodeId, versions: decodeEvaluationVersions, summary: readString, judgment: decodeJudgment,
+  labels: strings, landing: optional(decodeLanding),
+});
+/** 片方が欠けていても、もう片方の読み取り結果を残す。 */
+export function readNodeParts(input: unknown, path: RecordPath) {
+  const node = isObject(input) ? input : {};
+  const executable = decodeExecutableNode(node.executable, [...path, 'executable']);
+  const historical = decodeHistoricalView(node.historical, [...path, 'historical']);
+  return { executable, historical };
+}
+
+/** 実行用と閲覧用の両方を必要とする呼び出し元に手順を返す。 */
+const decodeHistoryNode: Decoder<HistoryNode> = (input, path = []) => {
+  const { executable, historical } = readNodeParts(input, path);
+  if (!executable.ok) return executable;
+  if (!historical.ok) return historical;
+  if (executable.value.id !== historical.value.nodeId) return fail('node-id-mismatch', path);
+  return { ok: true, value: { executable: executable.value, historical: historical.value } };
+};
+
+export {
+  decodeClauseOutcome, decodeEvaluationVersions, decodeExecutableNode, decodeHistoricalView,
+  decodeHistoryNode,
+};

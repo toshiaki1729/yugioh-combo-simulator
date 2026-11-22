@@ -1,0 +1,139 @@
+import type { DecodeResult, RecordPath } from '../decoding/decoder';
+import { fail } from '../decoding/messages';
+import type { NodeId } from '../identifiers';
+import type { ReadArchive } from './readArchive';
+import { branchKey, deckKey } from './decodeIndex';
+
+/** 根拠を参照している場所を知らせ、当時の説明は読める状態に保つ。 */
+export function checkEvidenceReferences(
+  archive: ReadArchive, evidenceIds: ReadonlySet<string>, path: RecordPath,
+) {
+  function check(references: readonly string[], position: RecordPath) {
+    references.forEach((id, i) => {
+      if (!evidenceIds.has(id)) {
+        archive.diagnostics.push(fail('missing-entry', [...path, ...position, i], id).diagnostic);
+      }
+    });
+  }
+  archive.evidence.forEach((entry, i) => {
+    if (entry.ok) check(entry.value.derivedFrom, ['evidence', i, 'derivedFrom']);
+  });
+  archive.nodes.forEach(({ executable, historical }, i) => {
+    if (historical.ok) {
+      check(historical.value.judgment.evidenceIds,
+        ['nodes', i, 'historical', 'judgment', 'evidenceIds']);
+    }
+    if (!executable.ok) return;
+    const { premises, processing } = executable.value;
+    premises.forEach((premise, j) => {
+      check(premise.evidenceIds, ['nodes', i, 'executable', 'premises', j, 'evidenceIds']);
+    });
+    if (processing.mode === 'manual') {
+      check(processing.evidenceIds, ['nodes', i, 'executable', 'processing', 'evidenceIds']);
+    }
+  });
+}
+
+function checkParentCycles(archive: ReadArchive, path: RecordPath) {
+  const parents = new Map<NodeId, { index: number; parentId: NodeId | null }>();
+  archive.nodes.forEach(({ executable }, index) => {
+    if (executable.ok) {
+      parents.set(executable.value.id, { index, parentId: executable.value.parentId });
+    }
+  });
+  const visited = new Set<NodeId>();
+  for (const start of parents.keys()) {
+    const trail = new Set<NodeId>();
+    let current: NodeId | null = start;
+    while (current !== null && parents.has(current) && !visited.has(current)) {
+      visited.add(current);
+      trail.add(current);
+      current = parents.get(current)!.parentId;
+    }
+    // 合流した手順まで無効にしないよう、この経路に戻った場合だけ循環をたどる。
+    while (current !== null && trail.delete(current)) {
+      const { index, parentId } = parents.get(current)!;
+      const position = [...path, 'nodes', index, 'executable', 'parentId'];
+      const failure = fail('parent-cycle', position);
+      archive.nodes[index].executable = failure;
+      archive.diagnostics.push(failure.diagnostic);
+      current = parentId;
+    }
+  }
+}
+
+function checkDependencies(archive: ReadArchive, path: RecordPath) {
+  const { index, diagnostics } = archive;
+  const deckIds = new Set(index.decks.map(deckKey));
+  const openingIds = new Set(index.openingIds);
+  const nodeIds = new Set<string>(index.nodeIds);
+  function check(keys: ReadonlySet<string>, key: string, position: RecordPath) {
+    if (!keys.has(key)) {
+      diagnostics.push(fail('missing-entry', [...path, ...position], key).diagnostic);
+    }
+  }
+  archive.openings.forEach((result, i) => {
+    if (result.ok) check(deckIds, deckKey(result.value.deck), ['openings', i, 'deck']);
+  });
+  archive.branches.forEach((result, i) => {
+    if (!result.ok) return;
+    const branch = result.value;
+    check(openingIds, branch.openingId, ['branches', i, 'openingId']);
+    check(nodeIds, branch.tip, ['branches', i, 'tip']);
+    if (branch.fork) check(nodeIds, branch.fork.nodeId, ['branches', i, 'fork', 'nodeId']);
+    if (branchKey(branch) === branchKey(index.baseline) && branch.tip !== index.baseline.tip) {
+      const tip = [...path, 'index', 'baseline', 'tip'];
+      diagnostics.push(fail('baseline-tip-mismatch', tip).diagnostic);
+    }
+  });
+  archive.nodes.forEach(({ executable }, i) => {
+    if (executable.ok && executable.value.parentId !== null) {
+      check(nodeIds, executable.value.parentId, ['nodes', i, 'executable', 'parentId']);
+    }
+  });
+}
+
+function checkArchiveIndex(archive: ReadArchive, path: RecordPath) {
+  const { index, diagnostics } = archive;
+  function reportMissing(position: RecordPath, key: string) {
+    diagnostics.push(fail('missing-entry', [...path, ...position], key).diagnostic);
+  }
+  function checkEntries<T>(
+    keys: readonly string[], indexField: string, entries: DecodeResult<T>[],
+    entryField: string, keyOf: (entry: T) => string,
+  ) {
+    const expected = new Set(keys);
+    const found = new Set<string>();
+    for (const [i, entry] of entries.entries()) {
+      if (!entry.ok) continue;
+      const key = keyOf(entry.value);
+      found.add(key);
+      if (!expected.has(key)) reportMissing([entryField, i], key);
+    }
+    // 読めない要素の識別子は不明なので、その要素を欠落と決めつけない。
+    if (entries.some(entry => !entry.ok)) return;
+    keys.forEach((key, i) => {
+      if (!found.has(key)) reportMissing(['index', indexField, i], key);
+    });
+  }
+  const decks = index.decks.map(deckKey);
+  const branches = index.branches.map(branchKey);
+  checkEntries(decks, 'decks', archive.decks, 'decks', deckKey);
+  checkEntries(branches, 'branches', archive.branches, 'branches', branchKey);
+  checkEntries(index.openingIds, 'openingIds', archive.openings, 'openings', entry => entry.id);
+  const nodes = archive.nodes.map(({ executable, historical }) => {
+    if (historical.ok) return { ok: true, value: historical.value.nodeId } as const;
+    if (executable.ok) return { ok: true, value: executable.value.id } as const;
+    return executable;
+  });
+  checkEntries(index.nodeIds, 'nodeIds', nodes, 'nodes', id => id);
+  const baseline = branchKey(index.baseline);
+  if (!branches.includes(baseline)) reportMissing(['index', 'baseline'], baseline);
+  if (!index.nodeIds.includes(index.baseline.tip)) {
+    reportMissing(['index', 'baseline', 'tip'], index.baseline.tip);
+  }
+  checkDependencies(archive, path);
+  checkParentCycles(archive, path);
+}
+
+export { checkArchiveIndex };

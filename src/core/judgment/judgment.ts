@@ -8,6 +8,7 @@ export type JudgmentStatus =
 export interface Diagnostic {
   code: string;
   reason: string;
+  detail?: string;
   path: readonly (string | number)[];
   nodeId?: NodeId;
   clauseKey?: string;
