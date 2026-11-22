@@ -1,0 +1,64 @@
+:root {
+  /* すべて仮の値。アプリの見た目は計画（Design direction）で決め、ここを直してから使う。
+     直すときも次を保つ:
+     - 文字の色は --bg・--surface・--surface-2 のどれに対しても 4.5:1 以上
+     - 入力欄とボタンの縁は、置かれる面に対して 3:1 以上 */
+  color-scheme: light;
+  --bg: #F6F5F2;
+  --surface: #FFFFFF;
+  --surface-2: #EFEDE8;
+  --border: #DDD9D0;
+  --text: #1F1D1A;
+  --text-muted: #6B665C;
+  --accent: #3A5BA0;
+  --accent-weak: #E3E9F5;
+  --on-accent: #FFFFFF;
+  --success: #24693F;
+  --warn: #8F5600;
+  --danger: #B3261E;
+  --field-bg: #FFFFFF;
+  --field-border: #857F73;
+  --button-bg: #FFFFFF;
+  --button-border: #857F73;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --radius: 8px;
+  --radius-sm: 4px;
+  --font-family: system-ui, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", "Meiryo", sans-serif;
+  --font-size-body: 14px;
+  --font-size-small: 12px;
+  --font-size-heading: 16px;
+  --font-size-title: 20px;
+  --font-weight-body: 400;
+  --font-weight-heading: 600;
+  --line-height: 1.6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #16171A;
+    --surface: #1F2024;
+    --surface-2: #2A2B30;
+    --border: #3A3B42;
+    --text: #ECEAE4;
+    --text-muted: #A29E94;
+    --accent: #8EA8E0;
+    --accent-weak: #26304A;
+    --on-accent: #16171A;
+    --success: #6CC490;
+    --warn: #E0A54A;
+    --danger: #F08A82;
+    /* 面と同じ色だと境界が見えないため、入力欄は沈め、ボタンは浮かせる。
+       ボタン内の補足文字（--text-muted）も 4.5:1 以上を保つ明るさにとどめる。 */
+    --field-bg: #16171A;
+    --field-border: #7A7E8A;
+    --button-bg: #31333B;
+    --button-border: #7A7E8A;
+  }
+}

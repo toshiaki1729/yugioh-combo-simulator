@@ -1,0 +1,2 @@
+# 改行は LF にそろえる（Windows の core.autocrlf の設定に左右されないようにするため）。
+* text=auto eol=lf

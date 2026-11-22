@@ -1,0 +1,6 @@
+# 開発用のツールの作業ファイル（リポジトリには含めない）
+# .haori/（haori の記録）を含めるかどうかは、haori init が決めて、ここに書き足す。
+.claude/
+CLAUDE.md
+node_modules/
+dist/
