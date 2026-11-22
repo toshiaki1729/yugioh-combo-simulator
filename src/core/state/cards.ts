@@ -57,7 +57,8 @@ export type Location =
   | { zone: 'material'; host: FieldOccurrence }
   | { zone: 'hand'; player: Player }
   | { zone: 'deck' | 'graveyard' | 'side'; player: Player }
-  | { zone: 'extra' | 'banished'; player: Player; face: 'up' | 'down' };
+  | { zone: 'extra'; player: Player; face: 'up' | 'down' }
+  | { zone: 'banished'; player: Player | null; face: 'up' | 'down' };
 
 /** 移動や効果の発動を記録した時点での所在。 */
 export interface LocatedCard {

@@ -107,6 +107,10 @@ it('Special Summons a trap as a monster using its recorded effect clause', () =>
   if (!setup.ok) throw new Error(setup.diagnostic.reason);
   const ordinary = summon(setup.value.cards[4], monster(card), 'special');
   const record = { ...ordinary, method: 'special', asMonster: { cause: 'effect', effect: reference, clauseKey: 'summon-self' } } as const;
+  const extraZone = { zone: 'extraMonster', slot: 0, face: 'up', position: 'attack',
+    controller: 'self', occurrenceId: monster(card).occurrenceId } as const;
+  expect(applyOperations(setup.value, [{ ...record, to: extraZone }], scene))
+    .toMatchObject({ ok: false, diagnostic: { code: 'summon-location-invalid' } });
   const decoded = decodeOperation(record);
   expect(decoded).toStrictEqual(record);
   const result = applyOperations(setup.value, [decoded], scene);
@@ -126,6 +130,49 @@ it('Special Summons a trap as a monster using its recorded effect clause', () =>
   expect(applyOperations(state, [fromHand], scene)).toMatchObject({ ok: false, diagnostic: { code: 'summon-type-invalid' } });
   expect(decodeRecordedOperation({ ...record, method: 'normal' }).ok).toBe(false);
   expect(decodeClauseAction({ ...action, method: 'normal' }).ok).toBe(false);
+});
+
+it('binds exceptional Extra Monster Zone placement to a revision and destination clause', () => {
+  const state = openBoard();
+  const card = state.cards[0];
+  const field = apply(state, summon(card, monster(card), 'normal'));
+  const from = field.cards[0];
+  const to = { zone: 'extraMonster', slot: 0, position: 'attack', face: 'up',
+    controller: 'self', occurrenceId: monster(card).occurrenceId } as const;
+  const reference = { konamiId: 90001, effectKey: 'move-source', printedLabel: null,
+    domain: 'monster', revision: '1' } as const;
+  const action = { kind: 'move', reason: 'place', cause: 'effect', to: 'extraMonster',
+    selector: { side: 'actor', relation: 'effectSource', zones: ['monster'] } };
+  const clause = { key: 'move', phase: 'resolution', capability: 'supported', isMandatory: true,
+    choices: [], evidenceId: evidence.id, action };
+  const effect = { ...reference, timing: { phases: ['main1'], opportunity: 'open' },
+    conditions: [], usage: [], evidenceIds: [], clauses: [clause,
+      { ...clause, key: 'other', action: { ...action, to: 'monster' } },
+      ...Object.entries({ trap: { attributes: { kinds: ['trap'] } }, down: { face: 'down' },
+        race: { attributes: { race: 'warrior' } }, opponent: { side: 'other' } })
+        .map(([key, selector]) => ({ ...clause, key, action: { ...action,
+          selector: { ...action.selector, ...selector } } }))] };
+  const catalog = decodeCatalog({ evidence: [evidence], cards: context.catalog.cards.map(entry =>
+    entry.konamiId === reference.konamiId ? { ...entry, effects: [effect] } : entry) });
+  if (!catalog.ok) throw new Error(catalog.diagnostic.reason);
+  const scene = { ...context, catalog: catalog.value };
+  const record = { kind: 'move', card: { instanceId: from.instanceId, location: from.location },
+    to, reason: 'place', cause: 'effect', placementEffect: { effect: reference, clauseKey: 'move' } } as const;
+  const result = applyOperations(field, [decodeOperation(record)], scene);
+  if (!result.ok) throw new Error(result.diagnostic.reason);
+  expect(result.value.cards[0].location).toEqual(to);
+  for (const placementEffect of [{ effect: reference, clauseKey: 'other' },
+    { effect: { ...reference, revision: 'old' }, clauseKey: 'move' }]) {
+    expect(applyOperations(field, [{ ...record, placementEffect }], scene))
+      .toMatchObject({ ok: false, diagnostic: { code: 'move-action-invalid' } });
+  }
+  for (const clauseKey of ['trap', 'down', 'opponent', 'race']) {
+    const result = applyOperations(field, [{ ...record, placementEffect: { effect: reference, clauseKey } }], scene);
+    expect(result).toMatchObject({ ok: false, status: clauseKey === 'race' ? '情報不足' : 'ルール上不可能',
+      diagnostic: { code: clauseKey === 'race' ? 'placement-selector-unknown' : 'move-action-invalid' } });
+  }
+  expect(decodeRecordedOperation({ ...record, cause: 'rule' }).ok).toBe(false);
+  expect(decodeRecordedOperation({ ...record, reason: 'return' }).ok).toBe(false);
 });
 
 it('permits summon treatments only on Special Summons in definitions and executable records', () => {

@@ -5,13 +5,16 @@ import type { FieldOccurrence, FieldPlacement, LocatedCard, Location } from '../
 import type { GameState } from '../state/gameState';
 import { isField, isValidPlacement, matchesLocation, matchesOccurrence, sharesSlot }
   from '../state/locations';
+import { projectOrders, updateLayoutDeck } from '../state/identityLayouts';
 import { readCardProperties } from '../state/cardProperties';
+import { observeInstances, selectLocatedInstance } from './deckObservations';
+import { checkExtraPlacement } from './effectPlacement';
 import { checkMoveRules } from './moveRules';
 import { failOperation, failPlacement } from './operationMessages';
 
 type StateCard = GameState['cards'][number];
 type Move = Extract<RecordedOperation, { kind: 'move' }>;
-type MoveOptions = Partial<Pick<Move, 'cause' | 'replacedBy'>>;
+type MoveOptions = Partial<Pick<Move, 'cause' | 'replacedBy' | 'placementEffect'>>;
 
 /** 同じ個体が再登場した後の古い素材参照を除く。 */
 export function hasMaterialHost(state: GameState, host: FieldOccurrence): boolean {
@@ -61,9 +64,13 @@ function updateDeck(state: GameState, player: Player, instanceId: InstanceId, en
       unordered: knowledge.unordered.filter(id => id !== instanceId),
     };
   }
+  updateLayoutDeck(state, player, state.cards.findIndex(card => card.instanceId === instanceId),
+    enters);
   const count = owner.remainingDeckCount;
   state.players[player] = {
-    ...owner, remainingDeckCount: count === null ? null : count + (enters ? 1 : -1),
+    ...owner,
+    ...(owner.recordedDeckOrder && { recordedDeckOrder: update(owner.recordedDeckOrder) }),
+    remainingDeckCount: count === null ? null : count + (enters ? 1 : -1),
     deckKnowledgeByViewer: {
       self: update(owner.deckKnowledgeByViewer.self),
       opponent: update(owner.deckKnowledgeByViewer.opponent),
@@ -77,14 +84,46 @@ function getViewers(card: StateCard, to: Location): readonly Player[] {
   }
   if (to.zone === 'deck') return [];
   const viewer = isField(to) ? to.controller : to.player;
+  if (!viewer) return [];
+  if (card.location.zone === 'deck') return [viewer];
   return card.knownTo.includes(viewer) ? card.knownTo : [...card.knownTo, viewer];
+}
+
+function commitLocation(state: GameState, card: StateCard, to: Location, isDeckTop?: boolean) {
+  if (isField(card.location) && !isField(to)) {
+    state.retiredOccurrences = [...state.retiredOccurrences ?? [], card.location.occurrenceId];
+  }
+  if (card.location.zone === 'deck') {
+    updateDeck(state, card.location.player, card.instanceId, false);
+  }
+  if (to.zone === 'deck') updateDeck(state, to.player, card.instanceId, true);
+  const knownTo = getViewers(card, to);
+  const moved = { ...card, location: to, knownTo };
+
+  state.cards = state.cards.map(entry => entry === card ? moved : entry);
+  if (card.location.zone === 'deck') projectOrders(state, card.location.player);
+  if (to.zone === 'deck') projectOrders(state, to.player);
+  if (!isDeckTop && knownTo.length && card.possibleInstances) {
+    if (!observeInstances(state, moved, card.possibleInstances.actual, knownTo)) {
+      return failOperation('observation-invalid', card.instanceId);
+    }
+  }
 }
 
 /** 操作専用の盤面で個体を移し、デッキの枚数と場を離れた記録も一緒に更新する。 */
 export function relocateCard(
   state: GameState, source: LocatedCard, to: Location, reason: MoveReason | 'summon',
-  catalog: Catalog, options: MoveOptions & { incomingHost?: FieldOccurrence } = {},
+  catalog: Catalog,
+  options: MoveOptions & { incomingHost?: FieldOccurrence; isDeckTop?: boolean } = {},
 ) {
+  const isPrivate = to.zone === 'hand' || to.zone === 'deck'
+    || ('face' in to && to.face === 'down');
+  const holder = isField(to) ? to.controller : 'player' in to && to.player;
+  const viewers: Player[] = isPrivate ? [] : ['self', 'opponent'];
+  if (isPrivate && holder) viewers.push(holder);
+  const selection = reason !== 'summon' && !options.isDeckTop
+    && selectLocatedInstance(state, source, viewers);
+  if (selection) return selection;
   const card = state.cards.find(entry => entry.instanceId === source.instanceId);
   if (!card || !matchesLocation(card.location, source.location)) {
     return failOperation('instance-not-in-origin', source.instanceId, ['card', 'location']);
@@ -95,6 +134,13 @@ export function relocateCard(
   if (matchesLocation(card.location, to)) {
     return failOperation('location-unchanged', card.instanceId);
   }
+  if (to.zone === 'extraMonster' && reason !== 'summon'
+    && !(isField(card.location) && sharesSlot(card.location, to))) {
+    const evidence = reason === 'place' && options.cause === 'effect' ? options.placementEffect
+      : undefined;
+    const failure = checkExtraPlacement(card, catalog, evidence);
+    if (failure) return failure;
+  }
   if (isField(to)) {
     const failure = checkPlacement(state, card, to);
     if (failure) return failure;
@@ -103,24 +149,16 @@ export function relocateCard(
       state, card.instanceId, to.host, catalog, options.incomingHost,
     );
     if (failure) return failure;
-  } else if (to.player !== card.owner) {
+  } else if (to.player !== card.owner || (!options.isDeckTop && card.owner === null)) {
     const isTransfer = options.cause === 'effect' && (
       (reason === 'addToHand' && to.zone === 'hand') || (reason === 'place' && to.zone === 'deck')
     );
+    if (!isTransfer && !card.owner) return failOperation('card-owner-unknown', card.instanceId);
     if (!isTransfer) return failOperation('destination-owner-mismatch', card.instanceId);
   }
   if (reason !== 'summon') {
     const failure = checkMoveRules(card, to, reason, catalog, options.cause, options.replacedBy);
     if (failure) return failure;
   }
-  if (isField(card.location) && !isField(to)) {
-    state.retiredOccurrences = [...state.retiredOccurrences ?? [], card.location.occurrenceId];
-  }
-  if (card.location.zone === 'deck') {
-    updateDeck(state, card.location.player, card.instanceId, false);
-  }
-  if (to.zone === 'deck') updateDeck(state, to.player, card.instanceId, true);
-  const knownTo = getViewers(card, to);
-  const moved = { ...card, location: to, knownTo };
-  state.cards = state.cards.map(entry => entry === card ? moved : entry);
+  return commitLocation(state, card, to, options.isDeckTop);
 }

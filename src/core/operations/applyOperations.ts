@@ -1,8 +1,11 @@
 import type { Catalog } from '../catalog/definitions';
-import type { NodeId } from '../identifiers';
+import type { LinkId, NodeId } from '../identifiers';
 import type { Diagnostic } from '../judgment/judgment';
 import type { GameState } from '../state/gameState';
-import { matchesLocation, matchesOccurrence } from '../state/locations';
+import { matchesOccurrence } from '../state/locations';
+import { applyReveal } from './deckObservations';
+import { applyShuffle } from './applyShuffle';
+import { applyBanishTop, applyDraw } from './takeDeckTop';
 import { applySummon } from './applySummon';
 import { failOperation, type OperationFailure } from './operationMessages';
 import type { RecordedOperation } from './operations';
@@ -40,19 +43,14 @@ function applyDetach(state: GameState, operation: Operation<'detach'>, catalog: 
   return relocateCard(state, { instanceId: material, location }, to, 'material', catalog);
 }
 
-function applyReveal(state: GameState, operation: Operation<'reveal'>) {
-  const { card, toPlayer } = operation;
-  const source = state.cards.find(entry => entry.instanceId === card.instanceId);
-  if (!source || !matchesLocation(source.location, card.location)) {
-    return failOperation('instance-not-in-origin', card.instanceId, ['card', 'location']);
+function applyEffectNegation(state: GameState, linkId: LinkId) {
+  const chain = state.chain;
+  const target = chain?.links.find(entry => entry.link.id === linkId);
+  if (!chain || target?.status !== 'pending') {
+    return failOperation('pending-link-missing', linkId, ['linkId']);
   }
-  if (operation.observedInstanceId !== undefined || source.identity.kind === 'unresolved') {
-    return failOperation('operation-unsupported', 'reveal.observedInstanceId');
-  }
-  if (!source.knownTo.includes(toPlayer)) {
-    const revealed = { ...source, knownTo: [...source.knownTo, toPlayer] };
-    state.cards = state.cards.map(entry => entry === source ? revealed : entry);
-  }
+  state.chain = { ...chain, links: chain.links.map(entry =>
+    entry === target ? { ...entry, status: 'effectNegated' } : entry) };
 }
 
 function applyPayment(state: GameState, operation: Operation<'payLifePoints'>) {
@@ -67,11 +65,15 @@ function applyPayment(state: GameState, operation: Operation<'payLifePoints'>) {
 
 function applyOperation(state: GameState, operation: RecordedOperation, catalog: Catalog) {
   switch (operation.kind) {
+    case 'shuffle': return applyShuffle(state, operation);
+    case 'draw': return applyDraw(state, operation, catalog);
+    case 'banishTop': return applyBanishTop(state, operation, catalog);
     case 'move': return applyMove(state, operation, catalog);
     case 'summon': return applySummon(state, operation, catalog);
     case 'attach': return applyAttach(state, operation, catalog);
     case 'detach': return applyDetach(state, operation, catalog);
     case 'reveal': return applyReveal(state, operation);
+    case 'negateEffect': return applyEffectNegation(state, operation.linkId);
     case 'payLifePoints': return applyPayment(state, operation);
     default: return failOperation('operation-unsupported', operation.kind);
   }

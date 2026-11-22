@@ -16,7 +16,8 @@ export type BranchPremise = {
 type HandLocation = Extract<Location, { zone: 'hand' }>;
 
 /** 手札の使用可否は表示名と独立して保存する。 */
-export type LandingCard = CardInstance & { displayName: string } & (
+export type LandingCard = Pick<CardInstance, 'instanceId' | 'identity'>
+  & { owner: GameState['cards'][number]['owner']; displayName: string } & (
   | { location: HandLocation; use: HandUse }
   | { location: Exclude<Location, HandLocation>; use?: never }
 );

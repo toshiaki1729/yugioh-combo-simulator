@@ -1,4 +1,5 @@
 import { expect, expectTypeOf, it } from 'vitest';
+import { applyOperations, createInitialState, decodeRecordedOperation } from '../../src/core';
 import type {
   BranchPremise, ClauseOutcome, GameState, InstanceId, Opening, PlayerState,
   RecordedOperation, RestrictionDefinition, Selector,
@@ -35,6 +36,27 @@ it('binds a reveal to one of two unresolved draws and checks both instance refer
   expect(checkReferences([reveal, ...draws])).toEqual([{ nodeId, instanceId: results[1] }]);
   expect(checkReferences([...draws, { ...reveal, observedInstanceId: 'instance:absent' }]))
     .toEqual([{ nodeId, instanceId: 'instance:absent' }]);
+});
+
+it('replays the same implicit unknown shuffle that passes the route reference checker', () => {
+  const opening = mediusArchive.openings[0];
+  const candidates = opening.remaining.main.slice(0, 2).map(card => card.instanceId);
+  const resultId = 'instance:hidden-draw';
+  const operations = [
+    { kind: 'draw', player: 'self', results: [{ kind: 'unknown', resultId, candidates }] },
+    { kind: 'shuffle', player: 'self', outcome: 'unknown' },
+  ] as const satisfies ClauseOutcome['operations'];
+  expect(checkReferences(operations)).toEqual([]);
+  const decoded = operations.map(record => {
+    const result = decodeRecordedOperation(JSON.parse(JSON.stringify(record)));
+    if (!result.ok) throw new Error(result.diagnostic.reason);
+    return result.value;
+  });
+  const applied = applyOperations(createInitialState(opening), decoded, { catalog: { cards: [], evidence: [] }, nodeId });
+  expect(applied.ok).toBe(true);
+  if (applied.ok) expect(applied.value.players.self.remainingDeckCount).toBe(opening.remaining.main.length - 1);
+  const { player } = operations[1];
+  expect(decodeRecordedOperation({ kind: 'shuffle', player, outcome: 'sampled' }).ok).toBe(false);
 });
 
 it('records a Special Summon filter with alternative name, archetype and Extra Deck exceptions', () => {

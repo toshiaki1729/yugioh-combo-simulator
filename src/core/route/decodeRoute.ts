@@ -23,7 +23,7 @@ const decodeBranchPremise: Decoder<BranchPremise> = variants('kind', {
   assumeAttributes: { instanceId, attributes: decodeCardAttributes },
 });
 
-const namedCard = { ...cardFields, displayName: readString };
+const namedCard = { ...cardFields, owner: nullable(player), displayName: readString };
 const handCard = object({
   ...namedCard, location: object({ zone: literals('hand'), player }), use: handUse,
 });

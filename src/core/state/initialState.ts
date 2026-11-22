@@ -58,10 +58,15 @@ function placeOpeningCards(opening: Opening): StateCard[] {
 
 /** 保存した初手だけから、先攻 1 ターン目のメインフェイズ 1 の盤面を作る。乱数は使わない。 */
 export function createInitialState(opening: Opening): GameState {
+  const cards = placeOpeningCards(opening);
+  const hidden = cards.filter(card => ['deck', 'hand'].includes(card.location.zone));
+  const main = hidden.map(card => card.instanceId);
   return {
     turn: FIRST_TURN, turnPlayer: 'self', phase: 'main1',
     players: { self: createSelfState(opening), opponent: createOpponentState() },
-    cards: placeOpeningCards(opening),
+    cards: cards.map(card => hidden.includes(card) ? { ...card, possibleInstances: {
+      actual: [card.instanceId], self: [card.instanceId], opponent: main,
+    } } : card),
     reserved: opening.hand.filter(entry => entry.use === 'reserved')
       .map(entry => entry.card.instanceId),
     chain: null, window: null, pendingTriggers: [], usages: [], declarations: [],

@@ -4,7 +4,8 @@ import type {
 } from './cards';
 import type { Decoder } from '../decoding/decoder';
 import {
-  array, literals, object, optional, readBoolean, readCount, readPositive, readString, variants,
+  array, literals, nullable, object, optional, readBoolean, readCount, readPositive,
+  readString, variants,
 } from '../decoding/decoder';
 import { face, instanceId, occurrenceId, player, strings } from '../decoding/vocabulary';
 
@@ -41,11 +42,16 @@ const placements = {
   spellTrap: { ...field, ...slotFields.spellTrap, position: literals('spellTrap', 'pendulum') },
   fieldSpell: { ...field, ...slotFields.fieldSpell, position: literals('spellTrap') },
 };
+/** 効果の指示で移動するエクストラモンスターゾーンの枠を読む。 */
+const decodeExtraMonsterPlacement = object({
+  zone: literals('extraMonster'), ...placements.extraMonster,
+});
 /** 場の枠に応じた表示形式とコントローラーを読む。 */
 const decodeFieldPlacement: Decoder<FieldPlacement> = variants('zone', {}, placements);
 const nonHandZones = {
   ...placements, material: { host: decodeFieldOccurrence }, deck: { player },
-  graveyard: { player }, side: { player }, extra: { player, face }, banished: { player, face },
+  graveyard: { player }, side: { player }, extra: { player, face },
+  banished: { player: nullable(player), face },
 };
 const zoneFields = { ...nonHandZones, hand: { player } };
 const zone = literals(...Object.keys(zoneFields) as (keyof typeof zoneFields)[]);
@@ -55,6 +61,7 @@ const decodeLocation: Decoder<Location> = variants('zone', {}, zoneFields);
 const decodeLocatedCard: Decoder<LocatedCard> = object({ instanceId, location: decodeLocation });
 
 export {
-  cardFields, decodeCardAttributes, decodeCardIdentity, decodeCardInstance, decodeFieldOccurrence,
+  cardFields, decodeCardAttributes, decodeCardIdentity, decodeCardInstance,
+  decodeExtraMonsterPlacement, decodeFieldOccurrence,
   decodeFieldPlacement, decodeFieldSlot, decodeLocatedCard, decodeLocation, nonHandZones, zone,
 };

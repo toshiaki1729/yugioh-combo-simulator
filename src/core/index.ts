@@ -16,6 +16,8 @@ export {
   createFieldOccurrenceId, EXTRA_MONSTER_ZONE_COUNT, MAIN_MONSTER_ZONE_COUNT, SPELL_TRAP_ZONE_COUNT,
 } from './state/locations';
 export type * from './route/route';
+export { queryDeckPresence, type DeckPresence } from './state/queryDeckPresence';
+export { MAX_IDENTITY_LAYOUTS } from './state/layoutBounds';
 export type * from './state/cards';
 export type * from './state/gameState';
 export { decodeArchiveIndex } from './archive/decodeIndex';

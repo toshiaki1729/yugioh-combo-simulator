@@ -14,7 +14,7 @@ export interface DeckKnowledge {
 /** どの枠を消費したかが不明なら候補集合ごと残す。 */
 export type CardOutcome =
   | { kind: 'sampled' | 'specified'; instanceId: InstanceId }
-  | { kind: 'unknown'; resultId: InstanceId; candidates: readonly InstanceId[] };
+  | { kind: 'unknown'; resultId: InstanceId; candidates: readonly InstanceId[]; owner?: Player };
 
 /** 回数を共有する範囲と、その回数を使う側。 */
 export type UsageSubject = { player: Player; policyKey: string } & (
@@ -49,8 +49,11 @@ export interface ActiveRestriction {
 /** 節の実行結果。抽選を含め、再生時にもう一度選ぶ値は持たない。 */
 export type RecordedOperation =
   | ({ kind: 'move'; card: LocatedCard; cause: MoveCause } & (
-      | { reason: MoveReason; to: Location; replacedBy?: never }
-      | { reason: 'discard'; to: Location & { zone: 'banished' };
+      | { reason: MoveReason; to: Location; replacedBy?: never; placementEffect?: never }
+      | { reason: 'place'; cause: 'effect'; to: FieldPlacement & { zone: 'extraMonster' };
+          placementEffect: { effect: EffectReference; clauseKey: string; actor?: Player };
+          replacedBy?: never }
+      | { reason: 'discard'; to: Location & { zone: 'banished' }; placementEffect?: never;
           replacedBy: { cause: 'effect'; evidenceId: string } }
     ))
   | ({ kind: 'summon'; card: LocatedCard; to: FieldPlacement;
@@ -62,7 +65,8 @@ export type RecordedOperation =
   | { kind: 'reveal'; card: LocatedCard; toPlayer: Player; observedInstanceId?: InstanceId }
   | { kind: 'draw'; player: Player; results: readonly CardOutcome[] }
   | { kind: 'banishTop'; player: Player; face: 'up' | 'down'; results: readonly CardOutcome[] }
-  | { kind: 'shuffle'; player: Player; outcome: 'sampled' | 'specified' | 'unknown';
+  | { kind: 'shuffle'; player: Player; outcome: 'unknown'; order?: DeckKnowledge }
+  | { kind: 'shuffle'; player: Player; outcome: 'sampled' | 'specified';
       order: DeckKnowledge }
   | { kind: 'payLifePoints'; player: Player; amount: number }
   | { kind: 'declareName'; player: Player; historyKey: string; konamiId: number }

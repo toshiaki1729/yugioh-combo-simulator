@@ -32,7 +32,8 @@ function permitsMove(reason: MoveReason, from: Location, to: Location, cause?: M
 
 /** 移動の理由と具体的な移動先を照合し、行き先を変える共通ルールも確認する。 */
 export function checkMoveRules(
-  card: LocatedCard & CardInstance, to: Location, reason: MoveReason, catalog: Catalog,
+  card: LocatedCard & Pick<CardInstance, 'identity'>, to: Location, reason: MoveReason,
+  catalog: Catalog,
   cause?: MoveCause, replacedBy?: Replacement,
 ) {
   const from = card.location;

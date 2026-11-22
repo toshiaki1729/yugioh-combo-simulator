@@ -111,17 +111,15 @@ it('locates an unsupported operation inside the calling clause and rolls back ea
   const state = openBoard();
   const operations: RecordedOperation[] = [
     { kind: 'payLifePoints', player: 'self', amount: 250 },
-    { kind: 'draw', results: [], player: 'self' },
+    { kind: 'negateActivation', linkId: 'link:a' },
   ];
   expect(applyOperations(state, operations, { ...context, path: ['clauses', 2, 'operations'] }))
     .toMatchObject({ ok: false, status: '自動判定未対応', diagnostic: {
-      code: 'operation-unsupported', detail: 'draw', path: ['clauses', 2, 'operations', 1],
+      code: 'operation-unsupported', detail: 'negateActivation', path: ['clauses', 2, 'operations', 1],
     } });
   expect(state.players.self.lifePoints).toBe(8000);
   for (const operation of [
-    { kind: 'shuffle', player: 'self', outcome: 'unknown', order: { knownTop: [], knownBottom: [], unordered: [] } },
-    { kind: 'banishTop', player: 'self', face: 'down', results: [] },
-    { kind: 'negateEffect', linkId: 'link:a' },
+    { kind: 'negateActivation', linkId: 'link:a' },
     { kind: 'declareName', player: 'self', historyKey: 'x', konamiId: 1 },
   ] satisfies RecordedOperation[]) {
     expectFailure(state, [operation], 'operation-unsupported', '自動判定未対応');

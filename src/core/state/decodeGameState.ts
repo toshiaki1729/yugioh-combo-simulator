@@ -1,9 +1,14 @@
-import type { GameState, PlayerState } from './gameState';
-import type { Decoder } from '../decoding/decoder';
+import type { GameState, IdentityLayout, PlayerState } from './gameState';
+import { fail } from '../decoding/messages';
+import { getCandidates, pruneCandidates } from './instanceAssignments';
+import { collectLayouts, MAX_IDENTITY_LAYOUTS, projectCandidates } from './layoutBounds';
+import { projectOrders, type View } from './identityLayouts';
+import { getCertainResultOwners, retainResultOwners } from './resultOwners';
+import type { Decoder, RecordPath } from '../decoding/decoder';
 import { decodeEffectReference } from '../catalog/decodeDefinitions';
 import { decodeDeckRegistration } from '../deck/decodeDeck';
 import {
-  array, nullable, object, optional, readCount, readPositive, readString, uniqueArray,
+  array, literals, nullable, object, optional, readCount, readPositive, readString, uniqueArray,
 } from '../decoding/decoder';
 import {
   duration, instanceId, nodeId, occurrenceId, phase, player, strings,
@@ -13,7 +18,7 @@ import {
   decodeActiveRestriction, decodeDeckKnowledge, decodeUsageCommitment, decodeUsageSubject,
 } from '../operations/decodeOperations';
 import {
-  cardFields, decodeFieldOccurrence, decodeLocatedCard, decodeLocation,
+  cardFields, decodeCardInstance, decodeFieldOccurrence, decodeLocatedCard, decodeLocation,
 } from './decodeCards';
 
 /** プレイヤーの残り回数と、各プレイヤーが知るデッキの順序を読む。 */
@@ -21,6 +26,7 @@ const decodePlayerState: Decoder<PlayerState> = object({
   registeredDeck: nullable(decodeDeckRegistration), lifePoints: readCount,
   normalSummonsRemaining: readCount, remainingDeckCount: nullable(readCount),
   deckKnowledgeByViewer: object({ self: decodeDeckKnowledge, opponent: decodeDeckKnowledge }),
+  recordedDeckOrder: optional(decodeDeckKnowledge),
 });
 
 const histories = {
@@ -30,12 +36,27 @@ const histories = {
     konamiId: readPositive })),
   restrictions: uniqueArray(decodeActiveRestriction, entry => entry.id, ['id']),
 };
-const stateCard = object({ ...cardFields, location: decodeLocation, knownTo: array(player) });
+const candidates = uniqueArray(instanceId, id => id);
+const order = object({ knownTop: array(readCount), unordered: array(readCount),
+  knownBottom: array(readCount) });
+const layouts = array(object({ domains: array(candidates), bindings: array(candidates),
+  orders: object({ self: order, opponent: order }) }));
+const stateCard = object({ ...cardFields, owner: nullable(player), location: decodeLocation,
+  knownTo: array(player),
+  possibleInstances: optional(object({ actual: candidates, self: candidates,
+    opponent: candidates })),
+});
 /** 再生を行わず盤面の各記録を読む。 */
-const decodeGameState: Decoder<GameState> = object({
+const readState: Decoder<GameState> = object({
   turn: readPositive, turnPlayer: player, phase,
   players: object({ self: decodePlayerState, opponent: decodePlayerState }),
   cards: uniqueArray(stateCard, card => card.instanceId, ['instanceId']),
+  layouts: optional(object({ actual: layouts, self: layouts, opponent: layouts })),
+  limitedViews: optional(uniqueArray(literals('actual', 'self', 'opponent'), view => view)),
+  resultOwners: optional(uniqueArray(object({ resultId: instanceId, owner: player }),
+    entry => entry.resultId, ['resultId'])),
+  identitySources: optional(uniqueArray(decodeCardInstance,
+    card => card.instanceId, ['instanceId'])),
   retiredOccurrences: optional(uniqueArray(occurrenceId, id => id)),
   reserved: array(instanceId), chain: nullable(decodeChainState),
   window: nullable(decodeResponseWindow),
@@ -43,5 +64,106 @@ const decodeGameState: Decoder<GameState> = object({
   ...histories, negatedEffects: array(object({ occurrence: decodeFieldOccurrence, duration })),
   assumptions: strings, manualNodeIds: array(nodeId),
 });
+
+function checkDomains(rows: IdentityLayout['domains'], originals: ReadonlySet<string>,
+  at: RecordPath) {
+  if (rows.length !== originals.size || rows.some(row => row.some(id => !originals.has(id)))) {
+    return fail('invalid-identity-layout', at);
+  }
+  const feasible = pruneCandidates(rows);
+  if (!feasible) return fail('invalid-identity-layout', at);
+  const slot = rows.findIndex((row, i) => row.length !== feasible[i].length);
+  if (slot >= 0) return fail('invalid-identity-layout', [...at, slot]);
+}
+
+function checkLayout(state: GameState, layout: IdentityLayout, originals: ReadonlySet<string>,
+  issued: ReadonlySet<string>, here: RecordPath) {
+  const domains = checkDomains(layout.domains, originals, [...here, 'domains']);
+  if (domains) return domains;
+  const bindings = layout.bindings.flat();
+  if (layout.bindings.length !== state.cards.length || bindings.length !== issued.size
+    || new Set(bindings).size !== bindings.length
+    || bindings.some(id => !issued.has(id) || originals.has(id))) {
+    return fail('invalid-identity-layout', [...here, 'bindings']);
+  }
+  for (const owner of ['self', 'opponent'] as const) {
+    const order = layout.orders[owner];
+    const slots = [...order.knownTop, ...order.unordered, ...order.knownBottom];
+    const deck = state.cards.flatMap((card, i) => card.location.zone === 'deck'
+      && card.location.player === owner ? [i] : []);
+    if (deck.length !== slots.length || deck.some(i => !slots.includes(i))) {
+      return fail('invalid-identity-layout', [...here, 'orders', owner]);
+    }
+  }
+}
+
+function checkProjection(state: GameState, view: View, originals: ReadonlySet<string>,
+  path: RecordPath) {
+  const limited = state.limitedViews?.includes(view);
+  const entries = state.layouts?.[view];
+  if (!entries?.length && !limited && state.layouts) {
+    return fail('invalid-identity-layout', [...path, 'layouts', view]);
+  }
+  const rows = state.cards.map(card => getCandidates(card, view));
+  const invalid = checkDomains(rows, originals, [...path, 'cards']);
+  if (invalid) return invalid;
+  if (!entries?.length) return;
+  const exact = projectCandidates(entries);
+  const slot = rows.findIndex((row, i) => exact[i].some(id => !row.includes(id))
+    || (!limited && row.length !== exact[i].length));
+  if (slot >= 0) {
+    return fail('invalid-identity-layout', [...path, 'cards', slot, 'possibleInstances', view]);
+  }
+}
+
+/** 割り当てを読み戻す時点で、各候補が少なくとも一つの完全な割り当てに含まれるか確かめる。 */
+const decodeGameState: Decoder<GameState> = (input, path = []) => {
+  const result = readState(input, path);
+  if (!result.ok) return result;
+  const state = result.value;
+  const { layouts, cards, identitySources } = state;
+  if (!layouts && (state.limitedViews?.length || state.resultOwners?.length)) {
+    return fail('invalid-identity-layout', [...path, 'layouts']);
+  }
+  if (!layouts && !cards.some(card => card.possibleInstances)) return result;
+  const originals = new Set((identitySources ?? cards).map(card => card.instanceId));
+  if (originals.size !== cards.length) {
+    return fail('invalid-identity-layout', [...path, 'identitySources']);
+  }
+  const issued = new Set(layouts?.actual[0]?.bindings.flat());
+  for (const view of ['actual', 'self', 'opponent'] as const) {
+    const entries = layouts?.[view] ?? [];
+    const limited = state.limitedViews?.includes(view);
+    const expected = view === 'actual' ? 1 : 0;
+    if (limited && (entries.length !== expected
+      || cards.some(card => !card.possibleInstances))) {
+      return fail('invalid-identity-layout', [...path, 'layouts', view]);
+    }
+    for (const [index, layout] of entries.entries()) {
+      const at = [...path, 'layouts', view, index];
+      const invalid = checkLayout(state, layout, originals, issued, at);
+      if (invalid) return invalid;
+    }
+    const invalid = checkProjection(state, view, originals, path);
+    if (invalid) return invalid;
+    if (view === 'actual' && state.resultOwners?.length) {
+      const known = getCertainResultOwners(state, entries);
+      const index = state.resultOwners.findIndex(({ resultId, owner }) =>
+        known.get(resultId) !== owner);
+      if (index >= 0) return fail('invalid-identity-layout', [...path, 'resultOwners', index]);
+    }
+    // 旧形式で上限を超えていた場合も、その時点の全候補を確認してから縮約する。
+    if (layouts && entries.length > MAX_IDENTITY_LAYOUTS) {
+      const compact = collectLayouts(state, view, entries, false, layout => [layout]);
+      if (compact.limited && view === 'actual') retainResultOwners(state, entries);
+      if (compact.limited) state.limitedViews = [...state.limitedViews ?? [], view];
+      layouts[view] = compact.limited && view !== 'actual' ? [] : compact.layouts;
+    }
+  }
+  if (state.limitedViews?.length) {
+    for (const owner of ['self', 'opponent'] as const) projectOrders(state, owner);
+  }
+  return result;
+};
 
 export { decodeGameState, decodePlayerState, histories };

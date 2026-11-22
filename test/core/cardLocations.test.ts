@@ -29,6 +29,11 @@ it('shares both Extra Monster Zones across controllers and keeps them separate f
   const field = { zone: 'extraMonster', slot: 0, face: 'up', position: 'attack', controller: 'self',
     occurrenceId: monster(first).occurrenceId } as const;
   const occupied = apply(state, summon(first, field, 'special'));
+  const placed = occupied.cards.find(card => card.instanceId === first.instanceId)!;
+  const defense = { ...field, position: 'defense' } as const;
+  const turned = apply(occupied, move(placed, defense, 'place', 'rule'));
+  expect(turned.cards.find(card => card.instanceId === first.instanceId)?.location).toEqual(defense);
+  expectFailure(occupied, [move(placed, { ...defense, slot: 1 }, 'place', 'rule')], 'move-action-invalid');
   const other = { ...field, controller: 'opponent', occurrenceId: monster(second).occurrenceId } as const;
   expectFailure(occupied, [summon(second, other, 'special')], 'field-slot-occupied');
   expectFailure(occupied, [summon(second, { ...other, slot: 2 }, 'special')], 'field-slot-invalid');
@@ -192,3 +197,12 @@ it.each(['normal', 'special', 'fusion', 'synchro', 'xyz', 'link', 'pendulum', 'r
     expect(result.value.cards.find(entry => entry.instanceId === card.instanceId)?.location).toEqual(to);
     expect(result.value.players.self.normalSummonsRemaining).toBe(method === 'normal' ? 0 : 1);
   });
+
+it('rejects an ordinary place into an Extra Monster Zone', () => {
+  const state = openBoard();
+  const card = state.cards[0];
+  const field = apply(state, summon(card, monster(card), 'normal'));
+  const to = { zone: 'extraMonster', slot: 0, position: 'attack', face: 'up',
+    controller: 'self', occurrenceId: monster(card).occurrenceId } as const;
+  expectFailure(field, [move(field.cards[0], to, 'place', 'effect')], 'move-action-invalid');
+});

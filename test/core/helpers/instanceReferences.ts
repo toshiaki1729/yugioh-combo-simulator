@@ -52,7 +52,7 @@ function getOperationReferences(operation: RecordedOperation): InstanceId[] {
     ];
     case 'banishTop':
     case 'draw': return operation.results.flatMap(getOutcomeReferences);
-    case 'shuffle': return getOrderReferences(operation.order);
+    case 'shuffle': return operation.order ? getOrderReferences(operation.order) : [];
     case 'negateInstance': return [operation.occurrence.instanceId];
     case 'applyRestriction': return getLocatedReferences(operation.restriction.source);
     case 'usage': return getUsageReferences(operation.subject);

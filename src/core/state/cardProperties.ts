@@ -24,5 +24,44 @@ export function readCardProperties(identity: CardIdentity, catalog: Catalog) {
     if (types && (attributes?.hasCompleteMonsterTypes ?? identity.kind === 'known')) return false;
     return undefined;
   }
-  return { isMonster, hasType };
+  return { attributes, isMonster, hasType };
+}
+
+/** 既知の不一致を優先し、不明な属性だけが残れば未確認とする。 */
+export function matchCardAttributes(
+  identity: CardIdentity, required: CardAttributes, catalog: Catalog,
+): boolean | undefined {
+  const { attributes, isMonster, hasType } = readCardProperties(identity, catalog);
+  const checks: (boolean | undefined)[] = [];
+  if (required.kinds?.length) {
+    const kinds = isMonster === true ? ['monster' as const] : attributes?.kinds;
+    const permitted = kinds?.filter(kind => required.kinds!.includes(kind));
+    if (kinds?.length && permitted?.length === 0) return false;
+    checks.push(kinds?.length && permitted?.length === kinds.length ? true : undefined);
+  }
+  if (required.monsterTypes?.length && isMonster === false) return false;
+  for (const type of required.monsterTypes ?? []) checks.push(hasType(type));
+  if (required.hasCompleteMonsterTypes) {
+    if (attributes?.monsterTypes?.some(type => !required.monsterTypes?.includes(type))) {
+      return false;
+    }
+    const complete = attributes?.hasCompleteMonsterTypes ?? identity.kind === 'known';
+    if (!attributes?.monsterTypes || !complete) {
+      checks.push(undefined);
+    }
+  }
+  for (const key of ['attribute', 'race', 'rank', 'level'] as const) {
+    if (required[key] !== undefined) {
+      checks.push(attributes?.[key] === undefined ? undefined : required[key] === attributes[key]);
+    }
+  }
+  for (const key of ['archetypes', 'linkArrows'] as const) {
+    for (const entry of required[key] ?? []) {
+      const list = attributes?.[key];
+      if (list?.includes(entry)) checks.push(true);
+      else checks.push(list && identity.kind === 'known' ? false : undefined);
+    }
+  }
+  if (checks.includes(false)) return false;
+  return checks.includes(undefined) ? undefined : true;
 }

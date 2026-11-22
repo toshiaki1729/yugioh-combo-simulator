@@ -6,6 +6,8 @@ import type { GameState } from '../state/gameState';
 import { matchesLocation, matchesOccurrence } from '../state/locations';
 import type { RecordedOperation } from './operations';
 import { failOperation } from './operationMessages';
+import { findEffectClause } from './effectPlacement';
+import { selectLocatedInstance } from './deckObservations';
 import { relocateCard } from './relocateCard';
 
 type Summon = Extract<RecordedOperation, { kind: 'summon' }>;
@@ -16,11 +18,7 @@ function checkMonsterTreatment(
   catalog: Catalog,
 ) {
   const { effect, clauseKey } = treatment;
-  const definition = catalog.cards.find(card => card.konamiId === effect.konamiId)?.effects.find(
-    entry => entry.effectKey === effect.effectKey && entry.revision === effect.revision
-      && entry.domain === effect.domain && entry.printedLabel === effect.printedLabel,
-  );
-  const clause = definition?.clauses.find(entry => entry.key === clauseKey);
+  const clause = findEffectClause(catalog, effect, clauseKey);
   const card = operation.card;
   if (!clause || clause.capability === 'unsupported') {
     return failOperation('monster-treatment-unconfirmed', card.instanceId, ['asMonster']);
@@ -50,6 +48,7 @@ function checkSummon(state: GameState, operation: Summon, catalog: Catalog) {
   if ((to.zone !== 'monster' && to.zone !== 'extraMonster')
     || card.location.zone === 'monster' || card.location.zone === 'extraMonster'
     || (isExtraProcedure && card.location.zone !== 'extra')
+    || (to.zone === 'extraMonster' && card.location.zone !== 'extra')
     || (method === 'normal' && (card.location.zone !== 'hand' || to.zone !== 'monster'))) {
     return failOperation('summon-location-invalid', card.instanceId);
   }
@@ -106,6 +105,8 @@ function permitsMaterial(operation: Summon, material: Summon['materials'][number
 
 /** 素材を先に処理し、空いた枠に召喚できたときだけ通常召喚の回数を使う。 */
 export function applySummon(state: GameState, operation: Summon, catalog: Catalog) {
+  const selection = selectLocatedInstance(state, operation.card, ['self', 'opponent']);
+  if (selection) return selection;
   const invalid = checkSummon(state, operation, catalog);
   if (invalid) return invalid;
   const { card, method, to, materials } = operation;

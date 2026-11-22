@@ -12,7 +12,8 @@ import {
   withSummonTreatments,
 } from '../decoding/vocabulary';
 import {
-  decodeFieldOccurrence, decodeFieldPlacement, decodeLocatedCard, decodeLocation,
+  decodeExtraMonsterPlacement, decodeFieldOccurrence, decodeFieldPlacement, decodeLocatedCard,
+  decodeLocation,
 } from '../state/decodeCards';
 
 const instances = array(instanceId);
@@ -23,7 +24,7 @@ const decodeDeckKnowledge: Decoder<DeckKnowledge> = object({
 /** 未確定の結果では、候補をすべて残す。 */
 const decodeCardOutcome: Decoder<CardOutcome> = variants('kind', {}, {
   sampled: { instanceId }, specified: { instanceId },
-  unknown: { resultId: instanceId, candidates: instances },
+  unknown: { resultId: instanceId, candidates: instances, owner: optional(player) },
 });
 /** 回数制限を共有する対象に必要な参照を読む。 */
 const decodeUsageSubject: Decoder<UsageSubject> = variants('scope', {
@@ -61,14 +62,19 @@ const replacedDiscard = object({
   to: object({ zone: literals('banished'), player, face }),
   replacedBy: object({ cause: literals('effect'), evidenceId: readString }),
 });
+const extraPlacement = object({
+  kind: literals('move'), reason: literals('place'), cause: literals('effect'),
+  card, to: decodeExtraMonsterPlacement,
+  placementEffect: object({ effect: decodeEffectReference, clauseKey: readString,
+    actor: optional(player) }),
+});
 const operations = {
   move: { card, to, reason: moveReason, cause: moveCause },
   summon: { ...summon, method: summonMethod },
   attach: { card, host }, detach: { material: instanceId, host, to },
   reveal: { card, toPlayer: player, observedInstanceId: optional(instanceId) },
   draw: { player, results }, banishTop: { player, face, results },
-  shuffle: { player, outcome: literals('sampled', 'specified', 'unknown'),
-    order: decodeDeckKnowledge },
+  shuffle: { player, outcome: literals('sampled', 'specified'), order: decodeDeckKnowledge },
   payLifePoints: { player, amount: readPositive },
   declareName: { player, historyKey: readString, konamiId: readPositive },
   negateActivation: { linkId }, negateEffect: { linkId },
@@ -76,9 +82,15 @@ const operations = {
   applyRestriction: { restriction: decodeActiveRestriction },
   expireRestriction: { restrictionId: readString },
 };
+const shuffle = variants('outcome', { kind: literals('shuffle'), player }, {
+  unknown: { order: optional(decodeDeckKnowledge) },
+  sampled: { order: decodeDeckKnowledge }, specified: { order: decodeDeckKnowledge },
+});
 function withRecordedTreatments<T>(standard: Decoder<T>) {
   const withSummons = withSummonTreatments(standard, summon, asMonster);
-  return byPresence('replacedBy', replacedDiscard, withSummons);
+  const regular = byPresence('placementEffect', extraPlacement,
+    byPresence('replacedBy', replacedDiscard, withSummons));
+  return byPresence('outcome', shuffle, regular);
 }
 const decodeClauseOperation = withRecordedTreatments(variants('kind', {}, operations));
 /** 操作の種類に応じて、記録済みの引数と結果を読む。 */
