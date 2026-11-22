@@ -4,13 +4,14 @@ import type {
 } from './cards';
 import type { Decoder } from '../decoding/decoder';
 import {
-  array, literals, object, optional, readCount, readPositive, readString, variants,
+  array, literals, object, optional, readBoolean, readCount, readPositive, readString, variants,
 } from '../decoding/decoder';
 import { face, instanceId, occurrenceId, player, strings } from '../decoding/vocabulary';
 
 /** 無名枠について分かっている属性を読む。 */
 const decodeCardAttributes: Decoder<CardAttributes> = object({
   kinds: optional(array(literals('monster', 'spell', 'trap'))), monsterTypes: optional(strings),
+  hasCompleteMonsterTypes: optional(readBoolean),
   archetypes: optional(strings), race: optional(readString), attribute: optional(readString),
   level: optional(readCount), rank: optional(readCount), linkArrows: optional(strings),
 });

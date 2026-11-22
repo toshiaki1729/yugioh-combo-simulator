@@ -10,6 +10,11 @@ export type * from './identifiers';
 export type * from './judgment/judgment';
 export type * from './manual/manual';
 export type * from './operations/operations';
+export { applyOperations, type OperationContext, type OperationResult }
+  from './operations/applyOperations';
+export {
+  createFieldOccurrenceId, EXTRA_MONSTER_ZONE_COUNT, MAIN_MONSTER_ZONE_COUNT, SPELL_TRAP_ZONE_COUNT,
+} from './state/locations';
 export type * from './route/route';
 export type * from './state/cards';
 export type * from './state/gameState';

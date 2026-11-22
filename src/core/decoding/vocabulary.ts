@@ -1,4 +1,6 @@
-import { array, identifier, literals, readString } from './decoder';
+import {
+  array, byPresence, identifier, literals, object, readString, type Decoder,
+} from './decoder';
 
 const instanceId = identifier('instance');
 const occurrenceId = identifier('occurrence');
@@ -17,10 +19,21 @@ const duration = literals('endOfTurn', 'whileOnField', 'whileFaceUp', 'endOfChai
 const summonMethod = literals('normal', 'special', 'fusion', 'synchro', 'xyz', 'link', 'pendulum',
   'ritual');
 const moveReason = literals('discard', 'send', 'destroy', 'release', 'material', 'addToHand',
-  'return', 'banish');
+  'return', 'banish', 'place');
+const treatedAsSummon = literals('xyz', 'fusion', 'synchro', 'link', 'ritual');
 const moveCause = literals('cost', 'effect', 'rule', 'summonMaterial');
+
+// 特殊召喚だけに指定できる項目は、効果定義と操作記録で同じ方法で読み分ける。
+function withSummonTreatments<T, F extends Record<string, Decoder<unknown>>, M>(
+  standard: Decoder<T>, fields: F, asMonster: Decoder<M>,
+) {
+  const special = { ...fields, kind: literals('summon'), method: literals('special') };
+  return byPresence('asMonster', object({ ...special, asMonster }),
+    byPresence('treatedAs', object({ ...special, treatedAs: treatedAsSummon }), standard));
+}
 
 export {
   branchId, chainId, clausePhase, duration, face, handUse, instanceId, linkId, moveCause,
-  moveReason, nodeId, occurrenceId, phase, player, strings, summonMethod, windowId,
+  moveReason, nodeId, occurrenceId, phase, player, strings, summonMethod, treatedAsSummon, windowId,
+  withSummonTreatments,
 };

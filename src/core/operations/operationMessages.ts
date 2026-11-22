@@ -1,0 +1,82 @@
+import type { Diagnostic, JudgmentStatus } from '../judgment/judgment';
+import type { FieldPlacement } from '../state/cards';
+import {
+  EXTRA_MONSTER_ZONE_COUNT, MAIN_MONSTER_ZONE_COUNT, SPELL_TRAP_ZONE_COUNT,
+} from '../state/locations';
+
+const messages = {
+  'instance-not-in-origin': (detail: string) => `指定した移動元にカード（${detail}）がありません。`,
+  'field-slot-invalid': (description: string) => description,
+  'field-slot-occupied': (detail: string) => `指定したゾーンにはすでにカード（${detail}）があります。`,
+  'field-occurrence-invalid': (card: string) => `カード（${card}）が場に出たときの識別子が記録と合いません。`,
+  'destination-owner-mismatch': (detail: string) => `カード（${detail}）の移動先は持ち主の領域を指定してください。`,
+  'location-unchanged': (detail: string) => `カード（${detail}）の移動元と移動先が同じです。`,
+  'normal-summon-exhausted': (detail: string) => `カード（${detail}）を通常召喚する回数が残っていません。`,
+  'summon-location-invalid': (detail: string) => `カード（${detail}）の召喚元か召喚先のゾーンが正しくありません。`,
+  'summon-material-invalid': (detail: string) => `カード（${detail}）を指定した素材として処理できません。`,
+  'life-point-payment-invalid': (detail: string) => `指定したライフポイントを支払えません（支払額／残りの LP：${detail}）。`,
+  'material-host-invalid': (detail: string) => `素材を重ねるモンスター（${detail}）が指定した状態で場にいません。`,
+  'material-not-attached': (detail: string) => `素材（${detail}）は指定したモンスターに重なっていません。`,
+  'material-host-left': (detail: string) => `場を離れるモンスターの素材（${detail}）の移動先を指定してください。`,
+  'pendulum-must-enter-extra': (detail: string) => `場を離れるペンデュラムモンスター（${detail}）はエクストラデッキに表側で置きます。`,
+  'extra-deck-destination-invalid': (detail: string) => `この移動でカード（${detail}）をエクストラデッキに置くことはできません。`,
+  'pendulum-type-unknown': (detail: string) => `カード（${detail}）がペンデュラムモンスターかどうか分かりません。`,
+  'pendulum-scale-type-invalid': (card: string) =>
+    `カード（${card}）はペンデュラムモンスターではないため、ペンデュラムゾーンに置けません。`,
+  'replacement-evidence-missing': (card: string) => `カード（${card}）を捨てる際に、墓地へ送る代わりに除外する根拠を確認できません。`,
+  'monster-treatment-unconfirmed': (card: string) => `カード（${card}）をモンスターとして特殊召喚する効果の定義を確認できません。`,
+  'operation-unsupported': (detail: string) => `操作「${detail}」の再生にはまだ対応していません。`,
+  'side-deck-in-duel': (card: string) => `デュエル中はカード（${card}）をサイドデッキに出し入れできません。`,
+  'return-destination-invalid': (card: string) => `カード（${card}）の種類と戻す先が合いません。エクストラデッキのモンスターは裏側でエクストラデッキに戻します。`,
+  'extra-deck-type-unknown': (card: string) => `カード（${card}）がエクストラデッキのモンスターかどうか分かりません。`,
+  'move-action-invalid': (card: string) => `カード（${card}）の移動元か移動先が、記録された移動の理由と合いません。`,
+  'summon-materials-missing': (card: string) => `カード（${card}）の召喚方法に必要な素材が不足しています。`,
+  'summon-type-invalid': (card: string) => `カード（${card}）の種類では指定した召喚方法を使えません。`,
+  'summon-type-unknown': (card: string) => `カード（${card}）が指定した召喚方法に対応する種類かどうか分かりません。`,
+  'material-host-type-invalid': (card: string) => `重ね先のカード（${card}）はエクシーズモンスターではありません。`,
+  'material-host-type-unknown': (card: string) => `重ね先のカード（${card}）がエクシーズモンスターかどうか分かりません。`,
+  'duel-ended': () => 'LP が 0 になったため、これ以上操作できません。',
+} as const;
+
+type FailureStatus = Extract<JudgmentStatus, '情報不足' | '自動判定未対応' | 'ルール上不可能'>;
+
+/** 操作を適用できなかった箇所と判定。 */
+export interface OperationFailure {
+  ok: false;
+  status: FailureStatus;
+  diagnostic: Diagnostic;
+}
+
+/** 呼び出し側で、操作内の位置に節や手順の位置を付け足せる。 */
+export function failOperation(
+  code: keyof typeof messages, detail: string, path: Diagnostic['path'] = [], description = detail,
+): OperationFailure {
+  let status: FailureStatus = 'ルール上不可能';
+  if (code.endsWith('-type-unknown')) status = '情報不足';
+  if (code === 'replacement-evidence-missing' || code === 'monster-treatment-unconfirmed') {
+    status = '情報不足';
+  }
+  if (code === 'operation-unsupported') status = '自動判定未対応';
+  const reason = messages[code](description);
+  return { ok: false, status, diagnostic: { code, reason, detail, path } };
+}
+
+/** 位置の記録は診断の詳細に残し、表示には該当する配置ルールを使う。 */
+export function failPlacement(field: FieldPlacement) {
+  const zones = { monster: 'メインモンスターゾーン', extraMonster: 'エクストラモンスターゾーン',
+    spellTrap: '魔法＆罠ゾーン', fieldSpell: 'フィールドゾーン' } as const;
+  const rules = {
+    monster: `メインモンスターゾーンは自分から見て左から 1〜${MAIN_MONSTER_ZONE_COUNT} 番目を指定してください。`,
+    extraMonster: `エクストラモンスターゾーンは盤面共通の ${EXTRA_MONSTER_ZONE_COUNT} か所から選んでください。`,
+    spellTrap: `魔法＆罠ゾーンは自分から見て左から 1〜${SPELL_TRAP_ZONE_COUNT} 番目を指定してください。`,
+  };
+  let reason;
+  if (field.zone === 'fieldSpell' || ('player' in field && field.player !== field.controller)) {
+    reason = `${zones[field.zone]}は、そのカードをコントロールするプレイヤーの側を指定してください。`;
+  } else if (field.position === 'pendulum') {
+    reason = 'ペンデュラムゾーンには、魔法＆罠ゾーンの左端か右端にカードを表側で置きます。';
+  } else {
+    reason = rules[field.zone];
+  }
+  return failOperation('field-slot-invalid', JSON.stringify(field), ['to'], reason);
+}

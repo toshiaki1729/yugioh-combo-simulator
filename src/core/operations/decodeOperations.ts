@@ -9,6 +9,7 @@ import {
 } from '../decoding/decoder';
 import {
   duration, face, instanceId, linkId, moveCause, moveReason, nodeId, player, summonMethod,
+  withSummonTreatments,
 } from '../decoding/vocabulary';
 import {
   decodeFieldOccurrence, decodeFieldPlacement, decodeLocatedCard, decodeLocation,
@@ -52,10 +53,17 @@ const card = decodeLocatedCard;
 const to = decodeLocation;
 const host = decodeFieldOccurrence;
 const results = array(decodeCardOutcome);
+const summon = { card, to: decodeFieldPlacement, materials: array(object({ card, to })) };
+const asMonster = object({ cause: literals('effect'), effect: decodeEffectReference,
+  clauseKey: readString });
+const replacedDiscard = object({
+  kind: literals('move'), reason: literals('discard'), card, cause: moveCause,
+  to: object({ zone: literals('banished'), player, face }),
+  replacedBy: object({ cause: literals('effect'), evidenceId: readString }),
+});
 const operations = {
   move: { card, to, reason: moveReason, cause: moveCause },
-  summon: { card, to: decodeFieldPlacement, method: summonMethod,
-    materials: array(object({ card, to })) },
+  summon: { ...summon, method: summonMethod },
   attach: { card, host }, detach: { material: instanceId, host, to },
   reveal: { card, toPlayer: player, observedInstanceId: optional(instanceId) },
   draw: { player, results }, banishTop: { player, face, results },
@@ -68,11 +76,15 @@ const operations = {
   applyRestriction: { restriction: decodeActiveRestriction },
   expireRestriction: { restrictionId: readString },
 };
-const decodeClauseOperation = variants('kind', {}, operations);
+function withRecordedTreatments<T>(standard: Decoder<T>) {
+  const withSummons = withSummonTreatments(standard, summon, asMonster);
+  return byPresence('replacedBy', replacedDiscard, withSummons);
+}
+const decodeClauseOperation = withRecordedTreatments(variants('kind', {}, operations));
 /** 操作の種類に応じて、記録済みの引数と結果を読む。 */
-const decodeRecordedOperation: Decoder<RecordedOperation> = variants('kind', {}, {
-  ...operations, usage,
-});
+const decodeRecordedOperation: Decoder<RecordedOperation> = withRecordedTreatments(
+  variants('kind', {}, { ...operations, usage }),
+);
 
 export {
   decodeActiveRestriction, decodeCardOutcome, decodeClauseOperation, decodeDeckKnowledge,

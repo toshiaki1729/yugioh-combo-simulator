@@ -3,9 +3,11 @@ import type { Decoder } from '../decoding/decoder';
 import { decodeEffectReference } from '../catalog/decodeDefinitions';
 import { decodeDeckRegistration } from '../deck/decodeDeck';
 import {
-  array, nullable, object, readCount, readPositive, readString, uniqueArray,
+  array, nullable, object, optional, readCount, readPositive, readString, uniqueArray,
 } from '../decoding/decoder';
-import { duration, instanceId, nodeId, phase, player, strings } from '../decoding/vocabulary';
+import {
+  duration, instanceId, nodeId, occurrenceId, phase, player, strings,
+} from '../decoding/vocabulary';
 import { decodeChainState, decodeResponseWindow } from '../history/decodeChain';
 import {
   decodeActiveRestriction, decodeDeckKnowledge, decodeUsageCommitment, decodeUsageSubject,
@@ -34,6 +36,7 @@ const decodeGameState: Decoder<GameState> = object({
   turn: readPositive, turnPlayer: player, phase,
   players: object({ self: decodePlayerState, opponent: decodePlayerState }),
   cards: uniqueArray(stateCard, card => card.instanceId, ['instanceId']),
+  retiredOccurrences: optional(uniqueArray(occurrenceId, id => id)),
   reserved: array(instanceId), chain: nullable(decodeChainState),
   window: nullable(decodeResponseWindow),
   pendingTriggers: array(object({ source: decodeLocatedCard, effect: decodeEffectReference })),

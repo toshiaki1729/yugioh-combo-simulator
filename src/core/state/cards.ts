@@ -4,6 +4,8 @@ import type { InstanceId, OccurrenceId, Player } from '../identifiers';
 export interface CardAttributes {
   kinds?: readonly ('monster' | 'spell' | 'trap')[];
   monsterTypes?: readonly string[];
+  /** 無名枠で、記載していないモンスターの種類を除外できる場合に指定する。 */
+  hasCompleteMonsterTypes?: boolean;
   archetypes?: readonly string[];
   race?: string;
   attribute?: string;

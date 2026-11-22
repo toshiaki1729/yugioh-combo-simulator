@@ -1,0 +1,126 @@
+import type { Catalog, MoveReason } from '../catalog/definitions';
+import type { InstanceId, Player } from '../identifiers';
+import type { DeckKnowledge, RecordedOperation } from './operations';
+import type { FieldOccurrence, FieldPlacement, LocatedCard, Location } from '../state/cards';
+import type { GameState } from '../state/gameState';
+import { isField, isValidPlacement, matchesLocation, matchesOccurrence, sharesSlot }
+  from '../state/locations';
+import { readCardProperties } from '../state/cardProperties';
+import { checkMoveRules } from './moveRules';
+import { failOperation, failPlacement } from './operationMessages';
+
+type StateCard = GameState['cards'][number];
+type Move = Extract<RecordedOperation, { kind: 'move' }>;
+type MoveOptions = Partial<Pick<Move, 'cause' | 'replacedBy'>>;
+
+/** 同じ個体が再登場した後の古い素材参照を除く。 */
+export function hasMaterialHost(state: GameState, host: FieldOccurrence): boolean {
+  const location = state.cards.find(card => card.instanceId === host.instanceId)?.location;
+  return (location?.zone === 'monster' || location?.zone === 'extraMonster')
+    && location.occurrenceId === host.occurrenceId;
+}
+
+function checkPlacement(state: GameState, card: StateCard, to: FieldPlacement) {
+  if (!isValidPlacement(to)) return failPlacement(to);
+  const occupant = state.cards.find(other => other.instanceId !== card.instanceId
+    && isField(other.location) && sharesSlot(other.location, to));
+  if (occupant) return failOperation('field-slot-occupied', occupant.instanceId);
+  if (isField(card.location)) {
+    if (card.location.occurrenceId === to.occurrenceId) return;
+  } else {
+    const isActive = state.cards.some(other => isField(other.location)
+      && other.location.occurrenceId === to.occurrenceId);
+    if (!isActive && !state.retiredOccurrences?.includes(to.occurrenceId)) return;
+  }
+  return failOperation('field-occurrence-invalid', to.occurrenceId, ['to'], card.instanceId);
+}
+
+/** 素材の重ね先は、その時点で場にいるエクシーズモンスターに限る。 */
+export function checkMaterialHost(
+  state: GameState, material: InstanceId, host: FieldOccurrence, catalog: Catalog,
+  incomingHost?: FieldOccurrence,
+) {
+  const isIncoming = incomingHost && matchesOccurrence(incomingHost, host);
+  if (material === host.instanceId || !(isIncoming || hasMaterialHost(state, host))) {
+    return failOperation('material-host-invalid', host.instanceId);
+  }
+  const card = state.cards.find(entry => entry.instanceId === host.instanceId);
+  if (!card) return failOperation('material-host-invalid', host.instanceId);
+  const isXyz = readCardProperties(card.identity, catalog).hasType('xyz');
+  if (isXyz === undefined) return failOperation('material-host-type-unknown', host.instanceId);
+  if (!isXyz) return failOperation('material-host-type-invalid', host.instanceId);
+}
+
+function updateDeck(state: GameState, player: Player, instanceId: InstanceId, enters: boolean) {
+  const owner = state.players[player];
+  function update(knowledge: DeckKnowledge): DeckKnowledge {
+    if (enters) return { ...knowledge, unordered: [...knowledge.unordered, instanceId] };
+    return {
+      knownTop: knowledge.knownTop.filter(id => id !== instanceId),
+      knownBottom: knowledge.knownBottom.filter(id => id !== instanceId),
+      unordered: knowledge.unordered.filter(id => id !== instanceId),
+    };
+  }
+  const count = owner.remainingDeckCount;
+  state.players[player] = {
+    ...owner, remainingDeckCount: count === null ? null : count + (enters ? 1 : -1),
+    deckKnowledgeByViewer: {
+      self: update(owner.deckKnowledgeByViewer.self),
+      opponent: update(owner.deckKnowledgeByViewer.opponent),
+    },
+  };
+}
+
+function getViewers(card: StateCard, to: Location): readonly Player[] {
+  if (to.zone === 'graveyard' || to.zone === 'material' || ('face' in to && to.face === 'up')) {
+    return ['self', 'opponent'];
+  }
+  if (to.zone === 'deck') return [];
+  const viewer = isField(to) ? to.controller : to.player;
+  return card.knownTo.includes(viewer) ? card.knownTo : [...card.knownTo, viewer];
+}
+
+/** 操作専用の盤面で個体を移し、デッキの枚数と場を離れた記録も一緒に更新する。 */
+export function relocateCard(
+  state: GameState, source: LocatedCard, to: Location, reason: MoveReason | 'summon',
+  catalog: Catalog, options: MoveOptions & { incomingHost?: FieldOccurrence } = {},
+) {
+  const card = state.cards.find(entry => entry.instanceId === source.instanceId);
+  if (!card || !matchesLocation(card.location, source.location)) {
+    return failOperation('instance-not-in-origin', source.instanceId, ['card', 'location']);
+  }
+  if (card.location.zone === 'side' || to.zone === 'side') {
+    return failOperation('side-deck-in-duel', card.instanceId);
+  }
+  if (matchesLocation(card.location, to)) {
+    return failOperation('location-unchanged', card.instanceId);
+  }
+  if (isField(to)) {
+    const failure = checkPlacement(state, card, to);
+    if (failure) return failure;
+  } else if (to.zone === 'material') {
+    const failure = checkMaterialHost(
+      state, card.instanceId, to.host, catalog, options.incomingHost,
+    );
+    if (failure) return failure;
+  } else if (to.player !== card.owner) {
+    const isTransfer = options.cause === 'effect' && (
+      (reason === 'addToHand' && to.zone === 'hand') || (reason === 'place' && to.zone === 'deck')
+    );
+    if (!isTransfer) return failOperation('destination-owner-mismatch', card.instanceId);
+  }
+  if (reason !== 'summon') {
+    const failure = checkMoveRules(card, to, reason, catalog, options.cause, options.replacedBy);
+    if (failure) return failure;
+  }
+  if (isField(card.location) && !isField(to)) {
+    state.retiredOccurrences = [...state.retiredOccurrences ?? [], card.location.occurrenceId];
+  }
+  if (card.location.zone === 'deck') {
+    updateDeck(state, card.location.player, card.instanceId, false);
+  }
+  if (to.zone === 'deck') updateDeck(state, to.player, card.instanceId, true);
+  const knownTo = getViewers(card, to);
+  const moved = { ...card, location: to, knownTo };
+  state.cards = state.cards.map(entry => entry === card ? moved : entry);
+}

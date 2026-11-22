@@ -43,6 +43,15 @@ export type Condition =
 export type SummonMethod =
   | 'normal' | 'special' | 'fusion' | 'synchro' | 'xyz' | 'link' | 'pendulum' | 'ritual';
 
+/** 効果による特殊召喚を、指定された召喚方法として扱う。 */
+export type TreatedAsSummon = 'xyz' | 'fusion' | 'synchro' | 'link' | 'ritual';
+
+/** 効果でカードをモンスターとして扱うことと、召喚方法の扱いを区別する。 */
+export type SummonSpecification<MonsterTreatment> =
+  | { method: SummonMethod; treatedAs?: never; asMonster?: never }
+  | { method: 'special'; treatedAs: TreatedAsSummon; asMonster?: never }
+  | { method: 'special'; asMonster: MonsterTreatment; treatedAs?: never };
+
 /** 発動時と解決時では、選べる情報が異なる。 */
 export type ClausePhase = 'activation' | 'resolution' | 'procedure';
 
@@ -73,7 +82,7 @@ export type RestrictionDefinition = {
 /** 共通処理が受け取る選択や移動先。複数の処理は節を並べて表す。 */
 export type ClauseAction =
   | { kind: 'move'; selector: Selector; to: Location['zone']; reason: MoveReason; cause: MoveCause }
-  | { kind: 'summon'; method: SummonMethod; selector: Selector }
+  | ({ kind: 'summon'; selector: Selector } & SummonSpecification<'effect'>)
   | { kind: 'attach' | 'detach' | 'reveal'; selector: Selector }
   | { kind: 'draw' | 'banishTop'; count: number }
   | { kind: 'shuffle' | 'declareName' | 'negateActivation' | 'negateEffect' }
@@ -83,7 +92,8 @@ export type ClauseAction =
 
 /** 墓地に置かれても、破壊・捨てる・墓地へ送るでは意味が異なる。 */
 export type MoveReason =
-  | 'discard' | 'send' | 'destroy' | 'release' | 'material' | 'addToHand' | 'return' | 'banish';
+  | 'discard' | 'send' | 'destroy' | 'release' | 'material' | 'addToHand' | 'return' | 'banish'
+  | 'place';
 
 /** 捨てるなどの移動の内容とは別に、何による移動かを残す。 */
 export type MoveCause = 'cost' | 'effect' | 'rule' | 'summonMaterial';

@@ -1,0 +1,143 @@
+import type { Catalog } from '../catalog/definitions';
+import type { InstanceId } from '../identifiers';
+import type { CardIdentity } from '../state/cards';
+import { extraDeckTypes, readCardProperties } from '../state/cardProperties';
+import type { GameState } from '../state/gameState';
+import { matchesLocation, matchesOccurrence } from '../state/locations';
+import type { RecordedOperation } from './operations';
+import { failOperation } from './operationMessages';
+import { relocateCard } from './relocateCard';
+
+type Summon = Extract<RecordedOperation, { kind: 'summon' }>;
+const minimumSynchroMaterials = 2;
+
+function checkMonsterTreatment(
+  operation: Summon, treatment: NonNullable<Summon['asMonster']>, identity: CardIdentity,
+  catalog: Catalog,
+) {
+  const { effect, clauseKey } = treatment;
+  const definition = catalog.cards.find(card => card.konamiId === effect.konamiId)?.effects.find(
+    entry => entry.effectKey === effect.effectKey && entry.revision === effect.revision
+      && entry.domain === effect.domain && entry.printedLabel === effect.printedLabel,
+  );
+  const clause = definition?.clauses.find(entry => entry.key === clauseKey);
+  const card = operation.card;
+  if (!clause || clause.capability === 'unsupported') {
+    return failOperation('monster-treatment-unconfirmed', card.instanceId, ['asMonster']);
+  }
+  const action = clause.action;
+  if (action.kind !== 'summon' || action.asMonster !== 'effect'
+    || !action.selector.zones.includes(card.location.zone)) {
+    return failOperation('summon-type-invalid', card.instanceId, ['asMonster']);
+  }
+  const { relation, konamiIds } = action.selector;
+  if (relation !== 'effectSource' && !konamiIds) return;
+  if (identity.kind !== 'known') return failOperation('summon-type-unknown', card.instanceId);
+  if ((relation === 'effectSource' && identity.konamiId !== effect.konamiId)
+    || (konamiIds && !konamiIds.includes(identity.konamiId))) {
+    return failOperation('summon-type-invalid', card.instanceId, ['asMonster']);
+  }
+}
+
+function checkSummon(state: GameState, operation: Summon, catalog: Catalog) {
+  const { card, method, to, materials, treatedAs } = operation;
+  const source = state.cards.find(entry => entry.instanceId === card.instanceId);
+  if (!source || !matchesLocation(source.location, card.location)) {
+    return failOperation('instance-not-in-origin', card.instanceId, ['card', 'location']);
+  }
+  if (card.location.zone === 'side') return failOperation('side-deck-in-duel', card.instanceId);
+  const isExtraProcedure = extraDeckTypes.some(type => type === method);
+  if ((to.zone !== 'monster' && to.zone !== 'extraMonster')
+    || card.location.zone === 'monster' || card.location.zone === 'extraMonster'
+    || (isExtraProcedure && card.location.zone !== 'extra')
+    || (method === 'normal' && (card.location.zone !== 'hand' || to.zone !== 'monster'))) {
+    return failOperation('summon-location-invalid', card.instanceId);
+  }
+  if (method !== 'special' && (operation.asMonster || treatedAs)) {
+    return failOperation('summon-type-invalid', card.instanceId);
+  }
+  if ((isExtraProcedure && !materials.length)
+    || (method === 'synchro' && materials.length < minimumSynchroMaterials)) {
+    return failOperation('summon-materials-missing', card.instanceId, ['materials']);
+  }
+  if (method === 'normal' && !state.players[to.controller].normalSummonsRemaining) {
+    return failOperation('normal-summon-exhausted', card.instanceId);
+  }
+  if (operation.asMonster) {
+    return checkMonsterTreatment(operation, operation.asMonster, source.identity, catalog);
+  }
+  const traits = readCardProperties(source.identity, catalog);
+  let isEligible = traits.isMonster;
+  if (treatedAs || isExtraProcedure || method === 'ritual') {
+    isEligible = traits.hasType(treatedAs ?? method);
+  } else if (method === 'normal' && isEligible) {
+    const isSpecialOnly = traits.hasType(...extraDeckTypes, 'ritual', 'special');
+    isEligible = isSpecialOnly === undefined ? undefined : !isSpecialOnly;
+  } else if (method === 'pendulum' && card.location.zone !== 'hand') {
+    if (card.location.zone !== 'extra' || card.location.face !== 'up') {
+      return failOperation('summon-location-invalid', card.instanceId);
+    }
+    isEligible = traits.hasType('pendulum');
+  }
+  if (isEligible === undefined) return failOperation('summon-type-unknown', card.instanceId);
+  if (!isEligible) return failOperation('summon-type-invalid', card.instanceId);
+}
+
+function permitsMaterial(operation: Summon, material: Summon['materials'][number]) {
+  const { method } = operation;
+  const from = material.card.location;
+  const to = material.to;
+  const isMonsterZone = from.zone === 'monster' || from.zone === 'extraMonster';
+  const isReleased = to.zone === 'graveyard' || (to.zone === 'extra' && to.face === 'up');
+  if (method === 'xyz') {
+    const host = { instanceId: operation.card.instanceId, occurrenceId: operation.to.occurrenceId };
+    if (to.zone !== 'material' || !matchesOccurrence(to.host, host)) return false;
+    if (isMonsterZone) return true;
+    // 重ねて召喚する場合は、元のモンスターの素材も新しい重ね先に移せる。
+    return from.zone === 'material' && operation.materials.some(({ card }) =>
+      card.instanceId === from.host.instanceId && 'occurrenceId' in card.location
+      && card.location.occurrenceId === from.host.occurrenceId);
+  }
+  if (method === 'normal' || method === 'synchro' || method === 'link') {
+    return isMonsterZone && isReleased;
+  }
+  return to.zone !== 'material';
+}
+
+/** 素材を先に処理し、空いた枠に召喚できたときだけ通常召喚の回数を使う。 */
+export function applySummon(state: GameState, operation: Summon, catalog: Catalog) {
+  const invalid = checkSummon(state, operation, catalog);
+  if (invalid) return invalid;
+  const { card, method, to, materials } = operation;
+  const host = { instanceId: card.instanceId, occurrenceId: to.occurrenceId };
+  const used = new Set<InstanceId>([card.instanceId]);
+  for (const [index, material] of materials.entries()) {
+    const path = ['materials', index];
+    if (used.has(material.card.instanceId)) {
+      return failOperation('summon-material-invalid', material.card.instanceId, path);
+    }
+    if (!permitsMaterial(operation, material)) {
+      const current = state.cards.find(entry => entry.instanceId === material.card.instanceId);
+      if (!current || !matchesLocation(current.location, material.card.location)) {
+        return failOperation('instance-not-in-origin', material.card.instanceId,
+          [...path, 'card', 'location']);
+      }
+      return failOperation('summon-material-invalid', material.card.instanceId, path);
+    }
+    used.add(material.card.instanceId);
+    const failure = relocateCard(state, material.card, material.to, 'material', catalog,
+      { incomingHost: host });
+    if (failure) {
+      const diagnostic = failure.diagnostic;
+      return { ...failure, diagnostic: { ...diagnostic, path: [...path, ...diagnostic.path] } };
+    }
+  }
+  const failure = relocateCard(state, card, to, 'summon', catalog);
+  if (failure) return failure;
+  if (method === 'normal') {
+    const player = state.players[to.controller];
+    state.players[to.controller] = {
+      ...player, normalSummonsRemaining: player.normalSummonsRemaining - 1,
+    };
+  }
+}

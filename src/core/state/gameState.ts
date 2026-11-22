@@ -1,7 +1,7 @@
 import type { EffectReference, Phase, Duration } from '../catalog/definitions';
 import type { DeckRegistration } from '../deck/deck';
 import type { ChainState, ResponseWindow } from '../history/chain';
-import type { InstanceId, NodeId, Player } from '../identifiers';
+import type { InstanceId, NodeId, OccurrenceId, Player } from '../identifiers';
 import type {
   ActiveRestriction, DeckKnowledge, UsageCommitment, UsageSubject,
 } from '../operations/operations';
@@ -23,6 +23,8 @@ export interface GameState {
   phase: Phase;
   players: Record<Player, PlayerState>;
   cards: readonly (CardInstance & { location: Location; knownTo: readonly Player[] })[];
+  /** 場を離れた個体の古い参照が、再登場した個体を指さないようにする。 */
+  retiredOccurrences?: readonly OccurrenceId[];
   reserved: readonly InstanceId[];
   chain: ChainState | null;
   window: ResponseWindow | null;

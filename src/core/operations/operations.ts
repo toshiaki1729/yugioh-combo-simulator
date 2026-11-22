@@ -1,5 +1,5 @@
 import type {
-  Duration, EffectReference, MoveCause, MoveReason, RestrictionDefinition, SummonMethod,
+  Duration, EffectReference, MoveCause, MoveReason, RestrictionDefinition, SummonSpecification,
 } from '../catalog/definitions';
 import type { InstanceId, LinkId, NodeId, Player } from '../identifiers';
 import type { FieldOccurrence, FieldPlacement, LocatedCard, Location } from '../state/cards';
@@ -48,9 +48,14 @@ export interface ActiveRestriction {
 
 /** 節の実行結果。抽選を含め、再生時にもう一度選ぶ値は持たない。 */
 export type RecordedOperation =
-  | { kind: 'move'; card: LocatedCard; to: Location; reason: MoveReason; cause: MoveCause }
-  | { kind: 'summon'; card: LocatedCard; to: FieldPlacement; method: SummonMethod;
+  | ({ kind: 'move'; card: LocatedCard; cause: MoveCause } & (
+      | { reason: MoveReason; to: Location; replacedBy?: never }
+      | { reason: 'discard'; to: Location & { zone: 'banished' };
+          replacedBy: { cause: 'effect'; evidenceId: string } }
+    ))
+  | ({ kind: 'summon'; card: LocatedCard; to: FieldPlacement;
       materials: readonly { card: LocatedCard; to: Location }[] }
+      & SummonSpecification<{ cause: 'effect'; effect: EffectReference; clauseKey: string }>)
   | { kind: 'attach'; card: LocatedCard; host: FieldOccurrence }
   | { kind: 'detach'; material: InstanceId; host: FieldOccurrence; to: Location }
   /** 未確定の抽選結果なら、card が結果の個体、observedInstanceId が判明した候補を指す。 */

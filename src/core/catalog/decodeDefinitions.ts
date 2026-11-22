@@ -6,6 +6,7 @@ import type { Decoder, RecordPath } from '../decoding/decoder';
 import { fail } from '../decoding/messages';
 import {
   clausePhase, duration, face, moveCause, moveReason, phase, strings, summonMethod,
+  withSummonTreatments,
 } from '../decoding/vocabulary';
 import { decodeCardAttributes, zone } from '../state/decodeCards';
 import { decodeEvidence } from './decodeEvidence';
@@ -37,14 +38,17 @@ const decodeRestrictionDefinition: Decoder<RestrictionDefinition> = variants('ac
 const selected = { selector: decodeSelector };
 const actions = {
   move: { ...selected, to: zone, reason: moveReason, cause: moveCause },
-  summon: { ...selected, method: summonMethod }, attach: selected, detach: selected,
+  summon: { ...selected, method: summonMethod },
+  attach: selected, detach: selected,
   reveal: selected, draw: { count: readPositive }, banishTop: { count: readPositive },
   shuffle: {}, declareName: {}, negateActivation: {}, negateEffect: {},
   negateInstance: { ...selected, duration }, payLifePoints: { amount: readPositive },
   restrict: { restriction: decodeRestrictionDefinition },
 };
 /** 節の処理に固有の引数を読む。 */
-const decodeClauseAction: Decoder<ClauseAction> = variants('kind', {}, actions);
+const decodeClauseAction: Decoder<ClauseAction> = withSummonTreatments(
+  variants('kind', {}, actions), selected, literals('effect'),
+);
 const actionKind = literals(...Object.keys(actions) as (keyof typeof actions)[]);
 const cardChoice = { ...selected, minimum: readCount, maximum: readCount };
 const choice = variants('kind', { key: readString }, {
