@@ -1,0 +1,49 @@
+.CardSearch {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.CardSearch-label {
+  font-weight: var(--font-weight-heading);
+}
+
+.CardSearch-input {
+  width: 100%;
+  max-width: 480px;
+}
+
+.CardSearch-error {
+  color: var(--danger);
+}
+
+.CardSearchResults {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.CardSearchResults-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.CardSearchResults-name {
+  flex: 1 1 16em;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.CardSearchResults-kind,
+.CardSearchResults-definition {
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}
+
+.CardSearchResults-definition--defined {
+  color: var(--success);
+}

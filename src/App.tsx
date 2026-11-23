@@ -1,3 +1,6 @@
+import { loadCardDb } from './carddb/loadCardDb';
+import { loadAuthoredCatalog } from './catalog/loadAuthoredCatalog';
+import { CardSearch, type CardSearchProps } from './ui/cards/CardSearch';
 import './App.css';
 
 const APP_NAME = "展開ルート精査ツール";
@@ -7,8 +10,10 @@ const CARD_TEXT_NOTICE =
   'カードテキスト © Studio Dice/SHUEISHA, TV TOKYO, KONAMI。本アプリは非公式のファンメイドツールです。';
 const VERSION_PATTERN = /^v\d+\.\d+\.\d+(?:\+\d+)?$/u;
 
-/** アプリ全体の枠（見出し・本文・フッター）を描く。 */
-export default function App() {
+/** アプリ全体の枠（見出し・本文・フッター）を描く。読み込み処理はテストで差し替えられる。 */
+export default function App({
+  loadCards = loadCardDb, loadAuthored = loadAuthoredCatalog,
+}: Partial<CardSearchProps>) {
   const version = getAppVersion(import.meta.env.VITE_APP_VERSION);
   const sourceUrl = getSourceUrl(import.meta.env.VITE_SOURCE_URL);
   return (
@@ -18,6 +23,7 @@ export default function App() {
       </header>
       <main className="App-main">
         <p>{APP_DESCRIPTION}</p>
+        <CardSearch loadCards={loadCards} loadAuthored={loadAuthored} />
       </main>
       <footer className="App-footer">
         <p>

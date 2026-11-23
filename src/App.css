@@ -8,6 +8,13 @@
   padding: var(--space-4);
 }
 
+.App-main {
+  display: grid;
+  align-content: start;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
 .App-footer {
   display: grid;
   gap: var(--space-1);
