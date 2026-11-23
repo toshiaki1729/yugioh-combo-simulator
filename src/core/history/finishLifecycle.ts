@@ -1,5 +1,6 @@
 import type { Catalog } from '../catalog/definitions';
 import { findEffectDefinition } from '../operations/effectPlacement';
+import { NORMAL_SUMMONS_PER_TURN } from '../state/initialState';
 import type { GameState } from '../state/gameState';
 import { isField } from '../state/locations';
 import { checkSource } from './checkSource';
@@ -29,8 +30,16 @@ function commitLink(state: GameState, node: ExecutableNode, catalog: Catalog,
       return failNode('source-mismatch', node.id, ['lifecycle', 'link', 'source'], instanceId);
     }
   }
+  const refs = [...node.versions.definitions,
+    ...node.clauses.flatMap(clause => clause.effect ?? [])];
+  const auxiliaryEffects = refs.filter((ref, index) => {
+    const def = findEffectDefinition(catalog, ref);
+    return def?.timing.opportunity === 'continuous' && def !== definition
+      && refs.findIndex(other => findEffectDefinition(catalog, other) === def) === index;
+  });
   state.chain = { id: link.chainId, links: [...links, { link, status: 'pending',
     ...(appliedActivationClauses.length && { appliedActivationClauses }),
+    ...(auxiliaryEffects.length && { auxiliaryEffects }),
     ...(cleanupSource && { cleanupSource }), ...(respondsTo && { respondsTo }),
     ...(activationChoices.length && { activationChoices }) }] };
   state.window = opens;
@@ -41,10 +50,26 @@ function commitLink(state: GameState, node: ExecutableNode, catalog: Catalog,
 export function finishLifecycle(state: GameState, node: ExecutableNode, catalog: Catalog,
   activationChoices: readonly ActivationChoices[]) {
   const point = node.lifecycle;
+  if (point.kind === 'endTurn') {
+    const next = state.turnPlayer === 'self' ? 'opponent' : 'self';
+    const previous = state.turnPlayer;
+    state.players[previous] = { ...state.players[previous], normalSummonsRemaining: 0 };
+    state.players[next] = { ...state.players[next],
+      normalSummonsRemaining: NORMAL_SUMMONS_PER_TURN };
+    state.turnPlayer = next;
+    state.turn++;
+    state.phase = 'draw';
+    state.restrictions = state.restrictions.filter(rule =>
+      rule.definition.duration !== 'endOfTurn');
+    state.negatedEffects = state.negatedEffects.filter(effect => effect.duration !== 'endOfTurn');
+    return;
+  }
   if (point.kind === 'activate') return commitLink(state, node, catalog, point, activationChoices);
   if (point.kind !== 'procedure' && point.kind !== 'closeChain') return;
   if (point.kind === 'closeChain') {
     state.chain = null;
+    state.restrictions = state.restrictions.filter(rule =>
+      rule.definition.duration !== 'endOfChain');
     state.negatedEffects = state.negatedEffects.filter(entry => entry.duration !== 'endOfChain');
     delete state.departedNegatedOccurrences;
   }

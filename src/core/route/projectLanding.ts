@@ -1,3 +1,4 @@
+import { getActiveRestrictions } from '../operations/restrictions';
 import type { Catalog } from '../catalog/definitions';
 import type { InstanceId, NodeId, Player } from '../identifiers';
 import type { CardIdentity } from '../state/cards';
@@ -74,7 +75,7 @@ export function projectLanding({ state, branch, path }: ReplayedBranch, baseline
   const usages = state.usages.filter(usage => usage.consumed > 0)
     .map(({ subject, turn, consumed }) => ({ subject, turn, consumed, reservations: [] }));
   return { viewer, cards, usages, declarations: state.declarations,
-    restrictions: state.restrictions, negatedEffects: state.negatedEffects, manualNodeIds,
+    restrictions: getActiveRestrictions(state), negatedEffects: state.negatedEffects, manualNodeIds,
     interruptionDetails: branch.notes?.interruptionDetails ?? [], unresolved: [...unresolved],
     ...(branch.notes?.stopReason !== undefined && { stopReason: branch.notes.stopReason }),
     ...(branch.goal && { goal: branch.goal }), criticalWindows: branch.criticalWindows,

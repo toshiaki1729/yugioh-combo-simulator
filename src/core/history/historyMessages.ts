@@ -4,7 +4,11 @@ import type { LinkResolution } from './chain';
 import type { OperationFailure } from '../operations/operationMessages';
 
 const messages = {
-  'target-occurrence-mismatch': (id: string) => `カード（${id}）を対象に選んだときの記録と、解決時の記録で、フィールドに出た時点が異なります。`,
+  'turn-end-invalid': (id: string) => `手順（${id}）でターンを終了できません。手番と未処理の応答を確認してください。`,
+  'usage-transition-invalid': (id: string) => `手順（${id}）の使用回数を変更できません。使用した効果と予約元、変更のタイミングを確認してください。`,
+  'usage-limit-reached': (key: string) => `使用回数の制限「${key}」に達しています。`,
+  'declaration-repeated': (id: string) => `カード名（CID ${id}）はこの期間にすでに宣言しています。`,
+  'target-occurrence-mismatch': (id: string) => `カード（${id}）の所在かフィールドに出た時点が、対象に選んだときの記録と合いません。`,
   'target-occurrence-unknown': (id: string) => `カード（${id}）が対象に選ばれてからフィールドに残り続けたかを記録から確認できません。`,
   'definition-pin-mismatch': (key: string) => `効果「${key}」の参照先が、手順に記録した定義の版と一致しません。`,
   'procedure-not-evaluated': (id: string) => `手順（${id}）で召喚の条件を満たすかどうかは、自動で判定していません。`,
@@ -74,7 +78,8 @@ export function failNode(
   let status: OperationFailure['status'] = 'ルール上不可能';
   if (code === 'premise-unsupported' || code === 'binding-unsupported') status = '自動判定未対応';
   if (code === 'definition-missing' || code === 'target-occurrence-unknown') status = '情報不足';
-  if (code === 'effect-timing-invalid' || code === 'target-occurrence-mismatch') {
+  if (code === 'effect-timing-invalid' || code === 'target-occurrence-mismatch'
+    || code === 'usage-limit-reached' || code === 'declaration-repeated') {
     status = '条件を満たさない';
   }
   return { ok: false, status,

@@ -107,6 +107,12 @@ export function advanceLifecycle(
       state.window = null;
       return;
     }
+    case 'endTurn':
+      if (state.chain || state.window || state.pendingTriggers.length
+        || state.turnPlayer !== node.actor) {
+        return failNode('turn-end-invalid', node.id, ['lifecycle']);
+      }
+      break;
     case 'procedure':
       if (state.chain || state.window) return failNode('window-mismatch', node.id, ['lifecycle']);
       break;

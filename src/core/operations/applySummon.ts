@@ -10,6 +10,8 @@ import type { ChainLink } from '../history/chain';
 import { checkDirectedSelector, findEffectClause } from './effectPlacement';
 import { selectLocatedInstance } from './deckObservations';
 import { checkReservedInstance } from './moveRules';
+import { checkRestrictions } from './restrictions';
+import type { Player } from '../identifiers';
 import { relocateCard } from './relocateCard';
 
 type Summon = Extract<RecordedOperation, { kind: 'summon' }>;
@@ -107,9 +109,12 @@ function permitsMaterial(operation: Summon, material: Summon['materials'][number
 
 /** 素材を先に処理し、空いた枠に召喚できたときだけ通常召喚の回数を使う。 */
 export function applySummon(state: GameState, operation: Summon, catalog: Catalog,
-  link?: ChainLink) {
+  link?: ChainLink, actor: Player = link?.actor ?? operation.to.controller) {
   const selection = selectLocatedInstance(state, operation.card, ['self', 'opponent']);
   if (selection) return selection;
+  const restriction = checkRestrictions(state, catalog, actor, operation.card, 'summon',
+    operation.method, operation.treatedAs);
+  if (restriction) return restriction;
   const invalid = checkSummon(state, operation, catalog, link);
   if (invalid) return invalid;
   const { card, method, to, materials } = operation;
@@ -133,13 +138,13 @@ export function applySummon(state: GameState, operation: Summon, catalog: Catalo
     }
     used.add(material.card.instanceId);
     const failure = relocateCard(state, material.card, material.to, 'material', catalog,
-      { incomingHost: host });
+      { incomingHost: host, actor });
     if (failure) {
       const diagnostic = failure.diagnostic;
       return { ...failure, diagnostic: { ...diagnostic, path: [...path, ...diagnostic.path] } };
     }
   }
-  const failure = relocateCard(state, card, to, 'summon', catalog);
+  const failure = relocateCard(state, card, to, 'summon', catalog, { actor });
   if (failure) return failure;
   if (method === 'normal') {
     const player = state.players[to.controller];

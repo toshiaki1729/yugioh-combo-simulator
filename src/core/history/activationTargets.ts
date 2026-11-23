@@ -2,7 +2,7 @@ import type { EffectClause, EffectDefinition } from '../catalog/definitions';
 import type { InstanceId, NodeId, OccurrenceId } from '../identifiers';
 import type { GameState } from '../state/gameState';
 import type { Location } from '../state/cards';
-import { isField } from '../state/locations';
+import { isField, matchesLocation } from '../state/locations';
 import { getOperationSubject } from './bindActions';
 import type { ActivationChoices } from './chain';
 import type { ClauseOutcome } from './history';
@@ -24,6 +24,7 @@ type Operation = ClauseOutcome['operations'][number];
 interface TargetUse {
   id: InstanceId;
   occurrence?: OccurrenceId;
+  location?: Location;
   choiceKey?: string;
   path: Diagnostic['path'];
 }
@@ -44,7 +45,10 @@ function getTargetUses(operation: Operation, entry: EffectClause) {
     let field = 'card';
     if (operation.kind === 'negateInstance') field = 'occurrence';
     if (operation.kind === 'detach') field = 'material';
-    uses.push({ id, occurrence, choiceKey: entry.subjectChoice, path: [field] });
+    let location = 'card' in operation ? operation.card.location : undefined;
+    if (operation.kind === 'detach') location = { zone: 'material', host: operation.host };
+    uses.push({ id, occurrence, location,
+      choiceKey: entry.subjectChoice, path: [field] });
   }
   if ('host' in operation) {
     uses.push({ id: operation.host.instanceId, occurrence: operation.host.occurrenceId,
@@ -52,7 +56,7 @@ function getTargetUses(operation: Operation, entry: EffectClause) {
   }
   if (operation.kind === 'summon' && materials) {
     for (const [index, { card }] of operation.materials.entries()) {
-      uses.push({ id: card.instanceId, choiceKey: materials.choiceKey,
+      uses.push({ id: card.instanceId, location: card.location, choiceKey: materials.choiceKey,
         occurrence: isField(card.location) ? card.location.occurrenceId : undefined,
         path: ['materials', index, 'card'] });
     }
@@ -64,10 +68,23 @@ const fieldZones: readonly Location['zone'][] = [
   'monster', 'extraMonster', 'spellTrap', 'fieldSpell',
 ];
 
+function matchesTargetAfterMoves(original: Location, use: TargetUse, moves: readonly Operation[]) {
+  let expected = original;
+  for (const move of moves) {
+    if (!('card' in move) || !('to' in move) || move.card.instanceId !== use.id) continue;
+    const origin = move.card.location;
+    const matches = isField(expected) && isField(origin)
+      ? expected.occurrenceId === origin.occurrenceId : matchesLocation(expected, origin);
+    if (matches) expected = move.to;
+  }
+  if (isField(expected)) return expected.occurrenceId === use.occurrence;
+  return !!use.location && matchesLocation(expected, use.location);
+}
+
 /** 発動時に対象とした登場だけを解決する。古い盤面では所在を推測しない。 */
 export function checkActivationTargets(activation: readonly ActivationChoices[],
   definition: EffectDefinition, entry: EffectClause, operation: Operation,
-  nodeId: NodeId, path: Diagnostic['path']) {
+  nodeId: NodeId, path: Diagnostic['path'], priorMoves: readonly Operation[]) {
   let unknown;
   for (const use of getTargetUses(operation, entry)) {
     for (const group of activation) {
@@ -82,7 +99,7 @@ export function checkActivationTargets(activation: readonly ActivationChoices[],
         && !choice.selector.zones.includes(saved.location.zone)) {
         return failNode('clause-choice-invalid', nodeId, at, group.clauseKey, entry.key);
       }
-      if (saved && isField(saved.location) && saved.location.occurrenceId !== use.occurrence) {
+      if (saved && !matchesTargetAfterMoves(saved.location, use, priorMoves)) {
         return failNode('target-occurrence-mismatch', nodeId, at, use.id, entry.key);
       }
       if (saved) continue;

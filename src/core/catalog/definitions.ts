@@ -60,7 +60,9 @@ export type ClausePhase = 'activation' | 'resolution' | 'procedure';
 export type ChoiceDefinition = { key: string } & (
   | { kind: 'cards' | 'targets'; selector: Selector; minimum: number; maximum: number }
   | { kind: 'option'; optionKeys: readonly string[] }
-  | { kind: 'declareName'; selector?: Selector; distinctWithin?: string }
+  | { kind: 'declareName'; selector?: Pick<Selector, 'attributes' | 'konamiIds'>
+      & { relation?: 'effectSource' }; distinctWithin?: string;
+      period?: 'turn' | 'duel' }
 );
 
 /** 制約が切れる時点を相対的に表す。 */
@@ -78,6 +80,7 @@ export interface NegationPeriod {
 export type RestrictionDefinition = {
   key: string;
   forbidden: Selector;
+  affectedSide?: 'actor' | 'other';
   /** どれか一つに該当すれば制約から除く。 */
   exceptAny?: readonly Selector[];
   starts: 'activation' | 'application' | 'fieldEntry';
@@ -128,6 +131,7 @@ export type EffectClause = {
 /** 発動時に仮押さえし、指定の時点で消費する。その時点に達しなければ解放する。 */
 export interface UsagePolicy {
   key: string;
+  groupKey?: string;
   scope: 'player' | 'group' | 'cardName' | 'instance' | 'occurrence';
   period: 'turn' | 'duel';
   limit: number;

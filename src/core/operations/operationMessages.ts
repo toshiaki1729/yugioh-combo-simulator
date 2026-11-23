@@ -30,6 +30,8 @@ export function describeUnknownFact(id: string, fact: string) {
 }
 
 const messages = {
+  'restriction-violated': (id: string) => `カード（${id}）には現在の制約が適用されています。この操作はできません。`,
+  'restriction-record-invalid': (id: string) => `制約「${id}」の発生元か適用期間が手順の記録と合いません。`,
   'selector-fact-unknown': (description: string) => description,
   'selector-mismatch': (id: string) => `カード（${id}）は効果で指定された選択条件を満たしません。`,
   'reserved-summon-material': (id: string) => `初手で使用しないと指定したカード（${id}）は召喚の素材に使えません。`,
@@ -99,7 +101,8 @@ export function failOperation(
   if (code === 'replacement-evidence-missing' || code === 'monster-treatment-unconfirmed') {
     status = '情報不足';
   }
-  if (code === 'selector-mismatch' || code === 'reserved-hand-cost'
+  if (code === 'restriction-violated' || code === 'selector-mismatch'
+    || code === 'reserved-hand-cost'
     || code === 'reserved-summon-material') status = '条件を満たさない';
   if (code === 'operation-unsupported' || code === 'replacement-not-evaluated') status = '自動判定未対応';
   const reason = messages[code](description);

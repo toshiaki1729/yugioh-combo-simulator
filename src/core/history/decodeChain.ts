@@ -35,7 +35,7 @@ const decodeLifecyclePoint: Decoder<LifecyclePoint> = variants('kind', {}, {
     opens: variants('kind', windowFields, { afterProcedure: windows.afterProcedure }) },
   activate: { link: decodeChainLink, respondsTo: optional(decodeResponseWindow),
     opens: variants('kind', windowFields, { link: windows.link }) },
-  pass: { window: decodeResponseWindow }, resolve: { chainId, linkId },
+  endTurn: {}, pass: { window: decodeResponseWindow }, resolve: { chainId, linkId },
   closeChain: { chainId, triggerOrder,
     opens: variants('kind', windowFields, { afterChain: windows.afterChain }) },
 });
@@ -47,6 +47,7 @@ const chainEntry = variants('status', {
     effect: optional(decodeEffectReference), choices: array(decodeRecordedChoice),
     targetLocations: optional(uniqueArray(decodeLocatedCard, card => card.instanceId,
       ['instanceId'])) }))),
+  auxiliaryEffects: optional(array(decodeEffectReference)),
   appliedActivationClauses: optional(array(readString)),
 }, {
   pending: {}, activationNegated: {}, effectNegated: {},

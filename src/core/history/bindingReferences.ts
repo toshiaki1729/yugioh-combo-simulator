@@ -11,10 +11,11 @@ interface ReferenceUse {
 }
 
 /** 手の版一覧と実際に参照する効果の版を照合し、未収録の出典を残す。 */
-export function checkBindingReferences(node: ExecutableNode, catalog: Catalog, link?: ChainLink) {
+export function checkBindingReferences(node: ExecutableNode, catalog: Catalog, link?: ChainLink,
+  auxiliary: readonly EffectReference[] = []) {
   const pins = node.versions.definitions.map((ref, index) =>
     ({ ref, path: ['versions', 'definitions', index] }));
-  const uses: ReferenceUse[] = [];
+  const uses: ReferenceUse[] = auxiliary.map(ref => ({ ref, path: ['lifecycle', 'linkId'] }));
   if (link) {
     const path = node.lifecycle.kind === 'activate' ? ['lifecycle', 'link', 'effect']
       : ['lifecycle', 'linkId'];

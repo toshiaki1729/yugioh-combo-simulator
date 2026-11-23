@@ -11,10 +11,11 @@ import { describeActivation, describeBinding, failNode } from './historyMessages
 import type { ActivationChoices, LinkResolution, RecordedChoice } from './chain';
 
 const phases = { activate: 'activation', resolve: 'resolution', procedure: 'procedure',
-  pass: null, closeChain: 'chainClose' } as const;
+  endTurn: 'turnEnd', pass: null, closeChain: 'chainClose' } as const;
 
 interface Progress {
   activation: readonly ActivationChoices[];
+  dependencies: Map<string, ClauseOutcome['operations']>;
   seen: Set<string>;
   lastIndex: number;
   applied: Set<string>;
@@ -27,7 +28,10 @@ export function startBinding(state: GameState, node: ExecutableNode, catalog: Ca
   const pending = point.kind === 'resolve'
     ? state.chain?.links.find(entry => entry.link.id === point.linkId) : undefined;
   const link = point.kind === 'activate' ? point.link : pending?.link;
-  const refs = [...node.versions.definitions, ...node.clauses.flatMap(c => c.effect ?? [])];
+  const auxiliary = pending?.auxiliaryEffects
+    ?? pending?.activationChoices?.flatMap(entry => entry.effect ?? []) ?? [];
+  const refs = [...auxiliary, ...node.versions.definitions,
+    ...node.clauses.flatMap(c => c.effect ?? [])];
   const definitions = new Set(refs.map(ref => findEffectDefinition(catalog, ref)));
   const procedures = [...definitions].filter(def => point.kind === 'procedure'
     && def?.timing.opportunity === 'procedure');
@@ -43,10 +47,10 @@ export function startBinding(state: GameState, node: ExecutableNode, catalog: Ca
     for (const entry of activation) {
       if (entry.effect) applied.add(entry.clauseKey);
     }
-    groups.set(def, { activation, seen: new Set(), lastIndex: -1, applied,
+    groups.set(def, { activation, dependencies: new Map(), seen: new Set(), lastIndex: -1, applied,
       choices: activation.flatMap(entry => entry.choices) });
   }
-  const references = checkBindingReferences(node, catalog, link);
+  const references = checkBindingReferences(node, catalog, link, auxiliary);
   return { link, main, groups, references, phase: phases[point.kind],
     hasOrderedTrigger: state.pendingTriggers.length > 0 };
 }
@@ -116,6 +120,8 @@ export function bindOutcome(node: ExecutableNode, index: number,
   if (!enabled && clause.status !== 'skipped') return fail('clause-outcome-invalid');
   if (clause.status === 'skipped' && enabled && entry.isMandatory
     && (!resolution || resolution === 'normal')) return fail('clause-outcome-invalid');
+  if (clause.status === 'failed' && enabled && entry.capability === 'supported'
+    && entry.action.kind === 'restrict') return fail('clause-outcome-invalid');
   const result = checkChoiceShape(entry, clause);
   if (result === 'quantity') return fail('clause-quantity-invalid');
   if (result === 'choice') return fail('clause-choice-invalid');
@@ -154,7 +160,7 @@ export function judgeBinding(node: ExecutableNode, binding: Binding, catalog: Ca
   if (binding.references.missing) return binding.references.missing;
   if (operationJudgment) return operationJudgment;
   const definitions = [...binding.groups.keys()];
-  const hasUnverifiedCondition = definitions.some(def => def.conditions.length || def.usage.length)
+  const hasUnverifiedCondition = definitions.some(def => def.conditions.length)
     || node.premises.some(premise => premise.requiredConditions?.length);
   const isProcedure = node.lifecycle.kind === 'procedure';
   const isActivation = node.lifecycle.kind === 'activate';

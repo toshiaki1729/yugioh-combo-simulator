@@ -1,9 +1,9 @@
 import { expect, it } from 'vitest';
-import { applyNode, createInitialState, decodeRouteArchive } from '../../src/core';
+import { applyNode, applyOperations, createInitialState, decodeRouteArchive } from '../../src/core';
 import { mediusArchive } from '../fixtures/routes/medius';
 import { zoodiacArchive } from '../fixtures/routes/zoodiac';
 import { readPath } from './helpers/instanceReferences';
-import { context } from './helpers/reducerBoards';
+import { context, graveyard, move } from './helpers/reducerBoards';
 
 it('replays the T01 Medius windows, Ash landing and Ogre destruction through applyNode', () => {
   const archive = decodeRouteArchive(JSON.parse(JSON.stringify(mediusArchive)));
@@ -14,8 +14,6 @@ it('replays the T01 Medius windows, Ash landing and Ogre destruction through app
   for (const branch of archive.value.branches) {
     let state = opening;
     for (const { executable, historical } of readPath(archive.value, branch.tip)) {
-      // この二つの経路の次の手には T09 の制約を適用する節が含まれる。
-      if (executable.clauses.some(clause => clause.operations.some(op => op.kind === 'applyRestriction'))) break;
       const previous = structuredClone(historical);
       const result = applyNode(state, executable, catalog);
       if (!result.ok) throw new Error(JSON.stringify(result.diagnostic));
@@ -34,8 +32,14 @@ it('replays the T01 Medius windows, Ash landing and Ogre destruction through app
       expect(state.window?.kind).toBe('afterChain');
       expect(state.cards.filter(card => card.location.zone === 'monster')).toEqual([source]);
     } else {
-      expect(state.window).toBeNull();
-      expect(state.chain?.links[0].status).toBe('pending');
+      expect(state.history?.at(-1)?.nodeId).toBe(branch.tip);
+      expect(state.window?.kind).toBe('afterChain');
+      expect(state.chain).toBeNull();
+      expect(state.restrictions).toHaveLength(1);
+      const beast = state.restrictions[0].source;
+      expect(beast.instanceId).toBe('instance:beast');
+      const departed = applyOperations(state, [move(beast, graveyard, 'destroy', 'effect')], { ...context, catalog });
+      expect(departed).toMatchObject({ ok: true, value: { restrictions: [] } });
       expect(source.location.zone).toBe(branch.id === 'branch:ogre' ? 'graveyard' : 'monster');
     }
   }

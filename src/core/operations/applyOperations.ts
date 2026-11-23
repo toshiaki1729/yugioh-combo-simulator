@@ -1,5 +1,7 @@
 import type { Catalog } from '../catalog/definitions';
-import type { LinkId, NodeId } from '../identifiers';
+import type { LinkId, NodeId, Player } from '../identifiers';
+import type { ClauseOutcome } from '../history/history';
+import { expireRestriction, startRestriction } from './restrictions';
 import type { ChainLink } from '../history/chain';
 import type { Diagnostic, Judgment } from '../judgment/judgment';
 import type { GameState } from '../state/gameState';
@@ -20,18 +22,22 @@ export interface OperationContext {
   catalog: Catalog;
   nodeId: NodeId;
   path?: Diagnostic['path'];
+  actor?: Player;
+  phase?: ClauseOutcome['phase'];
 }
 
 /** 成功した操作列の盤面か、最初に失敗した操作の診断。 */
 export type OperationResult = OperationFailure |
   { ok: true; value: GameState; judgment?: Judgment };
 
-function applyAttach(state: GameState, operation: Operation<'attach'>, catalog: Catalog) {
+function applyAttach(state: GameState, operation: Operation<'attach'>, catalog: Catalog,
+  actor: Player) {
   return relocateCard(state, operation.card, { zone: 'material', host: operation.host },
-    'material', catalog);
+    'material', catalog, { actor });
 }
 
-function applyDetach(state: GameState, operation: Operation<'detach'>, catalog: Catalog) {
+function applyDetach(state: GameState, operation: Operation<'detach'>, catalog: Catalog,
+  actor: Player) {
   const { host, material, to } = operation;
   const location = state.cards.find(entry => entry.instanceId === material)?.location;
   if (location?.zone !== 'material' || !matchesOccurrence(location.host, host)) {
@@ -39,7 +45,8 @@ function applyDetach(state: GameState, operation: Operation<'detach'>, catalog: 
   }
   const failure = checkMaterialHost(state, material, host, catalog);
   if (failure) return failure;
-  return relocateCard(state, { instanceId: material, location }, to, 'material', catalog);
+  const card = { instanceId: material, location };
+  return relocateCard(state, card, to, 'material', catalog, { actor });
 }
 
 function applyLinkNegation(
@@ -76,25 +83,42 @@ function applyPayment(state: GameState, operation: Operation<'payLifePoints'>) {
   state.players[player] = { ...payer, lifePoints: payer.lifePoints - amount };
 }
 
+function applyDeclaration(state: GameState, operation: Operation<'declareName'>,
+  actor?: Player, phase?: ClauseOutcome['phase']) {
+  if (!phase) return failOperation('operation-unsupported', operation.kind);
+  const { player, historyKey, konamiId } = operation;
+  if (player !== actor) return failOperation('selector-mismatch', String(konamiId));
+  const declaration = { player, historyKey, konamiId, turn: state.turn };
+  state.declarations = [...state.declarations, declaration];
+}
+
 /** 一手の下書きに操作を適用する。素材の重ね先は一手の最後に確認する。 */
 export function applyOperation(state: GameState, operation: RecordedOperation, catalog: Catalog,
-  link?: ChainLink) {
+  link?: ChainLink, context?: Omit<OperationContext, 'catalog'>, before = state.cards) {
   if (state.players.self.lifePoints === 0 || state.players.opponent.lifePoints === 0) {
     return failOperation('duel-ended', operation.kind);
   }
+  const actor = context?.actor ?? link?.actor;
   switch (operation.kind) {
     case 'shuffle': return applyShuffle(state, operation);
-    case 'draw': return applyDraw(state, operation, catalog);
-    case 'banishTop': return applyBanishTop(state, operation, catalog);
+    case 'draw': return applyDraw(state, operation, catalog, actor);
+    case 'banishTop': return applyBanishTop(state, operation, catalog, actor);
     case 'move': return relocateCard(state, operation.card, operation.to, operation.reason, catalog,
-      { ...operation, link });
-    case 'summon': return applySummon(state, operation, catalog, link);
-    case 'attach': return applyAttach(state, operation, catalog);
-    case 'detach': return applyDetach(state, operation, catalog);
+      { ...operation, link, actor: actor ?? state.turnPlayer });
+    case 'summon': return applySummon(state, operation, catalog, link, actor);
+    case 'attach': return applyAttach(state, operation, catalog, actor ?? state.turnPlayer);
+    case 'detach': return applyDetach(state, operation, catalog, actor ?? state.turnPlayer);
     case 'reveal': return applyReveal(state, operation);
     case 'negateEffect': return applyLinkNegation(state, operation.linkId, 'effectNegated');
     case 'negateActivation': return applyLinkNegation(state, operation.linkId, 'activationNegated');
     case 'negateInstance': return applyInstanceNegation(state, operation);
+    case 'declareName': return applyDeclaration(state, operation, actor, context?.phase);
+    case 'applyRestriction':
+      if (!actor || !context?.phase) return failOperation('operation-unsupported', operation.kind);
+      return startRestriction(state, operation.restriction, actor, context.nodeId, context.phase,
+        link?.source, before);
+    case 'expireRestriction':
+      return expireRestriction(state, operation.restrictionId, context?.phase, actor);
     case 'payLifePoints': return applyPayment(state, operation);
     default: return failOperation('operation-unsupported', operation.kind);
   }
@@ -136,7 +160,7 @@ export function applyOperations(
   let judgment;
   for (const [index, operation] of operations.entries()) {
     const failure = checkReservedCost(draft, operation)
-      ?? applyOperation(draft, operation, context.catalog, link);
+      ?? applyOperation(draft, operation, context.catalog, link, context, state.cards);
     const path = [...operationPath, index];
     if (failure) {
       const diagnostic = failure.diagnostic;

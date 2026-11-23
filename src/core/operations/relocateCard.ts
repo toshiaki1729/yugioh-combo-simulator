@@ -11,6 +11,7 @@ import { readCardProperties } from '../state/cardProperties';
 import { observeInstances, selectLocatedInstance } from './deckObservations';
 import { checkExtraPlacement } from './effectPlacement';
 import { checkMoveRules } from './moveRules';
+import { checkRestrictions } from './restrictions';
 import { failOperation, failPlacement } from './operationMessages';
 
 type StateCard = GameState['cards'][number];
@@ -93,6 +94,13 @@ function getViewers(card: StateCard, to: Location): readonly Player[] {
 function commitLocation(state: GameState, card: StateCard, to: Location, isDeckTop?: boolean) {
   if (isField(card.location) && (!isField(to) || to.face === 'down')) {
     const occurrence = card.location.occurrenceId;
+    state.restrictions = state.restrictions.filter(({ source, definition }) => {
+      if (!isField(source.location) || source.location.occurrenceId !== occurrence) return true;
+      if (definition.duration === 'whileFaceUp') {
+        return isField(to) && definition.starts === 'fieldEntry';
+      }
+      return definition.duration !== 'whileOnField' || isField(to);
+    });
     const shouldCarryOver = state.negatedEffects.some(entry =>
       entry.occurrence.occurrenceId === occurrence && entry.negatesPendingAfterDeparture !== false);
     if (!isField(to) && shouldCarryOver) {
@@ -127,7 +135,7 @@ export function relocateCard(
   state: GameState, source: LocatedCard, to: Location, reason: MoveReason | 'summon',
   catalog: Catalog,
   options: MoveOptions & { incomingHost?: FieldOccurrence; isDeckTop?: boolean;
-    link?: ChainLink } = {},
+    link?: ChainLink; actor: Player },
 ) {
   const isPrivate = to.zone === 'hand' || to.zone === 'deck'
     || ('face' in to && to.face === 'down');
@@ -144,6 +152,8 @@ export function relocateCard(
   if (card.location.zone === 'side' || to.zone === 'side') {
     return failOperation('side-deck-in-duel', card.instanceId);
   }
+  const blocked = checkRestrictions(state, catalog, options.actor, card, 'move');
+  if (blocked) return blocked;
   if (matchesLocation(card.location, to)) {
     return failOperation('location-unchanged', card.instanceId);
   }

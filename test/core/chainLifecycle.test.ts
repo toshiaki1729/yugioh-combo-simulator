@@ -15,7 +15,7 @@ function expectBoardDecodes(state: GameState) {
 it('commits activation costs, choices and usage transitions atomically', () => {
   const parent = openHistory();
   const activationNode = activation(parent, 'starter', parent.cards[0]);
-  const transitions = ['reserve', 'confirm', 'consume', 'release'] as const;
+  const transitions = ['reserve', 'consume'] as const;
   const usageTransitions = transitions.map(transition => ({ kind: 'usage' as const,
     subject: { player: 'self' as const, scope: 'player' as const, policyKey: 'limit' },
     effect, commitment: { linkId: activationNode.lifecycle.link.id }, transition }));
@@ -28,6 +28,10 @@ it('commits activation costs, choices and usage transitions atomically', () => {
     { kind: 'payLifePoints', player: 'self', amount: 8000 })] }, context.catalog);
   expect(failure).toMatchObject({ ok: false, diagnostic: { nodeId: node.id, clauseKey: 'overdraw',
     code: 'life-point-payment-invalid', path: ['clauses', 2, 'operations', 0, 'amount'] } });
+  const contradictory = ['reserve', 'confirm', 'consume', 'release'] as const;
+  expect(applyNode(parent, { ...node, usageTransitions: contradictory.map(transition =>
+    ({ ...usageTransitions[0], transition })) }, context.catalog)).toMatchObject({ ok: false,
+    diagnostic: { code: 'usage-transition-invalid' } });
   const result = commit(parent, node);
   expect(result.value.players.self.lifePoints).toBe(7000);
   expect(result.value.history?.at(-1)?.usageTransitions).toEqual(usageTransitions);

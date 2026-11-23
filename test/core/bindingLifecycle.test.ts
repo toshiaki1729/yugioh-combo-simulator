@@ -17,7 +17,8 @@ it('preserves the selected field occurrence through JSON and refuses a returning
     subjectChoice: 'target' };
   const resummon = { ...cost, key: 'return', isMandatory: false,
     action: { kind: 'summon', method: 'special', selector: { side: 'actor', zones: ['graveyard'] } } };
-  const { state, catalog: initial } = scene([select, leave, resummon, destroy]);
+  const revive = { ...resummon, key: 'revive', phase: 'resolution', requiresApplied: 'destroy', subjectChoice: 'target' };
+  const { state, catalog: initial } = scene([select, leave, resummon, destroy, revive]);
   const responseRef = { ...effect, effectKey: 'return' };
   const responseDefinition = { ...base, ...responseRef, timing: { phases: ['main1'], opportunity: 'response' },
     clauses: [{ ...cost, key: 'remove', phase: 'resolution', action: destroy.action },
@@ -33,7 +34,8 @@ it('preserves the selected field occurrence through JSON and refuses a returning
   function resolve(board: GameState) {
     const target = board.cards.find(entry => entry.instanceId === card.instanceId)!;
     const record = step(board, 'node:resolve', { kind: 'resolve', chainId, linkId: node.lifecycle.link.id },
-      { clauses: [clause('destroy', 'resolution', move(target, graveyard, 'destroy', 'effect'))] });
+      { clauses: [clause('destroy', 'resolution', move(target, graveyard, 'destroy', 'effect')),
+        clause('revive', 'resolution', summon({ ...target, location: graveyard }, monster(target, 0, 3), 'special'))] });
     return applyNode(board, record, catalog);
   }
   const restored = valueOf(decodeGameState(JSON.parse(JSON.stringify(pass(pending)))));
@@ -94,9 +96,26 @@ it('keeps auxiliary target choices and their prerequisites with the effect that 
     const resolve = step(board, 'node:resolve', { kind: 'resolve', chainId, linkId: node.lifecycle.link.id },
       { clauses: [{ ...clause('negate', 'resolution', { kind: 'negateInstance', occurrence, duration: 'endOfTurn' }), effect: ref }] });
     const result = applyNode(board, resolve, catalog);
+    const omitted = applyNode(board, { ...resolve, clauses: [] }, catalog);
+    expect(omitted).toMatchObject({ ok: false, diagnostic: { code: 'clause-missing', clauseKey: 'negate' } });
     if (allowed) expect(result).toMatchObject({ ok: true, judgment: { status: '合法' } });
     else expect(result).toMatchObject({ ok: false, diagnostic: { code: 'target-occurrence-mismatch' } });
   }
+});
+
+it('requires the auxiliary payment pinned at activation even when resolution omits the reference', () => {
+  const { state, catalog: initial, node } = scene([]);
+  const ref = { ...effect, effectKey: 'auxiliary-payment' };
+  const auxiliary = { ...ref, usage: [], conditions: [], evidenceIds: [], timing: { phases: ['main1'], opportunity: 'continuous' },
+    clauses: [{ ...cost, phase: 'resolution' }] };
+  const catalog = valueOf(decodeCatalog({ ...initial, cards: initial.cards.map(card => card.konamiId === effect.konamiId
+    ? { ...card, effects: [...card.effects, auxiliary] } : card) }));
+  const waiting = pass(valueOf(applyNode(state, { ...node, versions: { ...node.versions, definitions: [effect, ref] } }, catalog)));
+  const board = valueOf(decodeGameState(JSON.parse(JSON.stringify(waiting))));
+  const finish = step(board, 'node:resolve', { kind: 'resolve', chainId, linkId: node.lifecycle.link.id });
+  expect(applyNode(board, finish, catalog)).toMatchObject({ ok: false, diagnostic: { code: 'clause-missing', clauseKey: 'pay' } });
+  const paid = { ...clause('pay', 'resolution', { kind: 'payLifePoints', player: 'self', amount: 100 }), effect: ref };
+  expect(valueOf(applyNode(board, { ...finish, clauses: [paid] }, catalog)).players.self.lifePoints).toBe(7900);
 });
 
 it('resolves an older hand target when its selector excludes all field zones', () => {
@@ -178,5 +197,35 @@ it('refuses a reserved hand cost in either order with an unsupported declaration
     const operations = isFirst ? [...name.operations, ...paid.operations] : [...paid.operations, ...name.operations];
     expect(applyOperations(reserved, operations, { ...context, catalog })).toMatchObject({ ok: false,
       status: '条件を満たさない', diagnostic: { code: 'reserved-hand-cost', path: ['operations', isFirst ? 1 : 0, 'card'] } });
+  }
+});
+
+it('refuses to banish a graveyard target that an intervening link summoned', () => {
+  const fromGrave = { side: 'actor', zones: ['graveyard'] };
+  const select = { ...cost, key: 'select', action: { kind: 'choose' }, choices: [
+    { key: 'target', kind: 'targets', selector: fromGrave, minimum: 1, maximum: 1 }] };
+  const banish = { ...cost, key: 'banish', phase: 'resolution', subjectChoice: 'target',
+    action: { kind: 'move', selector: { side: 'actor', zones: ['graveyard', 'monster'] }, reason: 'banish', cause: 'effect', to: 'banished' } };
+  const { state, catalog: initial } = scene([select, banish]);
+  const ref = { ...effect, effectKey: 'revive' };
+  const revive = { ...base, ...ref, timing: { phases: ['main1'], opportunity: 'response' },
+    clauses: [{ ...cost, key: 'revive', phase: 'resolution', action: { kind: 'summon', method: 'special', selector: fromGrave } }] };
+  const catalog = valueOf(decodeCatalog({ ...initial, cards: initial.cards.map(card => card.konamiId === effect.konamiId
+    ? { ...card, effects: [...card.effects, revive] } : card) }));
+  const sent = apply(state, move(state.cards[1], graveyard, 'send', 'effect'));
+  const target = sent.cards[1], first = activation(sent, 'first', sent.cards[0]);
+  const selected = { ...clause('select', 'activation'), choices: [{ kind: 'targets' as const, choiceKey: 'target', cards: [target.instanceId] }] };
+  const pending = valueOf(applyNode(sent, { ...first, clauses: [selected] }, catalog));
+  const reply = activation(pending, 'reply', sent.cards[0]);
+  const link = { ...reply.lifecycle.link, effect: ref };
+  const waiting = pass(valueOf(applyNode(pending, { ...reply, lifecycle: { ...reply.lifecycle, link } }, catalog)));
+  const returned = valueOf(applyNode(waiting, step(waiting, 'node:revive', { kind: 'resolve', chainId, linkId: link.id },
+    { clauses: [clause('revive', 'resolution', summon(target, monster(target), 'special'))] }), catalog));
+  for (const [board, allowed] of [[returned, false], [pass(pending), true]] as const) {
+    const operation = move(board.cards[1], { zone: 'banished', face: 'up', player: 'self' }, 'banish', 'effect');
+    const result = applyNode(board, step(board, 'node:banish', { kind: 'resolve', chainId, linkId: first.lifecycle.link.id },
+      { clauses: [clause('banish', 'resolution', operation)] }), catalog);
+    expect(result.ok).toBe(allowed);
+    if (!allowed) expect(result).toMatchObject({ status: '条件を満たさない', diagnostic: { clauseKey: 'banish' } });
   }
 });

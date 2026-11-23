@@ -11,7 +11,7 @@ export type ClauseOutcome = {
   clauseKey: string;
   /** リンク自身と異なる定義の節が適用された場合に、その版を指定する。 */
   effect?: EffectReference;
-  phase: ClausePhase | 'chainClose';
+  phase: ClausePhase | 'chainClose' | 'turnEnd';
   choices: readonly RecordedChoice[];
   operations: readonly Exclude<RecordedOperation, UsageTransition>[];
 } & (
@@ -21,6 +21,7 @@ export type ClauseOutcome = {
 
 /** リンクを積む時点と、逆順に結果が分かる時点を別の手として保存する。 */
 export type LifecyclePoint =
+  | { kind: 'endTurn' }
   | { kind: 'procedure'; opens: Extract<ResponseWindow, { kind: 'afterProcedure' }>;
       triggerOrder?: readonly OrderedTrigger[] }
   | { kind: 'activate'; link: ChainLink; respondsTo?: ResponseWindow;

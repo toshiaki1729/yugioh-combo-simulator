@@ -2,6 +2,17 @@ import type { InstanceId, Player } from '../identifiers';
 import type { GameState } from '../state/gameState';
 import { getLayouts, projectOrders } from '../state/identityLayouts';
 
+/** 抽選結果と元の個体の別名は、割り当て上で同じ枠を指す場合にだけ照合する。 */
+export function areInstanceAliases(state: GameState, left: InstanceId, right: InstanceId) {
+  const layouts = getLayouts(state, 'actual');
+  return layouts.length > 0 && layouts.every(layout => layout.bindings.some((aliases, slot) => {
+    const candidates = layout.domains[slot];
+    const original = candidates.length === 1 ? candidates[0] : undefined;
+    return (left === original || aliases.includes(left))
+      && (right === original || aliases.includes(right));
+  }));
+}
+
 /** 盤面を指す結果 ID と、正体が未確定なデッキの枠の表示用 ID を区別する。 */
 export function nameSelectedSlot(state: GameState, slot: number, id: InstanceId,
   affected: readonly number[], player?: Player) {

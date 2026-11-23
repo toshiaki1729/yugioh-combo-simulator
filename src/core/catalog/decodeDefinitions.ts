@@ -32,6 +32,7 @@ const decodeSelector: Decoder<Selector> = object({
 /** 禁止する行為と例外・有効期間を読む。 */
 const decodeRestrictionDefinition: Decoder<RestrictionDefinition> = variants('action', {
   key: readString, forbidden: decodeSelector, exceptAny: optional(array(decodeSelector)),
+  affectedSide: optional(literals('actor', 'other')),
   starts: literals('activation', 'application', 'fieldEntry'), duration,
 }, { summon: { methods: optional(array(summonMethod)) }, activate: {}, move: {} });
 
@@ -60,7 +61,10 @@ const actionKind = literals(...Object.keys(actions) as (keyof typeof actions)[])
 const cardChoice = { ...selected, minimum: readCount, maximum: readCount };
 const choice = variants('kind', { key: readString }, {
   cards: cardChoice, targets: cardChoice, option: { optionKeys: strings },
-  declareName: { selector: optional(decodeSelector), distinctWithin: optional(readString) },
+  declareName: { selector: optional(object({ attributes: optional(decodeCardAttributes),
+    konamiIds: optional(array(readPositive)), relation: optional(literals('effectSource')) })),
+    distinctWithin: optional(readString),
+    period: optional(literals('turn', 'duel')) },
 });
 
 /** 選択の種類ごとに条件を読み、選択枚数の範囲を確かめる。 */
@@ -86,7 +90,7 @@ const decodeEffectClause: Decoder<EffectClause> = variants('capability', {
 /** 回数を共有する範囲と消費する時点を読む。 */
 const decodeUsagePolicy: Decoder<UsagePolicy> = object({
   key: readString, scope: literals('player', 'group', 'cardName', 'instance', 'occurrence'),
-  period: literals('turn', 'duel'), limit: readPositive,
+  groupKey: optional(readString), period: literals('turn', 'duel'), limit: readPositive,
   reserveAt: literals('activation', 'procedure'),
   consumeOn: literals('use', 'successfulActivation', 'application'),
 });

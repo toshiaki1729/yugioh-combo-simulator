@@ -3,6 +3,9 @@ import type { InstanceId, OccurrenceId } from '../identifiers';
 import type { Judgment } from '../judgment/judgment';
 import { bindOutcome, checkCompleteness, checkTiming, judgeBinding, locateFailure, startBinding }
   from './bindClauses';
+import { checkRestrictions } from '../operations/restrictions';
+import { checkDeclarations } from './declarationRules';
+import { applyUsageRules } from './usageRules';
 import { checkOpeningReservations, checkReservedCost } from '../operations/moveRules';
 import { checkActionSelector, checkChoiceSelectors, matchesRecordedAction } from './bindActions';
 import { checkActivationTargets, recordActivationChoices } from './activationTargets';
@@ -28,6 +31,10 @@ function checkClause(node: ExecutableNode, index: number,
   if (effect && (status === 'applied' || clause.operations.length)
     && !effect.timing.phases.includes(node.phase)) {
     return failNode('effect-timing-invalid', node.id, path, node.id, clauseKey);
+  }
+  if (phase === 'turnEnd' && (status !== 'applied' || clause.effect || clause.choices.length
+    || clause.operations.some(op => op.kind !== 'expireRestriction'))) {
+    return failNode('clause-outcome-invalid', node.id, path, clauseKey, clauseKey);
   }
   const skipped = status === 'skipped';
   const invalidResult = (skipped && clause.operations.length > 0)
@@ -81,6 +88,7 @@ function checkChainCleanup(state: GameState, node: ExecutableNode) {
     }
     for (const [offset, operation] of clause.operations.entries()) {
       const at = [...path, 'operations', offset];
+      if (operation.kind === 'expireRestriction') continue;
       if (operation.kind !== 'move' || operation.cause !== 'rule') {
         return failNode('clause-outcome-invalid', node.id, at, key, key);
       }
@@ -97,12 +105,13 @@ function checkChainCleanup(state: GameState, node: ExecutableNode) {
 }
 
 function applyClauseOperations(state: GameState, node: ExecutableNode, index: number,
-  catalog: Catalog, entry: EffectClause | undefined, link?: ChainLink) {
+  catalog: Catalog, entry: EffectClause | undefined, before: GameState['cards'], link?: ChainLink,
+  declaredName?: number) {
   const clause = node.clauses[index];
   const missing = checkChoiceInstances(state, clause, node, index);
   if (missing) return missing;
   const selected = entry && checkChoiceSelectors(state, entry, clause, catalog, node.actor,
-    link?.source);
+    link?.source, declaredName);
   if (selected) return locateFailure(selected, node, clause, ['clauses', index, 'choices']);
   let judgment: Judgment | undefined;
   for (const [offset, operation] of clause.operations.entries()) {
@@ -110,10 +119,21 @@ function applyClauseOperations(state: GameState, node: ExecutableNode, index: nu
     const reserved = checkReservedCost(state, operation);
     if (reserved) return locateFailure(reserved, node, clause, path);
     if (entry?.capability === 'supported') {
-      const issue = checkActionSelector(state, entry.action, operation, catalog, node.actor, link);
+      const issue = checkActionSelector(state, entry.action, operation, catalog, node.actor, link,
+        declaredName);
       if (issue) return locateFailure(issue, node, clause, path);
     }
-    const failure = applyOperation(state, operation, catalog, link);
+    if (operation.kind === 'applyRestriction'
+      && operation.restriction.definition.starts === 'fieldEntry') {
+      const source = operation.restriction.source;
+      const identity = state.cards.find(card => card.instanceId === source.instanceId)?.identity;
+      const ref = clause.effect ?? link?.effect;
+      if (ref && identity?.kind === 'known' && ref.konamiId !== identity.konamiId) {
+        return failNode('source-mismatch', node.id, path, source.instanceId, clause.clauseKey);
+      }
+    }
+    const frame = { actor: node.actor, nodeId: node.id, phase: clause.phase };
+    const failure = applyOperation(state, operation, catalog, link, frame, before);
     if (failure) return locateFailure(failure, node, clause, path);
     if (operation.kind === 'move' && operation.replacedBy) {
       judgment = describeReplacement(operation, node.id, path);
@@ -142,7 +162,10 @@ function prepareClauses(state: GameState, node: ExecutableNode, catalog: Catalog
     if (failure) return failure;
     const reserved = checkOpeningReservations(state, clause.operations);
     if (reserved) return locateFailure(reserved, node, clause, ['clauses', index, 'operations']);
-    const activation = definition && binding.groups.get(definition)?.activation;
+    const group = definition && binding.groups.get(definition);
+    const activation = group?.activation;
+    const moves = entry?.requiresApplied
+      ? group?.dependencies.get(entry.requiresApplied) ?? [] : [];
     for (const [offset, operation] of clause.operations.entries()) {
       const path = ['clauses', index, 'operations', offset];
       if (!entry || !definition) continue;
@@ -151,15 +174,21 @@ function prepareClauses(state: GameState, node: ExecutableNode, catalog: Catalog
         return failNode('clause-operation-invalid', node.id, path, entry.key, entry.key);
       }
       if (!activation?.length) continue;
-      const issue = checkActivationTargets(activation, definition, entry, operation, node.id, path);
+      const issue = checkActivationTargets(activation, definition, entry, operation, node.id, path,
+        moves);
       if (!issue) continue;
       if (issue.status !== '情報不足') return issue;
       unverified ??= { status: issue.status, origin: 'recomputed', scope: 'clause',
         finding: issue.diagnostic, evidenceIds: [entry.evidenceId] };
     }
+    if (group && clause.status === 'applied') {
+      group.dependencies.set(clause.clauseKey, [...moves, ...clause.operations]);
+    }
     const suppliesPrerequisite = definition && definition !== binding.main
       && definition.clauses.some(candidate => candidate.requiresApplied === clause.clauseKey);
-    prepared.push({ index, clause, entry, link, suppliesPrerequisite });
+    const names = group?.choices.filter(choice => choice.kind === 'declareName');
+    const declaredName = names?.length === 1 ? names[0].konamiId : undefined;
+    prepared.push({ index, clause, entry, link, suppliesPrerequisite, declaredName });
   }
   const invalid = checkCompleteness(binding, node) ?? checkTiming(state, node, binding);
   return invalid ?? { ok: true, prepared, binding, unverified } as const;
@@ -171,15 +200,28 @@ export function applyClauses(state: GameState, node: ExecutableNode, catalog: Ca
   const plan = prepareClauses(state, node, catalog, resolution);
   if (!plan.ok) return plan;
   const { prepared, binding, unverified } = plan;
+  const usage = applyUsageRules(state, node, catalog, [...binding.groups.keys()], binding.main,
+    binding.link, resolution);
+  if (usage) return usage;
+  const before = state.cards;
+  const declarations = checkDeclarations(state, node, prepared, catalog);
+  if (declarations && declarations.status !== '情報不足') return declarations;
+  if (node.lifecycle.kind === 'activate') {
+    const blocked = checkRestrictions(state, catalog, node.actor, node.lifecycle.link.source,
+      'activate');
+    if (blocked) return { ...blocked, diagnostic: { ...blocked.diagnostic, nodeId: node.id,
+      path: ['lifecycle', 'link', 'source', ...blocked.diagnostic.path] } };
+  }
   const outcomes: ClauseOutcome[] = [];
   const activationChoices: ActivationChoices[] = [];
   let judgment: Judgment | undefined;
-  for (const { index, clause, entry, link, suppliesPrerequisite } of prepared) {
+  for (const { index, clause, entry, link, suppliesPrerequisite, declaredName } of prepared) {
     if (node.lifecycle.kind === 'activate' && clause.status === 'applied'
       && (clause.choices.length || suppliesPrerequisite)) {
       activationChoices.push(recordActivationChoices(state, clause));
     }
-    const applied = applyClauseOperations(state, node, index, catalog, entry, link);
+    const applied = applyClauseOperations(state, node, index, catalog, entry, before, link,
+      declaredName);
     if (!applied.ok) return applied;
     judgment ??= applied.judgment;
     outcomes.push(clause.status === 'applied' && !clause.reason?.trim()
@@ -187,6 +229,7 @@ export function applyClauses(state: GameState, node: ExecutableNode, catalog: Ca
   }
   const remaining = checkRemainingMaterials(state, [], node.id);
   if (remaining) return remaining;
+  if (declarations) return declarations;
   judgment = judgeBinding(node, binding, catalog, unverified ?? judgment);
   return { ok: true, value: state, clauses: outcomes, activationChoices,
     ...(judgment && { judgment }) } as const;

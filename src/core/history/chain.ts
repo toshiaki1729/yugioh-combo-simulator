@@ -52,6 +52,7 @@ export interface ChainState {
     link: ChainLink;
     cleanupSource?: FieldOccurrence;
     respondsTo?: ResponseWindow;
+    auxiliaryEffects?: readonly EffectReference[];
     appliedActivationClauses?: readonly string[];
     activationChoices?: readonly ActivationChoices[];
   } & (

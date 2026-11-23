@@ -42,7 +42,8 @@ function failMissingOutcome(state: GameState, player: Player, ids: readonly Inst
   return failOperation(uncertain ? 'layout-history-unknown' : 'deck-outcome-invalid', resultId);
 }
 
-function takeOne(state: GameState, op: Take, outcome: CardOutcome, catalog: Catalog) {
+function takeOne(state: GameState, op: Take, outcome: CardOutcome, catalog: Catalog,
+  actor: Player) {
   const { player } = op;
   const ids = outcome.kind === 'unknown' ? outcome.candidates : [outcome.instanceId];
   const id = outcome.kind === 'unknown' ? outcome.resultId : outcome.instanceId;
@@ -76,10 +77,11 @@ function takeOne(state: GameState, op: Take, outcome: CardOutcome, catalog: Cata
     to = { zone: 'banished', player: card.owner, face: op.face };
   }
   const reason = op.kind === 'draw' ? 'addToHand' : 'banish';
-  return relocateCard(state, card, to, reason, catalog, { cause: 'effect', isDeckTop: true });
+  return relocateCard(state, card, to, reason, catalog,
+    { cause: 'effect', isDeckTop: true, actor });
 }
 
-function takeResults(state: GameState, operation: Take, catalog: Catalog) {
+function takeResults(state: GameState, operation: Take, catalog: Catalog, actor: Player) {
   const { results, player } = operation;
   const count = state.players[player].remainingDeckCount;
   if (count === null) return failDeckOperation('deck-size-unknown', player);
@@ -87,7 +89,7 @@ function takeResults(state: GameState, operation: Take, catalog: Catalog) {
     return failOperation('deck-count-invalid', String(count), ['results']);
   }
   for (const [index, outcome] of results.entries()) {
-    const failure = takeOne(state, operation, outcome, catalog);
+    const failure = takeOne(state, operation, outcome, catalog, actor);
     if (failure) {
       const path = ['results', index, ...failure.diagnostic.path];
       return { ...failure, diagnostic: { ...failure.diagnostic, path } };
@@ -98,13 +100,15 @@ function takeResults(state: GameState, operation: Take, catalog: Catalog) {
 /** 記録した結果を順に手札へ移す。 */
 export function applyDraw(
   state: GameState, operation: Extract<Take, { kind: 'draw' }>, catalog: Catalog,
+  actor: Player = operation.player,
 ) {
-  return takeResults(state, operation, catalog);
+  return takeResults(state, operation, catalog, actor);
 }
 
 /** 裏側除外も、その手順でデッキを離れた個体として残す。 */
 export function applyBanishTop(
   state: GameState, operation: Extract<Take, { kind: 'banishTop' }>, catalog: Catalog,
+  actor: Player = operation.player,
 ) {
-  return takeResults(state, operation, catalog);
+  return takeResults(state, operation, catalog, actor);
 }
