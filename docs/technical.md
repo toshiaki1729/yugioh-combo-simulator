@@ -216,6 +216,16 @@ T17 で《セイクリッド・シェラタン》を `data/catalog/constellar.js
 - テルミナスなど、残りの代表的な初動のルート。
 - ルールの版（`versions.rules`）の解釈。
 
+## 日本語のカードデータとデッキのカタログ
+
+`public/data/cards.ja.json` には、yaml-yugi から取得した日本語名とカードの種類・種族・属性などを CID ごとに収録します。`npm run fetch:cards` で元データを取得し、`npm run build:cards` で再生成します。手元の元データを使う場合は `npm run build:cards -- "元データのパス"` を実行します。
+
+`loadAuthoredCatalog`（`src/catalog/loadAuthoredCatalog.ts`）は `data/catalog/*.json` を検証してまとめます。`assembleCatalog`（`src/catalog/assembleCatalog.ts`）には、使いたい CID の一覧、`createCardDb` の戻り値、検証済みの定義を渡します。効果がデッキ外のカードを参照できるよう、すべての登録済みの定義と出典を残します。
+
+戻り値の `requested` で、指定した CID ごとに定義の由来を確認できます。`authored` は登録済みの定義、`base` はカードデータから作った効果のない定義、`missing` はどちらにもないカードです。`hasEffectDefinitions` は現在の `effects` が 1 件以上あるときだけ真になります。カードデータとの食い違いは `diagnostics` に記録し、判定には登録済みの定義を使います。
+
+基礎情報から作る定義の版は、カードデータの生成日時（`generatedAt`）です。確認できない項目は省き、カテゴリも推測せず、判定時に「情報不足」と扱えるようにします。yaml-yugi のモンスターの種類には「特殊召喚」が載っていないため、`hasCompleteMonsterTypes: false` を指定します。これで、通常召喚できるかは未確認のまま、記載された種類は判定に使えます。
+
 ## 開発
 
 Node.js 20・22、または 24 以上を使います（CI と同じ 22 を推奨）。
