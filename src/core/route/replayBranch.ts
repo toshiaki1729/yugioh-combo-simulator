@@ -120,10 +120,10 @@ export function forkBranch(archive: ReadArchive, source: BranchReference, next: 
     const clauseKey = locateChoice(path[index], point)!.clause.clauseKey;
     const choiceOrigin = { nodeId: path[index].id, clauseKey, choiceKey };
     const node = { ...alternative, choiceOrigin };
-    const applied = applyNode(state, node, catalog);
+    const applied = applyNode(state, node, catalog, 'commit');
     if (!applied.ok) return applied;
     state = applied.value;
-    prefix.push(node);
+    prefix.push(applied.executable);
     if (applied.judgment) played.value.judgments.push(applied.judgment);
     fork = { kind: 'choice', alternativeNodeId: alternative.id, ...choiceOrigin };
   } else {

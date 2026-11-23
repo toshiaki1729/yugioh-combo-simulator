@@ -61,7 +61,8 @@ export function checkDeclarations(state: GameState, node: ExecutableNode,
       clause.clauseKey, clause.clauseKey);
     const names = clause.choices.filter(c => c.kind === 'declareName');
     const records = clause.operations.filter(op => op.kind === 'declareName');
-    if (names.length && names.length !== records.length) return invalid();
+    const hasNameChoice = entry?.choices.some(choice => choice.kind === 'declareName');
+    if ((hasNameChoice || names.length) && names.length !== records.length) return invalid();
     for (const [position, op] of records.entries()) {
       const selected = names[position];
       const choice = entry?.choices.find(c => c.key === selected?.choiceKey);

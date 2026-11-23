@@ -9,6 +9,7 @@ import { checkChoiceShape, checkQuantity } from './bindActions';
 import type { ClauseOutcome, ExecutableNode } from './history';
 import { describeActivation, describeBinding, failNode } from './historyMessages';
 import type { ActivationChoices, LinkResolution, RecordedChoice } from './chain';
+import { checkGrantSource } from './checkSource';
 
 const phases = { activate: 'activation', resolve: 'resolution', procedure: 'procedure',
   endTurn: 'turnEnd', pass: null, closeChain: 'chainClose' } as const;
@@ -58,8 +59,13 @@ export function startBinding(state: GameState, node: ExecutableNode, catalog: Ca
 type Binding = ReturnType<typeof startBinding>;
 
 /** 発動条件の評価とは別に、記録された機会と発動元を照合する。 */
-export function checkTiming(state: GameState, node: ExecutableNode, binding: Binding) {
+export function checkTiming(state: GameState, node: ExecutableNode, binding: Binding,
+  catalog: Catalog) {
   const { main, link } = binding;
+  if (binding.phase === 'activation' && link?.effect.domain === 'granted') {
+    const issue = checkGrantSource(state, link, catalog, main);
+    if (issue) return issue;
+  }
   const source = link?.effect.domain === 'granted' ? link.grantSource ?? link.source : link?.source;
   const identity = source && state.cards.find(card => card.instanceId === source.instanceId)
     ?.identity;
@@ -125,8 +131,9 @@ export function bindOutcome(node: ExecutableNode, index: number,
   const result = checkChoiceShape(entry, clause);
   if (result === 'quantity') return fail('clause-quantity-invalid');
   if (result === 'choice') return fail('clause-choice-invalid');
-  if (entry.capability === 'supported' && clause.status !== 'skipped') {
-    const count = checkQuantity(entry.action, clause, entry.subjectChoice, group.choices);
+  if (clause.status !== 'skipped') {
+    const action = entry.capability === 'supported' ? entry.action : undefined;
+    const count = checkQuantity(action, clause, entry.subjectChoice, group.choices);
     if (count === 'quantity') return fail('clause-quantity-invalid');
     if (count === 'choice') return fail('clause-choice-invalid');
     if (count) return fail('clause-operation-invalid');

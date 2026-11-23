@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import {
-  applyNode, decodeCatalog, decodeGameState, type UsagePolicy, type UsageSubject, type UsageTransition,
+  applyNode, decodeCatalog, decodeGameState, type LocatedCard, type UsagePolicy, type UsageSubject, type UsageTransition,
 } from '../../src/core';
 import { base, cost, payment, scene } from './helpers/bindingScene';
 import { valueOf } from './helpers/branchRoute';
@@ -82,8 +82,8 @@ it('counts separate field occurrences independently and refuses a forged subject
   }
 });
 
-function drawOccurrence(consumeOn: UsagePolicy['consumeOn'], limit = 1) {
-  const { state, catalog } = scene([], { usage: [{ ...policy, scope: 'occurrence', consumeOn, limit }] });
+function drawOccurrence(consumeOn: UsagePolicy['consumeOn'], limit = 1, scope: 'instance' | 'occurrence' = 'occurrence') {
+  const { state, catalog } = scene([], { usage: [{ ...policy, scope, consumeOn, limit }] });
   const original = state.cards.find(card => card.location.zone === 'deck'
     && card.identity.kind === 'known' && card.identity.konamiId === effect.konamiId)!.instanceId;
   const result = 'instance:drawn';
@@ -96,6 +96,46 @@ function drawOccurrence(consumeOn: UsagePolicy['consumeOn'], limit = 1) {
     scope: 'occurrence', occurrence: { instanceId, occurrenceId: location.occurrenceId } });
   return { board, catalog, original, result, location, subject } as const;
 }
+
+it.each(['result', 'original'] as const)('preserves an instance allowance across IDs and field visits after first using the %s ID', first => {
+  const draw = drawOccurrence('use', 1, 'instance');
+  const { board, location, catalog } = draw;
+  const use = (state: typeof board, source: LocatedCard, name: string) => {
+    const node = activation(state, name, source, 'self', `chain:${name}`);
+    const subject: UsageSubject = { scope: 'instance', instanceId: source.instanceId, player: 'self', policyKey: policy.key };
+    return applyNode(state, { ...node, usageTransitions: changes(node, subject, 'reserve', 'consume') }, catalog);
+  };
+  const pending = valueOf(use(board, { instanceId: draw[first], location }, 'one'));
+  const ready = pass(pending);
+  const finish = step(ready, 'node:settle', { kind: 'resolve', chainId: 'chain:one', linkId: 'link:one' });
+  const after = close(valueOf(applyNode(ready, finish, catalog)));
+  const alias = first === 'result' ? draw.original : draw.result;
+  const exhausted = { ok: false, diagnostic: { code: 'usage-limit-reached' } };
+  expect(use(after, { instanceId: alias, location }, 'alias')).toMatchObject(exhausted);
+  const nextLocation = monster({ instanceId: alias, location }, 0, 1);
+  const returned = apply(after, move({ instanceId: alias, location }, graveyard, 'destroy', 'effect'),
+    summon({ instanceId: alias, location: graveyard }, nextLocation, 'special'));
+  expect(use(returned, { instanceId: alias, location: nextLocation }, 'return')).toMatchObject(exhausted);
+  expect(valueOf(use(returned, board.cards[0], 'copy')).usages.map(row => row.consumed)).toEqual([1, 1]);
+});
+
+it.each(['available', 'missing'])('settles an instance reservation through a verified alias with the definition %s', availability => {
+  const { board, catalog: originalCatalog, original, result, location } = drawOccurrence('successfulActivation', 1, 'instance');
+  const catalog = availability === 'available' ? originalCatalog : { ...originalCatalog,
+    cards: originalCatalog.cards.map(card => ({ ...card, effects: [] })) };
+  const node = activation(board, 'reserve', { instanceId: result, location });
+  const subject = (instanceId: typeof original): UsageSubject => ({ scope: 'instance', instanceId, player: 'self', policyKey: policy.key });
+  const records = (instanceId: typeof original) => changes(node, subject(instanceId), 'reserve');
+  expect(applyNode(board, { ...node, usageTransitions: records(board.cards[0].instanceId) }, catalog))
+    .toMatchObject({ ok: false, diagnostic: { code: 'usage-transition-invalid' } });
+  const pending = valueOf(applyNode(board, { ...node, usageTransitions: records(original) }, catalog));
+  const ready = pass(valueOf(decodeGameState(JSON.parse(JSON.stringify(pending)))));
+  const finish = step(ready, 'node:confirm', { kind: 'resolve', chainId, linkId: node.lifecycle.link.id },
+    { usageTransitions: changes(node, subject(result), 'confirm') });
+  expect(valueOf(applyNode(ready, finish, catalog)).usages).toEqual([
+    { turn: 1, subject: pending.usages[0].subject, consumed: 1, reservations: [] },
+  ]);
+});
 
 it.each(['result', 'original'] as const)('shares a spent occurrence limit through both IDs after first using the %s ID', first => {
   const scene = drawOccurrence('use');
@@ -239,6 +279,45 @@ it('checks missing-definition commitments and reservations at their real lifecyc
   const procedure = step(state, 'node:procedure', { kind: 'procedure', opens: { kind: 'afterProcedure', id: 'window:procedure' } });
   expect(applyNode(state, { ...procedure, usageTransitions: [consume] }, catalog)).toMatchObject({
     ok: false, diagnostic: { code: 'usage-transition-invalid' } });
+});
+
+it('binds declarations on a failed manual resolution before settling its reserved usage', () => {
+  const nameChoice = { kind: 'declareName', key: 'name', distinctWithin: 'names' };
+  const declaration = { key: 'declare', phase: 'resolution', isMandatory: true, evidenceId: 'example',
+    capability: 'unsupported', sourceText: 'test', choices: [nameChoice] };
+  const first = { ...cost, key: 'first-name', choices: [nameChoice], action: { kind: 'declareName' } };
+  const { state, node, catalog } = scene([first, declaration], { usage: [{ ...policy, consumeOn: 'application' }] });
+  const declare = (konamiId: number) => ({ kind: 'declareName', player: 'self', historyKey: 'names', konamiId } as const);
+  const choose = (konamiId: number) => ({ kind: 'declareName', choiceKey: 'name', konamiId } as const);
+  const firstDeclaration = { ...clause('first-name', 'activation', declare(90001)), choices: [choose(90001)] };
+  const ready = pass(valueOf(applyNode(state, { ...node, clauses: [firstDeclaration],
+    usageTransitions: changes(node, names, 'reserve') }, catalog, 'commit')));
+  const before = structuredClone(ready);
+  const resolution = step(ready, 'node:partial', { kind: 'resolve', chainId, linkId: node.lifecycle.link.id });
+  const processing = { mode: 'manual', committedAt: resolution.id, playerChoice: 'カード名を宣言します。',
+    evidenceNote: '宣言の結果を記録しました。', evidenceIds: [], remainingUnknowns: [] } as const;
+  const finish = (choices: ReturnType<typeof choose>[], declared: number[], transition: 'consume' | 'release') => {
+    const partial = { ...clause('declare', 'resolution', ...declared.map(declare)), status: 'failed' as const,
+      code: 'partial', reason: '処理を完了できませんでした。', choices };
+    return applyNode(ready, { ...resolution, processing, clauses: [partial],
+      usageTransitions: changes(node, names, transition) }, catalog, 'commit');
+  };
+  for (const result of [finish([], [90001], 'consume'), finish([], [90002], 'consume'),
+    finish([choose(90002)], [90002, 90003], 'consume'), finish([choose(90002)], [90003], 'consume')]) {
+    expect(result).toMatchObject({ ok: false, diagnostic: { code: 'clause-choice-invalid', clauseKey: 'declare' } });
+  }
+  for (const transition of ['consume', 'release'] as const) {
+    expect(finish([choose(90001)], [90001], transition)).toMatchObject({
+      ok: false, diagnostic: { code: 'declaration-repeated', clauseKey: 'declare' } });
+  }
+  expect(ready).toStrictEqual(before);
+  expect(ready.usages[0]).toMatchObject({ consumed: 0, reservations: [{ linkId: node.lifecycle.link.id }] });
+  const applied = valueOf(finish([choose(90002)], [90002], 'consume'));
+  expect(applied.declarations.map(record => record.konamiId)).toEqual([90001, 90002]);
+  expect(applied.usages[0]).toMatchObject({ consumed: 1, reservations: [] });
+  const failed = valueOf(finish([], [], 'release'));
+  expect(failed.declarations).toEqual(ready.declarations);
+  expect(failed.usages[0]).toMatchObject({ consumed: 0, reservations: [] });
 });
 
 it.each([false, true])('settles application from executed operations after a choice and a partial result (%s)', moved => {

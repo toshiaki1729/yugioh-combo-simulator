@@ -1,6 +1,7 @@
 import { getActiveRestrictions } from '../operations/restrictions';
 import type { Catalog } from '../catalog/definitions';
-import type { InstanceId, NodeId, Player } from '../identifiers';
+import type { InstanceId, Player } from '../identifiers';
+import { collectManualNodeIds } from '../manual/manualLabels';
 import type { CardIdentity } from '../state/cards';
 import type { GameState } from '../state/gameState';
 import { getCandidates } from '../state/instanceAssignments';
@@ -59,16 +60,15 @@ function projectCards(state: GameState, catalog: Catalog, viewer: Player) {
 export function projectLanding({ state, branch, path }: ReplayedBranch, baseline: BaselineReference,
   catalog: Catalog, viewer: Player = 'self') {
   const cards = projectCards(state, catalog, viewer);
-  const manualNodeIds: NodeId[] = [];
+  const manualNodeIds = collectManualNodeIds(path);
   const unresolved = new Set(branch.notes?.unresolved);
-  for (const { id, processing, premises } of path) {
+  for (const { processing, premises } of path) {
     for (const premise of premises) {
       if (premise.kind === 'assumeAttributes') {
         describeAttributePremise(premise).forEach(note => unresolved.add(note));
       }
     }
     if (processing.mode !== 'manual') continue;
-    manualNodeIds.push(id);
     processing.remainingUnknowns.forEach(note => unresolved.add(note));
   }
   // 比較に含めるのは消費した回数だけ。解決待ちのリンクの仮押さえは盤面に残す。

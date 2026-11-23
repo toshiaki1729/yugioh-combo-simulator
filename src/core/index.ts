@@ -10,6 +10,8 @@ export type * from './history/history';
 export type * from './identifiers';
 export type * from './judgment/judgment';
 export type * from './manual/manual';
+export { recheckManualCommitment, recheckManualNode } from './manual/recheckManualNode';
+export { getProcessingLabels } from './manual/manualLabels';
 export type * from './operations/operations';
 export { applyOperations, type OperationContext, type OperationResult }
   from './operations/applyOperations';

@@ -1,0 +1,32 @@
+{
+  "konamiId": 90001, "effectKey": "material-grant", "domain": "granted", "printedLabel": null, "revision": "1",
+  "grantSource": { "zones": ["material"], "side": "actor", "relation": "itsMaterial" },
+  "timing": { "phases": ["main1"], "opportunity": "response" }, "conditions": [], "evidenceIds": ["qa-20082", "example"],
+  "usage": [{ "key": "once", "scope": "occurrence", "limit": 1, "period": "turn",
+    "reserveAt": "activation", "consumeOn": "use" }],
+  "clauses": [
+    {
+      "key": "detach", "phase": "activation", "isMandatory": true, "capability": "unsupported", "subjectChoice": "material",
+      "sourceText": "素材を取り除きます。", "evidenceId": "qa-20082", "choices": [
+        { "key": "material", "kind": "cards", "minimum": 1, "maximum": 1,
+          "selector": { "zones": ["material"], "side": "actor", "relation": "itsMaterial" } }
+      ]
+    },
+    {
+      "key": "name", "phase": "activation", "isMandatory": true, "capability": "supported", "evidenceId": "example",
+      "choices": [{ "key": "name", "kind": "declareName", "distinctWithin": "names" }], "action": { "kind": "declareName" }
+    },
+    {
+      "key": "restrict", "phase": "activation", "isMandatory": true, "capability": "supported",
+      "choices": [], "evidenceId": "example", "action": { "kind": "restrict", "restriction": {
+        "key": "lock-extra", "action": "summon", "forbidden": { "zones": ["extra"], "side": "actor" },
+        "starts": "activation", "duration": "endOfTurn"
+      } }
+    },
+    {
+      "key": "recruit", "phase": "resolution", "isMandatory": true, "capability": "supported",
+      "choices": [], "evidenceId": "example", "action": { "kind": "summon", "method": "special",
+        "selector": { "zones": ["deck", "hand"], "side": "actor", "konamiIds": [90001] } }
+    }
+  ]
+}

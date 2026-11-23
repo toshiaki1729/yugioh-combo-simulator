@@ -8,6 +8,7 @@ import type { HistoryNode } from '../history/history';
 import type { NodeId } from '../identifiers';
 import { failRoute } from '../route/routeMessages';
 import { refersToSameChoice } from '../route/choiceFork';
+import { archiveManualLabels } from '../manual/manualLabels';
 
 function collectNodes(records: readonly HistoryNode[], branches: readonly Branch[]) {
   const origins = new Map<NodeId, ChoiceOrigin>();
@@ -106,6 +107,8 @@ export function createRouteArchive(
     const key = deckKey(opening.deck);
     if (!decks.has(key)) return fail('missing-entry', ['openings', position, 'deck'], key);
   }
-  return { ok: true, value: { ...entries, nodes: [...collected.value.values()],
+  const archived = archiveManualLabels(collected.value);
+  if (!archived.ok) return archived;
+  return { ok: true, value: { ...entries, nodes: archived.value,
     branches, index: index.value } };
 }

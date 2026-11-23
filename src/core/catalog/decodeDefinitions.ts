@@ -142,7 +142,7 @@ const decodeCondition: Decoder<Condition> = (input, path = []) => {
 const effectRecord = object({
   requiresSourceCleanup: optional(readBoolean),
   discardReplacement: optional(object({ to: literals('banished'), face, evidenceId: readString })),
-  ...effectFields, timing: object({
+  ...effectFields, grantSource: optional(decodeSelector), timing: object({
     phases: array(phase),
     opportunity: literals('open', 'trigger', 'response', 'continuous', 'procedure'),
   }),
@@ -159,6 +159,9 @@ function canReferencePhase(from: EffectClause['phase'], at: EffectClause['phase'
 const decodeEffectDefinition: Decoder<EffectDefinition> = (input, path = []) => {
   const result = effectRecord(input, path);
   if (!result.ok) return result;
+  if (result.value.grantSource && result.value.domain !== 'granted') {
+    return fail('unexpected-field', [...path, 'grantSource'], 'grantSource');
+  }
   const earlier = new Map<string, EffectClause>();
   for (const [index, clause] of result.value.clauses.entries()) {
     if (clause.requiresApplied !== undefined) {

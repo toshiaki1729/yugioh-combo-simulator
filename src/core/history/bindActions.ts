@@ -74,6 +74,15 @@ export function getOperationSubject(operation: Operation) {
   if (operation.kind === 'negateInstance') return operation.occurrence.instanceId;
 }
 
+function getSubjectCandidates(operation: Operation): readonly InstanceId[] {
+  if (operation.kind === 'draw' || operation.kind === 'banishTop') {
+    return operation.results.flatMap(result =>
+      result.kind === 'unknown' ? result.candidates : [result.instanceId]);
+  }
+  const subject = getOperationSubject(operation);
+  return subject === undefined ? [] : [subject];
+}
+
 function checkSummonMaterials(requirement: Extract<ClauseAction, { kind: 'summon' }>['materials'],
   clause: ClauseOutcome, earlier: readonly RecordedChoice[]) {
   const choices = [...earlier, ...clause.choices].filter(choice =>
@@ -94,15 +103,22 @@ function checkSummonMaterials(requirement: Extract<ClauseAction, { kind: 'summon
 }
 
 /** 節が処理する個体は、同じ節か先行する節で選ばれた個体に限る。 */
-export function checkQuantity(action: ClauseAction, clause: ClauseOutcome, subjectChoice?: string,
-  earlier: readonly RecordedChoice[] = []) {
+export function checkQuantity(action: ClauseAction | undefined, clause: ClauseOutcome,
+  subjectChoice?: string, earlier: readonly RecordedChoice[] = []) {
+  if (!action && !subjectChoice) return;
   const subjects = subjectChoice
     ? [...earlier, ...clause.choices].filter(choice => choice.choiceKey === subjectChoice)
     : clause.choices.filter(choice => 'cards' in choice
-      && !(action.kind === 'summon' && choice.choiceKey === action.materials?.choiceKey));
+      && !(action?.kind === 'summon' && choice.choiceKey === action.materials?.choiceKey));
   const [selected] = subjects;
+  if (subjectChoice) {
+    const ids = clause.operations.flatMap(getSubjectCandidates);
+    if (!action && !ids.length) return;
+    if (subjects.length !== 1 || !('cards' in selected)
+      || ids.some(id => !selected.cards.includes(id))) return 'choice';
+  }
+  if (!action) return;
   if (subjects.length > 1 && 'selector' in action) return 'choice';
-  if (subjectChoice && (!selected || !('cards' in selected))) return 'choice';
   if (action.kind === 'draw' || action.kind === 'banishTop') {
     const wrongCount = clause.operations.some(op =>
       op.kind === action.kind && op.results.length !== action.count);

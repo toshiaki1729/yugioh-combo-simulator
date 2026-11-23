@@ -141,6 +141,8 @@ export interface UsagePolicy {
 
 /** 番号・領域・条件・コスト・選択・解決を定義の版ごとに保存する。 */
 export interface EffectDefinition extends EffectReference {
+  /** 付与元となる個体の条件。省略した付与効果は発動元のエクシーズ素材から得る。 */
+  grantSource?: Selector;
   /** 発動したカードが同じ登場のまま場に残っていれば、チェーン終了時に場を離れる。 */
   requiresSourceCleanup?: boolean;
   discardReplacement?: { to: 'banished'; face: 'up' | 'down'; evidenceId: string };

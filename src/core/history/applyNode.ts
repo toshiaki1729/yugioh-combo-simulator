@@ -14,6 +14,7 @@ import { describeNegation, failNode } from './historyMessages';
 type AppliedNode = {
   ok: true;
   value: GameState;
+  executable: ExecutableNode;
   clauses: readonly ClauseOutcome[];
   resolution?: LinkResolution;
   negation?: Diagnostic;
@@ -28,8 +29,8 @@ export type NodeResult = (OperationFailure & { judgment: Judgment }) | AppliedNo
  * 効果無効なら効果を適用しない。いずれも解決時の節はスキップし、支払い済みのコストを残す。
  * 前提・選択・操作・応答の機会は、一手のすべてが整合した場合だけ確定する。
  */
-function reduceNode(state: GameState, node: ExecutableNode, catalog: Catalog):
-  OperationFailure | AppliedNode {
+function reduceNode(state: GameState, node: ExecutableNode, catalog: Catalog,
+  intent: 'commit' | 'replay'): OperationFailure | AppliedNode {
   const history = state.history ?? [];
   if (node.parentId !== (history.at(-1)?.nodeId ?? null)
     || history.some(entry => entry.nodeId === node.id)) {
@@ -47,7 +48,7 @@ function reduceNode(state: GameState, node: ExecutableNode, catalog: Catalog):
   if (premiseFailure) return premiseFailure;
   const resolution = advanceLifecycle(draft, node);
   if (typeof resolution === 'object') return resolution;
-  const reduced = applyClauses(draft, node, catalog, resolution);
+  const reduced = applyClauses(draft, node, catalog, resolution, intent);
   if (!reduced.ok) return reduced;
   const point = node.lifecycle;
   const { activationChoices, ...applied } = reduced;
@@ -72,12 +73,14 @@ function reduceNode(state: GameState, node: ExecutableNode, catalog: Catalog):
       && { negation: describeNegation(resolution, node.id, point.linkId) }) };
 }
 
-/** 手順を一括で再生し、入力や保存済みの判定を書き換えずに結果を返す。 */
-export function applyNode(state: GameState, node: ExecutableNode, catalog: Catalog): NodeResult {
-  const result = reduceNode(state, node, catalog);
+/** 手順を一括で再生する。新しく効果の処理を確定するときは、その節が参照する定義を必要とする。 */
+export function applyNode(state: GameState, node: ExecutableNode, catalog: Catalog,
+  intent: 'commit' | 'replay' = 'replay'): NodeResult {
+  const result = reduceNode(state, node, catalog, intent);
   if (result.ok) return result;
   const { diagnostic, status } = result;
-  const scope = diagnostic.clauseKey ? 'clause' : 'invariant';
+  const scope = diagnostic.clauseKey || diagnostic.code === 'definition-missing'
+    ? 'clause' : 'invariant';
   return { ...result, judgment: { origin: 'recomputed', status, scope, finding: diagnostic,
     evidenceIds: [] } };
 }

@@ -4,6 +4,10 @@ import type { LinkResolution } from './chain';
 import type { OperationFailure } from '../operations/operationMessages';
 
 const messages = {
+  'grant-source-missing': (id: string) => `カード（${id}）に効果を与えたカードを指定してください。`,
+  'manual-required': (key: string) => `節「${key}」は手動処理で結果を記録してください。`,
+  'manual-record-invalid': (id: string) => `手順（${id}）の手動処理を確認できません。確定した手順、選んだ内容、根拠を確認してください。`,
+  'manual-clause-mismatch': (id: string) => `手順（${id}）で手動処理した節が効果の定義と合いません。`,
   'turn-end-invalid': (id: string) => `手順（${id}）でターンを終了できません。手番と未処理の応答を確認してください。`,
   'usage-transition-invalid': (id: string) => `手順（${id}）の使用回数を変更できません。使用した効果と予約元、変更のタイミングを確認してください。`,
   'usage-limit-reached': (key: string) => `使用回数の制限「${key}」に達しています。`,
@@ -76,7 +80,8 @@ export function failNode(
   clauseKey?: string,
 ): OperationFailure {
   let status: OperationFailure['status'] = 'ルール上不可能';
-  if (code === 'premise-unsupported' || code === 'binding-unsupported') status = '自動判定未対応';
+  if (code === 'premise-unsupported' || code === 'binding-unsupported'
+    || code === 'manual-required') status = '自動判定未対応';
   if (code === 'definition-missing' || code === 'target-occurrence-unknown') status = '情報不足';
   if (code === 'effect-timing-invalid' || code === 'target-occurrence-mismatch'
     || code === 'usage-limit-reached' || code === 'declaration-repeated') {

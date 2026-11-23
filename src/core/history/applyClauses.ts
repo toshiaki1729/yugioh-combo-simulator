@@ -5,6 +5,7 @@ import { bindOutcome, checkCompleteness, checkTiming, judgeBinding, locateFailur
   from './bindClauses';
 import { checkRestrictions } from '../operations/restrictions';
 import { checkDeclarations } from './declarationRules';
+import { recordManualProcessing } from '../manual/recordManualProcessing';
 import { applyUsageRules } from './usageRules';
 import { checkOpeningReservations, checkReservedCost } from '../operations/moveRules';
 import { checkActionSelector, checkChoiceSelectors, matchesRecordedAction } from './bindActions';
@@ -190,22 +191,22 @@ function prepareClauses(state: GameState, node: ExecutableNode, catalog: Catalog
     const declaredName = names?.length === 1 ? names[0].konamiId : undefined;
     prepared.push({ index, clause, entry, link, suppliesPrerequisite, declaredName });
   }
-  const invalid = checkCompleteness(binding, node) ?? checkTiming(state, node, binding);
+  const invalid = checkCompleteness(binding, node) ?? checkTiming(state, node, binding, catalog);
   return invalid ?? { ok: true, prepared, binding, unverified } as const;
 }
 
 /** 各節の選択と操作は直前の盤面で照合し、素材の移動は一手全体で確認する。 */
 export function applyClauses(state: GameState, node: ExecutableNode, catalog: Catalog,
-  resolution: LinkResolution | undefined) {
+  resolution: LinkResolution | undefined, intent: 'commit' | 'replay' = 'replay') {
   const plan = prepareClauses(state, node, catalog, resolution);
   if (!plan.ok) return plan;
   const { prepared, binding, unverified } = plan;
+  const declarations = checkDeclarations(state, node, prepared, catalog);
+  if (declarations && declarations.status !== '情報不足') return declarations;
   const usage = applyUsageRules(state, node, catalog, [...binding.groups.keys()], binding.main,
     binding.link, resolution);
   if (usage) return usage;
   const before = state.cards;
-  const declarations = checkDeclarations(state, node, prepared, catalog);
-  if (declarations && declarations.status !== '情報不足') return declarations;
   if (node.lifecycle.kind === 'activate') {
     const blocked = checkRestrictions(state, catalog, node.actor, node.lifecycle.link.source,
       'activate');
@@ -230,7 +231,16 @@ export function applyClauses(state: GameState, node: ExecutableNode, catalog: Ca
   const remaining = checkRemainingMaterials(state, [], node.id);
   if (remaining) return remaining;
   if (declarations) return declarations;
+  const committed = recordManualProcessing(state, node, catalog, prepared, binding.main,
+    binding.link);
+  if (!committed.ok) return committed;
+  const missing = binding.references.missing;
+  if (intent === 'commit' && missing && (node.processing.mode === 'manual'
+    || prepared.some(({ clause, entry }) => !entry && clause.status !== 'skipped'
+      && ['activation', 'resolution', 'procedure'].includes(clause.phase)))) {
+    return { ok: false, status: missing.status, diagnostic: missing.finding } as const;
+  }
   judgment = judgeBinding(node, binding, catalog, unverified ?? judgment);
-  return { ok: true, value: state, clauses: outcomes, activationChoices,
+  return { ...committed, value: state, clauses: outcomes, activationChoices,
     ...(judgment && { judgment }) } as const;
 }

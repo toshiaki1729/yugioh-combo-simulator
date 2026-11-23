@@ -32,7 +32,12 @@ function getSubject(state: GameState, node: ExecutableNode,
   }
 }
 
-function matchesUsageSubject(left: UsageSubject, right: UsageSubject) {
+function matchesUsageSubject(state: GameState, left: UsageSubject, right: UsageSubject) {
+  if (left.scope === 'instance' && right.scope === 'instance') {
+    return left.player === right.player && left.policyKey === right.policyKey
+      && (left.instanceId === right.instanceId
+        || areInstanceAliases(state, left.instanceId, right.instanceId));
+  }
   if (left.scope === 'occurrence' && right.scope === 'occurrence') {
     return left.player === right.player && left.policyKey === right.policyKey
       && left.occurrence.occurrenceId === right.occurrence.occurrenceId;
@@ -42,7 +47,7 @@ function matchesUsageSubject(left: UsageSubject, right: UsageSubject) {
 
 function matchesSubmittedSubject(state: GameState, expected: UsageSubject | undefined,
   recorded: UsageSubject) {
-  if (!expected || !matchesUsageSubject(expected, recorded)) return false;
+  if (!expected || !matchesUsageSubject(state, expected, recorded)) return false;
   if (expected.scope !== 'occurrence' || recorded.scope !== 'occurrence') return true;
   const source = expected.occurrence.instanceId;
   const referenced = recorded.occurrence.instanceId;
@@ -70,9 +75,9 @@ function updateUsage(state: GameState, subject: UsageSubject, commitment: UsageC
     if (subject.scope === 'group' && row.subject.scope === 'group') {
       return subject.player === row.subject.player && subject.groupKey === row.subject.groupKey;
     }
-    return matchesUsageSubject(subject, row.subject);
+    return matchesUsageSubject(state, subject, row.subject);
   });
-  const current = relevant.find(row => matchesUsageSubject(row.subject, subject)
+  const current = relevant.find(row => matchesUsageSubject(state, row.subject, subject)
     && row.turn === state.turn && (node.lifecycle.kind !== 'resolve'
       || row.reservations.some(item => matchesRecord(item, commitment))));
   const reservations = [...current?.reservations ?? []];
@@ -114,7 +119,7 @@ function applyUnverifiedUsages(state: GameState, node: ExecutableNode,
   for (const record of records) {
     const { effect, subject } = record;
     const wasReserved = previous?.usageTransitions.some(r => r.transition === 'reserve'
-      && matchesRecord(r.effect, effect) && matchesUsageSubject(r.subject, subject));
+      && matchesRecord(r.effect, effect) && matchesUsageSubject(state, r.subject, subject));
     if (point.kind === 'resolve' && previous && !wasReserved) {
       return failNode('usage-transition-invalid', node.id, at);
     }
@@ -131,7 +136,7 @@ function applyUnverifiedUsages(state: GameState, node: ExecutableNode,
     }
     const group = groups.find(([first]) => matchesRecord(first.effect, effect)
       && first.subject.policyKey === subject.policyKey);
-    if (group && !matchesUsageSubject(group[0].subject, subject)) {
+    if (group && !matchesUsageSubject(state, group[0].subject, subject)) {
       return failNode('usage-transition-invalid', node.id, at);
     }
     if (group) group.push(record);

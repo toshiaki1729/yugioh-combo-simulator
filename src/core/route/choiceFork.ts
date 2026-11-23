@@ -29,7 +29,7 @@ function readChoiceContext(node: ExecutableNode) {
   } else {
     timing = lifecycle.kind === 'procedure' ? lifecycle.kind : lifecycle;
   }
-  return { parentId, phase, actor, premises, versions, timing, mode: node.processing.mode };
+  return { parentId, phase, actor, premises, versions, timing };
 }
 
 /** 選択より前の節の結果と、同じ節で先に決めた選択をそのまま引き継ぐ。 */
