@@ -1,0 +1,113 @@
+{
+  "cards": [
+    {
+      "konamiId": 9807,
+      "name": "セイクリッド・シェラタン",
+      "aliases": [],
+      "attributes": {
+        "kinds": ["monster"],
+        "monsterTypes": ["effect"],
+        "race": "獣族",
+        "attribute": "light",
+        "level": 3,
+        "archetypes": ["セイクリッド"]
+      },
+      "revision": "1",
+      "evidenceIds": ["card-9807", "supplement-9807"],
+      "effects": [
+        {
+          "konamiId": 9807,
+          "effectKey": "search-on-normal-summon",
+          "printedLabel": "①",
+          "domain": "monster",
+          "revision": "1",
+          "timing": {
+            "phases": ["draw", "standby", "main1", "battle", "main2", "end"],
+            "opportunity": "trigger"
+          },
+          "conditions": [
+            {
+              "kind": "summoned",
+              "selector": {
+                "side": "actor", "zones": ["monster", "extraMonster"],
+                "relation": "effectSource", "face": "up"
+              },
+              "methods": ["normal"]
+            },
+            {
+              "kind": "present",
+              "selector": {
+                "side": "actor", "zones": ["deck"],
+                "attributes": { "kinds": ["monster"], "archetypes": ["セイクリッド"] }
+              },
+              "minimum": 1
+            }
+          ],
+          "clauses": [
+            {
+              "key": "search",
+              "phase": "resolution",
+              "isMandatory": true,
+              "capability": "supported",
+              "evidenceId": "card-9807",
+              "choices": [
+                {
+                  "kind": "cards", "key": "monster",
+                  "selector": {
+                    "side": "actor", "zones": ["deck"],
+                    "attributes": { "kinds": ["monster"], "archetypes": ["セイクリッド"] }
+                  },
+                  "minimum": 1,
+                  "maximum": 1
+                }
+              ],
+              "action": {
+                "kind": "move",
+                "selector": {
+                  "side": "actor", "zones": ["deck"],
+                  "attributes": { "kinds": ["monster"], "archetypes": ["セイクリッド"] }
+                },
+                "to": "hand", "destinationSide": "actor", "reason": "addToHand", "cause": "effect"
+              }
+            },
+            {
+              "key": "reveal", "phase": "resolution", "isMandatory": true,
+              "requiresApplied": "search", "subjectChoice": "monster",
+              "capability": "supported", "evidenceId": "confirm-search", "choices": [],
+              "action": {
+                "kind": "reveal", "recipient": "other",
+                "selector": { "side": "actor", "zones": ["hand"] }
+              }
+            },
+            {
+              "key": "shuffle", "phase": "resolution", "isMandatory": true,
+              "requiresApplied": "search",
+              "capability": "supported", "evidenceId": "shuffle-after-search", "choices": [],
+              "action": { "kind": "shuffle", "ruleDeck": "actor" }
+            }
+          ],
+          "usage": [],
+          "evidenceIds": ["card-9807", "supplement-9807", "confirm-search", "shuffle-after-search"]
+        }
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "card-9807",
+      "kind": "cardText",
+      "url": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9807",
+      "capturedOn": "2026-11-23",
+      "context": { "format": "OCG" },
+      "premises": [], "isUnconfirmed": false, "derivedFrom": []
+    },
+    {
+      "id": "supplement-9807",
+      "kind": "supplement",
+      "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=9807&request_locale=ja",
+      "capturedOn": "2026-11-23",
+      "context": { "format": "OCG" },
+      "premises": [], "isUnconfirmed": false, "derivedFrom": []
+    }
+  ]
+}
