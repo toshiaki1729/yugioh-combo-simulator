@@ -9,6 +9,7 @@ import type { LocatedCard } from '../state/cards';
 import type { GameState } from '../state/gameState';
 import { isField, matchesLocation } from '../state/locations';
 import { failNode } from './historyMessages';
+import { getActivationSource, getRespondedLink } from './responseBinding';
 
 const materialGrant: Selector = { zones: ['material'], side: 'either', relation: 'itsMaterial' };
 
@@ -23,7 +24,9 @@ export function checkGrantSource(state: GameState, link: ChainLink, catalog: Cat
   }
   if (!definition) return;
   const selector = definition.grantSource ?? materialGrant;
-  const issue = checkSelector(state, selector, card, catalog, link.actor, link.source);
+  const triggerSource = getActivationSource(state, getRespondedLink(state, link)) ?? null;
+  const issue = checkSelector(state, selector, card, catalog, link.actor, link.source, undefined,
+    triggerSource);
   if (issue) return { ...issue, diagnostic: { ...issue.diagnostic, nodeId: link.committedAt,
     path: [...path, ...issue.diagnostic.path] } };
 }

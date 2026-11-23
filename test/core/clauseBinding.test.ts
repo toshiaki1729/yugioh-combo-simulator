@@ -113,7 +113,9 @@ it('refuses a reserved hand cost and accepts an available anonymous spell or tra
 it('replays a sourced attribute assumption only on its branch and lists it at that landing', () => {
   const { state, opening } = open();
   const root = step(state, 'node:root', { kind: 'procedure', opens: { kind: 'afterProcedure', id: 'window:root' } });
-  const parent = commit(state, root, catalog).value;
+  const waiting = commit(state, root, catalog).value;
+  const decline = step(waiting, 'node:pass-root', { kind: 'pass', window: waiting.window! }, { actor: 'opponent' });
+  const parent = commit(waiting, decline, catalog).value;
   const node = activate(parent, 'test', 1);
   const premise: BranchPremise = { kind: 'assumeAttributes', instanceId: parent.cards[1].instanceId,
     attributes: spellTrap, assumptions: ['Assume this slot is a spell or trap.'], evidenceIds: ['example'] };
@@ -121,14 +123,14 @@ it('replays a sourced attribute assumption only on its branch and lists it at th
   const branch: Branch = { id: 'branch:cost', revision: '1', tip: assumed.id, context: partialDeck.context,
     openingId: opening.id, fork: null, criticalWindows: [], memo: [] };
   const read = readSaved(writeArchive(branch, { decks: [partialDeck], openings: [opening],
-    nodes: [saveNode(root), saveNode(assumed)], evidence: catalog.evidence }));
+    nodes: [saveNode(root), saveNode(decline), saveNode(assumed)], evidence: catalog.evidence }));
   const route = valueOf(replayBranch(read, branch, { ...catalog, evidence: [] }));
   expect(route.state.cards[1]).toMatchObject({ location: graveyard, identity: { kind: 'anonymous', attributes: spellTrap } });
   expect(projectLanding(route, branch, catalog).unresolved).toEqual(premise.assumptions);
   const sibling = valueOf(forkBranch(read, branch, { id: 'branch:other', revision: '1' },
     { kind: 'window', nodeId: root.id, windowId: 'window:root' }, catalog));
   expect(projectLanding(sibling, branch, catalog).unresolved).toEqual([]);
-  expectIssue(sibling.state, node, 'selector-fact-unknown', '情報不足');
+  expectIssue(commit(sibling.state, decline, catalog).value, node, 'selector-fact-unknown', '情報不足');
   const withoutNote = { ...premise, assumptions: [] };
   const minimal = commit(parent, { ...node, premises: [withoutNote] }, catalog);
   expect(minimal.value.assumptions[0]).toContain('魔法・罠');

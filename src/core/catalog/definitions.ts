@@ -1,4 +1,4 @@
-import type { CardAttributes, Location } from '../state/cards';
+import type { CardAttributes, FieldSlot, Location } from '../state/cards';
 import type { Evidence } from './evidence';
 
 /** 安定したキーと参照版で、印刷された番号のない付与効果も指定する。 */
@@ -18,6 +18,8 @@ export interface CardDefinition {
   attributes: CardAttributes;
   revision: string;
   effects: readonly EffectDefinition[];
+  /** 保存済みの手順が参照する旧版。新しい手の候補には含めない。 */
+  previousEffects?: readonly EffectDefinition[];
   evidenceIds: readonly string[];
 }
 
@@ -100,7 +102,14 @@ export type ClauseAction =
       & SummonSpecification<'effect'>)
   | { kind: 'attach' | 'detach' | 'reveal'; selector: Selector }
   | { kind: 'draw' | 'banishTop'; count: number }
-  | { kind: 'choose' | 'shuffle' | 'declareName' | 'negateActivation' | 'negateEffect' }
+  | { kind: 'choose' | 'shuffle' | 'declareName' }
+  | { kind: 'negateActivation' | 'negateEffect'; link?: 'respondedLink' }
+  | { kind: 'checkPresence'; subject: 'respondedLink' | 'triggerSource' }
+  | { kind: 'checkPresence'; subject: 'faceUpSourceInZone'; requiredField?: {
+      zones: readonly FieldSlot['zone'][];
+      requiresSameSlot?: boolean;
+      requiresSameController?: boolean;
+    } }
   | ({ kind: 'negateInstance'; selector: Selector } & NegationPeriod)
   | { kind: 'payLifePoints'; amount: number; payer?: 'actor' | 'other' }
   | { kind: 'restrict'; restriction: RestrictionDefinition };
@@ -124,7 +133,7 @@ export type EffectClause = {
   choices: readonly ChoiceDefinition[];
   evidenceId: string;
 } & (
-  | { capability: 'supported'; action: ClauseAction }
+  | { capability: 'supported'; action: ClauseAction; sourceText?: string }
   | { capability: 'unsupported'; sourceText: string }
 );
 
@@ -139,6 +148,15 @@ export interface UsagePolicy {
   consumeOn: 'use' | 'successfulActivation' | 'application';
 }
 
+/** チェーンを作る効果が発動できる機会。 */
+export type ActivationOpportunity = 'open' | 'trigger' | 'response' | 'linkResponse';
+
+/** 直前の効果が発動した領域と、その時点で必要な表示形式。 */
+export interface ResponseFieldSource {
+  zones: readonly FieldSlot['zone'][];
+  face?: 'up' | 'down';
+}
+
 /** 番号・領域・条件・コスト・選択・解決を定義の版ごとに保存する。 */
 export interface EffectDefinition extends EffectReference {
   /** 付与元となる個体の条件。省略した付与効果は発動元のエクシーズ素材から得る。 */
@@ -148,7 +166,9 @@ export interface EffectDefinition extends EffectReference {
   discardReplacement?: { to: 'banished'; face: 'up' | 'down'; evidenceId: string };
   timing: {
     phases: readonly Phase[];
-    opportunity: 'open' | 'trigger' | 'response' | 'continuous' | 'procedure';
+    responseFieldSource?: ResponseFieldSource | { anyOf: readonly ResponseFieldSource[] };
+    opportunity: ActivationOpportunity | readonly ActivationOpportunity[] | 'continuous'
+      | 'procedure';
   };
   conditions: readonly Condition[];
   clauses: readonly EffectClause[];

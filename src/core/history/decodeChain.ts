@@ -6,7 +6,8 @@ import {
   array, literals, object, optional, readPositive, readString, uniqueArray, variants,
 } from '../decoding/decoder';
 import { chainId, instanceId, linkId, nodeId, player, windowId } from '../decoding/vocabulary';
-import { decodeFieldOccurrence, decodeLocatedCard } from '../state/decodeCards';
+import { decodeFieldOccurrence, decodeFieldPlacement, decodeLocatedCard }
+  from '../state/decodeCards';
 
 const selected = { cards: array(instanceId) };
 /** カード・対象・選択肢・宣言の記録を区別する。 */
@@ -41,6 +42,7 @@ const decodeLifecyclePoint: Decoder<LifecyclePoint> = variants('kind', {}, {
 });
 const chainEntry = variants('status', {
   link: decodeChainLink,
+  activationPlacement: optional(decodeFieldPlacement),
   cleanupSource: optional(decodeFieldOccurrence),
   respondsTo: optional(decodeResponseWindow),
   activationChoices: optional(array(object({ clauseKey: readString,

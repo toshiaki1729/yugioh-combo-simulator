@@ -17,7 +17,7 @@ type Operation = ClauseOutcome['operations'][number];
 /** 今の盤面で選んだ個体を照合する。素材の側は重ね先のコントローラーで決まる。 */
 function checkSelectedCard(state: GameState, selector: Selector, id: InstanceId,
   catalog: Catalog, actor: Player, source?: LocatedCard, origin?: LocatedCard,
-  declaredName?: number) {
+  declaredName?: number, triggerSource?: LocatedCard | null) {
   let card = state.cards.find(entry => entry.instanceId === id);
   if (origin && (!card || !matchesLocation(card.location, origin.location)
     || card.identity.kind === 'unresolved')) {
@@ -27,7 +27,7 @@ function checkSelectedCard(state: GameState, selector: Selector, id: InstanceId,
     card = draft.cards.find(entry => entry.instanceId === id);
   }
   if (!card) return failOperation('instance-not-in-origin', id);
-  return checkSelector(state, selector, card, catalog, actor, source, declaredName);
+  return checkSelector(state, selector, card, catalog, actor, source, declaredName, triggerSource);
 }
 
 /** 宣言した選択肢、対象の個体、枚数の範囲を記録と照合する。 */
@@ -51,7 +51,7 @@ export function checkChoiceShape(definition: EffectClause, clause: ClauseOutcome
 /** 各節の選択時点で、その個体が指定された条件に合うか調べる。 */
 export function checkChoiceSelectors(state: GameState, definition: EffectClause,
   clause: ClauseOutcome, catalog: Catalog, actor: Player, source?: LocatedCard,
-  declaredName?: number) {
+  declaredName?: number, triggerSource?: LocatedCard | null) {
   for (const [index, choice] of clause.choices.entries()) {
     if (!('cards' in choice)) continue;
     const expected = definition.choices.find(entry => entry.key === choice.choiceKey);
@@ -60,7 +60,7 @@ export function checkChoiceSelectors(state: GameState, definition: EffectClause,
       const selected = clause.operations.find(op => 'card' in op && op.card.instanceId === id);
       const origin = selected && 'card' in selected ? selected.card : undefined;
       const issue = checkSelectedCard(state, expected.selector, id, catalog, actor, source, origin,
-        declaredName);
+        declaredName, triggerSource);
       if (issue) return { ...issue, diagnostic: { ...issue.diagnostic,
         path: [index, 'cards', position] } };
     }
@@ -126,7 +126,9 @@ export function checkQuantity(action: ClauseAction | undefined, clause: ClauseOu
       return 'quantity';
     }
   }
-  if (action.kind === 'choose') return clause.operations.length ? 'operation' : undefined;
+  if (action.kind === 'choose' || action.kind === 'checkPresence') {
+    return clause.operations.length ? 'operation' : undefined;
+  }
   let cards: readonly InstanceId[] | undefined;
   if ('selector' in action && selected && 'cards' in selected) cards = selected.cards;
   const count = cards?.length ?? 1;
@@ -179,8 +181,11 @@ function matchesAction(action: ClauseAction, operation: Operation, actor: Player
 
 /** 操作の種類・支払う側・例外の出典は、盤面を動かす前に照合できる。 */
 export function matchesRecordedAction(action: ClauseAction, operation: Operation, actor: Player,
-  catalog: Catalog, effect: EffectDefinition, clauseKey: string) {
+  catalog: Catalog, effect: EffectDefinition, clauseKey: string, respondedLink?: ChainLink) {
   if (!matchesAction(action, operation, actor)) return false;
+  if ('link' in action && action.link === 'respondedLink') {
+    return 'linkId' in operation && operation.linkId === respondedLink?.id;
+  }
   const citation = operation.kind === 'summon' ? operation.asMonster
     : operation.kind === 'move' && operation.placementEffect;
   return !citation || (citation.clauseKey === clauseKey
@@ -189,12 +194,13 @@ export function matchesRecordedAction(action: ClauseAction, operation: Operation
 
 /** 操作の直前の盤面で、処理する個体と発動元を照合する。 */
 export function checkActionSelector(state: GameState, action: ClauseAction, operation: Operation,
-  catalog: Catalog, actor: Player, link?: ChainLink, declaredName?: number) {
+  catalog: Catalog, actor: Player, link?: ChainLink, declaredName?: number,
+  triggerSource?: LocatedCard | null) {
   const id = getOperationSubject(operation);
   if (id && 'selector' in action) {
     const origin = 'card' in operation ? operation.card : undefined;
     const failure = checkSelectedCard(state, action.selector, id, catalog, actor, link?.source,
-      origin, declaredName);
+      origin, declaredName, triggerSource);
     if (failure) {
       let field = 'card';
       if (operation.kind === 'detach') field = 'material';

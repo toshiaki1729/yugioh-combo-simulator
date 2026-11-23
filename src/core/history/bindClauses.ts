@@ -10,6 +10,7 @@ import type { ClauseOutcome, ExecutableNode } from './history';
 import { describeActivation, describeBinding, failNode } from './historyMessages';
 import type { ActivationChoices, LinkResolution, RecordedChoice } from './chain';
 import { checkGrantSource } from './checkSource';
+import { getRespondedLink, matchesResponseFieldSource } from './responseBinding';
 
 const phases = { activate: 'activation', resolve: 'resolution', procedure: 'procedure',
   endTurn: 'turnEnd', pass: null, closeChain: 'chainClose' } as const;
@@ -21,6 +22,22 @@ interface Progress {
   lastIndex: number;
   applied: Set<string>;
   choices: RecordedChoice[];
+}
+
+function matchActivationTiming(state: GameState, definition?: EffectDefinition) {
+  const timing = definition?.timing.opportunity;
+  const options = typeof timing === 'string' ? [timing] : timing ?? [];
+  let unconfirmed = false;
+  for (const option of options) {
+    if (option === 'open' && !state.window && !state.chain) return 'verified';
+    if (option === 'response' && state.window) return 'verified';
+    if (option === 'linkResponse' && state.window?.kind === 'link') return 'verified';
+    if (option === 'trigger') {
+      if (state.pendingTriggers.length) return 'verified';
+      unconfirmed = !!state.window && state.window.kind !== 'link';
+    }
+  }
+  return unconfirmed ? 'unconfirmed' : 'unavailable';
 }
 
 /** 同じ効果の別リンクや別の効果の選択を混ぜずに、この手で扱う節を用意する。 */
@@ -52,7 +69,9 @@ export function startBinding(state: GameState, node: ExecutableNode, catalog: Ca
       choices: activation.flatMap(entry => entry.choices) });
   }
   const references = checkBindingReferences(node, catalog, link, auxiliary);
-  return { link, main, groups, references, phase: phases[point.kind],
+  const respondedLink = getRespondedLink(state, link);
+  return { link, respondedLink, main, groups, references, phase: phases[point.kind],
+    activationTiming: matchActivationTiming(state, main),
     hasOrderedTrigger: state.pendingTriggers.length > 0 };
 }
 
@@ -60,7 +79,7 @@ type Binding = ReturnType<typeof startBinding>;
 
 /** 発動条件の評価とは別に、記録された機会と発動元を照合する。 */
 export function checkTiming(state: GameState, node: ExecutableNode, binding: Binding,
-  catalog: Catalog) {
+  catalog: Catalog, intent: 'commit' | 'replay') {
   const { main, link } = binding;
   if (binding.phase === 'activation' && link?.effect.domain === 'granted') {
     const issue = checkGrantSource(state, link, catalog, main);
@@ -80,13 +99,17 @@ export function checkTiming(state: GameState, node: ExecutableNode, binding: Bin
     return;
   }
   if (!main || binding.phase !== 'activation') return;
-  const { opportunity, phases } = main.timing;
-  const invalid = !phases.includes(node.phase) || (link && (opportunity === 'procedure'
-    || opportunity === 'continuous' || (opportunity === 'response' && !state.window)
-    || (opportunity === 'trigger' && !binding.hasOrderedTrigger
-      && (!state.window || state.window.kind === 'link'))
-    || (opportunity === 'open' && state.window?.kind === 'link')));
+  // 旧版の open は、リンクのない応答の機会も含んでいた。
+  const isLegacyOpen = intent === 'replay' && main.timing.opportunity === 'open'
+    && !!state.window && state.window.kind !== 'link' && !state.chain
+    && catalog.cards.find(card => card.konamiId === main.konamiId)?.previousEffects?.includes(main);
+  const invalid = !main.timing.phases.includes(node.phase)
+    || (binding.activationTiming === 'unavailable' && !isLegacyOpen);
   if (invalid) return failNode('effect-timing-invalid', node.id, ['lifecycle']);
+  const requiredSource = main.timing.responseFieldSource;
+  if (requiredSource && !matchesResponseFieldSource(state, requiredSource, binding.respondedLink)) {
+    return failNode('response-source-invalid', node.id, ['lifecycle', 'respondsTo']);
+  }
   if (source && identity?.kind !== 'known') {
     const issue = failOperation('selector-fact-unknown', source.instanceId, ['lifecycle', 'link'],
       describeUnknownFact(source.instanceId, 'konamiIds'));
@@ -171,7 +194,7 @@ export function judgeBinding(node: ExecutableNode, binding: Binding, catalog: Ca
     || node.premises.some(premise => premise.requiredConditions?.length);
   const isProcedure = node.lifecycle.kind === 'procedure';
   const isActivation = node.lifecycle.kind === 'activate';
-  const hasUnverifiedTiming = main?.timing.opportunity === 'trigger' && !binding.hasOrderedTrigger;
+  const hasUnverifiedTiming = binding.activationTiming === 'unconfirmed';
   const hasTargets = node.clauses.some(clause => clause.choices.some(c => c.kind === 'targets'));
   if (((isProcedure || isActivation) && hasUnverifiedCondition)
     || (isActivation && (!main || hasUnverifiedTiming || hasTargets))) {
@@ -184,8 +207,9 @@ export function judgeBinding(node: ExecutableNode, binding: Binding, catalog: Ca
     const definition = clause.effect
       ? findEffectDefinition(catalog, clause.effect) : main;
     const entry = definition?.clauses.find(entry => entry.key === clause.clauseKey);
-    if (entry && (clause.status === 'failed' || (entry.capability === 'unsupported'
-      && clause.status !== 'skipped'))) {
+    if (!entry || clause.status === 'skipped') continue;
+    if (entry.capability === 'unsupported'
+      || (clause.status === 'failed' && entry.action.kind !== 'checkPresence')) {
       const { status, diagnostic } = failNode('binding-unsupported', node.id, ['clauses', index],
         clause.clauseKey, clause.clauseKey);
       return { status, origin: 'recomputed', scope: 'clause', finding: diagnostic,

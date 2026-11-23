@@ -67,7 +67,8 @@ function resolveLink(state: GameState, node: ExecutableNode,
     || point.linkId !== next.link.id || node.actor !== next.link.actor) {
     return failNode('resolution-order-invalid', node.id, ['lifecycle'], point.linkId);
   }
-  const { instanceId, location } = next.link.source;
+  const { instanceId } = next.link.source;
+  const location = next.activationPlacement ?? next.link.source.location;
   const isNegated = isField(location)
     && (state.departedNegatedOccurrences?.includes(location.occurrenceId)
       || state.negatedEffects.some(({ occurrence }) => occurrence.instanceId === instanceId

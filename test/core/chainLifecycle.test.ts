@@ -153,7 +153,8 @@ it.each(['activationNegated', 'effectNegated', 'instanceNegated', 'destroyed'] a
   });
 
 it('records a failed target clause and still applies an independent resolution clause', () => {
-  const { source, state } = summonStarter();
+  const { source, state: summoned } = summonStarter();
+  const state = pass(summoned);
   const card = context.catalog.cards.find(entry => entry.konamiId === effect.konamiId)!;
   const definition: EffectDefinition = { ...effect, timing: { phases: ['main1'], opportunity: 'open' },
     conditions: [], evidenceIds: [], usage: [], clauses: ['remove', 'independent', 'dependent'].map(key => ({

@@ -1,6 +1,6 @@
 import type { EffectReference } from '../catalog/definitions';
 import type { ChainId, InstanceId, LinkId, NodeId, Player, WindowId } from '../identifiers';
-import type { FieldOccurrence, LocatedCard } from '../state/cards';
+import type { FieldOccurrence, FieldPlacement, LocatedCard } from '../state/cards';
 
 /** 選択した時点の節にだけ保存し、未解決のサーチ先を先に決めない。 */
 export type RecordedChoice = { choiceKey: string } & (
@@ -50,6 +50,7 @@ export interface ChainState {
   id: ChainId;
   links: readonly ({
     link: ChainLink;
+    activationPlacement?: FieldPlacement;
     cleanupSource?: FieldOccurrence;
     respondsTo?: ResponseWindow;
     auxiliaryEffects?: readonly EffectReference[];

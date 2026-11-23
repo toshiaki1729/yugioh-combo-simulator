@@ -2,6 +2,7 @@ import type { Catalog, EffectReference, Selector } from '../catalog/definitions'
 import { checkSelector } from '../judgment/checkSelector';
 import type { GameState } from '../state/gameState';
 import type { ChainLink } from '../history/chain';
+import { getActivationSource, getRespondedLink } from '../history/responseBinding';
 import { matchesRecord } from '../decoding/recordEquality';
 import { failOperation } from './operationMessages';
 import type { Player } from '../identifiers';
@@ -9,10 +10,11 @@ import type { CardInstance, LocatedCard } from '../state/cards';
 
 /** 発動時に参照した版と領域に一致する定義を取得する。 */
 export function findEffectDefinition(catalog: Catalog, effect: EffectReference) {
-  return catalog.cards.find(card => card.konamiId === effect.konamiId)?.effects.find(
-    entry => entry.effectKey === effect.effectKey && entry.revision === effect.revision
-      && entry.domain === effect.domain && entry.printedLabel === effect.printedLabel,
-  );
+  const card = catalog.cards.find(entry => entry.konamiId === effect.konamiId);
+  const matches = (entry: EffectReference) => entry.effectKey === effect.effectKey
+    && entry.revision === effect.revision && entry.domain === effect.domain
+    && entry.printedLabel === effect.printedLabel;
+  return card?.effects.find(matches) ?? card?.previousEffects?.find(matches);
 }
 
 /** 記録した版と節の両方が一致する効果だけを使う。 */
@@ -31,7 +33,9 @@ export function checkDirectedSelector(state: GameState,
   if (link && !matchesRecord(effect, link.effect)) {
     return failOperation('selector-mismatch', card.instanceId);
   }
-  return checkSelector(state, selector, card, catalog, link?.actor ?? actor, link?.source);
+  const triggerSource = link && (getActivationSource(state, getRespondedLink(state, link)) ?? null);
+  return checkSelector(state, selector, card, catalog, link?.actor ?? actor, link?.source,
+    undefined, triggerSource);
 }
 
 /** エクストラモンスターゾーンへの移動を明示する効果だけを例外として認める。 */

@@ -53,7 +53,7 @@ it.each(negations)('preserves the discard and declaration after %s and rejects a
   expect(after.cards[4].location).toEqual(graveyard);
   expect(after.declarations).toEqual([{ player: 'self', turn: 1, historyKey: 'names', konamiId: 90001 }]);
   const before = structuredClone(after);
-  for (const board of [after, endTurn(after, catalog)]) {
+  for (const board of [pass(after), endTurn(after, catalog)]) {
     const second = activation(board, 'second', state.cards[0], 'self', 'chain:second');
     const paid = clause('discard', 'activation', move(board.cards[1], graveyard, 'discard', 'cost'));
     const result = applyNode(board, { ...second, clauses: [paid, declare(90001)] }, catalog);

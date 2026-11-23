@@ -3,7 +3,7 @@ import type { Player } from '../identifiers';
 import type { GameState } from '../state/gameState';
 import type { CardIdentity, LocatedCard } from '../state/cards';
 import { matchCardAttributes } from '../state/cardProperties';
-import { isField } from '../state/locations';
+import { isField, matchesLocation } from '../state/locations';
 import { describeUnknownFact, failOperation } from '../operations/operationMessages';
 
 function checkIdentity(selector: Selector, identity: CardIdentity, state: GameState,
@@ -45,7 +45,8 @@ function checkIdentity(selector: Selector, identity: CardIdentity, state: GameSt
 /** 選んだ個体の所在・属性・発動元との関係を、その時点の盤面で照合する。 */
 export function checkSelector(state: GameState, selector: Selector,
   card: LocatedCard & { identity: CardIdentity },
-  catalog: Catalog, actor?: Player, source?: LocatedCard, declaredName?: number) {
+  catalog: Catalog, actor?: Player, source?: LocatedCard, declaredName?: number,
+  triggerSource?: LocatedCard | null) {
   const { location, identity, instanceId } = card;
   const checks: [string, boolean | undefined][] = [];
   checks.push(['zone', selector.zones.includes(location.zone)]);
@@ -77,8 +78,13 @@ export function checkSelector(state: GameState, selector: Selector,
     checks.push(['effectSource', source && isField(source.location) && location.zone === 'material'
       && location.host.instanceId === source.instanceId
       && location.host.occurrenceId === source.location.occurrenceId]);
-  } else if (selector.relation === 'triggerSource'
-    || (selector.relation === 'declaredName' && declaredName === undefined)) {
+  } else if (selector.relation === 'triggerSource') {
+    const matches = triggerSource === undefined ? undefined : !!triggerSource
+      && instanceId === triggerSource.instanceId && (isField(triggerSource.location)
+        ? isField(location) && location.occurrenceId === triggerSource.location.occurrenceId
+        : matchesLocation(location, triggerSource.location));
+    checks.push(['triggerSource', matches]);
+  } else if (selector.relation === 'declaredName' && declaredName === undefined) {
     checks.push([selector.relation, undefined]);
   }
   const mismatch = checks.find(([, match]) => match === false);

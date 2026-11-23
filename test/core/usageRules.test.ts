@@ -34,7 +34,7 @@ for (const consumeOn of ['use', 'successfulActivation', 'application'] as const)
     });
     const resolved = valueOf(applyNode(ready, finish, catalog));
     expect(resolved.usages).toEqual([{ subject: names, turn: 1, reservations: [], consumed: Number(shouldCount) }]);
-    const after = close(resolved);
+    const after = pass(close(resolved));
     const second = activation(after, 'second', state.cards[1], 'self', 'chain:second');
     const result = applyNode(after, { ...second, usageTransitions: reserve.map(record =>
       ({ ...record, commitment: { linkId: second.lifecycle.link.id } })) }, catalog);
@@ -108,7 +108,7 @@ it.each(['result', 'original'] as const)('preserves an instance allowance across
   const pending = valueOf(use(board, { instanceId: draw[first], location }, 'one'));
   const ready = pass(pending);
   const finish = step(ready, 'node:settle', { kind: 'resolve', chainId: 'chain:one', linkId: 'link:one' });
-  const after = close(valueOf(applyNode(ready, finish, catalog)));
+  const after = pass(close(valueOf(applyNode(ready, finish, catalog))));
   const alias = first === 'result' ? draw.original : draw.result;
   const exhausted = { ok: false, diagnostic: { code: 'usage-limit-reached' } };
   expect(use(after, { instanceId: alias, location }, 'alias')).toMatchObject(exhausted);
@@ -145,7 +145,8 @@ it.each(['result', 'original'] as const)('shares a spent occurrence limit throug
   const pending = valueOf(applyNode(board, { ...node, usageTransitions: changes(node, subject(instanceId), 'reserve', 'consume') }, catalog));
   const ready = pass(pending);
   const finish = step(ready, 'node:settle', { kind: 'resolve', chainId, linkId: node.lifecycle.link.id });
-  const saved = valueOf(decodeGameState(JSON.parse(JSON.stringify(close(valueOf(applyNode(ready, finish, catalog)))))));
+  const closed = close(valueOf(applyNode(ready, finish, catalog)));
+  const saved = pass(valueOf(decodeGameState(JSON.parse(JSON.stringify(closed)))));
   for (const alias of [result, original]) {
     const retry = activation(saved, 'retry', { instanceId: alias, location }, 'self', 'chain:retry');
     const usageTransitions = changes(retry, subject(alias), 'reserve', 'consume');
@@ -178,7 +179,7 @@ it.each(['available', 'missing'])('validates alternate occurrence references and
     const ready = pass(valueOf(decodeGameState(JSON.parse(JSON.stringify(pending)))));
     const finish = step(ready, `node:settle-${i}`, { kind: 'resolve', chainId: node.lifecycle.link.chainId, linkId: node.lifecycle.link.id },
       { usageTransitions: changes(node, subject(instanceId), 'confirm') });
-    saved = close(valueOf(applyNode(ready, finish, catalog)));
+    saved = pass(close(valueOf(applyNode(ready, finish, catalog))));
     expect(saved.usages).toEqual([expect.objectContaining({ consumed: i + 1, reservations: [] })]);
   }
 });
@@ -195,7 +196,7 @@ it.each(['turn', 'duel'] as const)('shares a %s group across distinct effects an
   const pending = pass(valueOf(applyNode(state, { ...node, usageTransitions: changes(node, group, 'reserve', 'consume') }, catalog)));
   const finish = step(pending, 'node:resolve', { kind: 'resolve', chainId, linkId: node.lifecycle.link.id });
   const after = close(valueOf(applyNode(pending, finish, catalog)));
-  for (const board of [after, endTurn(after, catalog)]) {
+  for (const board of [pass(after), endTurn(after, catalog)]) {
     const second = activation(board, 'second', board.cards[0], 'self', 'chain:second');
     const changed = { ...second, lifecycle: { ...second.lifecycle, link: { ...second.lifecycle.link, effect: ref } } };
     const result = applyNode(board, { ...changed, usageTransitions: changes(changed, { ...group, policyKey: 'other-key' }, 'reserve', 'consume') }, catalog);
@@ -255,7 +256,7 @@ it('carries recorded uses of a missing definition into the next card’s shared 
   expect(first).toMatchObject({ ok: true, judgment: { status: '情報不足' } });
   const waiting = pass(valueOf(first));
   const finish = step(waiting, 'node:settle', { kind: 'resolve', chainId, linkId: node.lifecycle.link.id });
-  const board = close(valueOf(applyNode(waiting, finish, catalog)));
+  const board = pass(close(valueOf(applyNode(waiting, finish, catalog))));
   const next = activation(board, 'next', board.cards[2], 'self', 'chain:next');
   const other = { ...next, lifecycle: { ...next.lifecycle, link: { ...next.lifecycle.link, effect: ref } } };
   expect(applyNode(board, { ...other, usageTransitions: changes(other, group, 'reserve', 'consume') }, catalog))

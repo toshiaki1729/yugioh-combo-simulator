@@ -1,15 +1,16 @@
 import {
-  array, literals, nullable, object, optional, readBoolean, readCount, readPositive, readString,
-  uniqueArray, variants,
+  array, byPresence, literals, nullable, object, optional, readBoolean, readCount, readPositive,
+  readString, uniqueArray, variants,
 } from '../decoding/decoder';
 import type { Decoder, RecordPath } from '../decoding/decoder';
 import { fail } from '../decoding/messages';
 import {
-  clausePhase, duration, face, moveCause, moveReason, phase, strings, summonMethod,
+  clausePhase, duration, face, moveCause, moveReason, strings, summonMethod,
   negationPeriod, withSummonTreatments,
 } from '../decoding/vocabulary';
 import { decodeCardAttributes, zone } from '../state/decodeCards';
 import { decodeEvidence } from './decodeEvidence';
+import { decodeTiming, fieldZones } from './decodeTiming';
 import type {
   CardDefinition, Catalog, ChoiceDefinition, ClauseAction, Condition, EffectClause,
   EffectDefinition, EffectReference, RestrictionDefinition, Selector, UsagePolicy,
@@ -48,15 +49,20 @@ const actions = {
   summon: { ...summonFields, method: summonMethod },
   attach: selected, detach: selected,
   reveal: selected, draw: { count: readPositive }, banishTop: { count: readPositive },
-  choose: {}, shuffle: {}, declareName: {}, negateActivation: {}, negateEffect: {},
+  choose: {}, shuffle: {}, declareName: {},
+  negateActivation: { link: optional(literals('respondedLink')) },
+  negateEffect: { link: optional(literals('respondedLink')) },
+  checkPresence: { subject: literals('respondedLink', 'triggerSource', 'faceUpSourceInZone') },
   negateInstance: { ...selected, ...negationPeriod },
   payLifePoints: { amount: readPositive, payer: relativeSide },
   restrict: { restriction: decodeRestrictionDefinition },
 };
 /** 節の処理に固有の引数を読む。 */
-const decodeClauseAction: Decoder<ClauseAction> = withSummonTreatments(
-  variants('kind', {}, actions), summonFields, literals('effect'),
-);
+const decodeClauseAction: Decoder<ClauseAction> = byPresence('requiredField', object({
+  kind: literals('checkPresence'), subject: literals('faceUpSourceInZone'),
+  requiredField: object({ zones: fieldZones, requiresSameSlot: optional(readBoolean),
+    requiresSameController: optional(readBoolean) }),
+}), withSummonTreatments(variants('kind', {}, actions), summonFields, literals('effect')));
 const actionKind = literals(...Object.keys(actions) as (keyof typeof actions)[]);
 const cardChoice = { ...selected, minimum: readCount, maximum: readCount };
 const choice = variants('kind', { key: readString }, {
@@ -85,7 +91,8 @@ const decodeEffectClause: Decoder<EffectClause> = variants('capability', {
   whenOption: optional(object({ choiceKey: readString, optionKey: readString })),
   choices: uniqueArray(decodeChoiceDefinition, choice => choice.key, ['key']),
   evidenceId: readString,
-}, { supported: { action: decodeClauseAction }, unsupported: { sourceText: readString } });
+}, { supported: { action: decodeClauseAction, sourceText: optional(readString) },
+  unsupported: { sourceText: readString } });
 
 /** 回数を共有する範囲と消費する時点を読む。 */
 const decodeUsagePolicy: Decoder<UsagePolicy> = object({
@@ -142,10 +149,7 @@ const decodeCondition: Decoder<Condition> = (input, path = []) => {
 const effectRecord = object({
   requiresSourceCleanup: optional(readBoolean),
   discardReplacement: optional(object({ to: literals('banished'), face, evidenceId: readString })),
-  ...effectFields, grantSource: optional(decodeSelector), timing: object({
-    phases: array(phase),
-    opportunity: literals('open', 'trigger', 'response', 'continuous', 'procedure'),
-  }),
+  ...effectFields, grantSource: optional(decodeSelector), timing: decodeTiming,
   conditions: array(decodeCondition), clauses: uniqueArray(decodeEffectClause, clause => clause.key,
     ['key']),
   usage: uniqueArray(decodeUsagePolicy, policy => policy.key, ['key']), evidenceIds: strings,
@@ -190,11 +194,12 @@ const decodeEffectDefinition: Decoder<EffectDefinition> = (input, path = []) => 
   return result;
 };
 
+const effectIdentity = ({ konamiId, effectKey, domain, printedLabel, revision }: EffectReference) =>
+  JSON.stringify([konamiId, effectKey, domain, printedLabel, revision]);
+const effects = uniqueArray(decodeEffectDefinition, effectIdentity, ['effectKey']);
 const card = object({
   konamiId: readPositive, name: readString, aliases: strings, attributes: decodeCardAttributes,
-  revision: readString, effects: uniqueArray(decodeEffectDefinition,
-    ({ konamiId, effectKey, domain, printedLabel, revision }) =>
-      JSON.stringify([konamiId, effectKey, domain, printedLabel, revision]), ['effectKey']),
+  revision: readString, effects, previousEffects: optional(effects),
   evidenceIds: strings,
 });
 
@@ -202,10 +207,18 @@ const card = object({
 const decodeCardDefinition: Decoder<CardDefinition> = (input, path = []) => {
   const result = card(input, path);
   if (!result.ok) return result;
-  const { effects, konamiId } = result.value;
-  const index = effects.findIndex(effect => effect.konamiId !== konamiId);
-  if (index >= 0) {
-    return fail('effect-owner-mismatch', [...path, 'effects', index, 'konamiId'], String(konamiId));
+  const { konamiId } = result.value;
+  const identities = new Set<string>();
+  for (const key of ['effects', 'previousEffects'] as const) {
+    for (const [index, effect] of (result.value[key] ?? []).entries()) {
+      const at = [...path, key, index];
+      if (effect.konamiId !== konamiId) {
+        return fail('effect-owner-mismatch', [...at, 'konamiId'], String(konamiId));
+      }
+      const id = effectIdentity(effect);
+      if (identities.has(id)) return fail('duplicate-id', [...at, 'effectKey'], id);
+      identities.add(id);
+    }
   }
   return result;
 };

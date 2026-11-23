@@ -1,0 +1,66 @@
+import type { EffectClause, EffectDefinition } from '../catalog/definitions';
+import type { LocatedCard } from '../state/cards';
+import type { GameState } from '../state/gameState';
+import { isField, sharesSlot } from '../state/locations';
+import type { ChainLink } from './chain';
+import type { ClauseOutcome } from './history';
+
+/** 解決中は窓が閉じているため、発動時に保存した窓を使う。 */
+export function getRespondedLink(state: GameState, link?: ChainLink) {
+  if (!link || state.chain?.id !== link.chainId) return;
+  const committed = state.chain.links.find(entry => entry.link.id === link.id);
+  const window = committed ? committed.respondsTo : state.window;
+  if (window?.kind !== 'link' || window.chainId !== link.chainId) return;
+  return state.chain.links.find(entry => entry.link.id === window.linkId
+    && entry.link.chainId === window.chainId && entry.link.number + 1 === link.number)?.link;
+}
+
+function findCurrentOccurrence(state: GameState, source: LocatedCard) {
+  const current = state.cards.find(card => card.instanceId === source.instanceId)?.location;
+  if (isField(source.location) && current && isField(current)
+    && current.occurrenceId === source.location.occurrenceId) return current;
+}
+
+/** カードの発動では、場に置いたときの登場を選択・解決の基準にする。 */
+export function getActivationSource(state: GameState, link?: ChainLink) {
+  if (!link) return;
+  const placed = state.chain?.links.find(entry => entry.link.id === link.id)?.activationPlacement;
+  return placed ? { instanceId: link.source.instanceId, location: placed } : link.source;
+}
+
+/** 直前の効果を発動した時点の所在と、応答の機会まで残った登場を照合する。 */
+export function matchesResponseFieldSource(state: GameState,
+  requirement: NonNullable<EffectDefinition['timing']['responseFieldSource']>, link?: ChainLink) {
+  const source = link?.source;
+  if (!source || !findCurrentOccurrence(state, source)) return false;
+  const origin = source.location;
+  const alternatives = 'anyOf' in requirement ? requirement.anyOf : [requirement];
+  return isField(origin) && alternatives.some(({ zones, face }) =>
+    zones.includes(origin.zone) && (!face || face === origin.face));
+}
+
+/** 前提の成否は、その節に入った時点の盤面で確かめる。無効のリンクは解決側で扱う。 */
+export function matchesPresence(state: GameState, clause: ClauseOutcome, entry?: EffectClause,
+  link?: ChainLink, respondedLink?: ChainLink) {
+  if (entry?.capability !== 'supported' || entry.action.kind !== 'checkPresence'
+    || clause.status === 'skipped') return true;
+  const action = entry.action;
+  let present = !!respondedLink;
+  if (action.subject === 'triggerSource') {
+    const source = getActivationSource(state, respondedLink);
+    if (!source || !isField(source.location)) return false;
+    present = !!findCurrentOccurrence(state, source);
+  } else if (action.subject === 'faceUpSourceInZone') {
+    const source = getActivationSource(state, link);
+    if (!source || !isField(source.location)) return false;
+    const origin = source.location;
+    const current = findCurrentOccurrence(state, source);
+    const field = action.requiredField;
+    const zones = field?.zones ?? [origin.zone];
+    present = !!current && current.face === 'up' && zones.includes(current.zone)
+      && (!field?.requiresSameController || current.controller === origin.controller)
+      && (!field?.requiresSameSlot || sharesSlot(current, origin));
+  }
+  return present ? clause.status === 'applied'
+    : clause.status === 'failed' && clause.choices.length === 0;
+}

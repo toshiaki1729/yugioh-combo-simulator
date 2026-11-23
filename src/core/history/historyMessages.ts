@@ -4,6 +4,7 @@ import type { LinkResolution } from './chain';
 import type { OperationFailure } from '../operations/operationMessages';
 
 const messages = {
+  'response-source-invalid': (id: string) => `手順（${id}）では応答できません。直前の効果を発動したカードの所在と表示形式を確認してください。`,
   'grant-source-missing': (id: string) => `カード（${id}）に効果を与えたカードを指定してください。`,
   'manual-required': (key: string) => `節「${key}」は手動処理で結果を記録してください。`,
   'manual-record-invalid': (id: string) => `手順（${id}）の手動処理を確認できません。確定した手順、選んだ内容、根拠を確認してください。`,
@@ -84,7 +85,8 @@ export function failNode(
     || code === 'manual-required') status = '自動判定未対応';
   if (code === 'definition-missing' || code === 'target-occurrence-unknown') status = '情報不足';
   if (code === 'effect-timing-invalid' || code === 'target-occurrence-mismatch'
-    || code === 'usage-limit-reached' || code === 'declaration-repeated') {
+    || code === 'usage-limit-reached' || code === 'declaration-repeated'
+    || code === 'response-source-invalid') {
     status = '条件を満たさない';
   }
   return { ok: false, status,
