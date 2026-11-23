@@ -3,7 +3,7 @@ import type { ChainId, LinkId, NodeId, Player } from '../identifiers';
 import type { Judgment } from '../judgment/judgment';
 import type { ProcessingMode } from '../manual/manual';
 import type { RecordedOperation, UsageTransition } from '../operations/operations';
-import type { BranchPremise, ChoiceOrigin, Landing, MemoReference } from '../route/route';
+import type { Branch, BranchPremise, ChoiceOrigin, Landing, MemoReference } from '../route/route';
 import type { ChainLink, OrderedTrigger, RecordedChoice, ResponseWindow } from './chain';
 
 /** 不適用や失敗は理由付きで保存し、部分的に実行した操作も残す。 */
@@ -44,6 +44,8 @@ export interface EvaluationVersions {
 /** 一手を再生するための入力。前提はこの手の処理に先立って導入する。 */
 export interface ExecutableNode {
   id: NodeId;
+  /** 訂正を重ねても変わらない元の手順の ID。別の選択結果を試す枝には引き継がない。 */
+  revisionOf?: NodeId;
   parentId: NodeId | null;
   choiceOrigin?: ChoiceOrigin;
   actor: Player;
@@ -65,6 +67,8 @@ export interface HistoricalView {
   judgment: Judgment;
   labels: readonly string[];
   landing?: Landing;
+  /** 複数の枝が同じ先端を使うとき、盤面を共有し、注記はここに挙げた各版から読む。 */
+  landingBranches?: readonly Pick<Branch, 'id' | 'revision'>[];
 }
 
 /** 実行用と閲覧用をそれぞれ単独で読み込める保存単位。 */

@@ -9,6 +9,11 @@ export const routeMessages = {
     `カード（${id}）の${facts}と仮定しています（出典：${sources}）。`,
   'stopped-unexplored': 'この手順は停止。他の応手は未確認',
   'unknown-card-name': 'カード名不明',
+  'landing-viewer-mismatch': '2 つの着地点は見る側が異なるため、比較できません。',
+  'awaiting-recheck': (id: string) => `手順（${id}）の結果が確定するまで、後続の手順の再確認を保留します。`,
+  'replayed-without-judgment': (id: string) => `手順（${id}）を再生しました。この手順には個別の判定がありません。`,
+  'edit-parent-mismatch': (id: string) => `手順（${id}）の親が訂正箇所の直前の手順と一致しません。`,
+  'edit-target-unused': (id: string) => `手順（${id}）を通る現行のルートがありません。`,
   'root-opening-mismatch': (id: string) => `最初の手順（${id}）とルートで指定した初手が一致しません。`,
   'root-opening-unknown': (id: string) => `最初の手順（${id}）に対応する初手を特定できません。`,
   'fork-ancestry-unknown': (id: string) => `手順（${id}）の親をたどれないため、分岐点までの経路を確認できません。`,
@@ -32,7 +37,7 @@ export function describeAttributePremise(
 /** 分岐点やマスカン候補の指定が経路と合わない場合に、その記録の位置を返す。 */
 export function failRoute(
   code: Exclude<keyof typeof routeMessages,
-    'stopped-unexplored' | 'unknown-card-name' | 'attribute-premise'>,
+    'stopped-unexplored' | 'unknown-card-name' | 'attribute-premise' | 'landing-viewer-mismatch'>,
   path: Diagnostic['path'], nodeId: NodeId, detail: string = nodeId,
 ) {
   return { ok: false, diagnostic: {

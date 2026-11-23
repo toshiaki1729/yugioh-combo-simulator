@@ -22,6 +22,11 @@ export type * from './route/route';
 export { forkBranch, replayBranch, type ReplayedBranch, type BranchReplayResult }
   from './route/replayBranch';
 export { projectLanding } from './route/projectLanding';
+export { compareLandings } from './route/compareLandings';
+export { getArchivedLanding } from './route/archivedLanding';
+export { correctSharedStep, type RouteCorrection } from './route/correctSharedStep';
+export type { StepCorrection } from './route/revisionPlan';
+export type { RevisionStep } from './route/recheckRevision';
 export { routeMessages } from './route/routeMessages';
 export { createRouteArchive } from './archive/createRouteArchive';
 export { queryDeckPresence, type DeckPresence } from './state/queryDeckPresence';

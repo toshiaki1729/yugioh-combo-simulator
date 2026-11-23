@@ -65,7 +65,9 @@ const decodeMemoReference: Decoder<MemoReference> = object({
 });
 /** 版・初手・分岐元・先端を一つのルートの記録として読む。 */
 const decodeBranch: Decoder<Branch> = object({
-  id: branchId, revision: readString, openingId: readString, context: decodeRulesContext,
+  id: branchId, revision: readString, previousRevision: optional(readString),
+  landingViewer: optional(player),
+  openingId: readString, context: decodeRulesContext,
   tip: nodeId, fork: nullable(decodeForkPoint), goal,
   criticalWindows: array(windowId), memo: array(decodeMemoReference),
   notes: optional(object(noteFields)),

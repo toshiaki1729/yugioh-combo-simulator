@@ -5,7 +5,8 @@ import type { DecodeResult, RecordPath } from '../decoding/decoder';
 import { applyNode } from '../history/applyNode';
 import type { ExecutableNode } from '../history/history';
 import type { GameState } from '../state/gameState';
-import { locateChoice, matchesChoicePrefix, refersToSameChoice } from './choiceFork';
+import { locateChoice, locateChoiceCounterparts, matchesChoicePrefix, refersToSameChoice }
+  from './choiceFork';
 import { checkRootOpening, readNodePath } from './readBranchPath';
 import type { Branch, ChoiceOrigin } from './route';
 import { failRoute } from './routeMessages';
@@ -17,18 +18,18 @@ export function bindRecordedChoice(archive: ReadArchive, branch: Branch, node: E
     const invalid = () => failRoute('fork-point-invalid', at, node.id, origin.nodeId);
     if (origin.nodeId === node.id || !archive.index.nodeIds.includes(origin.nodeId)
       || !locateChoice(node, origin)) return invalid();
-    if (node.parentId === null) {
-      const mismatch = checkRootOpening(archive.index, origin.nodeId, branch.openingId, at);
-      if (mismatch) return mismatch;
-    }
     const source = archive.nodes.find(({ executable }) =>
       executable.ok && executable.value.id === origin.nodeId)?.executable;
-    if (!source?.ok) return;
-    if (source.value.parentId !== node.parentId) {
+    if (source?.ok && source.value.parentId !== node.parentId) {
       // 親が壊れた元の手順の診断は、その手順を再生する枝に残す。
       if (readNodePath(archive, origin.nodeId, at).ok) return invalid();
       return;
     }
+    if (node.parentId === null) {
+      const mismatch = checkRootOpening(archive.index, origin.nodeId, branch.openingId, at);
+      if (mismatch) return mismatch;
+    }
+    if (!source?.ok) return;
     if (!locateChoice(source.value, origin)) return invalid();
     if (!matchesChoicePrefix(source.value, node, origin)
       && applyNode(state, source.value, catalog).ok) return invalid();
@@ -55,6 +56,13 @@ export function bindRecordedChoice(archive: ReadArchive, branch: Branch, node: E
     if (!archive.index.branches.some(ref => branchKey(ref) === branchKey(record.value))) continue;
     const at = ['branches', index, 'fork'];
     if (!readNodePath(archive, record.value.tip, at, node.id).ok) continue;
+    const source = archive.nodes.find(({ executable }) =>
+      executable.ok && executable.value.id === fork.nodeId)?.executable;
+    if (branchKey(record.value) !== branchKey(branch)) {
+      if (!source?.ok || !locateChoiceCounterparts(source.value, node, fork)) continue;
+      if (node.parentId === null && checkRootOpening(archive.index, fork.nodeId,
+        branch.openingId, at)) continue;
+    }
     const issue = check(fork, at);
     if (issue) return issue;
     if (origin && !refersToSameChoice(origin, fork)) {

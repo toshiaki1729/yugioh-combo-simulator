@@ -1,10 +1,11 @@
 import { decodeEffectReference } from '../catalog/decodeDefinitions';
 import {
-  array, isObject, nullable, object, optional, readString, variants,
+  array, isObject, nullable, object, optional, readString, uniqueArray, variants,
 } from '../decoding/decoder';
 import type { Decoder, RecordPath } from '../decoding/decoder';
 import { fail } from '../decoding/messages';
-import { nodeId, outcomePhase, phase, player, strings } from '../decoding/vocabulary';
+import { branchId, nodeId, outcomePhase, phase, player, strings } from '../decoding/vocabulary';
+import { branchKey } from '../archive/decodeIndex';
 import { decodeJudgment } from '../judgment/decodeJudgment';
 import { decodeProcessingMode } from '../manual/decodeProcessingMode';
 import { decodeClauseOperation, decodeUsageTransition } from '../operations/decodeOperations';
@@ -31,7 +32,7 @@ const decodeEvaluationVersions: Decoder<EvaluationVersions> = object({
 /** 当時の閲覧用記録から独立して、実行用の手順を読む。 */
 const decodeExecutableNode: Decoder<ExecutableNode> = object({
   id: nodeId, parentId: nullable(nodeId), actor: player, phase, lifecycle: decodeLifecyclePoint,
-  choiceOrigin: optional(decodeChoiceOrigin),
+  revisionOf: optional(nodeId), choiceOrigin: optional(decodeChoiceOrigin),
   processing: decodeProcessingMode, versions: decodeEvaluationVersions,
   premises: array(decodeBranchPremise),
   clauses: array(decodeClauseOutcome), usageTransitions: array(decodeUsageTransition),
@@ -41,6 +42,7 @@ const decodeExecutableNode: Decoder<ExecutableNode> = object({
 const decodeHistoricalView: Decoder<HistoricalView> = object({
   nodeId, versions: decodeEvaluationVersions, summary: readString, judgment: decodeJudgment,
   labels: strings, landing: optional(decodeLanding),
+  landingBranches: optional(uniqueArray(object({ id: branchId, revision: readString }), branchKey)),
 });
 /** 片方が欠けていても、もう片方の読み取り結果を残す。 */
 export function readNodeParts(input: unknown, path: RecordPath) {

@@ -1,7 +1,7 @@
 import type { ReadArchive } from '../archive/readArchive';
 import type { ArchiveIndex } from '../archive/archive';
 import { branchKey, deckKey } from '../archive/decodeIndex';
-import type { ExecutableNode } from '../history/history';
+import type { ExecutableNode, HistoricalView } from '../history/history';
 import type { NodeId } from '../identifiers';
 import type { DecodeResult, RecordPath } from '../decoding/decoder';
 import { fail } from '../decoding/messages';
@@ -103,12 +103,14 @@ export function readBranchPath(archive: ReadArchive, ref: Pick<Branch, 'id' | 'r
   // 初期の形式では、自由記述は先端の閲覧用記録だけにある。
   const historical = archive.nodes.find(({ historical }) =>
     historical.ok && historical.value.nodeId === branch.tip)?.historical;
-  const landing = historical?.ok && historical.value.landing;
-  let annotated = branch;
-  if (!branch.notes && landing) {
-    const { interruptionDetails, unresolved, stopReason } = landing;
-    annotated = { ...branch, notes: { interruptionDetails, unresolved, stopReason } };
-  }
+  const annotated = restoreBranchNotes(branch, historical?.ok ? historical.value : undefined);
   const value = { opening: opening.value, path: path.value, branch: annotated, at };
   return { ok: true, value } as const;
+}
+
+/** 初期形式では先端の着地点にだけ保存していた注記を取り出す。 */
+export function restoreBranchNotes(branch: Branch, historical?: HistoricalView): Branch {
+  if (branch.notes || !historical?.landing || historical.landingBranches) return branch;
+  const { interruptionDetails, unresolved, stopReason } = historical.landing;
+  return { ...branch, notes: { interruptionDetails, unresolved, stopReason } };
 }

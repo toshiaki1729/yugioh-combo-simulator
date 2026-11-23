@@ -5,6 +5,9 @@ import type { BranchId, InstanceId, NodeId, Player, WindowId } from '../identifi
 import type { GameState } from '../state/gameState';
 import type { CardAttributes, CardInstance, Location } from '../state/cards';
 
+/** 視点を記録していない旧形式の着地点は自分側から読む。 */
+export const DEFAULT_LANDING_VIEWER = 'self';
+
 /** この手から先の経路だけに導入するカードと仮定。 */
 export type BranchPremise = {
   /** この手の行為者を基準に、応答に必要と仮定した条件を残す。 */
@@ -72,6 +75,10 @@ export interface MemoReference {
 export interface Branch {
   id: BranchId;
   revision: string;
+  /** 訂正前の同じ枝の版。旧版の先端も引き続き開ける。 */
+  previousRevision?: string;
+  /** 再確認を保留した版にも着地点の視点を引き継ぐ。 */
+  landingViewer?: Player;
   openingId: string;
   context: RulesContext;
   tip: NodeId;

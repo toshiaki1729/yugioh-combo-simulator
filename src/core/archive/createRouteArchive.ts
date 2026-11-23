@@ -7,13 +7,22 @@ import type { DecodeResult } from '../decoding/decoder';
 import type { HistoryNode } from '../history/history';
 import type { NodeId } from '../identifiers';
 import { failRoute } from '../route/routeMessages';
-import { refersToSameChoice } from '../route/choiceFork';
+import { locateChoice, locateChoiceCounterparts, refersToSameChoice } from '../route/choiceFork';
 import { archiveManualLabels } from '../manual/manualLabels';
+import { archiveSharedLandings } from './archiveSharedLandings';
 
-function collectNodes(records: readonly HistoryNode[], branches: readonly Branch[]) {
+/** 共有ノードをまとめ、枝だけに保存されていた旧形式の選択元も実行用記録に結び付ける。 */
+export function collectRouteNodes(records: readonly HistoryNode[], branches: readonly Branch[]) {
   const origins = new Map<NodeId, ChoiceOrigin>();
+  const sources = new Map(records.map(({ executable }) => [executable.id, executable]));
   for (const [index, { fork }] of branches.entries()) {
     if (fork?.kind !== 'choice' || !fork.alternativeNodeId) continue;
+    const replacement = sources.get(fork.alternativeNodeId);
+    const source = sources.get(fork.nodeId);
+    if (replacement && (!locateChoice(replacement, fork)
+      || (source && !locateChoiceCounterparts(source, replacement, fork)))) {
+      return failRoute('fork-point-invalid', ['branches', index, 'fork'], replacement.id);
+    }
     const previous = origins.get(fork.alternativeNodeId);
     if (previous && !refersToSameChoice(previous, fork)) {
       return failRoute('fork-point-invalid', ['branches', index, 'fork'], fork.alternativeNodeId);
@@ -31,6 +40,12 @@ function collectNodes(records: readonly HistoryNode[], branches: readonly Branch
     }
     const node = declared && !choiceOrigin
       ? { ...record, executable: { ...record.executable, choiceOrigin: declared } } : record;
+    const sourceId = node.executable.choiceOrigin?.nodeId;
+    if (sourceId && !sources.has(sourceId)) {
+      const path = ['nodes', index, 'executable', 'choiceOrigin', 'nodeId'];
+      const missing = fail('missing-entry', path, sourceId);
+      return { ...missing, diagnostic: { ...missing.diagnostic, nodeId: id } };
+    }
     const previous = nodes.get(id);
     if (previous && !matchesRecord(previous, node)) {
       return failRoute('shared-node-conflict', ['nodes', index], id);
@@ -90,7 +105,7 @@ export function createRouteArchive(
 ): DecodeResult<RouteArchive> {
   const { id, revision, tip, context } = baseline;
   const branches = [baseline, ...alternatives];
-  const collected = collectNodes(entries.nodes, branches);
+  const collected = collectRouteNodes(entries.nodes, branches);
   if (!collected.ok) return collected;
   const openingIds = entries.openings.map(opening => opening.id);
   const roots = bindRootOpenings(collected.value, branches, openingIds);
@@ -107,8 +122,10 @@ export function createRouteArchive(
     const key = deckKey(opening.deck);
     if (!decks.has(key)) return fail('missing-entry', ['openings', position, 'deck'], key);
   }
+  const shared = archiveSharedLandings(collected.value, branches);
+  if (!shared.ok) return shared;
   const archived = archiveManualLabels(collected.value);
   if (!archived.ok) return archived;
   return { ok: true, value: { ...entries, nodes: archived.value,
-    branches, index: index.value } };
+    branches: shared.value, index: index.value } };
 }

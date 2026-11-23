@@ -19,7 +19,8 @@ export function getProcessingLabels(processing: ProcessingMode, manualNodeIds: r
   return result;
 }
 
-function readManualAncestry(nodes: ReadonlyMap<NodeId, HistoryNode>, tip: ExecutableNode) {
+/** 保存する先端の親をたどり、その経路で確定した手順を初手側から返す。 */
+export function readRecordedPath(nodes: ReadonlyMap<NodeId, HistoryNode>, tip: ExecutableNode) {
   const path: ExecutableNode[] = [];
   const seen = new Set<NodeId>();
   let current = tip;
@@ -34,7 +35,7 @@ function readManualAncestry(nodes: ReadonlyMap<NodeId, HistoryNode>, tip: Execut
     if (!parent) return fail('missing-entry', at, id);
     current = parent.executable;
   }
-  return { ok: true, value: collectManualNodeIds(path.reverse()) } as const;
+  return { ok: true, value: path.reverse() } as const;
 }
 
 /** 保存時に手順と着地点のラベルを固定し、過去の表示を実行用データから独立させる。 */
@@ -43,9 +44,9 @@ export function archiveManualLabels(nodes: ReadonlyMap<NodeId, HistoryNode>) {
   for (const { executable, historical } of nodes.values()) {
     let landing = historical.landing;
     if (landing) {
-      const ancestry = readManualAncestry(nodes, executable);
+      const ancestry = readRecordedPath(nodes, executable);
       if (!ancestry.ok) return ancestry;
-      landing = { ...landing, manualNodeIds: ancestry.value };
+      landing = { ...landing, manualNodeIds: collectManualNodeIds(ancestry.value) };
     }
     const other = historical.labels.filter(label =>
       label !== labels['manual-step'] && label !== labels['manual-landing']);

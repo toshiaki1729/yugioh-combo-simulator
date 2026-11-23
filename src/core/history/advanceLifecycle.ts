@@ -7,7 +7,8 @@ import { failNode } from './historyMessages';
 import { checkSource } from './checkSource';
 import { hasValidLinkWindow } from './checkLinkWindow';
 
-function matchesWindow(left?: ResponseWindow | null, right?: ResponseWindow | null) {
+/** 記録した応答先を、機会の ID とチェーン上の位置で照合する。 */
+export function matchesWindow(left?: ResponseWindow | null, right?: ResponseWindow | null) {
   if (!left || !right) return !left && !right;
   if (left.kind !== right.kind || left.id !== right.id) return false;
   if (left.kind === 'link' && right.kind === 'link') {

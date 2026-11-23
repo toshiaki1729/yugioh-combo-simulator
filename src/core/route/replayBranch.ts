@@ -30,7 +30,8 @@ export interface ReplayedBranch {
   judgments?: readonly Judgment[];
 }
 
-function findForkIndex(path: readonly ExecutableNode[], point: ForkPoint) {
+/** 分岐元として指定した機会や選択が、その経路の手順に残っているか確かめる。 */
+export function findForkIndex(path: readonly ExecutableNode[], point: ForkPoint) {
   return path.findIndex(node => {
     if (point.kind === 'choice') {
       return node.id === (point.alternativeNodeId ?? point.nodeId)
@@ -41,12 +42,24 @@ function findForkIndex(path: readonly ExecutableNode[], point: ForkPoint) {
   });
 }
 
-function includeArchiveEvidence(catalog: Catalog, archive: ReadArchive): Catalog {
+/** 再生した経路に残った応答の機会と、マスカン候補の指定を照合する。 */
+export function checkCriticalWindows(branch: Branch, state: GameState, at: RecordPath) {
+  for (const [index, id] of branch.criticalWindows.entries()) {
+    if (!state.history?.some(step => step.windowId === id)) {
+      const position = [...at, 'criticalWindows', index];
+      return failRoute('critical-window-missing', position, branch.tip, id);
+    }
+  }
+}
+
+/** 保存時の根拠も手動処理の照合に使う。 */
+export function includeArchiveEvidence(catalog: Catalog, archive: ReadArchive): Catalog {
   const sources = archive.evidence.flatMap(entry => entry.ok ? [entry.value] : []);
   return { ...catalog, evidence: [...catalog.evidence, ...sources] };
 }
 
-function replayPath(opening: Opening, branch: Branch, path: readonly ExecutableNode[],
+/** 初手から指定した経路を再生し、訂正や分岐で使う直前の盤面を得る。 */
+export function replayPath(opening: Opening, branch: Branch, path: readonly ExecutableNode[],
   catalog: Catalog, at: RecordPath, archive: ReadArchive) {
   let state = createInitialState(opening);
   const nodes: ExecutableNode[] = [];
@@ -75,12 +88,8 @@ export function replayBranch(archive: ReadArchive, ref: BranchReference, catalog
   const played = replayPath(opening, branch, path, includeArchiveEvidence(catalog, archive),
     at, archive);
   if (!played.ok) return played;
-  for (const [index, id] of branch.criticalWindows.entries()) {
-    if (!played.value.state.history?.some(step => step.windowId === id)) {
-      const position = [...at, 'criticalWindows', index];
-      return failRoute('critical-window-missing', position, branch.tip, id);
-    }
-  }
+  const missing = checkCriticalWindows(branch, played.value.state, at);
+  if (missing) return missing;
   return { ok: true, value: { branch, ...played.value } };
 }
 
@@ -119,7 +128,8 @@ export function forkBranch(archive: ReadArchive, source: BranchReference, next: 
     }
     const clauseKey = locateChoice(path[index], point)!.clause.clauseKey;
     const choiceOrigin = { nodeId: path[index].id, clauseKey, choiceKey };
-    const node = { ...alternative, choiceOrigin };
+    const { revisionOf, ...outcome } = alternative;
+    const node = { ...outcome, choiceOrigin };
     const applied = applyNode(state, node, catalog, 'commit');
     if (!applied.ok) return applied;
     state = applied.value;
@@ -131,6 +141,7 @@ export function forkBranch(archive: ReadArchive, source: BranchReference, next: 
   }
   const { context, openingId, goal } = branch;
   const alternative: Branch = { id: next.id, revision: next.revision, context, openingId,
+    ...(branch.landingViewer && { landingViewer: branch.landingViewer }),
     tip: prefix.at(-1)!.id, fork, memo: [], notes: { interruptionDetails: [], unresolved: [] },
     criticalWindows: branch.criticalWindows.filter(id => sharedWindows.includes(id)),
     ...(goal && { goal: { ...goal, result: 'unassessed' } }),

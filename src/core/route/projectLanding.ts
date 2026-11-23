@@ -7,7 +7,9 @@ import type { GameState } from '../state/gameState';
 import { getCandidates } from '../state/instanceAssignments';
 import type { ReplayedBranch } from './replayBranch';
 import type { BaselineReference, Landing, LandingCard } from './route';
+import { DEFAULT_LANDING_VIEWER } from './route';
 import { describeAttributePremise, routeMessages } from './routeMessages';
+import type { ExecutableNode } from '../history/history';
 
 function projectCards(state: GameState, catalog: Catalog, viewer: Player) {
   const cards: LandingCard[] = [];
@@ -56,12 +58,9 @@ function projectCards(state: GameState, catalog: Catalog, viewer: Player) {
   return cards;
 }
 
-/** 比較に使う所在と記録者の注記を取り出し、各カードの正体は指定した側の知識で示す。 */
-export function projectLanding({ state, branch, path }: ReplayedBranch, baseline: BaselineReference,
-  catalog: Catalog, viewer: Player = 'self') {
-  const cards = projectCards(state, catalog, viewer);
-  const manualNodeIds = collectManualNodeIds(path);
-  const unresolved = new Set(branch.notes?.unresolved);
+/** 枝の注記と分けて、手順の前提と手動処理から引き継ぐ未確認条件を取り出す。 */
+export function collectPathConditions(path: readonly ExecutableNode[]) {
+  const unresolved = new Set<string>();
   for (const { processing, premises } of path) {
     for (const premise of premises) {
       if (premise.kind === 'assumeAttributes') {
@@ -71,6 +70,15 @@ export function projectLanding({ state, branch, path }: ReplayedBranch, baseline
     if (processing.mode !== 'manual') continue;
     processing.remainingUnknowns.forEach(note => unresolved.add(note));
   }
+  return [...unresolved];
+}
+
+/** 比較に使う所在と記録者の注記を取り出し、各カードの正体は指定した側の知識で示す。 */
+export function projectLanding({ state, branch, path }: ReplayedBranch, baseline: BaselineReference,
+  catalog: Catalog, viewer: Player = branch.landingViewer ?? DEFAULT_LANDING_VIEWER) {
+  const cards = projectCards(state, catalog, viewer);
+  const manualNodeIds = collectManualNodeIds(path);
+  const unresolved = new Set([...branch.notes?.unresolved ?? [], ...collectPathConditions(path)]);
   // 比較に含めるのは消費した回数だけ。解決待ちのリンクの仮押さえは盤面に残す。
   const usages = state.usages.filter(usage => usage.consumed > 0)
     .map(({ subject, turn, consumed }) => ({ subject, turn, consumed, reservations: [] }));
