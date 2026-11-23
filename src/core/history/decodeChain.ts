@@ -19,6 +19,8 @@ const decodeRecordedChoice: Decoder<RecordedChoice> = variants('kind', { choiceK
 const decodeChainLink: Decoder<ChainLink> = object({
   id: linkId, committedAt: nodeId, chainId, number: readPositive, actor: player,
   source: decodeLocatedCard, grantSource: optional(decodeLocatedCard),
+  handActivationPermission: optional(object({ source: decodeFieldOccurrence,
+    effect: decodeEffectReference })),
   effect: decodeEffectReference,
 });
 const windows = { link: { chainId, linkId }, afterChain: { chainId }, afterProcedure: {} };
@@ -43,6 +45,7 @@ const decodeLifecyclePoint: Decoder<LifecyclePoint> = variants('kind', {}, {
 const chainEntry = variants('status', {
   link: decodeChainLink,
   activationPlacement: optional(decodeFieldPlacement),
+  permissionSource: optional(decodeLocatedCard),
   cleanupSource: optional(decodeFieldOccurrence),
   respondsTo: optional(decodeResponseWindow),
   activationChoices: optional(array(object({ clauseKey: readString,

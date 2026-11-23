@@ -18,6 +18,7 @@ export interface ChainLink {
   readonly actor: Player;
   readonly source: LocatedCard;
   readonly grantSource?: LocatedCard;
+  readonly handActivationPermission?: { source: FieldOccurrence; effect: EffectReference };
   readonly effect: EffectReference;
 }
 
@@ -51,6 +52,7 @@ export interface ChainState {
   links: readonly ({
     link: ChainLink;
     activationPlacement?: FieldPlacement;
+    permissionSource?: LocatedCard;
     cleanupSource?: FieldOccurrence;
     respondsTo?: ResponseWindow;
     auxiliaryEffects?: readonly EffectReference[];

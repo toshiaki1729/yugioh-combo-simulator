@@ -75,6 +75,7 @@ interface Step {
   clauses?: readonly ClauseOutcome[];
   usageTransitions?: readonly UsageTransition[];
   premises?: ExecutableNode['premises'];
+  memo?: ExecutableNode['memo'];
   processing?: ExecutableNode['processing'];
   landing?: Landing;
 }
@@ -89,7 +90,7 @@ export function recordNode(step: Step): HistoryNode {
   return {
     executable: {
       id: step.id, parentId: step.parentId, actor: step.actor ?? 'self', phase: 'main1',
-      lifecycle: step.lifecycle, processing, premises: step.premises ?? [], memo: [],
+      lifecycle: step.lifecycle, processing, premises: step.premises ?? [], memo: step.memo ?? [],
       versions,
       clauses: step.clauses ?? [], usageTransitions: step.usageTransitions ?? [],
     },

@@ -740,7 +740,8 @@ it('replays a two-node T13 archive pinned to negate-monster-open after the Norma
     tip: second.id, fork: null, criticalWindows: [], memo: [], goal: { description: '', deadline: '', result: 'unassessed' } };
   const archive = readSaved(writeArchive(branch, { decks: [deck], openings: [opening], nodes: [saveNode(first), saveNode(second)],
     evidence: catalog.evidence }));
-  const originalData = { ...data, cards: data.cards.map(card => {
+  const originalData = { ...data, evidence: data.evidence.filter(entry =>
+    !['supplement-16516', 'confirm-before-set'].includes(entry.id)), cards: data.cards.map(card => {
     const { previousEffects, ...current } = card;
     const [, pins] = originalPins.find(([id]) => id === card.konamiId)!;
     return { ...current, effects: (pins as string[][]).map(([key, version]) =>
@@ -923,7 +924,7 @@ it('records Graphlare battle protection on entry without resolving a battle', ()
   const node = activateEffect(initial, source, reference(21421, 'summon-and-set'), 'graphlare');
   const ready = pass(valueOf(applyNode(initial, node, catalog)));
   const outcomes = [clause('summon', 'resolution', summon(source, to, 'special')),
-    ...['select-set-zone', 'set-field', 'set-spell-trap', 'shuffle-after-set-field', 'shuffle-after-set-spell-trap'].map(key => skip(key))];
+    ...['select-set-zone', 'reveal-before-set', 'set-field', 'set-spell-trap', 'shuffle-after-set-field', 'shuffle-after-set-spell-trap'].map(key => skip(key))];
   const result = resolveEffect(ready, outcomes);
   expect(result).toMatchObject({ ok: true, judgment: { status: '自動判定未対応', evidenceIds: ['card-21421'],
     finding: { code: 'field-entry-unsupported', clauseKey: 'battle-protection' } } });

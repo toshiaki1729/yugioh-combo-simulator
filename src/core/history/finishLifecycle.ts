@@ -3,8 +3,10 @@ import type { Catalog } from '../catalog/definitions';
 import { findEffectDefinition } from '../operations/effectPlacement';
 import { NORMAL_SUMMONS_PER_TURN } from '../state/initialState';
 import type { GameState } from '../state/gameState';
+import type { LocatedCard } from '../state/cards';
 import { isField, matchesLocation, sharesSlot } from '../state/locations';
-import { checkSource } from './checkSource';
+import { checkHandActivationPermission, checkSource } from './checkSource';
+import { usesLegacySpellRules } from './history';
 import type { ActivationChoices, ChainLink } from './chain';
 import type { ExecutableNode, LifecyclePoint } from './history';
 import { failNode } from './historyMessages';
@@ -25,16 +27,27 @@ function findActivationPlacement(node: ExecutableNode, link: ChainLink) {
 export function checkSetActivation(state: GameState, node: ExecutableNode, catalog: Catalog) {
   if (node.lifecycle.kind !== 'activate') return;
   const { link } = node.lifecycle;
-  if (link.effect.domain !== 'spellTrap') return;
+  if (link.effect.domain !== 'spellTrap' && !link.handActivationPermission) return;
   const { instanceId, location } = link.source;
   const isSet = (location.zone === 'spellTrap' || location.zone === 'fieldSpell')
     && location.face === 'down';
   const placement = findActivationPlacement(node, link);
-  if (!isSet && !(location.zone === 'hand' && placement)) return;
   const path = ['lifecycle', 'link', 'source'];
   const card = catalog.cards.find(entry => entry.konamiId === link.effect.konamiId);
   const isTrap = card?.attributes.kinds?.includes('trap');
   const isOwnTurn = node.actor === state.turnPlayer;
+  const needsPermission = location.zone === 'hand' && placement && !isOwnTurn
+    && link.effect.domain === 'spellTrap' && card?.isQuickPlaySpell;
+  if (link.handActivationPermission && !needsPermission) {
+    return failNode('effect-timing-invalid', node.id,
+      ['lifecycle', 'link', 'handActivationPermission']);
+  }
+  const checksPermission = !!link.handActivationPermission
+    || !usesLegacySpellRules(node.versions.evaluator);
+  if (needsPermission && checksPermission) {
+    return checkHandActivationPermission(state, link, catalog);
+  }
+  if (!isSet && !(location.zone === 'hand' && placement)) return;
   if (isSet) {
     if (!placement || !sharesSlot(placement, location)
       || placement.occurrenceId !== location.occurrenceId) {
@@ -63,7 +76,7 @@ export function checkSetActivation(state: GameState, node: ExecutableNode, catal
 // コストを払い終えるまで、新しいリンクは無効にする対象に含めない。
 function commitLink(state: GameState, node: ExecutableNode, catalog: Catalog,
   point: Extract<LifecyclePoint, { kind: 'activate' }>,
-  activationChoices: readonly ActivationChoices[]) {
+  activationChoices: readonly ActivationChoices[], permissionSource?: LocatedCard) {
   const { link, respondsTo, opens } = point;
   const links = state.chain?.links ?? [];
   const activationPlacement = findActivationPlacement(node, link);
@@ -91,6 +104,7 @@ function commitLink(state: GameState, node: ExecutableNode, catalog: Catalog,
       && refs.findIndex(other => findEffectDefinition(catalog, other) === def) === index;
   });
   state.chain = { id: link.chainId, links: [...links, { link, status: 'pending',
+    ...(permissionSource && { permissionSource }),
     ...(activationPlacement && { activationPlacement }),
     ...(appliedActivationClauses.length && { appliedActivationClauses }),
     ...(auxiliaryEffects.length && { auxiliaryEffects }),
@@ -102,7 +116,7 @@ function commitLink(state: GameState, node: ExecutableNode, catalog: Catalog,
 
 /** 召喚やチェーン終了時の移動を適用した盤面で、次の応答の機会を確定する。 */
 export function finishLifecycle(state: GameState, node: ExecutableNode, catalog: Catalog,
-  activationChoices: readonly ActivationChoices[]) {
+  activationChoices: readonly ActivationChoices[], permissionSource?: LocatedCard) {
   const point = node.lifecycle;
   if (point.kind === 'endTurn') {
     const next = state.turnPlayer === 'self' ? 'opponent' : 'self';
@@ -118,7 +132,9 @@ export function finishLifecycle(state: GameState, node: ExecutableNode, catalog:
     state.negatedEffects = state.negatedEffects.filter(effect => effect.duration !== 'endOfTurn');
     return;
   }
-  if (point.kind === 'activate') return commitLink(state, node, catalog, point, activationChoices);
+  if (point.kind === 'activate') {
+    return commitLink(state, node, catalog, point, activationChoices, permissionSource);
+  }
   if (point.kind !== 'procedure' && point.kind !== 'closeChain') return;
   if (point.kind === 'closeChain') {
     state.chain = null;

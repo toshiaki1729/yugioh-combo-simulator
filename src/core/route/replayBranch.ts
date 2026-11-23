@@ -4,7 +4,7 @@ import type { Catalog } from '../catalog/definitions';
 import type { Opening } from '../deck/deck';
 import type { DecodeResult, RecordPath } from '../decoding/decoder';
 import { fail } from '../decoding/messages';
-import { applyNode, type NodeResult } from '../history/applyNode';
+import { applyNode, evaluateNode, type NodeResult } from '../history/applyNode';
 import type { Judgment } from '../judgment/judgment';
 import type { ExecutableNode } from '../history/history';
 import type { GameState } from '../state/gameState';
@@ -12,7 +12,7 @@ import { createInitialState } from '../state/initialState';
 import { readBranchPath } from './readBranchPath';
 import type { Branch, ForkPoint } from './route';
 import { failRoute } from './routeMessages';
-import { locateChoice, matchesChoicePrefix } from './choiceFork';
+import { getSharedFieldPins, locateChoice, matchesChoicePrefix } from './choiceFork';
 import { bindRecordedChoice } from './checkChoiceBindings';
 
 type BranchReference = Pick<Branch, 'id' | 'revision'>;
@@ -126,11 +126,13 @@ export function forkBranch(archive: ReadArchive, source: BranchReference, next: 
     if (!matchesChoicePrefix(path[index], alternative, point)) {
       return failRoute('fork-point-invalid', [...at, 'alternative'], alternative.id);
     }
-    const clauseKey = locateChoice(path[index], point)!.clause.clauseKey;
+    const match = locateChoice(path[index], point)!;
+    const clauseKey = match.clause.clauseKey;
     const choiceOrigin = { nodeId: path[index].id, clauseKey, choiceKey };
     const { revisionOf, ...outcome } = alternative;
     const node = { ...outcome, choiceOrigin };
-    const applied = applyNode(state, node, catalog, 'commit');
+    const pins = getSharedFieldPins(path[index], match.index, state);
+    const applied = evaluateNode(state, node, catalog, 'commit', pins);
     if (!applied.ok) return applied;
     state = applied.value;
     prefix.push(applied.executable);

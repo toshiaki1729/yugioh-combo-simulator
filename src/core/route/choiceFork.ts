@@ -1,6 +1,56 @@
 import { matchesRecord } from '../decoding/recordEquality';
 import type { ExecutableNode } from '../history/history';
 import type { ChoiceOrigin } from './route';
+import type { GameState } from '../state/gameState';
+import { isField } from '../state/locations';
+import type { InstanceId, OccurrenceId } from '../identifiers';
+import type { Location } from '../state/cards';
+import type { EffectReference } from '../catalog/definitions';
+
+/** 選択より前の操作で表側になった個体に限り、登場時に調べた版を共有する。 */
+export function getSharedFieldPins(node: ExecutableNode, index: number, state: GameState) {
+  if (!node.fieldEntryDefinitions && !node.fieldEntries?.length) return;
+  const occurrences = new Map<OccurrenceId, InstanceId>();
+  function include(id: InstanceId, to: Location) {
+    if (!isField(to) || to.face !== 'up') return;
+    const prior = state.cards.find(card => card.instanceId === id)?.location;
+    if (prior && isField(prior) && prior.occurrenceId === to.occurrenceId
+      && prior.face === 'up' && prior.zone === to.zone) return;
+    occurrences.set(to.occurrenceId, id);
+  }
+  for (const clause of node.clauses.slice(0, index)) {
+    for (const op of clause.operations) {
+      if (op.kind === 'move' || op.kind === 'summon') include(op.card.instanceId, op.to);
+      if (op.kind === 'detach') include(op.material, op.to);
+      if (op.kind === 'summon') op.materials.forEach(row => include(row.card.instanceId, row.to));
+    }
+  }
+  const pins = new Map<OccurrenceId, readonly EffectReference[]>();
+  if (node.fieldEntryOccurrences) {
+    for (const { occurrenceId, definitionIndexes } of node.fieldEntryOccurrences) {
+      if (occurrences.has(occurrenceId)) {
+        const effects = definitionIndexes.flatMap(i => node.fieldEntryDefinitions?.[i] ?? []);
+        pins.set(occurrenceId, effects);
+      }
+    }
+    return pins;
+  }
+  const cards = [...state.cards, ...(state.identitySources ?? []),
+    ...node.premises.flatMap(premise => premise.kind === 'introduce' ? premise.cards : [])];
+  for (const [occurrence, instance] of occurrences) {
+    const identity = cards.find(card => card.instanceId === instance)?.identity;
+    const rows = node.fieldEntries?.filter(row => row.source.occurrenceId === occurrence) ?? [];
+    const id = identity?.kind === 'known' ? identity.konamiId : rows[0]?.effect.konamiId;
+    if (id !== undefined && node.fieldEntryDefinitions) {
+      pins.set(occurrence, node.fieldEntryDefinitions.filter(ref => ref.konamiId === id));
+    } else if (rows.length) {
+      const effects = rows.map(row => row.effect);
+      pins.set(occurrence, effects.filter((ref, i) =>
+        effects.findIndex(other => matchesRecord(other, ref)) === i));
+    }
+  }
+  return pins;
+}
 
 /** 節を省略できた旧形式とも元の手順と選択を照合する。 */
 export function refersToSameChoice(left: ChoiceOrigin, right: ChoiceOrigin) {
@@ -41,7 +91,8 @@ function readChoiceContext(node: ExecutableNode) {
   } else {
     timing = lifecycle.kind === 'procedure' ? lifecycle.kind : lifecycle;
   }
-  return { parentId, phase, actor, premises, versions, timing };
+  return { parentId, phase, actor, premises, timing,
+    versions: { rules: versions.rules, definitions: versions.definitions } };
 }
 
 /** 選択した値とその後の処理を除き、どの選択をする直前だったかを取り出す。 */

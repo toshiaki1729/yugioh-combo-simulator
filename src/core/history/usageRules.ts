@@ -109,7 +109,7 @@ function updateUsage(state: GameState, subject: UsageSubject, commitment: UsageC
 // 定義がなくても、記録された使用とその予約元は後続の手順で参照する。
 function applyUnverifiedUsages(state: GameState, node: ExecutableNode,
   records: readonly UsageTransition[], commitment: UsageCommitment, link?: ChainLink,
-  resolution?: LinkResolution) {
+  resolution?: LinkResolution, permissionLink?: ChainLink) {
   const at = ['usageTransitions'];
   const point = node.lifecycle;
   const previous = link && state.history?.find(step => step.nodeId === link.committedAt);
@@ -123,12 +123,13 @@ function applyUnverifiedUsages(state: GameState, node: ExecutableNode,
     if (point.kind === 'resolve' && previous && !wasReserved) {
       return failNode('usage-transition-invalid', node.id, at);
     }
-    if (!matchesRecord(effect, link?.effect) && !wasReserved
-      && !refs.some(ref => matchesRecord(ref, effect))) {
+    if (!matchesRecord(effect, link?.effect) && !matchesRecord(effect, permissionLink?.effect)
+      && !wasReserved && !refs.some(ref => matchesRecord(ref, effect))) {
       return failNode('usage-transition-invalid', node.id, at);
     }
     const summon = node.clauses.flatMap(c => c.operations).find(op => op.kind === 'summon');
-    const source = link?.source ?? summon?.card;
+    const source = matchesRecord(effect, permissionLink?.effect) ? permissionLink?.source
+      : link?.source ?? summon?.card;
     const expected = getSubject(state, node, { ...subject, key: subject.policyKey }, effect,
       source);
     if (!matchesSubmittedSubject(state, expected, subject)) {
@@ -159,7 +160,7 @@ function applyUnverifiedUsages(state: GameState, node: ExecutableNode,
 /** リンクまたは召喚手順ごとに、必要な回数の変更と記録の両方を照合する。 */
 export function applyUsageRules(state: GameState, node: ExecutableNode, catalog: Catalog,
   definitions: readonly EffectDefinition[], main?: EffectDefinition, link?: ChainLink,
-  resolution?: LinkResolution) {
+  resolution?: LinkResolution, permissionLink?: ChainLink) {
   const point = node.lifecycle;
   const at = ['usageTransitions'];
   const supplied = node.usageTransitions.map((record, index) =>
@@ -169,7 +170,8 @@ export function applyUsageRules(state: GameState, node: ExecutableNode, catalog:
     || !matchesRecord(record.commitment, commitment));
   if (invalid) return failNode('usage-transition-invalid', node.id, [...at, invalid.index]);
   const missing = supplied.filter(use => !use.def).map(use => use.record);
-  const unverified = applyUnverifiedUsages(state, node, missing, commitment, link, resolution);
+  const unverified = applyUnverifiedUsages(state, node, missing, commitment, link, resolution,
+    permissionLink);
   if (unverified) return unverified;
   const used = new Set<number>();
   for (const def of definitions) {
@@ -177,7 +179,8 @@ export function applyUsageRules(state: GameState, node: ExecutableNode, catalog:
     const outcomes = node.clauses.filter(c =>
       (c.effect ? findEffectDefinition(catalog, c.effect) : main) === def);
     const summon = outcomes.flatMap(c => c.operations).find(op => op.kind === 'summon');
-    const source = link?.source ?? summon?.card;
+    const source = permissionLink && def === findEffectDefinition(catalog, permissionLink.effect)
+      ? permissionLink.source : link?.source ?? summon?.card;
     for (const policy of def.usage) {
       if ((policy.reserveAt === 'procedure') !== (point.kind === 'procedure')) {
         return failNode('usage-transition-invalid', node.id, at);

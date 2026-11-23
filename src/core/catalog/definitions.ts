@@ -170,6 +170,7 @@ export interface EffectDefinition extends EffectReference {
   /** 発動したカードが同じ登場のまま場に残っていれば、チェーン終了時に場を離れる。 */
   requiresSourceCleanup?: boolean;
   canActivateOnSetTurn?: boolean;
+  permitsQuickPlayFromHand?: { sourceZones: readonly FieldSlot['zone'][]; selector: Selector };
   discardReplacement?: { to: 'banished'; face: 'up' | 'down'; evidenceId: string };
   timing: {
     phases: readonly Phase[];

@@ -5,11 +5,12 @@ import type { DecodeResult, RecordPath } from '../decoding/decoder';
 import { applyNode } from '../history/applyNode';
 import type { ExecutableNode } from '../history/history';
 import type { GameState } from '../state/gameState';
-import { locateChoice, locateChoiceCounterparts, matchesChoicePrefix, refersToSameChoice }
-  from './choiceFork';
+import { getSharedFieldPins, locateChoice, locateChoiceCounterparts, matchesChoicePrefix,
+  refersToSameChoice } from './choiceFork';
 import { checkRootOpening, readNodePath } from './readBranchPath';
 import type { Branch, ChoiceOrigin } from './route';
 import { failRoute } from './routeMessages';
+import { matchesRecord } from '../decoding/recordEquality';
 
 /** 選択を変えた手順を共有するすべての枝で、同じ元の手順を参照する。 */
 export function bindRecordedChoice(archive: ReadArchive, branch: Branch, node: ExecutableNode,
@@ -30,8 +31,15 @@ export function bindRecordedChoice(archive: ReadArchive, branch: Branch, node: E
       if (mismatch) return mismatch;
     }
     if (!source?.ok) return;
-    if (!locateChoice(source.value, origin)) return invalid();
-    if (!matchesChoicePrefix(source.value, node, origin)
+    const match = locateChoice(source.value, origin);
+    if (!match) return invalid();
+    const version = node.versions.evaluator;
+    const shared = version === '1' || version === '2' ? undefined
+      : getSharedFieldPins(source.value, match.index, state);
+    const local = shared && getSharedFieldPins(node, match.index, state);
+    const changed = shared && [...shared].some(([id, pins]) =>
+      !matchesRecord(pins, local?.get(id)));
+    if ((changed || !matchesChoicePrefix(source.value, node, origin))
       && applyNode(state, source.value, catalog, 'replay').ok) return invalid();
   }
 

@@ -48,9 +48,9 @@ export function createFixtureHistory(initial: GameState, catalog: Catalog, nodes
     return { kind: 'window', nodeId: id, windowId: opens.id } as const;
   }
 
-  function pass(name: string) {
+  function pass(name: string, memo?: Step['memo']) {
     const actor = state.chain?.links.at(-1)?.link.actor ?? 'opponent';
-    commit({ id: `node:pass-${name}`, actor, summary: '両者が応答を終えました。',
+    commit({ id: `node:pass-${name}`, actor, memo, summary: '両者が応答を終えました。',
       lifecycle: { kind: 'pass', window: state.window! } });
   }
 

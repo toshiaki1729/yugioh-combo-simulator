@@ -20,6 +20,11 @@ export function checkBindingReferences(node: ExecutableNode, catalog: Catalog, l
     const path = node.lifecycle.kind === 'activate' ? ['lifecycle', 'link', 'effect']
       : ['lifecycle', 'linkId'];
     uses.push({ ref: link.effect, path });
+    if (link.handActivationPermission) {
+      uses.push({ ref: link.handActivationPermission.effect,
+        path: node.lifecycle.kind === 'activate'
+          ? ['lifecycle', 'link', 'handActivationPermission', 'effect'] : path });
+    }
   }
   for (const [index, clause] of node.clauses.entries()) {
     const path = ['clauses', index];

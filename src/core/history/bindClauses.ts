@@ -11,7 +11,7 @@ import { describeActivation, describeBinding, failNode } from './historyMessages
 import type { ActivationChoices, LinkResolution, RecordedChoice } from './chain';
 import { canRecordFailure, getDeckRemoval, getFollowupCards } from './searchResults';
 import { checkSetActivation } from './finishLifecycle';
-import { checkGrantSource } from './checkSource';
+import { bindPermissionSource, checkGrantSource } from './checkSource';
 import { getRespondedLink, matchesResponseFieldSource } from './responseBinding';
 
 const phases = { activate: 'activation', resolve: 'resolution', procedure: 'procedure',
@@ -56,7 +56,9 @@ export function startBinding(state: GameState, node: ExecutableNode, catalog: Ca
   const link = point.kind === 'activate' ? point.link : pending?.link;
   const auxiliary = pending?.auxiliaryEffects
     ?? pending?.activationChoices?.flatMap(entry => entry.effect ?? []) ?? [];
-  const refs = [...auxiliary, ...node.versions.definitions,
+  const grant = link?.handActivationPermission;
+  const permissionLink = bindPermissionSource(state, link, pending?.permissionSource);
+  const refs = [...(grant ? [grant.effect] : []), ...auxiliary, ...node.versions.definitions,
     ...node.clauses.flatMap(c => c.effect ?? [])];
   const definitions = new Set(refs.map(ref => findEffectDefinition(catalog, ref)));
   const procedures = [...definitions].filter(def => point.kind === 'procedure'
@@ -79,7 +81,7 @@ export function startBinding(state: GameState, node: ExecutableNode, catalog: Ca
   }
   const references = checkBindingReferences(node, catalog, link, auxiliary);
   const respondedLink = getRespondedLink(state, link);
-  return { link, respondedLink, main, groups, references, phase: phases[point.kind],
+  return { link, permissionLink, respondedLink, main, groups, references, phase: phases[point.kind],
     isLegacyReplay: isLegacyReplay(node, intent),
     activationTiming: matchActivationTiming(state, main),
     hasOrderedTrigger: state.pendingTriggers.length > 0 };
@@ -109,7 +111,7 @@ export function checkTiming(state: GameState, node: ExecutableNode, binding: Bin
     if (invalid) return failNode('effect-timing-invalid', node.id, ['lifecycle']);
     return;
   }
-  if (!isLegacy) {
+  if (!isLegacy || link?.handActivationPermission) {
     const invalid = checkSetActivation(state, node, catalog);
     if (invalid) return invalid;
   }
@@ -240,9 +242,8 @@ export function judgeBinding(node: ExecutableNode, binding: Binding, catalog: Ca
         evidenceIds: [entry.evidenceId] };
     }
   }
-  const evidence = [...binding.groups].flatMap(([definition, group]) => [
-    ...definition.evidenceIds,
-    ...definition.clauses.filter(entry => group.seen.has(entry.key)).map(entry => entry.evidenceId),
-  ]);
+  const evidence = definitions.flatMap(definition => [...definition.evidenceIds,
+    ...definition.clauses.filter(entry => binding.groups.get(definition)?.seen.has(entry.key))
+      .map(entry => entry.evidenceId)]);
   return describeBinding(node.id, [...new Set(evidence)]);
 }

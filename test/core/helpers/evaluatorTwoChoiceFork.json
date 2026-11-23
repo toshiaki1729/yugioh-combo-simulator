@@ -1,0 +1,246 @@
+[
+  {
+    "id": "node:first",
+    "lifecycle": {
+      "kind": "procedure",
+      "opens": {
+        "kind": "afterProcedure",
+        "id": "window:node:first"
+      }
+    },
+    "parentId": null,
+    "processing": {
+      "mode": "automatic"
+    },
+    "actor": "self",
+    "phase": "main1",
+    "versions": {
+      "rules": "1",
+      "evaluator": "2",
+      "definitions": []
+    },
+    "premises": [],
+    "usageTransitions": [],
+    "clauses": [
+      {
+        "clauseKey": "summon-first",
+        "phase": "procedure",
+        "status": "applied",
+        "choices": [],
+        "operations": [
+          {
+            "kind": "summon",
+            "card": {
+              "instanceId": "instance:main-cid-90001-1",
+              "location": {
+                "zone": "hand",
+                "player": "self"
+              }
+            },
+            "to": {
+              "zone": "monster",
+              "player": "self",
+              "controller": "self",
+              "slot": 0,
+              "face": "up",
+              "position": "attack",
+              "occurrenceId": "occurrence:[\"node:example\",0,\"instance:main-cid-90001-1\"]"
+            },
+            "method": "normal",
+            "materials": []
+          }
+        ]
+      },
+      {
+        "clauseKey": "select",
+        "phase": "procedure",
+        "status": "applied",
+        "choices": [
+          {
+            "kind": "option",
+            "choiceKey": "mode",
+            "optionKey": "stop"
+          }
+        ],
+        "operations": []
+      }
+    ],
+    "memo": [],
+    "fieldEntries": [
+      {
+        "source": {
+          "instanceId": "instance:main-cid-90001-1",
+          "occurrenceId": "occurrence:[\"node:example\",0,\"instance:main-cid-90001-1\"]"
+        },
+        "effect": {
+          "konamiId": 90001,
+          "revision": "2",
+          "domain": "monster",
+          "printedLabel": null,
+          "effectKey": "on-entry"
+        },
+        "clauseKey": "continuous",
+        "capability": "unsupported"
+      }
+    ],
+    "fieldEntryDefinitions": [
+      {
+        "konamiId": 90001,
+        "revision": "2",
+        "domain": "monster",
+        "printedLabel": null,
+        "effectKey": "on-entry"
+      }
+    ]
+  },
+  {
+    "id": "node:second",
+    "lifecycle": {
+      "kind": "procedure",
+      "opens": {
+        "kind": "afterProcedure",
+        "id": "window:node:second"
+      }
+    },
+    "parentId": null,
+    "processing": {
+      "mode": "automatic"
+    },
+    "actor": "self",
+    "phase": "main1",
+    "versions": {
+      "rules": "1",
+      "evaluator": "2",
+      "definitions": []
+    },
+    "premises": [],
+    "usageTransitions": [],
+    "clauses": [
+      {
+        "clauseKey": "summon-first",
+        "phase": "procedure",
+        "status": "applied",
+        "choices": [],
+        "operations": [
+          {
+            "kind": "summon",
+            "card": {
+              "instanceId": "instance:main-cid-90001-1",
+              "location": {
+                "zone": "hand",
+                "player": "self"
+              }
+            },
+            "to": {
+              "zone": "monster",
+              "player": "self",
+              "controller": "self",
+              "slot": 0,
+              "face": "up",
+              "position": "attack",
+              "occurrenceId": "occurrence:[\"node:example\",0,\"instance:main-cid-90001-1\"]"
+            },
+            "method": "normal",
+            "materials": []
+          }
+        ]
+      },
+      {
+        "clauseKey": "select",
+        "phase": "procedure",
+        "status": "applied",
+        "choices": [
+          {
+            "kind": "option",
+            "choiceKey": "mode",
+            "optionKey": "continue"
+          }
+        ],
+        "operations": []
+      },
+      {
+        "clauseKey": "summon-second",
+        "phase": "procedure",
+        "status": "applied",
+        "choices": [],
+        "operations": [
+          {
+            "kind": "summon",
+            "card": {
+              "instanceId": "instance:main-cid-90002-3",
+              "location": {
+                "zone": "deck",
+                "player": "self"
+              }
+            },
+            "to": {
+              "zone": "monster",
+              "player": "self",
+              "controller": "self",
+              "slot": 1,
+              "face": "up",
+              "position": "attack",
+              "occurrenceId": "occurrence:[\"node:example\",0,\"instance:main-cid-90002-3\"]"
+            },
+            "method": "special",
+            "materials": []
+          }
+        ]
+      }
+    ],
+    "memo": [],
+    "fieldEntries": [
+      {
+        "source": {
+          "instanceId": "instance:main-cid-90001-1",
+          "occurrenceId": "occurrence:[\"node:example\",0,\"instance:main-cid-90001-1\"]"
+        },
+        "effect": {
+          "konamiId": 90001,
+          "revision": "3",
+          "domain": "monster",
+          "printedLabel": null,
+          "effectKey": "on-entry"
+        },
+        "clauseKey": "continuous",
+        "capability": "unsupported"
+      },
+      {
+        "source": {
+          "instanceId": "instance:main-cid-90002-3",
+          "occurrenceId": "occurrence:[\"node:example\",0,\"instance:main-cid-90002-3\"]"
+        },
+        "effect": {
+          "konamiId": 90002,
+          "revision": "3",
+          "domain": "monster",
+          "printedLabel": null,
+          "effectKey": "on-entry"
+        },
+        "clauseKey": "continuous",
+        "capability": "unsupported"
+      }
+    ],
+    "fieldEntryDefinitions": [
+      {
+        "konamiId": 90001,
+        "revision": "3",
+        "domain": "monster",
+        "printedLabel": null,
+        "effectKey": "on-entry"
+      },
+      {
+        "konamiId": 90002,
+        "revision": "3",
+        "domain": "monster",
+        "printedLabel": null,
+        "effectKey": "on-entry"
+      }
+    ],
+    "choiceOrigin": {
+      "nodeId": "node:first",
+      "clauseKey": "select",
+      "choiceKey": "mode"
+    }
+  }
+]

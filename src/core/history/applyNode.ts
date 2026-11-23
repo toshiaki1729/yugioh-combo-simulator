@@ -8,6 +8,7 @@ import type { ClauseOutcome, ExecutableNode } from './history';
 import { advanceLifecycle } from './advanceLifecycle';
 import { finishLifecycle } from './finishLifecycle';
 import { applyClauses } from './applyClauses';
+import type { SharedFieldPins } from './bindFieldEntries';
 import { applyPremises, hasRecordedInstance } from './applyPremises';
 import { describeNegation, failNode } from './historyMessages';
 
@@ -31,7 +32,7 @@ export type NodeResult = (OperationFailure & { judgment: Judgment }) | AppliedNo
  * 前提・選択・操作・応答の機会は、一手のすべてが整合した場合だけ確定する。
  */
 function reduceNode(state: GameState, node: ExecutableNode, catalog: Catalog,
-  intent: 'commit' | 'replay'): OperationFailure | AppliedNode {
+  intent: 'commit' | 'replay', shared?: SharedFieldPins): OperationFailure | AppliedNode {
   const history = state.history ?? [];
   if (node.parentId !== (history.at(-1)?.nodeId ?? null)
     || history.some(entry => entry.nodeId === node.id)) {
@@ -49,11 +50,12 @@ function reduceNode(state: GameState, node: ExecutableNode, catalog: Catalog,
   if (premiseFailure) return premiseFailure;
   const resolution = advanceLifecycle(draft, node);
   if (typeof resolution === 'object') return resolution;
-  const reduced = applyClauses(draft, node, catalog, resolution, intent);
+  const reduced = applyClauses(draft, node, catalog, resolution, intent, shared);
   if (!reduced.ok) return reduced;
   const point = node.lifecycle;
-  const { activationChoices, ...applied } = reduced;
-  const finishFailure = finishLifecycle(reduced.value, node, catalog, activationChoices);
+  const { activationChoices, permissionSource, ...applied } = reduced;
+  const finishFailure = finishLifecycle(reduced.value, node, catalog, activationChoices,
+    permissionSource);
   if (finishFailure) return finishFailure;
   for (const [index, { subject }] of node.usageTransitions.entries()) {
     let id;
@@ -77,10 +79,16 @@ function reduceNode(state: GameState, node: ExecutableNode, catalog: Catalog,
 /** 新しい手順を現行版で確定する。保存した手順は replay を指定して当時の版で再生する。 */
 export function applyNode(state: GameState, node: ExecutableNode, catalog: Catalog,
   intent: 'commit' | 'replay' = 'commit'): NodeResult {
+  return evaluateNode(state, node, catalog, intent);
+}
+
+/** 選択の共通部分を確定し直すときは、その時点で参照した登場時の効果を使う。 */
+export function evaluateNode(state: GameState, node: ExecutableNode, catalog: Catalog,
+  intent: 'commit' | 'replay', shared?: SharedFieldPins): NodeResult {
   if (intent === 'commit') {
     node = { ...node, versions: { ...node.versions, evaluator: CURRENT_EVALUATOR_VERSION } };
   }
-  const result = reduceNode(state, node, catalog, intent);
+  const result = reduceNode(state, node, catalog, intent, shared);
   if (result.ok) return result;
   const { diagnostic, status } = result;
   const scope = diagnostic.clauseKey || diagnostic.code === 'definition-missing'

@@ -315,11 +315,138 @@ it.each(['normal spell', 'trap', 'quick-play spell'] as const)(
         expect(valueOf(activate(board)).cards[0].location).toEqual({ ...set, face: 'up' });
       }
     }
-    if (kind === 'normal spell') {
+    if (kind === 'quick-play spell') {
+      const openResponse = (board: GameState) => valueOf(applyNode(board, {
+        ...step(board, 'node:opponent-procedure', window.lifecycle, { actor: 'opponent' }),
+        versions: { ...window.versions, definitions: [] },
+      }, catalog));
+      const inHand = { ...endTurn(state), phase: 'main1' as const };
+      expect(activate(openResponse(inHand))).toMatchObject({ ok: false, diagnostic: { code: 'effect-timing-invalid' } });
+      expect(valueOf(activate(openResponse(opponent))).cards[0].location).toEqual({ ...set, face: 'up' });
+    }
+    if (kind !== 'trap') {
       expect(activate({ ...state, turnPlayer: 'opponent' })).toMatchObject({ ok: false, diagnostic: { code: 'effect-timing-invalid' } });
       expect(valueOf(activate(state)).cards[0].location).toEqual({ ...set, face: 'up' });
     }
   });
+
+function handPermissionScene(fields = {}) {
+  const ref = { ...effect, domain: 'spellTrap' as const };
+  const selector = { side: 'actor', zones: ['hand'] };
+  const place = { ...cost, key: 'activate', action: { kind: 'move', selector, reason: 'place', cause: 'rule', to: 'spellTrap' } };
+  const { state, catalog: original } = scene([place], { ...ref, timing: { phases: ['main1'], opportunity: 'open' } });
+  const grant = { ...ref, konamiId: 90003, effectKey: 'hand-permission' };
+  const permission = { ...base, ...grant, timing: { phases: ['main1'], opportunity: 'continuous' },
+    clauses: [], evidenceIds: ['fountain-precedent'], permitsQuickPlayFromHand: { sourceZones: ['fieldSpell'], selector: {
+      ...selector, attributes: { archetypes: ['permitted'] } } }, ...fields };
+  const catalog = valueOf(decodeCatalog({ ...original, evidence: [...original.evidence, {
+    id: 'fountain-precedent', kind: 'supplement', context: { format: 'OCG' }, capturedOn: '2026-11-23',
+    url: 'https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=17381&request_locale=ja',
+    isUnconfirmed: false, derivedFrom: [], premises: [],
+  }], cards: original.cards.map(card =>
+    card.konamiId === ref.konamiId ? { ...card, isQuickPlaySpell: true, attributes: { kinds: ['spell'], archetypes: ['permitted'] } }
+      : card.konamiId === grant.konamiId ? { ...card, effects: [permission] } : card) }));
+  const provider = state.cards.find(card => card.identity.kind === 'known' && card.identity.konamiId === grant.konamiId)!;
+  const field = { zone: 'fieldSpell', player: 'self', controller: 'self', position: 'spellTrap',
+    occurrenceId: 'occurrence:permission', face: 'up' } as const;
+  const board = { ...valueOf(applyOperations(state, [move(provider, field, 'place', 'rule')], { ...context, catalog })),
+    turnPlayer: 'opponent' as const };
+  const spell = board.cards[0];
+  const node = activation(board, 'quick', spell);
+  const record = { ...node, versions: { ...node.versions, evaluator: '2', definitions: [ref] },
+    lifecycle: { ...node.lifecycle, link: { ...node.lifecycle.link, effect: ref } },
+    clauses: [clause('activate', 'activation', move(spell,
+      { ...field, zone: 'spellTrap', slot: 0, occurrenceId: 'occurrence:quick' }, 'place', 'rule'))] };
+  const occurrence = { instanceId: provider.instanceId, occurrenceId: field.occurrenceId };
+  const permitted = valueOf(decodeExecutableNode({ ...record, lifecycle: { ...record.lifecycle,
+    link: { ...record.lifecycle.link, handActivationPermission: { source: occurrence, effect: grant } } } }));
+  return { catalog, board, record, permitted, provider, field, ref, occurrence, grant };
+}
+
+it('charges the permission occurrence once per duel and requires its 500 LP cost', () => {
+  const policy = { key: 'allow', scope: 'occurrence', period: 'duel', limit: 1, reserveAt: 'activation', consumeOn: 'use' };
+  const toll = { ...cost, key: 'toll', action: { kind: 'payLifePoints', amount: 500 } };
+  const { catalog, board, permitted, grant, occurrence } = handPermissionScene({ usage: [policy], clauses: [toll] });
+  const subject = { player: 'self', policyKey: 'allow', scope: 'occurrence', occurrence } as const;
+  const rows = (['reserve', 'consume'] as const).map(transition => ({ kind: 'usage' as const,
+    transition, effect: grant, subject, commitment: { linkId: 'link:quick' as const } }));
+  const pay = { ...clause('toll', 'activation', { kind: 'payLifePoints', player: 'self', amount: 500 }), effect: grant };
+  const record = { ...permitted, usageTransitions: rows, clauses: [...permitted.clauses, pay] };
+  expect(applyNode(board, permitted, catalog)).toMatchObject({ ok: false,
+    diagnostic: { code: 'clause-missing', clauseKey: 'toll' } });
+  expect(applyNode(board, { ...record, clauses: permitted.clauses }, catalog)).toMatchObject({ ok: false,
+    diagnostic: { code: 'clause-missing', clauseKey: 'toll' } });
+  expect(applyNode(board, { ...record, usageTransitions: [] }, catalog)).toMatchObject({ ok: false,
+    diagnostic: { code: 'usage-transition-invalid' } });
+  const first = valueOf(applyNode(board, record, catalog));
+  expect(first.players.self.lifePoints).toBe(board.players.self.lifePoints - 500);
+  expect(first.usages).toEqual([{ subject, turn: board.turn, reservations: [], consumed: 1 }]);
+  const later = { ...board, turn: board.turn + 2, usages: first.usages };
+  expect(applyNode(later, record, catalog)).toMatchObject({ ok: false, diagnostic: { code: 'usage-limit-reached' } });
+  expect(later.players.self.lifePoints).toBe(board.players.self.lifePoints);
+});
+
+it('settles a grant reservation against its original occurrence after reopening the pending link', () => {
+  const policy = { key: 'allow', scope: 'occurrence', period: 'duel', limit: 1,
+    reserveAt: 'activation', consumeOn: 'successfulActivation' };
+  const check = { ...cost, key: 'present', phase: 'resolution',
+    action: { kind: 'checkPresence', subject: 'faceUpSourceInZone' } };
+  const { catalog, board, permitted, grant, occurrence } = handPermissionScene({ usage: [policy], clauses: [check] });
+  const subject = { player: 'self', policyKey: policy.key, scope: 'occurrence', occurrence } as const;
+  const reserve = { kind: 'usage', transition: 'reserve', subject, effect: grant, commitment: { linkId: 'link:quick' } } as const;
+  expect(applyNode(board, permitted, catalog)).toMatchObject({ ok: false, diagnostic: { code: 'usage-transition-invalid' } });
+  const pending = valueOf(applyNode(board, { ...permitted, usageTransitions: [reserve] }, catalog));
+  const provider = pending.cards.find(card => card.instanceId === occurrence.instanceId)!;
+  const left = valueOf(applyOperations(pending, [move(provider, graveyard, 'destroy', 'effect')], { ...context, catalog }));
+  const present = { ...clause('present', 'resolution'), effect: grant };
+  const absent = { ...present, status: 'failed', code: 'unavailable', reason: '適用できません。' } as const;
+  for (const [state, expected, incorrect] of [[pending, present, absent], [left, absent, present]] as const) {
+    const ready = pass(valueOf(decodeGameState(JSON.parse(JSON.stringify(state)))));
+    const node = step(ready, 'node:settle', { kind: 'resolve', chainId, linkId: 'link:quick' }, {
+      usageTransitions: [{ ...reserve, transition: 'confirm' }], clauses: [expected] });
+    const resolved = valueOf(applyNode(ready, { ...node, versions: { ...node.versions, definitions: [] } }, catalog));
+    expect(resolved.usages).toEqual([{ subject, turn: 1, consumed: 1, reservations: [] }]);
+    expect(applyNode(ready, { ...node, clauses: [incorrect] }, catalog)).toMatchObject({ ok: false,
+      diagnostic: { code: 'clause-outcome-invalid', clauseKey: 'present' } });
+    expect(applyNode(ready, { ...node, clauses: [] }, catalog)).toMatchObject({ ok: false,
+      diagnostic: { code: 'clause-missing', clauseKey: 'present' } });
+  }
+});
+
+it('rejects an irrelevant permission on an otherwise legal own-turn activation', () => {
+  const { board, permitted, catalog, record, grant } = handPermissionScene();
+  const own = { ...board, turnPlayer: 'self' as const };
+  expect(applyNode(own, record, catalog)).toMatchObject({ ok: true, judgment: { status: '合法' } });
+  const invalid = { ...record, lifecycle: { ...record.lifecycle, link: { ...record.lifecycle.link,
+    handActivationPermission: { effect: grant, source: { instanceId: 'instance:absent' as const, occurrenceId: 'occurrence:absent' as const } } } } };
+  for (const candidate of [permitted, invalid]) {
+    expect(applyNode(own, candidate, catalog)).toMatchObject({ ok: false, diagnostic: { code: 'effect-timing-invalid' } });
+  }
+});
+
+it('replays the same evaluator-2 Quick-Play activation bytes but requires a live permission on a new commit', () => {
+  const { catalog, board, record, permitted, provider, field, ref, occurrence } = handPermissionScene();
+  const bytes = JSON.stringify(record);
+  const read = () => valueOf(decodeExecutableNode(JSON.parse(bytes)));
+  expect(applyNode(board, read(), catalog, 'replay')).toMatchObject({ ok: true, executable: { versions: { evaluator: '2' } } });
+  const denied = { ok: false, diagnostic: { code: 'effect-timing-invalid' } };
+  expect(applyNode(board, read(), catalog, 'commit')).toMatchObject(denied);
+  const committed = applyNode(board, permitted, catalog);
+  expect(committed).toMatchObject({ ok: true, executable: { versions: { evaluator: '3' } },
+    judgment: { status: '合法', evidenceIds: expect.arrayContaining(['fountain-precedent']) } });
+  if (!committed.ok) throw new Error(committed.diagnostic.reason);
+  const saved = valueOf(decodeExecutableNode(JSON.parse(JSON.stringify(committed.executable))));
+  expect(applyNode(board, saved, catalog, 'replay')).toEqual(committed);
+  for (const location of [{ ...field, face: 'down' as const }, { ...field, occurrenceId: 'occurrence:new' as const },
+    { ...field, player: 'opponent' as const, controller: 'opponent' as const }]) {
+    expect(applyNode({ ...board, cards: board.cards.map(card => card.instanceId === provider.instanceId
+      ? { ...card, location } : card) }, saved, catalog)).toMatchObject(denied);
+  }
+  expect(applyNode({ ...board, negatedEffects: [{ occurrence, duration: 'whileFaceUp' }] }, saved, catalog)).toMatchObject(denied);
+  const ineligible = { ...catalog, cards: catalog.cards.map(card => card.konamiId === ref.konamiId
+    ? { ...card, attributes: { ...card.attributes, archetypes: ['other'] } } : card) };
+  expect(applyNode(board, saved, ineligible)).toMatchObject(denied);
+});
 
 it('requires a rule shuffle when only one of two selected monsters leaves the deck', () => {
   const selector = { zones: ['deck'], side: 'actor' };

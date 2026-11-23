@@ -24,7 +24,8 @@ function findCurrentOccurrence(state: GameState, source: LocatedCard) {
 /** カードの発動では、場に置いたときの登場を選択・解決の基準にする。 */
 export function getActivationSource(state: GameState, link?: ChainLink) {
   if (!link) return;
-  const placed = state.chain?.links.find(entry => entry.link.id === link.id)?.activationPlacement;
+  const placed = state.chain?.links.find(entry => entry.link.id === link.id
+    && entry.link.source.instanceId === link.source.instanceId)?.activationPlacement;
   return placed ? { instanceId: link.source.instanceId, location: placed } : link.source;
 }
 

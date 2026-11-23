@@ -1,6 +1,7 @@
-import { bindFieldEntries, recordFieldEntries } from './bindFieldEntries';
+import { bindFieldEntries, finishFieldEntries, type SharedFieldPins }
+  from './bindFieldEntries';
 import type { Catalog, EffectClause, EffectDefinition } from '../catalog/definitions';
-import { checkFieldEntries, judgeFieldEntries, type FieldEntryContext }
+import { judgeFieldEntries, type FieldEntryContext }
   from '../operations/fieldEntry';
 import { checkChainCleanup } from './finishLifecycle';
 import type { Judgment } from '../judgment/judgment';
@@ -22,6 +23,7 @@ import type { ClauseOutcome, ExecutableNode } from './history';
 import { hasRecordedInstance } from './applyPremises';
 import { describeAppliedClause, failNode, matchesNegationReason } from './historyMessages';
 import { getActivationSource, matchesPresence } from './responseBinding';
+import { getConfirmedSetViewer } from './searchResults';
 
 function checkClause(node: ExecutableNode, index: number,
   effect: EffectDefinition | undefined, definition: EffectClause | undefined,
@@ -75,7 +77,7 @@ function checkChoiceInstances(state: GameState, clause: ClauseOutcome, node: Exe
 
 function applyClauseOperations(state: GameState, node: ExecutableNode, index: number,
   catalog: Catalog, entry: EffectClause | undefined, before: GameState['cards'],
-  entries: FieldEntryContext | undefined, link?: ChainLink,
+  entries: FieldEntryContext | undefined, moves: ClauseOutcome['operations'], link?: ChainLink,
   declaredName?: number, respondedLink?: ChainLink) {
   const clause = node.clauses[index];
   const missing = checkChoiceInstances(state, clause, node, index);
@@ -111,7 +113,8 @@ function applyClauseOperations(state: GameState, node: ExecutableNode, index: nu
     const grantsSetTurnActivation = action?.kind === 'move' && action.reason === 'place'
       && action.cause === 'effect' && action.grantsSetTurnActivation;
     const frame = { actor: node.actor, nodeId: node.id, phase: clause.phase,
-      grantsSetTurnActivation };
+      grantsSetTurnActivation,
+      confirmedViewer: getConfirmedSetViewer(operation, moves, node.versions.evaluator) };
     const failure = applyOperation(state, operation, catalog, link, frame, before,
       !!entries, entries);
     if (failure) return locateFailure(failure, node, clause, path);
@@ -136,7 +139,11 @@ function prepareClauses(state: GameState, node: ExecutableNode, catalog: Catalog
   for (const [index, clause] of node.clauses.entries()) {
     const definition = clause.effect ? findEffectDefinition(catalog, clause.effect) : binding.main;
     const entry = definition?.clauses.find(entry => entry.key === clause.clauseKey);
-    const link = definition === binding.main ? binding.link : undefined;
+    const grant = binding.permissionLink;
+    let link = definition === binding.main ? binding.link : undefined;
+    if (grant && definition && definition === findEffectDefinition(catalog, grant.effect)) {
+      link = grant;
+    }
     const failure = checkClause(node, index, definition, entry, binding.phase, resolution)
       ?? bindOutcome(node, index, binding, definition, entry, resolution);
     if (failure) return failure;
@@ -169,7 +176,7 @@ function prepareClauses(state: GameState, node: ExecutableNode, catalog: Catalog
       && definition.clauses.some(candidate => candidate.requiresApplied === clause.clauseKey);
     const names = group?.choices.filter(choice => choice.kind === 'declareName');
     const declaredName = names?.length === 1 ? names[0].konamiId : undefined;
-    prepared.push({ index, clause, entry, link, suppliesPrerequisite, declaredName });
+    prepared.push({ index, clause, entry, link, suppliesPrerequisite, declaredName, moves });
   }
   const invalid = checkCompleteness(binding, node)
     ?? checkTiming(state, node, binding, catalog, intent);
@@ -178,17 +185,18 @@ function prepareClauses(state: GameState, node: ExecutableNode, catalog: Catalog
 
 /** 各節の選択と操作は直前の盤面で照合し、素材の移動は一手全体で確認する。 */
 export function applyClauses(state: GameState, node: ExecutableNode, catalog: Catalog,
-  resolution: LinkResolution | undefined, intent: 'commit' | 'replay' = 'replay') {
+  resolution: LinkResolution | undefined, intent: 'commit' | 'replay' = 'replay',
+  shared?: SharedFieldPins) {
   const plan = prepareClauses(state, node, catalog, resolution, intent);
   if (!plan.ok) return plan;
   const { prepared, binding, unverified } = plan;
   const declarations = checkDeclarations(state, node, prepared, catalog);
   if (declarations && declarations.status !== '情報不足') return declarations;
   const usage = applyUsageRules(state, node, catalog, [...binding.groups.keys()], binding.main,
-    binding.link, resolution);
+    binding.link, resolution, binding.permissionLink);
   if (usage) return usage;
   const before = state.cards;
-  const entries = bindFieldEntries(node, catalog, binding, prepared, intent);
+  const entries = bindFieldEntries(node, catalog, binding, prepared, intent, shared);
   if (entries && 'ok' in entries) return entries;
   if (node.lifecycle.kind === 'activate') {
     const blocked = checkRestrictions(state, catalog, node.actor, node.lifecycle.link.source,
@@ -196,29 +204,24 @@ export function applyClauses(state: GameState, node: ExecutableNode, catalog: Ca
     if (blocked) return { ...blocked, diagnostic: { ...blocked.diagnostic, nodeId: node.id,
       path: ['lifecycle', 'link', 'source', ...blocked.diagnostic.path] } };
   }
-  const outcomes: ClauseOutcome[] = [];
   const activationChoices: ActivationChoices[] = [];
   let judgment: Judgment | undefined;
-  for (const { index, clause, entry, link, suppliesPrerequisite, declaredName } of prepared) {
+  for (const row of prepared) {
+    const { index, clause, entry, link, suppliesPrerequisite, declaredName, moves } = row;
     if (node.lifecycle.kind === 'activate' && clause.status === 'applied'
       && (clause.choices.length || suppliesPrerequisite)) {
       activationChoices.push(recordActivationChoices(state, clause));
     }
     const applied = applyClauseOperations(state, node, index, catalog, entry, before,
-      entries, link, declaredName, link && binding.respondedLink);
+      entries, moves, link, declaredName, link && binding.respondedLink);
     if (!applied.ok) return applied;
     judgment ??= applied.judgment;
-    outcomes.push(clause.status === 'applied' && !clause.reason?.trim()
-      ? { ...clause, reason: describeAppliedClause(clause.clauseKey) } : clause);
   }
-  const missingEntry = entries && checkFieldEntries(state, before, catalog, entries);
-  if (missingEntry) return { ...missingEntry, diagnostic: { ...missingEntry.diagnostic,
-    nodeId: node.id,
-    path: missingEntry.diagnostic.path.length ? missingEntry.diagnostic.path : ['clauses'] } };
+  const saved = finishFieldEntries(state, before, catalog, node, intent, entries);
+  if (!saved.ok) return saved;
   const invalid = checkRemainingMaterials(state, [], node.id) ?? declarations;
   if (invalid) return invalid;
-  if (entries && intent === 'commit') node = recordFieldEntries(node, entries);
-  const committed = recordManualProcessing(state, node, catalog, prepared, binding.main,
+  const committed = recordManualProcessing(state, saved.node, catalog, prepared, binding.main,
     binding.link);
   if (!committed.ok) return committed;
   const missing = binding.references.missing;
@@ -229,6 +232,9 @@ export function applyClauses(state: GameState, node: ExecutableNode, catalog: Ca
   }
   judgment ??= entries && judgeFieldEntries(entries, node.id, catalog);
   judgment = judgeBinding(node, binding, catalog, unverified ?? judgment);
-  return { ...committed, value: state, clauses: outcomes, activationChoices,
+  const clauses = node.clauses.map(clause => clause.status === 'applied' && !clause.reason?.trim()
+    ? { ...clause, reason: describeAppliedClause(clause.clauseKey) } : clause);
+  return { ...committed, value: state, clauses, activationChoices,
+    permissionSource: binding.permissionLink?.source,
     ...(judgment && { judgment }) } as const;
 }

@@ -17,7 +17,7 @@ import { failOperation, failPlacement } from './operationMessages';
 type StateCard = GameState['cards'][number];
 type Move = Extract<RecordedOperation, { kind: 'move' }>;
 type MoveOptions = Partial<Pick<Move, 'cause' | 'replacedBy' | 'placementEffect'>> & {
-  isDeckTop?: boolean; grantsSetTurnActivation?: boolean;
+  isDeckTop?: boolean; grantsSetTurnActivation?: boolean; confirmedViewer?: Player;
 };
 
 /** 同じ個体が再登場した後の古い素材参照を除く。 */
@@ -82,14 +82,16 @@ function updateDeck(state: GameState, player: Player, instanceId: InstanceId, en
   };
 }
 
-function getViewers(card: StateCard, to: Location): readonly Player[] {
+function getViewers(card: StateCard, to: Location, confirmedViewer?: Player): readonly Player[] {
   if (to.zone === 'graveyard' || to.zone === 'material' || ('face' in to && to.face === 'up')) {
     return ['self', 'opponent'];
   }
   if (to.zone === 'deck') return [];
   const viewer = isField(to) ? to.controller : to.player;
   if (!viewer) return [];
-  if (card.location.zone === 'deck') return [viewer];
+  if (card.location.zone === 'deck') {
+    return confirmedViewer && confirmedViewer !== viewer ? [viewer, confirmedViewer] : [viewer];
+  }
   return card.knownTo.includes(viewer) ? card.knownTo : [...card.knownTo, viewer];
 }
 
@@ -119,7 +121,7 @@ function commitLocation(state: GameState, card: StateCard, to: Location, options
     updateDeck(state, card.location.player, card.instanceId, false);
   }
   if (to.zone === 'deck') updateDeck(state, to.player, card.instanceId, true);
-  const knownTo = getViewers(card, to);
+  const knownTo = getViewers(card, to, options.confirmedViewer);
   const { setTurn, canActivateOnSetTurn, ...instance } = card;
   const isSet = (to.zone === 'spellTrap' || to.zone === 'fieldSpell') && to.face === 'down';
   const from = card.location;
@@ -151,6 +153,9 @@ export function relocateCard(
   const holder = isField(to) ? to.controller : 'player' in to && to.player;
   const viewers: Player[] = isPrivate ? [] : ['self', 'opponent'];
   if (isPrivate && holder) viewers.push(holder);
+  if (options.confirmedViewer && !viewers.includes(options.confirmedViewer)) {
+    viewers.push(options.confirmedViewer);
+  }
   const selection = reason !== 'summon' && !options.isDeckTop
     && selectLocatedInstance(state, source, viewers);
   if (selection) return selection;

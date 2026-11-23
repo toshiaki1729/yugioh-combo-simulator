@@ -1,6 +1,7 @@
 import type { InstanceId } from '../identifiers';
 import type { ClauseAction, EffectClause } from '../catalog/definitions';
 import type { ClauseOutcome } from './history';
+import { usesLegacySpellRules } from './history';
 
 interface DeckRemoval {
   removed: InstanceId[];
@@ -26,6 +27,18 @@ export function getDeckRemoval(clause: ClauseOutcome): DeckRemoval | undefined {
 export function getFollowupCards(action?: ClauseAction, removal?: DeckRemoval) {
   if (action?.kind === 'shuffle') return removal?.removed;
   if (action?.kind === 'reveal' && removal?.addedToHand.length) return removal.addedToHand;
+}
+
+/** デッキから選んだ 1 枚を先に確認した側には、セット先でもその正体が分かる。 */
+export function getConfirmedSetViewer(operation: ClauseOutcome['operations'][number],
+  prerequisites: ClauseOutcome['operations'], evaluator: string) {
+  if (usesLegacySpellRules(evaluator) || operation.kind !== 'move' || operation.reason !== 'place'
+    || operation.card.location.zone !== 'deck'
+    || (operation.to.zone !== 'spellTrap' && operation.to.zone !== 'fieldSpell')
+    || operation.to.face !== 'down') return;
+  const shown = prerequisites.filter(op => op.kind === 'reveal');
+  if (shown.length === 1 && shown[0].card.instanceId === operation.card.instanceId
+    && shown[0].card.location.zone === 'deck') return shown[0].toPlayer;
 }
 
 /** 効果の不発と、成立後に必ず行うルール処理を区別する。 */

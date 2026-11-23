@@ -1,11 +1,13 @@
 import { decodeFieldOccurrence } from '../state/decodeCards';
 import { decodeEffectReference } from '../catalog/decodeDefinitions';
 import {
-  array, isObject, literals, nullable, object, optional, readString, uniqueArray, variants,
+  array, isObject, literals, nullable, object, optional, readCount, readString, uniqueArray,
+  variants,
 } from '../decoding/decoder';
 import type { Decoder, RecordPath } from '../decoding/decoder';
 import { fail } from '../decoding/messages';
-import { branchId, nodeId, outcomePhase, phase, player, strings } from '../decoding/vocabulary';
+import { branchId, nodeId, occurrenceId, outcomePhase, phase, player, strings }
+  from '../decoding/vocabulary';
 import { branchKey } from '../archive/decodeIndex';
 import { decodeJudgment } from '../judgment/decodeJudgment';
 import { decodeProcessingMode } from '../manual/decodeProcessingMode';
@@ -36,6 +38,8 @@ const decodeExecutableNode: Decoder<ExecutableNode> = object({
   revisionOf: optional(nodeId), choiceOrigin: optional(decodeChoiceOrigin),
   processing: decodeProcessingMode, versions: decodeEvaluationVersions,
   fieldEntryDefinitions: optional(array(decodeEffectReference)),
+  fieldEntryOccurrences: optional(uniqueArray(object({ occurrenceId,
+    definitionIndexes: uniqueArray(readCount, index => index) }), row => row.occurrenceId)),
   fieldEntries: optional(array(object({
     source: decodeFieldOccurrence, effect: decodeEffectReference,
     clauseKey: readString, capability: literals('restriction', 'unsupported') }))),

@@ -1,11 +1,13 @@
 import { expect, it } from 'vitest';
+import evaluatorTwoChoiceFork from './helpers/evaluatorTwoChoiceFork.json';
 import {
-  correctSharedStep, createInitialState, createRouteArchive, forkBranch, readArchive, replayBranch,
+  applyNode, correctSharedStep, createInitialState, createRouteArchive, CURRENT_EVALUATOR_VERSION, decodeCatalog, decodeExecutableNode, forkBranch, readArchive, replayBranch,
   type Branch, type NodeId, type ReplayedBranch,
 } from '../../src/core';
 import { advance, alternative, catalog, enterRoute, passWindow, readSaved, saveNode,
   valueOf, writeArchive } from './helpers/branchRoute';
 import { clause, step } from './helpers/historyNodes';
+import { monster, summon } from './helpers/reducerBoards';
 
 function choiceBranches(firstMove = false, repeatsChoice = false) {
   const { entries, route } = enterRoute();
@@ -35,6 +37,88 @@ function choiceBranches(firstMove = false, repeatsChoice = false) {
   const saved = writeArchive(original.branch, records, [changed.branch]);
   return { prefix, original, choose, changed, records, saved, opening };
 }
+
+it.each(['1', CURRENT_EVALUATOR_VERSION])('reopens a current choice fork from evaluator 1 with input stamp %s', evaluator => {
+  const { original, saved, choose } = choiceBranches();
+  const legacy = original.path.map(node => saveNode({ ...node, versions: { ...node.versions, evaluator: '1' } }));
+  const entries = { ...saved, nodes: legacy };
+  const read = readSaved(writeArchive(original.branch, entries));
+  const next = choose('node:new', 'new');
+  const point = { kind: 'choice', nodeId: original.branch.tip, choiceKey: 'mode' } as const;
+  const versions = { ...next.versions, evaluator };
+  const create = (pins = versions) => forkBranch(read, original.branch, alternative,
+    { ...point, alternative: { ...next, versions: pins } }, catalog);
+  expect(create({ ...versions, definitions: [] })).toMatchObject({ ok: false, diagnostic: { code: 'fork-point-invalid' } });
+  const changed = valueOf(create());
+  const replacement = changed.path.at(-1)!;
+  expect(replacement.versions).toEqual({ ...next.versions, evaluator: CURRENT_EVALUATOR_VERSION });
+  const roundTrip = readSaved(writeArchive(original.branch, { ...entries, nodes: [...legacy, saveNode(replacement)] }, [changed.branch]));
+  expect(valueOf(replayBranch(roundTrip, changed.branch, catalog)).path).toEqual(changed.path);
+  expect(valueOf(replayBranch(roundTrip, original.branch, catalog)).path).toEqual(legacy.map(node => node.executable));
+});
+
+function fieldEntryCatalogs(hadEffect: boolean) {
+  return ['2', '3'].map(revision => valueOf(decodeCatalog({ ...catalog, cards: catalog.cards.map(card => {
+    const entry = { konamiId: card.konamiId, domain: 'monster', effectKey: 'on-entry', printedLabel: null,
+      revision: '2', timing: { phases: ['main1'], opportunity: 'continuous' }, conditions: [], usage: [], evidenceIds: ['example'],
+      clauses: [{ key: 'continuous', phase: 'procedure', isMandatory: true, choices: [], capability: 'unsupported',
+        evidenceId: 'example', sourceText: 'Test', fieldEntryZones: ['monster'] }] };
+    if (!hadEffect && revision === '2' && card.konamiId === 90001) return card;
+    return { ...card, effects: [...card.effects, { ...entry, revision }], previousEffects: revision === '3' ? [entry] : [] };
+  }) })));
+}
+
+it('reopens evaluator-2 fork bytes with a revised pre-choice field-entry definition', () => {
+  const { entries, route } = enterRoute();
+  const [source, fork] = evaluatorTwoChoiceFork.map(raw => valueOf(decodeExecutableNode(raw)));
+  const branch = { ...route.branch, tip: source.id, criticalWindows: [] };
+  const changed = { ...branch, ...alternative, tip: fork.id, fork: { kind: 'choice' as const,
+    ...fork.choiceOrigin!, alternativeNodeId: fork.id } };
+  const archive = readSaved(writeArchive(branch, { ...entries, nodes: [source, fork].map(saveNode) }, [changed]));
+  const current = fieldEntryCatalogs(true)[1];
+  expect(valueOf(replayBranch(archive, branch, current)).path).toEqual([source]);
+  expect(valueOf(replayBranch(archive, changed, current)).path).toEqual([fork]);
+});
+
+it.each([[true, 90002], [false, 90002], [true, 90001], [false, 90001]] as const)('keeps pre-choice field-entry pins after a catalog revision (previous effect present: %s, second CID: %s)', (hadEffect, secondId) => {
+  const { entries, route } = enterRoute();
+  const state = createInitialState(entries.openings[0]);
+  const first = state.cards[0], second = state.cards.find(card => card.identity.kind === 'known'
+    && card.identity.konamiId === secondId && card.instanceId !== first.instanceId && !state.reserved.includes(card.instanceId))!;
+  const [old, current] = fieldEntryCatalogs(hadEffect);
+  function choose(id: NodeId, optionKey: string, includeSecond: boolean) {
+    const node = step(state, id, { kind: 'procedure', opens: { kind: 'afterProcedure', id: `window:${id}` } });
+    return { ...node, versions: { ...node.versions, definitions: [] }, clauses: [
+      clause('summon-first', 'procedure', summon(first, monster(first), 'normal')),
+      { ...clause('select', 'procedure'), choices: [{ kind: 'option' as const, choiceKey: 'mode', optionKey }] },
+      ...(includeSecond ? [clause('summon-second', 'procedure', summon(second, monster(second, 1), 'special'))] : []),
+    ] };
+  }
+  const source = applyNode(state, choose('node:first', 'stop', false), old);
+  if (!source.ok) throw new Error(source.diagnostic.reason);
+  const branch = { ...route.branch, tip: source.executable.id, criticalWindows: [] };
+  const records = { ...entries, nodes: [saveNode(source.executable)] };
+  const read = readSaved(writeArchive(branch, records));
+  const next = choose('node:second', 'continue', true);
+  const result = valueOf(forkBranch(read, branch, alternative, { kind: 'choice', nodeId: branch.tip,
+    choiceKey: 'mode', alternative: next }, current));
+  const forked = result.path.at(-1)!;
+  const expected = hadEffect ? [[90001, '2'], [secondId, '3']] : [[secondId, '3']];
+  expect(forked.fieldEntryDefinitions?.map(pin => [pin.konamiId, pin.revision])).toEqual(expected);
+  const save = (node: typeof forked) => readSaved(writeArchive(branch, { ...records, nodes: [...records.nodes, saveNode(node)] }, [result.branch]));
+  const reopened = save(forked);
+  const replay = valueOf(replayBranch(reopened, result.branch, current));
+  expect(replay.path).toEqual(result.path);
+  const landed = replay.path.at(-1)!.fieldEntries!.map(row => [row.source.instanceId, row.effect.revision]);
+  expect(landed).toEqual([...(hadEffect ? [[first.instanceId, '2']] : []), [second.instanceId, '3']]);
+  expect(valueOf(replayBranch(reopened, branch, current)).path).toEqual([source.executable]);
+  const changed = applyNode(state, next, current);
+  if (!changed.ok) throw new Error(changed.diagnostic.reason);
+  expect(changed.executable.fieldEntryDefinitions?.[0].revision).toBe('3');
+  const corrupted = save({ ...forked, fieldEntryDefinitions: changed.executable.fieldEntryDefinitions,
+    fieldEntryOccurrences: changed.executable.fieldEntryOccurrences, fieldEntries: changed.executable.fieldEntries });
+  expect(replayBranch(corrupted, result.branch, current)).toMatchObject({ ok: false, diagnostic: { code: 'fork-point-invalid' } });
+});
 
 it('keeps a mistaken legacy replacement on the declaring branch when the shared node lacks its choice', () => {
   const { original, changed, saved, prefix } = choiceBranches();

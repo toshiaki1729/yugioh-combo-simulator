@@ -17,7 +17,8 @@ import { failOperation, type OperationFailure } from './operationMessages';
 import type { RecordedOperation } from './operations';
 import { checkMaterialHost, hasMaterialHost, relocateCard } from './relocateCard';
 
-type OperationFrame = Omit<OperationContext, 'catalog'> & { grantsSetTurnActivation?: boolean };
+type OperationFrame = Omit<OperationContext, 'catalog'> & {
+  grantsSetTurnActivation?: boolean; confirmedViewer?: Player };
 
 type Operation<K extends RecordedOperation['kind']> = Extract<RecordedOperation, { kind: K }>;
 
@@ -108,7 +109,8 @@ function reduceOperation(state: GameState, operation: RecordedOperation, catalog
     case 'banishTop': return applyBanishTop(state, operation, catalog, actor);
     case 'move': return relocateCard(state, operation.card, operation.to, operation.reason, catalog,
       { ...operation, link, actor: actor ?? state.turnPlayer,
-        grantsSetTurnActivation: context?.grantsSetTurnActivation });
+        grantsSetTurnActivation: context?.grantsSetTurnActivation,
+        confirmedViewer: context?.confirmedViewer });
     case 'summon': return applySummon(state, operation, catalog, link, actor);
     case 'attach': return applyAttach(state, operation, catalog, actor ?? state.turnPlayer);
     case 'detach': return applyDetach(state, operation, catalog, actor ?? state.turnPlayer);

@@ -149,6 +149,7 @@ const decodeCondition: Decoder<Condition> = (input, path = []) => {
 };
 
 const effectRecord = object({
+  permitsQuickPlayFromHand: optional(object({ sourceZones: fieldZones, selector: decodeSelector })),
   canActivateOnSetTurn: optional(readBoolean), requiresSourceCleanup: optional(readBoolean),
   discardReplacement: optional(object({ to: literals('banished'), face, evidenceId: readString })),
   ...effectFields, grantSource: optional(decodeSelector), timing: decodeTiming,

@@ -1,5 +1,5 @@
 import type { ClausePhase, EffectReference, Phase } from '../catalog/definitions';
-import type { ChainId, LinkId, NodeId, Player } from '../identifiers';
+import type { ChainId, LinkId, NodeId, OccurrenceId, Player } from '../identifiers';
 import type { FieldOccurrence } from '../state/cards';
 import type { Judgment } from '../judgment/judgment';
 import type { ProcessingMode } from '../manual/manual';
@@ -36,7 +36,12 @@ export type LifecyclePoint =
       triggerOrder?: readonly OrderedTrigger[] };
 
 /** 新しい手順に記録する判定器の版。 */
-export const CURRENT_EVALUATOR_VERSION = '2';
+export const CURRENT_EVALUATOR_VERSION = '3';
+
+/** 旧版で記録した魔法の手札発動とセット時の公開範囲を再生する。 */
+export function usesLegacySpellRules(version: string) {
+  return version === '1' || version === '2';
+}
 
 /** 規則・判定器・参照した各効果は独立して改訂される。 */
 export interface EvaluationVersions {
@@ -67,6 +72,9 @@ export interface ExecutableNode {
   versions: EvaluationVersions;
   /** 登場時に調べた永続効果の版。該当する効果がなかった場合は空配列を保存する。 */
   fieldEntryDefinitions?: readonly EffectReference[];
+  /** 同名の別個体が異なる版を使えるように、登場ごとに版一覧の添字を残す。 */
+  fieldEntryOccurrences?: readonly { occurrenceId: OccurrenceId;
+    definitionIndexes: readonly number[] }[];
   fieldEntries?: readonly FieldEntryRecord[];
   premises: readonly BranchPremise[];
   clauses: readonly ClauseOutcome[];

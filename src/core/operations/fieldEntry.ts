@@ -7,7 +7,7 @@ import { matchesRecord } from '../decoding/recordEquality';
 import type { GameState } from '../state/gameState';
 import { isField } from '../state/locations';
 import type { ActiveRestriction } from './operations';
-import type { NodeId } from '../identifiers';
+import type { NodeId, OccurrenceId } from '../identifiers';
 import type { FieldPlacement } from '../state/cards';
 import { failOperation, type OperationFailure } from './operationMessages';
 
@@ -22,7 +22,9 @@ export function isRestrictionSource(location: GameState['cards'][number]['locati
 export interface FieldEntryContext {
   records: FieldEntryRecord[];
   inspected?: Map<EffectDefinition, EffectReference>;
+  occurrences?: Map<OccurrenceId, Set<EffectDefinition>>;
   pinned?: readonly EffectDefinition[];
+  byOccurrence?: ReadonlyMap<OccurrenceId, readonly EffectDefinition[]>;
   archived?: readonly FieldEntryRecord[];
   skipped?: ReadonlySet<EffectClause>;
   phase?: ClauseOutcome['phase'] | null;
@@ -41,7 +43,10 @@ function getEntryClauses(effect: EffectDefinition) {
   });
 }
 
-function getEntryEffects(catalog: Catalog, id: number, context?: FieldEntryContext) {
+function getEntryEffects(catalog: Catalog, id: number, occurrence: OccurrenceId,
+  context?: FieldEntryContext) {
+  const scoped = context?.byOccurrence?.get(occurrence);
+  if (scoped) return scoped.filter(effect => effect.konamiId === id);
   if (context?.pinned) return context.pinned.filter(effect => effect.konamiId === id);
   const bound = context?.bound?.filter(effect => effect.konamiId === id) ?? [];
   const current = catalog.cards.find(card => card.konamiId === id)?.effects ?? [];
@@ -52,12 +57,16 @@ function getEntryEffects(catalog: Catalog, id: number, context?: FieldEntryConte
 
 function getRequirements(catalog: Catalog, id: number, location: FieldPlacement,
   prior: GameState['cards'][number]['location'] | undefined, context?: FieldEntryContext) {
-  return getEntryEffects(catalog, id, context).flatMap(effect => {
+  const { occurrenceId } = location;
+  const inspected = context?.occurrences?.get(occurrenceId) ?? new Set<EffectDefinition>();
+  context?.occurrences?.set(occurrenceId, inspected);
+  return getEntryEffects(catalog, id, occurrenceId, context).flatMap(effect => {
     const entries = getEntryClauses(effect);
     if (!entries.length) return [];
     const { konamiId, revision, domain, printedLabel, effectKey } = effect;
     const pin = { konamiId, revision, domain, printedLabel, effectKey };
     context?.inspected?.set(effect, pin);
+    inspected.add(effect);
     return entries.filter(({ clause, rule, zones }) => {
       if (context?.skipped?.has(clause) || (zones && !zones.includes(location.zone))) return false;
       const wasActive = prior && isField(prior) && prior.face === 'up'
