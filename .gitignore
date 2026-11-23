@@ -4,4 +4,5 @@
 CLAUDE.md
 node_modules/
 dist/
+data-src/
 .haori/

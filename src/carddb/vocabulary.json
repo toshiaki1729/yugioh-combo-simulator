@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "kinds": { "monster": "Monster", "spell": "Spell", "trap": "Trap" },
+  "monsterTypes": {
+    "normal": "Normal", "effect": "Effect", "fusion": "Fusion", "ritual": "Ritual",
+    "synchro": "Synchro", "xyz": "Xyz", "pendulum": "Pendulum", "link": "Link",
+    "tuner": "Tuner", "flip": "Flip", "toon": "Toon", "spirit": "Spirit",
+    "union": "Union", "gemini": "Gemini"
+  },
+  "races": {
+    "魔法使い族": "Spellcaster", "ドラゴン族": "Dragon", "アンデット族": "Zombie",
+    "戦士族": "Warrior", "獣戦士族": "Beast-Warrior", "獣族": "Beast",
+    "鳥獣族": "Winged Beast", "悪魔族": "Fiend", "天使族": "Fairy", "昆虫族": "Insect",
+    "恐竜族": "Dinosaur", "爬虫類族": "Reptile", "魚族": "Fish", "海竜族": "Sea Serpent",
+    "水族": "Aqua", "炎族": "Pyro", "雷族": "Thunder", "岩石族": "Rock", "植物族": "Plant",
+    "機械族": "Machine", "サイキック族": "Psychic", "幻神獣族": "Divine-Beast",
+    "幻竜族": "Wyrm", "サイバース族": "Cyberse", "幻想魔族": "Illusion", "創造神族": "Creator God"
+  },
+  "attributes": {
+    "dark": "DARK", "light": "LIGHT", "earth": "EARTH", "water": "WATER",
+    "fire": "FIRE", "wind": "WIND", "divine": "DIVINE"
+  },
+  "linkArrows": {
+    "top": "⬆", "topRight": "↗", "right": "➡", "bottomRight": "↘",
+    "bottom": "⬇", "bottomLeft": "↙", "left": "⬅", "topLeft": "↖"
+  },
+  "spellProperties": {
+    "normal": "Normal", "quickPlay": "Quick-Play", "continuous": "Continuous",
+    "equip": "Equip", "field": "Field", "ritual": "Ritual"
+  },
+  "trapProperties": { "normal": "Normal", "continuous": "Continuous", "counter": "Counter" }
+}
