@@ -71,7 +71,7 @@ it('checks ordered trigger locations on the post-procedure board before committi
   const bad = { effect, source: { ...source, location: hand } };
   const before = structuredClone(opening);
   const node = { ...procedure, lifecycle: { ...procedure.lifecycle, triggerOrder: [good, bad] } };
-  expect(applyNode(opening, node, context.catalog)).toMatchObject({ ok: false,
+  expect(applyNode(opening, node, context.catalog, 'replay')).toMatchObject({ ok: false,
     diagnostic: { path: ['lifecycle', 'triggerOrder', 1, 'source'] } });
   expect(opening).toStrictEqual(before);
 });

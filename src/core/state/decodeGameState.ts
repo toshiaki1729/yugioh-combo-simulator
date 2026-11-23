@@ -7,7 +7,8 @@ import { getCertainResultOwners, retainResultOwners } from './resultOwners';
 import type { Decoder, RecordPath } from '../decoding/decoder';
 import { decodeDeckRegistration } from '../deck/decodeDeck';
 import {
-  array, literals, nullable, object, optional, readCount, readPositive, readString, uniqueArray,
+  array, literals, nullable, object, optional, readBoolean, readCount, readPositive, readString,
+  uniqueArray,
 } from '../decoding/decoder';
 import {
   chainId, instanceId, linkId, negationPeriod, nodeId, occurrenceId, phase, player, strings,
@@ -46,7 +47,8 @@ const order = object({ knownTop: array(readCount), unordered: array(readCount),
 const layouts = array(object({ domains: array(candidates), bindings: array(candidates),
   orders: object({ self: order, opponent: order }) }));
 const stateCard = object({ ...cardFields, owner: nullable(player), location: decodeLocation,
-  knownTo: array(player),
+  knownTo: array(player), setTurn: optional(readPositive),
+  canActivateOnSetTurn: optional(readBoolean),
   possibleInstances: optional(object({ actual: candidates, self: candidates,
     opponent: candidates })),
 });
@@ -129,6 +131,9 @@ const decodeGameState: Decoder<GameState> = (input, path = []) => {
   const result = readState(input, path);
   if (!result.ok) return result;
   const state = result.value;
+  const future = state.cards.findIndex(card =>
+    card.setTurn !== undefined && card.setTurn > state.turn);
+  if (future >= 0) return fail('future-set-turn', [...path, 'cards', future, 'setTurn']);
   if (!hasValidLinkWindow(state)) return fail('invalid-link-window', [...path, 'window']);
   const { layouts, cards, identitySources } = state;
   if (!layouts && (state.limitedViews?.length || state.resultOwners?.length)) {

@@ -27,13 +27,14 @@ const decodeEffectReference: Decoder<EffectReference> = object(effectFields);
 const decodeSelector: Decoder<Selector> = object({
   zones: array(zone), side: literals('actor', 'other', 'either'),
   attributes: optional(decodeCardAttributes), konamiIds: optional(array(readPositive)),
+  excludedKonamiIds: optional(array(readPositive)),
   relation: optional(literals('effectSource', 'itsMaterial', 'triggerSource', 'declaredName')),
   face: optional(face),
 });
 /** 禁止する行為と例外・有効期間を読む。 */
 const decodeRestrictionDefinition: Decoder<RestrictionDefinition> = variants('action', {
   key: readString, forbidden: decodeSelector, exceptAny: optional(array(decodeSelector)),
-  affectedSide: optional(literals('actor', 'other')),
+  sourceZones: optional(fieldZones), affectedSide: optional(literals('actor', 'other')),
   starts: literals('activation', 'application', 'fieldEntry'), duration,
 }, { summon: { methods: optional(array(summonMethod)) }, activate: {}, move: {} });
 
@@ -45,11 +46,12 @@ const summonFields = {
 };
 const actions = {
   move: { ...selected, to: zone, reason: moveReason, cause: moveCause,
-    destinationSide: relativeSide },
+    destinationSide: relativeSide, grantsSetTurnActivation: optional(readBoolean) },
   summon: { ...summonFields, method: summonMethod },
   attach: selected, detach: selected,
-  reveal: selected, draw: { count: readPositive }, banishTop: { count: readPositive },
-  choose: {}, shuffle: {}, declareName: {},
+  reveal: { ...selected, recipient: relativeSide },
+  draw: { count: readPositive }, banishTop: { count: readPositive },
+  choose: {}, shuffle: { ruleDeck: relativeSide }, declareName: {},
   negateActivation: { link: optional(literals('respondedLink')) },
   negateEffect: { link: optional(literals('respondedLink')) },
   checkPresence: { subject: literals('respondedLink', 'triggerSource', 'faceUpSourceInZone') },
@@ -92,7 +94,7 @@ const decodeEffectClause: Decoder<EffectClause> = variants('capability', {
   choices: uniqueArray(decodeChoiceDefinition, choice => choice.key, ['key']),
   evidenceId: readString,
 }, { supported: { action: decodeClauseAction, sourceText: optional(readString) },
-  unsupported: { sourceText: readString } });
+  unsupported: { sourceText: readString, fieldEntryZones: optional(fieldZones) } });
 
 /** 回数を共有する範囲と消費する時点を読む。 */
 const decodeUsagePolicy: Decoder<UsagePolicy> = object({
@@ -147,7 +149,7 @@ const decodeCondition: Decoder<Condition> = (input, path = []) => {
 };
 
 const effectRecord = object({
-  requiresSourceCleanup: optional(readBoolean),
+  canActivateOnSetTurn: optional(readBoolean), requiresSourceCleanup: optional(readBoolean),
   discardReplacement: optional(object({ to: literals('banished'), face, evidenceId: readString })),
   ...effectFields, grantSource: optional(decodeSelector), timing: decodeTiming,
   conditions: array(decodeCondition), clauses: uniqueArray(decodeEffectClause, clause => clause.key,
@@ -199,7 +201,8 @@ const effectIdentity = ({ konamiId, effectKey, domain, printedLabel, revision }:
 const effects = uniqueArray(decodeEffectDefinition, effectIdentity, ['effectKey']);
 const card = object({
   konamiId: readPositive, name: readString, aliases: strings, attributes: decodeCardAttributes,
-  revision: readString, effects, previousEffects: optional(effects),
+  isQuickPlaySpell: optional(readBoolean), revision: readString, effects,
+  previousEffects: optional(effects),
   evidenceIds: strings,
 });
 

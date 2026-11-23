@@ -1,6 +1,7 @@
+import { decodeFieldOccurrence } from '../state/decodeCards';
 import { decodeEffectReference } from '../catalog/decodeDefinitions';
 import {
-  array, isObject, nullable, object, optional, readString, uniqueArray, variants,
+  array, isObject, literals, nullable, object, optional, readString, uniqueArray, variants,
 } from '../decoding/decoder';
 import type { Decoder, RecordPath } from '../decoding/decoder';
 import { fail } from '../decoding/messages';
@@ -34,6 +35,10 @@ const decodeExecutableNode: Decoder<ExecutableNode> = object({
   id: nodeId, parentId: nullable(nodeId), actor: player, phase, lifecycle: decodeLifecyclePoint,
   revisionOf: optional(nodeId), choiceOrigin: optional(decodeChoiceOrigin),
   processing: decodeProcessingMode, versions: decodeEvaluationVersions,
+  fieldEntryDefinitions: optional(array(decodeEffectReference)),
+  fieldEntries: optional(array(object({
+    source: decodeFieldOccurrence, effect: decodeEffectReference,
+    clauseKey: readString, capability: literals('restriction', 'unsupported') }))),
   premises: array(decodeBranchPremise),
   clauses: array(decodeClauseOutcome), usageTransitions: array(decodeUsageTransition),
   memo: array(decodeMemoReference),

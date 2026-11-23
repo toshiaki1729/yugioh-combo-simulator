@@ -32,7 +32,7 @@ export function bindRecordedChoice(archive: ReadArchive, branch: Branch, node: E
     if (!source?.ok) return;
     if (!locateChoice(source.value, origin)) return invalid();
     if (!matchesChoicePrefix(source.value, node, origin)
-      && applyNode(state, source.value, catalog).ok) return invalid();
+      && applyNode(state, source.value, catalog, 'replay').ok) return invalid();
   }
 
   const own = branch.fork;

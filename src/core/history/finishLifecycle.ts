@@ -3,7 +3,7 @@ import type { Catalog } from '../catalog/definitions';
 import { findEffectDefinition } from '../operations/effectPlacement';
 import { NORMAL_SUMMONS_PER_TURN } from '../state/initialState';
 import type { GameState } from '../state/gameState';
-import { isField, matchesLocation } from '../state/locations';
+import { isField, matchesLocation, sharesSlot } from '../state/locations';
 import { checkSource } from './checkSource';
 import type { ActivationChoices, ChainLink } from './chain';
 import type { ExecutableNode, LifecyclePoint } from './history';
@@ -17,6 +17,45 @@ function findActivationPlacement(node: ExecutableNode, link: ChainLink) {
         && operation.card.instanceId === link.source.instanceId
         && matchesLocation(operation.card.location, link.source.location) && isField(operation.to)
         && operation.to.face === 'up') return operation.to;
+    }
+  }
+}
+
+/** 魔法・罠カード自体の発動時に、発動できる時点とセットされた登場を確認する。 */
+export function checkSetActivation(state: GameState, node: ExecutableNode, catalog: Catalog) {
+  if (node.lifecycle.kind !== 'activate') return;
+  const { link } = node.lifecycle;
+  if (link.effect.domain !== 'spellTrap') return;
+  const { instanceId, location } = link.source;
+  const isSet = (location.zone === 'spellTrap' || location.zone === 'fieldSpell')
+    && location.face === 'down';
+  const placement = findActivationPlacement(node, link);
+  if (!isSet && !(location.zone === 'hand' && placement)) return;
+  const path = ['lifecycle', 'link', 'source'];
+  const card = catalog.cards.find(entry => entry.konamiId === link.effect.konamiId);
+  const isTrap = card?.attributes.kinds?.includes('trap');
+  const isOwnTurn = node.actor === state.turnPlayer;
+  if (isSet) {
+    if (!placement || !sharesSlot(placement, location)
+      || placement.occurrenceId !== location.occurrenceId) {
+      return failNode('set-slot-invalid', node.id, path, instanceId);
+    }
+    const source = state.cards.find(entry => entry.instanceId === instanceId);
+    const setTurn = source?.setTurn;
+    if (setTurn !== undefined && setTurn > state.turn) {
+      return failNode('future-set-turn', node.id, path, instanceId);
+    }
+    const definition = findEffectDefinition(catalog, link.effect);
+    const isLimited = !isOwnTurn || isTrap || card?.isQuickPlaySpell;
+    if (isLimited && !definition?.canActivateOnSetTurn && !source?.canActivateOnSetTurn) {
+      if (setTurn === undefined) return failNode('set-turn-unknown', node.id, path, instanceId);
+      if (setTurn === state.turn) return failNode('set-turn-invalid', node.id, path, instanceId);
+    }
+  }
+  if (card?.attributes.kinds?.includes('spell') && !isTrap && !card.isQuickPlaySpell) {
+    const isMainPhase = state.phase === 'main1' || state.phase === 'main2';
+    if (!isOwnTurn || !isMainPhase || state.chain || state.window || state.pendingTriggers.length) {
+      return failNode('effect-timing-invalid', node.id, path);
     }
   }
 }

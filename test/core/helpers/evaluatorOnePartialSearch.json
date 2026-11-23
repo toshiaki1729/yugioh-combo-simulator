@@ -1,0 +1,101 @@
+{
+  "id": "node:partial",
+  "lifecycle": {
+    "kind": "resolve",
+    "chainId": "chain:first",
+    "linkId": "link:effect"
+  },
+  "parentId": "node:pass-window:effect",
+  "processing": {
+    "mode": "manual",
+    "committedAt": "node:partial",
+    "playerChoice": "記録した処理を適用します。",
+    "evidenceNote": "記録を確認しました。",
+    "evidenceIds": [],
+    "remainingUnknowns": [],
+    "manualClauses": [
+      {
+        "effect": {
+          "konamiId": 90001,
+          "revision": "1",
+          "printedLabel": null,
+          "domain": "monster",
+          "effectKey": "test"
+        },
+        "clauseKey": "verify",
+        "phase": "resolution"
+      }
+    ]
+  },
+  "actor": "self",
+  "phase": "main1",
+  "versions": {
+    "rules": "1",
+    "evaluator": "1",
+    "definitions": [
+      {
+        "konamiId": 90001,
+        "revision": "1",
+        "printedLabel": null,
+        "domain": "monster",
+        "effectKey": "test"
+      }
+    ]
+  },
+  "premises": [],
+  "usageTransitions": [],
+  "clauses": [
+    {
+      "clauseKey": "search",
+      "phase": "resolution",
+      "status": "failed",
+      "choices": [
+        {
+          "kind": "cards",
+          "choiceKey": "selected",
+          "cards": [
+            "instance:main-cid-90001-3",
+            "instance:main-cid-90003-2"
+          ]
+        }
+      ],
+      "operations": [
+        {
+          "kind": "move",
+          "card": {
+            "instanceId": "instance:main-cid-90001-3",
+            "location": {
+              "zone": "deck",
+              "player": "self"
+            }
+          },
+          "to": {
+            "zone": "hand",
+            "player": "self"
+          },
+          "reason": "addToHand",
+          "cause": "effect"
+        }
+      ],
+      "code": "partial",
+      "reason": "一部のカードだけを手札に加えました。"
+    },
+    {
+      "clauseKey": "mix",
+      "phase": "resolution",
+      "status": "skipped",
+      "choices": [],
+      "operations": [],
+      "code": "not-applied",
+      "reason": "適用できませんでした。"
+    },
+    {
+      "clauseKey": "verify",
+      "phase": "resolution",
+      "status": "applied",
+      "choices": [],
+      "operations": []
+    }
+  ],
+  "memo": []
+}

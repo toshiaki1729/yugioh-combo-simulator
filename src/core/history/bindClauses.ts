@@ -9,6 +9,8 @@ import { checkChoiceShape, checkQuantity } from './bindActions';
 import type { ClauseOutcome, ExecutableNode } from './history';
 import { describeActivation, describeBinding, failNode } from './historyMessages';
 import type { ActivationChoices, LinkResolution, RecordedChoice } from './chain';
+import { canRecordFailure, getDeckRemoval, getFollowupCards } from './searchResults';
+import { checkSetActivation } from './finishLifecycle';
 import { checkGrantSource } from './checkSource';
 import { getRespondedLink, matchesResponseFieldSource } from './responseBinding';
 
@@ -17,11 +19,16 @@ const phases = { activate: 'activation', resolve: 'resolution', procedure: 'proc
 
 interface Progress {
   activation: readonly ActivationChoices[];
+  removals: Map<string, NonNullable<ReturnType<typeof getDeckRemoval>>>;
   dependencies: Map<string, ClauseOutcome['operations']>;
   seen: Set<string>;
   lastIndex: number;
   applied: Set<string>;
   choices: RecordedChoice[];
+}
+
+function isLegacyReplay(node: ExecutableNode, intent: 'commit' | 'replay') {
+  return intent === 'replay' && node.versions.evaluator === '1';
 }
 
 function matchActivationTiming(state: GameState, definition?: EffectDefinition) {
@@ -41,7 +48,8 @@ function matchActivationTiming(state: GameState, definition?: EffectDefinition) 
 }
 
 /** 同じ効果の別リンクや別の効果の選択を混ぜずに、この手で扱う節を用意する。 */
-export function startBinding(state: GameState, node: ExecutableNode, catalog: Catalog) {
+export function startBinding(state: GameState, node: ExecutableNode, catalog: Catalog,
+  intent: 'commit' | 'replay' = 'replay') {
   const point = node.lifecycle;
   const pending = point.kind === 'resolve'
     ? state.chain?.links.find(entry => entry.link.id === point.linkId) : undefined;
@@ -65,12 +73,14 @@ export function startBinding(state: GameState, node: ExecutableNode, catalog: Ca
     for (const entry of activation) {
       if (entry.effect) applied.add(entry.clauseKey);
     }
-    groups.set(def, { activation, dependencies: new Map(), seen: new Set(), lastIndex: -1, applied,
+    groups.set(def, { activation, removals: new Map(), dependencies: new Map(),
+      seen: new Set(), lastIndex: -1, applied,
       choices: activation.flatMap(entry => entry.choices) });
   }
   const references = checkBindingReferences(node, catalog, link, auxiliary);
   const respondedLink = getRespondedLink(state, link);
   return { link, respondedLink, main, groups, references, phase: phases[point.kind],
+    isLegacyReplay: isLegacyReplay(node, intent),
     activationTiming: matchActivationTiming(state, main),
     hasOrderedTrigger: state.pendingTriggers.length > 0 };
 }
@@ -81,6 +91,7 @@ type Binding = ReturnType<typeof startBinding>;
 export function checkTiming(state: GameState, node: ExecutableNode, binding: Binding,
   catalog: Catalog, intent: 'commit' | 'replay') {
   const { main, link } = binding;
+  const isLegacy = isLegacyReplay(node, intent);
   if (binding.phase === 'activation' && link?.effect.domain === 'granted') {
     const issue = checkGrantSource(state, link, catalog, main);
     if (issue) return issue;
@@ -98,11 +109,14 @@ export function checkTiming(state: GameState, node: ExecutableNode, binding: Bin
     if (invalid) return failNode('effect-timing-invalid', node.id, ['lifecycle']);
     return;
   }
+  if (!isLegacy) {
+    const invalid = checkSetActivation(state, node, catalog);
+    if (invalid) return invalid;
+  }
   if (!main || binding.phase !== 'activation') return;
   // 旧版の open は、リンクのない応答の機会も含んでいた。
-  const isLegacyOpen = intent === 'replay' && main.timing.opportunity === 'open'
-    && !!state.window && state.window.kind !== 'link' && !state.chain
-    && catalog.cards.find(card => card.konamiId === main.konamiId)?.previousEffects?.includes(main);
+  const isLegacyOpen = isLegacy && main.timing.opportunity === 'open'
+    && !!state.window && state.window.kind !== 'link' && !state.chain;
   const invalid = !main.timing.phases.includes(node.phase)
     || (binding.activationTiming === 'unavailable' && !isLegacyOpen);
   if (invalid) return failNode('effect-timing-invalid', node.id, ['lifecycle']);
@@ -126,7 +140,12 @@ export function bindOutcome(node: ExecutableNode, index: number,
   const at = ['clauses', index];
   const fail = (code: Parameters<typeof failNode>[0]) => failNode(code, node.id, at, key, key);
   if (!def) {
-    if (!binding.references.missing && binding.groups.size) return fail('clause-unbound');
+    const isNormalSummon = binding.phase === 'procedure' && !binding.main && !clause.effect
+      && clause.operations.length === 1 && clause.operations[0].kind === 'summon'
+      && clause.operations[0].method === 'normal';
+    if (!binding.references.missing && binding.groups.size && !isNormalSummon) {
+      return fail('clause-unbound');
+    }
     return;
   }
   const group = binding.groups.get(def);
@@ -137,7 +156,11 @@ export function bindOutcome(node: ExecutableNode, index: number,
   group.lastIndex = position;
   group.seen.add(key);
   const { whenOption, requiresApplied } = entry;
-  const priorApplied = !requiresApplied || group.applied.has(requiresApplied);
+  const action = entry.capability === 'supported' ? entry.action : undefined;
+  const search = requiresApplied ? getFollowupCards(action, group.removals.get(requiresApplied))
+    : undefined;
+  const removal = binding.isLegacyReplay ? undefined : getDeckRemoval(clause);
+  const priorApplied = !requiresApplied || group.applied.has(requiresApplied) || !!search?.length;
   const options = [...group.choices, ...clause.choices].filter(choice =>
     choice.kind === 'option' && choice.choiceKey === whenOption?.choiceKey);
   const negated = resolution && resolution !== 'normal';
@@ -149,22 +172,23 @@ export function bindOutcome(node: ExecutableNode, index: number,
   if (!enabled && clause.status !== 'skipped') return fail('clause-outcome-invalid');
   if (clause.status === 'skipped' && enabled && entry.isMandatory
     && (!resolution || resolution === 'normal')) return fail('clause-outcome-invalid');
-  if (clause.status === 'failed' && enabled && entry.capability === 'supported'
-    && entry.action.kind === 'restrict') return fail('clause-outcome-invalid');
+  if (clause.status === 'failed' && enabled && !canRecordFailure(entry, binding.isLegacyReplay)) {
+    return fail('clause-outcome-invalid');
+  }
   const result = checkChoiceShape(entry, clause);
   if (result === 'quantity') return fail('clause-quantity-invalid');
   if (result === 'choice') return fail('clause-choice-invalid');
   if (clause.status !== 'skipped') {
-    const action = entry.capability === 'supported' ? entry.action : undefined;
-    const count = checkQuantity(action, clause, entry.subjectChoice, group.choices);
+    const count = checkQuantity(action, clause, entry.subjectChoice, group.choices, search,
+      !!removal);
+    if (count === 'outcome') return fail('clause-outcome-invalid');
     if (count === 'quantity') return fail('clause-quantity-invalid');
     if (count === 'choice') return fail('clause-choice-invalid');
     if (count) return fail('clause-operation-invalid');
   }
-  if (clause.status === 'applied') {
-    group.applied.add(key);
-    group.choices.push(...clause.choices);
-  }
+  if (removal) group.removals.set(key, removal);
+  if (clause.status === 'applied') group.applied.add(key);
+  if (clause.status === 'applied' || removal) group.choices.push(...clause.choices);
 }
 
 /** 復号済みの限定された定義すべてについて、省略された必須の節を調べる。 */

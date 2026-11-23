@@ -30,6 +30,9 @@ export function describeUnknownFact(id: string, fact: string) {
 }
 
 const messages = {
+  'field-entry-unsupported': (key: string) => `登場時の永続効果「${key}」を記録しました。この効果の適用は自動で判定していません。`,
+  'field-entry-record-mismatch': (id: string) => `カード（${id}）の登場時に記録された永続効果が、当時の定義と一致しません。`,
+  'field-entry-missing': (id: string) => `場に出たカード（${id}）の永続効果による制約を記録してください。`,
   'restriction-violated': (id: string) => `カード（${id}）には現在の制約が適用されています。この操作はできません。`,
   'restriction-record-invalid': (id: string) => `制約「${id}」の発生元か適用期間が手順の記録と合いません。`,
   'selector-fact-unknown': (description: string) => description,
@@ -104,7 +107,8 @@ export function failOperation(
   if (code === 'restriction-violated' || code === 'selector-mismatch'
     || code === 'reserved-hand-cost'
     || code === 'reserved-summon-material') status = '条件を満たさない';
-  if (code === 'operation-unsupported' || code === 'replacement-not-evaluated') status = '自動判定未対応';
+  if (code === 'operation-unsupported' || code === 'replacement-not-evaluated'
+    || code === 'field-entry-unsupported') status = '自動判定未対応';
   const reason = messages[code](description);
   return { ok: false, status, diagnostic: { code, reason, detail, path } };
 }

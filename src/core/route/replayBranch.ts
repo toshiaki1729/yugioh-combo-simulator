@@ -67,7 +67,7 @@ export function replayPath(opening: Opening, branch: Branch, path: readonly Exec
   for (const node of path) {
     const bound = bindRecordedChoice(archive, branch, node, state, catalog, at);
     if (!bound.ok) return bound;
-    const result = applyNode(state, bound.value, catalog);
+    const result = applyNode(state, bound.value, catalog, 'replay');
     if (!result.ok) return result;
     state = result.value;
     nodes.push(bound.value);

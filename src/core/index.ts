@@ -7,6 +7,7 @@ export type { OpeningDiagnosticCode } from './deck/openingMessages';
 export type * from './history/chain';
 export { applyNode, type NodeResult } from './history/applyNode';
 export type * from './history/history';
+export { CURRENT_EVALUATOR_VERSION } from './history/history';
 export type * from './identifiers';
 export type * from './judgment/judgment';
 export type * from './manual/manual';

@@ -1,5 +1,6 @@
 import type { ClausePhase, EffectReference, Phase } from '../catalog/definitions';
 import type { ChainId, LinkId, NodeId, Player } from '../identifiers';
+import type { FieldOccurrence } from '../state/cards';
 import type { Judgment } from '../judgment/judgment';
 import type { ProcessingMode } from '../manual/manual';
 import type { RecordedOperation, UsageTransition } from '../operations/operations';
@@ -34,11 +35,22 @@ export type LifecyclePoint =
       opens: Extract<ResponseWindow, { kind: 'afterChain' }>;
       triggerOrder?: readonly OrderedTrigger[] };
 
+/** 新しい手順に記録する判定器の版。 */
+export const CURRENT_EVALUATOR_VERSION = '2';
+
 /** 規則・判定器・参照した各効果は独立して改訂される。 */
 export interface EvaluationVersions {
   rules: string;
   evaluator: string;
   definitions: readonly EffectReference[];
+}
+
+/** 登場時に確認した永続効果の版と、自動判定できる範囲を残す。 */
+export interface FieldEntryRecord {
+  source: FieldOccurrence;
+  effect: EffectReference;
+  clauseKey: string;
+  capability: 'restriction' | 'unsupported';
 }
 
 /** 一手を再生するための入力。前提はこの手の処理に先立って導入する。 */
@@ -53,6 +65,9 @@ export interface ExecutableNode {
   lifecycle: LifecyclePoint;
   processing: ProcessingMode;
   versions: EvaluationVersions;
+  /** 登場時に調べた永続効果の版。該当する効果がなかった場合は空配列を保存する。 */
+  fieldEntryDefinitions?: readonly EffectReference[];
+  fieldEntries?: readonly FieldEntryRecord[];
   premises: readonly BranchPremise[];
   clauses: readonly ClauseOutcome[];
   usageTransitions: readonly UsageTransition[];

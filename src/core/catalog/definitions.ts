@@ -15,6 +15,7 @@ export interface CardDefinition {
   konamiId: number;
   name: string;
   aliases: readonly string[];
+  isQuickPlaySpell?: boolean;
   attributes: CardAttributes;
   revision: string;
   effects: readonly EffectDefinition[];
@@ -29,6 +30,7 @@ export interface Selector {
   side: 'actor' | 'other' | 'either';
   attributes?: CardAttributes;
   konamiIds?: readonly number[];
+  excludedKonamiIds?: readonly number[];
   relation?: 'effectSource' | 'itsMaterial' | 'triggerSource' | 'declaredName';
   face?: 'up' | 'down';
 }
@@ -85,6 +87,7 @@ export type RestrictionDefinition = {
   affectedSide?: 'actor' | 'other';
   /** どれか一つに該当すれば制約から除く。 */
   exceptAny?: readonly Selector[];
+  sourceZones?: readonly FieldSlot['zone'][];
   starts: 'activation' | 'application' | 'fieldEntry';
   duration: Duration;
 } & (
@@ -96,13 +99,15 @@ export type RestrictionDefinition = {
 /** 共通処理が受け取る選択や移動先。複数の処理は節を並べて表す。 */
 export type ClauseAction =
   | { kind: 'move'; selector: Selector; to: Location['zone']; reason: MoveReason; cause: MoveCause;
-      destinationSide?: 'actor' | 'other' }
+      destinationSide?: 'actor' | 'other'; grantsSetTurnActivation?: boolean }
   | ({ kind: 'summon'; selector: Selector; destinationSide?: 'actor' | 'other';
       materials?: { choiceKey: string; to: Location['zone']; face?: 'up' | 'down' } }
       & SummonSpecification<'effect'>)
-  | { kind: 'attach' | 'detach' | 'reveal'; selector: Selector }
+  | { kind: 'attach' | 'detach'; selector: Selector }
+  | { kind: 'reveal'; selector: Selector; recipient?: 'actor' | 'other' }
   | { kind: 'draw' | 'banishTop'; count: number }
-  | { kind: 'choose' | 'shuffle' | 'declareName' }
+  | { kind: 'choose' | 'declareName' }
+  | { kind: 'shuffle'; ruleDeck?: 'actor' | 'other' }
   | { kind: 'negateActivation' | 'negateEffect'; link?: 'respondedLink' }
   | { kind: 'checkPresence'; subject: 'respondedLink' | 'triggerSource' }
   | { kind: 'checkPresence'; subject: 'faceUpSourceInZone'; requiredField?: {
@@ -134,7 +139,8 @@ export type EffectClause = {
   evidenceId: string;
 } & (
   | { capability: 'supported'; action: ClauseAction; sourceText?: string }
-  | { capability: 'unsupported'; sourceText: string }
+  | { capability: 'unsupported'; sourceText: string;
+      fieldEntryZones?: readonly FieldSlot['zone'][] }
 );
 
 /** 発動時に仮押さえし、指定の時点で消費する。その時点に達しなければ解放する。 */
@@ -163,6 +169,7 @@ export interface EffectDefinition extends EffectReference {
   grantSource?: Selector;
   /** 発動したカードが同じ登場のまま場に残っていれば、チェーン終了時に場を離れる。 */
   requiresSourceCleanup?: boolean;
+  canActivateOnSetTurn?: boolean;
   discardReplacement?: { to: 'banished'; face: 'up' | 'down'; evidenceId: string };
   timing: {
     phases: readonly Phase[];

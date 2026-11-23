@@ -104,7 +104,8 @@ function checkSummonMaterials(requirement: Extract<ClauseAction, { kind: 'summon
 
 /** 節が処理する個体は、同じ節か先行する節で選ばれた個体に限る。 */
 export function checkQuantity(action: ClauseAction | undefined, clause: ClauseOutcome,
-  subjectChoice?: string, earlier: readonly RecordedChoice[] = []) {
+  subjectChoice?: string, earlier: readonly RecordedChoice[] = [], search?: readonly InstanceId[],
+  hasDeckRemoval = false) {
   if (!action && !subjectChoice) return;
   const subjects = subjectChoice
     ? [...earlier, ...clause.choices].filter(choice => choice.choiceKey === subjectChoice)
@@ -129,9 +130,17 @@ export function checkQuantity(action: ClauseAction | undefined, clause: ClauseOu
   if (action.kind === 'choose' || action.kind === 'checkPresence') {
     return clause.operations.length ? 'operation' : undefined;
   }
+  if (action.kind === 'restrict' && action.restriction.starts === 'fieldEntry') {
+    // 同じ効果を持つ個体が同時に場に出た場合は、登場ごとに制約を記録する。
+    return clause.status === 'applied' && !clause.operations.length ? 'quantity' : undefined;
+  }
   let cards: readonly InstanceId[] | undefined;
   if ('selector' in action && selected && 'cards' in selected) cards = selected.cards;
+  if (action.kind === 'reveal' && search) cards = search;
   const count = cards?.length ?? 1;
+  if (hasDeckRemoval && clause.status === 'failed' && clause.operations.length === count) {
+    return 'outcome';
+  }
   if (clause.operations.length > count || (clause.status === 'applied'
     && clause.operations.length !== count)) return 'quantity';
   if (cards) {
@@ -168,6 +177,10 @@ function matchesAction(action: ClauseAction, operation: Operation, actor: Player
     case 'summon': return action.kind === 'summon' && action.method === operation.method
       && matchesSide(operation.to.controller, action.destinationSide, actor)
       && action.treatedAs === operation.treatedAs && !!action.asMonster === !!operation.asMonster;
+    case 'reveal': return action.kind === 'reveal' && (!action.recipient
+      || matchesSide(operation.toPlayer, action.recipient, actor));
+    case 'shuffle': return action.kind === 'shuffle' && (!action.ruleDeck
+      || matchesSide(operation.player, action.ruleDeck, actor));
     case 'payLifePoints':
       return action.kind === 'payLifePoints' && action.amount === operation.amount
         && matchesSide(operation.player, action.payer, actor);

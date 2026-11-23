@@ -1,0 +1,17 @@
+[
+  [21419, [["on-summon", "2"], ["return-and-revive", "1"]]],
+  [21423, [["fusion-only-from-extra", "1"], ["fusion-summon", "1"], ["fusion-summon-open", "1"], ["search-spell-trap", "1"]]],
+  [21443, [["fusion-materials", "1"], ["change-position", "1"], ["negate-and-destroy", "1"], ["recruit-medius", "1"]]],
+  [21465, [["activate-field-spell", "1"], ["additional-normal-summon", "1"], ["declare-and-search", "1"]]],
+  [21469, [["place-or-search", "1"], ["stop-attack", "1"]]],
+  [21421, [["summon-and-set", "1"], ["battle-protection", "1"], ["destroy-spell-trap", "1"]]],
+  [21422, [["summon-and-recover", "1"], ["prevent-battle-damage", "1"], ["summon-and-return", "1"]]],
+  [21420, [["summon-and-draw", "1"], ["target-protection", "1"], ["weaken-monsters", "1"]]],
+  [21486, [["recruit-and-protect", "1"], ["return-and-destroy", "1"]]],
+  [22520, [["pendulum-negate", "1"], ["destroy-and-summon-nerva", "1"], ["recruit-from-deck-or-extra", "1"]]],
+  [22138, [["fusion-materials", "1"], ["discard-and-release", "1"], ["set-spell-trap", "1"], ["opponent-turn-fusion", "1"]]],
+  [12950, [["quick-response", "2"]]],
+  [13631, [["negate-monster", "1"], ["negate-monster-open", "1"]]],
+  [11708, [["quick-response", "2"]]],
+  [21444, []]
+]

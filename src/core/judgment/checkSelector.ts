@@ -14,12 +14,16 @@ function checkIdentity(selector: Selector, identity: CardIdentity, state: GameSt
     : [identity];
   const required = selector.attributes ?? {};
   const keys = Object.keys(required) as (keyof typeof required)[];
-  if (!selector.konamiIds && !keys.length) return checks;
+  if (!selector.konamiIds && !selector.excludedKonamiIds && !keys.length) return checks;
   const candidates = identities.map(card => {
     const facts: [string, boolean | undefined][] = [];
     if (selector.konamiIds) {
       facts.push(['konamiIds', card?.kind === 'known'
         ? selector.konamiIds.includes(card.konamiId) : undefined]);
+    }
+    if (selector.excludedKonamiIds) {
+      facts.push(['konamiIds', card?.kind === 'known'
+        ? !selector.excludedKonamiIds.includes(card.konamiId) : undefined]);
     }
     for (const key of keys) {
       const attribute = key === 'hasCompleteMonsterTypes' && required[key]

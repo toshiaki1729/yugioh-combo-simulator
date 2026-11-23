@@ -15,7 +15,7 @@ it('replays the T01 Medius windows, Ash landing and Ogre destruction through app
     let state = opening;
     for (const { executable, historical } of readPath(archive.value, branch.tip)) {
       const previous = structuredClone(historical);
-      const result = applyNode(state, executable, catalog);
+      const result = applyNode(state, executable, catalog, 'replay');
       if (!result.ok) throw new Error(JSON.stringify(result.diagnostic));
       state = result.value;
       expect(historical).toStrictEqual(previous);
@@ -50,7 +50,7 @@ it('replays all eight T01 Zoodiac nodes including the granted link whose materia
   if (!archive.ok) throw new Error(archive.diagnostic.reason);
   let state = createInitialState(archive.value.openings[0]);
   for (const { executable } of readPath(archive.value, archive.value.index.baseline.tip)) {
-    const result = applyNode(state, executable, context.catalog);
+    const result = applyNode(state, executable, context.catalog, 'replay');
     if (!result.ok) throw new Error(JSON.stringify(result.diagnostic));
     state = result.value;
     if (executable.id === 'node:wildbow') {

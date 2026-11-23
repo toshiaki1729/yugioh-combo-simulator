@@ -1,5 +1,5 @@
 import {
-  applyNode, decodeExecutableNode, type BranchPremise, type Catalog, type ChainId, type ClauseOutcome,
+  applyNode, CURRENT_EVALUATOR_VERSION, decodeExecutableNode, type BranchPremise, type Catalog, type ChainId, type ClauseOutcome,
   type EffectReference, type ExecutableNode, type GameState, type LifecyclePoint, type LocatedCard,
   type NodeId, type Player, type RecordedOperation,
 } from '../../../src/core';
@@ -26,7 +26,7 @@ export function step(state: GameState, id: NodeId, lifecycle: LifecyclePoint,
   data: Partial<Pick<ExecutableNode, 'actor' | 'clauses' | 'usageTransitions' | 'premises'>> = {}): ExecutableNode {
   return { id, lifecycle, parentId: state.history?.at(-1)?.nodeId ?? null,
     processing: { mode: 'automatic' }, actor: 'self', phase: state.phase,
-    versions: { rules: '1', evaluator: '1', definitions: [effect] },
+    versions: { rules: '1', evaluator: CURRENT_EVALUATOR_VERSION, definitions: [effect] },
     premises: [], usageTransitions: [], clauses: [], memo: [], ...data };
 }
 
@@ -43,7 +43,7 @@ export function activation(state: GameState, name: string, source: LocatedCard,
 export function commit(state: GameState, node: ExecutableNode, catalog: Catalog = context.catalog) {
   const decoded = decodeExecutableNode(JSON.parse(JSON.stringify(node)));
   if (!decoded.ok) throw new Error(JSON.stringify(decoded.diagnostic));
-  const result = applyNode(state, decoded.value, catalog);
+  const result = applyNode(state, decoded.value, catalog, 'replay');
   if (!result.ok) throw new Error(JSON.stringify(result.diagnostic));
   return result;
 }

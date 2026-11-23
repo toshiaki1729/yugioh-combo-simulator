@@ -1,0 +1,347 @@
+import evaluatorOnePartialSearch from './helpers/evaluatorOnePartialSearch.json';
+import { expect, it } from 'vitest';
+import { applyNode, applyOperations, CURRENT_EVALUATOR_VERSION, decodeExecutableNode, decodeCatalog, decodeGameState, type ClauseOutcome, type GameState } from '../../src/core';
+import { valueOf } from './helpers/branchRoute';
+import { base, cost, scene } from './helpers/bindingScene';
+import { activation, chainId, clause, close, effect, pass, step } from './helpers/historyNodes';
+import { context, graveyard, hand, monster, move, openBoard, summon } from './helpers/reducerBoards';
+
+it.each(['trap', 'quick-play spell'] as const)('checks the Set occurrence, slot, turn and effect exception for a synthetic %s', kind => {
+  const initial = openBoard();
+  const source = initial.cards[0];
+  const set = { zone: 'spellTrap', slot: 1, player: 'self', controller: 'self', position: 'spellTrap',
+    face: 'down', occurrenceId: 'occurrence:first' } as const;
+  const ref = { ...effect, domain: 'spellTrap' as const };
+  const flip = { ...cost, key: 'flip', action: { kind: 'move', reason: 'place', cause: 'rule', to: 'spellTrap',
+    selector: { side: 'actor', zones: ['spellTrap'], face: 'down', relation: 'effectSource' } } };
+  const setup = (canActivateOnSetTurn: boolean) => valueOf(decodeCatalog({ ...context.catalog,
+    cards: context.catalog.cards.map(card => card.konamiId === ref.konamiId ? { ...card,
+      attributes: { kinds: [kind === 'trap' ? 'trap' : 'spell'] }, isQuickPlaySpell: kind !== 'trap',
+      effects: [{ ...base, ...ref, canActivateOnSetTurn, clauses: [flip] }] } : card) }));
+  const catalog = setup(false);
+  const placed = valueOf(applyOperations(initial, [move(source, set, 'place', 'rule')], { ...context, catalog }));
+  const saved = valueOf(decodeGameState(JSON.parse(JSON.stringify(placed))));
+  expect(saved.cards[0].setTurn).toBe(1);
+  const future = { ...saved, cards: saved.cards.map((c, i) => i === 0 ? { ...c, setTurn: 3 } : c) };
+  expect(decodeGameState(future)).toMatchObject({ ok: false, diagnostic: { path: ['cards', 0, 'setTurn'] } });
+  function activate(board: GameState, slot: number, definitions = catalog, intent?: 'commit' | 'replay') {
+    const card = board.cards[0];
+    if (card.location.zone !== 'spellTrap') throw new Error('Expected Set spell/trap');
+    const node = activation(board, 'flip', card, 'self', 'chain:flip');
+    const record = { ...node, versions: { ...node.versions, evaluator: '1', definitions: [ref] },
+      lifecycle: { ...node.lifecycle, link: { ...node.lifecycle.link, effect: ref } },
+      clauses: [clause('flip', 'activation', move(card, { ...card.location, face: 'up', slot }, 'place', 'rule'))] };
+    return intent ? applyNode(board, record, definitions, intent) : applyNode(board, record, definitions);
+  }
+  expect(activate(future, 1)).toMatchObject({ ok: false, diagnostic: { code: 'future-set-turn' } });
+  expect(activate(saved, 1)).toMatchObject({ ok: false, diagnostic: { code: 'set-turn-invalid' } });
+  const unknown = { ...saved, cards: saved.cards.map(card => ({ ...card, setTurn: undefined })) };
+  expect(activate(unknown, 1)).toMatchObject({ ok: false, status: '情報不足', diagnostic: { code: 'set-turn-unknown' } });
+  const recorded = activate(saved, 1, setup(true));
+  expect(recorded).toMatchObject({ ok: true, executable: { versions: { evaluator: CURRENT_EVALUATOR_VERSION } } });
+  if (!recorded.ok) throw new Error(recorded.diagnostic.reason);
+  const reopened = valueOf(decodeExecutableNode(JSON.parse(JSON.stringify(recorded.executable))));
+  expect(applyNode(saved, reopened, setup(false), 'replay')).toMatchObject({ ok: false, diagnostic: { code: 'set-turn-invalid' } });
+  expect(activate(saved, 2, setup(true))).toMatchObject({ ok: false, diagnostic: { code: 'set-slot-invalid' } });
+  expect(activate(saved, 1, setup(false), 'replay').ok).toBe(true);
+  const allowed = valueOf(recorded);
+  expect(allowed.cards[0].location).toEqual({ ...set, face: 'up' });
+  const end = step(saved, 'node:end', { kind: 'endTurn' });
+  const next = valueOf(applyNode(saved, { ...end, versions: { ...end.versions, definitions: [] } }, catalog));
+  const main = { ...next, phase: 'main1' as const };
+  expect(activate(main, 2)).toMatchObject({ ok: false, diagnostic: { code: 'set-slot-invalid' } });
+  expect(valueOf(activate(main, 1)).cards[0].location).toEqual({ ...set, face: 'up' });
+  const gone = valueOf(applyOperations(main, [move(main.cards[0], graveyard, 'send', 'rule')], { ...context, catalog }));
+  expect(gone.cards[0].setTurn).toBeUndefined();
+  const reset = valueOf(applyOperations(gone, [move(gone.cards[0], { ...set, occurrenceId: 'occurrence:second' },
+    'place', 'effect')], { ...context, catalog }));
+  expect(reset.cards[0].setTurn).toBe(2);
+  expect(activate(reset, 1)).toMatchObject({ ok: false, diagnostic: { code: 'set-turn-invalid' } });
+
+  const setter = initial.cards.find(c => c.identity.kind === 'known' && c.identity.konamiId === 90002)!;
+  const setterRef = { ...effect, konamiId: 90002, effectKey: 'allow-set-card' };
+  const setterClause = { ...cost, key: 'set', phase: 'resolution', action: { kind: 'move',
+    selector: { side: 'actor', zones: ['hand'] }, to: 'spellTrap', reason: 'place', cause: 'effect', grantsSetTurnActivation: true } };
+  const grantedCatalog = valueOf(decodeCatalog({ ...catalog, cards: catalog.cards.map(c => c.konamiId !== 90002 ? c
+    : { ...c, effects: [{ ...base, ...setterRef, clauses: [setterClause] }] }) }));
+  const start = activation(initial, 'setter', setter);
+  const first = valueOf(applyNode(initial, { ...start, versions: { ...start.versions, definitions: [setterRef] },
+    lifecycle: { ...start.lifecycle, link: { ...start.lifecycle.link, effect: setterRef } } }, grantedCatalog));
+  const waiting = pass(first);
+  const resolve = step(waiting, 'node:set-target', { kind: 'resolve', chainId, linkId: start.lifecycle.link.id },
+    { clauses: [clause('set', 'resolution', move(source, set, 'place', 'effect'))] });
+  const granted = valueOf(applyNode(waiting, { ...resolve, versions: { ...resolve.versions, definitions: [setterRef] } }, grantedCatalog));
+  const open = valueOf(decodeGameState(JSON.parse(JSON.stringify(pass(close(granted))))));
+  expect(valueOf(activate(open, 1, grantedCatalog)).cards[0].location).toEqual({ ...set, face: 'up' });
+  const resetGrant = valueOf(applyOperations(open, [move(open.cards[0], graveyard, 'send', 'rule'),
+    move({ ...source, location: graveyard }, { ...set, occurrenceId: 'occurrence:new' }, 'place', 'rule')], { ...context, catalog }));
+  expect(activate(resetGrant, 1, grantedCatalog)).toMatchObject({ ok: false, diagnostic: { code: 'set-turn-invalid' } });
+});
+
+it('discovers a synthetic continuous restriction during a procedure even without an effect pin', () => {
+  const rule = { key: 'limit', starts: 'fieldEntry', sourceZones: ['monster'], duration: 'whileFaceUp',
+    action: 'summon', methods: ['special'], forbidden: { zones: ['extra'], side: 'actor' } } as const;
+  const continuous = { ...base, effectKey: 'continuous', timing: { ...base.timing, opportunity: 'continuous' },
+    clauses: [{ ...cost, key: 'install', phase: 'procedure', action: { kind: 'restrict', restriction: rule } }] };
+  const catalog = valueOf(decodeCatalog({ ...context.catalog, cards: context.catalog.cards.map(card =>
+    card.konamiId === effect.konamiId ? { ...card, effects: [continuous] } : card) }));
+  const state = openBoard(), card = state.cards[0], location = monster(card);
+  const node = step(state, 'node:enter', { kind: 'procedure', opens: { kind: 'afterProcedure', id: 'window:entry' } });
+  const entry = clause('summon', 'procedure', summon(card, location, 'normal'));
+  const plain = { ...node, versions: { ...node.versions, definitions: [] }, clauses: [entry] };
+  expect(applyNode(state, plain, catalog, 'commit')).toMatchObject({ ok: false,
+    diagnostic: { code: 'field-entry-missing', detail: card.instanceId } });
+  expect(state.cards[0].location).toEqual(hand);
+  const ref = { ...effect, effectKey: continuous.effectKey };
+  const install = { ...clause('install', 'procedure', { kind: 'applyRestriction', restriction: {
+    source: { instanceId: card.instanceId, location }, definition: rule, id: 'lock', startsAt: node.id, player: 'self' } }), effect: ref };
+  // 効果定義のない通常召喚は独立した操作なので、制約の節と同じ手順に記録する。
+  const committed = applyNode(state, { ...plain, versions: { ...plain.versions, evaluator: '1' },
+    clauses: [entry, install] }, catalog, 'commit');
+  const bound = valueOf(committed);
+  if (!committed.ok) throw new Error(committed.diagnostic.reason);
+  expect(committed.executable.versions.evaluator).toBe(CURRENT_EVALUATOR_VERSION);
+  expect(committed.executable.fieldEntries).toEqual([{ effect: ref, clauseKey: 'install', capability: 'restriction',
+    source: { instanceId: card.instanceId, occurrenceId: location.occurrenceId } }]);
+  const changed = valueOf(decodeCatalog({ ...catalog, cards: catalog.cards.map(c => c.konamiId !== effect.konamiId ? c : {
+    ...c, previousEffects: c.effects, effects: [{ ...continuous, revision: '2', clauses: [{ ...continuous.clauses[0],
+      action: { kind: 'restrict', restriction: { ...rule, forbidden: { zones: ['hand'], side: 'actor' } } } }] }] }) }));
+  const archived = valueOf(decodeExecutableNode(JSON.parse(JSON.stringify(committed.executable))));
+  expect(valueOf(applyNode(state, archived, changed, 'replay'))).toEqual(bound);
+  const noOriginal = { ...changed, cards: changed.cards.map(c => ({ ...c, previousEffects: [] })) };
+  expect(applyNode(state, archived, noOriginal, 'replay')).toMatchObject({ ok: false, status: '情報不足',
+    diagnostic: { code: 'definition-missing', path: ['fieldEntryDefinitions', 0] } });
+  expect(applyNode(state, archived, changed, 'commit').ok).toBe(false);
+  expect(bound.restrictions.map(r => r.id)).toEqual(['lock']);
+  const frame = { ...context, nodeId: node.id, catalog, actor: 'self', phase: 'procedure' } as const;
+  const other = state.cards[2];
+  const independent = summon(other, monster(other, 1), 'special');
+  const batch = [...entry.operations, independent, ...install.operations];
+  expect(valueOf(applyOperations(state, batch, frame)).restrictions).toEqual(bound.restrictions);
+  const earlyExtra = state.cards.find(c => c.location.zone === 'extra')!;
+  expect(applyOperations(state, [...entry.operations, summon(earlyExtra, monster(earlyExtra, 1), 'special'),
+    ...install.operations], frame)).toMatchObject({ ok: false, diagnostic: { code: 'restriction-violated' } });
+  const extra = bound.cards.find(c => c.location.zone === 'extra')!;
+  expect(applyOperations(bound, [summon(extra, monster(extra, 1), 'special')], { ...context, catalog }))
+    .toMatchObject({ ok: false, diagnostic: { code: 'restriction-violated' } });
+});
+
+it('requires an installation for each of two copies summoned in one clause', () => {
+  const state = openBoard();
+  const pair = state.cards.filter(c => c.identity.kind === 'known' && c.identity.konamiId === effect.konamiId
+    && c.location.zone === 'hand');
+  expect(pair).toHaveLength(2);
+  const summoner = { ...effect, konamiId: 90002, effectKey: 'bring-pair' };
+  const selector = { zones: ['hand'], side: 'actor' };
+  const recruit = { ...cost, key: 'bring', phase: 'resolution', action: { kind: 'summon', method: 'special', selector },
+    choices: [{ kind: 'cards', key: 'pair', selector, minimum: 2, maximum: 2 }] };
+  const rule = { key: 'lock', starts: 'fieldEntry', duration: 'whileFaceUp', action: 'summon',
+    forbidden: { zones: ['extra'], side: 'actor' } } as const;
+  const limit = { ...cost, key: 'install', phase: 'resolution', action: { kind: 'restrict', restriction: rule } };
+  const catalog = valueOf(decodeCatalog({ ...context.catalog, cards: context.catalog.cards.map(card => {
+    if (card.konamiId === summoner.konamiId) return { ...card, effects: [{ ...base, ...summoner, clauses: [recruit] }] };
+    if (card.konamiId === effect.konamiId) return { ...card, effects: [{ ...base, timing: { ...base.timing, opportunity: 'continuous' }, clauses: [limit] }] };
+    return card;
+  }) }));
+  const source = state.cards.find(c => c.identity.kind === 'known' && c.identity.konamiId === summoner.konamiId)!;
+  const node = activation(state, 'pair', source);
+  const waiting = pass(valueOf(applyNode(state, { ...node, versions: { ...node.versions, definitions: [summoner] },
+    lifecycle: { ...node.lifecycle, link: { ...node.lifecycle.link, effect: summoner } } }, catalog)));
+  const moves = pair.map((card, slot) => summon(card, monster(card, slot), 'special'));
+  const install = moves.map(op => ({ kind: 'applyRestriction', restriction: { id: op.card.instanceId,
+    startsAt: 'node:pair-resolution', source: { instanceId: op.card.instanceId, location: op.to }, player: 'self', definition: rule } } as const));
+  const resolve = step(waiting, 'node:pair-resolution', { kind: 'resolve', chainId, linkId: node.lifecycle.link.id });
+  const run = (count: number) => applyNode(waiting, { ...resolve, versions: { ...resolve.versions, definitions: [summoner, effect] },
+    clauses: [{ ...clause('bring', 'resolution', ...moves), choices: [{ kind: 'cards', choiceKey: 'pair', cards: pair.map(c => c.instanceId) }] },
+      { ...clause('install', 'resolution', ...install.slice(0, count)), effect }] }, catalog, 'commit');
+  expect(run(1)).toMatchObject({ ok: false, diagnostic: { code: 'field-entry-missing', detail: pair[1].instanceId } });
+  expect(valueOf(run(2)).restrictions.map(r => r.source.instanceId)).toEqual(pair.map(c => c.instanceId));
+});
+
+it('binds a synthetic search to its reveal recipient and its rule shuffle', () => {
+  const selected = { side: 'actor', zones: ['deck'] };
+  const search = { ...cost, phase: 'resolution', key: 'add', choices: [
+    { kind: 'cards', key: 'card', selector: selected, minimum: 1, maximum: 2 }],
+    action: { kind: 'move', reason: 'addToHand', cause: 'effect', to: 'hand', selector: selected } };
+  const reveal = { ...cost, phase: 'resolution', key: 'confirm', requiresApplied: 'add', subjectChoice: 'card',
+    action: { kind: 'reveal', selector: { side: 'actor', zones: ['hand'] }, recipient: 'other' } };
+  const shuffle = { ...cost, phase: 'resolution', key: 'mix', requiresApplied: 'add', action: { kind: 'shuffle', ruleDeck: 'actor' } };
+  const { state, node, catalog } = scene([search, reveal, shuffle]);
+  const ready = pass(valueOf(applyNode(state, node, catalog)));
+  const card = ready.cards.find(c => c.location.zone === 'deck')!;
+  const added = { ...clause('add', 'resolution', move(card, hand, 'addToHand', 'effect')),
+    choices: [{ kind: 'cards', choiceKey: 'card', cards: [card.instanceId] }] } as const;
+  const target = { instanceId: card.instanceId, location: hand };
+  const show = clause('confirm', 'resolution', { kind: 'reveal', toPlayer: 'opponent', card: target });
+  const mix = clause('mix', 'resolution', { kind: 'shuffle', player: 'self', outcome: 'unknown' });
+  const run = (reveal: ClauseOutcome, shuffle: ClauseOutcome, search: ClauseOutcome = added) => applyNode(ready, step(ready, 'node:resolve',
+    { kind: 'resolve', chainId, linkId: node.lifecycle.link.id }, { clauses: [search, reveal, shuffle] }), catalog);
+  expect(valueOf(run(show, mix)).cards.find(c => c.instanceId === card.instanceId)?.knownTo).toEqual(['self', 'opponent']);
+  const other = ready.cards.find(c => c.location.zone === 'deck' && c.instanceId !== card.instanceId)!;
+  const partial = { ...added, status: 'failed', code: 'partial', reason: '一部のカードだけを手札に加えました。',
+    choices: [{ kind: 'cards', choiceKey: 'card', cards: [card.instanceId, other.instanceId] }] } as const;
+  expect(run(show, mix, partial)).toMatchObject({ ok: true, judgment: { status: '自動判定未対応' } });
+  for (const obligation of [show, mix]) {
+    const skipped = { ...obligation, status: 'skipped' as const, code: 'unavailable', reason: '適用できませんでした。', operations: [] };
+    expect(run(obligation === show ? skipped : show, obligation === mix ? skipped : mix, partial))
+      .toMatchObject({ ok: false, diagnostic: { code: 'clause-outcome-invalid', clauseKey: obligation.clauseKey } });
+  }
+  const wrongCard = clause('confirm', 'resolution', { kind: 'reveal', card: other, toPlayer: 'opponent' });
+  expect(run(wrongCard, mix, partial)).toMatchObject({ ok: false, diagnostic: { code: 'clause-choice-invalid' } });
+  for (const failed of [show, mix]) {
+    const outcome = { ...failed, status: 'failed' as const, operations: [], reason: '未確認です。', code: 'unconfirmed' };
+    expect(run(failed === show ? outcome : show, failed === mix ? outcome : mix)).toMatchObject({
+      ok: false, diagnostic: { code: 'clause-outcome-invalid', clauseKey: failed.clauseKey } });
+  }
+  expect(run(clause('confirm', 'resolution', { kind: 'reveal', toPlayer: 'self', card: target }), mix))
+    .toMatchObject({ ok: false, diagnostic: { code: 'clause-operation-invalid' } });
+  expect(run(clause('confirm', 'resolution', { kind: 'reveal', toPlayer: 'opponent', card: ready.cards[1] }), mix))
+    .toMatchObject({ ok: false, diagnostic: { code: 'clause-choice-invalid' } });
+  expect(run(show, clause('mix', 'resolution', { kind: 'shuffle', player: 'opponent', outcome: 'unknown' })))
+    .toMatchObject({ ok: false, diagnostic: { code: 'clause-operation-invalid' } });
+});
+
+it.each(['self', 'opponent'] as const)('checks a Normal Spell Set by effect on the %s turn', turnPlayer => {
+  const ref = { ...effect, domain: 'spellTrap' as const };
+  const selector = { zones: ['spellTrap'], side: 'actor', face: 'down', relation: 'effectSource' };
+  const flip = { ...cost, key: 'flip', action: { kind: 'move', selector, reason: 'place', cause: 'rule', to: 'spellTrap' } };
+  const catalog = valueOf(decodeCatalog({ ...context.catalog, cards: context.catalog.cards.map(c => c.konamiId === ref.konamiId
+    ? { ...c, attributes: { kinds: ['spell'] }, effects: [{ ...base, ...ref, clauses: [flip] }] } : c) }));
+  const state = { ...openBoard(), turnPlayer };
+  const location = { zone: 'spellTrap', slot: 1, player: 'self', controller: 'self', position: 'spellTrap',
+    face: 'down', occurrenceId: 'occurrence:spell' } as const;
+  const placed = valueOf(applyOperations(state, [move(state.cards[0], location, 'place', 'effect')], { ...context, catalog }));
+  const source = placed.cards[0];
+  const node = activation(placed, 'flip', source);
+  const record = { ...node, versions: { ...node.versions, definitions: [ref] },
+    lifecycle: { ...node.lifecycle, link: { ...node.lifecycle.link, effect: ref } },
+    clauses: [clause('flip', 'activation', move(source, { ...location, face: 'up' }, 'place', 'rule'))] };
+  const result = applyNode(placed, record, catalog);
+  if (turnPlayer === 'self') expect(valueOf(result).cards[0].location).toEqual({ ...location, face: 'up' });
+  else expect(result).toMatchObject({ ok: false, diagnostic: { code: 'set-turn-invalid' } });
+});
+
+it.each(['hand', 'extra'] as const)('installs only the restriction chosen for %s on entry', zone => {
+  const state = openBoard(), card = state.cards[0], location = monster(card);
+  const rule = (blocked: 'hand' | 'extra') => ({ key: blocked, starts: 'fieldEntry', duration: 'whileFaceUp',
+    action: 'summon', forbidden: { side: 'actor', zones: [blocked] } } as const);
+  const choose = { ...cost, key: 'select', phase: 'procedure', action: { kind: 'choose' },
+    choices: [{ kind: 'option', key: 'mode', optionKeys: ['hand', 'extra'] }] };
+  const options = ['hand', 'extra'] as const;
+  const enable = { ...cost, key: 'enable', phase: 'procedure', isMandatory: false, action: { kind: 'choose' } };
+  const definitions = options.map(key => ({ ...cost, key, phase: 'procedure', whenOption: { choiceKey: 'mode', optionKey: key },
+    requiresApplied: 'enable', action: { kind: 'restrict', restriction: rule(key) } }));
+  const { catalog } = scene([choose, enable, ...definitions], { timing: { phases: ['main1'], opportunity: 'continuous' } });
+  const procedure = step(state, 'node:install', { kind: 'procedure', opens: { kind: 'afterProcedure', id: 'window:install' } });
+  const summonCard = clause('summon', 'procedure', summon(card, location, 'normal'));
+  const select = { ...clause('select', 'procedure'), effect, choices: [{ kind: 'option', choiceKey: 'mode', optionKey: zone }] } as const;
+  const install = options.map(key => key === zone ? { ...clause(key, 'procedure', { kind: 'applyRestriction',
+    restriction: { id: key, startsAt: procedure.id, definition: rule(key), player: 'self', source: { instanceId: card.instanceId, location } } }), effect }
+    : { ...clause(key, 'procedure'), effect, status: 'skipped' as const, reason: '選択しませんでした。', code: 'unselected' });
+  const enabled = { ...clause('enable', 'procedure'), effect };
+  const record = { ...procedure, clauses: [summonCard, select, enabled, ...install] };
+  const result = applyNode(state, record, catalog);
+  expect(valueOf(result).restrictions.map(r => r.id)).toEqual([zone]);
+  if (!result.ok) throw new Error(result.diagnostic.reason);
+  expect(result.executable.fieldEntries?.map(entry => entry.clauseKey)).toEqual([zone]);
+  expect(valueOf(applyNode(state, result.executable, catalog, 'replay'))).toEqual(result.value);
+  expect(applyNode(state, { ...record, clauses: record.clauses.filter(c => c.clauseKey !== zone) }, catalog))
+    .toMatchObject({ ok: false, diagnostic: { code: 'clause-missing', clauseKey: zone } });
+  const wrong = { ...select, choices: [{ kind: 'option', choiceKey: 'mode', optionKey: zone === 'extra' ? 'hand' : 'extra' }] } as const;
+  expect(applyNode(state, { ...record, clauses: [summonCard, wrong, enabled, ...install] }, catalog))
+    .toMatchObject({ ok: false, diagnostic: { code: 'clause-outcome-invalid' } });
+  const decline = { status: 'skipped', code: 'declined', reason: '選択しませんでした。', operations: [] } as const;
+  const declined = applyNode(state, { ...procedure, clauses: [summonCard, select, { ...enabled, ...decline },
+    ...install.map(row => ({ ...row, ...decline }))] }, catalog);
+  expect(declined).toMatchObject({ ok: true, executable: { fieldEntries: [] }, value: { restrictions: [] } });
+});
+
+it('replays the evaluator-1 manual partial search with its recorded moves and skipped shuffle', () => {
+  const selector = { zones: ['deck'], side: 'actor' };
+  const search = { ...cost, key: 'search', phase: 'resolution', choices: [
+    { kind: 'cards', key: 'selected', minimum: 2, maximum: 2, selector }],
+    action: { kind: 'move', selector, reason: 'addToHand', cause: 'effect', to: 'hand' } };
+  const shuffle = { ...cost, key: 'mix', phase: 'resolution', requiresApplied: 'search', action: { kind: 'shuffle' } };
+  const manual = { key: 'verify', phase: 'resolution', isMandatory: true, choices: [],
+    capability: 'unsupported', evidenceId: 'example', sourceText: '処理を確認します。' };
+  const { state, node, catalog } = scene([search, shuffle, manual]);
+  const ready = pass(valueOf(applyNode(state, node, catalog)));
+  const [first, second] = ready.cards.filter(card => card.location.zone === 'deck');
+  const saved = valueOf(decodeExecutableNode(JSON.parse(JSON.stringify(evaluatorOnePartialSearch))));
+  const replay = applyNode(ready, saved, catalog, 'replay');
+  expect(replay).toMatchObject({ ok: true, executable: { processing: saved.processing }, value: { manualNodeIds: [saved.id] } });
+  expect(valueOf(replay).cards.find(card => card.instanceId === first.instanceId)?.location).toEqual(hand);
+  expect(valueOf(replay).cards.find(card => card.instanceId === second.instanceId)?.location.zone).toBe('deck');
+  const current = { ...saved, versions: { ...saved.versions, evaluator: CURRENT_EVALUATOR_VERSION } };
+  for (const result of [applyNode(ready, saved, catalog), applyNode(ready, current, catalog, 'replay')]) {
+    expect(result).toMatchObject({ ok: false, diagnostic: { code: 'clause-outcome-invalid', clauseKey: 'mix' } });
+  }
+});
+
+it.each(['normal spell', 'trap', 'quick-play spell'] as const)(
+  'checks the activation window of a %s after the turn it was Set', kind => {
+    const ref = { ...effect, domain: 'spellTrap' as const };
+    const selector = { zones: ['hand', 'spellTrap'], side: 'actor', relation: 'effectSource' };
+    const flip = { ...cost, key: 'activate', action: { kind: 'move', selector, reason: 'place', cause: 'rule', to: 'spellTrap' } };
+    const timing = { phases: ['main1', 'main2', 'battle'], opportunity: ['open', 'response'] };
+    const { state, catalog: original } = scene([flip], { ...ref, timing });
+    const catalog = valueOf(decodeCatalog({ ...original, cards: original.cards.map(c => c.konamiId === ref.konamiId
+      ? { ...c, attributes: { kinds: [kind === 'trap' ? 'trap' : 'spell'] }, isQuickPlaySpell: kind === 'quick-play spell' } : c) }));
+    const set = { zone: 'spellTrap', slot: 1, player: 'self', controller: 'self', position: 'spellTrap',
+      face: 'down', occurrenceId: 'occurrence:spell' } as const;
+    const placed = valueOf(applyOperations(state, [move(state.cards[0], set, 'place', 'effect')], { ...context, catalog }));
+    function endTurn(board: GameState) {
+      const end = step(board, `node:end-${board.turn}`, { kind: 'endTurn' }, { actor: board.turnPlayer });
+      return valueOf(applyNode(board, { ...end, versions: { ...end.versions, definitions: [] } }, catalog));
+    }
+    function activate(board: GameState) {
+      const source = board.cards[0];
+      const node = activation(board, 'spell', source);
+      return applyNode(board, { ...node, versions: { ...node.versions, definitions: [ref] },
+        lifecycle: { ...node.lifecycle, link: { ...node.lifecycle.link, effect: ref } },
+        clauses: [clause('activate', 'activation', move(source, { ...set, face: 'up' }, 'place', 'rule'))] }, catalog);
+    }
+    const opponent = { ...endTurn(placed), phase: 'main1' as const };
+    const own = { ...endTurn(opponent), phase: 'main2' as const };
+    expect(opponent).toMatchObject({ turn: 2, turnPlayer: 'opponent' });
+    expect(own).toMatchObject({ turn: 3, turnPlayer: 'self' });
+    expect(valueOf(activate(own)).cards[0].location).toEqual({ ...set, face: 'up' });
+    const window = step(own, 'node:summon-window', { kind: 'procedure', opens: { kind: 'afterProcedure', id: 'window:summon' } });
+    const waiting = valueOf(applyNode(own, { ...window, versions: { ...window.versions, definitions: [] } }, catalog));
+    for (const board of [opponent, { ...own, phase: 'battle' as const }, waiting]) {
+      if (kind === 'normal spell') {
+        expect(activate(board)).toMatchObject({ ok: false, diagnostic: { code: 'effect-timing-invalid' } });
+      } else {
+        expect(valueOf(activate(board)).cards[0].location).toEqual({ ...set, face: 'up' });
+      }
+    }
+    if (kind === 'normal spell') {
+      expect(activate({ ...state, turnPlayer: 'opponent' })).toMatchObject({ ok: false, diagnostic: { code: 'effect-timing-invalid' } });
+      expect(valueOf(activate(state)).cards[0].location).toEqual({ ...set, face: 'up' });
+    }
+  });
+
+it('requires a rule shuffle when only one of two selected monsters leaves the deck', () => {
+  const selector = { zones: ['deck'], side: 'actor' };
+  const recruit = { ...cost, key: 'recruit', phase: 'resolution',
+    choices: [{ key: 'pair', kind: 'cards', selector, minimum: 2, maximum: 2 }],
+    action: { kind: 'summon', method: 'special', selector } };
+  const mix = { ...cost, key: 'mix', phase: 'resolution', requiresApplied: 'recruit', action: { kind: 'shuffle', ruleDeck: 'actor' } };
+  const { state, node, catalog: original } = scene([recruit, mix]);
+  const catalog = valueOf(decodeCatalog({ ...original, cards: original.cards.map(c => c.konamiId === 90003
+    ? { ...c, attributes: { kinds: ['monster'] } } : c) }));
+  const ready = pass(valueOf(applyNode(state, node, catalog)));
+  const pair = ready.cards.filter(c => c.location.zone === 'deck').slice(0, 2);
+  const partial = { ...clause('recruit', 'resolution', summon(pair[0], monster(pair[0]), 'special')),
+    status: 'failed', reason: '適用できませんでした。', code: 'partial',
+    choices: [{ kind: 'cards', choiceKey: 'pair', cards: pair.map(c => c.instanceId) }] } as const;
+  const shuffle = clause('mix', 'resolution', { kind: 'shuffle', player: 'self', outcome: 'unknown' });
+  const skipped = { ...shuffle, status: 'skipped', reason: '適用できませんでした。', code: 'unavailable', operations: [] } as const;
+  const run = (outcomes: ClauseOutcome[]) => applyNode(ready, step(ready, 'node:recruit', {
+    kind: 'resolve', chainId, linkId: node.lifecycle.link.id }, { clauses: outcomes }), catalog);
+  expect(run([partial, skipped])).toMatchObject({ ok: false, diagnostic: { clauseKey: 'mix', code: 'clause-outcome-invalid' } });
+  const applied = valueOf(run([partial, shuffle]));
+  expect(applied.cards.find(c => c.instanceId === pair[0].instanceId)?.location.zone).toBe('monster');
+  expect(applied.cards.find(c => c.instanceId === pair[1].instanceId)?.location.zone).toBe('deck');
+  expect(run([{ ...partial, operations: [] }, skipped]).ok).toBe(true);
+});

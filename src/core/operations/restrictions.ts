@@ -1,9 +1,11 @@
 import type { Catalog, RestrictionDefinition, SummonMethod } from '../catalog/definitions';
 import type { NodeId, Player } from '../identifiers';
+import { matchesRecord } from '../decoding/recordEquality';
 import { checkSelector } from '../judgment/checkSelector';
 import type { GameState } from '../state/gameState';
 import { isField, matchesLocation } from '../state/locations';
 import type { ActiveRestriction } from './operations';
+import { isRestrictionSource } from './fieldEntry';
 import { failOperation } from './operationMessages';
 import type { ClauseOutcome } from '../history/history';
 import type { LocatedCard } from '../state/cards';
@@ -23,6 +25,8 @@ export function getActiveRestrictions(state: GameState) {
       && card.location.occurrenceId === occurrenceId);
     if (!source || !isField(source.location)) continue;
     const { location, instanceId } = source;
+    const zones = rule.definition.sourceZones;
+    if (zones && !zones.includes(location.zone)) continue;
     if (duration === 'whileFaceUp' && location.face !== 'up') continue;
     if (state.negatedEffects.some(({ occurrence }) => occurrence.occurrenceId === occurrenceId)) {
       continue;
@@ -78,9 +82,14 @@ export function startRestriction(state: GameState, rule: ActiveRestriction, acto
   }
   if (definition.starts === 'fieldEntry') {
     const entry = source.location;
-    if (!isField(entry) || !matchesLocation(card.location, entry)
+    if (!isField(entry) || (definition.sourceZones && !isRestrictionSource(entry, definition))
+      || !matchesLocation(card.location, entry)
       || before.some(({ location }) => isField(location)
-        && location.occurrenceId === entry.occurrenceId)) {
+        && location.occurrenceId === entry.occurrenceId
+        && isRestrictionSource(location, definition))
+      || state.restrictions.some(rule => isField(rule.source.location)
+        && rule.source.location.occurrenceId === entry.occurrenceId
+        && matchesRecord(rule.definition, definition))) {
       return invalid();
     }
   } else {

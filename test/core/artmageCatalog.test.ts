@@ -1,16 +1,20 @@
 import { expect, it } from 'vitest';
+import { createHash } from 'node:crypto';
+import originalPins from './helpers/artmageT13Pins.json';
 import data from '../../data/catalog/artmage.json';
 import {
   applyNode, applyOperations, checkCatalogReferences, decodeCatalog, decodeGameState, getProcessingLabels, recheckManualNode,
   replayBranch, type Branch, type ClauseOutcome, type EffectReference, type ExecutableNode,
-  type GameState, type HistoryNode, type LocatedCard, type Player, type RecordedOperation,
+  type GameState, type HistoryNode, type LocatedCard, type RecordedOperation,
 } from '../../src/core';
 import { readSaved, saveNode, valueOf, writeArchive } from './helpers/branchRoute';
 import { activation, clause, step } from './helpers/historyNodes';
 import { fullDeck, partialDeck, spellTrap, start } from './helpers/openingDecks';
 import { context, faceUpExtra, graveyard, monster, move, specify, summon } from './helpers/reducerBoards';
 
-const catalog = valueOf(decodeCatalog(data));
+import { catalog, getEffect, reference, startBoard, activateEffect, resolveEffect, manualRecord,
+  pass, finishChain, skip, failClause, selectCard, openMedius, activateSpellTrap, placeBeast, installBeast } from './helpers/artmageScene';
+
 const roster: [number, string, string[]][] = [
   [21419, '無垢なる者 メディウス', ['メディウス']],
   [21423, 'アルトメギアの獄神獣', ['獄神獣']],
@@ -27,92 +31,12 @@ const roster: [number, string, string[]][] = [
   [21444, '創獄神ネルヴァ', ['ネルヴァ']],
 ];
 
-function getEffect(konamiId: number, key: string, revision?: string) {
-  const card = catalog.cards.find(card => card.konamiId === konamiId);
-  const definitions = [...card?.effects ?? [], ...(revision ? card?.previousEffects ?? [] : [])];
-  const effect = definitions.find(entry => entry.effectKey === key && (!revision || entry.revision === revision));
-  if (!effect) throw new Error(`Missing effect ${konamiId}/${key}`);
-  return effect;
-}
-
-function reference(konamiId: number, key: string, pinned?: string): EffectReference {
-  const { revision, domain, effectKey, printedLabel } = getEffect(konamiId, key, pinned);
-  return { konamiId, effectKey, printedLabel, revision, domain };
-}
-
-function startBoard(hand: number[], remaining: number[] = [], extra: number[] = []) {
-  const main = [...hand, ...remaining];
-  const deck = { ...fullDeck, mainTotal: main.length, entries: {
-    main: [...new Set(main)].map(konamiId => ({ konamiId, copies: main.filter(id => id === konamiId).length })),
-    extra: [...new Set(extra)].map(konamiId => ({ konamiId, copies: extra.filter(id => id === konamiId).length })), side: [],
-  } };
-  return start(deck, specify(hand.map(konamiId => ({ kind: 'card', konamiId })))).state;
-}
-
-function activateEffect(state: GameState, source: LocatedCard, ref: EffectReference, name: string,
-  clauses: ClauseOutcome[] = [], actor: Player = 'self'): ExecutableNode {
-  const node = activation(state, name, source, actor, state.chain?.id ?? `chain:${name}`);
-  const link = { ...node.lifecycle.link, effect: ref };
-  const policy = getEffect(ref.konamiId, ref.effectKey, ref.revision).usage[0];
-  const transitions = ['reserve', 'consume'] as const;
-  return { ...node, versions: { ...node.versions, definitions: [ref] }, lifecycle: { ...node.lifecycle, link }, clauses,
-    usageTransitions: policy ? transitions.map(transition => ({ kind: 'usage', transition, effect: ref,
-      commitment: { linkId: link.id }, subject: { scope: 'cardName', konamiId: ref.konamiId, player: actor, policyKey: policy.key } })) : [] };
-}
-
-function resolveEffect(state: GameState, clauses: ClauseOutcome[], manual = false) {
-  const link = state.chain!.links.filter(entry => entry.status === 'pending').at(-1)!.link;
-  const node = step(state, `node:resolve-${link.id}`, { kind: 'resolve', chainId: link.chainId, linkId: link.id },
-    { actor: link.actor, clauses });
-  const pinned = { ...node, versions: { ...node.versions, definitions: [link.effect] } };
-  return applyNode(state, manual ? manualRecord(pinned, [`supplement-${link.effect.konamiId}`]) : pinned, catalog);
-}
-
-function manualRecord(node: ExecutableNode, evidenceIds: string[]): ExecutableNode {
-  return { ...node, processing: { mode: 'manual', committedAt: node.id, playerChoice: '記録した処理を適用します。',
-    evidenceNote: '公式補足を確認しました。', evidenceIds, remainingUnknowns: [] } };
-}
-
-function pass(state: GameState) {
-  const actor = state.chain?.links.at(-1)?.link.actor ?? (state.turnPlayer === 'self' ? 'opponent' : 'self');
-  const window = state.window!;
-  const node = step(state, `node:pass-${window.id}`, { kind: 'pass', window }, { actor });
-  return valueOf(applyNode(state, { ...node, versions: { ...node.versions, definitions: [] } }, catalog));
-}
-
-function finishChain(state: GameState) {
-  const chainId = state.chain!.id;
-  const node = step(state, `node:close-${chainId}`, { kind: 'closeChain', chainId,
-    opens: { kind: 'afterChain', chainId, id: `window:after-${chainId}` } });
-  return pass(valueOf(applyNode(state, { ...node, versions: { ...node.versions, definitions: [] } }, catalog)));
-}
-
-function skip(key: string, phase: ClauseOutcome['phase'] = 'resolution'): ClauseOutcome {
-  return { ...clause(key, phase), status: 'skipped', code: 'not-applicable', reason: '適用条件を満たしません。' };
-}
-
-function failClause(key: string): ClauseOutcome {
-  return { ...clause(key, 'resolution'), status: 'failed', code: 'unavailable', reason: '必要なカードがありません。' };
-}
-
 function respondWithOgre(board: GameState, definitions = catalog) {
   const ogre = { instanceId: 'instance:ogre', owner: 'opponent', identity: { kind: 'known', konamiId: 11708 },
     location: { zone: 'hand', player: 'opponent' } } as const;
   const node = activateEffect(board, ogre, reference(11708, 'quick-response'), 'ogre',
     [clause('hand-cost', 'activation', move(ogre, { zone: 'graveyard', player: 'opponent' }, 'send', 'cost'))], 'opponent');
   return applyNode(board, { ...node, premises: [{ kind: 'introduce', cards: [ogre], assumptions: [], evidenceIds: [] }] }, definitions);
-}
-
-function selectCard(key: string, phase: ClauseOutcome['phase'], choiceKey: string, card: LocatedCard): ClauseOutcome {
-  return { ...clause(key, phase), choices: [{ kind: 'cards', choiceKey, cards: [card.instanceId] }] };
-}
-
-function openMedius(board: GameState) {
-  const source = board.cards[0];
-  const procedure = step(board, 'node:normal', { kind: 'procedure', opens: { kind: 'afterProcedure', id: 'window:normal' } },
-    { clauses: [clause('normal', 'procedure', summon(source, monster(source), 'normal'))] });
-  const field = valueOf(applyNode(board, { ...procedure, versions: { ...procedure.versions, definitions: [] } }, catalog));
-  return valueOf(applyNode(field, activateEffect(field, field.cards[0], reference(21419, 'on-summon'), 'medius'), catalog));
 }
 
 function setSpellTrap(board: GameState, card: LocatedCard) {
@@ -123,37 +47,19 @@ function setSpellTrap(board: GameState, card: LocatedCard) {
   return pass(valueOf(applyNode(board, { ...node, versions: { ...node.versions, definitions: [] } }, catalog)));
 }
 
-function nextOwnMainPhase(state: GameState): GameState {
+function nextOwnMainPhase(state: GameState, draw?: LocatedCard): GameState {
   let next = state;
   do {
     const node = step(next, `node:end-${next.turn}`, { kind: 'endTurn' }, { actor: next.turnPlayer });
     next = valueOf(applyNode(next, { ...node, versions: { ...node.versions, definitions: [] } }, catalog));
   } while (next.turnPlayer !== state.turnPlayer);
+  if (draw) {
+    const node = step(next, 'node:turn-draw', { kind: 'procedure', opens: { kind: 'afterProcedure', id: 'window:draw' } },
+      { clauses: [clause('draw', 'procedure', { kind: 'draw', player: next.turnPlayer,
+        results: [{ kind: 'specified', instanceId: draw.instanceId }] })] });
+    next = pass(valueOf(applyNode(next, { ...node, versions: { ...node.versions, definitions: [] } }, catalog)));
+  }
   return { ...next, phase: 'main1' };
-}
-
-function activateSpellTrap(state: GameState, source: LocatedCard, effect: EffectReference,
-  name: string, to: Extract<LocatedCard['location'], { zone: 'spellTrap' | 'fieldSpell' }>,
-  actor: Player = 'self', target?: LocatedCard) {
-  const isSet = source.location.zone === 'spellTrap';
-  const hasOrigins = effect.konamiId === 21469 || effect.konamiId === 13631;
-  const place = move(source, to, 'place', 'rule');
-  const outcomes: ClauseOutcome[] = hasOrigins ? [
-    { ...clause('activation-origin', 'activation'), choices: [{ kind: 'option', choiceKey: 'origin',
-      optionKey: isSet ? 'set' : 'hand' }] },
-    isSet ? skip('activate-from-hand', 'activation') : clause('activate-from-hand', 'activation', place),
-    isSet ? clause('activate-from-set', 'activation', place) : skip('activate-from-set', 'activation'),
-  ] : [clause('activate-card', 'activation', place)];
-  if (hasOrigins || effect.konamiId === 21486) {
-    outcomes.push(isSet ? clause('check-set-slot', 'activation') : skip('check-set-slot', 'activation'));
-  }
-  if (effect.konamiId === 13631 || effect.konamiId === 21486) {
-    outcomes.push(isSet ? clause('check-set-turn', 'activation') : skip('check-set-turn', 'activation'));
-  }
-  outcomes.push(selectCard('check-face-up-activation', 'activation', 'check-face-up-activation-card', source));
-  if (target) outcomes.push({ ...clause('target', 'activation'),
-    choices: [{ kind: 'targets', choiceKey: 'monster', cards: [target.instanceId] }] });
-  return activateEffect(state, source, effect, name, outcomes, actor);
 }
 
 it('decodes every production entry and resolves each memo alias to exactly one official CID', () => {
@@ -349,10 +255,13 @@ it.each(['negateActivation', 'negateEffect', 'failed-search', 'destroyed', 'reen
       move({ ...source, location: graveyard }, { ...field, occurrenceId: 'occurrence:new' }, 'place', 'effect'),
     ], { ...context, catalog }));
     const target = board.cards.find(card => card.location.zone === 'deck')!;
-    const search = clause('search', 'resolution', move(target, { zone: 'hand', player: 'self' }, 'addToHand', 'effect'));
-    expect(applyNode(board, { ...pinned, clauses: [guard, search, lock, clause('shuffle-after-search', 'resolution', shuffle)] }, catalog))
+    const search = { ...selectCard('search', 'resolution', 'searched-card', target),
+      operations: [move(target, { zone: 'hand', player: 'self' }, 'addToHand', 'effect')] };
+    const reveal = clause('reveal-added-card', 'resolution', { kind: 'reveal', toPlayer: 'opponent',
+      card: { instanceId: target.instanceId, location: { zone: 'hand', player: 'self' } } });
+    expect(applyNode(board, { ...pinned, clauses: [guard, search, reveal, lock, clause('shuffle-after-search', 'resolution', shuffle)] }, catalog))
       .toMatchObject({ ok: false, diagnostic: { code: 'clause-outcome-invalid', clauseKey: 'check-academy-source' } });
-    const failure = { ...pinned, clauses: [failClause('check-academy-source'), skip('search'), skip('summon-limit'), skip('shuffle-after-search')] };
+    const failure = { ...pinned, clauses: [failClause('check-academy-source'), skip('search'), skip('reveal-added-card'), skip('summon-limit'), skip('shuffle-after-search')] };
     expect(applyNode(ready, failure, catalog)).toMatchObject({ ok: false,
       diagnostic: { code: 'clause-outcome-invalid', clauseKey: 'check-academy-source' } });
     const reviewed = applyNode(board, failure, catalog);
@@ -365,13 +274,13 @@ it.each(['negateActivation', 'negateEffect', 'failed-search', 'destroyed', 'reen
     return;
   }
   const result = valueOf(applyNode(ready, { ...pinned, clauses: [
-    guard, failed, lock, skip('shuffle-after-search')] }, catalog));
+    guard, failed, skip('reveal-added-card'), lock, skip('shuffle-after-search')] }, catalog));
   expect(result.restrictions).toEqual([restriction]);
 });
 
 const shuffle = { kind: 'shuffle', player: 'self', outcome: 'unknown' } as const satisfies RecordedOperation;
 
-it('requires a field-entry review on Medius recruitment and enforces the recorded Beast restriction', () => {
+it('requires the Beast continuous restriction on Medius recruitment and blocks a non-Fusion Extra Deck summon', () => {
   const initial = startBoard([21419, 22520, 21421, 21422, 21465], [21423, 21469, 21486]);
   const pendulum = initial.cards[1], zone = monster(pendulum, 2);
   const board = valueOf(applyOperations(initial, [summon(pendulum, zone, 'special'),
@@ -391,11 +300,11 @@ it('requires a field-entry review on Medius recruitment and enforces the recorde
     id: 'beast-limit', definition: limit.action.restriction, player: 'self',
     startsAt: 'node:resolve-link:medius', source: { instanceId: beast.instanceId, location: to },
   } }), effect: reference(21423, continuous.effectKey) };
-  const outcomes = [...recruit, clause('check-field-entry', 'resolution'), skip('shuffle-after-add'),
-    clause('shuffle-after-summon', 'resolution', shuffle), clause('check-search-shuffle', 'resolution'), skip('check-reveal-recipient')];
-  expect(resolveEffect(ready, outcomes)).toMatchObject({ ok: false, diagnostic: { code: 'manual-required' } });
-  expect(resolveEffect(ready, outcomes, true)).toMatchObject({ ok: true, judgment: { status: '自動判定未対応' } });
-  const resolved = valueOf(resolveEffect(ready, [...outcomes, record], true));
+  const outcomes = [...recruit, skip('shuffle-after-add'), clause('shuffle-after-summon', 'resolution', shuffle)];
+  for (const manual of [false, true]) {
+    expect(resolveEffect(ready, outcomes, manual)).toMatchObject({ ok: false, diagnostic: { code: 'field-entry-missing' } });
+  }
+  const resolved = valueOf(resolveEffect(ready, [...outcomes, record]));
   expect(resolved.restrictions).toHaveLength(1);
   const extra = resolved.cards.find(card => card.location.zone === 'extra')!;
   const attempt = summon(extra, { zone: 'extraMonster', controller: 'self', slot: 0, face: 'up', position: 'attack',
@@ -430,7 +339,7 @@ it('resolves Medius after Mesena recruits its only eligible monster at chain lin
   expect(valueOf(resolved).cards).toEqual(ready.cards);
 });
 
-it('reveals the Medius search to both players and requires a reviewed shuffle before the Fine Melt draw', () => {
+it('reveals the Medius search to both players and requires a rule shuffle before the Fine Melt draw', () => {
   const board = startBoard([21419, 21420, 21421, 21422, 21465], [21486, 21423, 21469]);
   const deck = board.cards.filter(card => card.location.zone === 'deck');
   const field = { zone: 'fieldSpell', player: 'self', controller: 'self', face: 'up', position: 'spellTrap',
@@ -447,26 +356,38 @@ it('reveals the Medius search to both players and requires a reviewed shuffle be
     clause('add', 'resolution', move(beast, { zone: 'hand', player: 'self' }, 'addToHand', 'effect'))];
   const inHand = { instanceId: beast.instanceId, location: { zone: 'hand', player: 'self' } } as const;
   const reveal = clause('reveal-added-monster', 'resolution', { kind: 'reveal', card: inHand, toPlayer: 'opponent' });
-  const recordSearch = (shuffleOutcome: ClauseOutcome) => [...outcomes, reveal, skip('summon'), skip('check-field-entry'),
-    shuffleOutcome, skip('shuffle-after-summon'), clause('check-search-shuffle', 'resolution'), clause('check-reveal-recipient', 'resolution')];
+  const recordSearch = (shuffleOutcome: ClauseOutcome) => [...outcomes, reveal, skip('summon'),
+    shuffleOutcome, skip('shuffle-after-summon')];
   const failedShuffle = { ...failClause('shuffle-after-add'), code: 'shuffle-failed', reason: 'シャッフルできませんでした。' };
-  expect(resolveEffect(ready, recordSearch(failedShuffle))).toMatchObject({ ok: false,
-    diagnostic: { code: 'manual-required', clauseKey: 'check-search-shuffle' } });
-  const unverified = resolveEffect(ready, recordSearch(failedShuffle), true);
-  expect(unverified).toMatchObject({ ok: true, judgment: { status: '自動判定未対応' } });
-  expect(valueOf(unverified).players.self.recordedDeckOrder?.knownTop).toEqual([deck[0].instanceId, deck[2].instanceId]);
   const complete = recordSearch(clause('shuffle-after-add', 'resolution', shuffle));
-  for (const key of ['reveal-added-monster', 'shuffle-after-add', 'check-reveal-recipient']) {
-    expect(resolveEffect(ready, complete.filter(c => c.clauseKey !== key), true)).toMatchObject({
+  const concealed = complete.map(row => {
+    if (row.clauseKey === 'add') return { ...failClause('add'), operations: row.operations };
+    return ['shuffle-after-add', 'reveal-added-monster'].includes(row.clauseKey) ? skip(row.clauseKey) : row;
+  });
+  expect(resolveEffect(ready, concealed)).toMatchObject({ ok: false, diagnostic: { clauseKey: 'add' } });
+  const recruitment = [
+    { ...select, choices: [...select.choices, { kind: 'option', choiceKey: 'destination', optionKey: 'summon' } as const] },
+    skip('add'), skip('reveal-added-monster'),
+    { ...failClause('summon'), operations: [summon(beast, monster(beast, 1), 'special')] },
+    installBeast(beast, 1, 'node:resolve-link:medius', 'resolution'),
+    skip('shuffle-after-add'), skip('shuffle-after-summon'),
+  ];
+  expect(resolveEffect(ready, recruitment)).toMatchObject({ ok: false,
+    diagnostic: { code: 'clause-outcome-invalid', clauseKey: 'summon' } });
+
+  for (const key of ['reveal-added-monster', 'shuffle-after-add']) {
+    expect(resolveEffect(ready, complete.filter(c => c.clauseKey !== key))).toMatchObject({
       ok: false, diagnostic: { code: 'clause-missing', clauseKey: key } });
   }
   const shownToSelf = complete.map(entry => entry === reveal ? clause(entry.clauseKey, 'resolution',
     { kind: 'reveal', card: inHand, toPlayer: 'self' }) : entry);
-  expect(resolveEffect(ready, shownToSelf)).toMatchObject({ ok: false, diagnostic: { code: 'manual-required' } });
-  const wrongViewer = resolveEffect(ready, shownToSelf, true);
-  expect(wrongViewer).toMatchObject({ ok: true, judgment: { status: '自動判定未対応' } });
-  expect(valueOf(wrongViewer).cards.find(card => card.instanceId === beast.instanceId)?.knownTo).toEqual(['self']);
-  const resolved = valueOf(resolveEffect(ready, complete, true));
+  for (const manual of [false, true]) {
+    expect(resolveEffect(ready, recordSearch(failedShuffle), manual)).toMatchObject({ ok: false,
+      diagnostic: { code: 'clause-outcome-invalid', clauseKey: 'shuffle-after-add' } });
+    expect(resolveEffect(ready, shownToSelf, manual)).toMatchObject({ ok: false,
+      diagnostic: { code: 'clause-operation-invalid', clauseKey: 'reveal-added-monster' } });
+  }
+  const resolved = valueOf(resolveEffect(ready, complete));
   expect(resolved.cards.find(card => card.instanceId === beast.instanceId)).toMatchObject({
     ...inHand, knownTo: expect.arrayContaining(['self', 'opponent']) });
   expect(resolved.players.self.recordedDeckOrder).toMatchObject({ knownTop: [], unordered: [deck[0].instanceId, deck[2].instanceId] });
@@ -485,8 +406,7 @@ it('reveals the Medius search to both players and requires a reviewed shuffle be
 
 it('opens or chains Beast ② on either Main Phase and shares its once-per-turn use', () => {
   const original = startBoard([21419, 21423, 21422, 21420, 21465]);
-  const placed = valueOf(applyOperations(original, [summon(original.cards[1], monster(original.cards[1], 1), 'special')],
-    { ...context, catalog }));
+  const placed = placeBeast(original, original.cards[1], 1);
   const beast = placed.cards[1];
   const ref = reference(21423, 'fusion-summon');
   for (const phase of ['main1', 'main2'] as const) {
@@ -510,8 +430,7 @@ it('opens or chains Beast ② on either Main Phase and shares its once-per-turn 
 
 it('keeps both pinned Beast timing variants and their shared usage', () => {
   const opening = startBoard([21419, 21423, 21421, 21422, 21420]);
-  const placed = valueOf(applyOperations(opening, [summon(opening.cards[1], monster(opening.cards[1], 1), 'special')],
-    { ...context, catalog }));
+  const placed = placeBeast(opening, opening.cards[1], 1);
   const beast = placed.cards[1], waiting = openMedius(placed);
   const open = reference(21423, 'fusion-summon-open', '1'), response = reference(21423, 'fusion-summon', '1');
   const attempt = (state: GameState, ref: EffectReference, id: string) =>
@@ -527,7 +446,7 @@ it('keeps both pinned Beast timing variants and their shared usage', () => {
 
 it('resolves Beast ② after Ghost Ogre removes one of its only two Fusion Materials', () => {
   const initial = startBoard([21423, 21421, 21465, 21469, 21486], [], [22138]);
-  const placed = valueOf(applyOperations(initial, [summon(initial.cards[0], monster(initial.cards[0]), 'special')], { ...context, catalog }));
+  const placed = placeBeast(initial, initial.cards[0], 0);
   const beast = placed.cards[0], effect = reference(21423, 'fusion-summon');
   const first = valueOf(applyNode(placed, activateEffect(placed, beast, effect, 'fusion'), catalog));
   const materials = (board: GameState) => board.cards.filter(card => card.identity.kind === 'known'
@@ -558,9 +477,7 @@ it('resolves Beast ② after Ghost Ogre removes one of its only two Fusion Mater
 
 it('rejects Ghost Ogre against hand-activated Ash and allows a no-op after Medius leaves', () => {
   const initial = startBoard([21419, 12950, 21423, 21420, 21422], [22520], [21443]);
-  const first = openMedius(valueOf(applyOperations(initial, [
-    summon(initial.cards[2], monster(initial.cards[2], 1), 'special'),
-  ], { ...context, catalog })));
+  const first = openMedius(placeBeast(initial, initial.cards[2], 1));
   const ash = first.cards[1];
   const second = valueOf(applyNode(first, activateEffect(first, ash, reference(12950, 'quick-response'), 'ash',
     [clause('hand-cost', 'activation', move(ash, graveyard, 'discard', 'cost'))]), catalog));
@@ -647,10 +564,15 @@ it.each([
   const placed = valueOf(applyOperations(board, [placement], { ...context, catalog }));
   const ref = reference(sourceId, zone === 'monster' ? 'on-summon' : 'declare-and-search');
   // 発動元の比較だけを試すため、先行リンクには発動コストのないテスト用の効果を使う。
+  const flip = field.zone === 'fieldSpell' && face === 'down';
+  const flipClause = { key: 'flip', phase: 'activation', isMandatory: true, choices: [], evidenceId: 'qa-191',
+    capability: 'supported', action: { kind: 'move', reason: 'place', cause: 'rule', to: 'fieldSpell',
+      selector: { side: 'actor', zones: ['fieldSpell'], relation: 'effectSource' } } };
   const definitions = valueOf(decodeCatalog({ ...catalog, cards: catalog.cards.map(card => card.konamiId !== sourceId ? card
     : { ...card, effects: card.effects.map(effect => effect.effectKey !== ref.effectKey ? effect : {
-      ...effect, usage: [], conditions: [], clauses: [], timing: { phases: ['main1'], opportunity: 'open' } }) }) }));
-  const first = activateEffect(placed, placed.cards[0], ref, 'field-source');
+      ...effect, usage: [], conditions: [], clauses: flip ? [flipClause] : [], timing: { phases: ['main1'], opportunity: 'open' } }) }) }));
+  const first = activateEffect(placed, placed.cards[0], ref, 'field-source', flip ? [
+    clause('flip', 'activation', move(placed.cards[0], { ...field, face: 'up' }, 'place', 'rule'))] : []);
   const pending = valueOf(applyNode(placed, { ...first, usageTransitions: [] }, definitions));
   const response = respondWithOgre(pending, definitions);
   if (!eligible) {
@@ -740,7 +662,6 @@ it.each([
   const field = valueOf(applyOperations(initial, [summon(target, opposingZone, 'special')], { ...context, catalog }));
   const placed = setSpellTrap(field, field.cards[1]);
   const isTrap = konamiId !== 21469;
-  const required = isTrap ? ['check-set-slot', 'check-set-turn'] : ['check-set-slot'];
   for (const state of [placed, nextOwnMainPhase(placed)]) {
     const board = response ? openMedius(state) : state;
     const source = board.cards[1];
@@ -749,33 +670,34 @@ it.each([
       const to = { ...source.location, slot, face: 'up' } as const;
       const node = activateSpellTrap(board, source, reference(konamiId, key), 'activate-set', to, 'self',
         konamiId === 13631 ? board.cards[2] : undefined);
-      expect(applyNode(board, node, catalog)).toMatchObject({ ok: false,
-        diagnostic: { code: 'manual-required', clauseKey: 'check-set-slot' } });
-      for (const key of required) {
-        const skipped = node.clauses.map(c => c.clauseKey === key ? skip(key, 'activation') : c);
-        expect(applyNode(board, { ...node, clauses: skipped }, catalog)).toMatchObject({
-          ok: false, diagnostic: { code: 'clause-outcome-invalid', clauseKey: key } });
+      const result = applyNode(board, node, catalog, 'commit');
+      if (slot !== source.location.slot) {
+        expect(result).toMatchObject({ ok: false, diagnostic: { code: 'set-slot-invalid' } });
+      } else if (isTrap && state.turn === placed.turn) {
+        expect(result).toMatchObject({ ok: false, diagnostic: { code: 'set-turn-invalid' } });
+      } else {
+        expect(valueOf(result).cards.find(card => card.instanceId === source.instanceId)?.location).toEqual(to);
+        expect(valueOf(result).manualNodeIds).toEqual([]);
       }
-      if (slot !== source.location.slot || (isTrap && state.turn === placed.turn)) continue;
-      const result = applyNode(board, manualRecord(node, isTrap ? ['qa-191', 'qa-14253'] : ['qa-191']), catalog);
-      expect(result).toMatchObject({ ok: true, judgment: { status: '自動判定未対応' } });
-      expect(result).toMatchObject({ executable: { processing: { manualClauses:
-        required.map(clauseKey => expect.objectContaining({ clauseKey, phase: 'activation' })) } } });
-      expect(valueOf(result).cards.find(card => card.instanceId === source.instanceId)?.location).toEqual(to);
-      expect(valueOf(result).manualNodeIds).toContain(node.id);
     }
   }
 });
 
 function chainMesenaToMedius() {
-  const board = startBoard([21419, 21486, 21422, 21421, 21420], [21423]);
+  const board = startBoard([21419, 21486, 21422, 21421, 21420], [21423, 21469]);
   const placed = setSpellTrap(board, board.cards[1]);
-  const first = openMedius(nextOwnMainPhase(placed));
+  const turnDraw = placed.cards.find(card => card.identity.kind === 'known' && card.identity.konamiId === 21469)!;
+  const next = nextOwnMainPhase(placed, turnDraw);
+  expect(next.cards.find(card => card.instanceId === turnDraw.instanceId)?.location.zone).toBe('hand');
+  expect(next.cards.filter(card => card.location.zone === 'deck').map(card => card.identity)).toEqual([
+    { kind: 'known', konamiId: 21423 },
+  ]);
+  const first = openMedius(next);
   expect(first.turn).toBe(placed.turn + 2);
   const trap = first.cards[1];
   if (trap.location.zone !== 'spellTrap') throw new Error('Expected Set Mesena');
   const node = activateSpellTrap(first, trap, reference(21486, 'recruit-and-protect'), 'mesena', { ...trap.location, face: 'up' });
-  return valueOf(applyNode(first, manualRecord(node, ['qa-191', 'qa-14253']), catalog));
+  return valueOf(applyNode(first, node, catalog));
 }
 
 it('binds Ash at chain link three to the immediately preceding link', () => {
@@ -813,16 +735,72 @@ it('replays a two-node T13 archive pinned to negate-monster-open after the Norma
     occurrenceId: 'occurrence:trap' } as const;
   const pin = reference(13631, 'negate-monster-open', '1');
   const reply = activateSpellTrap(summoned, source, pin, 'trap', field, 'opponent', summoned.cards[0]);
-  const second: ExecutableNode = { ...reply, premises: [{ kind: 'introduce', cards: [source], evidenceIds: [], assumptions: [] }] };
+  const second: ExecutableNode = { ...reply, versions: { ...reply.versions, evaluator: '1' }, premises: [{ kind: 'introduce', cards: [source], evidenceIds: [], assumptions: [] }] };
   const branch: Branch = { id: 'branch:trap', revision: '1', openingId: opening.id, context: deck.context,
     tip: second.id, fork: null, criticalWindows: [], memo: [], goal: { description: '', deadline: '', result: 'unassessed' } };
   const archive = readSaved(writeArchive(branch, { decks: [deck], openings: [opening], nodes: [saveNode(first), saveNode(second)],
     evidence: catalog.evidence }));
+  const originalData = { ...data, cards: data.cards.map(card => {
+    const { previousEffects, ...current } = card;
+    const [, pins] = originalPins.find(([id]) => id === card.konamiId)!;
+    return { ...current, effects: (pins as string[][]).map(([key, version]) =>
+      [...card.effects, ...previousEffects ?? []].find(effect => effect.effectKey === key && effect.revision === version)) };
+  }) };
+  // 9d62764:data/catalog/artmage.json を JSON.stringify した値と照合する。
+  expect(createHash('sha256').update(JSON.stringify(originalData)).digest('hex')).toBe('99f3c934a5f49ea0e3f02143e2cab66970738e1c528b14d149a394248ce4b34c');
+  const original = valueOf(decodeCatalog(originalData));
   const replay = valueOf(replayBranch(archive, branch, catalog));
+  expect(valueOf(replayBranch(archive, branch, original))).toEqual(replay);
   expect(replay.path.map(node => node.id)).toEqual([first.id, second.id]);
   expect(replay.state.chain?.links[0]).toMatchObject({ link: { effect: pin },
     respondsTo: { kind: 'afterProcedure', id: 'window:summon' }, activationPlacement: field });
-  expect(applyNode(summoned, second, catalog, 'commit')).toMatchObject({ ok: false, diagnostic: { code: 'effect-timing-invalid' } });
+  for (const definitions of [original, catalog]) {
+    expect(applyNode(summoned, second, definitions, 'commit')).toMatchObject({
+      ok: false, diagnostic: { code: 'effect-timing-invalid' } });
+    const current = { ...second, versions: { ...reply.versions } };
+    expect(applyNode(summoned, current, definitions)).toMatchObject({
+      ok: false, diagnostic: { code: 'effect-timing-invalid' } });
+  }
+});
+
+it('replays the pinned manual Medius recruitment without retroactively requiring a Beast installation', () => {
+  const ids = [21419, 21420, 21421, 21422, 21465, 21423];
+  const deck = { ...fullDeck, mainTotal: ids.length, entries: { main: ids.map(konamiId => ({ konamiId, copies: 1 })),
+    extra: [], side: [] } };
+  const opening = start(deck, specify(ids.slice(0, 5).map(konamiId => ({ kind: 'card', konamiId }))));
+  const records: HistoryNode[] = [];
+  let board = opening.state;
+  function record(node: ExecutableNode, definitions: EffectReference[]) {
+    const old = { ...node, versions: { ...node.versions, evaluator: '1', definitions } };
+    const result = applyNode(board, old, catalog, 'replay');
+    board = valueOf(result);
+    if (result.ok) records.push(saveNode(result.executable));
+  }
+  const source = board.cards[0];
+  record(step(board, 'node:summon', { kind: 'procedure', opens: { id: 'window:summon', kind: 'afterProcedure' } },
+    { clauses: [clause('normal', 'procedure', summon(source, monster(source), 'normal'))] }), []);
+  const pin = reference(21419, 'on-summon', '2');
+  record(activateEffect(board, board.cards[0], pin, 'medius'), [pin]);
+  record(step(board, 'node:pass', { kind: 'pass', window: board.window! }), []);
+  const beast = board.cards.at(-1)!;
+  const select = selectCard('select', 'resolution', 'monster', beast);
+  const node = step(board, 'node:resolve', { kind: 'resolve', linkId: 'link:medius', chainId: 'chain:medius' }, {
+    clauses: [{ ...select, choices: [...select.choices, { kind: 'option', choiceKey: 'destination', optionKey: 'summon' }] },
+      skip('add'), skip('reveal-added-monster'), clause('summon', 'resolution', summon(beast, monster(beast, 1), 'special')),
+      clause('check-field-entry', 'resolution'), skip('shuffle-after-add'), failClause('shuffle-after-summon'),
+      clause('check-search-shuffle', 'resolution'), skip('check-reveal-recipient')],
+  });
+  record(manualRecord(node, ['supplement-21423', 'shuffle-after-search']), [pin]);
+  const branch: Branch = { id: 'branch:legacy', revision: '1', openingId: opening.opening.id, context: deck.context,
+    tip: node.id, fork: null, criticalWindows: [], memo: [] };
+  const archive = readSaved(writeArchive(branch, { decks: [deck], openings: [opening.opening], nodes: records,
+    evidence: catalog.evidence }));
+  const replay = valueOf(replayBranch(archive, branch, catalog));
+  expect(replay.state.manualNodeIds).toEqual([node.id]);
+  expect(replay.state.restrictions).toEqual([]);
+  expect(valueOf(archive.nodes.at(-1)!.historical).labels).toContain('手動処理');
+  expect(replay.path.at(-1)?.processing).toMatchObject({ manualClauses: [
+    { clauseKey: 'check-field-entry', effect: pin }, { clauseKey: 'check-search-shuffle', effect: pin }] });
 });
 
 it('reopens an archived manual Ash resolution with its original revision and labels', () => {
@@ -907,7 +885,7 @@ it('makes the Pendulum application optional without charging the opposing player
 it('requires a manual shared-limit check for a release procedure following an actual Fusion Summon', () => {
   const initial = startBoard([21423, 21421, 22520, 21486, 21419], [], [22138, 22138]);
   const [beast, partner, tribute, discard, , first, second] = initial.cards;
-  const board = valueOf(applyOperations(initial, [summon(beast, monster(beast), 'special')], { ...context, catalog }));
+  const board = placeBeast(initial, beast, 0);
   const ready = pass(valueOf(applyNode(board,
     activateEffect(board, board.cards[0], reference(21423, 'fusion-summon'), 'fusion'), catalog)));
   const recipe = reference(22138, 'fusion-materials');
@@ -937,4 +915,66 @@ it('requires a manual shared-limit check for a release procedure following an ac
   expect(attempt).toMatchObject({ ok: false, diagnostic: { code: 'manual-required', clauseKey: 'verify-summon-limit' } });
   expect(open.cards.find(card => card.instanceId === second.instanceId)?.location.zone).toBe('extra');
   expect(open.cards.find(card => card.instanceId === discard.instanceId)?.location.zone).toBe('hand');
+});
+
+it('records Graphlare battle protection on entry without resolving a battle', () => {
+  const initial = startBoard([21421, 21419, 21422, 21420, 21465]);
+  const source = initial.cards[0], to = monster(source);
+  const node = activateEffect(initial, source, reference(21421, 'summon-and-set'), 'graphlare');
+  const ready = pass(valueOf(applyNode(initial, node, catalog)));
+  const outcomes = [clause('summon', 'resolution', summon(source, to, 'special')),
+    ...['select-set-zone', 'set-field', 'set-spell-trap', 'shuffle-after-set-field', 'shuffle-after-set-spell-trap'].map(key => skip(key))];
+  const result = resolveEffect(ready, outcomes);
+  expect(result).toMatchObject({ ok: true, judgment: { status: '自動判定未対応', evidenceIds: ['card-21421'],
+    finding: { code: 'field-entry-unsupported', clauseKey: 'battle-protection' } } });
+  if (!result.ok) throw new Error(result.diagnostic.reason);
+  const record = result.executable;
+  expect(record.fieldEntries).toEqual([{ source: { occurrenceId: to.occurrenceId, instanceId: source.instanceId },
+    effect: reference(21421, 'battle-protection'), clauseKey: 'battle-protection', capability: 'unsupported' }]);
+  expect(result.value.manualNodeIds).toEqual([]);
+  expect(result.value.usages).toEqual(ready.usages);
+  expect(record.clauses).toEqual(outcomes);
+  const old = catalog.cards.find(c => c.konamiId === 21421)!;
+  const updated = { ...catalog, cards: catalog.cards.map(c => c !== old ? c : { ...c,
+    effects: c.effects.filter(e => e.effectKey !== 'battle-protection'),
+    previousEffects: [...c.previousEffects ?? [], getEffect(21421, 'battle-protection')] }) };
+  expect(applyNode(ready, JSON.parse(JSON.stringify(record)), updated, 'replay')).toEqual(result);
+  expect(record.fieldEntryDefinitions).toEqual([reference(21421, 'battle-protection')]);
+  const empty = applyNode(ready, record, updated, 'commit');
+  expect(empty).toMatchObject({ ok: true, executable: { fieldEntries: [], fieldEntryDefinitions: [] } });
+  if (!empty.ok) throw new Error(empty.diagnostic.reason);
+  expect(applyNode(ready, JSON.parse(JSON.stringify(empty.executable)), catalog, 'replay')).toEqual(empty);
+  const corrupted = JSON.stringify({ ...record, fieldEntries: [] });
+  for (const definitions of [catalog, updated]) {
+    expect(applyNode(ready, JSON.parse(corrupted), definitions, 'replay')).toMatchObject({ ok: false,
+      diagnostic: { code: 'field-entry-record-mismatch', path: ['fieldEntries'], clauseKey: 'battle-protection' } });
+  }
+
+});
+
+it('binds the Burnish search to a face-up Academy and excludes another Burnish', () => {
+  const initial = startBoard([21469, 21465, 21421, 21420, 21419], [21469, 21486]);
+  const field = { zone: 'fieldSpell', controller: 'self', player: 'self', position: 'spellTrap',
+    occurrenceId: 'occurrence:academy', face: 'up' } as const;
+  const spell = { ...field, zone: 'spellTrap', slot: 1, occurrenceId: 'occurrence:burnish' } as const;
+  const burnish = reference(21469, 'place-or-search');
+  const board = valueOf(applyOperations(initial, [move(initial.cards[1], field, 'place', 'effect')], { ...context, catalog }));
+  const ready = pass(valueOf(applyNode(board, activateSpellTrap(board, board.cards[0], burnish, 'burnish', spell), catalog)));
+  const select = { ...clause('select-result', 'resolution'), choices: [{ kind: 'option', choiceKey: 'result', optionKey: 'search' }] } as const;
+  function search(academy: LocatedCard, target: LocatedCard) {
+    return [select, selectCard('check-academy', 'resolution', 'academy', academy),
+      ...['check-absence-place-from-deck', 'check-absence-place-from-graveyard', 'place-from-deck', 'place-from-graveyard'].map(key => skip(key)),
+      { ...selectCard('search', 'resolution', 'searched-card', target), operations: [move(target, { zone: 'hand', player: 'self' }, 'addToHand', 'effect')] },
+      clause('reveal-added-card', 'resolution', { kind: 'reveal', card: { instanceId: target.instanceId,
+        location: { zone: 'hand', player: 'self' } }, toPlayer: 'opponent' }), skip('shuffle-after-place-from-deck'),
+      clause('shuffle-after-search', 'resolution', shuffle)];
+  }
+  const target = ready.cards.find(c => c.identity.kind === 'known' && c.identity.konamiId === 21486)!;
+  const excluded = ready.cards.find(c => c.location.zone === 'deck' && c.identity.kind === 'known' && c.identity.konamiId === 21469)!;
+  expect(resolveEffect(ready, search(ready.cards[1], target))).toMatchObject({ ok: true, judgment: { status: '合法' } });
+  expect(resolveEffect(ready, search(ready.cards[0], target))).toMatchObject({ ok: false, diagnostic: { code: 'selector-mismatch', clauseKey: 'check-academy' } });
+  expect(resolveEffect(ready, search(ready.cards[1], excluded))).toMatchObject({ ok: false, diagnostic: { code: 'selector-mismatch', clauseKey: 'search' } });
+  const placement = getEffect(21469, 'place-or-search').clauses.filter(c => c.key.startsWith('check-absence-'));
+  expect(placement.map(c => [c.capability, c.whenOption?.optionKey])).toEqual([
+    ['unsupported', 'place-from-deck'], ['unsupported', 'place-from-graveyard']]);
 });

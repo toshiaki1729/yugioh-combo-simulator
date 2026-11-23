@@ -4,6 +4,10 @@ import type { LinkResolution } from './chain';
 import type { OperationFailure } from '../operations/operationMessages';
 
 const messages = {
+  'future-set-turn': (id: string) => `カード（${id}）をセットしたターンが現在のターンより後になっています。`,
+  'set-slot-invalid': (id: string) => `セットされたカード（${id}）は、同じゾーンで表側にして発動してください。`,
+  'set-turn-invalid': (id: string) => `カード（${id}）はセットしたターンには発動できません。`,
+  'set-turn-unknown': (id: string) => `カード（${id}）をセットしたターンが分かりません。`,
   'response-source-invalid': (id: string) => `手順（${id}）では応答できません。直前の効果を発動したカードの所在と表示形式を確認してください。`,
   'grant-source-missing': (id: string) => `カード（${id}）に効果を与えたカードを指定してください。`,
   'manual-required': (key: string) => `節「${key}」は手動処理で結果を記録してください。`,
@@ -83,10 +87,11 @@ export function failNode(
   let status: OperationFailure['status'] = 'ルール上不可能';
   if (code === 'premise-unsupported' || code === 'binding-unsupported'
     || code === 'manual-required') status = '自動判定未対応';
-  if (code === 'definition-missing' || code === 'target-occurrence-unknown') status = '情報不足';
+  if (code === 'definition-missing' || code === 'target-occurrence-unknown'
+    || code === 'set-turn-unknown') status = '情報不足';
   if (code === 'effect-timing-invalid' || code === 'target-occurrence-mismatch'
     || code === 'usage-limit-reached' || code === 'declaration-repeated'
-    || code === 'response-source-invalid') {
+    || code === 'set-turn-invalid' || code === 'response-source-invalid') {
     status = '条件を満たさない';
   }
   return { ok: false, status,

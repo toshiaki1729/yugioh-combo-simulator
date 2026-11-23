@@ -14,7 +14,7 @@ it('retains missing procedure references beside a resolved continuous definition
   const procedure = step(state, 'node:procedure', { kind: 'procedure', opens: { kind: 'afterProcedure', id: 'window:procedure' } },
     { clauses: [clause('legacy-payment', 'procedure', payment)] });
   for (const definitions of [[missing], [missing, effect]]) {
-    const result = applyNode(state, { ...procedure, versions: { ...node.versions, definitions } }, catalog);
+    const result = applyNode(state, { ...procedure, versions: { ...node.versions, definitions } }, catalog, 'replay');
     expect(result).toMatchObject({ ok: true, judgment: { status: '情報不足', finding: { code: 'definition-missing' } } });
   }
   expect(applyNode(state, { ...procedure, versions: { ...node.versions, definitions: [] } }, catalog))

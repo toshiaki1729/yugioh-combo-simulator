@@ -16,7 +16,9 @@ import { failOperation, failPlacement } from './operationMessages';
 
 type StateCard = GameState['cards'][number];
 type Move = Extract<RecordedOperation, { kind: 'move' }>;
-type MoveOptions = Partial<Pick<Move, 'cause' | 'replacedBy' | 'placementEffect'>>;
+type MoveOptions = Partial<Pick<Move, 'cause' | 'replacedBy' | 'placementEffect'>> & {
+  isDeckTop?: boolean; grantsSetTurnActivation?: boolean;
+};
 
 /** 同じ個体が再登場した後の古い素材参照を除く。 */
 export function hasMaterialHost(state: GameState, host: FieldOccurrence): boolean {
@@ -91,7 +93,7 @@ function getViewers(card: StateCard, to: Location): readonly Player[] {
   return card.knownTo.includes(viewer) ? card.knownTo : [...card.knownTo, viewer];
 }
 
-function commitLocation(state: GameState, card: StateCard, to: Location, isDeckTop?: boolean) {
+function commitLocation(state: GameState, card: StateCard, to: Location, options: MoveOptions) {
   if (isField(card.location) && (!isField(to) || to.face === 'down')) {
     const occurrence = card.location.occurrenceId;
     state.restrictions = state.restrictions.filter(({ source, definition }) => {
@@ -118,12 +120,19 @@ function commitLocation(state: GameState, card: StateCard, to: Location, isDeckT
   }
   if (to.zone === 'deck') updateDeck(state, to.player, card.instanceId, true);
   const knownTo = getViewers(card, to);
-  const moved = { ...card, location: to, knownTo };
-
+  const { setTurn, canActivateOnSetTurn, ...instance } = card;
+  const isSet = (to.zone === 'spellTrap' || to.zone === 'fieldSpell') && to.face === 'down';
+  const from = card.location;
+  const wasSet = (from.zone === 'spellTrap' || from.zone === 'fieldSpell') && from.face === 'down';
+  const turn = isSet && !wasSet ? state.turn : setTurn;
+  const permitted = isSet && (wasSet ? canActivateOnSetTurn : options.grantsSetTurnActivation);
+  const moved = { ...instance, location: to, knownTo,
+    ...(isField(to) && turn !== undefined && { setTurn: turn }),
+    ...(permitted && { canActivateOnSetTurn: true }) };
   state.cards = state.cards.map(entry => entry === card ? moved : entry);
   if (card.location.zone === 'deck') projectOrders(state, card.location.player);
   if (to.zone === 'deck') projectOrders(state, to.player);
-  if (!isDeckTop && knownTo.length && card.possibleInstances) {
+  if (!options.isDeckTop && knownTo.length && card.possibleInstances) {
     if (!observeInstances(state, moved, card.possibleInstances.actual, knownTo)) {
       return failOperation('observation-invalid', card.instanceId);
     }
@@ -134,7 +143,7 @@ function commitLocation(state: GameState, card: StateCard, to: Location, isDeckT
 export function relocateCard(
   state: GameState, source: LocatedCard, to: Location, reason: MoveReason | 'summon',
   catalog: Catalog,
-  options: MoveOptions & { incomingHost?: FieldOccurrence; isDeckTop?: boolean;
+  options: MoveOptions & { incomingHost?: FieldOccurrence;
     link?: ChainLink; actor: Player },
 ) {
   const isPrivate = to.zone === 'hand' || to.zone === 'deck'
@@ -183,5 +192,5 @@ export function relocateCard(
     const failure = checkMoveRules(card, to, reason, catalog, options.cause, options.replacedBy);
     if (failure) return failure;
   }
-  return commitLocation(state, card, to, options.isDeckTop);
+  return commitLocation(state, card, to, options);
 }

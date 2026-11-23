@@ -40,6 +40,7 @@ export interface GameState {
   resultOwners?: readonly { resultId: InstanceId; owner: Player }[];
   cards: readonly (Omit<CardInstance, 'owner'> & { owner: Player | null;
     location: Location; knownTo: readonly Player[];
+    setTurn?: number; canActivateOnSetTurn?: boolean;
     possibleInstances?: Record<Player | 'actual', readonly InstanceId[]> })[];
   /** 結果の識別子を元の個体に対応づけるため、抽選前の属性を残す。 */
   identitySources?: readonly CardInstance[];

@@ -23,7 +23,7 @@ export function checkCatalogReferences(
     const field = position.at(-1);
     if (field === 'konamiId' && typeof value === 'number') {
       check(value, position);
-    } else if (Array.isArray(value) && field === 'konamiIds') {
+    } else if (Array.isArray(value) && (field === 'konamiIds' || field === 'excludedKonamiIds')) {
       value.forEach((id, index) => check(id, [...position, index]));
     } else if (Array.isArray(value)) {
       for (let i = value.length - 1; i >= 0; i--) {

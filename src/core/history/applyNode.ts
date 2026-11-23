@@ -2,6 +2,7 @@ import type { Catalog } from '../catalog/definitions';
 import type { Diagnostic, Judgment } from '../judgment/judgment';
 import { failOperation, type OperationFailure } from '../operations/operationMessages';
 import type { GameState } from '../state/gameState';
+import { CURRENT_EVALUATOR_VERSION } from './history';
 import type { LinkResolution } from './chain';
 import type { ClauseOutcome, ExecutableNode } from './history';
 import { advanceLifecycle } from './advanceLifecycle';
@@ -73,9 +74,12 @@ function reduceNode(state: GameState, node: ExecutableNode, catalog: Catalog,
       && { negation: describeNegation(resolution, node.id, point.linkId) }) };
 }
 
-/** 手順を一括で再生する。新しく効果の処理を確定するときは、その節が参照する定義を必要とする。 */
+/** 新しい手順を現行版で確定する。保存した手順は replay を指定して当時の版で再生する。 */
 export function applyNode(state: GameState, node: ExecutableNode, catalog: Catalog,
-  intent: 'commit' | 'replay' = 'replay'): NodeResult {
+  intent: 'commit' | 'replay' = 'commit'): NodeResult {
+  if (intent === 'commit') {
+    node = { ...node, versions: { ...node.versions, evaluator: CURRENT_EVALUATOR_VERSION } };
+  }
   const result = reduceNode(state, node, catalog, intent);
   if (result.ok) return result;
   const { diagnostic, status } = result;

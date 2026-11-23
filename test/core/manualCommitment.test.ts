@@ -56,7 +56,7 @@ it('validates each manual claim when only an auxiliary revision is missing', () 
   const record = { ...node, versions: { ...node.versions, definitions: [grant, absent] },
     clauses: [...node.clauses, { ...clause('other', 'activation'), effect: absent }] };
   function replay(manualClauses: ManualClause[]) {
-    return applyNode(board, { ...record, processing: { ...node.processing, manualClauses } }, catalog);
+    return applyNode(board, { ...record, processing: { ...node.processing, manualClauses } }, catalog, 'replay');
   }
   const accepted = replay([known, missing]);
   expect(accepted).toMatchObject({ ok: true, executable: { processing: { manualClauses: [known, missing] } },
@@ -87,11 +87,11 @@ it('replays a hand grant with its revision missing and still checks the recorded
   const committed = applyNode(board, fromHand, handCatalog, 'commit');
   if (!committed.ok) throw new Error(committed.diagnostic.reason);
   const missing = grantCatalog('missing');
-  const replay = applyNode(board, committed.executable, missing);
+  const replay = applyNode(board, committed.executable, missing, 'replay');
   expect(replay).toMatchObject({ ok: true, judgment: { finding: { code: 'definition-missing' } } });
   expect(valueOf(replay)).toEqual(committed.value);
   const moved = { ...link, grantSource: { ...grantSource, location: { zone: 'graveyard', player: 'self' } as const } };
-  expect(applyNode(board, { ...fromHand, lifecycle: { ...fromHand.lifecycle, link: moved } }, missing).ok).toBe(false);
+  expect(applyNode(board, { ...fromHand, lifecycle: { ...fromHand.lifecycle, link: moved } }, missing, 'replay').ok).toBe(false);
 });
 
 it('rechecks the activation and resolution contributing to one landing commitment on its path', () => {

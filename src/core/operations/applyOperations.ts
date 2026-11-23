@@ -10,10 +10,14 @@ import { checkOpeningReservations, checkReservedCost } from './moveRules';
 import { applyReveal } from './deckObservations';
 import { applyShuffle } from './applyShuffle';
 import { applyBanishTop, applyDraw } from './takeDeckTop';
+import { applyWithFieldEntries, checkFieldEntries, judgeFieldEntries, type FieldEntryContext }
+  from './fieldEntry';
 import { applySummon } from './applySummon';
 import { failOperation, type OperationFailure } from './operationMessages';
 import type { RecordedOperation } from './operations';
 import { checkMaterialHost, hasMaterialHost, relocateCard } from './relocateCard';
+
+type OperationFrame = Omit<OperationContext, 'catalog'> & { grantsSetTurnActivation?: boolean };
 
 type Operation<K extends RecordedOperation['kind']> = Extract<RecordedOperation, { kind: K }>;
 
@@ -92,9 +96,8 @@ function applyDeclaration(state: GameState, operation: Operation<'declareName'>,
   state.declarations = [...state.declarations, declaration];
 }
 
-/** 一手の下書きに操作を適用する。素材の重ね先は一手の最後に確認する。 */
-export function applyOperation(state: GameState, operation: RecordedOperation, catalog: Catalog,
-  link?: ChainLink, context?: Omit<OperationContext, 'catalog'>, before = state.cards) {
+function reduceOperation(state: GameState, operation: RecordedOperation, catalog: Catalog,
+  link?: ChainLink, context?: OperationFrame, before = state.cards) {
   if (state.players.self.lifePoints === 0 || state.players.opponent.lifePoints === 0) {
     return failOperation('duel-ended', operation.kind);
   }
@@ -104,7 +107,8 @@ export function applyOperation(state: GameState, operation: RecordedOperation, c
     case 'draw': return applyDraw(state, operation, catalog, actor);
     case 'banishTop': return applyBanishTop(state, operation, catalog, actor);
     case 'move': return relocateCard(state, operation.card, operation.to, operation.reason, catalog,
-      { ...operation, link, actor: actor ?? state.turnPlayer });
+      { ...operation, link, actor: actor ?? state.turnPlayer,
+        grantsSetTurnActivation: context?.grantsSetTurnActivation });
     case 'summon': return applySummon(state, operation, catalog, link, actor);
     case 'attach': return applyAttach(state, operation, catalog, actor ?? state.turnPlayer);
     case 'detach': return applyDetach(state, operation, catalog, actor ?? state.turnPlayer);
@@ -122,6 +126,19 @@ export function applyOperation(state: GameState, operation: RecordedOperation, c
     case 'payLifePoints': return applyPayment(state, operation);
     default: return failOperation('operation-unsupported', operation.kind);
   }
+}
+
+/** 操作の間に効き始める永続効果も、その手順の実際の移動に適用する。 */
+export function applyOperation(state: GameState, operation: RecordedOperation, catalog: Catalog,
+  link?: ChainLink, context?: OperationFrame, before = state.cards,
+  checksFieldEntry = true, entries?: FieldEntryContext) {
+  const apply = (draft: GameState) => reduceOperation(draft, operation, catalog, link, context,
+    before);
+  const movesCard = ['summon', 'move', 'attach', 'detach', 'draw', 'banishTop'];
+  if (context && checksFieldEntry && movesCard.includes(operation.kind)) {
+    return applyWithFieldEntries(state, before, catalog, context.nodeId, apply, entries);
+  }
+  return apply(state);
 }
 
 /** 置換の定義との一致と、継続効果がその場で有効だったかの判定を区別する。 */
@@ -157,10 +174,12 @@ export function applyOperations(
       path: [...operationPath, ...reserved.diagnostic.path] } };
   }
   const link = state.chain?.links.filter(entry => entry.status !== 'resolved').at(-1)?.link;
+  const entries: FieldEntryContext = { records: [], phase: context.phase };
   let judgment;
   for (const [index, operation] of operations.entries()) {
     const failure = checkReservedCost(draft, operation)
-      ?? applyOperation(draft, operation, context.catalog, link, context, state.cards);
+      ?? applyOperation(draft, operation, context.catalog, link, context, state.cards,
+        true, entries);
     const path = [...operationPath, index];
     if (failure) {
       const diagnostic = failure.diagnostic;
@@ -171,6 +190,10 @@ export function applyOperations(
       judgment = describeReplacement(operation, context.nodeId, path);
     }
   }
+  const missing = checkFieldEntries(draft, state.cards, context.catalog, entries);
+  if (missing) return { ...missing, diagnostic: { ...missing.diagnostic, nodeId: context.nodeId,
+    path: operationPath } };
+  judgment ??= judgeFieldEntries(entries, context.nodeId, context.catalog);
   return checkRemainingMaterials(draft, operationPath, context.nodeId)
     ?? { ok: true, value: draft, ...(judgment && { judgment }) };
 }
