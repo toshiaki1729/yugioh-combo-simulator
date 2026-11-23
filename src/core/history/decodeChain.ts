@@ -1,6 +1,8 @@
 import type { LifecyclePoint } from './history';
 import type { ChainLink, ChainState, RecordedChoice, ResponseWindow } from './chain';
 import type { Decoder } from '../decoding/decoder';
+import { fail } from '../decoding/messages';
+import { isField } from '../state/locations';
 import { decodeEffectReference } from '../catalog/decodeDefinitions';
 import {
   array, literals, object, optional, readPositive, readString, uniqueArray, variants,
@@ -42,7 +44,7 @@ const decodeLifecyclePoint: Decoder<LifecyclePoint> = variants('kind', {}, {
   closeChain: { chainId, triggerOrder,
     opens: variants('kind', windowFields, { afterChain: windows.afterChain }) },
 });
-const chainEntry = variants('status', {
+const readChainEntry = variants('status', {
   link: decodeChainLink,
   activationPlacement: optional(decodeFieldPlacement),
   permissionSource: optional(decodeLocatedCard),
@@ -59,6 +61,23 @@ const chainEntry = variants('status', {
   resolved: { resolution: optional(literals('normal', 'activationNegated', 'effectNegated',
     'instanceNegated')) },
 });
+const chainEntry: Decoder<ChainState['links'][number]> = (input, path = []) => {
+  const result = readChainEntry(input, path);
+  if (!result.ok) return result;
+  const { link, permissionSource } = result.value;
+  const grant = link.handActivationPermission?.source;
+  const at = [...path, 'permissionSource'];
+  if (!grant && !permissionSource) return result;
+  if (!grant || !permissionSource) return fail('permission-source-mismatch', at);
+  if (permissionSource.instanceId !== grant.instanceId) {
+    return fail('permission-source-mismatch', [...at, 'instanceId']);
+  }
+  const location = permissionSource.location;
+  if (!isField(location) || location.occurrenceId !== grant.occurrenceId) {
+    return fail('permission-source-mismatch', [...at, 'location', 'occurrenceId']);
+  }
+  return result;
+};
 /** リンクごとの現在の解決状況を読む。 */
 const decodeChainState: Decoder<ChainState> = object({
   id: chainId, links: uniqueArray(chainEntry, entry => entry.link.id, ['link', 'id']),

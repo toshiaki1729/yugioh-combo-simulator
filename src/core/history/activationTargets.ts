@@ -1,11 +1,11 @@
-import type { EffectClause, EffectDefinition } from '../catalog/definitions';
+import type { Catalog, EffectClause, EffectDefinition } from '../catalog/definitions';
 import type { InstanceId, NodeId, OccurrenceId } from '../identifiers';
 import type { GameState } from '../state/gameState';
 import type { Location } from '../state/cards';
 import { isField, matchesLocation } from '../state/locations';
-import { getOperationSubject } from './bindActions';
-import type { ActivationChoices } from './chain';
-import type { ClauseOutcome } from './history';
+import { getOperationSubject, matchesRecordedAction } from './bindActions';
+import type { ActivationChoices, ChainLink } from './chain';
+import type { ClauseOutcome, ExecutableNode } from './history';
 import { failNode } from './historyMessages';
 import type { Diagnostic } from '../judgment/judgment';
 
@@ -108,6 +108,26 @@ export function checkActivationTargets(activation: readonly ActivationChoices[],
       if (!couldBeFieldTarget) continue;
       unknown ??= failNode('target-occurrence-unknown', nodeId, at, use.id, entry.key);
     }
+  }
+  return unknown;
+}
+
+/** 操作が定義と発動時の対象に合うかを確認し、未確認の対象より矛盾を優先する。 */
+export function checkBoundOperations(node: ExecutableNode, index: number, catalog: Catalog,
+  definition: EffectDefinition, entry: EffectClause, respondedLink: ChainLink | undefined,
+  activation: readonly ActivationChoices[] | undefined, moves: readonly Operation[]) {
+  let unknown;
+  for (const [offset, operation] of node.clauses[index].operations.entries()) {
+    const path = ['clauses', index, 'operations', offset];
+    if (entry.capability === 'supported' && !matchesRecordedAction(
+      entry.action, operation, node.actor, catalog, definition, entry.key, respondedLink)) {
+      return failNode('clause-operation-invalid', node.id, path, entry.key, entry.key);
+    }
+    if (!activation?.length) continue;
+    const issue = checkActivationTargets(activation, definition, entry, operation, node.id, path,
+      moves);
+    if (issue && issue.status !== '情報不足') return issue;
+    unknown ??= issue;
   }
   return unknown;
 }

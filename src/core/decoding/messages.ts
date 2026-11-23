@@ -1,6 +1,7 @@
 import type { Diagnostic } from '../judgment/judgment';
 
 const messages = {
+  'permission-source-mismatch': '「{path}」が、手札からの発動を許可したカードの登場記録と一致しません。',
   'option-choice-invalid': '「{path}」には、この時点で参照できる選択項目を指定してください。「{detail}」からは選択肢を特定できません。',
   'clause-prerequisite-invalid': '「{path}」の節「{detail}」は、この効果の先行する節として参照できません。',
   'future-set-turn': '「{path}」に記録されたセットのターンが現在のターンより後になっています。',

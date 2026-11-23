@@ -3,7 +3,14 @@ import type { LinkId, NodeId } from '../identifiers';
 import type { LinkResolution } from './chain';
 import type { OperationFailure } from '../operations/operationMessages';
 
+const hiddenZones: Record<string, string> = {
+  hand: '手札', deck: 'デッキ', extra: 'エクストラデッキ', side: 'サイドデッキ',
+};
+
 const messages = {
+  'permission-condition-unmet': (id: string) => `手順（${id}）は、速攻魔法を手札から発動できる条件を満たしていません。`,
+  'permission-condition-manual': (id: string) => `手順（${id}）で速攻魔法を手札から発動できるかは、根拠を確認して手動で記録してください。`,
+  'permission-zone-unknown': (zone: string) => `発動条件を確認するには、${hiddenZones[zone]}にあるカードの情報が必要です。`,
   'future-set-turn': (id: string) => `カード（${id}）をセットしたターンが現在のターンより後になっています。`,
   'set-slot-invalid': (id: string) => `セットされたカード（${id}）は、同じゾーンで表側にして発動してください。`,
   'set-turn-invalid': (id: string) => `カード（${id}）はセットしたターンには発動できません。`,
@@ -86,12 +93,13 @@ export function failNode(
 ): OperationFailure {
   let status: OperationFailure['status'] = 'ルール上不可能';
   if (code === 'premise-unsupported' || code === 'binding-unsupported'
-    || code === 'manual-required') status = '自動判定未対応';
+    || code === 'manual-required' || code === 'permission-condition-manual') status = '自動判定未対応';
   if (code === 'definition-missing' || code === 'target-occurrence-unknown'
-    || code === 'set-turn-unknown') status = '情報不足';
+    || code === 'set-turn-unknown' || code === 'permission-zone-unknown') status = '情報不足';
   if (code === 'effect-timing-invalid' || code === 'target-occurrence-mismatch'
     || code === 'usage-limit-reached' || code === 'declaration-repeated'
-    || code === 'set-turn-invalid' || code === 'response-source-invalid') {
+    || code === 'permission-condition-unmet' || code === 'set-turn-invalid'
+    || code === 'response-source-invalid') {
     status = '条件を満たさない';
   }
   return { ok: false, status,

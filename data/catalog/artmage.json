@@ -2728,6 +2728,247 @@
           "effectKey": "summon-and-set",
           "printedLabel": "①",
           "domain": "monster",
+          "revision": "4",
+          "timing": {"phases": ["main1", "main2"], "opportunity": "open"},
+          "conditions": [
+            {
+              "kind": "present",
+              "selector": {"side": "actor", "zones": ["hand"], "relation": "effectSource"},
+              "minimum": 1
+            },
+            {
+              "kind": "present",
+              "selector": {
+                "side": "actor",
+                "zones": ["monster", "extraMonster", "spellTrap", "fieldSpell"],
+                "face": "up",
+                "attributes": {"archetypes": ["アルトメギア"]}
+              },
+              "minimum": 1
+            }
+          ],
+          "clauses": [
+            {
+              "key": "summon",
+              "phase": "resolution",
+              "isMandatory": true,
+              "choices": [],
+              "capability": "supported",
+              "evidenceId": "card-21421",
+              "action": {
+                "kind": "summon",
+                "method": "special",
+                "selector": {"side": "actor", "zones": ["hand"], "relation": "effectSource"}
+              }
+            },
+            {
+              "key": "select-set-zone",
+              "phase": "resolution",
+              "isMandatory": false,
+              "choices": [
+                {
+                  "key": "set-card",
+                  "kind": "cards",
+                  "selector": {
+                    "side": "actor",
+                    "zones": ["deck"],
+                    "attributes": {"archetypes": ["アルトメギア"], "kinds": ["spell"]}
+                  },
+                  "minimum": 1,
+                  "maximum": 1
+                },
+                {"key": "set-zone", "kind": "option", "optionKeys": ["field", "spell-trap"]}
+              ],
+              "capability": "unsupported",
+              "sourceText": "デッキから「アルトメギア」魔法カード１枚を自分フィールドにセットできる。",
+              "evidenceId": "card-21421",
+              "requiresApplied": "summon"
+            },
+            {
+              "key": "reveal-before-set",
+              "phase": "resolution",
+              "isMandatory": true,
+              "choices": [],
+              "evidenceId": "confirm-before-set",
+              "requiresApplied": "select-set-zone",
+              "subjectChoice": "set-card",
+              "capability": "supported",
+              "action": {
+                "kind": "reveal",
+                "selector": {
+                  "side": "actor",
+                  "zones": [
+                    "deck"
+                  ],
+                  "attributes": {
+                    "archetypes": [
+                      "アルトメギア"
+                    ],
+                    "kinds": [
+                      "spell"
+                    ]
+                  }
+                },
+                "recipient": "other"
+              }
+            },
+            {
+              "key": "set-field",
+              "phase": "resolution",
+              "isMandatory": true,
+              "choices": [],
+              "capability": "supported",
+              "evidenceId": "card-21421",
+              "action": {
+                "kind": "move",
+                "selector": {
+                  "side": "actor",
+                  "zones": ["deck"],
+                  "attributes": {"archetypes": ["アルトメギア"], "kinds": ["spell"]}
+                },
+                "to": "fieldSpell",
+                "destinationFace": "down",
+                "reason": "place",
+                "cause": "effect"
+              },
+              "subjectChoice": "set-card",
+              "requiresApplied": "reveal-before-set",
+              "whenOption": {"choiceKey": "set-zone", "optionKey": "field"}
+            },
+            {
+              "key": "set-spell-trap",
+              "phase": "resolution",
+              "isMandatory": true,
+              "choices": [],
+              "capability": "supported",
+              "evidenceId": "card-21421",
+              "action": {
+                "kind": "move",
+                "selector": {
+                  "side": "actor",
+                  "zones": ["deck"],
+                  "attributes": {"archetypes": ["アルトメギア"], "kinds": ["spell"]}
+                },
+                "to": "spellTrap",
+                "destinationFace": "down",
+                "reason": "place",
+                "cause": "effect"
+              },
+              "subjectChoice": "set-card",
+              "requiresApplied": "reveal-before-set",
+              "whenOption": {"choiceKey": "set-zone", "optionKey": "spell-trap"}
+            },
+            {
+              "key": "shuffle-after-set-field",
+              "phase": "resolution",
+              "isMandatory": true,
+              "choices": [],
+              "evidenceId": "shuffle-after-search",
+              "requiresApplied": "set-field",
+              "capability": "supported",
+              "action": {"kind": "shuffle", "ruleDeck": "actor"}
+            },
+            {
+              "key": "shuffle-after-set-spell-trap",
+              "phase": "resolution",
+              "isMandatory": true,
+              "choices": [],
+              "evidenceId": "shuffle-after-search",
+              "requiresApplied": "set-spell-trap",
+              "capability": "supported",
+              "action": {"kind": "shuffle", "ruleDeck": "actor"}
+            }
+          ],
+          "usage": [
+            {
+              "key": "summon-and-set",
+              "scope": "cardName",
+              "period": "turn",
+              "limit": 1,
+              "reserveAt": "activation",
+              "consumeOn": "use"
+            }
+          ],
+          "evidenceIds": ["card-21421", "supplement-21421", "md-application-21421", "shuffle-after-search", "confirm-before-set"]
+        },
+        {
+          "konamiId": 21421,
+          "effectKey": "battle-protection",
+          "printedLabel": "②",
+          "domain": "monster",
+          "revision": "2",
+          "timing": {"phases": ["draw", "standby", "main1", "battle", "main2", "end"], "opportunity": "continuous"},
+          "conditions": [
+            {
+              "kind": "present",
+              "selector": {"side": "actor", "zones": ["monster", "extraMonster"], "relation": "effectSource", "face": "up"},
+              "minimum": 1
+            }
+          ],
+          "clauses": [
+            {
+              "key": "battle-protection",
+              "phase": "resolution",
+              "isMandatory": true,
+              "choices": [],
+              "capability": "unsupported",
+              "fieldEntryZones": ["monster", "extraMonster"],
+              "sourceText": "このカードは１ターンに１度だけ戦闘では破壊されない。",
+              "evidenceId": "card-21421"
+            }
+          ],
+          "usage": [],
+          "evidenceIds": ["card-21421", "supplement-21421", "md-application-21421"]
+        },
+        {
+          "konamiId": 21421,
+          "effectKey": "destroy-spell-trap",
+          "printedLabel": "③",
+          "domain": "monster",
+          "revision": "1",
+          "timing": {"phases": ["draw", "standby", "main1", "battle", "main2", "end"], "opportunity": "response"},
+          "conditions": [
+            {
+              "kind": "present",
+              "selector": {"side": "actor", "zones": ["monster", "extraMonster"], "relation": "effectSource", "face": "up"},
+              "minimum": 1
+            },
+            {
+              "kind": "unsupported",
+              "sourceText": "相手フィールドの魔法・罠カード１枚を対象として発動できる（自分フィールドのモンスターの種族が３種類以上の場合、この効果は相手ターンでも発動できる）。",
+              "evidenceId": "card-21421"
+            }
+          ],
+          "clauses": [
+            {
+              "key": "destroy-spell-trap",
+              "phase": "resolution",
+              "isMandatory": true,
+              "choices": [],
+              "capability": "unsupported",
+              "sourceText": "相手フィールドの魔法・罠カード１枚を対象として発動できる（自分フィールドのモンスターの種族が３種類以上の場合、この効果は相手ターンでも発動できる）。そのカードを破壊する。",
+              "evidenceId": "card-21421"
+            }
+          ],
+          "usage": [
+            {
+              "key": "destroy-spell-trap",
+              "scope": "cardName",
+              "period": "turn",
+              "limit": 1,
+              "reserveAt": "activation",
+              "consumeOn": "use"
+            }
+          ],
+          "evidenceIds": ["card-21421", "supplement-21421", "md-application-21421"]
+        }
+      ],
+      "previousEffects": [
+        {
+          "konamiId": 21421,
+          "effectKey": "summon-and-set",
+          "printedLabel": "①",
+          "domain": "monster",
           "revision": "3",
           "timing": {"phases": ["main1", "main2"], "opportunity": "open"},
           "conditions": [
@@ -2889,79 +3130,6 @@
           ],
           "evidenceIds": ["card-21421", "supplement-21421", "md-application-21421", "shuffle-after-search", "confirm-before-set"]
         },
-        {
-          "konamiId": 21421,
-          "effectKey": "battle-protection",
-          "printedLabel": "②",
-          "domain": "monster",
-          "revision": "2",
-          "timing": {"phases": ["draw", "standby", "main1", "battle", "main2", "end"], "opportunity": "continuous"},
-          "conditions": [
-            {
-              "kind": "present",
-              "selector": {"side": "actor", "zones": ["monster", "extraMonster"], "relation": "effectSource", "face": "up"},
-              "minimum": 1
-            }
-          ],
-          "clauses": [
-            {
-              "key": "battle-protection",
-              "phase": "resolution",
-              "isMandatory": true,
-              "choices": [],
-              "capability": "unsupported",
-              "fieldEntryZones": ["monster", "extraMonster"],
-              "sourceText": "このカードは１ターンに１度だけ戦闘では破壊されない。",
-              "evidenceId": "card-21421"
-            }
-          ],
-          "usage": [],
-          "evidenceIds": ["card-21421", "supplement-21421", "md-application-21421"]
-        },
-        {
-          "konamiId": 21421,
-          "effectKey": "destroy-spell-trap",
-          "printedLabel": "③",
-          "domain": "monster",
-          "revision": "1",
-          "timing": {"phases": ["draw", "standby", "main1", "battle", "main2", "end"], "opportunity": "response"},
-          "conditions": [
-            {
-              "kind": "present",
-              "selector": {"side": "actor", "zones": ["monster", "extraMonster"], "relation": "effectSource", "face": "up"},
-              "minimum": 1
-            },
-            {
-              "kind": "unsupported",
-              "sourceText": "相手フィールドの魔法・罠カード１枚を対象として発動できる（自分フィールドのモンスターの種族が３種類以上の場合、この効果は相手ターンでも発動できる）。",
-              "evidenceId": "card-21421"
-            }
-          ],
-          "clauses": [
-            {
-              "key": "destroy-spell-trap",
-              "phase": "resolution",
-              "isMandatory": true,
-              "choices": [],
-              "capability": "unsupported",
-              "sourceText": "相手フィールドの魔法・罠カード１枚を対象として発動できる（自分フィールドのモンスターの種族が３種類以上の場合、この効果は相手ターンでも発動できる）。そのカードを破壊する。",
-              "evidenceId": "card-21421"
-            }
-          ],
-          "usage": [
-            {
-              "key": "destroy-spell-trap",
-              "scope": "cardName",
-              "period": "turn",
-              "limit": 1,
-              "reserveAt": "activation",
-              "consumeOn": "use"
-            }
-          ],
-          "evidenceIds": ["card-21421", "supplement-21421", "md-application-21421"]
-        }
-      ],
-      "previousEffects": [
         {
           "konamiId": 21421,
           "effectKey": "battle-protection",
@@ -4409,6 +4577,153 @@
           "effectKey": "set-spell-trap",
           "printedLabel": "①",
           "domain": "monster",
+          "revision": "3",
+          "timing": {"phases": ["draw", "standby", "main1", "battle", "main2", "end"], "opportunity": "trigger"},
+          "conditions": [
+            {
+              "kind": "summoned",
+              "selector": {"side": "actor", "zones": ["monster", "extraMonster"], "relation": "effectSource"},
+              "methods": ["special"]
+            }
+          ],
+          "clauses": [
+            {
+              "key": "select-set-zone",
+              "phase": "resolution",
+              "isMandatory": true,
+              "choices": [
+                {
+                  "key": "set-card",
+                  "kind": "cards",
+                  "selector": {
+                    "side": "actor",
+                    "zones": ["deck"],
+                    "attributes": {"archetypes": ["アルトメギア"], "kinds": ["spell", "trap"]}
+                  },
+                  "minimum": 1,
+                  "maximum": 1
+                },
+                {"key": "set-zone", "kind": "option", "optionKeys": ["field", "spell-trap"]}
+              ],
+              "capability": "unsupported",
+              "sourceText": "デッキから「アルトメギア」魔法・罠カード１枚を自分フィールドにセットする。",
+              "evidenceId": "card-22138"
+            },
+            {
+              "key": "set-field",
+              "phase": "resolution",
+              "isMandatory": true,
+              "choices": [],
+              "capability": "supported",
+              "evidenceId": "card-22138",
+              "action": {
+                "kind": "move",
+                "selector": {
+                  "side": "actor",
+                  "zones": ["deck"],
+                  "attributes": {"archetypes": ["アルトメギア"], "kinds": ["spell", "trap"]}
+                },
+                "to": "fieldSpell",
+                "destinationFace": "down",
+                "reason": "place",
+                "cause": "effect"
+              },
+              "subjectChoice": "set-card",
+              "requiresApplied": "select-set-zone",
+              "whenOption": {"choiceKey": "set-zone", "optionKey": "field"}
+            },
+            {
+              "key": "set-spell-trap",
+              "phase": "resolution",
+              "isMandatory": true,
+              "choices": [],
+              "capability": "supported",
+              "evidenceId": "card-22138",
+              "action": {
+                "kind": "move",
+                "selector": {
+                  "side": "actor",
+                  "zones": ["deck"],
+                  "attributes": {"archetypes": ["アルトメギア"], "kinds": ["spell", "trap"]}
+                },
+                "to": "spellTrap",
+                "destinationFace": "down",
+                "reason": "place",
+                "cause": "effect"
+              },
+              "subjectChoice": "set-card",
+              "requiresApplied": "select-set-zone",
+              "whenOption": {"choiceKey": "set-zone", "optionKey": "spell-trap"}
+            },
+            {
+              "key": "shuffle-after-set-field",
+              "phase": "resolution",
+              "isMandatory": true,
+              "choices": [],
+              "evidenceId": "shuffle-after-search",
+              "requiresApplied": "set-field",
+              "capability": "supported",
+              "action": {"kind": "shuffle", "ruleDeck": "actor"}
+            },
+            {
+              "key": "shuffle-after-set-spell-trap",
+              "phase": "resolution",
+              "isMandatory": true,
+              "choices": [],
+              "evidenceId": "shuffle-after-search",
+              "requiresApplied": "set-spell-trap",
+              "capability": "supported",
+              "action": {"kind": "shuffle", "ruleDeck": "actor"}
+            }
+          ],
+          "usage": [],
+          "evidenceIds": ["card-22138", "supplement-22138", "md-application-22138", "shuffle-after-search"]
+        },
+        {
+          "konamiId": 22138,
+          "effectKey": "opponent-turn-fusion",
+          "printedLabel": "②",
+          "domain": "monster",
+          "revision": "1",
+          "timing": {"phases": ["draw", "standby", "main1", "battle", "main2", "end"], "opportunity": "response"},
+          "conditions": [
+            {
+              "kind": "present",
+              "selector": {"side": "actor", "zones": ["monster", "extraMonster"], "relation": "effectSource", "face": "up"},
+              "minimum": 1
+            },
+            {"kind": "unsupported", "sourceText": "相手ターンに１度、発動できる。", "evidenceId": "card-22138"}
+          ],
+          "clauses": [
+            {
+              "key": "fusion-summon",
+              "phase": "resolution",
+              "isMandatory": true,
+              "choices": [],
+              "capability": "unsupported",
+              "sourceText": "自分フィールドのモンスターを融合素材とし、融合モンスター１体を融合召喚する。",
+              "evidenceId": "card-22138"
+            }
+          ],
+          "usage": [
+            {
+              "key": "opponent-turn-fusion",
+              "scope": "occurrence",
+              "period": "turn",
+              "limit": 1,
+              "reserveAt": "activation",
+              "consumeOn": "use"
+            }
+          ],
+          "evidenceIds": ["card-22138", "supplement-22138", "md-application-22138"]
+        }
+      ],
+      "previousEffects": [
+        {
+          "konamiId": 22138,
+          "effectKey": "set-spell-trap",
+          "printedLabel": "①",
+          "domain": "monster",
           "revision": "2",
           "timing": {"phases": ["draw", "standby", "main1", "battle", "main2", "end"], "opportunity": "trigger"},
           "conditions": [
@@ -4509,46 +4824,6 @@
           "usage": [],
           "evidenceIds": ["card-22138", "supplement-22138", "md-application-22138", "shuffle-after-search"]
         },
-        {
-          "konamiId": 22138,
-          "effectKey": "opponent-turn-fusion",
-          "printedLabel": "②",
-          "domain": "monster",
-          "revision": "1",
-          "timing": {"phases": ["draw", "standby", "main1", "battle", "main2", "end"], "opportunity": "response"},
-          "conditions": [
-            {
-              "kind": "present",
-              "selector": {"side": "actor", "zones": ["monster", "extraMonster"], "relation": "effectSource", "face": "up"},
-              "minimum": 1
-            },
-            {"kind": "unsupported", "sourceText": "相手ターンに１度、発動できる。", "evidenceId": "card-22138"}
-          ],
-          "clauses": [
-            {
-              "key": "fusion-summon",
-              "phase": "resolution",
-              "isMandatory": true,
-              "choices": [],
-              "capability": "unsupported",
-              "sourceText": "自分フィールドのモンスターを融合素材とし、融合モンスター１体を融合召喚する。",
-              "evidenceId": "card-22138"
-            }
-          ],
-          "usage": [
-            {
-              "key": "opponent-turn-fusion",
-              "scope": "occurrence",
-              "period": "turn",
-              "limit": 1,
-              "reserveAt": "activation",
-              "consumeOn": "use"
-            }
-          ],
-          "evidenceIds": ["card-22138", "supplement-22138", "md-application-22138"]
-        }
-      ],
-      "previousEffects": [
         {
           "konamiId": 22138,
           "effectKey": "set-spell-trap",

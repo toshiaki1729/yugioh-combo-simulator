@@ -13,4 +13,4 @@ export type ProcessingMode =
   | { mode: 'automatic' }
   | { mode: 'manual'; committedAt: NodeId; playerChoice: string; evidenceNote: string;
       evidenceIds: readonly string[]; remainingUnknowns: readonly string[];
-      manualClauses?: readonly ManualClause[] };
+      manualClauses?: readonly ManualClause[]; manualPermission?: EffectReference };

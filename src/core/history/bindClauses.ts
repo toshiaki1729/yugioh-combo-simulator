@@ -11,8 +11,10 @@ import { describeActivation, describeBinding, failNode } from './historyMessages
 import type { ActivationChoices, LinkResolution, RecordedChoice } from './chain';
 import { canRecordFailure, getDeckRemoval, getFollowupCards } from './searchResults';
 import { checkSetActivation } from './finishLifecycle';
+import { checkPermissionConditions } from './permissionConditions';
 import { bindPermissionSource, checkGrantSource } from './checkSource';
-import { getRespondedLink, matchesResponseFieldSource } from './responseBinding';
+import { getRespondedLink, matchActivationTiming, matchesResponseFieldSource }
+  from './responseBinding';
 
 const phases = { activate: 'activation', resolve: 'resolution', procedure: 'procedure',
   endTurn: 'turnEnd', pass: null, closeChain: 'chainClose' } as const;
@@ -29,22 +31,6 @@ interface Progress {
 
 function isLegacyReplay(node: ExecutableNode, intent: 'commit' | 'replay') {
   return intent === 'replay' && node.versions.evaluator === '1';
-}
-
-function matchActivationTiming(state: GameState, definition?: EffectDefinition) {
-  const timing = definition?.timing.opportunity;
-  const options = typeof timing === 'string' ? [timing] : timing ?? [];
-  let unconfirmed = false;
-  for (const option of options) {
-    if (option === 'open' && !state.window && !state.chain) return 'verified';
-    if (option === 'response' && state.window) return 'verified';
-    if (option === 'linkResponse' && state.window?.kind === 'link') return 'verified';
-    if (option === 'trigger') {
-      if (state.pendingTriggers.length) return 'verified';
-      unconfirmed = !!state.window && state.window.kind !== 'link';
-    }
-  }
-  return unconfirmed ? 'unconfirmed' : 'unavailable';
 }
 
 /** 同じ効果の別リンクや別の効果の選択を混ぜずに、この手で扱う節を用意する。 */
@@ -111,11 +97,15 @@ export function checkTiming(state: GameState, node: ExecutableNode, binding: Bin
     if (invalid) return failNode('effect-timing-invalid', node.id, ['lifecycle']);
     return;
   }
-  if (!isLegacy || link?.handActivationPermission) {
-    const invalid = checkSetActivation(state, node, catalog);
-    if (invalid) return invalid;
+  const eligibility = !isLegacy || link?.handActivationPermission
+    ? checkSetActivation(state, node, catalog) : undefined;
+  if (eligibility && (!link?.handActivationPermission || eligibility.status !== '情報不足')) {
+    return eligibility;
   }
-  if (!main || binding.phase !== 'activation') return;
+  const conditions = checkPermissionConditions(state, node, binding.permissionLink, catalog);
+  if (conditions?.status === '条件を満たさない') return conditions;
+  const permission = eligibility ?? conditions;
+  if (!main || binding.phase !== 'activation') return permission;
   // 旧版の open は、リンクのない応答の機会も含んでいた。
   const isLegacyOpen = isLegacy && main.timing.opportunity === 'open'
     && !!state.window && state.window.kind !== 'link' && !state.chain;
@@ -131,6 +121,7 @@ export function checkTiming(state: GameState, node: ExecutableNode, binding: Bin
       describeUnknownFact(source.instanceId, 'konamiIds'));
     return { ...issue, diagnostic: { ...issue.diagnostic, nodeId: node.id } };
   }
+  return permission;
 }
 
 /** 節が指す版とキーを照合し、選択肢や先行する節に応じて適用可否を決める。 */
@@ -216,7 +207,10 @@ export function judgeBinding(node: ExecutableNode, binding: Binding, catalog: Ca
   if (binding.references.missing) return binding.references.missing;
   if (operationJudgment) return operationJudgment;
   const definitions = [...binding.groups.keys()];
-  const hasUnverifiedCondition = definitions.some(def => def.conditions.length)
+  const grant = link?.handActivationPermission;
+  const permission = grant && findEffectDefinition(catalog, grant.effect);
+  const hasUnverifiedCondition = definitions.some(def =>
+    def !== permission && def.conditions.length)
     || node.premises.some(premise => premise.requiredConditions?.length);
   const isProcedure = node.lifecycle.kind === 'procedure';
   const isActivation = node.lifecycle.kind === 'activate';

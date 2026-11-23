@@ -194,3 +194,36 @@ it('archives the paper OCG evidence and leaves MD reproduction and the draw unco
     }
   }
 });
+
+it('rejects changing only the memo 21 Set destination to face-up under the revised definition', () => {
+  const archived = buildMediusBaselineRoute(getEffect(graflare, 'summon-and-set').revision);
+  const replay = valueOf(replayBranch(valueOf(readArchive(archived)), archived.index.baseline, catalog));
+  expect(projectLanding(replay, archived.index.baseline, catalog)).toEqual(projectLanding(route, saved.index.baseline, catalog));
+  const original = replay.path.find(node => node.id === 'node:resolve-link:set-spell')!;
+  expect(original.versions.definitions[0].revision).toBe('4');
+  expect(route.path.find(node => node.id === original.id)?.versions.definitions[0].revision).toBe('3');
+  let parent = createInitialState(archived.openings[0]);
+  for (const node of replay.path) {
+    if (node.id === original.id) break;
+    parent = valueOf(applyNode(parent, node, catalog, 'replay'));
+  }
+  const wrong = structuredClone(original);
+  const set = wrong.clauses.find(row => row.clauseKey === 'set-spell-trap')!.operations[0];
+  if (set.kind !== 'move' || set.to.zone !== 'spellTrap') throw new Error('Expected Set to spell/trap zone');
+  set.to.face = 'up';
+  expect(applyNode(parent, original, catalog).ok).toBe(true);
+  expect(applyNode(parent, wrong, catalog)).toMatchObject({ ok: false,
+    diagnostic: { code: 'clause-operation-invalid', clauseKey: 'set-spell-trap' } });
+});
+
+it('pins face-down destinations for both Set zones and preserves the previous definitions', () => {
+  for (const [id, key, old] of [[graflare, 'summon-and-set', '3'], [22138, 'set-spell-trap', '2']] as const) {
+    for (const [clauseKey, zone] of [['set-field', 'fieldSpell'], ['set-spell-trap', 'spellTrap']] as const) {
+      const current = getEffect(id, key).clauses.find(row => row.key === clauseKey);
+      expect(current).toMatchObject({ action: { kind: 'move', to: zone, destinationFace: 'down' } });
+      const prior = getEffect(id, key, old).clauses.find(row => row.key === clauseKey);
+      expect(prior).toMatchObject({ action: { kind: 'move', to: zone } });
+      expect(prior).not.toHaveProperty('action.destinationFace');
+    }
+  }
+});

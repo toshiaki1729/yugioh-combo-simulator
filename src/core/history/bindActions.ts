@@ -167,6 +167,9 @@ function matchesAction(action: ClauseAction, operation: Operation, actor: Player
         || action.cause !== operation.cause
         || action.to !== (operation.replacedBy ? 'graveyard' : operation.to.zone)) return false;
       const { to } = operation;
+      if (action.destinationFace && (!('face' in to) || to.face !== action.destinationFace)) {
+        return false;
+      }
       if ('controller' in to) return matchesSide(to.controller, action.destinationSide, actor);
       if (action.destinationSide || action.reason === 'addToHand'
         || (action.reason === 'place' && to.zone === 'deck')) {

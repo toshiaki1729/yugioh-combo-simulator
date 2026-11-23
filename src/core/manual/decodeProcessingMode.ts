@@ -9,6 +9,7 @@ const decodeProcessingMode: Decoder<ProcessingMode> = variants('mode', {}, {
   automatic: {}, manual: {
     committedAt: nodeId, playerChoice: readString, evidenceNote: readString,
     evidenceIds: strings, remainingUnknowns: strings,
+    manualPermission: optional(decodeEffectReference),
     manualClauses: optional(array(object({
       effect: decodeEffectReference, clauseKey: readString, phase: clausePhase,
     }))),

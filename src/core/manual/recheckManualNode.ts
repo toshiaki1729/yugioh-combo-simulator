@@ -1,4 +1,4 @@
-import type { Catalog } from '../catalog/definitions';
+import type { Catalog, Condition, EffectReference } from '../catalog/definitions';
 import type { ExecutableNode } from '../history/history';
 import type { NodeId } from '../identifiers';
 import type { ManualClause } from './manual';
@@ -28,20 +28,34 @@ export function recheckManualNode(node: ExecutableNode, catalog: Catalog,
   const { processing, id: nodeId } = node;
   if (processing.mode === 'automatic') return { nodeId, status: 'automatic' } as const;
   const manual = processing.manualClauses ?? readLegacyClause(node, path);
-  if (!manual.length) return { nodeId, status: 'unrecorded' } as const;
-  const clauses = manual.map(({ effect, clauseKey, phase }) => {
+  const permission = processing.manualPermission;
+  if (!manual.length && !permission) return { nodeId, status: 'unrecorded' } as const;
+  function currentDefinitions(effect: EffectReference) {
     const card = catalog.cards.find(card => card.konamiId === effect.konamiId);
-    const revisions = card?.effects.filter(def => def.effectKey === effect.effectKey
+    return card?.effects.filter(def => def.effectKey === effect.effectKey
       && def.domain === effect.domain && def.printedLabel === effect.printedLabel) ?? [];
+  }
+  const clauses = manual.map(({ effect, clauseKey, phase }) => {
+    const revisions = currentDefinitions(effect);
     const definition = revisions.length === 1 ? revisions[0] : undefined;
     const clause = definition?.clauses.find(entry =>
       entry.key === clauseKey && entry.phase === phase);
     return { effect, clauseKey, phase, revision: definition?.revision,
       capability: clause?.capability ?? (revisions.length > 1 ? 'ambiguous' : 'missing') } as const;
   });
-  const status = clauses.every(entry => entry.capability === 'supported')
+  function canCheck(condition: Condition): boolean {
+    if (condition.kind === 'all' || condition.kind === 'any') {
+      return condition.conditions.every(canCheck);
+    }
+    return condition.kind === 'present' || condition.kind === 'absent';
+  }
+  const revisions = permission ? currentDefinitions(permission) : [];
+  const grant = revisions.length === 1 ? revisions[0] : undefined;
+  const canCheckGrant = !permission || (grant?.permitsQuickPlayFromHand
+    && grant.conditions.every(canCheck));
+  const status = canCheckGrant && clauses.every(entry => entry.capability === 'supported')
     ? 'now-verifiable' : 'not-verifiable';
-  return { nodeId, status, clauses } as const;
+  return { nodeId, status, clauses, ...(permission && { manualPermission: permission }) } as const;
 }
 
 /** 着地点の確定元から、この経路で手動処理した発動・解決の各節をたどる。 */

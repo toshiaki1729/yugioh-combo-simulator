@@ -5,6 +5,23 @@ import { isField, sharesSlot } from '../state/locations';
 import type { ChainLink } from './chain';
 import type { ClauseOutcome } from './history';
 
+/** 発動の機会を照合し、誘発した効果が未記録の場合は未確認とする。 */
+export function matchActivationTiming(state: GameState, definition?: EffectDefinition) {
+  const timing = definition?.timing.opportunity;
+  const options = typeof timing === 'string' ? [timing] : timing ?? [];
+  let unconfirmed = false;
+  for (const option of options) {
+    if (option === 'open' && !state.window && !state.chain) return 'verified';
+    if (option === 'response' && state.window) return 'verified';
+    if (option === 'linkResponse' && state.window?.kind === 'link') return 'verified';
+    if (option === 'trigger') {
+      if (state.pendingTriggers.length) return 'verified';
+      unconfirmed = !!state.window && state.window.kind !== 'link';
+    }
+  }
+  return unconfirmed ? 'unconfirmed' : 'unavailable';
+}
+
 /** 解決中は窓が閉じているため、発動時に保存した窓を使う。 */
 export function getRespondedLink(state: GameState, link?: ChainLink) {
   if (!link || state.chain?.id !== link.chainId) return;

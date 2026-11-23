@@ -12,8 +12,8 @@ import { checkDeclarations } from './declarationRules';
 import { recordManualProcessing } from '../manual/recordManualProcessing';
 import { applyUsageRules } from './usageRules';
 import { checkOpeningReservations, checkReservedCost } from '../operations/moveRules';
-import { checkActionSelector, checkChoiceSelectors, matchesRecordedAction } from './bindActions';
-import { checkActivationTargets, recordActivationChoices } from './activationTargets';
+import { checkActionSelector, checkChoiceSelectors } from './bindActions';
+import { checkBoundOperations, recordActivationChoices } from './activationTargets';
 import { applyOperation, checkRemainingMaterials, describeReplacement }
   from '../operations/applyOperations';
 import { findEffectDefinition } from '../operations/effectPlacement';
@@ -153,21 +153,14 @@ function prepareClauses(state: GameState, node: ExecutableNode, catalog: Catalog
     const activation = group?.activation;
     const moves = entry?.requiresApplied
       ? group?.dependencies.get(entry.requiresApplied) ?? [] : [];
-    for (const [offset, operation] of clause.operations.entries()) {
-      const path = ['clauses', index, 'operations', offset];
-      if (!entry || !definition) continue;
-      if (entry.capability === 'supported' && !matchesRecordedAction(
-        entry.action, operation, node.actor, catalog, definition, entry.key,
-        link && binding.respondedLink)) {
-        return failNode('clause-operation-invalid', node.id, path, entry.key, entry.key);
+    if (entry && definition) {
+      const issue = checkBoundOperations(node, index, catalog, definition, entry,
+        link && binding.respondedLink, activation, moves);
+      if (issue && issue.status !== '情報不足') return issue;
+      if (issue) {
+        unverified ??= { status: issue.status, origin: 'recomputed', scope: 'clause',
+          finding: issue.diagnostic, evidenceIds: [entry.evidenceId] };
       }
-      if (!activation?.length) continue;
-      const issue = checkActivationTargets(activation, definition, entry, operation, node.id, path,
-        moves);
-      if (!issue) continue;
-      if (issue.status !== '情報不足') return issue;
-      unverified ??= { status: issue.status, origin: 'recomputed', scope: 'clause',
-        finding: issue.diagnostic, evidenceIds: [entry.evidenceId] };
     }
     if (group && clause.status === 'applied') {
       group.dependencies.set(clause.clauseKey, [...moves, ...clause.operations]);
@@ -178,9 +171,16 @@ function prepareClauses(state: GameState, node: ExecutableNode, catalog: Catalog
     const declaredName = names?.length === 1 ? names[0].konamiId : undefined;
     prepared.push({ index, clause, entry, link, suppliesPrerequisite, declaredName, moves });
   }
-  const invalid = checkCompleteness(binding, node)
+  const issue = checkCompleteness(binding, node)
     ?? checkTiming(state, node, binding, catalog, intent);
-  return invalid ?? { ok: true, prepared, binding, unverified } as const;
+  if (issue && (!binding.permissionLink
+    || (issue.status !== '情報不足' && issue.status !== '自動判定未対応'))) return issue;
+  if (issue?.status === '自動判定未対応') {
+    unverified ??= { status: issue.status, origin: 'recomputed', scope: 'condition',
+      finding: issue.diagnostic,
+      evidenceIds: findEffectDefinition(catalog, binding.permissionLink!.effect)!.evidenceIds };
+  }
+  return { ok: true, prepared, binding, unverified, permission: issue } as const;
 }
 
 /** 各節の選択と操作は直前の盤面で照合し、素材の移動は一手全体で確認する。 */
@@ -221,8 +221,9 @@ export function applyClauses(state: GameState, node: ExecutableNode, catalog: Ca
   if (!saved.ok) return saved;
   const invalid = checkRemainingMaterials(state, [], node.id) ?? declarations;
   if (invalid) return invalid;
+  if (plan.permission?.status === '情報不足') return plan.permission;
   const committed = recordManualProcessing(state, saved.node, catalog, prepared, binding.main,
-    binding.link);
+    binding.link, plan.permission);
   if (!committed.ok) return committed;
   const missing = binding.references.missing;
   if (intent === 'commit' && missing && (node.processing.mode === 'manual'

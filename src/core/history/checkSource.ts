@@ -35,7 +35,7 @@ export function checkHandActivationPermission(state: GameState, link: ChainLink,
       permission.effect.effectKey);
   }
   const rule = definition.permitsQuickPlayFromHand;
-  if (!rule || definition.timing.opportunity !== 'continuous' || definition.conditions.length
+  if (!rule || definition.timing.opportunity !== 'continuous'
     || !definition.timing.phases.includes(state.phase)) return invalid();
   const source = state.cards.find(card => card.instanceId === permission.source.instanceId);
   const location = source?.location;

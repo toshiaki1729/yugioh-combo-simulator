@@ -4,18 +4,26 @@ import type { ChainLink } from '../history/chain';
 import type { ClauseOutcome, ExecutableNode } from '../history/history';
 import { failNode } from '../history/historyMessages';
 import { findEffectDefinition } from '../operations/effectPlacement';
+import type { OperationFailure } from '../operations/operationMessages';
 import type { GameState } from '../state/gameState';
 import type { ManualClause } from './manual';
 
 type BoundClause = { clause: ClauseOutcome; index: number; entry?: EffectClause };
 
 function bindManualClaims(node: ExecutableNode, catalog: Catalog, prepared: readonly BoundClause[],
-  main?: EffectDefinition, link?: ChainLink) {
+  main?: EffectDefinition, link?: ChainLink, permission?: OperationFailure) {
   const mode = node.processing;
   const claimed = mode.mode === 'manual' ? mode.manualClauses : undefined;
   const mismatch = () =>
     failNode('manual-clause-mismatch', node.id, ['processing', 'manualClauses']);
   const manualClauses: ManualClause[] = [];
+  if (permission && mode.mode === 'automatic') {
+    return { ...permission, diagnostic: { ...permission.diagnostic, code: 'manual-required' } };
+  }
+  if (mode.mode === 'manual' && mode.manualPermission && (!permission
+    || !matchesRecord(mode.manualPermission, link?.handActivationPermission?.effect))) {
+    return mismatch();
+  }
   let next = 0;
   let hasMissingClause = false;
   for (const { clause, index, entry } of prepared) {
@@ -41,19 +49,25 @@ function bindManualClaims(node: ExecutableNode, catalog: Catalog, prepared: read
     manualClauses.push(bound);
     next++;
   }
-  if (claimed && (!claimed.length || next !== claimed.length)) return mismatch();
-  if (mode.mode === 'manual' && !hasMissingClause && !manualClauses.length) return mismatch();
+  if (claimed && ((!permission && !claimed.length) || next !== claimed.length)) return mismatch();
+  if (mode.mode === 'manual' && !hasMissingClause && !manualClauses.length && !permission) {
+    return mismatch();
+  }
   return { ok: true, manualClauses, hasMissingClause } as const;
 }
 
 /** 節の共通ルールを照合した後で、どの節をプレイヤーが処理したかを確定する。 */
 export function recordManualProcessing(state: GameState, node: ExecutableNode, catalog: Catalog,
-  prepared: readonly BoundClause[], main?: EffectDefinition, link?: ChainLink) {
-  const claims = bindManualClaims(node, catalog, prepared, main, link);
+  prepared: readonly BoundClause[], main?: EffectDefinition, link?: ChainLink,
+  permission?: OperationFailure) {
+  const claims = bindManualClaims(node, catalog, prepared, main, link, permission);
   if (!claims.ok) return claims;
   const mode = node.processing;
   if (mode.mode === 'automatic') return { ok: true, executable: node } as const;
   const at = ['processing'];
+  if (permission && !mode.evidenceIds.length) {
+    return failNode('manual-record-invalid', node.id, [...at, 'evidenceIds']);
+  }
   const continuesCommitment = node.lifecycle.kind === 'resolve'
     && mode.committedAt === link?.committedAt && state.manualNodeIds.includes(mode.committedAt);
   if (mode.committedAt !== node.id && !continuesCommitment) {
@@ -70,7 +84,8 @@ export function recordManualProcessing(state: GameState, node: ExecutableNode, c
     }
   }
   if (!continuesCommitment) state.manualNodeIds = [...state.manualNodeIds, mode.committedAt];
-  const executable = claims.hasMissingClause || mode.manualClauses ? node
-    : { ...node, processing: { ...mode, manualClauses: claims.manualClauses } };
+  const executable = claims.hasMissingClause ? node : { ...node, processing: { ...mode,
+    manualClauses: claims.manualClauses,
+    ...(permission && { manualPermission: link?.handActivationPermission?.effect }) } };
   return { ok: true, executable } as const;
 }

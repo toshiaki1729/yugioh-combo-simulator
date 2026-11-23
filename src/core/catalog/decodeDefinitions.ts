@@ -46,7 +46,8 @@ const summonFields = {
 };
 const actions = {
   move: { ...selected, to: zone, reason: moveReason, cause: moveCause,
-    destinationSide: relativeSide, grantsSetTurnActivation: optional(readBoolean) },
+    destinationSide: relativeSide, destinationFace: optional(face),
+    grantsSetTurnActivation: optional(readBoolean) },
   summon: { ...summonFields, method: summonMethod },
   attach: selected, detach: selected,
   reveal: { ...selected, recipient: relativeSide },

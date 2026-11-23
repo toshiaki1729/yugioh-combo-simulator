@@ -99,7 +99,8 @@ export type RestrictionDefinition = {
 /** 共通処理が受け取る選択や移動先。複数の処理は節を並べて表す。 */
 export type ClauseAction =
   | { kind: 'move'; selector: Selector; to: Location['zone']; reason: MoveReason; cause: MoveCause;
-      destinationSide?: 'actor' | 'other'; grantsSetTurnActivation?: boolean }
+      destinationSide?: 'actor' | 'other'; destinationFace?: 'up' | 'down';
+      grantsSetTurnActivation?: boolean }
   | ({ kind: 'summon'; selector: Selector; destinationSide?: 'actor' | 'other';
       materials?: { choiceKey: string; to: Location['zone']; face?: 'up' | 'down' } }
       & SummonSpecification<'effect'>)

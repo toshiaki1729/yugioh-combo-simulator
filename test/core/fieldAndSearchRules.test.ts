@@ -1,5 +1,6 @@
 import evaluatorOnePartialSearch from './helpers/evaluatorOnePartialSearch.json';
 import { expect, it } from 'vitest';
+import { recheckManualNode } from '../../src/core';
 import { applyNode, applyOperations, CURRENT_EVALUATOR_VERSION, decodeExecutableNode, decodeCatalog, decodeGameState, type ClauseOutcome, type GameState } from '../../src/core';
 import { valueOf } from './helpers/branchRoute';
 import { base, cost, scene } from './helpers/bindingScene';
@@ -471,4 +472,108 @@ it('requires a rule shuffle when only one of two selected monsters leaves the de
   expect(applied.cards.find(c => c.instanceId === pair[0].instanceId)?.location.zone).toBe('monster');
   expect(applied.cards.find(c => c.instanceId === pair[1].instanceId)?.location.zone).toBe('deck');
   expect(run([{ ...partial, operations: [] }, skipped]).ok).toBe(true);
+});
+
+const providerPresent = { kind: 'present', selector: { side: 'actor', zones: ['fieldSpell'],
+  relation: 'effectSource', face: 'up' }, minimum: 1 };
+const unsupportedPermission = { kind: 'unsupported', evidenceId: 'fountain-precedent', sourceText: '未確認の条件です。' };
+
+it('checks satisfied and unsatisfied Quick-Play permission conditions before placing the spell', () => {
+  const absent = { kind: 'absent', selector: providerPresent.selector };
+  for (const [conditions, allowed] of [
+    [[providerPresent], true],
+    [[{ kind: 'any', conditions: [unsupportedPermission, providerPresent] }], true],
+    [[absent], false],
+    [[{ kind: 'all', conditions: [unsupportedPermission, absent] }], false],
+  ] as const) {
+    const { board, permitted, catalog } = handPermissionScene({ conditions });
+    const result = applyNode(board, permitted, catalog);
+    expect(result).toMatchObject(allowed ? { ok: true, judgment: { status: '合法' } }
+      : { ok: false, status: '条件を満たさない' });
+  }
+});
+
+it('requires an evidence-backed manual decision for an unsupported Quick-Play permission', () => {
+  const { board, permitted, catalog } = handPermissionScene({ conditions: [unsupportedPermission] });
+  expect(applyNode(board, permitted, catalog)).toMatchObject({ ok: false, status: '自動判定未対応' });
+  const manual = { ...permitted, processing: { mode: 'manual', committedAt: permitted.id,
+    playerChoice: '手札から発動します。', evidenceNote: '公式補足を確認しました。',
+    evidenceIds: ['fountain-precedent'], remainingUnknowns: [] } } as const;
+  const result = applyNode(board, manual, catalog);
+  expect(result).toMatchObject({ ok: true, judgment: { status: '自動判定未対応' },
+    value: { manualNodeIds: [permitted.id] } });
+  if (!result.ok) throw new Error(result.diagnostic.reason);
+  expect(result.executable.processing).toMatchObject({ manualClauses: [], manualPermission: { effectKey: 'hand-permission' } });
+  expect(recheckManualNode(result.executable, catalog).status).toBe('not-verifiable');
+  const supported = handPermissionScene({ conditions: [providerPresent] });
+  expect(recheckManualNode(result.executable, supported.catalog).status).toBe('now-verifiable');
+  expect(applyNode(board, manual, supported.catalog)).toMatchObject({ ok: false,
+    diagnostic: { code: 'manual-clause-mismatch' } });
+  expect(applyNode(board, valueOf(decodeExecutableNode(JSON.parse(JSON.stringify(result.executable)))),
+    catalog, 'replay')).toEqual(result);
+  for (const evidenceIds of [[], ['missing']]) {
+    expect(applyNode(board, { ...manual, processing: { ...manual.processing, evidenceIds } }, catalog).ok).toBe(false);
+  }
+});
+
+it('keeps an unknown permission fact distinct from an unsupported predicate', () => {
+  const unknownHand = { kind: 'absent', selector: { side: 'other', zones: ['hand'] } };
+  const { board, permitted, catalog } = handPermissionScene({ conditions: [unsupportedPermission, unknownHand] });
+  expect(applyNode(board, permitted, catalog)).toMatchObject({ ok: false, status: '情報不足',
+    diagnostic: { code: 'permission-zone-unknown', detail: 'hand' } });
+});
+
+it.each(['absent', 'present'] as const)('checks %s against the public face-up Extra Deck before consulting registration', kind => {
+  for (const face of ['up', 'down', undefined] as const) {
+    const selector = { side: 'other', zones: ['extra'], face };
+    const condition = kind === 'present' ? { kind, selector, minimum: 1 } : { kind, selector };
+    const { board, permitted, catalog } = handPermissionScene({ conditions: [condition] });
+    expect(board.players.opponent.registeredDeck).toBeNull();
+    expect(board.cards.some(card => card.location.zone === 'extra' && card.location.player === 'opponent')).toBe(false);
+    const result = applyNode(board, permitted, catalog);
+    if (face !== 'up') {
+      expect(result).toMatchObject({ ok: false, status: '情報不足', diagnostic: { code: 'permission-zone-unknown' } });
+    } else if (kind === 'absent') {
+      expect(result).toMatchObject({ ok: true, judgment: { status: '合法' } });
+    } else {
+      expect(result).toMatchObject({ ok: false, status: '条件を満たさない', diagnostic: { code: 'permission-condition-unmet' } });
+    }
+  }
+});
+
+it.each(['hand contents', 'spell archetype'] as const)('reports known usage and LP violations before unknown %s', fact => {
+  const conditions = fact === 'hand contents' ? [{ kind: 'absent', selector: { side: 'other', zones: ['hand'] } }] : [];
+  const policy = { key: 'allow', scope: 'occurrence', period: 'duel', limit: 1, reserveAt: 'activation', consumeOn: 'use' };
+  const toll = { ...cost, key: 'toll', action: { kind: 'payLifePoints', amount: 500 } };
+  const { board, catalog: original, permitted, ref, grant, occurrence } = handPermissionScene({ conditions, usage: [policy], clauses: [toll] });
+  const catalog = fact === 'hand contents' ? original : { ...original, cards: original.cards.map(card =>
+    card.konamiId === ref.konamiId ? { ...card, attributes: { ...card.attributes, archetypes: undefined } } : card) };
+  const subject = { player: 'self', policyKey: policy.key, scope: 'occurrence', occurrence } as const;
+  const usageTransitions = (['reserve', 'consume'] as const).map(transition =>
+    ({ kind: 'usage', transition, subject, effect: grant, commitment: { linkId: 'link:quick' } } as const));
+  const pay = { ...clause('toll', 'activation', { kind: 'payLifePoints', player: 'self', amount: 500 }), effect: grant };
+  const input = { ...permitted, clauses: [...permitted.clauses, pay], usageTransitions };
+  const before = structuredClone(board);
+  expect(applyNode(board, { ...input, usageTransitions: [] }, catalog)).toMatchObject({ ok: false, status: 'ルール上不可能',
+    diagnostic: { code: 'usage-transition-invalid' } });
+  const short = { ...board, players: { ...board.players, self: { ...board.players.self, lifePoints: 400 } } };
+  expect(applyNode(short, input, catalog)).toMatchObject({ ok: false, status: 'ルール上不可能',
+    diagnostic: { code: 'life-point-payment-invalid' } });
+  expect(applyNode(board, input, catalog)).toMatchObject({ ok: false, status: '情報不足',
+    diagnostic: fact === 'hand contents' ? { code: 'permission-zone-unknown', detail: 'hand' } : { code: 'selector-fact-unknown' } });
+  expect(board).toEqual(before);
+});
+
+it('rejects a pending permission snapshot naming a different instance or field occurrence', () => {
+  const { board, permitted, catalog } = handPermissionScene();
+  const pending = valueOf(applyNode(board, permitted, catalog));
+  const snapshot = JSON.stringify(pending);
+  for (const key of ['instanceId', 'occurrenceId'] as const) {
+    const saved = JSON.parse(snapshot);
+    const provider = saved.chain.links[0].permissionSource;
+    if (key === 'instanceId') provider.instanceId = saved.chain.links[0].link.source.instanceId;
+    else provider.location.occurrenceId = 'occurrence:different';
+    expect(decodeGameState(saved)).toMatchObject({ ok: false, diagnostic: {
+      path: ['chain', 'links', 0, 'permissionSource', ...(key === 'instanceId' ? [] : ['location']), key] } });
+  }
 });

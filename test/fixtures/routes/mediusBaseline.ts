@@ -31,7 +31,7 @@ function searchAndReveal(target: LocatedCard, needsChoice: boolean) {
     card: { instanceId: target.instanceId, location: hand } })];
 }
 
-export function buildMediusBaselineRoute() {
+export function buildMediusBaselineRoute(setRevision = '3') {
   const { opening, state } = valueOf(startOpening(deck, { method: 'specified', id: 'artmage-medius', hand: [
     { card: { kind: 'card', konamiId: medius }, use: 'available' },
     { card: { kind: 'entry', entryIndex: spellTrapIndex }, use: 'available' },
@@ -137,7 +137,7 @@ export function buildMediusBaselineRoute() {
   close(13);
   declareAndSearch(graflare, { instanceId: opening.hand[1].card.instanceId, location: hand }, 14, 17);
 
-  activate(activateEffect(history.state, card(graflare), reference(graflare, 'summon-and-set'), 'set-spell'), [20]);
+  activate(activateEffect(history.state, card(graflare), reference(graflare, 'summon-and-set', setRevision), 'set-spell'), [20]);
   const set = selectCard('select-set-zone', 'resolution', 'set-card', card(burnish));
   resolve(21, 'グラフレアを特殊召喚し、デッキのバーニッシュを相手に見せてからセットしました。', [
     resolution('summon', summon(card(graflare), monster(card(graflare), 1), 'special')),

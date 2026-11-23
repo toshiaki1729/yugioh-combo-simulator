@@ -54,9 +54,9 @@ export function createFixtureHistory(initial: GameState, catalog: Catalog, nodes
       lifecycle: { kind: 'pass', window: state.window! } });
   }
 
-  function resolve(name: string, clauses: ClauseOutcome[], summary: string) {
+  function resolve(name: string, clauses: ClauseOutcome[], summary: string, memo?: Step['memo']) {
     const link = state.chain!.links.filter(entry => entry.status !== 'resolved').at(-1)!.link;
-    commit({ id: `node:resolve-${name}`, actor: link.actor, summary, definitions: [link.effect], clauses,
+    commit({ id: `node:resolve-${name}`, actor: link.actor, summary, definitions: [link.effect], clauses, memo,
       lifecycle: { kind: 'resolve', chainId: link.chainId, linkId: link.id } });
   }
 
