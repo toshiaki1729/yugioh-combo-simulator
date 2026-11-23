@@ -1,0 +1,719 @@
+{
+  "cards": [
+    {
+      "konamiId": 12749,
+      "name": "十二獣モルモラット",
+      "aliases": ["モルモラット", "モルモ"],
+      "attributes": {
+        "kinds": ["monster"],
+        "monsterTypes": ["effect"],
+        "race": "獣戦士族",
+        "attribute": "earth",
+        "level": 4,
+        "archetypes": ["十二獣"]
+      },
+      "revision": "1",
+      "evidenceIds": ["card-12749", "supplement-12749"],
+      "effects": [
+        {
+          "konamiId": 12749,
+          "effectKey": "on-normal-summon",
+          "printedLabel": "①",
+          "domain": "monster",
+          "revision": "1",
+          "timing": {
+            "phases": ["draw", "standby", "main1", "battle", "main2", "end"],
+            "opportunity": "trigger"
+          },
+          "conditions": [
+            {
+              "kind": "summoned",
+              "selector": {
+                "side": "actor",
+                "zones": ["monster", "extraMonster"],
+                "relation": "effectSource",
+                "face": "up"
+              },
+              "methods": ["normal"]
+            }
+          ],
+          "clauses": [
+            {
+              "key": "send",
+              "phase": "resolution",
+              "isMandatory": true,
+              "evidenceId": "card-12749",
+              "capability": "supported",
+              "action": {
+                "kind": "move",
+                "selector": {
+                  "side": "actor",
+                  "zones": ["deck"],
+                  "attributes": {
+                    "archetypes": ["十二獣"]
+                  }
+                },
+                "to": "graveyard",
+                "reason": "send",
+                "cause": "effect"
+              },
+              "choices": [
+                {
+                  "key": "card",
+                  "kind": "cards",
+                  "selector": {
+                    "side": "actor",
+                    "zones": ["deck"],
+                    "attributes": {
+                      "archetypes": ["十二獣"]
+                    }
+                  },
+                  "minimum": 1,
+                  "maximum": 1
+                }
+              ]
+            },
+            {
+              "key": "shuffle",
+              "phase": "resolution",
+              "isMandatory": true,
+              "evidenceId": "shuffle-after-search",
+              "capability": "supported",
+              "action": {
+                "kind": "shuffle",
+                "ruleDeck": "actor"
+              },
+              "choices": [],
+              "requiresApplied": "send"
+            }
+          ],
+          "usage": [],
+          "evidenceIds": ["card-12749", "supplement-12749", "shuffle-after-search"]
+        },
+        {
+          "konamiId": 12749,
+          "effectKey": "granted-summon",
+          "printedLabel": null,
+          "domain": "granted",
+          "revision": "2",
+          "timing": {
+            "phases": ["main1", "main2"],
+            "opportunity": "open"
+          },
+          "conditions": [
+            {
+              "kind": "present",
+              "minimum": 1,
+              "selector": {
+                "side": "actor",
+                "zones": ["monster", "extraMonster"],
+                "relation": "effectSource",
+                "face": "up",
+                "attributes": {
+                  "race": "獣戦士族",
+                  "monsterTypes": ["xyz"]
+                }
+              }
+            }
+          ],
+          "clauses": [
+            {
+              "key": "verify-material-grant",
+              "phase": "activation",
+              "isMandatory": true,
+              "choices": [],
+              "capability": "unsupported",
+              "sourceText": "このカードを素材として持っている、元々の種族が獣戦士族のＸモンスターは以下の効果を得る。",
+              "evidenceId": "qa-20082"
+            },
+            {
+              "key": "detach-cost",
+              "phase": "activation",
+              "isMandatory": true,
+              "choices": [
+                {
+                  "key": "material",
+                  "kind": "cards",
+                  "selector": {
+                    "side": "actor",
+                    "zones": ["material"],
+                    "relation": "itsMaterial"
+                  },
+                  "minimum": 1,
+                  "maximum": 1
+                }
+              ],
+              "subjectChoice": "material",
+              "requiresApplied": "verify-material-grant",
+              "capability": "supported",
+              "action": {"kind": "detach", "selector": {"side": "actor", "zones": ["material"], "relation": "itsMaterial"}},
+              "evidenceId": "supplement-12749"
+            },
+            {
+              "key": "select-origin",
+              "phase": "resolution",
+              "isMandatory": true,
+              "evidenceId": "card-12749",
+              "capability": "supported",
+              "action": {
+                "kind": "choose"
+              },
+              "choices": [
+                {
+                  "key": "origin",
+                  "kind": "option",
+                  "optionKeys": ["deck", "hand"]
+                }
+              ]
+            },
+            {
+              "key": "summon-from-deck",
+              "phase": "resolution",
+              "isMandatory": true,
+              "evidenceId": "qa-20082",
+              "capability": "supported",
+              "action": {
+                "kind": "summon",
+                "method": "special",
+                "selector": {
+                  "side": "actor",
+                  "zones": ["deck"],
+                  "konamiIds": [
+                    12749
+                  ]
+                }
+              },
+              "choices": [
+                {
+                  "key": "copy-deck",
+                  "kind": "cards",
+                  "selector": {
+                    "side": "actor",
+                    "zones": ["deck"],
+                    "konamiIds": [
+                      12749
+                    ]
+                  },
+                  "minimum": 1,
+                  "maximum": 1
+                }
+              ],
+              "requiresApplied": "select-origin",
+              "whenOption": {
+                "choiceKey": "origin",
+                "optionKey": "deck"
+              }
+            },
+            {
+              "key": "summon-from-hand",
+              "phase": "resolution",
+              "isMandatory": true,
+              "evidenceId": "qa-20082",
+              "capability": "supported",
+              "action": {
+                "kind": "summon",
+                "method": "special",
+                "selector": {
+                  "side": "actor",
+                  "zones": ["hand"],
+                  "konamiIds": [
+                    12749
+                  ]
+                }
+              },
+              "choices": [
+                {
+                  "key": "copy-hand",
+                  "kind": "cards",
+                  "selector": {
+                    "side": "actor",
+                    "zones": ["hand"],
+                    "konamiIds": [
+                      12749
+                    ]
+                  },
+                  "minimum": 1,
+                  "maximum": 1
+                }
+              ],
+              "requiresApplied": "select-origin",
+              "whenOption": {
+                "choiceKey": "origin",
+                "optionKey": "hand"
+              }
+            },
+            {
+              "key": "shuffle",
+              "phase": "resolution",
+              "isMandatory": true,
+              "evidenceId": "shuffle-after-search",
+              "capability": "supported",
+              "action": {
+                "kind": "shuffle",
+                "ruleDeck": "actor"
+              },
+              "choices": [],
+              "requiresApplied": "summon-from-deck"
+            }
+          ],
+          "usage": [
+            {
+              "key": "granted-summon",
+              "scope": "occurrence",
+              "limit": 1,
+              "period": "turn",
+              "reserveAt": "activation",
+              "consumeOn": "use"
+            }
+          ],
+          "evidenceIds": ["card-12749", "supplement-12749", "qa-20082", "shuffle-after-search"],
+          "grantSource": {
+            "side": "actor",
+            "zones": ["material"],
+            "relation": "itsMaterial",
+            "konamiIds": [
+              12749
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "konamiId": 12789,
+      "name": "十二獣ワイルドボウ",
+      "aliases": ["ワイルドボウ"],
+      "attributes": {
+        "kinds": ["monster"],
+        "monsterTypes": ["xyz", "effect"],
+        "race": "獣戦士族",
+        "attribute": "earth",
+        "rank": 4,
+        "archetypes": ["十二獣"]
+      },
+      "revision": "1",
+      "evidenceIds": ["card-12789", "supplement-12789"],
+      "effects": [
+        {
+          "konamiId": 12789,
+          "effectKey": "overlay-procedure",
+          "printedLabel": null,
+          "domain": "procedure",
+          "revision": "2",
+          "timing": {
+            "phases": ["main1", "main2"],
+            "opportunity": "procedure"
+          },
+          "conditions": [
+            {
+              "kind": "unsupported",
+              "sourceText": "同名カード以外の自分フィールドの「十二獣」モンスターの上に重ねてＸ召喚する事もできる。",
+              "evidenceId": "card-12789"
+            }
+          ],
+          "clauses": [
+            {
+              "key": "xyz-summon",
+              "phase": "procedure",
+              "isMandatory": true,
+              "evidenceId": "supplement-12789",
+              "capability": "supported",
+              "action": {
+                "kind": "summon",
+                "method": "xyz",
+                "selector": {
+                  "side": "actor",
+                  "zones": ["extra"],
+                  "face": "down",
+                  "konamiIds": [
+                    12789
+                  ]
+                },
+                "materials": {
+                  "choiceKey": "material",
+                  "to": "material"
+                }
+              },
+              "choices": [
+                {
+                  "key": "material",
+                  "kind": "cards",
+                  "selector": {
+                    "side": "actor",
+                    "zones": ["monster", "extraMonster"],
+                    "face": "up",
+                    "attributes": {
+                      "archetypes": ["十二獣"],
+                      "kinds": ["monster"]
+                    }
+                  },
+                  "minimum": 1,
+                  "maximum": 1
+                }
+              ]
+            }
+          ],
+          "usage": [
+            {
+              "key": "overlay-procedure",
+              "scope": "cardName",
+              "limit": 1,
+              "period": "turn",
+              "reserveAt": "procedure",
+              "consumeOn": "application"
+            }
+          ],
+          "evidenceIds": ["card-12789", "supplement-12789"]
+        }
+      ]
+    },
+    {
+      "konamiId": 12786,
+      "name": "十二獣ブルホーン",
+      "aliases": ["ブルホーン"],
+      "attributes": {
+        "kinds": ["monster"],
+        "monsterTypes": ["xyz", "effect"],
+        "race": "獣戦士族",
+        "attribute": "earth",
+        "rank": 4,
+        "archetypes": ["十二獣"]
+      },
+      "revision": "1",
+      "evidenceIds": ["card-12786", "supplement-12786"],
+      "effects": [
+        {
+          "konamiId": 12786,
+          "effectKey": "overlay-procedure",
+          "printedLabel": null,
+          "domain": "procedure",
+          "revision": "2",
+          "timing": {
+            "phases": ["main1", "main2"],
+            "opportunity": "procedure"
+          },
+          "conditions": [
+            {
+              "kind": "unsupported",
+              "sourceText": "同名カード以外の自分フィールドの「十二獣」モンスターの上に重ねてＸ召喚する事もできる。",
+              "evidenceId": "card-12786"
+            }
+          ],
+          "clauses": [
+            {
+              "key": "xyz-summon",
+              "phase": "procedure",
+              "isMandatory": true,
+              "evidenceId": "supplement-12786",
+              "capability": "supported",
+              "action": {
+                "kind": "summon",
+                "method": "xyz",
+                "selector": {
+                  "side": "actor",
+                  "zones": ["extra"],
+                  "face": "down",
+                  "konamiIds": [
+                    12786
+                  ]
+                },
+                "materials": {
+                  "choiceKey": "material",
+                  "to": "material"
+                }
+              },
+              "choices": [
+                {
+                  "key": "material",
+                  "kind": "cards",
+                  "selector": {
+                    "side": "actor",
+                    "zones": ["monster", "extraMonster"],
+                    "face": "up",
+                    "attributes": {
+                      "archetypes": ["十二獣"],
+                      "kinds": ["monster"]
+                    }
+                  },
+                  "minimum": 1,
+                  "maximum": 1
+                }
+              ]
+            }
+          ],
+          "usage": [
+            {
+              "key": "overlay-procedure",
+              "scope": "cardName",
+              "limit": 1,
+              "period": "turn",
+              "reserveAt": "procedure",
+              "consumeOn": "application"
+            }
+          ],
+          "evidenceIds": ["card-12786", "supplement-12786"]
+        },
+        {
+          "konamiId": 12786,
+          "effectKey": "search-beast-warrior",
+          "printedLabel": "②",
+          "domain": "monster",
+          "revision": "1",
+          "timing": {
+            "phases": ["main1", "main2"],
+            "opportunity": "open"
+          },
+          "conditions": [
+            {
+              "kind": "present",
+              "minimum": 1,
+              "selector": {
+                "side": "actor",
+                "zones": ["monster", "extraMonster"],
+                "relation": "effectSource",
+                "face": "up"
+              }
+            },
+            {
+              "kind": "unsupported",
+              "sourceText": "デッキから通常召喚可能な獣戦士族モンスター１体を手札に加える。",
+              "evidenceId": "card-12786"
+            }
+          ],
+          "clauses": [
+            {
+              "key": "detach-cost",
+              "phase": "activation",
+              "isMandatory": true,
+              "evidenceId": "supplement-12786",
+              "capability": "supported",
+              "action": {
+                "kind": "detach",
+                "selector": {
+                  "side": "actor",
+                  "zones": ["material"],
+                  "relation": "itsMaterial"
+                }
+              },
+              "choices": [
+                {
+                  "key": "material",
+                  "kind": "cards",
+                  "selector": {
+                    "side": "actor",
+                    "zones": ["material"],
+                    "relation": "itsMaterial"
+                  },
+                  "minimum": 1,
+                  "maximum": 1
+                }
+              ]
+            },
+            {
+              "key": "add",
+              "phase": "resolution",
+              "isMandatory": true,
+              "evidenceId": "card-12786",
+              "capability": "supported",
+              "action": {
+                "kind": "move",
+                "selector": {
+                  "side": "actor",
+                  "zones": ["deck"],
+                  "attributes": {
+                    "kinds": ["monster"],
+                    "race": "獣戦士族"
+                  }
+                },
+                "to": "hand",
+                "reason": "addToHand",
+                "cause": "effect"
+              },
+              "choices": [
+                {
+                  "key": "monster",
+                  "kind": "cards",
+                  "selector": {
+                    "side": "actor",
+                    "zones": ["deck"],
+                    "attributes": {
+                      "kinds": ["monster"],
+                      "race": "獣戦士族"
+                    }
+                  },
+                  "minimum": 1,
+                  "maximum": 1
+                }
+              ]
+            },
+            {
+              "key": "reveal",
+              "phase": "resolution",
+              "isMandatory": true,
+              "evidenceId": "confirm-search",
+              "capability": "supported",
+              "action": {
+                "kind": "reveal",
+                "recipient": "other",
+                "selector": {
+                  "side": "actor",
+                  "zones": ["hand"]
+                }
+              },
+              "choices": [],
+              "requiresApplied": "add",
+              "subjectChoice": "monster"
+            },
+            {
+              "key": "shuffle",
+              "phase": "resolution",
+              "isMandatory": true,
+              "evidenceId": "shuffle-after-search",
+              "capability": "supported",
+              "action": {
+                "kind": "shuffle",
+                "ruleDeck": "actor"
+              },
+              "choices": [],
+              "requiresApplied": "add"
+            }
+          ],
+          "usage": [
+            {
+              "key": "search-beast-warrior",
+              "scope": "occurrence",
+              "limit": 1,
+              "period": "turn",
+              "reserveAt": "activation",
+              "consumeOn": "use"
+            }
+          ],
+          "evidenceIds": ["card-12786", "supplement-12786", "confirm-search", "shuffle-after-search"]
+        }
+      ]
+    },
+    {
+      "konamiId": 12753,
+      "name": "十二獣ラム",
+      "aliases": ["ラム"],
+      "attributes": {
+        "kinds": ["monster"],
+        "monsterTypes": ["effect"],
+        "race": "獣戦士族",
+        "attribute": "earth",
+        "level": 4,
+        "archetypes": ["十二獣"]
+      },
+      "revision": "1",
+      "evidenceIds": ["card-12753"],
+      "effects": []
+    },
+    {
+      "konamiId": 21780,
+      "name": "絢嵐たるスエン",
+      "aliases": ["スエン"],
+      "attributes": {
+        "kinds": ["monster"],
+        "monsterTypes": ["effect"],
+        "race": "獣戦士族",
+        "attribute": "wind",
+        "level": 3,
+        "archetypes": ["絢嵐"]
+      },
+      "revision": "1",
+      "evidenceIds": ["card-21780"],
+      "effects": []
+    }
+  ],
+  "evidence": [
+    {
+      "id": "card-12749",
+      "kind": "cardText",
+      "url": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12749",
+      "capturedOn": "2026-11-23",
+      "context": {"format": "OCG"},
+      "premises": [],
+      "isUnconfirmed": false,
+      "derivedFrom": []
+    },
+    {
+      "id": "supplement-12749",
+      "kind": "supplement",
+      "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12749&request_locale=ja",
+      "capturedOn": "2026-11-23",
+      "context": {"format": "OCG"},
+      "premises": [],
+      "isUnconfirmed": false,
+      "derivedFrom": []
+    },
+    {
+      "id": "card-12789",
+      "kind": "cardText",
+      "url": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12789",
+      "capturedOn": "2026-11-23",
+      "context": {"format": "OCG"},
+      "premises": [],
+      "isUnconfirmed": false,
+      "derivedFrom": []
+    },
+    {
+      "id": "supplement-12789",
+      "kind": "supplement",
+      "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12789&request_locale=ja",
+      "capturedOn": "2026-11-23",
+      "context": {"format": "OCG"},
+      "premises": [],
+      "isUnconfirmed": false,
+      "derivedFrom": []
+    },
+    {
+      "id": "card-12786",
+      "kind": "cardText",
+      "url": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12786",
+      "capturedOn": "2026-11-23",
+      "context": {"format": "OCG"},
+      "premises": [],
+      "isUnconfirmed": false,
+      "derivedFrom": []
+    },
+    {
+      "id": "supplement-12786",
+      "kind": "supplement",
+      "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12786&request_locale=ja",
+      "capturedOn": "2026-11-23",
+      "context": {"format": "OCG"},
+      "premises": [],
+      "isUnconfirmed": false,
+      "derivedFrom": []
+    },
+    {
+      "id": "card-12753",
+      "kind": "cardText",
+      "url": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12753",
+      "capturedOn": "2026-11-23",
+      "context": {"format": "OCG"},
+      "premises": [],
+      "isUnconfirmed": false,
+      "derivedFrom": []
+    },
+    {
+      "id": "card-21780",
+      "kind": "cardText",
+      "url": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21780",
+      "capturedOn": "2026-11-23",
+      "context": {"format": "OCG"},
+      "premises": [],
+      "isUnconfirmed": false,
+      "derivedFrom": []
+    },
+    {
+      "id": "qa-20082",
+      "kind": "officialQa",
+      "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20082&request_locale=ja",
+      "capturedOn": "2026-11-23",
+      "context": {"format": "OCG"},
+      "premises": [],
+      "isUnconfirmed": false,
+      "derivedFrom": []
+    }
+  ]
+}
