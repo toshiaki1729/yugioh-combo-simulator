@@ -98,6 +98,9 @@ function checkDependencies(archive: ReadArchive, path: RecordPath) {
     check(openingIds, branch.openingId, ['branches', i, 'openingId']);
     check(nodeIds, branch.tip, ['branches', i, 'tip']);
     if (branch.fork) check(nodeIds, branch.fork.nodeId, ['branches', i, 'fork', 'nodeId']);
+    if (branch.fork?.kind === 'choice' && branch.fork.alternativeNodeId) {
+      check(nodeIds, branch.fork.alternativeNodeId, ['branches', i, 'fork', 'alternativeNodeId']);
+    }
     if (branchKey(branch) === branchKey(index.baseline) && branch.tip !== index.baseline.tip) {
       const tip = [...path, 'index', 'baseline', 'tip'];
       diagnostics.push(fail('baseline-tip-mismatch', tip).diagnostic);

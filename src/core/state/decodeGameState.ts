@@ -39,6 +39,8 @@ const histories = {
   restrictions: uniqueArray(decodeActiveRestriction, entry => entry.id, ['id']),
 };
 const candidates = uniqueArray(instanceId, id => id);
+const decodeNegatedEffects = array(object({ occurrence: decodeFieldOccurrence, ...negationPeriod,
+  turn: optional(readPositive) }));
 const order = object({ knownTop: array(readCount), unordered: array(readCount),
   knownBottom: array(readCount) });
 const layouts = array(object({ domains: array(candidates), bindings: array(candidates),
@@ -67,8 +69,7 @@ const readState: Decoder<GameState> = object({
     chainId: optional(chainId), linkId: optional(linkId),
     usageTransitions: array(decodeUsageTransition) }), entry => entry.nodeId)),
   departedNegatedOccurrences: optional(uniqueArray(occurrenceId, id => id)),
-  ...histories, negatedEffects: array(object({ occurrence: decodeFieldOccurrence, ...negationPeriod,
-    turn: optional(readPositive) })),
+  ...histories, negatedEffects: decodeNegatedEffects,
   assumptions: strings, manualNodeIds: array(nodeId),
 });
 
@@ -174,4 +175,4 @@ const decodeGameState: Decoder<GameState> = (input, path = []) => {
   return result;
 };
 
-export { decodeGameState, decodePlayerState, histories };
+export { decodeGameState, decodeNegatedEffects, decodePlayerState, histories };

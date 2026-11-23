@@ -10,7 +10,7 @@ import {
 import {
   cardFields, decodeCardAttributes, decodeLocation, nonHandZones,
 } from '../state/decodeCards';
-import { histories } from '../state/decodeGameState';
+import { decodeNegatedEffects, histories } from '../state/decodeGameState';
 import type {
   Branch, BranchPremise, ForkPoint, Landing, LandingCard, MemoReference,
 } from './route';
@@ -24,7 +24,8 @@ const decodeBranchPremise: Decoder<BranchPremise> = variants('kind', {
   assumeAttributes: { instanceId, attributes: decodeCardAttributes },
 });
 
-const namedCard = { ...cardFields, owner: nullable(player), displayName: readString };
+const namedCard = { ...cardFields, owner: nullable(player), displayName: readString,
+  candidateInstances: optional(uniqueArray(instanceId, id => id)) };
 const handCard = object({
   ...namedCard, location: object({ zone: literals('hand'), player }), use: handUse,
 });
@@ -36,15 +37,27 @@ const decodeLandingCard: Decoder<LandingCard> = (input, path) => {
   }
   return otherCard(input, path);
 };
+const goal = optional(object({
+  description: readString, deadline: optional(readString),
+  result: literals('reached', 'unreached', 'unassessed'),
+}));
+const decodeBaseline = object({ id: branchId, revision: readString, tip: nodeId });
+const noteFields = { interruptionDetails: strings, unresolved: strings,
+  stopReason: optional(readString) };
 /** 着地点のカード・回数・制約・未確認条件を読む。 */
 const decodeLanding: Decoder<Landing> = object({
+  viewer: optional(player),
   cards: uniqueArray(decodeLandingCard, card => card.instanceId, ['instanceId']),
-  ...histories, manualNodeIds: array(nodeId), interruptionDetails: strings, unresolved: strings,
-  stopReason: optional(readString),
+  ...histories, ...noteFields, manualNodeIds: array(nodeId), goal,
+  criticalWindows: optional(array(windowId)),
+  negatedEffects: optional(decodeNegatedEffects),
+  baseline: optional(decodeBaseline),
 });
+const choiceKeys = { choiceKey: readString, clauseKey: optional(readString) };
+const decodeChoiceOrigin = object({ nodeId, ...choiceKeys });
 /** 応答の機会からの分岐か、選択による分岐かを区別する。 */
 const decodeForkPoint: Decoder<ForkPoint> = variants('kind', { nodeId }, {
-  window: { windowId }, choice: { choiceKey: readString },
+  window: { windowId }, choice: { ...choiceKeys, alternativeNodeId: optional(nodeId) },
 });
 /** 元のメモへの参照と、手順を記録したかどうかを読む。 */
 const decodeMemoReference: Decoder<MemoReference> = object({
@@ -53,14 +66,12 @@ const decodeMemoReference: Decoder<MemoReference> = object({
 /** 版・初手・分岐元・先端を一つのルートの記録として読む。 */
 const decodeBranch: Decoder<Branch> = object({
   id: branchId, revision: readString, openingId: readString, context: decodeRulesContext,
-  tip: nodeId, fork: nullable(decodeForkPoint), goal: optional(object({
-    description: readString, deadline: optional(readString),
-    result: literals('reached', 'unreached', 'unassessed'),
-  })),
+  tip: nodeId, fork: nullable(decodeForkPoint), goal,
   criticalWindows: array(windowId), memo: array(decodeMemoReference),
+  notes: optional(object(noteFields)),
 });
 
 export {
-  decodeBranch, decodeBranchPremise, decodeForkPoint, decodeLanding, decodeLandingCard,
-  decodeMemoReference,
+  decodeBaseline, decodeBranch, decodeBranchPremise, decodeChoiceOrigin, decodeForkPoint,
+  decodeLanding, decodeLandingCard, decodeMemoReference,
 };

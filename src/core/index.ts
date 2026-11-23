@@ -17,6 +17,10 @@ export {
   createFieldOccurrenceId, EXTRA_MONSTER_ZONE_COUNT, MAIN_MONSTER_ZONE_COUNT, SPELL_TRAP_ZONE_COUNT,
 } from './state/locations';
 export type * from './route/route';
+export { forkBranch, replayBranch, type ReplayedBranch } from './route/replayBranch';
+export { projectLanding } from './route/projectLanding';
+export { routeMessages } from './route/routeMessages';
+export { createRouteArchive } from './archive/createRouteArchive';
 export { queryDeckPresence, type DeckPresence } from './state/queryDeckPresence';
 export { MAX_IDENTITY_LAYOUTS } from './state/layoutBounds';
 export type * from './state/cards';

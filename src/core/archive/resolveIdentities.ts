@@ -42,7 +42,9 @@ export function resolveNodeIds(
   return nodes.map((node, i) => {
     let executable = payloads[i];
     let historical = views[i];
-    if (pairs[i] || !node.executable.ok || !node.historical.ok) return { executable, historical };
+    if (pairs[i] || !node.executable.ok || !node.historical.ok) {
+      return { ...node, executable, historical };
+    }
     const hasIndexedPayload = executable.ok && indexed.has(executable.value.id);
     const hasIndexedView = historical.ok && indexed.has(historical.value.nodeId);
     if (executable.ok && (!hasIndexedPayload || hasIndexedView)) {

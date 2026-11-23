@@ -3,7 +3,7 @@ import type { ChainId, LinkId, NodeId, Player } from '../identifiers';
 import type { Judgment } from '../judgment/judgment';
 import type { ProcessingMode } from '../manual/manual';
 import type { RecordedOperation, UsageTransition } from '../operations/operations';
-import type { BranchPremise, Landing, MemoReference } from '../route/route';
+import type { BranchPremise, ChoiceOrigin, Landing, MemoReference } from '../route/route';
 import type { ChainLink, OrderedTrigger, RecordedChoice, ResponseWindow } from './chain';
 
 /** 不適用や失敗は理由付きで保存し、部分的に実行した操作も残す。 */
@@ -44,6 +44,7 @@ export interface EvaluationVersions {
 export interface ExecutableNode {
   id: NodeId;
   parentId: NodeId | null;
+  choiceOrigin?: ChoiceOrigin;
   actor: Player;
   phase: Phase;
   lifecycle: LifecyclePoint;

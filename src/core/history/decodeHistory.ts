@@ -8,7 +8,9 @@ import { nodeId, outcomePhase, phase, player, strings } from '../decoding/vocabu
 import { decodeJudgment } from '../judgment/decodeJudgment';
 import { decodeProcessingMode } from '../manual/decodeProcessingMode';
 import { decodeClauseOperation, decodeUsageTransition } from '../operations/decodeOperations';
-import { decodeBranchPremise, decodeLanding, decodeMemoReference } from '../route/decodeRoute';
+import {
+  decodeBranchPremise, decodeChoiceOrigin, decodeLanding, decodeMemoReference,
+} from '../route/decodeRoute';
 import { decodeLifecyclePoint, decodeRecordedChoice } from './decodeChain';
 import type {
   ClauseOutcome, EvaluationVersions, ExecutableNode, HistoricalView, HistoryNode,
@@ -29,6 +31,7 @@ const decodeEvaluationVersions: Decoder<EvaluationVersions> = object({
 /** 当時の閲覧用記録から独立して、実行用の手順を読む。 */
 const decodeExecutableNode: Decoder<ExecutableNode> = object({
   id: nodeId, parentId: nullable(nodeId), actor: player, phase, lifecycle: decodeLifecyclePoint,
+  choiceOrigin: optional(decodeChoiceOrigin),
   processing: decodeProcessingMode, versions: decodeEvaluationVersions,
   premises: array(decodeBranchPremise),
   clauses: array(decodeClauseOutcome), usageTransitions: array(decodeUsageTransition),
@@ -44,6 +47,13 @@ export function readNodeParts(input: unknown, path: RecordPath) {
   const node = isObject(input) ? input : {};
   const executable = decodeExecutableNode(node.executable, [...path, 'executable']);
   const historical = decodeHistoricalView(node.historical, [...path, 'historical']);
+  if (!executable.ok && isObject(node.executable)) {
+    const id = nodeId(node.executable.id);
+    const parent = nullable(nodeId)(node.executable.parentId);
+    if (id.ok && parent.ok && (!historical.ok || historical.value.nodeId === id.value)) {
+      return { executable, historical, ancestry: { id: id.value, parentId: parent.value } };
+    }
+  }
   return { executable, historical };
 }
 

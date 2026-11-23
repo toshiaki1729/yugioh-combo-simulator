@@ -23,7 +23,8 @@ export interface ReadArchive {
   openings: DecodeResult<Opening>[];
   branches: DecodeResult<Branch>[];
   evidence: DecodeResult<Evidence>[];
-  nodes: { executable: DecodeResult<ExecutableNode>; historical: DecodeResult<HistoricalView> }[];
+  nodes: { executable: DecodeResult<ExecutableNode>; historical: DecodeResult<HistoricalView>;
+    ancestry?: Pick<ExecutableNode, 'id' | 'parentId'> }[];
 }
 
 function readEntries<T>(

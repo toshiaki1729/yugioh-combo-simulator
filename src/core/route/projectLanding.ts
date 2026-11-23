@@ -1,0 +1,78 @@
+import type { Catalog } from '../catalog/definitions';
+import type { InstanceId, NodeId, Player } from '../identifiers';
+import type { CardIdentity } from '../state/cards';
+import type { GameState } from '../state/gameState';
+import { getCandidates } from '../state/instanceAssignments';
+import type { ReplayedBranch } from './replayBranch';
+import type { BaselineReference, Landing, LandingCard } from './route';
+import { routeMessages } from './routeMessages';
+
+function projectCards(state: GameState, catalog: Catalog, viewer: Player) {
+  const cards: LandingCard[] = [];
+  const originals = state.identitySources ?? state.cards;
+  const sources = new Map(originals.map(card => [card.instanceId, card]));
+  const occupied = new Set(state.cards.map(card => card.instanceId));
+  for (const entry of state.cards) {
+    const { location, knownTo } = entry;
+    if (location.zone === 'deck' || location.zone === 'side'
+      || (location.zone === 'extra' && location.face === 'down')) continue;
+    const candidates = getCandidates(entry, viewer);
+    const owners = new Set(candidates.map(id => sources.get(id)?.owner));
+    const owner = owners.size === 1 ? sources.get(candidates[0])?.owner ?? null : null;
+    const first = sources.get(candidates[0])?.identity;
+    let identity: CardIdentity = { kind: 'unresolved', candidates };
+    const isVisible = knownTo.includes(viewer);
+    if (isVisible && candidates.length === 1 && first) identity = first;
+    else if (first?.kind === 'known' && candidates.every(id => {
+      const source = sources.get(id);
+      return (isVisible || source?.owner === viewer) && source?.identity.kind === 'known'
+        && source.identity.konamiId === first.konamiId;
+    })) identity = first;
+    const displayName = identity.kind === 'known'
+      ? catalog.cards.find(card => card.konamiId === identity.konamiId)?.name
+        ?? `CID ${identity.konamiId}`
+      : routeMessages['unknown-card-name'];
+    let instanceId = entry.instanceId;
+    if (!isVisible && candidates.length > 1 && sources.has(instanceId)) {
+      let handle: InstanceId = `instance:landing-${cards.length}`;
+      while (occupied.has(handle)) handle = `${handle}:`;
+      occupied.add(handle);
+      instanceId = handle;
+    }
+    const card = { instanceId, identity, owner, displayName,
+      ...(identity.kind !== 'unresolved' && (candidates.length > 1 || candidates[0] !== instanceId)
+        && { candidateInstances: candidates }) };
+    if (location.zone === 'hand') {
+      cards.push({ ...card, location, use: state.reserved.includes(entry.instanceId)
+        ? 'reserved' : 'available' });
+    } else {
+      const projected = location.zone === 'banished' && !isVisible ? { ...location, player: owner }
+        : location;
+      cards.push({ ...card, location: projected });
+    }
+  }
+  return cards;
+}
+
+/** 比較に使う所在と記録者の注記を取り出し、各カードの正体は指定した側の知識で示す。 */
+export function projectLanding({ state, branch, path }: ReplayedBranch, baseline: BaselineReference,
+  catalog: Catalog, viewer: Player = 'self') {
+  const cards = projectCards(state, catalog, viewer);
+  const manualNodeIds: NodeId[] = [];
+  const unresolved = new Set(branch.notes?.unresolved);
+  for (const { id, processing } of path) {
+    if (processing.mode !== 'manual') continue;
+    manualNodeIds.push(id);
+    processing.remainingUnknowns.forEach(note => unresolved.add(note));
+  }
+  // 比較に含めるのは消費した回数だけ。解決待ちのリンクの仮押さえは盤面に残す。
+  const usages = state.usages.filter(usage => usage.consumed > 0)
+    .map(({ subject, turn, consumed }) => ({ subject, turn, consumed, reservations: [] }));
+  return { viewer, cards, usages, declarations: state.declarations,
+    restrictions: state.restrictions, negatedEffects: state.negatedEffects, manualNodeIds,
+    interruptionDetails: branch.notes?.interruptionDetails ?? [], unresolved: [...unresolved],
+    ...(branch.notes?.stopReason !== undefined && { stopReason: branch.notes.stopReason }),
+    ...(branch.goal && { goal: branch.goal }), criticalWindows: branch.criticalWindows,
+    baseline: { id: baseline.id, revision: baseline.revision, tip: baseline.tip },
+  } satisfies Landing;
+}

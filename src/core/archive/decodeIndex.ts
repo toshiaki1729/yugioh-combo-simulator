@@ -3,9 +3,10 @@ import { decodeRulesContext } from '../catalog/decodeEvidence';
 import { decodeDeckReference } from '../deck/decodeDeck';
 import type { DeckReference } from '../deck/deck';
 import type { Decoder } from '../decoding/decoder';
-import { object, readString, uniqueArray } from '../decoding/decoder';
+import { object, optional, readString, uniqueArray } from '../decoding/decoder';
 import { fail } from '../decoding/messages';
 import { branchId, nodeId } from '../decoding/vocabulary';
+import { decodeBaseline } from '../route/decodeRoute';
 
 const SAVE_FORMAT_VERSION = '1';
 const version: Decoder<string> = (input, path = []) => input === SAVE_FORMAT_VERSION
@@ -25,7 +26,9 @@ const decodeArchiveIndex: Decoder<ArchiveIndex> = object({
   decks: uniqueArray(decodeDeckReference, deckKey, ['revision']),
   openingIds: uniqueArray(readString, id => id), nodeIds: uniqueArray(nodeId, id => id),
   branches: uniqueArray(object({ id: branchId, revision: readString }), branchKey, ['revision']),
-  baseline: object({ id: branchId, revision: readString, tip: nodeId }),
+  baseline: decodeBaseline,
+  rootOpenings: optional(uniqueArray(object({ nodeId, openingId: readString }),
+    entry => entry.nodeId, ['nodeId'])),
 });
 
-export { branchKey, deckKey, decodeArchiveIndex };
+export { branchKey, deckKey, decodeArchiveIndex, SAVE_FORMAT_VERSION };

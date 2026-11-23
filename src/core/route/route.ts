@@ -1,7 +1,7 @@
 import type { Condition } from '../catalog/definitions';
 import type { RulesContext } from '../catalog/evidence';
 import type { HandUse } from '../deck/deck';
-import type { BranchId, InstanceId, NodeId, WindowId } from '../identifiers';
+import type { BranchId, InstanceId, NodeId, Player, WindowId } from '../identifiers';
 import type { GameState } from '../state/gameState';
 import type { CardAttributes, CardInstance, Location } from '../state/cards';
 
@@ -20,28 +20,46 @@ type HandLocation = Extract<Location, { zone: 'hand' }>;
 
 /** 手札の使用可否は表示名と独立して保存する。 */
 export type LandingCard = Pick<CardInstance, 'instanceId' | 'identity'>
-  & { owner: GameState['cards'][number]['owner']; displayName: string } & (
+  & { owner: GameState['cards'][number]['owner']; displayName: string;
+      /** 結果の枠と、その視点で候補に残る元の個体を区別する。 */
+      candidateInstances?: readonly InstanceId[] } & (
   | { location: HandLocation; use: HandUse }
   | { location: Exclude<Location, HandLocation>; use?: never }
 );
 
 /** 当時の表示名を含めて、現在のカード定義がなくても着地点を読めるようにする。 */
 export interface Landing {
+  viewer?: Player;
   cards: readonly LandingCard[];
   usages: GameState['usages'];
   declarations: GameState['declarations'];
   restrictions: GameState['restrictions'];
+  negatedEffects?: GameState['negatedEffects'];
   manualNodeIds: readonly NodeId[];
   interruptionDetails: readonly string[];
   unresolved: readonly string[];
   stopReason?: string;
+  goal?: Branch['goal'];
+  criticalWindows?: readonly WindowId[];
+  baseline?: BaselineReference;
+}
+
+/** 比較元のルートは、同じ識別子の改訂後にも当時の先端を指す。 */
+export type BaselineReference = Pick<Branch, 'id' | 'revision' | 'tip'>;
+
+/** 選択を変えた手順を後の分岐でも元の選択と照合するための参照。 */
+export interface ChoiceOrigin {
+  nodeId: NodeId;
+  choiceKey: string;
+  clauseKey?: string;
 }
 
 /** 節点の親子関係と、比較のために選んだ分岐点を分ける。 */
-export type ForkPoint = { nodeId: NodeId } & (
-  | { kind: 'window'; windowId: WindowId }
-  | { kind: 'choice'; choiceKey: string }
-);
+export type ForkPoint =
+  | { kind: 'window'; nodeId: NodeId; windowId: WindowId }
+  | (ChoiceOrigin & { kind: 'choice';
+      /** nodeId は元の選択を指し、別の選択を確定した一手をこちらに残す。 */
+      alternativeNodeId?: NodeId });
 
 /** メモの番号は実行する節点の識別子とは独立している。 */
 export interface MemoReference {
@@ -61,4 +79,5 @@ export interface Branch {
   goal?: { description: string; deadline?: string; result: 'reached' | 'unreached' | 'unassessed' };
   criticalWindows: readonly WindowId[];
   memo: readonly MemoReference[];
+  notes?: Pick<Landing, 'interruptionDetails' | 'unresolved' | 'stopReason'>;
 }
