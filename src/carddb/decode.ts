@@ -2,11 +2,11 @@ import type { CardData, CardDbFile } from './types';
 import vocabulary from './vocabulary.json';
 
 const messages = {
-  'invalid-card-file': 'cards.ja.json のファイル形式を読み取れません。',
+  'invalid-card-file': 'cards.ja.json のファイル形式が正しくありません。',
   'invalid-card-id': (position: number) =>
     `cards.ja.json の ${position} 件目のカードから CID を読み取れません。`,
   'invalid-card-field': (cid: number, field: string) =>
-    `cards.ja.json のカード（CID ${cid}）の「${field}」を読み取れません。`,
+    `cards.ja.json のカード（CID ${cid}）から「${field}」を読み取れません。`,
   'duplicate-card-id': (cid: number) => `cards.ja.json で CID ${cid} が重複しています。`,
 };
 

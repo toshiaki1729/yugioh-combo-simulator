@@ -12,7 +12,7 @@ describe('decodeCardDb', () => {
     for (const value of [null, [], { ...header, cards: {} }, { ...header, version: 2, cards: [] },
       { ...header, generatedAt: 1, cards: [] }]) {
       expect(decodeCardDb(value)).toEqual({
-        ok: false, code: 'invalid-card-file', reason: 'cards.ja.json のファイル形式を読み取れません。',
+        ok: false, code: 'invalid-card-file', reason: 'cards.ja.json のファイル形式が正しくありません。',
       });
     }
   });
@@ -37,7 +37,7 @@ describe('decodeCardDb', () => {
       const result = decodeCardDb({ ...header, cards: [{ ...card(15, 'カード'), [field]: value }] });
       expect(result).toEqual({
         ok: false, code: 'invalid-card-field',
-        reason: `cards.ja.json のカード（CID 15）の「${field}」を読み取れません。`,
+        reason: `cards.ja.json のカード（CID 15）から「${field}」を読み取れません。`,
       });
     }
   });

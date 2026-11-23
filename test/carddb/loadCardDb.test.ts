@@ -55,7 +55,7 @@ describe('loadCardDb', () => {
     const { fetchFile } = respondWith(JSON.stringify({ ...file, cards: [card] }));
     expect(await loadCardDb(fetchFile)).toEqual({
       ok: false, code: 'invalid-card-field',
-      reason: 'cards.ja.json のカード（CID 10）の「level」を読み取れません。',
+      reason: 'cards.ja.json のカード（CID 10）から「level」を読み取れません。',
     });
   });
 });
