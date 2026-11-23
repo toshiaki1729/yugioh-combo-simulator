@@ -20,7 +20,12 @@ export const deck: DeckVersion = {
 
 const drawEffect = { ...effect, timing: { phases: ['main1'], opportunity: 'open' }, usage: [],
   evidenceIds: [], conditions: [], clauses: [{ key: 'draw', phase: 'resolution', isMandatory: true,
-    choices: [], evidenceId: 'example', capability: 'supported', action: { kind: 'draw', count: 1 } }] };
+    choices: [], evidenceId: 'example', capability: 'supported', action: { kind: 'draw', count: 1 } },
+    { key: 'search', phase: 'resolution', isMandatory: false, evidenceId: 'example', capability: 'supported',
+      choices: [{ key: 'mode', kind: 'option', optionKeys: ['add', 'other'] }, { key: 'target', kind: 'cards',
+        minimum: 1, maximum: 1, selector: { side: 'actor', zones: ['deck'] } }],
+      action: { kind: 'move', reason: 'addToHand', cause: 'effect', to: 'hand',
+        selector: { side: 'actor', zones: ['deck'] } } }] };
 export const answerEffect = { ...effect, effectKey: 'answer' };
 const answerDefinition = { ...drawEffect, ...answerEffect,
   timing: { phases: ['main1'], opportunity: 'response' }, conditions: [{ kind: 'respondsTo', operations: ['draw'] }],

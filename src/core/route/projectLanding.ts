@@ -5,7 +5,7 @@ import type { GameState } from '../state/gameState';
 import { getCandidates } from '../state/instanceAssignments';
 import type { ReplayedBranch } from './replayBranch';
 import type { BaselineReference, Landing, LandingCard } from './route';
-import { routeMessages } from './routeMessages';
+import { describeAttributePremise, routeMessages } from './routeMessages';
 
 function projectCards(state: GameState, catalog: Catalog, viewer: Player) {
   const cards: LandingCard[] = [];
@@ -60,7 +60,12 @@ export function projectLanding({ state, branch, path }: ReplayedBranch, baseline
   const cards = projectCards(state, catalog, viewer);
   const manualNodeIds: NodeId[] = [];
   const unresolved = new Set(branch.notes?.unresolved);
-  for (const { id, processing } of path) {
+  for (const { id, processing, premises } of path) {
+    for (const premise of premises) {
+      if (premise.kind === 'assumeAttributes') {
+        describeAttributePremise(premise).forEach(note => unresolved.add(note));
+      }
+    }
     if (processing.mode !== 'manual') continue;
     manualNodeIds.push(id);
     processing.remainingUnknowns.forEach(note => unresolved.add(note));

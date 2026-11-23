@@ -79,9 +79,15 @@ function resolveTrapChain() {
   const node = response(first, 'trap');
   const definition: EffectDefinition = { ...effect, konamiId: 90004, domain: 'spellTrap', requiresSourceCleanup: true,
     timing: { phases: ['main1'], opportunity: 'response' }, conditions: [], usage: [], evidenceIds: [], clauses: [{
-      key: 'negate', phase: 'resolution', isMandatory: true, capability: 'supported', choices: [], evidenceId: 'rule',
+      key: 'negate', phase: 'resolution', isMandatory: false, capability: 'supported', choices: [], evidenceId: 'rule',
       action: { kind: 'negateInstance', selector: { side: 'other', zones: ['monster'] },
-        duration: 'endOfTurn', resetsWhenFaceDown: true } }] };
+        duration: 'endOfTurn', resetsWhenFaceDown: true } },
+      { key: 'activate', phase: 'activation', isMandatory: true, capability: 'supported', choices: [], evidenceId: 'rule',
+        action: { kind: 'move', selector: { side: 'actor', zones: ['hand'] }, reason: 'place', cause: 'rule', to: 'spellTrap' } },
+      { key: 'leave', phase: 'resolution', isMandatory: false, capability: 'supported', choices: [], evidenceId: 'rule',
+        action: { kind: 'move', selector: { side: 'actor', zones: ['spellTrap'] }, reason: 'send', cause: 'effect', to: 'graveyard' } },
+      { key: 'return', phase: 'resolution', isMandatory: false, capability: 'supported', choices: [], evidenceId: 'rule',
+        action: { kind: 'move', selector: { side: 'actor', zones: ['graveyard'] }, reason: 'place', cause: 'effect', to: 'spellTrap' } }] };
   const decoded = decodeCatalog({ evidence: [], cards: [...context.catalog.cards, { konamiId: 90004, name: 'Trap',
     revision: '1', attributes: { kinds: ['trap'] }, effects: [definition], aliases: [], evidenceIds: [] }] });
   if (!decoded.ok) throw new Error(decoded.diagnostic.reason);
@@ -135,7 +141,7 @@ it('binds cleanup to both the instance and its still-outstanding field occurrenc
     expect(applyNode(last, { ...end, clauses: [clause('cleanup', 'chainClose', invalid)] }, catalog))
       .toMatchObject({ ok: false, diagnostic: { code: 'chain-cleanup-unbound' } });
   }
-  const moved = resolve(pass(two), [clause('return', 'resolution', { ...send, cause: 'effect' },
+  const moved = resolve(pass(two), [clause('leave', 'resolution', { ...send, cause: 'effect' }), clause('return', 'resolution',
     move({ ...trap, location: to }, later, 'place', 'effect'))], catalog).value;
   const returned = resolve(moved, [], catalog).value;
   expect(commit(returned, end, catalog).value.cards.find(card => card.instanceId === trap.instanceId)?.location).toEqual(later);

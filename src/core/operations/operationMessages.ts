@@ -5,7 +5,37 @@ import {
   EXTRA_MONSTER_ZONE_COUNT, MAIN_MONSTER_ZONE_COUNT, SPELL_TRAP_ZONE_COUNT,
 } from '../state/locations';
 
+const facts: Record<string, string> = {
+  side: 'どちらのプレイヤーの側にあるか', face: '表側か裏側か', konamiIds: 'カード名',
+  kinds: 'カードの種類', monsterTypes: 'モンスターの種類', hasCompleteMonsterTypes: 'モンスターの種類',
+  archetypes: '属するテーマ', race: '種族', attribute: '属性', level: 'レベル', rank: 'ランク',
+  linkArrows: 'リンクマーカー', effectSource: '効果の発動元', triggerSource: '誘発のきっかけになったカード',
+  declaredName: '宣言したカード名',
+};
+
+/** 自由記述のない仮定でも、属性の名前と値を表示する。 */
+export function describeAttribute(key: string,
+  value: string | number | boolean | readonly string[]) {
+  const names = new Map([['spell', '魔法'], ['trap', '罠'], ['monster', 'モンスター']]);
+  let text = String(value);
+  if (Array.isArray(value)) {
+    text = value.map(entry => key === 'kinds' ? names.get(entry) ?? entry : entry).join('・');
+  }
+  return `${facts[key]}を「${text}」`;
+}
+
+/** 不足している情報を、選んだ個体と一緒に示す。 */
+export function describeUnknownFact(id: string, fact: string) {
+  return `カード（${id}）について、${facts[fact]}を確認できません。`;
+}
+
 const messages = {
+  'selector-fact-unknown': (description: string) => description,
+  'selector-mismatch': (id: string) => `カード（${id}）は効果で指定された選択条件を満たしません。`,
+  'reserved-summon-material': (id: string) => `初手で使用しないと指定したカード（${id}）は召喚の素材に使えません。`,
+  'reserved-hand-cost': (id: string) => `初手で使用しないと指定したカード（${id}）はコストに使えません。`,
+  'replacement-mismatch': (id: string) => `カード（${id}）を捨てた後の行き先か表示形式が、根拠に記載された効果と合いません。`,
+  'replacement-not-evaluated': (id: string) => `カード（${id}）を捨てる際に、墓地へ送る代わりに除外する効果が適用されていたかは自動で判定していません。`,
   'layout-history-unknown': (id: string) => `候補の組み合わせが多いため、記録（${id}）と個体の対応を確認できません。`,
   'placement-selector-unknown': (id: string) => `カード（${id}）が移動する効果の指定条件を満たすか分かりません。`,
   'card-owner-unknown': (id: string) => `カード（${id}）の持ち主が分かりません。`,
@@ -51,7 +81,7 @@ const messages = {
   'duel-ended': () => 'LP が 0 になったため、これ以上操作できません。',
 } as const;
 
-type FailureStatus = Extract<JudgmentStatus, '情報不足' | '自動判定未対応' | 'ルール上不可能'>;
+type FailureStatus = Extract<JudgmentStatus, '情報不足' | '自動判定未対応' | 'ルール上不可能' | '条件を満たさない'>;
 
 /** 操作を適用できなかった箇所と判定。 */
 export interface OperationFailure {
@@ -69,7 +99,9 @@ export function failOperation(
   if (code === 'replacement-evidence-missing' || code === 'monster-treatment-unconfirmed') {
     status = '情報不足';
   }
-  if (code === 'operation-unsupported') status = '自動判定未対応';
+  if (code === 'selector-mismatch' || code === 'reserved-hand-cost'
+    || code === 'reserved-summon-material') status = '条件を満たさない';
+  if (code === 'operation-unsupported' || code === 'replacement-not-evaluated') status = '自動判定未対応';
   const reason = messages[code](description);
   return { ok: false, status, diagnostic: { code, reason, detail, path } };
 }

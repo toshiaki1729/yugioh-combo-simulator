@@ -17,7 +17,8 @@ export {
   createFieldOccurrenceId, EXTRA_MONSTER_ZONE_COUNT, MAIN_MONSTER_ZONE_COUNT, SPELL_TRAP_ZONE_COUNT,
 } from './state/locations';
 export type * from './route/route';
-export { forkBranch, replayBranch, type ReplayedBranch } from './route/replayBranch';
+export { forkBranch, replayBranch, type ReplayedBranch, type BranchReplayResult }
+  from './route/replayBranch';
 export { projectLanding } from './route/projectLanding';
 export { routeMessages } from './route/routeMessages';
 export { createRouteArchive } from './archive/createRouteArchive';

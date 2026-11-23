@@ -1,5 +1,8 @@
-import type { Catalog, EffectReference } from '../catalog/definitions';
-import { matchCardAttributes } from '../state/cardProperties';
+import type { Catalog, EffectReference, Selector } from '../catalog/definitions';
+import { checkSelector } from '../judgment/checkSelector';
+import type { GameState } from '../state/gameState';
+import type { ChainLink } from '../history/chain';
+import { matchesRecord } from '../decoding/recordEquality';
 import { failOperation } from './operationMessages';
 import type { Player } from '../identifiers';
 import type { CardInstance, LocatedCard } from '../state/cards';
@@ -17,35 +20,34 @@ export function findEffectClause(catalog: Catalog, effect: EffectReference, clau
   return findEffectDefinition(catalog, effect)?.clauses.find(entry => entry.key === clauseKey);
 }
 
+/** 効果による例外を、実際に処理しているリンクと照合する。 */
+export function checkDirectedSelector(state: GameState,
+  card: Pick<CardInstance, 'identity'> & LocatedCard,
+  catalog: Catalog, selector: Selector, effect: EffectReference, link?: ChainLink, actor?: Player) {
+  if (selector.relation === 'effectSource' && effect.domain !== 'granted'
+    && card.identity.kind === 'known' && card.identity.konamiId !== effect.konamiId) {
+    return failOperation('selector-mismatch', card.instanceId);
+  }
+  if (link && !matchesRecord(effect, link.effect)) {
+    return failOperation('selector-mismatch', card.instanceId);
+  }
+  return checkSelector(state, selector, card, catalog, link?.actor ?? actor, link?.source);
+}
+
 /** エクストラモンスターゾーンへの移動を明示する効果だけを例外として認める。 */
-export function checkExtraPlacement(
+export function checkExtraPlacement(state: GameState,
   card: Pick<CardInstance, 'identity'> & LocatedCard, catalog: Catalog,
-  placement?: { effect: EffectReference; clauseKey: string; actor?: Player },
+  placement?: { effect: EffectReference; clauseKey: string; actor?: Player }, link?: ChainLink,
 ) {
   const invalid = () => failOperation('move-action-invalid', card.instanceId);
-  if (!placement) return invalid();
+  if (!placement || (placement.actor && link && placement.actor !== link.actor)) return invalid();
   const clause = findEffectClause(catalog, placement.effect, placement.clauseKey);
   if (clause?.capability !== 'supported') return invalid();
   const action = clause.action;
   if (action.kind !== 'move' || action.to !== 'extraMonster' || action.reason !== 'place'
-    || action.cause !== 'effect' || !action.selector.zones.includes(card.location.zone)) {
-    return invalid();
-  }
-  const { attributes, konamiIds, relation, face, side } = action.selector;
-  const checks: (boolean | undefined)[] = [];
-  if (face) checks.push('face' in card.location ? card.location.face === face : undefined);
-  if (attributes) checks.push(matchCardAttributes(card.identity, attributes, catalog));
-  const cid = card.identity.kind === 'known' ? card.identity.konamiId : undefined;
-  if (konamiIds) checks.push(cid === undefined ? undefined : konamiIds.includes(cid));
-  if (relation === 'effectSource') checks.push(cid === undefined ? undefined
-    : cid === placement.effect.konamiId);
-  else if (relation) checks.push(undefined);
-  const controller = 'controller' in card.location ? card.location.controller : undefined;
-  const actor = placement.actor ?? (relation === 'effectSource' ? controller : undefined);
-  if (side !== 'either') checks.push(actor && controller
-    ? (actor === controller) === (side === 'actor') : undefined);
-  if (checks.includes(false)) return invalid();
-  if (checks.includes(undefined)) {
-    return failOperation('placement-selector-unknown', card.instanceId);
-  }
+    || action.cause !== 'effect') return invalid();
+  const failure = checkDirectedSelector(state, card, catalog, action.selector,
+    placement.effect, link, placement.actor);
+  if (failure?.status === '条件を満たさない') return invalid();
+  return failure;
 }

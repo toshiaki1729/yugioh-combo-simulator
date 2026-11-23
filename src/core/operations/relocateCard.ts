@@ -1,3 +1,4 @@
+import type { ChainLink } from '../history/chain';
 import type { Catalog, MoveReason } from '../catalog/definitions';
 import type { InstanceId, Player } from '../identifiers';
 import type { DeckKnowledge, RecordedOperation } from './operations';
@@ -125,7 +126,8 @@ function commitLocation(state: GameState, card: StateCard, to: Location, isDeckT
 export function relocateCard(
   state: GameState, source: LocatedCard, to: Location, reason: MoveReason | 'summon',
   catalog: Catalog,
-  options: MoveOptions & { incomingHost?: FieldOccurrence; isDeckTop?: boolean } = {},
+  options: MoveOptions & { incomingHost?: FieldOccurrence; isDeckTop?: boolean;
+    link?: ChainLink } = {},
 ) {
   const isPrivate = to.zone === 'hand' || to.zone === 'deck'
     || ('face' in to && to.face === 'down');
@@ -149,7 +151,7 @@ export function relocateCard(
     && !(isField(card.location) && sharesSlot(card.location, to))) {
     const evidence = reason === 'place' && options.cause === 'effect' ? options.placementEffect
       : undefined;
-    const failure = checkExtraPlacement(card, catalog, evidence);
+    const failure = checkExtraPlacement(state, card, catalog, evidence, options.link);
     if (failure) return failure;
   }
   if (isField(to)) {

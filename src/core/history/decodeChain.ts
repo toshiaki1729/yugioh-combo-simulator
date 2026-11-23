@@ -44,7 +44,10 @@ const chainEntry = variants('status', {
   cleanupSource: optional(decodeFieldOccurrence),
   respondsTo: optional(decodeResponseWindow),
   activationChoices: optional(array(object({ clauseKey: readString,
-    choices: array(decodeRecordedChoice) }))),
+    effect: optional(decodeEffectReference), choices: array(decodeRecordedChoice),
+    targetLocations: optional(uniqueArray(decodeLocatedCard, card => card.instanceId,
+      ['instanceId'])) }))),
+  appliedActivationClauses: optional(array(readString)),
 }, {
   pending: {}, activationNegated: {}, effectNegated: {},
   resolved: { resolution: optional(literals('normal', 'activationNegated', 'effectNegated',

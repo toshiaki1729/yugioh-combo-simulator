@@ -55,7 +55,7 @@ export type RecordedOperation =
           placementEffect: { effect: EffectReference; clauseKey: string; actor?: Player };
           replacedBy?: never }
       | { reason: 'discard'; to: Location & { zone: 'banished' }; placementEffect?: never;
-          replacedBy: { cause: 'effect'; evidenceId: string } }
+          replacedBy: { cause: 'effect'; evidenceId: string; effect?: EffectReference } }
     ))
   | ({ kind: 'summon'; card: LocatedCard; to: FieldPlacement;
       materials: readonly { card: LocatedCard; to: Location }[] }

@@ -36,18 +36,25 @@ const decodeRestrictionDefinition: Decoder<RestrictionDefinition> = variants('ac
 }, { summon: { methods: optional(array(summonMethod)) }, activate: {}, move: {} });
 
 const selected = { selector: decodeSelector };
+const relativeSide = optional(literals('actor', 'other'));
+const summonFields = {
+  ...selected, destinationSide: relativeSide,
+  materials: optional(object({ choiceKey: readString, to: zone, face: optional(face) })),
+};
 const actions = {
-  move: { ...selected, to: zone, reason: moveReason, cause: moveCause },
-  summon: { ...selected, method: summonMethod },
+  move: { ...selected, to: zone, reason: moveReason, cause: moveCause,
+    destinationSide: relativeSide },
+  summon: { ...summonFields, method: summonMethod },
   attach: selected, detach: selected,
   reveal: selected, draw: { count: readPositive }, banishTop: { count: readPositive },
-  shuffle: {}, declareName: {}, negateActivation: {}, negateEffect: {},
-  negateInstance: { ...selected, ...negationPeriod }, payLifePoints: { amount: readPositive },
+  choose: {}, shuffle: {}, declareName: {}, negateActivation: {}, negateEffect: {},
+  negateInstance: { ...selected, ...negationPeriod },
+  payLifePoints: { amount: readPositive, payer: relativeSide },
   restrict: { restriction: decodeRestrictionDefinition },
 };
 /** 節の処理に固有の引数を読む。 */
 const decodeClauseAction: Decoder<ClauseAction> = withSummonTreatments(
-  variants('kind', {}, actions), selected, literals('effect'),
+  variants('kind', {}, actions), summonFields, literals('effect'),
 );
 const actionKind = literals(...Object.keys(actions) as (keyof typeof actions)[]);
 const cardChoice = { ...selected, minimum: readCount, maximum: readCount };
@@ -70,7 +77,7 @@ const decodeChoiceDefinition: Decoder<ChoiceDefinition> = (input, path = []) => 
 /** 自動判定未対応の節でも出典と原文を残す。 */
 const decodeEffectClause: Decoder<EffectClause> = variants('capability', {
   key: readString, phase: clausePhase, isMandatory: readBoolean,
-  requiresApplied: optional(readString),
+  requiresApplied: optional(readString), subjectChoice: optional(readString),
   whenOption: optional(object({ choiceKey: readString, optionKey: readString })),
   choices: uniqueArray(decodeChoiceDefinition, choice => choice.key, ['key']),
   evidenceId: readString,
@@ -128,9 +135,9 @@ const decodeCondition: Decoder<Condition> = (input, path = []) => {
   return { ok: true, value: roots[0] };
 };
 
-/** 効果の版ごとにタイミング・節・回数制限を読む。 */
-const decodeEffectDefinition: Decoder<EffectDefinition> = object({
+const effectRecord = object({
   requiresSourceCleanup: optional(readBoolean),
+  discardReplacement: optional(object({ to: literals('banished'), face, evidenceId: readString })),
   ...effectFields, timing: object({
     phases: array(phase),
     opportunity: literals('open', 'trigger', 'response', 'continuous', 'procedure'),
@@ -139,6 +146,42 @@ const decodeEffectDefinition: Decoder<EffectDefinition> = object({
     ['key']),
   usage: uniqueArray(decodeUsagePolicy, policy => policy.key, ['key']), evidenceIds: strings,
 });
+
+function canReferencePhase(from: EffectClause['phase'], at: EffectClause['phase']) {
+  return from === at || (from === 'activation' && at === 'resolution');
+}
+
+/** 解決後の結果は発動時に使えない。選択肢は同じ節で選んだものも参照できる。 */
+const decodeEffectDefinition: Decoder<EffectDefinition> = (input, path = []) => {
+  const result = effectRecord(input, path);
+  if (!result.ok) return result;
+  const earlier = new Map<string, EffectClause>();
+  for (const [index, clause] of result.value.clauses.entries()) {
+    if (clause.requiresApplied !== undefined) {
+      const prior = earlier.get(clause.requiresApplied);
+      if (!prior || !canReferencePhase(prior.phase, clause.phase)) {
+        return fail('clause-prerequisite-invalid', [...path, 'clauses', index, 'requiresApplied'],
+          clause.requiresApplied);
+      }
+    }
+    earlier.set(clause.key, clause);
+    if (clause.whenOption) {
+      const { choiceKey, optionKey } = clause.whenOption;
+      const available = [...earlier.values()].filter(entry =>
+        canReferencePhase(entry.phase, clause.phase));
+      const choices = available.flatMap(entry => entry.choices)
+        .filter(choice => choice.key === choiceKey);
+      const position = [...path, 'clauses', index, 'whenOption'];
+      if (choices.length !== 1 || choices[0].kind !== 'option') {
+        return fail('option-choice-invalid', [...position, 'choiceKey'], choiceKey);
+      }
+      if (!choices[0].optionKeys.includes(optionKey)) {
+        return fail('invalid-choice', [...position, 'optionKey'], choices[0].optionKeys.join('、'));
+      }
+    }
+  }
+  return result;
+};
 
 const card = object({
   konamiId: readPositive, name: readString, aliases: strings, attributes: decodeCardAttributes,

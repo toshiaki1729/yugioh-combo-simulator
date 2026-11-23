@@ -37,6 +37,14 @@ export interface OrderedTrigger {
   effect: EffectReference;
 }
 
+/** 解決時に参照する選択と、各対象を選んだ時点の所在。 */
+export interface ActivationChoices {
+  clauseKey: string;
+  effect?: EffectReference;
+  choices: readonly RecordedChoice[];
+  targetLocations?: readonly LocatedCard[];
+}
+
 /** 解決を記録した後も、発動の無効と効果の無効を区別する。 */
 export interface ChainState {
   id: ChainId;
@@ -44,7 +52,8 @@ export interface ChainState {
     link: ChainLink;
     cleanupSource?: FieldOccurrence;
     respondsTo?: ResponseWindow;
-    activationChoices?: readonly { clauseKey: string; choices: readonly RecordedChoice[] }[];
+    appliedActivationClauses?: readonly string[];
+    activationChoices?: readonly ActivationChoices[];
   } & (
     | { status: 'pending' | 'activationNegated' | 'effectNegated'; resolution?: never }
     | { status: 'resolved'; resolution?: LinkResolution }

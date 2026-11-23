@@ -1,0 +1,187 @@
+import type { Catalog, EffectClause, EffectDefinition } from '../catalog/definitions';
+import type { Diagnostic, Judgment } from '../judgment/judgment';
+import { findEffectDefinition } from '../operations/effectPlacement';
+import { failOperation, describeUnknownFact, type OperationFailure }
+  from '../operations/operationMessages';
+import type { GameState } from '../state/gameState';
+import { checkBindingReferences } from './bindingReferences';
+import { checkChoiceShape, checkQuantity } from './bindActions';
+import type { ClauseOutcome, ExecutableNode } from './history';
+import { describeActivation, describeBinding, failNode } from './historyMessages';
+import type { ActivationChoices, LinkResolution, RecordedChoice } from './chain';
+
+const phases = { activate: 'activation', resolve: 'resolution', procedure: 'procedure',
+  pass: null, closeChain: 'chainClose' } as const;
+
+interface Progress {
+  activation: readonly ActivationChoices[];
+  seen: Set<string>;
+  lastIndex: number;
+  applied: Set<string>;
+  choices: RecordedChoice[];
+}
+
+/** 同じ効果の別リンクや別の効果の選択を混ぜずに、この手で扱う節を用意する。 */
+export function startBinding(state: GameState, node: ExecutableNode, catalog: Catalog) {
+  const point = node.lifecycle;
+  const pending = point.kind === 'resolve'
+    ? state.chain?.links.find(entry => entry.link.id === point.linkId) : undefined;
+  const link = point.kind === 'activate' ? point.link : pending?.link;
+  const refs = [...node.versions.definitions, ...node.clauses.flatMap(c => c.effect ?? [])];
+  const definitions = new Set(refs.map(ref => findEffectDefinition(catalog, ref)));
+  const procedures = [...definitions].filter(def => point.kind === 'procedure'
+    && def?.timing.opportunity === 'procedure');
+  const implicitProcedure = procedures.length === 1 ? procedures[0] : undefined;
+  const main = link ? findEffectDefinition(catalog, link.effect) : implicitProcedure;
+  const groups = new Map<EffectDefinition, Progress>();
+  for (const def of [main, ...definitions]) {
+    if (!def || (def !== main && !procedures.includes(def)
+      && def.timing.opportunity !== 'continuous')) continue;
+    const activation = pending?.activationChoices?.filter(entry =>
+      (entry.effect ? findEffectDefinition(catalog, entry.effect) : main) === def) ?? [];
+    const applied = new Set(def === main ? pending?.appliedActivationClauses : []);
+    for (const entry of activation) {
+      if (entry.effect) applied.add(entry.clauseKey);
+    }
+    groups.set(def, { activation, seen: new Set(), lastIndex: -1, applied,
+      choices: activation.flatMap(entry => entry.choices) });
+  }
+  const references = checkBindingReferences(node, catalog, link);
+  return { link, main, groups, references, phase: phases[point.kind],
+    hasOrderedTrigger: state.pendingTriggers.length > 0 };
+}
+
+type Binding = ReturnType<typeof startBinding>;
+
+/** 発動条件の評価とは別に、記録された機会と発動元を照合する。 */
+export function checkTiming(state: GameState, node: ExecutableNode, binding: Binding) {
+  const { main, link } = binding;
+  const source = link?.effect.domain === 'granted' ? link.grantSource ?? link.source : link?.source;
+  const identity = source && state.cards.find(card => card.instanceId === source.instanceId)
+    ?.identity;
+  if (binding.phase === 'activation' && source && identity?.kind === 'known'
+    && identity.konamiId !== link?.effect.konamiId) {
+    return failNode('source-mismatch', node.id, ['lifecycle', 'link'], source.instanceId);
+  }
+  if (binding.phase === 'procedure') {
+    const invalid = [...binding.groups.keys()].some(def => def.timing.opportunity === 'procedure'
+      && !def.timing.phases.includes(node.phase));
+    if (invalid) return failNode('effect-timing-invalid', node.id, ['lifecycle']);
+    return;
+  }
+  if (!main || binding.phase !== 'activation') return;
+  const { opportunity, phases } = main.timing;
+  const invalid = !phases.includes(node.phase) || (link && (opportunity === 'procedure'
+    || opportunity === 'continuous' || (opportunity === 'response' && !state.window)
+    || (opportunity === 'trigger' && !binding.hasOrderedTrigger
+      && (!state.window || state.window.kind === 'link'))
+    || (opportunity === 'open' && state.window?.kind === 'link')));
+  if (invalid) return failNode('effect-timing-invalid', node.id, ['lifecycle']);
+  if (source && identity?.kind !== 'known') {
+    const issue = failOperation('selector-fact-unknown', source.instanceId, ['lifecycle', 'link'],
+      describeUnknownFact(source.instanceId, 'konamiIds'));
+    return { ...issue, diagnostic: { ...issue.diagnostic, nodeId: node.id } };
+  }
+}
+
+/** 節が指す版とキーを照合し、選択肢や先行する節に応じて適用可否を決める。 */
+export function bindOutcome(node: ExecutableNode, index: number,
+  binding: Binding, def: EffectDefinition | undefined, entry: EffectClause | undefined,
+  resolution?: LinkResolution): OperationFailure | undefined {
+  const clause = node.clauses[index];
+  const key = clause.clauseKey;
+  const at = ['clauses', index];
+  const fail = (code: Parameters<typeof failNode>[0]) => failNode(code, node.id, at, key, key);
+  if (!def) {
+    if (!binding.references.missing && binding.groups.size) return fail('clause-unbound');
+    return;
+  }
+  const group = binding.groups.get(def);
+  if (!entry || !group) return fail('clause-unbound');
+  if (group.seen.has(key)) return fail('clause-repeated');
+  const position = def.clauses.indexOf(entry);
+  if (position < group.lastIndex) return fail('clause-outcome-invalid');
+  group.lastIndex = position;
+  group.seen.add(key);
+  const { whenOption, requiresApplied } = entry;
+  const priorApplied = !requiresApplied || group.applied.has(requiresApplied);
+  const options = [...group.choices, ...clause.choices].filter(choice =>
+    choice.kind === 'option' && choice.choiceKey === whenOption?.choiceKey);
+  const negated = resolution && resolution !== 'normal';
+  if (whenOption && priorApplied && !negated && options.length !== 1) {
+    return fail('clause-choice-invalid');
+  }
+  const enabled = priorApplied && (!whenOption || options.some(choice =>
+    choice.kind === 'option' && choice.optionKey === whenOption.optionKey));
+  if (!enabled && clause.status !== 'skipped') return fail('clause-outcome-invalid');
+  if (clause.status === 'skipped' && enabled && entry.isMandatory
+    && (!resolution || resolution === 'normal')) return fail('clause-outcome-invalid');
+  const result = checkChoiceShape(entry, clause);
+  if (result === 'quantity') return fail('clause-quantity-invalid');
+  if (result === 'choice') return fail('clause-choice-invalid');
+  if (entry.capability === 'supported' && clause.status !== 'skipped') {
+    const count = checkQuantity(entry.action, clause, entry.subjectChoice, group.choices);
+    if (count === 'quantity') return fail('clause-quantity-invalid');
+    if (count === 'choice') return fail('clause-choice-invalid');
+    if (count) return fail('clause-operation-invalid');
+  }
+  if (clause.status === 'applied') {
+    group.applied.add(key);
+    group.choices.push(...clause.choices);
+  }
+}
+
+/** 復号済みの限定された定義すべてについて、省略された必須の節を調べる。 */
+export function checkCompleteness(binding: Binding, node: ExecutableNode) {
+  for (const [def, group] of binding.groups) {
+    const missing = def.clauses.find(entry => entry.isMandatory && entry.phase === binding.phase
+      && !group.seen.has(entry.key));
+    if (missing) return failNode('clause-missing', node.id, ['clauses'], missing.key, missing.key);
+  }
+}
+
+/** 操作や選択で発生した診断を、入力した手順の位置に戻す。 */
+export function locateFailure(failure: OperationFailure, node: ExecutableNode,
+  clause: ClauseOutcome, path: Diagnostic['path']) {
+  return { ...failure, diagnostic: { ...failure.diagnostic, nodeId: node.id,
+    clauseKey: clause.clauseKey, path: [...path, ...failure.diagnostic.path] } };
+}
+
+/** この段階で照合した範囲についてのみ再判定を返す。 */
+export function judgeBinding(node: ExecutableNode, binding: Binding, catalog: Catalog,
+  operationJudgment?: Judgment): Judgment | undefined {
+  const { main, link } = binding;
+  if (binding.references.missing) return binding.references.missing;
+  if (operationJudgment) return operationJudgment;
+  const definitions = [...binding.groups.keys()];
+  const hasUnverifiedCondition = definitions.some(def => def.conditions.length || def.usage.length)
+    || node.premises.some(premise => premise.requiredConditions?.length);
+  const isProcedure = node.lifecycle.kind === 'procedure';
+  const isActivation = node.lifecycle.kind === 'activate';
+  const hasUnverifiedTiming = main?.timing.opportunity === 'trigger' && !binding.hasOrderedTrigger;
+  const hasTargets = node.clauses.some(clause => clause.choices.some(c => c.kind === 'targets'));
+  if (((isProcedure || isActivation) && hasUnverifiedCondition)
+    || (isActivation && (!main || hasUnverifiedTiming || hasTargets))) {
+    const evidenceIds = [...new Set(definitions.flatMap(def => def.evidenceIds))];
+    return { ...describeActivation(node.id, isProcedure), evidenceIds };
+  }
+  if (node.lifecycle.kind === 'pass' || node.lifecycle.kind === 'closeChain') return;
+  if (!main && !link && !binding.groups.size) return;
+  for (const [index, clause] of node.clauses.entries()) {
+    const definition = clause.effect
+      ? findEffectDefinition(catalog, clause.effect) : main;
+    const entry = definition?.clauses.find(entry => entry.key === clause.clauseKey);
+    if (entry && (clause.status === 'failed' || (entry.capability === 'unsupported'
+      && clause.status !== 'skipped'))) {
+      const { status, diagnostic } = failNode('binding-unsupported', node.id, ['clauses', index],
+        clause.clauseKey, clause.clauseKey);
+      return { status, origin: 'recomputed', scope: 'clause', finding: diagnostic,
+        evidenceIds: [entry.evidenceId] };
+    }
+  }
+  const evidence = [...binding.groups].flatMap(([definition, group]) => [
+    ...definition.evidenceIds,
+    ...definition.clauses.filter(entry => group.seen.has(entry.key)).map(entry => entry.evidenceId),
+  ]);
+  return describeBinding(node.id, [...new Set(evidence)]);
+}

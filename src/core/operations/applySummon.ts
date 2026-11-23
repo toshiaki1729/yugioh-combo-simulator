@@ -6,16 +6,18 @@ import type { GameState } from '../state/gameState';
 import { matchesLocation, matchesOccurrence } from '../state/locations';
 import type { RecordedOperation } from './operations';
 import { failOperation } from './operationMessages';
-import { findEffectClause } from './effectPlacement';
+import type { ChainLink } from '../history/chain';
+import { checkDirectedSelector, findEffectClause } from './effectPlacement';
 import { selectLocatedInstance } from './deckObservations';
+import { checkReservedInstance } from './moveRules';
 import { relocateCard } from './relocateCard';
 
 type Summon = Extract<RecordedOperation, { kind: 'summon' }>;
 const minimumSynchroMaterials = 2;
 
-function checkMonsterTreatment(
+function checkMonsterTreatment(state: GameState,
   operation: Summon, treatment: NonNullable<Summon['asMonster']>, identity: CardIdentity,
-  catalog: Catalog,
+  catalog: Catalog, link?: ChainLink,
 ) {
   const { effect, clauseKey } = treatment;
   const clause = findEffectClause(catalog, effect, clauseKey);
@@ -28,16 +30,15 @@ function checkMonsterTreatment(
     || !action.selector.zones.includes(card.location.zone)) {
     return failOperation('summon-type-invalid', card.instanceId, ['asMonster']);
   }
-  const { relation, konamiIds } = action.selector;
-  if (relation !== 'effectSource' && !konamiIds) return;
-  if (identity.kind !== 'known') return failOperation('summon-type-unknown', card.instanceId);
-  if ((relation === 'effectSource' && identity.konamiId !== effect.konamiId)
-    || (konamiIds && !konamiIds.includes(identity.konamiId))) {
+  const failure = checkDirectedSelector(state, { ...card, identity }, catalog, action.selector,
+    effect, link);
+  if (failure?.status === '条件を満たさない') {
     return failOperation('summon-type-invalid', card.instanceId, ['asMonster']);
   }
+  return failure;
 }
 
-function checkSummon(state: GameState, operation: Summon, catalog: Catalog) {
+function checkSummon(state: GameState, operation: Summon, catalog: Catalog, link?: ChainLink) {
   const { card, method, to, materials, treatedAs } = operation;
   const source = state.cards.find(entry => entry.instanceId === card.instanceId);
   if (!source || !matchesLocation(source.location, card.location)) {
@@ -63,7 +64,8 @@ function checkSummon(state: GameState, operation: Summon, catalog: Catalog) {
     return failOperation('normal-summon-exhausted', card.instanceId);
   }
   if (operation.asMonster) {
-    return checkMonsterTreatment(operation, operation.asMonster, source.identity, catalog);
+    return checkMonsterTreatment(state, operation, operation.asMonster, source.identity, catalog,
+      link);
   }
   const traits = readCardProperties(source.identity, catalog);
   let isEligible = traits.isMonster;
@@ -104,16 +106,20 @@ function permitsMaterial(operation: Summon, material: Summon['materials'][number
 }
 
 /** 素材を先に処理し、空いた枠に召喚できたときだけ通常召喚の回数を使う。 */
-export function applySummon(state: GameState, operation: Summon, catalog: Catalog) {
+export function applySummon(state: GameState, operation: Summon, catalog: Catalog,
+  link?: ChainLink) {
   const selection = selectLocatedInstance(state, operation.card, ['self', 'opponent']);
   if (selection) return selection;
-  const invalid = checkSummon(state, operation, catalog);
+  const invalid = checkSummon(state, operation, catalog, link);
   if (invalid) return invalid;
   const { card, method, to, materials } = operation;
   const host = { instanceId: card.instanceId, occurrenceId: to.occurrenceId };
   const used = new Set<InstanceId>([card.instanceId]);
   for (const [index, material] of materials.entries()) {
     const path = ['materials', index];
+    const reserved = checkReservedInstance(state, material.card.instanceId, [...path, 'card'],
+      'reserved-summon-material');
+    if (reserved) return reserved;
     if (used.has(material.card.instanceId)) {
       return failOperation('summon-material-invalid', material.card.instanceId, path);
     }

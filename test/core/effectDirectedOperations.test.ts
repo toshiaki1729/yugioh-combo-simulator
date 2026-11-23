@@ -3,6 +3,9 @@ import {
   applyOperations, decodeCatalog, decodeClauseAction, decodeClauseOutcome, decodeRecordedOperation,
 } from '../../src/core';
 import type { ClauseAction, Evidence, FieldPlacement, RecordedOperation } from '../../src/core';
+import { activation, effect } from './helpers/historyNodes';
+import type { EffectReference, GameState, LocatedCard } from '../../src/core';
+import { valueOf } from './helpers/branchRoute';
 import { partialDeck, start } from './helpers/openingDecks';
 import {
   apply, context, decodeOperation, expectFailure, faceUpExtra, graveyard, hand, monster, move,
@@ -15,6 +18,11 @@ const evidence: Evidence = { id: 'replacement', kind: 'application', context: { 
 
 function anonymousOpening() {
   return start(partialDeck, specify(Array.from({ length: 5 }, () => ({ kind: 'unregistered' })))).state;
+}
+
+function withLink(state: GameState, source: LocatedCard, reference: EffectReference) {
+  const link = { ...activation(state, 'effect', source).lifecycle.link, effect: reference };
+  return { ...state, chain: { id: link.chainId, links: [{ status: 'pending' as const, link }] } };
 }
 
 it('requires a known Pendulum property for a scale and permits an ordinary spell in that slot', () => {
@@ -65,7 +73,17 @@ it('records a redirected discard with separate cost and replacement effect and v
   const banished = { zone: 'banished', player: 'self', face: 'up' } as const;
   const record = { ...move(card, banished, 'discard', 'cost'),
     replacedBy: { cause: 'effect', evidenceId: evidence.id } } as const;
-  const catalog = { ...context.catalog, evidence: [evidence] };
+  const replacement = { ...effect, timing: { phases: ['main1'], opportunity: 'continuous' },
+    clauses: [], usage: [], conditions: [], evidenceIds: [],
+    discardReplacement: { to: 'banished', face: 'up', evidenceId: evidence.id } };
+  const catalog = valueOf(decodeCatalog({ cards: context.catalog.cards.map(entry => entry.konamiId === effect.konamiId
+    ? { ...entry, effects: [replacement] } : entry), evidence: [evidence, { ...evidence, id: 'unrelated' }] }));
+  const pinned = { ...record, replacedBy: { ...record.replacedBy, effect } };
+  expect(valueOf(decodeRecordedOperation(pinned))).toEqual(pinned);
+  expect(applyOperations(state, [pinned], { ...context, catalog }).ok).toBe(true);
+  const wrongRevision = { ...pinned, replacedBy: { ...pinned.replacedBy, effect: { ...effect, revision: 'other' } } };
+  expect(applyOperations(state, [wrongRevision], { ...context, catalog })).toMatchObject({
+    ok: false, diagnostic: { code: 'replacement-mismatch' } });
   const clause = { status: 'applied', phase: 'activation', clauseKey: 'cost', choices: [], operations: [record] };
   const decoded = decodeClauseOutcome(JSON.parse(JSON.stringify(clause)));
   if (!decoded.ok) throw new Error(decoded.diagnostic.reason);
@@ -73,6 +91,13 @@ it('records a redirected discard with separate cost and replacement effect and v
   const result = applyOperations(state, decoded.value.operations, { ...context, catalog });
   if (!result.ok) throw new Error(result.diagnostic.reason);
   expect(result.value.cards[0].location).toEqual(banished);
+  expect(result.judgment).toMatchObject({ origin: 'recomputed', status: '自動判定未対応',
+    finding: { code: 'replacement-not-evaluated' }, evidenceIds: [evidence.id] });
+  for (const invalid of [{ ...record, to: { ...banished, face: 'down' as const } },
+    { ...record, replacedBy: { ...record.replacedBy, evidenceId: 'unrelated' } }]) {
+    expect(applyOperations(state, [invalid], { ...context, catalog })).toMatchObject({
+      ok: false, diagnostic: { code: 'replacement-mismatch' } });
+  }
   expectFailure(state, [record], 'replacement-evidence-missing', '情報不足');
   expectFailure(state, [move(card, banished, 'discard', 'cost')], 'move-action-invalid');
   expect(decodeRecordedOperation({ ...record, replacedBy: { cause: 'effect' } }).ok).toBe(false);
@@ -113,7 +138,7 @@ it('Special Summons a trap as a monster using its recorded effect clause', () =>
     .toMatchObject({ ok: false, diagnostic: { code: 'summon-location-invalid' } });
   const decoded = decodeOperation(record);
   expect(decoded).toStrictEqual(record);
-  const result = applyOperations(setup.value, [decoded], scene);
+  const result = applyOperations(withLink(setup.value, setup.value.cards[4], reference), [decoded], scene);
   if (!result.ok) throw new Error(result.diagnostic.reason);
   expect(result.value.cards[4]).toMatchObject({ location: record.to, identity: card.identity });
   expect(applyOperations(setup.value, [ordinary], scene)).toMatchObject({ ok: false, diagnostic: { code: 'summon-type-invalid' } });
@@ -158,18 +183,19 @@ it('binds exceptional Extra Monster Zone placement to a revision and destination
   const scene = { ...context, catalog: catalog.value };
   const record = { kind: 'move', card: { instanceId: from.instanceId, location: from.location },
     to, reason: 'place', cause: 'effect', placementEffect: { effect: reference, clauseKey: 'move' } } as const;
-  const result = applyOperations(field, [decodeOperation(record)], scene);
+  const pending = withLink(field, from, reference);
+  const result = applyOperations(pending, [decodeOperation(record)], scene);
   if (!result.ok) throw new Error(result.diagnostic.reason);
   expect(result.value.cards[0].location).toEqual(to);
   for (const placementEffect of [{ effect: reference, clauseKey: 'other' },
     { effect: { ...reference, revision: 'old' }, clauseKey: 'move' }]) {
-    expect(applyOperations(field, [{ ...record, placementEffect }], scene))
+    expect(applyOperations(pending, [{ ...record, placementEffect }], scene))
       .toMatchObject({ ok: false, diagnostic: { code: 'move-action-invalid' } });
   }
   for (const clauseKey of ['trap', 'down', 'opponent', 'race']) {
-    const result = applyOperations(field, [{ ...record, placementEffect: { effect: reference, clauseKey } }], scene);
+    const result = applyOperations(pending, [{ ...record, placementEffect: { effect: reference, clauseKey } }], scene);
     expect(result).toMatchObject({ ok: false, status: clauseKey === 'race' ? '情報不足' : 'ルール上不可能',
-      diagnostic: { code: clauseKey === 'race' ? 'placement-selector-unknown' : 'move-action-invalid' } });
+      diagnostic: { code: clauseKey === 'race' ? 'selector-fact-unknown' : 'move-action-invalid' } });
   }
   expect(decodeRecordedOperation({ ...record, cause: 'rule' }).ok).toBe(false);
   expect(decodeRecordedOperation({ ...record, reason: 'return' }).ok).toBe(false);

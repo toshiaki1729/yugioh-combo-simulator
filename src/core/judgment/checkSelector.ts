@@ -1,0 +1,81 @@
+import type { Catalog, Selector } from '../catalog/definitions';
+import type { Player } from '../identifiers';
+import type { GameState } from '../state/gameState';
+import type { CardIdentity, LocatedCard } from '../state/cards';
+import { matchCardAttributes } from '../state/cardProperties';
+import { isField } from '../state/locations';
+import { describeUnknownFact, failOperation } from '../operations/operationMessages';
+
+function checkIdentity(selector: Selector, identity: CardIdentity, state: GameState,
+  catalog: Catalog): [string, boolean | undefined][] {
+  const checks: [string, boolean | undefined][] = [];
+  const identities = identity.kind === 'unresolved' ? identity.candidates.map(id =>
+    (state.identitySources ?? state.cards).find(entry => entry.instanceId === id)?.identity)
+    : [identity];
+  const required = selector.attributes ?? {};
+  const keys = Object.keys(required) as (keyof typeof required)[];
+  if (!selector.konamiIds && !keys.length) return checks;
+  const candidates = identities.map(card => {
+    const facts: [string, boolean | undefined][] = [];
+    if (selector.konamiIds) {
+      facts.push(['konamiIds', card?.kind === 'known'
+        ? selector.konamiIds.includes(card.konamiId) : undefined]);
+    }
+    for (const key of keys) {
+      const attribute = key === 'hasCompleteMonsterTypes' && required[key]
+        ? { monsterTypes: required.monsterTypes, hasCompleteMonsterTypes: true }
+        : { [key]: required[key] };
+      facts.push([key, card && matchCardAttributes(card, attribute, catalog)]);
+    }
+    return facts;
+  });
+  const possible = candidates.filter(facts => facts.every(([, value]) => value !== false));
+  if (candidates.length && !possible.length) {
+    const shared = candidates[0].find(([key]) => candidates.every(facts =>
+      facts.some(([fact, value]) => fact === key && value === false)));
+    return [[shared?.[0] ?? 'identity', false]];
+  }
+  const unknown = possible.flat().find(([, value]) => value === undefined);
+  if (unknown) return [unknown];
+  if (possible.length && possible.length === candidates.length) return checks;
+  const distinguishing = candidates.flat().find(([, value]) => value === false);
+  return [[distinguishing?.[0] ?? 'konamiIds', undefined]];
+}
+
+/** 選んだ個体の所在・属性・発動元との関係を、その時点の盤面で照合する。 */
+export function checkSelector(state: GameState, selector: Selector,
+  card: LocatedCard & { identity: CardIdentity },
+  catalog: Catalog, actor?: Player, source?: LocatedCard) {
+  const { location, identity, instanceId } = card;
+  const checks: [string, boolean | undefined][] = [];
+  checks.push(['zone', selector.zones.includes(location.zone)]);
+  let side: Player | null | undefined;
+  if (isField(location)) side = location.controller;
+  else if ('player' in location) side = location.player;
+  else if (location.zone === 'material') {
+    const host = state.cards.find(entry => entry.instanceId === location.host.instanceId)?.location;
+    if (host && isField(host)) side = host.controller;
+  }
+  if (selector.side !== 'either') {
+    checks.push(['side', side && actor ? (side === actor) === (selector.side === 'actor')
+      : undefined]);
+  }
+  if (selector.face) {
+    checks.push(['face', 'face' in location ? location.face === selector.face : undefined]);
+  }
+  checks.push(...checkIdentity(selector, identity, state, catalog));
+  if (selector.relation === 'effectSource') {
+    checks.push(['effectSource', source && instanceId === source.instanceId
+      && (!isField(source.location) || (isField(location)
+        && location.occurrenceId === source.location.occurrenceId))]);
+  } else if (selector.relation === 'itsMaterial') {
+    checks.push(['effectSource', source && isField(source.location) && location.zone === 'material'
+      && location.host.instanceId === source.instanceId
+      && location.host.occurrenceId === source.location.occurrenceId]);
+  } else if (selector.relation) checks.push([selector.relation, undefined]);
+  const mismatch = checks.find(([, match]) => match === false);
+  if (mismatch) return failOperation('selector-mismatch', instanceId, [mismatch[0]]);
+  const unknown = checks.find(([, match]) => match === undefined);
+  if (unknown) return failOperation('selector-fact-unknown', instanceId, [unknown[0]],
+    describeUnknownFact(instanceId, unknown[0]));
+}

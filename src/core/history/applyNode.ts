@@ -8,10 +8,10 @@ import { advanceLifecycle } from './advanceLifecycle';
 import { finishLifecycle } from './finishLifecycle';
 import { applyClauses } from './applyClauses';
 import { applyPremises, hasRecordedInstance } from './applyPremises';
-import { describeActivation, describeNegation, failNode } from './historyMessages';
+import { describeNegation, failNode } from './historyMessages';
 
 /** 当時の判定に上書きせず、解決結果と再判定を呼び出し元へ返す。 */
-export type NodeResult = OperationFailure | {
+type AppliedNode = {
   ok: true;
   value: GameState;
   clauses: readonly ClauseOutcome[];
@@ -20,12 +20,16 @@ export type NodeResult = OperationFailure | {
   judgment?: Judgment;
 };
 
+/** 失敗した手順でも、当時の判定と分けて現在の診断を表示できる。 */
+export type NodeResult = (OperationFailure & { judgment: Judgment }) | AppliedNode;
+
 /**
  * 無効になったリンクにも逆順で解決の手順を残す。発動無効なら効果を解決せず、
  * 効果無効なら効果を適用しない。いずれも解決時の節はスキップし、支払い済みのコストを残す。
  * 前提・選択・操作・応答の機会は、一手のすべてが整合した場合だけ確定する。
  */
-export function applyNode(state: GameState, node: ExecutableNode, catalog: Catalog): NodeResult {
+function reduceNode(state: GameState, node: ExecutableNode, catalog: Catalog):
+  OperationFailure | AppliedNode {
   const history = state.history ?? [];
   if (node.parentId !== (history.at(-1)?.nodeId ?? null)
     || history.some(entry => entry.nodeId === node.id)) {
@@ -39,14 +43,15 @@ export function applyNode(state: GameState, node: ExecutableNode, catalog: Catal
   const draft = { ...state, players: { ...state.players },
     negatedEffects: state.negatedEffects.filter(entry => entry.duration !== 'endOfTurn'
       || entry.turn === undefined || entry.turn === state.turn) };
-  const premiseFailure = applyPremises(draft, node);
+  const premiseFailure = applyPremises(draft, node, catalog);
   if (premiseFailure) return premiseFailure;
   const resolution = advanceLifecycle(draft, node);
   if (typeof resolution === 'object') return resolution;
   const reduced = applyClauses(draft, node, catalog, resolution);
   if (!reduced.ok) return reduced;
   const point = node.lifecycle;
-  const finishFailure = finishLifecycle(reduced.value, node, catalog);
+  const { activationChoices, ...applied } = reduced;
+  const finishFailure = finishLifecycle(reduced.value, node, catalog, activationChoices);
   if (finishFailure) return finishFailure;
   for (const [index, { subject }] of node.usageTransitions.entries()) {
     let id;
@@ -61,9 +66,18 @@ export function applyNode(state: GameState, node: ExecutableNode, catalog: Catal
     ...(point.kind === 'activate' && { linkId: point.link.id }),
     ...(point.kind === 'activate' && { chainId: point.link.chainId }),
     ...(point.kind === 'closeChain' && { chainId: point.chainId }) };
-  return { ...reduced, value: { ...reduced.value, history: [...history, step] },
+  return { ...applied, value: { ...reduced.value, history: [...history, step] },
     ...(resolution && { resolution }),
     ...(point.kind === 'resolve' && resolution && resolution !== 'normal'
-      && { negation: describeNegation(resolution, node.id, point.linkId) }),
-    ...(point.kind === 'activate' && { judgment: describeActivation(node.id) }) };
+      && { negation: describeNegation(resolution, node.id, point.linkId) }) };
+}
+
+/** 手順を一括で再生し、入力や保存済みの判定を書き換えずに結果を返す。 */
+export function applyNode(state: GameState, node: ExecutableNode, catalog: Catalog): NodeResult {
+  const result = reduceNode(state, node, catalog);
+  if (result.ok) return result;
+  const { diagnostic, status } = result;
+  const scope = diagnostic.clauseKey ? 'clause' : 'invariant';
+  return { ...result, judgment: { origin: 'recomputed', status, scope, finding: diagnostic,
+    evidenceIds: [] } };
 }

@@ -60,7 +60,8 @@ const asMonster = object({ cause: literals('effect'), effect: decodeEffectRefere
 const replacedDiscard = object({
   kind: literals('move'), reason: literals('discard'), card, cause: moveCause,
   to: object({ zone: literals('banished'), player, face }),
-  replacedBy: object({ cause: literals('effect'), evidenceId: readString }),
+  replacedBy: object({ cause: literals('effect'), evidenceId: readString,
+    effect: optional(decodeEffectReference) }),
 });
 const extraPlacement = object({
   kind: literals('move'), reason: literals('place'), cause: literals('effect'),

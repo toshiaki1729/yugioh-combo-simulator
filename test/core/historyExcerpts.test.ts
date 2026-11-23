@@ -49,6 +49,9 @@ it('replays all eight T01 Zoodiac nodes including the granted link whose materia
     const result = applyNode(state, executable, context.catalog);
     if (!result.ok) throw new Error(JSON.stringify(result.diagnostic));
     state = result.value;
+    if (executable.id === 'node:wildbow') {
+      expect(result.judgment).toMatchObject({ status: '情報不足', finding: { code: 'definition-missing' } });
+    }
     if (executable.id === 'node:granted') {
       expect(state.chain?.links[0].link.grantSource?.location.zone).toBe('material');
       expect(state.cards.find(card => card.instanceId === 'instance:rat-a')?.location.zone).toBe('graveyard');

@@ -1,4 +1,9 @@
+import type { Catalog } from '../catalog/definitions';
+import { matchCardAttributes } from '../state/cardProperties';
+import type { CardAttributes } from '../state/cards';
+import { getCandidates } from '../state/instanceAssignments';
 import type { InstanceId } from '../identifiers';
+import { describeAttributePremise } from '../route/routeMessages';
 import type { BranchPremise } from '../route/route';
 import type { GameState } from '../state/gameState';
 import type { ExecutableNode } from './history';
@@ -29,11 +34,57 @@ function introduceHandCard(state: GameState,
   }
 }
 
+type AttributePremise = Extract<BranchPremise, { kind: 'assumeAttributes' }>;
+
+function assumeAttributes(state: GameState, premise: AttributePremise,
+  catalog: Catalog, node: ExecutableNode, index: number) {
+  const { instanceId, evidenceIds, attributes } = premise;
+  const card = state.cards.find(entry => entry.instanceId === instanceId);
+  const path = ['premises', index];
+  if (!card) return failNode('history-card-missing', node.id, path, instanceId);
+  if (card.identity.kind !== 'anonymous' || !Object.keys(attributes).length
+    || attributes.kinds?.length === 0 || !evidenceIds.length
+    || evidenceIds.some(id => !catalog.evidence.some(source => source.id === id))
+    || matchCardAttributes(card.identity, attributes, catalog) === false) {
+    return failNode('assumption-invalid', node.id, path, instanceId);
+  }
+  const known = card.identity.attributes;
+  const refined: CardAttributes = { ...known, ...attributes };
+  if (known.kinds?.length && attributes.kinds) {
+    refined.kinds = known.kinds.filter(kind => attributes.kinds!.includes(kind));
+  }
+  for (const key of ['monsterTypes', 'archetypes', 'linkArrows'] as const) {
+    if (known[key] && attributes[key]) {
+      refined[key] = [...new Set([...known[key], ...attributes[key]])];
+    }
+  }
+  if (known.hasCompleteMonsterTypes) refined.hasCompleteMonsterTypes = true;
+  const needsMonster = refined.monsterTypes?.length || refined.race !== undefined
+    || refined.attribute !== undefined || refined.level !== undefined || refined.rank !== undefined
+    || refined.linkArrows?.length;
+  if (needsMonster && refined.kinds && !refined.kinds.includes('monster')) {
+    return failNode('assumption-invalid', node.id, path, instanceId);
+  }
+  if (needsMonster) refined.kinds = ['monster'];
+  const identity = { kind: 'anonymous', attributes: refined } as const;
+  const [original] = getCandidates(card, 'actual');
+  state.cards = state.cards.map(entry => entry === card ? { ...entry, identity } : entry);
+  if (state.identitySources) {
+    state.identitySources = state.identitySources.map(entry => entry.instanceId === original
+      ? { ...entry, identity } : entry);
+  }
+}
+
 /** 応答を仮定した経路にだけ相手の手札を加える。既存の抽選結果の候補は変えない。 */
-export function applyPremises(state: GameState, node: ExecutableNode) {
+export function applyPremises(state: GameState, node: ExecutableNode, catalog: Catalog) {
   for (const [index, premise] of node.premises.entries()) {
     const path = ['premises', index];
-    if (premise.kind !== 'introduce') return failNode('premise-unsupported', node.id, path);
+    if (premise.kind === 'assumeAttributes') {
+      const failure = assumeAttributes(state, premise, catalog, node, index);
+      if (failure) return failure;
+      state.assumptions = [...state.assumptions, ...describeAttributePremise(premise)];
+      continue;
+    }
     for (const [position, card] of premise.cards.entries()) {
       const { instanceId, owner, location, identity } = card;
       if (owner === 'opponent' && location.zone !== 'hand') {

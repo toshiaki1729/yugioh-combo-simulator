@@ -1,7 +1,9 @@
 import type { Catalog, MoveCause, MoveReason } from '../catalog/definitions';
+import type { GameState } from '../state/gameState';
 import type { CardInstance, LocatedCard, Location } from '../state/cards';
 import { extraDeckTypes, readCardProperties } from '../state/cardProperties';
 import { isField } from '../state/locations';
+import { findEffectDefinition } from './effectPlacement';
 import { failOperation } from './operationMessages';
 import type { RecordedOperation } from './operations';
 
@@ -30,6 +32,63 @@ function permitsMove(reason: MoveReason, from: Location, to: Location, cause?: M
   }
 }
 
+/** 手札コストや素材の条件が不明でも、使用しないと決めた個体は選べない。 */
+export function checkReservedCost(state: GameState, operation: RecordedOperation) {
+  if (operation.kind === 'summon') {
+    for (const [index, { card }] of operation.materials.entries()) {
+      const issue = checkReservedInstance(state, card.instanceId, ['materials', index, 'card'],
+        'reserved-summon-material');
+      if (issue) return issue;
+    }
+  }
+  if (operation.kind !== 'move' || operation.cause !== 'cost'
+    || operation.card.location.zone !== 'hand') return;
+  return checkReservedInstance(state, operation.card.instanceId, ['card'], 'reserved-hand-cost');
+}
+
+/** コストや召喚素材の移動前に、元の個体が初手で予約されていないか調べる。 */
+export function checkOpeningReservations(state: GameState,
+  operations: readonly RecordedOperation[]) {
+  for (const [index, operation] of operations.entries()) {
+    const issue = checkReservedCost(state, operation);
+    if (issue) return { ...issue, diagnostic: { ...issue.diagnostic,
+      path: [index, ...issue.diagnostic.path] } };
+  }
+}
+
+/** 抽選後の枠でも、元の個体がすべて予約済みなら使用できない。 */
+export function checkReservedInstance(state: GameState, id: LocatedCard['instanceId'],
+  path: readonly (string | number)[], code: 'reserved-hand-cost' | 'reserved-summon-material') {
+  const candidates = state.cards.find(card => card.instanceId === id)?.possibleInstances?.actual;
+  if (state.reserved.includes(id) || (candidates?.length
+    && candidates.every(candidate => state.reserved.includes(candidate)))) {
+    return failOperation(code, id, path);
+  }
+}
+
+function checkDiscardReplacement(card: LocatedCard, to: Location, reason: MoveReason,
+  catalog: Catalog, replacedBy: NonNullable<Replacement>) {
+  if (reason !== 'discard' || card.location.zone !== 'hand' || to.zone !== 'banished') {
+    return failOperation('move-action-invalid', card.instanceId);
+  }
+  const id = replacedBy.evidenceId;
+  if (!id.trim() || !catalog.evidence.some(entry => entry.id === id)) {
+    return failOperation('replacement-evidence-missing', card.instanceId,
+      ['replacedBy', 'evidenceId']);
+  }
+  const definitions = replacedBy.effect ? [findEffectDefinition(catalog, replacedBy.effect)]
+    : catalog.cards.flatMap(entry => entry.effects);
+  const replacements = definitions.filter(effect => effect?.timing.opportunity === 'continuous')
+    .map(effect => effect?.discardReplacement).filter(entry => entry?.evidenceId === id);
+  if (replacements.length > 1) {
+    return failOperation('replacement-evidence-missing', card.instanceId, ['replacedBy']);
+  }
+  if (replacements[0]?.to !== to.zone
+    || replacements[0].face !== to.face) {
+    return failOperation('replacement-mismatch', card.instanceId, ['replacedBy']);
+  }
+}
+
 /** 移動の理由と具体的な移動先を照合し、行き先を変える共通ルールも確認する。 */
 export function checkMoveRules(
   card: LocatedCard & Pick<CardInstance, 'identity'>, to: Location, reason: MoveReason,
@@ -37,17 +96,7 @@ export function checkMoveRules(
   cause?: MoveCause, replacedBy?: Replacement,
 ) {
   const from = card.location;
-  if (replacedBy) {
-    if (reason !== 'discard' || from.zone !== 'hand' || to.zone !== 'banished') {
-      return failOperation('move-action-invalid', card.instanceId);
-    }
-    const id = replacedBy.evidenceId;
-    if (!id.trim() || !catalog.evidence.some(entry => entry.id === id)) {
-      return failOperation('replacement-evidence-missing', card.instanceId,
-        ['replacedBy', 'evidenceId']);
-    }
-    return;
-  }
+  if (replacedBy) return checkDiscardReplacement(card, to, reason, catalog, replacedBy);
   if (!permitsMove(reason, from, to, cause)) {
     return failOperation('move-action-invalid', card.instanceId);
   }

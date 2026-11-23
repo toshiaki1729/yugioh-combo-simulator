@@ -1,8 +1,10 @@
 import type { Catalog } from '../catalog/definitions';
 import type { LinkId, NodeId } from '../identifiers';
-import type { Diagnostic } from '../judgment/judgment';
+import type { ChainLink } from '../history/chain';
+import type { Diagnostic, Judgment } from '../judgment/judgment';
 import type { GameState } from '../state/gameState';
 import { isField, matchesOccurrence } from '../state/locations';
+import { checkOpeningReservations, checkReservedCost } from './moveRules';
 import { applyReveal } from './deckObservations';
 import { applyShuffle } from './applyShuffle';
 import { applyBanishTop, applyDraw } from './takeDeckTop';
@@ -21,11 +23,8 @@ export interface OperationContext {
 }
 
 /** 成功した操作列の盤面か、最初に失敗した操作の診断。 */
-export type OperationResult = { ok: true; value: GameState } | OperationFailure;
-
-function applyMove(state: GameState, operation: Operation<'move'>, catalog: Catalog) {
-  return relocateCard(state, operation.card, operation.to, operation.reason, catalog, operation);
-}
+export type OperationResult = OperationFailure |
+  { ok: true; value: GameState; judgment?: Judgment };
 
 function applyAttach(state: GameState, operation: Operation<'attach'>, catalog: Catalog) {
   return relocateCard(state, operation.card, { zone: 'material', host: operation.host },
@@ -77,13 +76,19 @@ function applyPayment(state: GameState, operation: Operation<'payLifePoints'>) {
   state.players[player] = { ...payer, lifePoints: payer.lifePoints - amount };
 }
 
-function applyOperation(state: GameState, operation: RecordedOperation, catalog: Catalog) {
+/** 一手の下書きに操作を適用する。素材の重ね先は一手の最後に確認する。 */
+export function applyOperation(state: GameState, operation: RecordedOperation, catalog: Catalog,
+  link?: ChainLink) {
+  if (state.players.self.lifePoints === 0 || state.players.opponent.lifePoints === 0) {
+    return failOperation('duel-ended', operation.kind);
+  }
   switch (operation.kind) {
     case 'shuffle': return applyShuffle(state, operation);
     case 'draw': return applyDraw(state, operation, catalog);
     case 'banishTop': return applyBanishTop(state, operation, catalog);
-    case 'move': return applyMove(state, operation, catalog);
-    case 'summon': return applySummon(state, operation, catalog);
+    case 'move': return relocateCard(state, operation.card, operation.to, operation.reason, catalog,
+      { ...operation, link });
+    case 'summon': return applySummon(state, operation, catalog, link);
     case 'attach': return applyAttach(state, operation, catalog);
     case 'detach': return applyDetach(state, operation, catalog);
     case 'reveal': return applyReveal(state, operation);
@@ -95,28 +100,53 @@ function applyOperation(state: GameState, operation: RecordedOperation, catalog:
   }
 }
 
+/** 置換の定義との一致と、継続効果がその場で有効だったかの判定を区別する。 */
+export function describeReplacement(operation: Operation<'move'>, nodeId: NodeId,
+  path: Diagnostic['path']): Judgment {
+  const { status, diagnostic } = failOperation('replacement-not-evaluated',
+    operation.card.instanceId);
+  return { status, origin: 'recomputed', scope: 'condition',
+    finding: { ...diagnostic, nodeId, path },
+    evidenceIds: [operation.replacedBy!.evidenceId] };
+}
+
+/** 一手の最後まで重ね先がない素材だけを報告する。 */
+export function checkRemainingMaterials(state: GameState, path: Diagnostic['path'],
+  nodeId: NodeId) {
+  const orphan = state.cards.find(card => card.location.zone === 'material'
+    && !hasMaterialHost(state, card.location.host));
+  if (orphan) {
+    const failure = failOperation('material-host-left', orphan.instanceId, path);
+    return { ...failure, diagnostic: { ...failure.diagnostic, nodeId } };
+  }
+}
+
 /** 手順内の全操作を適用できた場合だけ、新しい盤面を返す。 */
 export function applyOperations(
   state: GameState, operations: readonly RecordedOperation[], context: OperationContext,
 ): OperationResult {
   const draft = { ...state, players: { ...state.players } };
   const operationPath = context.path ?? ['operations'];
+  const reserved = checkOpeningReservations(state, operations);
+  if (reserved) {
+    return { ...reserved, diagnostic: { ...reserved.diagnostic, nodeId: context.nodeId,
+      path: [...operationPath, ...reserved.diagnostic.path] } };
+  }
+  const link = state.chain?.links.filter(entry => entry.status !== 'resolved').at(-1)?.link;
+  let judgment;
   for (const [index, operation] of operations.entries()) {
-    const hasEnded = draft.players.self.lifePoints === 0 || draft.players.opponent.lifePoints === 0;
-    const failure = hasEnded ? failOperation('duel-ended', operation.kind)
-      : applyOperation(draft, operation, context.catalog);
+    const failure = checkReservedCost(draft, operation)
+      ?? applyOperation(draft, operation, context.catalog, link);
+    const path = [...operationPath, index];
     if (failure) {
       const diagnostic = failure.diagnostic;
-      const path = [...operationPath, index, ...diagnostic.path];
-      return { ...failure, diagnostic: { ...diagnostic, nodeId: context.nodeId, path } };
+      return { ...failure, diagnostic: { ...diagnostic, nodeId: context.nodeId,
+        path: [...path, ...diagnostic.path] } };
+    }
+    if (operation.kind === 'move' && operation.replacedBy) {
+      judgment = describeReplacement(operation, context.nodeId, path);
     }
   }
-  // 重ね先が場を離れた後で、その素材を墓地に送る操作を記録できる。
-  const orphan = draft.cards.find(card => card.location.zone === 'material'
-    && !hasMaterialHost(draft, card.location.host));
-  if (orphan) {
-    const failure = failOperation('material-host-left', orphan.instanceId, operationPath);
-    return { ...failure, diagnostic: { ...failure.diagnostic, nodeId: context.nodeId } };
-  }
-  return { ok: true, value: draft };
+  return checkRemainingMaterials(draft, operationPath, context.nodeId)
+    ?? { ok: true, value: draft, ...(judgment && { judgment }) };
 }

@@ -90,13 +90,16 @@ export type RestrictionDefinition = {
 
 /** 共通処理が受け取る選択や移動先。複数の処理は節を並べて表す。 */
 export type ClauseAction =
-  | { kind: 'move'; selector: Selector; to: Location['zone']; reason: MoveReason; cause: MoveCause }
-  | ({ kind: 'summon'; selector: Selector } & SummonSpecification<'effect'>)
+  | { kind: 'move'; selector: Selector; to: Location['zone']; reason: MoveReason; cause: MoveCause;
+      destinationSide?: 'actor' | 'other' }
+  | ({ kind: 'summon'; selector: Selector; destinationSide?: 'actor' | 'other';
+      materials?: { choiceKey: string; to: Location['zone']; face?: 'up' | 'down' } }
+      & SummonSpecification<'effect'>)
   | { kind: 'attach' | 'detach' | 'reveal'; selector: Selector }
   | { kind: 'draw' | 'banishTop'; count: number }
-  | { kind: 'shuffle' | 'declareName' | 'negateActivation' | 'negateEffect' }
+  | { kind: 'choose' | 'shuffle' | 'declareName' | 'negateActivation' | 'negateEffect' }
   | ({ kind: 'negateInstance'; selector: Selector } & NegationPeriod)
-  | { kind: 'payLifePoints'; amount: number }
+  | { kind: 'payLifePoints'; amount: number; payer?: 'actor' | 'other' }
   | { kind: 'restrict'; restriction: RestrictionDefinition };
 
 /** 墓地に置かれても、破壊・捨てる・墓地へ送るでは意味が異なる。 */
@@ -113,6 +116,7 @@ export type EffectClause = {
   phase: ClausePhase;
   isMandatory: boolean;
   requiresApplied?: string;
+  subjectChoice?: string;
   whenOption?: { choiceKey: string; optionKey: string };
   choices: readonly ChoiceDefinition[];
   evidenceId: string;
@@ -135,6 +139,7 @@ export interface UsagePolicy {
 export interface EffectDefinition extends EffectReference {
   /** 発動したカードが同じ登場のまま場に残っていれば、チェーン終了時に場を離れる。 */
   requiresSourceCleanup?: boolean;
+  discardReplacement?: { to: 'banished'; face: 'up' | 'down'; evidenceId: string };
   timing: {
     phases: readonly Phase[];
     opportunity: 'open' | 'trigger' | 'response' | 'continuous' | 'procedure';

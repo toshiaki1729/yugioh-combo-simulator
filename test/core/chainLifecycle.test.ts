@@ -32,9 +32,11 @@ it('commits activation costs, choices and usage transitions atomically', () => {
   expect(result.value.players.self.lifePoints).toBe(7000);
   expect(result.value.history?.at(-1)?.usageTransitions).toEqual(usageTransitions);
   expect(result.value.chain?.links).toEqual([{ link: node.lifecycle.link, status: 'pending',
-    activationChoices: [{ clauseKey: 'target', choices: target.choices }] }]);
+    activationChoices: [{ clauseKey: 'target', choices: target.choices, targetLocations: [
+      { instanceId: parent.cards[1].instanceId, location: parent.cards[1].location }] }] }]);
   expect(result.clauses[1]).toMatchObject({ choices: target.choices, reason: expect.any(String) });
-  expect(result.judgment).toMatchObject({ status: '自動判定未対応', scope: 'condition', origin: 'recomputed' });
+  expect(result.judgment).toMatchObject({ status: '情報不足', scope: 'clause', origin: 'recomputed',
+    finding: { code: 'definition-missing' } });
   expect(applyNode(parent, { ...node, clauses: [{ ...target, phase: 'resolution' }] }, context.catalog))
     .toMatchObject({ ok: false, diagnostic: { code: 'clause-phase-invalid' } });
   const early = clause('before-commit', 'activation', { kind: 'negateActivation', linkId: node.lifecycle.link.id });
@@ -156,8 +158,17 @@ it('records a failed target clause and still applies an independent resolution c
       ...(key === 'dependent' && { requiresApplied: 'remove' }),
       action: key === 'remove'
         ? { kind: 'move', selector: { side: 'actor', zones: ['monster'] }, reason: 'destroy', cause: 'effect', to: 'graveyard' }
-        : { kind: 'payLifePoints', amount: 100 } })) };
-  const decoded = decodeCatalog({ ...context.catalog, cards: [{ ...card, effects: [definition] }] });
+        : { kind: 'payLifePoints', amount: 100, payer: 'other' } })) };
+  const select = { key: 'select', phase: 'activation', isMandatory: true, capability: 'supported', evidenceId: 'text',
+    choices: [{ key: 'target', kind: 'targets', selector: { side: 'actor', zones: ['monster'] }, minimum: 1, maximum: 1 }],
+    action: { kind: 'choose' } };
+  const replyDefinition = { ...definition, effectKey: 'reply', timing: { phases: ['main1'], opportunity: 'response' },
+    clauses: [{ key: 'cost', phase: 'activation', isMandatory: true, capability: 'supported', choices: [], evidenceId: 'text',
+      action: { kind: 'move', selector: { side: 'actor', zones: ['hand'] }, reason: 'discard', cause: 'cost', to: 'graveyard' } },
+      { key: 'destroy', phase: 'resolution', isMandatory: true, capability: 'supported', choices: [], evidenceId: 'text',
+        action: { kind: 'move', selector: { side: 'other', zones: ['monster'] }, reason: 'destroy', cause: 'effect', to: 'graveyard' } }] };
+  const decoded = decodeCatalog({ ...context.catalog, cards: [{ ...card, effects: [
+    { ...definition, clauses: [select, ...definition.clauses] }, replyDefinition] }] });
   if (!decoded.ok) throw new Error(decoded.diagnostic.reason);
   const catalog = decoded.value;
   const first = activation(state, 'first', source);
@@ -166,7 +177,9 @@ it('records a failed target clause and still applies an independent resolution c
   expect(applyNode(state, { ...first, clauses: [{ ...clause('select', 'activation'), choices: [payment] }] },
     catalog)).toMatchObject({ ok: false, diagnostic: { code: 'clause-phase-invalid', path: ['clauses', 0, 'choices', 0] } });
   const one = commit(state, { ...first, clauses: [{ ...clause('select', 'activation'), choices: [choice] }] }, catalog).value;
-  const two = commit(one, response(one, 'second'), catalog).value;
+  const reply = response(one, 'second');
+  const two = commit(one, { ...reply, lifecycle: { ...reply.lifecycle,
+    link: { ...reply.lifecycle.link, effect: { ...effect, effectKey: 'reply' } } } }, catalog).value;
   const waiting = resolve(pass(two), [clause('destroy', 'resolution', move(source, graveyard, 'destroy', 'effect'))], catalog).value;
   expect(waiting.cards.find(card => card.instanceId === source.instanceId)?.location).toEqual(graveyard);
   const failed: ClauseOutcome = { ...clause('remove', 'resolution'), status: 'failed', code: 'target-left-field',

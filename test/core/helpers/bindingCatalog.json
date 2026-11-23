@@ -1,0 +1,71 @@
+{
+  "cards": [
+    {
+      "konamiId": 90001, "name": "Test starter", "aliases": [], "attributes": { "kinds": ["monster"] },
+      "revision": "1", "evidenceIds": ["example"],
+      "effects": [
+        {
+          "konamiId": 90001, "effectKey": "test", "printedLabel": null, "domain": "monster", "revision": "1",
+          "timing": { "phases": ["main1"], "opportunity": "open" },
+          "conditions": [{ "kind": "present", "minimum": 1, "selector": { "zones": ["monster"], "side": "actor" } }],
+          "usage": [], "evidenceIds": ["example"], "clauses": [
+            {
+              "key": "discard", "phase": "activation", "isMandatory": true, "capability": "supported",
+              "choices": [], "evidenceId": "example",
+              "action": { "kind": "move", "reason": "discard", "cause": "cost", "to": "graveyard",
+                "selector": { "side": "actor", "zones": ["hand"], "attributes": { "kinds": ["spell", "trap"] } } }
+            },
+            {
+              "key": "draw", "phase": "resolution", "isMandatory": true, "capability": "supported",
+              "choices": [], "evidenceId": "example", "action": { "kind": "draw", "count": 1 }
+            }
+          ]
+        },
+        {
+          "konamiId": 90001, "effectKey": "any-cost", "printedLabel": null, "domain": "monster", "revision": "1",
+          "timing": { "phases": ["main1"], "opportunity": "open" },
+          "conditions": [], "usage": [], "evidenceIds": ["example"], "clauses": [
+            {
+              "key": "discard", "phase": "activation", "isMandatory": true, "capability": "supported",
+              "choices": [], "evidenceId": "example",
+              "action": { "kind": "move", "reason": "discard", "cause": "cost", "to": "graveyard",
+                "selector": { "side": "actor", "zones": ["hand"] } }
+            }
+          ]
+        },
+        {
+          "konamiId": 90001, "effectKey": "recruit", "printedLabel": null, "domain": "monster", "revision": "1",
+          "timing": { "phases": ["main1"], "opportunity": "open" },
+          "conditions": [], "usage": [], "evidenceIds": ["example"], "clauses": [
+            {
+              "key": "select", "phase": "resolution", "isMandatory": true, "capability": "supported",
+              "choices": [
+                { "key": "destination", "kind": "option", "optionKeys": ["hand", "field"] },
+                { "key": "monster", "kind": "cards", "minimum": 1, "maximum": 1,
+                  "selector": { "side": "actor", "zones": ["deck"], "attributes": { "kinds": ["monster"] } } }
+              ],
+              "evidenceId": "example", "action": { "kind": "choose" }
+            },
+            {
+              "key": "add", "phase": "resolution", "isMandatory": true, "capability": "supported",
+              "subjectChoice": "monster", "whenOption": { "choiceKey": "destination", "optionKey": "hand" },
+              "choices": [], "evidenceId": "example",
+              "action": { "kind": "move", "reason": "addToHand", "cause": "effect", "to": "hand",
+                "selector": { "side": "actor", "zones": ["deck"] } }
+            },
+            {
+              "key": "summon", "phase": "resolution", "isMandatory": true, "capability": "supported",
+              "subjectChoice": "monster", "whenOption": { "choiceKey": "destination", "optionKey": "field" },
+              "choices": [], "evidenceId": "example",
+              "action": { "kind": "summon", "method": "special", "selector": { "side": "actor", "zones": ["deck"] } }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "evidence": [
+    { "id": "example", "kind": "application", "url": "urn:test:binding", "sourceRevision": "1",
+      "context": { "format": "MD" }, "premises": [], "derivedFrom": [], "isUnconfirmed": true }
+  ]
+}

@@ -4,6 +4,23 @@ import type { LinkResolution } from './chain';
 import type { OperationFailure } from '../operations/operationMessages';
 
 const messages = {
+  'target-occurrence-mismatch': (id: string) => `カード（${id}）を対象に選んだときの記録と、解決時の記録で、フィールドに出た時点が異なります。`,
+  'target-occurrence-unknown': (id: string) => `カード（${id}）が対象に選ばれてからフィールドに残り続けたかを記録から確認できません。`,
+  'definition-pin-mismatch': (key: string) => `効果「${key}」の参照先が、手順に記録した定義の版と一致しません。`,
+  'procedure-not-evaluated': (id: string) => `手順（${id}）で召喚の条件を満たすかどうかは、自動で判定していません。`,
+  'binding-complete': (id: string) => `手順（${id}）の選択と処理が効果の定義に合っています。`,
+  'binding-unsupported': (key: string) => `節「${key}」の処理は自動で判定していません。`,
+  'definition-missing': (key: string) => `効果「${key}」の参照先の版を確認できません。`,
+  'clause-unbound': (key: string) => `節「${key}」はこの効果の定義にありません。`,
+  'clause-missing': (key: string) => `必須の節「${key}」の結果を記録してください。`,
+  'clause-repeated': (key: string) => `節「${key}」の結果が重複しています。`,
+  'clause-choice-invalid': (key: string) => `節「${key}」の選択項目か選んだ内容が定義と合いません。`,
+  'clause-quantity-invalid': (key: string) => `節「${key}」で記録した数が効果で指定された範囲に収まりません。`,
+  'clause-operation-invalid': (key: string) => `節「${key}」の操作が効果で指定された処理と合いません。`,
+  'effect-timing-invalid': (id: string, clauseKey?: string) => clauseKey
+    ? `手順（${id}）のフェイズでは節「${clauseKey}」を適用できません。`
+    : `手順（${id}）では、この効果を発動するタイミングを満たしません。`,
+  'assumption-invalid': (id: string) => `カード（${id}）の仮定には、既知の情報と両立する属性と出典を指定してください。`,
   'invalid-link-window': (id: string) => `手順（${id}）の応答の機会が、チェーンまたは直前の手順の記録と合いません。`,
   'chain-cleanup-unbound': (id: string) => `カード（${id}）の移動が、チェーン終了時に必要な移動と合いません。`,
   'pass-actor-invalid': (id: string) => `手順（${id}）で最後にパスしたプレイヤーが応答の順番と合いません。`,
@@ -36,7 +53,8 @@ const negations = {
 /** 保存された無効の理由を、表示文に依存せず現在のリンクと照合する。 */
 export function matchesNegationReason(code: string, resolution?: LinkResolution) {
   const recorded = Object.entries(negations).find(([, value]) => value === code);
-  return !recorded || recorded[0] === resolution;
+  if (resolution && resolution !== 'normal') return recorded?.[0] === resolution;
+  return !recorded;
 }
 
 /** 解決する節のない発動でも、無効になった箇所と理由を表示できる。 */
@@ -53,16 +71,30 @@ export function failNode(
   code: keyof typeof messages, nodeId: NodeId, path: Diagnostic['path'], detail: string = nodeId,
   clauseKey?: string,
 ): OperationFailure {
-  return { ok: false, status: code === 'premise-unsupported' ? '自動判定未対応' : 'ルール上不可能',
-    diagnostic: { code, nodeId, path, detail, reason: messages[code](detail),
+  let status: OperationFailure['status'] = 'ルール上不可能';
+  if (code === 'premise-unsupported' || code === 'binding-unsupported') status = '自動判定未対応';
+  if (code === 'definition-missing' || code === 'target-occurrence-unknown') status = '情報不足';
+  if (code === 'effect-timing-invalid' || code === 'target-occurrence-mismatch') {
+    status = '条件を満たさない';
+  }
+  return { ok: false, status,
+    diagnostic: { code, nodeId, path, detail, reason: messages[code](detail, clauseKey),
       ...(clauseKey !== undefined && { clauseKey }) } };
 }
 
+/** 照合できた節に範囲を限って根拠と再判定を返す。 */
+export function describeBinding(nodeId: NodeId, evidenceIds: string[]): Judgment {
+  const code = 'binding-complete';
+  return { status: '合法', origin: 'recomputed', scope: 'clause', evidenceIds,
+    finding: { nodeId, code, path: ['clauses'], reason: messages[code](nodeId) } };
+}
+
 /** 当時の記録と別に、自動判定の範囲を返す。 */
-export function describeActivation(nodeId: NodeId): Judgment {
-  const code = 'activation-not-evaluated';
+export function describeActivation(nodeId: NodeId, isProcedure = false): Judgment {
+  const code = isProcedure ? 'procedure-not-evaluated' : 'activation-not-evaluated';
   return { status: '自動判定未対応', origin: 'recomputed', scope: 'condition', evidenceIds: [],
-    finding: { nodeId, code, path: ['lifecycle', 'link'], reason: messages[code](nodeId) } };
+    finding: { nodeId, code, path: isProcedure ? ['lifecycle'] : ['lifecycle', 'link'],
+      reason: messages[code](nodeId) } };
 }
 
 /** 旧形式で理由が省かれていても、適用した節を表示できる。 */

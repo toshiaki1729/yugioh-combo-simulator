@@ -4,7 +4,8 @@ import type { Catalog } from '../catalog/definitions';
 import type { Opening } from '../deck/deck';
 import type { DecodeResult, RecordPath } from '../decoding/decoder';
 import { fail } from '../decoding/messages';
-import { applyNode } from '../history/applyNode';
+import { applyNode, type NodeResult } from '../history/applyNode';
+import type { Judgment } from '../judgment/judgment';
 import type { ExecutableNode } from '../history/history';
 import type { GameState } from '../state/gameState';
 import { createInitialState } from '../state/initialState';
@@ -18,11 +19,15 @@ type BranchReference = Pick<Branch, 'id' | 'revision'>;
 type WindowFork = Extract<ForkPoint, { kind: 'window' }>;
 type ChoiceFork = Extract<ForkPoint, { kind: 'choice' }>;
 
+/** 経路を読めない診断と、一手を再生して得た判定を区別する。 */
+export type BranchReplayResult = DecodeResult<ReplayedBranch> | Extract<NodeResult, { ok: false }>;
+
 /** 着地点の投影や次の手の入力に使う、初手から先端までの確定した経路。 */
 export interface ReplayedBranch {
   branch: Branch;
   path: readonly ExecutableNode[];
   state: GameState;
+  judgments?: readonly Judgment[];
 }
 
 function findForkIndex(path: readonly ExecutableNode[], point: ForkPoint) {
@@ -36,10 +41,16 @@ function findForkIndex(path: readonly ExecutableNode[], point: ForkPoint) {
   });
 }
 
+function includeArchiveEvidence(catalog: Catalog, archive: ReadArchive): Catalog {
+  const sources = archive.evidence.flatMap(entry => entry.ok ? [entry.value] : []);
+  return { ...catalog, evidence: [...catalog.evidence, ...sources] };
+}
+
 function replayPath(opening: Opening, branch: Branch, path: readonly ExecutableNode[],
   catalog: Catalog, at: RecordPath, archive: ReadArchive) {
   let state = createInitialState(opening);
   const nodes: ExecutableNode[] = [];
+  const judgments: Judgment[] = [];
   for (const node of path) {
     const bound = bindRecordedChoice(archive, branch, node, state, catalog, at);
     if (!bound.ok) return bound;
@@ -47,20 +58,22 @@ function replayPath(opening: Opening, branch: Branch, path: readonly ExecutableN
     if (!result.ok) return result;
     state = result.value;
     nodes.push(bound.value);
+    if (result.judgment) judgments.push(result.judgment);
   }
-  return { ok: true, value: { state, path: nodes } } as const;
+  return { ok: true, value: { state, path: nodes, judgments } } as const;
 }
 
 /** 指定した版の先端まで、保存した初手と各手順の結果から盤面を再生する。 */
 export function replayBranch(archive: ReadArchive, ref: BranchReference, catalog: Catalog):
-  DecodeResult<ReplayedBranch> {
+  BranchReplayResult {
   const result = readBranchPath(archive, ref);
   if (!result.ok) return result;
   const { opening, branch, path, at } = result.value;
   if (branch.fork && findForkIndex(path, branch.fork) < 0) {
     return failRoute('fork-point-invalid', [...at, 'fork'], branch.fork.nodeId);
   }
-  const played = replayPath(opening, branch, path, catalog, at, archive);
+  const played = replayPath(opening, branch, path, includeArchiveEvidence(catalog, archive),
+    at, archive);
   if (!played.ok) return played;
   for (const [index, id] of branch.criticalWindows.entries()) {
     if (!played.value.state.history?.some(step => step.windowId === id)) {
@@ -74,7 +87,7 @@ export function replayBranch(archive: ReadArchive, ref: BranchReference, catalog
 /** 応答の機会を開いた手順は共有し、選択を変える場合は選択を含む一手を差し替える。 */
 export function forkBranch(archive: ReadArchive, source: BranchReference, next: BranchReference,
   point: WindowFork | (ChoiceFork & { alternative: ExecutableNode }), catalog: Catalog):
-  DecodeResult<ReplayedBranch> {
+  BranchReplayResult {
   if (archive.index.branches.some(entry => branchKey(entry) === branchKey(next))) {
     return fail('duplicate-id', ['index', 'branches'], branchKey(next));
   }
@@ -86,6 +99,7 @@ export function forkBranch(archive: ReadArchive, source: BranchReference, next: 
   const at = [...result.value.at, 'fork'];
   if (index < 0) return failRoute('fork-point-invalid', at, point.nodeId);
   const shared = path.slice(0, point.kind === 'window' ? index + 1 : index);
+  catalog = includeArchiveEvidence(catalog, archive);
   const played = replayPath(opening, branch, shared, catalog, result.value.at, archive);
   if (!played.ok) return played;
   let { state } = played.value;
@@ -110,6 +124,7 @@ export function forkBranch(archive: ReadArchive, source: BranchReference, next: 
     if (!applied.ok) return applied;
     state = applied.value;
     prefix.push(node);
+    if (applied.judgment) played.value.judgments.push(applied.judgment);
     fork = { kind: 'choice', alternativeNodeId: alternative.id, ...choiceOrigin };
   } else {
     fork = point;
@@ -120,5 +135,6 @@ export function forkBranch(archive: ReadArchive, source: BranchReference, next: 
     criticalWindows: branch.criticalWindows.filter(id => sharedWindows.includes(id)),
     ...(goal && { goal: { ...goal, result: 'unassessed' } }),
   };
-  return { ok: true, value: { branch: alternative, path: prefix, state } };
+  return { ok: true, value: { branch: alternative, path: prefix, state,
+    judgments: played.value.judgments } };
 }
