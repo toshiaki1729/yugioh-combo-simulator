@@ -6,6 +6,216 @@
 
 <!-- 主な仕組みを、機能ができるたびに節を立てて書く。変える前に知っておくべき条件や、そう決めた理由を中心に。 -->
 
+## 判定と記録の中核（`src/core/`）
+
+`src/core/` は、ルートの記録の形式、その検証、記録から盤面を導く再生をまとめた TypeScript のコードです。画面にも保存先にも依存しません。次の段階の画面・保存・自動判定は、`src/core/index.ts` から公開している型と関数を使います。外から使うときは、個々のファイルではなく `src/core/index.ts` から import します。
+
+`src/core/` では、React、DOM の API、`fetch`、Node.js の組み込みモジュール、タイマー、大域の状態を使いません。乱数も引数で受け取り、`Math.random` は呼びません。ブラウザでも将来のサーバーでも、同じ記録から同じ結果を出すためです。テストは Node で動きますが、型の設定に DOM のライブラリが含まれるため、それだけでは依存していない証明になりません。変更したときは、import と大域の参照を読んで確かめます。
+
+外から来た JSON は、境界で一度だけ手書きのデコーダー（`decodeCatalog`、`readArchive` など）で復号します。スキーマのライブラリは、実行時の依存を増やさないために使っていません。想定内の失敗（入力の破損、記録の矛盾）は例外を投げず、`{ ok: false, diagnostic }` の形で返します。`Diagnostic` は、英語の安定したコード（例 `instance-not-in-origin`）、日本語の理由、記録の中の位置（`path`）、該当する手順（`nodeId`）と節（`clauseKey`）を持ちます。日本語の理由は、モジュールごとに 1 か所の表（`history/historyMessages.ts`、`operations/operationMessages.ts`、`route/routeMessages.ts`、`decoding/messages.ts`、`deck/openingMessages.ts` など）にまとめています。新旧の判定はコードと節のキーで比べ、理由の文は比べません。文言を直しただけで、過去の判定が「変わった」と報告されないようにするためです。
+
+### モジュールの境界
+
+| フォルダ | 受け持つこと | 主な型・関数 |
+|---|---|---|
+| `catalog/` | カードと効果の定義、出典。定義の読み込みと、記録がカタログにある CID を指しているかの照合 | `CardDefinition`・`EffectDefinition`・`EffectClause`・`ClauseAction`・`UsagePolicy`・`RestrictionDefinition`・`Evidence`・`decodeCatalog`・`checkCatalogReferences` |
+| `deck/` | 構築の版（全登録・部分登録）と初手の作成 | `DeckVersion`・`Opening`・`OpeningRequest`・`createOpening` |
+| `state/` | 盤面、カードの所在、個体、最初の盤面、デッキの中身についての知識 | `GameState`・`CardInstance`・`Location`・`FieldPlacement`・`createInitialState`・`startOpening`・`queryDeckPresence` |
+| `operations/` | カードに依存しない共通の操作と、それを盤面に当てる reducer | `RecordedOperation`・`UsageTransition`・`ActiveRestriction`・`applyOperations` |
+| `history/` | 手順の記録、チェーンと応答の機会、一手の確定、定義の節との照合、回数・宣言・制約の規則 | `HistoryNode`・`ExecutableNode`・`HistoricalView`・`LifecyclePoint`・`ChainLink`・`ResponseWindow`・`applyNode` |
+| `judgment/` | 判定の状態と、新旧の判定の比較 | `Judgment`・`JudgmentStatus`・`Diagnostic` |
+| `manual/` | 手動処理の記録、ラベル、再確認 | `ProcessingMode`・`getProcessingLabels`・`recheckManualNode` |
+| `route/` | 枝、分岐、再生、着地点、着地点の比較、共有した手順の訂正 | `Branch`・`Landing`・`replayBranch`・`forkBranch`・`projectLanding`・`getArchivedLanding`・`compareLandings`・`correctSharedStep` |
+| `archive/` | 保存の単位、保存と読み取り、新しい定義での再確認 | `RouteArchive`・`ArchiveIndex`・`createRouteArchive`・`readArchive`・`rejudgeBranch` |
+| `decoding/` | デコーダーの部品と、復号の診断の文 | `Decoder`・`DecodeResult` |
+
+ID の型（`InstanceId`・`OccurrenceId`・`NodeId`・`LinkId`・`WindowId`・`BranchId` など）は `identifiers.ts` にあり、`instance:` のような接頭辞の付いた文字列です。
+
+### カード固有の処理を置かない
+
+カード固有の発動条件・コスト・対象・解決時の処理・例外は、すべて `data/catalog/` の効果定義に書きます。コードは CID、カード名、効果のキー、節のキーで処理を分けません。特定のカードの効果のキーを鍵にした対応表も、CID を書いていなくてもカード固有のコードとみなします。共通の操作で表せない効果は、定義に未対応と記録し、プレイヤーが手動処理で記録を続けます（「手動処理」の節）。コードを変えるのは、他のカードも使える共通の操作を足すときだけです。
+
+変更した後は、次のように確かめます。CID らしい 4 桁以上の数字は、最初のライフポイント（`8000`）のほかには出ないはずです。
+
+```sh
+grep -rnE "\b[0-9]{4,}\b" src/core
+grep -rnE "(effectKey|clauseKey|choiceKey|optionKey|policyKey|groupKey|historyKey|\.key)\s*(===|!==|==)\s*['\"\`]" src/core
+```
+
+カード名、効果のキー、節のキーは、`data/catalog/*.json` から取り出して `src/core/` を検索します。節のキーには `summon`・`draw` のように操作の種類と同じ語があるため、一致したときは、そのキーで処理を分けていないかを読んで確かめます。
+
+### 記録のモデル
+
+#### 定義と記録した操作
+
+カタログの効果定義（`EffectDefinition`）は、その効果が何を求めるかを表します。発動できるフェイズと機会（`timing`）、発動条件（`conditions`）、順に処理する節（`clauses`）、回数制限（`usage`）、定義の版（`revision`）、出典（`evidenceIds`）です。節（`EffectClause`）は、処理する時点（`phase` の `activation`・`resolution`・`procedure`）、必須かどうか（`isMandatory`）、プレイヤーの選択（`choices`）を持ちます。共通の操作で表せる節は `capability: 'supported'` と `action`（`ClauseAction`）を、表せない節は `capability: 'unsupported'` と原文（`sourceText`）を持ちます。
+
+手順の記録（`ExecutableNode`）は、そのときに実際に起きたことを持ちます。選んだカード、払ったコスト、移動先、抽選の結果、回数の変化を、節ごとの結果（`ClauseOutcome`）と操作（`RecordedOperation`）として保存します。再生では、記録した操作を共通の reducer で盤面に当て、定義は記録が定義に合っているかの照合にだけ使います。試作品のように手の ID だけを保存し、今の候補の一覧から過去の手を導き直すと、定義を直したときに過去のルートの意味が変わってしまうためです。この形なら、定義を直しても過去の手順は当時のまま開け、変わった判定は再確認で報告できます。
+
+効果は `EffectReference`（`konamiId`・`effectKey`・`printedLabel`・`domain`・`revision`）で指します。`effectKey` は英語の安定したキーです。`printedLabel` は ①② のような印刷された番号で、召喚手順と付与された効果では `null` です。`domain` は、モンスター効果・ペンデュラム効果・魔法罠の効果・召喚手順・付与された効果を区別します。
+
+#### CID・個体・場に出た時点
+
+- CID（`konamiId`）はカードの種類です。定義と結ぶためだけに使います。
+- 個体（`InstanceId`、`CardInstance`）は、対局中の 1 枚です。初手を作るときに、デッキのすべてのカードを個体にします（`Opening` の `hand` と `remaining`）。同名のカードが 2 枚あっても、別の個体として追います。個体の正体（`CardIdentity`）は、CID が分かる `known`、部分登録の無名の枠で属性だけが分かる `anonymous`、未確定の抽選結果で候補の個体だけが分かる `unresolved` のどれかです。
+- 場に出た時点（`OccurrenceId`、`FieldOccurrence`）は、個体が場に出るたびに新しく作る ID です（`createFieldOccurrenceId`）。場を離れて戻った同じ個体を、前の登場と区別します。対象、無効、場に出た時点ごとの回数制限、エクシーズ素材の重ね先（`{ zone: 'material', host }`）は、この ID を指します。離れた登場の ID は `retiredOccurrences` に残し、古い参照が戻ってきた個体を指さないようにします。
+
+盤面（`GameState`）では、各個体の現在地は常に 1 つです。記録した移動元にないカードを動かす記録は、再生で拒否します。
+
+#### 一手の流れ
+
+一手の種類は、`ExecutableNode` の `lifecycle`（`LifecyclePoint`）で表します。一手は `applyNode(state, node, catalog, intent)` で盤面に当てます。一手のどこかが合わなければ、その一手は何も確定せず、元の盤面がそのまま残ります。
+
+- `activate`: 発動を一手で確定します。チェーンのリンク（`ChainLink`。発動元の所在、効果の版、リンクの番号）、発動時の節（コスト・対象・宣言）、回数の仮押さえを記録し、そのリンクに応答する機会（`ResponseWindow` の `link`）を開きます。応答として発動したときは、`respondsTo` で応答先の機会を指します。
+- `pass`: 開いている機会で両者がパスしたことを、一手で記録します。`actor` には最後にパスした側を入れます。
+- `resolve`: 最後に積んだリンクから順に 1 つずつ解決します。解決時の選択（サーチ先など）は、この手で初めて記録します。解決に達する前に分かれた枝に、まだ決めていない選択が入らないようにするためです。各節は、`applied`・`skipped`・`failed` のどれかと理由、実際に行った操作を持ちます。
+- `closeChain`: チェーンの終了を記録し、その直後の機会（`afterChain`）を開きます。サーチを終えた後に相手が応答する機会は、ここに付きます。
+- `procedure`: チェーンを作らない召喚手順などです。直後の機会（`afterProcedure`）を開き、同時に発動する誘発効果の順番（`triggerOrder`）も記録します。
+- `endTurn`: ターンを終えます。
+
+無効は 3 種類を区別します（`LinkResolution`）。発動の無効（`activationNegated`）、リンクの効果の無効（`effectNegated`）、発動元のカードの効果の無効（`instanceNegated`。期間付きで `negatedEffects` に残ります）です。発動元を破壊しただけでは、リンクは無効にならずに解決します（発動元が場に残っていることを要する効果は、定義の `checkPresence` の節で確かめます）。無効の種類は、回数の確定と解放にも影響します。
+
+#### 回数・宣言・制約
+
+回数制限（`UsagePolicy`）は、数える範囲（`scope` のプレイヤー・グループ・カード名・個体・場に出た時点）、期間、上限、消費する時点（`consumeOn`）を定義に持ちます。発動時に回数を仮押さえし、`consumeOn` に応じて次のように扱います。
+
+- `use`: 発動した時点で消費します。後で無効になっても戻りません。
+- `successfulActivation`: 発動が無効になれば解放し、それ以外（効果の無効を含む）は解決時に確定します。
+- `application`: 効果を通常どおり適用したときだけ消費し、無効になれば解放します。
+
+公式 Q&A で「発動」と「使用」の数え方が異なるため、この区別を定義に持たせています。各手で起きた変化は、`UsageTransition` として記録に残ります。カード名の宣言は `declarations` に、効果で始まった制約は `restrictions`（`ActiveRestriction`）に入り、制約は定義の `duration` に従って切れます。
+
+#### 枝・前提・着地点
+
+手順は `parentId` で木になり、枝（`Branch`）は先端（`tip`）の手順を指します。初手から分岐点までの手順は複製せず、各枝が共有します。枝は、ID と版（`revision`）、初手（`openingId`）、MD か紙 OCG か（`context`）、分岐点（`fork`）、到達目標（`goal`）、マスカン候補（`criticalWindows`）、メモの番号（`memo`）、記録者の注記（`notes`。妨害の内容、未確認の条件、停止の理由）を持ちます。例のルートは `test/fixtures/routes/` にあります（メディウスの比較元のルートと 3 つの分岐、絢嵐十二獣のルート）。
+
+分岐点（`ForkPoint`）は 2 種類です。
+
+- 応答の機会（`window`）: リンクを積んで、相手が応答できる時点です。例のメディウスのルートでは、メディウス①の発動を共有し、手札誘発なしのルートと 3 種類の手札誘発の分岐を同じ機会から分けています。
+- 選択（`choice`）: 同じ手で別の選択をする場合です。選択を含む一手を差し替えます。
+
+`forkBranch` は、分岐した枝と、分岐点までの盤面を返します。その後の手は、呼び出し元が `applyNode` で足します。
+
+前提（`BranchPremise`）は、その手から先の経路だけに入るカードや仮定です。相手の手札誘発は、`introduce` でその手の時点の相手の手札に加えます。無名のカードの属性について仮定を置くときは `assumeAttributes` を使い、仮定は着地点の未確認の条件に残ります。手順が参照できる個体は、初手、デッキ、自分の経路上の前提にあるものだけです。別の枝の前提で入れたカードを参照すると拒否します。
+
+着地点（`Landing`）は、比較のために盤面を投影したものです（`projectLanding`）。場・手札・墓地・除外・エクストラデッキの各カード（当時の表示名と、手札ならその実験で使えるか）、消費した回数、宣言、制約、無効、手動処理をした手順、記録者の注記、比較元のルート（`baseline`）を持ちます。保存するときに先端の閲覧用の記録（`HistoricalView` の `landing`）に入れるので、カタログがなくても開けます（`getArchivedLanding`）。2 つの着地点の違いは、`compareLandings(before, after)` が、領域ごとのカード、素材、手札の使用可否、回数、制約、無効、手動処理、未確認の条件に分けて返します。比較元のルートは、保存の索引の `baseline` で、枝の版と先端まで固定します。
+
+手順を直すときは、次の 2 つを分けています。
+
+- 共有している手順の訂正（`correctSharedStep(archive, edit, revision, catalog)`）: 指定した手順を差し替えるか（`replace`）、その直前に手を挿入して（`insertBefore`）、そこを通る現行の枝を新しい版にします。子孫の手順は新しい ID にして再確認します。旧版の枝は `previousRevision` でたどれ、そのまま開けます。
+- 別の手を試す（`forkBranch`）: 元の枝はそのまま残し、新しい枝を足します。
+
+### 判定と状態
+
+判定（`Judgment`）は、記録が読めるか・矛盾していないかとは別に、その手をルールに照らしてどう評価できるかを表します。状態（`JudgmentStatus`）は 5 つです。
+
+| 状態 | 意味 | 例 |
+|---|---|---|
+| `合法` | この段階で照合した範囲（選択・処理・回数・宣言・制約が定義と合っているか）で矛盾がない | 解決の各節が定義どおり |
+| `条件を満たさない` | 定義やルールの条件に反すると分かっている | 回数制限に達した、使わないと決めた手札をコストにした、制約に反する召喚 |
+| `情報不足` | 判定に要る事実が記録から分からない。分からない事実を理由と `factKey` で示す | 種類の分からない無名のカードをコストにした、参照した定義の版がない |
+| `自動判定未対応` | この段階では評価しない述語がある | 発動条件、対象の適法性、`unsupported` の節 |
+| `ルール上不可能` | 盤面の不変条件に反する。どの不変条件かを示す | 記録した移動元にないカードを動かした、残りがないデッキからドローした、埋まっているゾーンに置いた |
+
+状態は次の順で決めます。
+
+- 既知の違反（`ルール上不可能`・`条件を満たさない`）が 1 つでもあれば、その一手は確定せず、失敗として返します。同じ手の別の述語が `自動判定未対応` や `情報不足` でも、違反を優先します。
+- 照合に要る事実が欠けて手を進められないとき（デッキの残りの枚数が分からないドローなど）は、`情報不足` の失敗として返します。
+- 確定できた手には、参照した定義の版が見つからないこと、照合の途中で分からなかった事実、評価していない発動条件、未対応の節の順に、先に当てはまったものの状態を付けます。どれもなければ `合法` です（`history/bindClauses.ts` の `judgeBinding`）。
+- 記録が構造として整合しているだけでは `合法` にしません。たとえば発動の手は、定義に発動条件があれば `自動判定未対応` になります。
+
+各判定は、範囲（`scope` の `move`・`clause`・`condition`・`invariant`）と由来（`origin`）を持ちます。由来は、確定時に記録した判定（`recorded`）、再生や再確認で計算し直した判定（`recomputed`）、手動処理で確定した手の判定（`manual`）です。確定時の判定は閲覧用の記録（`HistoricalView` の `judgment`）に保存し、再生や再確認の結果で上書きしません。
+
+失敗のコードから状態への対応は、`history/historyMessages.ts` の `failNode` と `operations/operationMessages.ts` の `failOperation` で決めています。コードを足すときは、ここで状態を選び、同じファイルの表に日本語の理由を足します。
+
+### 手動処理
+
+共通の操作で表せない節（`capability: 'unsupported'`）を含む手を、自動の手として確定しようとすると、`applyNode` は `manual-required`（`自動判定未対応`）で止まります。プレイヤーが処理した結果を記録するときは、同じ手に `processing: { mode: 'manual', … }`（`ProcessingMode`）を付けて確定し直します。手動の記録には、確定した手順（`committedAt`）、プレイヤーが選んだ内容（`playerChoice`）、根拠の説明（`evidenceNote`）と出典（`evidenceIds`）、残った不明点（`remainingUnknowns`）が要ります。
+
+- 手動処理の手でも、実際の操作は節の結果に書き、同じ reducer で盤面に当てます。手動処理にしても、移動元にないカードの移動や回数の超過は拒否します。
+- 手動処理かどうかは、確定したときの記録（`processing` と、どの効果のどの節を手動にしたかを示す `manualClauses`）として保存し、今のカタログから導き直しません。後で定義が自動の処理に対応しても、当時のラベルは変わりません。
+- 保存するとき（`createRouteArchive`）、手動処理の手には `手動処理`、その手を経路に含む着地点には `手動処理を含む` のラベルを、閲覧用の記録に固定します。着地点は、手動処理をした手順の ID（`manualNodeIds`）も持ちます。手動処理より前に分かれた枝には付きません。ラベルは `getProcessingLabels` で選びます。
+- `remainingUnknowns` は、着地点の未確認の条件に引き継ぎます。
+- 新しいカタログで手動の節を自動で確かめられるようになったかは、`recheckManualNode` が `now-verifiable`・`not-verifiable` として別に報告します（`rejudgeBranch` の結果の `manual`）。元の手動処理のラベルは消しません。
+
+速攻魔法を手札から発動できる許可のように、手の前提になる許可を自動で確かめられないときも、同じ手動処理で記録します（`manualPermission`）。
+
+### 乱数と見えない情報
+
+- 乱数は `RandomSource`（`(exclusiveMax) => number`）として引数で渡します。無作為の初手（`OpeningRequest` の `sampled`）は、引いた結果を `Opening` に保存し、再生では乱数を使いません。分岐や開き直しでも、保存した結果を使います。
+- ドローとデッキの上からの除外は、結果ごとに `CardOutcome` を記録します。抽選した（`sampled`）、場面のために指定した（`specified`）、分からない（`unknown`）の 3 種類です。分からないドローは、デッキの 1 枚を減らしたうえで、その 1 枚になり得る個体の候補（`candidates`）を残します。「その他のカード」のような無名のカードにはしません。後で公開した（`reveal` の `observedInstanceId`）ときに、候補が絞られます。シャッフルも、結果が分かるか（`sampled`・`specified`）、分からないか（`unknown`）を記録します。
+- 誰が何を知っているかは、プレイヤーごとのデッキの順序の知識（`deckKnowledgeByViewer`）と、各カードを知っているプレイヤー（`knownTo`）で持ちます。再生用の実際の順序（`recordedDeckOrder`）は、プレイヤーに公開した順序と別に持ちます。
+- 指定したカードがデッキに残っているかは、`queryDeckPresence(state, konamiId, catalog, player, viewer)` が、ある（`present`）・ない（`absent`）・分からない（`undetermined`、`情報不足`）の 3 つで答えます。分からないドローが 2 回あると、1 回ずつでは正しく見えても、合わせると同じカードを二重に数えることがあります。そのため、個体の割り当て（`IdentityLayout`）の組をまとめて調べています。
+- 割り当ての組の数は、視点ごとに `MAX_IDENTITY_LAYOUTS`（12）までにしています。超えた視点（`limitedViews`）では、各枠の候補を安全側に広げ、ある・ないを言い切れなければ `情報不足` と答えます。実際の履歴は、検証のために矛盾のない一案を残します。カードをデッキに戻す操作を繰り返すと組が指数的に増え、上限を置く前は 200 手の再生に 27 秒かかったためです。上限や割り当ての扱いを変えるときは、矛盾した記録を通さないこと、ある・ないを誤って答えないことを、`test/core/deckOutcomes.test.ts` などのテストで確かめます。
+- 部分登録のデッキでは、無名の枠も、分かっている種類（例 魔法・罠）ごとに枚数を持てます。種類が分からない無名のカードをコストにすると `情報不足` になります。初手のうち、その実験で使わないと決めた手札（`HandUse` の `reserved`）をコストや素材にすると `条件を満たさない` になります。
+
+### 保存の形式・版・読み取りの役割
+
+#### 保存の単位
+
+保存の単位は `RouteArchive` です。索引（`index`。`ArchiveIndex`）、構築の版（`decks`）、初手（`openings`）、枝（`branches`）、手順（`nodes`）、出典（`evidence`）を持ちます。各手順（`HistoryNode`）は、再生用の記録（`executable`。`ExecutableNode`）と閲覧用の記録（`historical`。`HistoricalView`）を別々に持ちます。閲覧用の記録は、要約、当時の判定、ラベル、日本語の理由、先端なら着地点です。保存は `createRouteArchive(baseline, entries, alternatives)` で行い、比較元のルートを明示して、共有する手順と初手を枝ごとに複製せずに索引を作ります。
+
+`readArchive(input)` は、まず索引を読み、次に各記録を 1 件ずつ別々に復号します。結果の `ReadArchive` は記録ごとに成功か失敗（`DecodeResult`）を持つので、壊れた記録は、それを使う経路だけを止めます。
+
+- 再生用の記録が壊れた手順は、その手順と子孫の再生を止めますが、各手順の閲覧用の記録は開けます。
+- 関係のない枝は、そのまま開けて再生できます。
+- 読み取りではカタログを照合しません。今のカタログにない CID を含む記録も開けます。カタログとの照合は、取り込みや再確認のときに `checkCatalogReferences(record, catalog)` で行います。
+- 全体を開けないのは、索引が読めないときと、保存形式の版が対応していないときだけです。
+
+すべての記録がそろっている必要がある呼び出し元のために、1 件でも壊れていれば失敗する `decodeRouteArchive` もあります。
+
+#### 読み取りの 3 つの役割
+
+| 関数 | 使う定義 | 役割 |
+|---|---|---|
+| `readArchive(input)` | 使わない | 当時の要約・判定・ラベル・着地点を開く。着地点は `getArchivedLanding(view, branch)` で取り出す |
+| `replayBranch(archive, ref, catalog)` | 各手順に記録した版 | 保存した初手と各手順の結果から、指定した版の枝の先端まで盤面を再生する |
+| `rejudgeBranch(archive, ref, catalog)` | 渡したカタログの現行の版 | 各手順を現行の定義に結び直して評価し直し、当時の判定と比べる |
+
+`rejudgeBranch` の結果（`BranchRejudgment`）は、判定・節・操作・回数が変わった手順（`changed`）、理由の文だけが変わった手順（`wordingOnly`）、前の手順が失敗したため評価できなかった子孫（`awaitingRecheck`）、最初に止まった箇所（`blockedAt`）、手動処理の再確認（`manual`）に分けて返します。当時の判定は書き換えません。
+
+#### 版
+
+次の版を、互いに独立して記録します。アプリのリリースの版とは連動しません。
+
+- 保存形式の版: 索引の `saveFormatVersion` です。今は `'1'` で、`archive/decodeIndex.ts` の `SAVE_FORMAT_VERSION` と異なる版は読みません。保存の形を互換性のない形に変えるときに上げます。
+- 構築の版: `DeckReference`（`deckId`・`revision`）です。初手は構築の版を指し、登録内容の写しを持ちます。
+- 枝の版: `Branch` の `revision` です。訂正すると新しい版になり、旧版も開けます。
+- 定義の版: 各効果の `revision` です。各手順は、参照した効果の版を `versions.definitions`（`EvaluationVersions`）に記録します。
+- 判定器の版: 各手順の `versions.evaluator` です。新しく確定する手には `CURRENT_EVALUATOR_VERSION`（今は `'3'`）を入れ、再生では記録した値を使います。判定器の解釈を変えると保存済みの手の結果が変わる場合は、この版を上げ、古い版の手は古い解釈で再生します（例 `usesLegacySpellRules`）。
+- ルールの版: 各手順の `versions.rules` です。記録はしますが、今の判定器はまだ解釈していません。
+- 環境: `RulesContext`（MD か紙 OCG か、リスト名、適用日、枚数制限）を、構築の版・枝・出典・索引に記録します。
+
+効果の定義を直すときは、`revision` を上げた定義を `effects` に置き、前の定義を `previousEffects` に移します。`replayBranch` は記録した版を `effects` と `previousEffects` の両方から探すので、保存済みのルートを当時の定義で再生できます。`rejudgeBranch` は、`effects` だけから同じ効果（`effectKey`・`domain`・`printedLabel` が同じもの）を探して結び直します。効果を消すと、それを参照した手順は再確認で `情報不足`（`definition-missing`）と報告されますが、閲覧用の記録は開けます。
+
+出典（`Evidence`）は、種類（`kind`。カードの本文、補足、公式 Q&A、局面への当てはめ、MD での観察）、URL、取得日（`capturedOn`）か資料の版（`sourceRevision`）、前提（`premises`）、元にした出典（`derivedFrom`）、未確認かどうか（`isUnconfirmed`）を持ちます。紙 OCG の裁定を MD の場面に当てはめた判断は、MD の実機で確かめるまで、未確認として記録します。
+
+### カードをデータだけで追加する手順
+
+T17 で《セイクリッド・シェラタン》を `data/catalog/constellar.json` に追加したときの手順です。`src/` は変えていません。
+
+1. カード検索 MCP（`ocg-cards`）で、カードの本文・補足・関係する Q&A を確かめ、CID と公式の URL を控えます。
+2. テーマごとのファイル（`data/catalog/<テーマ>.json`。なければ新しく作ります）の `cards` に、`CardDefinition` を足します。`konamiId`・`name`・`aliases`・`attributes`（種類、種族、属性、レベル、カテゴリなど）・`revision`・`evidenceIds`・`effects` を書きます。
+3. 効果ごとに `EffectDefinition` を書きます。`effectKey`（英語の安定したキー）、`printedLabel`、`domain`、`revision`（最初は `"1"`）、`timing`、`conditions`、`clauses`、`usage` です。発動条件はこの段階では評価しませんが、次の段階が読むので、表せる範囲で `Condition` として書きます。節は処理の順に並べ、`phase`・`isMandatory`・`choices`・`action`・`evidenceId` を書きます。
+4. 共通の操作（`ClauseAction`）で表せない節は、`capability: 'unsupported'` と原文（`sourceText`）にします。その節は、プレイヤーが手動処理で記録します。
+5. 同じファイルの `evidence` に出典を足します。カードの本文と補足は `cardText`・`supplement`、個別の Q&A は `officialQa` です。定義から参照する出典の ID が、どれかのファイルにすべてあるようにします。
+6. 読み込みを確かめます。`data/catalog/*.json` の `cards` と `evidence` をすべてまとめて `decodeCatalog` に渡し、`checkCatalogReferences(catalog, catalog)` が空になることを確かめます。`src/core/` はファイルを読まないので、ファイルを集めるのは呼び出し元です（テストでは `import.meta.glob`）。
+7. 通常の入口でルートを作るテストを書きます。`startOpening` で初手を作り、`applyNode` で手を確定し、`createRouteArchive` で保存し、JSON にしてから `readArchive` で読み、`replayBranch` で再生します。定義と矛盾する記録が拒否されることも確かめます。T17 では、1 枚を手札に加える効果で 2 枚を加えた記録が `clause-quantity-invalid` で拒否され、定義の上限だけを 2 にすると同じ記録が通ることを確かめました（`test/core/dataOnlyExtension.test.ts`）。
+
+既存の共通の操作では表せず、他のカードでも同じ処理が出てくる場合は、共通の操作（`ClauseAction` と `RecordedOperation` の種類、それを当てる reducer）を足します。そのカードのためだけの分岐は書きません。
+
+### 次の段階に回したもの
+
+この段階で作ったのは、記録の形式、その検証、盤面の再生までです。次のものは、意図して作っていません。
+
+- 効果定義を盤面に照らした、発動条件・コスト・対象の適法性の判定。今は記録した選択と定義を照合するだけで、評価しない述語は `自動判定未対応` と報告します。
+- 候補手やサーチ先の列挙、手の提案。
+- 妨害の数の自動集計、妨害どうしの依存の分析、知らないルートの探索、貫通する確率。
+- 環境ごと・デッキごとに警戒する手札誘発の一覧（設計課題 12）。形式は、1 つのチェーンや 1 つのルートに相手の応答がいくつあっても表せます。
+- 画面、保存先、サーバー、本人確認、ニューロンのデッキの取り込み、カードデータの取り込み。
+- テルミナスなど、残りの代表的な初動のルート。
+- ルールの版（`versions.rules`）の解釈。
+
 ## 開発
 
 Node.js 20・22、または 24 以上を使います（CI と同じ 22 を推奨）。
