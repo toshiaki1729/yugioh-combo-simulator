@@ -4,7 +4,7 @@ import type { GameState } from '../state/gameState';
 import type { CardIdentity, LocatedCard } from '../state/cards';
 import { matchCardAttributes } from '../state/cardProperties';
 import { isField, matchesLocation } from '../state/locations';
-import { describeUnknownFact, failOperation } from '../operations/operationMessages';
+import { failUnknownFact, failOperation } from '../operations/operationMessages';
 
 function checkIdentity(selector: Selector, identity: CardIdentity, state: GameState,
   catalog: Catalog): [string, boolean | undefined][] {
@@ -94,6 +94,5 @@ export function checkSelector(state: GameState, selector: Selector,
   const mismatch = checks.find(([, match]) => match === false);
   if (mismatch) return failOperation('selector-mismatch', instanceId, [mismatch[0]]);
   const unknown = checks.find(([, match]) => match === undefined);
-  if (unknown) return failOperation('selector-fact-unknown', instanceId, [unknown[0]],
-    describeUnknownFact(instanceId, unknown[0]));
+  if (unknown) return failUnknownFact(instanceId, unknown[0], [unknown[0]]);
 }

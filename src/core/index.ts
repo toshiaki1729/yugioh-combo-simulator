@@ -30,6 +30,8 @@ export type { StepCorrection } from './route/revisionPlan';
 export type { RevisionStep } from './route/recheckRevision';
 export { routeMessages } from './route/routeMessages';
 export { createRouteArchive } from './archive/createRouteArchive';
+export { rejudgeBranch, type BranchRejudgment } from './archive/rejudgeBranch';
+export type { JudgedOutcome } from './judgment/compareNodeJudgments';
 export { queryDeckPresence, type DeckPresence } from './state/queryDeckPresence';
 export { MAX_IDENTITY_LAYOUTS } from './state/layoutBounds';
 export type * from './state/cards';

@@ -9,6 +9,7 @@ export interface Diagnostic {
   code: string;
   reason: string;
   detail?: string;
+  factKey?: string;
   path: readonly (string | number)[];
   nodeId?: NodeId;
   clauseKey?: string;

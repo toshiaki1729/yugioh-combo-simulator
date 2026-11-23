@@ -185,8 +185,9 @@ function prepareClauses(state: GameState, node: ExecutableNode, catalog: Catalog
 
 /** 各節の選択と操作は直前の盤面で照合し、素材の移動は一手全体で確認する。 */
 export function applyClauses(state: GameState, node: ExecutableNode, catalog: Catalog,
-  resolution: LinkResolution | undefined, intent: 'commit' | 'replay' = 'replay',
+  resolution: LinkResolution | undefined, evaluation: 'commit' | 'replay' | 'rejudge' = 'replay',
   shared?: SharedFieldPins) {
+  const intent = evaluation === 'rejudge' ? 'commit' : evaluation;
   const plan = prepareClauses(state, node, catalog, resolution, intent);
   if (!plan.ok) return plan;
   const { prepared, binding, unverified } = plan;
@@ -223,7 +224,7 @@ export function applyClauses(state: GameState, node: ExecutableNode, catalog: Ca
   if (invalid) return invalid;
   if (plan.permission?.status === '情報不足') return plan.permission;
   const committed = recordManualProcessing(state, saved.node, catalog, prepared, binding.main,
-    binding.link, plan.permission);
+    binding.link, plan.permission, evaluation === 'rejudge');
   if (!committed.ok) return committed;
   const missing = binding.references.missing;
   if (intent === 'commit' && missing && (node.processing.mode === 'manual'

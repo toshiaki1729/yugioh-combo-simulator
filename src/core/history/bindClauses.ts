@@ -1,7 +1,7 @@
 import type { Catalog, EffectClause, EffectDefinition } from '../catalog/definitions';
 import type { Diagnostic, Judgment } from '../judgment/judgment';
 import { findEffectDefinition } from '../operations/effectPlacement';
-import { failOperation, describeUnknownFact, type OperationFailure }
+import { failUnknownFact, type OperationFailure }
   from '../operations/operationMessages';
 import type { GameState } from '../state/gameState';
 import { checkBindingReferences } from './bindingReferences';
@@ -117,8 +117,7 @@ export function checkTiming(state: GameState, node: ExecutableNode, binding: Bin
     return failNode('response-source-invalid', node.id, ['lifecycle', 'respondsTo']);
   }
   if (source && identity?.kind !== 'known') {
-    const issue = failOperation('selector-fact-unknown', source.instanceId, ['lifecycle', 'link'],
-      describeUnknownFact(source.instanceId, 'konamiIds'));
+    const issue = failUnknownFact(source.instanceId, 'konamiIds', ['lifecycle', 'link']);
     return { ...issue, diagnostic: { ...issue.diagnostic, nodeId: node.id } };
   }
   return permission;
@@ -169,6 +168,7 @@ export function bindOutcome(node: ExecutableNode, index: number,
     return fail('clause-outcome-invalid');
   }
   const result = checkChoiceShape(entry, clause);
+  if (typeof result === 'object') return { ...fail('clause-choice-invalid'), ...result };
   if (result === 'quantity') return fail('clause-quantity-invalid');
   if (result === 'choice') return fail('clause-choice-invalid');
   if (clause.status !== 'skipped') {

@@ -7,6 +7,8 @@ import type { DecodeResult } from '../decoding/decoder';
 import { fail } from '../decoding/messages';
 import type { HistoryNode } from '../history/history';
 import { projectLanding } from './projectLanding';
+import { selectLanding } from './archivedLanding';
+import { DEFAULT_LANDING_VIEWER } from './route';
 import { readBranchPath } from './readBranchPath';
 import { includeArchiveEvidence, replayPath } from './replayBranch';
 import type { BranchReplayResult } from './replayBranch';
@@ -79,8 +81,11 @@ export function correctSharedStep(archive: RouteArchive, edit: StepCorrection, r
   const branches = plan.branches.map(branch => {
     const replay = finishRevisedBranch(read, branch, prefix.value, review);
     const historical = review.checked.get(branch.tip)!.historical;
-    if (replay.ok && !historical.landing) {
-      historical.landing = projectLanding(replay.value, baseline, catalog, branch.landingViewer);
+    const viewer = branch.landingViewer ?? DEFAULT_LANDING_VIEWER;
+    if (replay.ok && !selectLanding(historical, viewer)) {
+      const projection = projectLanding(replay.value, baseline, catalog, viewer);
+      if (historical.landing) historical.alternateLanding = projection;
+      else historical.landing = projection;
     }
     return { branch, replay };
   });

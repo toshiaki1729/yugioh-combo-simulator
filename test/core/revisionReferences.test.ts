@@ -1,9 +1,68 @@
 import { expect, it } from 'vitest';
-import { compareLandings, correctSharedStep, forkBranch, getArchivedLanding, projectLanding, replayBranch,
+import { compareLandings, correctSharedStep, createRouteArchive, forkBranch, getArchivedLanding, projectLanding, readArchive, replayBranch,
   type ExecutableNode } from '../../src/core';
 import { advance, alternative, answerEffect, catalog, enterRoute, passWindow, readSaved, saveNode,
   valueOf, writeArchive } from './helpers/branchRoute';
 import { response } from './helpers/historyNodes';
+
+it('round-trips two viewers at one tip and keeps both through a no-op correction', () => {
+  const { route, entries } = enterRoute();
+  const self = { ...route.branch, landingViewer: 'self' as const };
+  const opponent = { ...self, revision: 'other', landingViewer: 'opponent' as const };
+  const landing = projectLanding(route, self, catalog);
+  const alternateLanding = projectLanding(route, self, catalog, 'opponent');
+  expect(landing.cards).not.toEqual(alternateLanding.cards);
+  const nodes = entries.nodes.map(record => ({ ...record,
+    historical: { ...record.historical, landing, alternateLanding } }));
+  const original = writeArchive(self, { ...entries, nodes }, [opponent]);
+  const damaged = JSON.parse(JSON.stringify(original));
+  delete damaged.nodes[0].historical.landing;
+  const partial = valueOf(readArchive(damaged));
+  expect(partial.diagnostics).toEqual([expect.objectContaining({ code: 'landing-projection-missing',
+    nodeId: self.tip, path: ['branches', 0, 'landingViewer'] })]);
+  const surviving = valueOf(partial.nodes[0].historical);
+  expect(getArchivedLanding(surviving, self)).toBeUndefined();
+  expect(getArchivedLanding(surviving, opponent)?.cards).toEqual(alternateLanding.cards);
+  const revised = valueOf(correctSharedStep(original, { kind: 'replace', node: route.path[0] }, 'next', catalog));
+  for (const archive of [original, revised.archive]) {
+    const read = readSaved(archive);
+    for (const entry of read.branches) {
+      const branch = valueOf(entry);
+      const viewer = branch.revision.includes('other') ? 'opponent' : 'self';
+      expect(branch.landingViewer).toBe(viewer);
+      const view = read.nodes.map(node => valueOf(node.historical)).find(row => row.nodeId === branch.tip)!;
+      expect(getArchivedLanding(view, branch)).toMatchObject({ viewer,
+        cards: viewer === 'opponent' ? alternateLanding.cards : landing.cards });
+    }
+  }
+});
+
+it('diagnoses a missing viewer projection without showing the other side’s cards', () => {
+  const { route, entries } = enterRoute();
+  const opponent = { ...route.branch, revision: 'opponent', landingViewer: 'opponent' as const };
+  const landing = projectLanding(route, route.branch, catalog, 'self');
+  const nodes = entries.nodes.map(record => ({ ...record, historical: { ...record.historical, landing } }));
+  const diagnostic = { code: 'landing-projection-missing', nodeId: route.branch.tip,
+    path: ['branches', 1, 'landingViewer'], reason: expect.stringMatching(/[ぁ-ん]/u) };
+  expect(createRouteArchive(route.branch, { ...entries, nodes }, [opponent])).toMatchObject({ ok: false, diagnostic });
+  const legacy = writeArchive(route.branch, { ...entries, nodes }, [{ ...opponent, landingViewer: 'self' }]);
+  const old = { ...legacy, branches: [route.branch, opponent] };
+  const read = valueOf(readArchive(JSON.parse(JSON.stringify(old))));
+  expect(read.diagnostics).toEqual([expect.objectContaining(diagnostic)]);
+  const view = valueOf(read.nodes[0].historical);
+  expect(getArchivedLanding(view, opponent)).toBeUndefined();
+  expect(getArchivedLanding(view, route.branch)?.cards).toEqual(landing.cards);
+  expect(replayBranch(read, opponent, catalog).ok).toBe(true);
+  const repaired = valueOf(correctSharedStep(old, { kind: 'replace', node: route.path[0] }, 'next', catalog));
+  const reread = valueOf(readArchive(JSON.parse(JSON.stringify(repaired.archive))));
+  expect(reread.diagnostics).toHaveLength(1);
+  expect(reread.diagnostics[0]).toMatchObject({ code: diagnostic.code, nodeId: route.branch.tip });
+  for (const { branch, replay } of repaired.branches) {
+    const view = getArchivedLanding(valueOf(reread.nodes.find(row => row.historical.ok && row.historical.value.nodeId === branch.tip)!.historical), branch);
+    expect(view).toEqual(projectLanding(valueOf(replay), repaired.archive.index.baseline, catalog));
+    expect(view?.viewer).toBe(branch.previousRevision === 'opponent' ? 'opponent' : 'self');
+  }
+});
 
 it('rebinds passes, responses, forks and critical marks when only the window ID changes', () => {
   const { archive, route, entries, window } = enterRoute();

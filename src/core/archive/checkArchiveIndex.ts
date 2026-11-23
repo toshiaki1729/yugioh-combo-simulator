@@ -4,6 +4,8 @@ import { fail } from '../decoding/messages';
 import type { NodeId } from '../identifiers';
 import type { ReadArchive } from './readArchive';
 import { branchKey, deckKey } from './decodeIndex';
+import { selectLanding } from '../route/archivedLanding';
+import { failRoute } from '../route/routeMessages';
 
 /** 根拠を参照している場所を知らせ、当時の説明は読める状態に保つ。 */
 export function checkEvidenceReferences(
@@ -95,6 +97,15 @@ function checkDependencies(archive: ReadArchive, path: RecordPath) {
   archive.branches.forEach((result, i) => {
     if (!result.ok) return;
     const branch = result.value;
+    const view = archive.nodes.find(node =>
+      node.historical.ok && node.historical.value.nodeId === branch.tip)?.historical;
+    const members = view?.ok && view.value.landingBranches;
+    const expectsLanding = members ? members.some(ref => branchKey(ref) === branchKey(branch))
+      : view?.ok && !!view.value.landing;
+    if (view?.ok && expectsLanding && !selectLanding(view.value, branch.landingViewer)) {
+      const at = [...path, 'branches', i, 'landingViewer'];
+      diagnostics.push(failRoute('landing-projection-missing', at, branch.tip).diagnostic);
+    }
     check(openingIds, branch.openingId, ['branches', i, 'openingId']);
     check(nodeIds, branch.tip, ['branches', i, 'tip']);
     if (branch.fork) check(nodeIds, branch.fork.nodeId, ['branches', i, 'fork', 'nodeId']);

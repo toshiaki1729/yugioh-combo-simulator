@@ -8,7 +8,7 @@ import { createFixtureHistory } from '../../core/helpers/fixtureHistory';
 import { graveyard, hand, move, summon } from '../../core/helpers/reducerBoards';
 import { unconfirmed } from './evidence';
 import { createMonsterPlacement, createNamedCard, locateCard, recordAppliedClause as applied } from './records';
-import { broadbull, catalog, deck, effects, evidence, goal, ogre, ogrePremise, ram, rat, suen, wildbow } from './zoodiacScenario';
+import { broadbull, catalog, deck, effects, evidence, goal, ogre, ogrePremise, ram, rat, revisedDeck, suen, wildbow } from './zoodiacScenario';
 
 function select(choiceKey: string, card: LocatedCard): RecordedChoice {
   return { kind: 'cards', choiceKey, cards: [card.instanceId] };
@@ -111,7 +111,7 @@ export function buildZoodiacSuenRoute(): RouteArchive {
     tip: 'node:close-search', fork: null, goal, criticalWindows: [fork.windowId], memo: [],
     notes: { interruptionDetails: [], unresolved: [unconfirmed],
       stopReason: 'スエンを手札に加えた時点で記録を止めました。到達目標はまだ達成していません。' } };
-  const entries = { decks: [deck], openings: [opening], nodes, evidence };
+  const entries = { decks: [deck, revisedDeck], openings: [opening], nodes, evidence };
   const read = (archive: RouteArchive) => valueOf(readArchive(JSON.parse(JSON.stringify(archive))));
   const shared = valueOf(forkBranch(read(valueOf(createRouteArchive(baseline, entries))), baseline,
     { id: 'branch:ogre', revision: '1' }, fork, catalog));
@@ -132,7 +132,7 @@ export function buildZoodiacSuenRoute(): RouteArchive {
   ], '《幽鬼うさぎ》の効果でモルモラット A が破壊されました。');
   resolveSend(sibling, 'send-after-ogre');
   const alternative: Branch = { ...shared.branch, tip: 'node:pass-after-send-after-ogre', goal,
-    notes: { interruptionDetails: [ogrePremise], unresolved: [unconfirmed],
+    notes: { interruptionDetails: [], unresolved: [unconfirmed, 'この着地点に残る妨害は未確認です。'],
       stopReason: 'モルモラット A が墓地にあり、ワイルドボウを重ねられません。残りの手札 4 枚は使いません。' } };
 
   const recorded = read(valueOf(createRouteArchive(baseline, entries, [alternative])));

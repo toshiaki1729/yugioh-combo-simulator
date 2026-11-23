@@ -32,7 +32,8 @@ export type NodeResult = (OperationFailure & { judgment: Judgment }) | AppliedNo
  * 前提・選択・操作・応答の機会は、一手のすべてが整合した場合だけ確定する。
  */
 function reduceNode(state: GameState, node: ExecutableNode, catalog: Catalog,
-  intent: 'commit' | 'replay', shared?: SharedFieldPins): OperationFailure | AppliedNode {
+  intent: 'commit' | 'replay' | 'rejudge', shared?: SharedFieldPins):
+  OperationFailure | AppliedNode {
   const history = state.history ?? [];
   if (node.parentId !== (history.at(-1)?.nodeId ?? null)
     || history.some(entry => entry.nodeId === node.id)) {
@@ -84,8 +85,8 @@ export function applyNode(state: GameState, node: ExecutableNode, catalog: Catal
 
 /** 選択の共通部分を確定し直すときは、その時点で参照した登場時の効果を使う。 */
 export function evaluateNode(state: GameState, node: ExecutableNode, catalog: Catalog,
-  intent: 'commit' | 'replay', shared?: SharedFieldPins): NodeResult {
-  if (intent === 'commit') {
+  intent: 'commit' | 'replay' | 'rejudge', shared?: SharedFieldPins): NodeResult {
+  if (intent !== 'replay') {
     node = { ...node, versions: { ...node.versions, evaluator: CURRENT_EVALUATOR_VERSION } };
   }
   const result = reduceNode(state, node, catalog, intent, shared);

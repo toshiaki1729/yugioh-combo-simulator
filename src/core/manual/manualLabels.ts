@@ -52,6 +52,8 @@ export function archiveManualLabels(nodes: ReadonlyMap<NodeId, HistoryNode>) {
       label !== labels['manual-step'] && label !== labels['manual-landing']);
     const derived = getProcessingLabels(executable.processing, landing?.manualNodeIds ?? []);
     records.push({ executable, historical: { ...historical, labels: [...other, ...derived],
+      ...(historical.alternateLanding && landing && { alternateLanding: {
+        ...historical.alternateLanding, manualNodeIds: landing.manualNodeIds } }),
       ...(landing && { landing }) } });
   }
   return { ok: true, value: records } as const;

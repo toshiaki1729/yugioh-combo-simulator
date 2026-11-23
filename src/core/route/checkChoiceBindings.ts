@@ -2,7 +2,7 @@ import type { ReadArchive } from '../archive/readArchive';
 import { branchKey } from '../archive/decodeIndex';
 import type { Catalog } from '../catalog/definitions';
 import type { DecodeResult, RecordPath } from '../decoding/decoder';
-import { applyNode } from '../history/applyNode';
+import { evaluateNode } from '../history/applyNode';
 import type { ExecutableNode } from '../history/history';
 import type { GameState } from '../state/gameState';
 import { getSharedFieldPins, locateChoice, locateChoiceCounterparts, matchesChoicePrefix,
@@ -14,7 +14,8 @@ import { matchesRecord } from '../decoding/recordEquality';
 
 /** 選択を変えた手順を共有するすべての枝で、同じ元の手順を参照する。 */
 export function bindRecordedChoice(archive: ReadArchive, branch: Branch, node: ExecutableNode,
-  state: GameState, catalog: Catalog, branchPath: RecordPath): DecodeResult<ExecutableNode> {
+  state: GameState, catalog: Catalog, branchPath: RecordPath,
+  intent: 'replay' | 'rejudge' = 'replay'): DecodeResult<ExecutableNode> {
   function check(origin: ChoiceOrigin, at: RecordPath) {
     const invalid = () => failRoute('fork-point-invalid', at, node.id, origin.nodeId);
     if (origin.nodeId === node.id || !archive.index.nodeIds.includes(origin.nodeId)
@@ -40,7 +41,7 @@ export function bindRecordedChoice(archive: ReadArchive, branch: Branch, node: E
     const changed = shared && [...shared].some(([id, pins]) =>
       !matchesRecord(pins, local?.get(id)));
     if ((changed || !matchesChoicePrefix(source.value, node, origin))
-      && applyNode(state, source.value, catalog, 'replay').ok) return invalid();
+      && evaluateNode(state, source.value, catalog, intent).ok) return invalid();
   }
 
   const own = branch.fork;

@@ -93,6 +93,7 @@ export interface OperationFailure {
   ok: false;
   status: FailureStatus;
   diagnostic: Diagnostic;
+  missingChoiceKey?: string;
 }
 
 /** 呼び出し側で、操作内の位置に節や手順の位置を付け足せる。 */
@@ -111,6 +112,13 @@ export function failOperation(
     || code === 'field-entry-unsupported') status = '自動判定未対応';
   const reason = messages[code](description);
   return { ok: false, status, diagnostic: { code, reason, detail, path } };
+}
+
+/** 表示文が変わっても、不明だった条件を再判定で照合できるようにする。 */
+export function failUnknownFact(id: string, factKey: string, path: Diagnostic['path']) {
+  const description = describeUnknownFact(id, factKey);
+  const failure = failOperation('selector-fact-unknown', id, path, description);
+  return { ...failure, diagnostic: { ...failure.diagnostic, factKey } };
 }
 
 /** 診断の詳細には持ち主の識別子を残し、表示にはプレイヤーが使う呼び方を使う。 */

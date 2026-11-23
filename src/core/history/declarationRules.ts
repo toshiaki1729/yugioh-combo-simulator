@@ -5,7 +5,7 @@ import type { RecordedOperation } from '../operations/operations';
 import { matchCardAttributes } from '../state/cardProperties';
 import type { ClauseOutcome, ExecutableNode } from './history';
 import { failNode } from './historyMessages';
-import { failOperation, describeUnknownFact } from '../operations/operationMessages';
+import { failOperation, failUnknownFact } from '../operations/operationMessages';
 
 type NameChoice = Extract<ChoiceDefinition, { kind: 'declareName' }>;
 type Declaration = Extract<RecordedOperation, { kind: 'declareName' }>;
@@ -43,8 +43,7 @@ function checkDeclaredName(choice: NameChoice, record: Declaration, catalog: Cat
     const unknown = Object.entries(attributes).find(([field, value]) =>
       matchCardAttributes(identity, { [field]: value }, catalog) === undefined);
     const detail = unknown ? String(konamiId) : link?.source.instanceId ?? node.id;
-    const issue = failOperation('selector-fact-unknown', detail, path,
-      describeUnknownFact(detail, unknown?.[0] ?? 'effectSource'));
+    const issue = failUnknownFact(detail, unknown?.[0] ?? 'effectSource', path);
     return { ...issue, diagnostic: { ...issue.diagnostic, nodeId: node.id, clauseKey: key } };
   }
 }

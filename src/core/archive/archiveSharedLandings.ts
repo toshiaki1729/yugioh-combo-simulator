@@ -1,12 +1,37 @@
-import type { HistoryNode } from '../history/history';
+import type { HistoricalView, HistoryNode } from '../history/history';
 import type { NodeId } from '../identifiers';
 import { readRecordedPath } from '../manual/manualLabels';
 import { collectPathConditions } from '../route/projectLanding';
 import { findForkIndex } from '../route/replayBranch';
-import type { Branch } from '../route/route';
+import type { Branch, Landing } from '../route/route';
+import { selectLanding } from '../route/archivedLanding';
+import { failRoute } from '../route/routeMessages';
 import { branchKey } from './decodeIndex';
 
-/** 着地点の盤面は先端ごと、注記は枝の版ごとに保存する。後で追加した枝も同じ先端を参照できる。 */
+function shareBoard(landing: Landing, conditions: readonly string[]) {
+  const { goal, stopReason, ...board } = landing;
+  const unresolved = conditions.filter(note => landing.unresolved.includes(note));
+  return { ...board, criticalWindows: [], interruptionDetails: [], unresolved };
+}
+
+// 旧形式の注記は、同じ視点の元の着地点にだけ引き継ぐ。
+function restoreAnnotations(view: HistoricalView, landing: Landing, members: Branch[],
+  conditions: readonly string[], annotations: Map<string, Branch>) {
+  const candidates = members.filter(branch =>
+    selectLanding(view, branch.landingViewer) === landing);
+  const baseline = landing.baseline;
+  const owner = candidates.find(branch => baseline?.tip === branch.tip
+    && branchKey(branch) === branchKey(baseline)) ?? candidates[0];
+  if (!owner) return;
+  const { goal, stopReason } = landing;
+  const notes = owner.notes ?? { interruptionDetails: landing.interruptionDetails,
+    unresolved: landing.unresolved.filter(note => !conditions.includes(note)),
+    ...(stopReason !== undefined && { stopReason }) };
+  if (!owner.notes || (!owner.goal && goal)) annotations.set(branchKey(owner),
+    { ...owner, notes, ...(goal && !owner.goal && { goal }) });
+}
+
+/** 着地点の盤面は先端と視点ごと、注記は枝の版ごとに保存する。 */
 export function archiveSharedLandings(nodes: Map<NodeId, HistoryNode>, branches: Branch[]) {
   const tips = new Map<NodeId, Branch[]>();
   for (const branch of branches) {
@@ -17,8 +42,8 @@ export function archiveSharedLandings(nodes: Map<NodeId, HistoryNode>, branches:
   const annotations = new Map<string, Branch>();
   for (const [id, members] of tips) {
     const record = nodes.get(id)!;
-    const { landing, landingBranches } = record.historical;
-    if (!landing || (members.length === 1 && !landingBranches)) continue;
+    const { landing, alternateLanding, landingBranches } = record.historical;
+    if (!landing) continue;
     const path = readRecordedPath(nodes, record.executable);
     if (!path.ok) return path;
     const windows = new Set(path.value.flatMap(node =>
@@ -26,23 +51,24 @@ export function archiveSharedLandings(nodes: Map<NodeId, HistoryNode>, branches:
     const eligible = members.filter(branch =>
       (!branch.fork || findForkIndex(path.value, branch.fork) >= 0)
       && branch.criticalWindows.every(key => windows.has(key)));
-    let shared = landing;
+    // 旧版に元から欠けていた視点は復元できない。読み取り時の診断を残して訂正を続ける。
+    const missing = eligible.find(branch => !selectLanding(record.historical, branch.landingViewer)
+      && !landingBranches?.some(ref => branchKey(ref) === branchKey(branch)));
+    if (missing) {
+      return failRoute('landing-projection-missing',
+        ['branches', branches.indexOf(missing), 'landingViewer'], id);
+    }
+    if (members.length === 1 && !landingBranches) continue;
+    const conditions = collectPathConditions(path.value);
+    const shared = shareBoard(landing, conditions);
     if (!landingBranches) {
-      const { goal, stopReason, ...board } = landing;
-      const unresolved = collectPathConditions(path.value)
-        .filter(note => landing.unresolved.includes(note));
-      shared = { ...board, criticalWindows: [], interruptionDetails: [], unresolved };
-      // 旧形式の注記は元の着地点に残し、追加した枝には引き継がない。
-      const baseline = landing.baseline;
-      const owner = members.find(branch => baseline?.tip === id
-        && branchKey(branch) === branchKey(baseline)) ?? members[0];
-      const notes = owner.notes ?? { interruptionDetails: landing.interruptionDetails,
-        unresolved: landing.unresolved.filter(note => !unresolved.includes(note)),
-        ...(stopReason !== undefined && { stopReason }) };
-      if (!owner.notes || (!owner.goal && goal)) annotations.set(branchKey(owner),
-        { ...owner, notes, ...(goal && !owner.goal && { goal }) });
+      restoreAnnotations(record.historical, landing, eligible, conditions, annotations);
+      if (alternateLanding) {
+        restoreAnnotations(record.historical, alternateLanding, eligible, conditions, annotations);
+      }
     }
     nodes.set(id, { ...record, historical: { ...record.historical, landing: shared,
+      ...(alternateLanding && { alternateLanding: shareBoard(alternateLanding, conditions) }),
       landingBranches: eligible.map(({ id, revision }) => ({ id, revision })) } });
   }
   const value = branches.map(branch => annotations.get(branchKey(branch)) ?? branch);

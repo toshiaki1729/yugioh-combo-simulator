@@ -1,11 +1,12 @@
 import evaluatorOnePartialSearch from './helpers/evaluatorOnePartialSearch.json';
 import { expect, it } from 'vitest';
-import { recheckManualNode } from '../../src/core';
+import { recheckManualNode, rejudgeBranch, startOpening, type ExecutableNode, type HistoryNode } from '../../src/core';
 import { applyNode, applyOperations, CURRENT_EVALUATOR_VERSION, decodeExecutableNode, decodeCatalog, decodeGameState, type ClauseOutcome, type GameState } from '../../src/core';
-import { valueOf } from './helpers/branchRoute';
+import { deck, readSaved, saveNode, valueOf, writeArchive } from './helpers/branchRoute';
+import { ruleStep } from './helpers/manualGrant';
 import { base, cost, scene } from './helpers/bindingScene';
 import { activation, chainId, clause, close, effect, pass, step } from './helpers/historyNodes';
-import { context, graveyard, hand, monster, move, openBoard, summon } from './helpers/reducerBoards';
+import { context, graveyard, hand, monster, move, openBoard, specify, summon } from './helpers/reducerBoards';
 
 it.each(['trap', 'quick-play spell'] as const)('checks the Set occurrence, slot, turn and effect exception for a synthetic %s', kind => {
   const initial = openBoard();
@@ -477,6 +478,81 @@ it('requires a rule shuffle when only one of two selected monsters leaves the de
 const providerPresent = { kind: 'present', selector: { side: 'actor', zones: ['fieldSpell'],
   relation: 'effectSource', face: 'up' }, minimum: 1 };
 const unsupportedPermission = { kind: 'unsupported', evidenceId: 'fountain-precedent', sourceText: '未確認の条件です。' };
+
+function recordManualQuickPlay() {
+  const { catalog, permitted, provider, field, grant } = handPermissionScene({ conditions: [unsupportedPermission] });
+  function inDrawPhase(revision: string, conditions: unknown[]) {
+    return valueOf(decodeCatalog({ ...catalog, cards: catalog.cards.map(card => ({ ...card,
+      effects: card.effects.map(def => ({ ...def, timing: { ...def.timing, phases: ['draw'] },
+        clauses: def.clauses.map(row => row.key === 'activate' ? { ...row,
+          choices: [{ key: 'mode', kind: 'option', optionKeys: ['first', 'other'] }] } : row),
+        ...(def.effectKey === grant.effectKey && { conditions, revision }) })) })) }));
+  }
+  const original = inDrawPhase('1', [unsupportedPermission]);
+  const initial = valueOf(startOpening(deck,
+    specify([90001, 90001, 90002, 90002, 90003].map(konamiId => ({ kind: 'card', konamiId })))));
+  let state = initial.state;
+  const nodes: HistoryNode[] = [];
+  function commit(node: ExecutableNode) {
+    const result = applyNode(state, node, original);
+    if (!result.ok) throw new Error(result.diagnostic.reason);
+    const record = saveNode(result.executable);
+    if (result.judgment) record.historical.judgment = result.judgment;
+    nodes.push(record);
+    state = result.value;
+  }
+  commit(ruleStep(state, 'node:place', { kind: 'procedure', opens: { kind: 'afterProcedure', id: 'window:place' } },
+    { clauses: [clause('place', 'procedure', move(provider, field, 'place', 'rule'))] }));
+  commit(ruleStep(state, 'node:pass-place', { kind: 'pass', window: state.window! }, { actor: 'opponent' }));
+  commit(ruleStep(state, 'node:end', { kind: 'endTurn' }));
+  commit({ ...permitted, parentId: 'node:end', phase: state.phase, clauses: permitted.clauses.map(row => ({
+    ...row, choices: [{ choiceKey: 'mode', kind: 'option', optionKey: 'first' }] })),
+    processing: { mode: 'manual', committedAt: permitted.id,
+    playerChoice: '手札から発動します。', evidenceNote: '公式補足を確認しました。', evidenceIds: ['fountain-precedent'], remainingUnknowns: [] } });
+  commit(ruleStep(state, 'node:pass-quick', { kind: 'pass', window: state.window! }));
+  const branch = { id: 'branch:quick', revision: '1', tip: 'node:pass-quick', openingId: initial.opening.id,
+    context: deck.context, criticalWindows: [], fork: null, memo: [] } as const;
+  const entries = { decks: [deck], openings: [initial.opening], nodes, evidence: original.evidence };
+  return { branch, entries, permitted, inDrawPhase };
+}
+
+it('rechecks a manual Quick-Play permission on the board where the provider satisfies any', () => {
+  const { branch, entries, permitted, inDrawPhase } = recordManualQuickPlay();
+  const read = readSaved(writeArchive(branch, entries));
+  for (const [condition, canCheckPermission] of [[providerPresent, true], [{ kind: 'absent', selector: providerPresent.selector }, false]] as const) {
+    const updated = inDrawPhase('2', [{ kind: 'any', conditions: [unsupportedPermission, condition] }]);
+    const report = valueOf(rejudgeBranch(read, branch, updated));
+    expect(report.blockedAt).toBeUndefined();
+    expect(report.awaitingRecheck).toEqual([]);
+    expect(report.manual).toMatchObject([{ nodeId: permitted.id, canCheckPermission,
+      status: canCheckPermission ? 'now-verifiable' : 'not-verifiable' }]);
+    expect(report.changed.find(row => row.nodeId === permitted.id)?.current.judgment.status)
+      .toBe(canCheckPermission ? '合法' : undefined);
+  }
+  const historical = valueOf(read.nodes[3].historical);
+  expect(historical.labels).toContain('手動処理');
+  expect(historical.judgment.status).toBe('自動判定未対応');
+});
+
+it('checks the shared choice prefix when its original Quick-Play permission becomes verifiable', () => {
+  const { branch, entries, permitted, inDrawPhase } = recordManualQuickPlay();
+  const source = entries.nodes.find(node => node.executable.id === permitted.id)!.executable;
+  if (source.lifecycle.kind !== 'activate' || source.processing.mode !== 'manual') throw new Error(source.id);
+  const id = 'node:other-mode';
+  const alternative: ExecutableNode = { ...source, id, processing: { ...source.processing, committedAt: id },
+    lifecycle: { ...source.lifecycle, link: { ...source.lifecycle.link, committedAt: id } },
+    clauses: source.clauses.map(row => ({ ...row, choices: [{ kind: 'option', choiceKey: 'mode', optionKey: 'other' }] })) };
+  const fork = { ...branch, tip: id, id: 'branch:other-mode', fork: { kind: 'choice',
+    nodeId: source.id, clauseKey: 'activate', choiceKey: 'mode', alternativeNodeId: id } } as const;
+  const updated = inDrawPhase('2', [{ kind: 'any', conditions: [unsupportedPermission, providerPresent] }]);
+  for (const rules of [source.versions.rules, 'different-rules']) {
+    const node = { ...alternative, versions: { ...alternative.versions, rules } };
+    const read = readSaved(writeArchive(branch, { ...entries, nodes: [...entries.nodes, saveNode(node)] }, [fork]));
+    const report = valueOf(rejudgeBranch(read, fork, updated));
+    if (rules === source.versions.rules) expect(report.blockedAt).toBeUndefined();
+    else expect(report.blockedAt).toMatchObject({ code: 'fork-point-invalid', nodeId: id });
+  }
+});
 
 it('checks satisfied and unsatisfied Quick-Play permission conditions before placing the spell', () => {
   const absent = { kind: 'absent', selector: providerPresent.selector };

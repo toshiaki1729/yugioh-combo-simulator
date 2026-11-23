@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { applyNode, compareLandings, correctSharedStep, forkBranch, projectLanding, replayBranch,
+import { applyNode, compareLandings, correctSharedStep, forkBranch, projectLanding, rejudgeBranch, replayBranch,
   type Branch, type ExecutableNode, type ReplayedBranch } from '../../src/core';
 import { readSaved, saveNode, valueOf, writeArchive } from './helpers/branchRoute';
 import { clause } from './helpers/historyNodes';
@@ -50,6 +50,11 @@ it('corrects a shared step, reports only the dependent failure, and reopens the 
   expect(changed.steps.filter(step => step.status === 'replayed').map(step => step.previousNodeId))
     .toEqual([setup.id, shared.tip]);
   const reopened = readSaved(changed.archive);
+  const repeated = valueOf(rejudgeBranch(reopened, changed.archive.index.baseline, catalog));
+  expect(repeated.blockedAt).toEqual(failures[0].diagnostic);
+  expect(repeated.changed.map(step => step.nodeId)).not.toContain(failures[0].nodeId);
+  expect(valueOf(reopened.nodes.find(row => row.historical.ok && row.historical.value.nodeId === failures[0].nodeId)!.historical)
+    .operationsApplied).toBe(false);
   for (const old of oldResults) expect(valueOf(replayBranch(reopened, old.branch, catalog))).toEqual(old);
   expect(changed.archive.branches.filter(branch => branch.id === early.id)).toEqual([early]);
   for (const { branch, replay } of changed.branches) {

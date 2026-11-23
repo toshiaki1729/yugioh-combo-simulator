@@ -45,7 +45,10 @@ export function checkChoiceShape(definition: EffectClause, clause: ClauseOutcome
       return 'quantity';
     }
   }
-  if (clause.status === 'applied' && seen.size !== definition.choices.length) return 'choice';
+  if (clause.status === 'applied' || clause.operations.length > 0) {
+    const missing = definition.choices.find(choice => !seen.has(choice.key));
+    if (missing) return { missingChoiceKey: missing.key };
+  }
 }
 
 /** 各節の選択時点で、その個体が指定された条件に合うか調べる。 */

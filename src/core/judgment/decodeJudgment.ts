@@ -8,7 +8,7 @@ const pathPart: Decoder<string | number> = (input, path) =>
 /** 当時の理由と記録内の位置をそのまま読む。 */
 const decodeDiagnostic: Decoder<Diagnostic> = object({
   code: readString, reason: readString, path: array(pathPart), detail: optional(readString),
-  nodeId: optional(nodeId), clauseKey: optional(readString),
+  nodeId: optional(nodeId), clauseKey: optional(readString), factKey: optional(readString),
 });
 /** 保存された判定の区分を読む。 */
 const decodeJudgmentStatus: Decoder<JudgmentStatus> = literals(

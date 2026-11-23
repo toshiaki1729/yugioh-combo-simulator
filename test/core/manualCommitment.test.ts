@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import {
-  applyNode, decodeCatalog, forkBranch, projectLanding, recheckManualCommitment, recheckManualNode, replayBranch,
+  applyNode, decodeCatalog, forkBranch, projectLanding, recheckManualCommitment, recheckManualNode, rejudgeBranch, replayBranch,
   type ExecutableNode, type ManualClause, type NodeId,
 } from '../../src/core';
 import { readSaved, saveNode, valueOf, writeArchive } from './helpers/branchRoute';
@@ -123,6 +123,10 @@ it('rechecks the activation and resolution contributing to one landing commitmen
   const partial = { ...newer, cards: newer.cards.map(card => ({ ...card,
     effects: card.effects.map(def => ({ ...def, clauses: def.clauses.map(entry => entry.key === 'recruit' ? recruit : entry) })) })) };
   expect(recheckManualNode(activation.executable, partial).status).toBe('now-verifiable');
+  const rejudged = valueOf(rejudgeBranch(reopened, baseline, partial));
+  expect(rejudged.blockedAt).toBeUndefined();
+  expect(rejudged.manual).toMatchObject([{ nodeId: node.id, status: 'now-verifiable' },
+    { nodeId: settle.id, status: 'not-verifiable' }]);
   expect(recheckManualCommitment(route.path, commitment, partial)).toMatchObject({
     committedAt: node.id, status: 'not-verifiable', nodes: [
       { nodeId: node.id, clauses: [{ clauseKey: 'detach', phase: 'activation', capability: 'supported' }] },

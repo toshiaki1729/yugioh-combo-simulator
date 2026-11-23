@@ -59,7 +59,17 @@ function bindManualClaims(node: ExecutableNode, catalog: Catalog, prepared: read
 /** 節の共通ルールを照合した後で、どの節をプレイヤーが処理したかを確定する。 */
 export function recordManualProcessing(state: GameState, node: ExecutableNode, catalog: Catalog,
   prepared: readonly BoundClause[], main?: EffectDefinition, link?: ChainLink,
-  permission?: OperationFailure) {
+  permission?: OperationFailure, isRechecking = false) {
+  if (isRechecking && !permission && node.processing.mode === 'manual'
+    && node.processing.manualPermission
+    && matchesRecord(node.processing.manualPermission, link?.handActivationPermission?.effect)) {
+    const { manualPermission, ...remaining } = node.processing;
+    const needsManualClause = remaining.manualClauses
+      ? remaining.manualClauses.length > 0
+      : prepared.some(({ clause, entry }) => clause.status !== 'skipped'
+        && entry?.capability === 'unsupported');
+    node = { ...node, processing: needsManualClause ? remaining : { mode: 'automatic' } };
+  }
   const claims = bindManualClaims(node, catalog, prepared, main, link, permission);
   if (!claims.ok) return claims;
   const mode = node.processing;

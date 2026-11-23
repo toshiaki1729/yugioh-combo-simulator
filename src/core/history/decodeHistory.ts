@@ -1,8 +1,8 @@
 import { decodeFieldOccurrence } from '../state/decodeCards';
 import { decodeEffectReference } from '../catalog/decodeDefinitions';
 import {
-  array, isObject, literals, nullable, object, optional, readCount, readString, uniqueArray,
-  variants,
+  array, isObject, literals, nullable, object, optional, readBoolean, readCount, readString,
+  uniqueArray, variants,
 } from '../decoding/decoder';
 import type { Decoder, RecordPath } from '../decoding/decoder';
 import { fail } from '../decoding/messages';
@@ -51,6 +51,8 @@ const decodeExecutableNode: Decoder<ExecutableNode> = object({
 const decodeHistoricalView: Decoder<HistoricalView> = object({
   nodeId, versions: decodeEvaluationVersions, summary: readString, judgment: decodeJudgment,
   labels: strings, landing: optional(decodeLanding),
+  alternateLanding: optional(decodeLanding),
+  operationsApplied: optional(readBoolean),
   landingBranches: optional(uniqueArray(object({ id: branchId, revision: readString }), branchKey)),
 });
 /** 片方が欠けていても、もう片方の読み取り結果を残す。 */

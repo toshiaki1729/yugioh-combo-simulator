@@ -1,6 +1,7 @@
 import type { ReadArchive } from '../archive/readArchive';
 import type { Catalog } from '../catalog/definitions';
-import { applyNode } from '../history/applyNode';
+import { applyNode, evaluateNode } from '../history/applyNode';
+import { failNode } from '../history/historyMessages';
 import type { ExecutableNode, HistoryNode } from '../history/history';
 import type { NodeId } from '../identifiers';
 import type { Diagnostic, Judgment } from '../judgment/judgment';
@@ -11,6 +12,12 @@ import type { Branch } from './route';
 import { checkCriticalWindows, findForkIndex, type BranchReplayResult,
   type ReplayedBranch } from './replayBranch';
 import { readBranchPath } from './readBranchPath';
+import type { DecodeResult } from '../decoding/decoder';
+
+type RecheckTarget = NodeId | {
+  issues: ReadonlyMap<NodeId, Judgment>;
+  manualCommitments: ReadonlySet<NodeId>;
+};
 
 /** 再確認を保留した手には、その経路で最初に失敗した手順を示す。 */
 export type RevisionStep = { nodeId: NodeId; previousNodeId: NodeId | null } & (
@@ -20,19 +27,47 @@ export type RevisionStep = { nodeId: NodeId; previousNodeId: NodeId | null } & (
 );
 
 /** 判定のない手や未確認の手にも、旧版とは独立した閲覧用記録を作る。 */
-export function revisionRecord(executable: ExecutableNode, judgment?: Judgment): HistoryNode {
+export function revisionRecord(executable: ExecutableNode, judgment?: Judgment,
+  operationsApplied?: boolean): HistoryNode {
   const { id: nodeId, versions } = executable;
   const code = 'replayed-without-judgment';
   judgment ??= { status: '自動判定未対応', scope: 'move', origin: 'recomputed', evidenceIds: [],
     finding: { nodeId, code, path: [], reason: routeMessages[code](nodeId) } };
   return { executable, historical: { nodeId, versions, summary: judgment.finding.reason,
-    judgment, labels: [] } };
+    judgment, labels: [], ...(operationsApplied !== undefined && { operationsApplied }) } };
 }
 
-/** 親から順に共有手順を一度ずつ確認し、失敗した手の盤面を後続に渡さない。 */
+function evaluateRevisionNode(bound: DecodeResult<ExecutableNode>, state: GameState,
+  catalog: Catalog, target: RecheckTarget) {
+  if (!bound.ok) return { ...bound, judgment: { status: 'ルール上不可能', scope: 'invariant',
+    origin: 'recomputed', evidenceIds: [], finding: bound.diagnostic } satisfies Judgment };
+  const node = bound.value;
+  if (typeof target === 'string') {
+    return applyNode(state, node, catalog, target === node.id ? 'commit' : 'replay');
+  }
+  const issue = target.issues.get(node.id);
+  if (issue) return { ok: false as const, judgment: issue, diagnostic: issue.finding };
+  const result = evaluateNode(state, node, catalog, 'rejudge');
+  if (!result.ok && result.missingChoiceKey !== undefined) {
+    const { path, clauseKey } = result.diagnostic;
+    const failure = failNode('choice-not-recorded', node.id, [...path, 'choices'],
+      result.missingChoiceKey, clauseKey);
+    return { ...failure, judgment: { ...result.judgment, status: failure.status,
+      finding: failure.diagnostic } };
+  }
+  if (!result.ok) return result;
+  // 発動を自動で照合できても、解決の手動処理は当時の確定元を参照する。
+  const current = result.value;
+  const restore = target.manualCommitments.has(node.id) && !current.manualNodeIds.includes(node.id);
+  const value = restore ? { ...current, manualNodeIds: [...current.manualNodeIds, node.id] }
+    : current;
+  return { ...result, value, executable: { ...result.executable, clauses: result.clauses } };
+}
+
+/** 手順の訂正では指定した一手、定義の再確認では全手順を現行版で評価する。 */
 export function recheckRevision(archive: ReadArchive, branch: Branch, prefix: GameState,
   records: readonly HistoryNode[], previous: ReadonlyMap<NodeId, NodeId>,
-  editedId: NodeId, catalog: Catalog) {
+  target: RecheckTarget, catalog: Catalog) {
   const steps = new Map<NodeId, RevisionStep>();
   const checked = new Map<NodeId, HistoryNode>();
   const failures = new Map<NodeId, Extract<BranchReplayResult, { ok: false }>>();
@@ -48,25 +83,24 @@ export function recheckRevision(archive: ReadArchive, branch: Branch, prefix: Ga
       const finding = { code, nodeId: node.id, path: ['parentId'], detail: blockedBy,
         reason: routeMessages[code](blockedBy) };
       checked.set(node.id, revisionRecord(node, { status: '情報不足', scope: 'move',
-        origin: 'recomputed', evidenceIds: [], finding }));
+        origin: 'recomputed', evidenceIds: [], finding }, false));
       continue;
     }
     const state = parent ? parent.state : prefix;
-    const bound = bindRecordedChoice(archive, branch, node, state, catalog, ['branches', position]);
-    const result = bound.ok ? applyNode(state, bound.value, catalog,
-      node.id === editedId ? 'commit' : 'replay') : { ...bound, judgment: {
-      status: 'ルール上不可能', scope: 'invariant', origin: 'recomputed',
-      evidenceIds: [], finding: bound.diagnostic } satisfies Judgment };
+    const intent = typeof target === 'string' ? 'replay' : 'rejudge';
+    const bound = bindRecordedChoice(archive, branch, node, state, catalog,
+      ['branches', position], intent);
+    const result = evaluateRevisionNode(bound, state, catalog, target);
     if (!result.ok) {
       const { diagnostic } = result;
       steps.set(node.id, { ...identity, status: 'failed', diagnostic });
       failures.set(node.id, bound.ok ? result : bound);
-      checked.set(node.id, revisionRecord(node, result.judgment));
+      checked.set(node.id, revisionRecord(node, result.judgment, false));
       continue;
     }
     steps.set(node.id, { ...identity, status: 'replayed', state: result.value,
       judgment: result.judgment });
-    checked.set(node.id, revisionRecord(result.executable, result.judgment));
+    checked.set(node.id, revisionRecord(result.executable, result.judgment, true));
   }
   return { steps, checked, failures };
 }

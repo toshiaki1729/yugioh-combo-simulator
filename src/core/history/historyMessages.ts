@@ -31,10 +31,13 @@ const messages = {
   'binding-complete': (id: string) => `手順（${id}）の選択と処理が効果の定義に合っています。`,
   'binding-unsupported': (key: string) => `節「${key}」の処理は自動で判定していません。`,
   'definition-missing': (key: string) => `効果「${key}」の参照先の版を確認できません。`,
+  'definition-ambiguous': (key: string) => `効果「${key}」の現行版が複数あり、再確認に使う版を特定できません。`,
   'clause-unbound': (key: string) => `節「${key}」はこの効果の定義にありません。`,
   'clause-missing': (key: string) => `必須の節「${key}」の結果を記録してください。`,
   'clause-repeated': (key: string) => `節「${key}」の結果が重複しています。`,
   'clause-choice-invalid': (key: string) => `節「${key}」の選択項目か選んだ内容が定義と合いません。`,
+  'choice-not-recorded': (key: string, clauseKey?: string) =>
+    `節「${clauseKey}」を再確認するには、選択項目「${key}」で選んだ内容が必要です。`,
   'clause-quantity-invalid': (key: string) => `節「${key}」で記録した数が効果で指定された範囲に収まりません。`,
   'clause-operation-invalid': (key: string) => `節「${key}」の操作が効果で指定された処理と合いません。`,
   'effect-timing-invalid': (id: string, clauseKey?: string) => clauseKey
@@ -94,7 +97,8 @@ export function failNode(
   let status: OperationFailure['status'] = 'ルール上不可能';
   if (code === 'premise-unsupported' || code === 'binding-unsupported'
     || code === 'manual-required' || code === 'permission-condition-manual') status = '自動判定未対応';
-  if (code === 'definition-missing' || code === 'target-occurrence-unknown'
+  if (code === 'definition-missing' || code === 'definition-ambiguous'
+    || code === 'choice-not-recorded' || code === 'target-occurrence-unknown'
     || code === 'set-turn-unknown' || code === 'permission-zone-unknown') status = '情報不足';
   if (code === 'effect-timing-invalid' || code === 'target-occurrence-mismatch'
     || code === 'usage-limit-reached' || code === 'declaration-repeated'

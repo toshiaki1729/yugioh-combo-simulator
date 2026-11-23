@@ -1,4 +1,5 @@
-import type { Catalog, Condition, EffectReference } from '../catalog/definitions';
+import type { Catalog, Condition } from '../catalog/definitions';
+import { findCurrentDefinitions } from '../operations/effectPlacement';
 import type { ExecutableNode } from '../history/history';
 import type { NodeId } from '../identifiers';
 import type { ManualClause } from './manual';
@@ -30,13 +31,8 @@ export function recheckManualNode(node: ExecutableNode, catalog: Catalog,
   const manual = processing.manualClauses ?? readLegacyClause(node, path);
   const permission = processing.manualPermission;
   if (!manual.length && !permission) return { nodeId, status: 'unrecorded' } as const;
-  function currentDefinitions(effect: EffectReference) {
-    const card = catalog.cards.find(card => card.konamiId === effect.konamiId);
-    return card?.effects.filter(def => def.effectKey === effect.effectKey
-      && def.domain === effect.domain && def.printedLabel === effect.printedLabel) ?? [];
-  }
   const clauses = manual.map(({ effect, clauseKey, phase }) => {
-    const revisions = currentDefinitions(effect);
+    const revisions = findCurrentDefinitions(catalog, effect);
     const definition = revisions.length === 1 ? revisions[0] : undefined;
     const clause = definition?.clauses.find(entry =>
       entry.key === clauseKey && entry.phase === phase);
@@ -49,13 +45,14 @@ export function recheckManualNode(node: ExecutableNode, catalog: Catalog,
     }
     return condition.kind === 'present' || condition.kind === 'absent';
   }
-  const revisions = permission ? currentDefinitions(permission) : [];
+  const revisions = permission ? findCurrentDefinitions(catalog, permission) : [];
   const grant = revisions.length === 1 ? revisions[0] : undefined;
   const canCheckGrant = !permission || (grant?.permitsQuickPlayFromHand
     && grant.conditions.every(canCheck));
   const status = canCheckGrant && clauses.every(entry => entry.capability === 'supported')
     ? 'now-verifiable' : 'not-verifiable';
-  return { nodeId, status, clauses, ...(permission && { manualPermission: permission }) } as const;
+  return { nodeId, status, clauses, ...(permission && { manualPermission: permission,
+    canCheckPermission: Boolean(canCheckGrant) }) } as const;
 }
 
 /** 着地点の確定元から、この経路で手動処理した発動・解決の各節をたどる。 */

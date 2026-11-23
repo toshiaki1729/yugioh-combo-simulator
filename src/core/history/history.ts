@@ -88,8 +88,12 @@ export interface HistoricalView {
   versions: EvaluationVersions;
   summary: string;
   judgment: Judgment;
+  /** 訂正時に一手が失敗・保留になっても、入力した操作は実行用記録に残る。 */
+  operationsApplied?: boolean;
   labels: readonly string[];
   landing?: Landing;
+  /** 同じ先端をもう一方の視点でも保存した場合の盤面。 */
+  alternateLanding?: Landing;
   /** 複数の枝が同じ先端を使うとき、盤面を共有し、注記はここに挙げた各版から読む。 */
   landingBranches?: readonly Pick<Branch, 'id' | 'revision'>[];
 }

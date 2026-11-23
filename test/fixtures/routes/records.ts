@@ -5,6 +5,7 @@ import type {
   RouteArchive, UsageSubject, UsageTransition, LinkId,
 } from '../../../src/core';
 import { context, unconfirmed } from './evidence';
+import { routeMessages } from '../../../src/core';
 
 export function createNamedCard(instanceId: InstanceId, konamiId: number, owner: Player = 'self'): CardInstance {
   return { instanceId, owner, identity: { kind: 'known', konamiId } };
@@ -99,7 +100,7 @@ export function recordNode(step: Step): HistoryNode {
       judgment: {
         scope: 'move', origin: isManual ? 'manual' : 'recorded', status: '自動判定未対応',
         finding: {
-          code: 'move-not-evaluated', reason: `「${step.id}」の手順は自動で判定していません。`,
+          code: 'move-not-evaluated', reason: routeMessages['move-not-evaluated'](step.id),
           path: ['nodes', step.id], nodeId: step.id,
         },
         evidenceIds: [...step.evidenceIds],

@@ -192,6 +192,8 @@ it('forks Ogre at link one, destroys A, still sends Ram and rejects the planned 
   expect(copies(sibling, suen)[0].location.zone).toBe('deck');
   expect(sibling.state.usages.map(usage => usage.subject.policyKey)).toEqual(['quick-response']);
   const landing = projectLanding(sibling, saved.index.baseline, catalog);
+  expect(landing.interruptionDetails).toEqual([]);
+  expect(landing.unresolved).toContain('この着地点に残る妨害は未確認です。');
   expect(landing.manualNodeIds).toEqual([]);
   expect(sibling.state.manualNodeIds).toEqual([]);
   for (const node of sibling.path) {
