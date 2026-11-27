@@ -1,10 +1,14 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import type { CardData } from '../../carddb';
 import * as deck from '../../deck';
 import type { DeckDraft, DeckSection, SlotKind } from '../../deck';
+import type { OpeningWorkspace } from '../opening/openingWorkspace';
 import {
   addCardToWorkspace, changeDraft, createWorkspaceState,
 } from './deckWorkspaceState';
+
+/** 初手の状態を、デッキの下書きを変えずに更新する関数。 */
+export type OpeningChange = (workspace: OpeningWorkspace) => OpeningWorkspace;
 
 /** 新しい種類だけの枠は、手札コストの例に多い「魔法・罠」から始める。 */
 export const DEFAULT_SLOT_KIND: SlotKind = 'spellTrap';
@@ -43,5 +47,10 @@ export function useDeckWorkspace(createDeckId: () => string) {
       removeKindSlot: slotIndex => update(draft => deck.removeKindSlot(draft, slotIndex)),
     };
   }, []);
-  return { state, actions };
+  // 初手の操作も同じ state を一度だけ更新する。変わらなければ描き直さない。
+  const updateOpening = useCallback((change: OpeningChange) => setState(current => {
+    const opening = change(current.opening);
+    return opening === current.opening ? current : { ...current, opening };
+  }), []);
+  return { state, actions, updateOpening };
 }

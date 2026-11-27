@@ -1,5 +1,6 @@
 import { loadCardDb } from './carddb/loadCardDb';
 import { loadAuthoredCatalog } from './catalog/loadAuthoredCatalog';
+import type { RandomSource } from './core';
 import type { CardSearchProps } from './ui/cards/CardSearch';
 import { DeckWorkspace } from './ui/deck/DeckWorkspace';
 import './App.css';
@@ -11,10 +12,13 @@ const CARD_TEXT_NOTICE =
   'カードテキスト © Studio Dice/SHUEISHA, TV TOKYO, KONAMI。本アプリは非公式のファンメイドツールです。';
 const VERSION_PATTERN = /^v\d+\.\d+\.\d+(?:\+\d+)?$/u;
 
-/** アプリ全体の枠（見出し・本文・フッター）を描く。読み込み処理はテストで差し替えられる。 */
+/** 読み込み処理と初手の乱数。省けば本番のものを使う。 */
+export type AppProps = Partial<CardSearchProps> & { random?: RandomSource };
+
+/** アプリ全体の枠（見出し・本文・フッター）を描く。読み込み処理と乱数はテストで差し替えられる。 */
 export default function App({
-  loadCards = loadCardDb, loadAuthored = loadAuthoredCatalog,
-}: Partial<CardSearchProps>) {
+  loadCards = loadCardDb, loadAuthored = loadAuthoredCatalog, random,
+}: AppProps) {
   const version = getAppVersion(import.meta.env.VITE_APP_VERSION);
   const sourceUrl = getSourceUrl(import.meta.env.VITE_SOURCE_URL);
   return (
@@ -24,7 +28,7 @@ export default function App({
       </header>
       <main className="App-main">
         <p>{APP_DESCRIPTION}</p>
-        <DeckWorkspace loadCards={loadCards} loadAuthored={loadAuthored} />
+        <DeckWorkspace loadCards={loadCards} loadAuthored={loadAuthored} random={random} />
       </main>
       <footer className="App-footer">
         <p>
