@@ -1,6 +1,7 @@
 import { loadCardDb } from './carddb/loadCardDb';
 import { loadAuthoredCatalog } from './catalog/loadAuthoredCatalog';
-import { CardSearch, type CardSearchProps } from './ui/cards/CardSearch';
+import type { CardSearchProps } from './ui/cards/CardSearch';
+import { DeckWorkspace } from './ui/deck/DeckWorkspace';
 import './App.css';
 
 const APP_NAME = "展開ルート精査ツール";
@@ -23,7 +24,7 @@ export default function App({
       </header>
       <main className="App-main">
         <p>{APP_DESCRIPTION}</p>
-        <CardSearch loadCards={loadCards} loadAuthored={loadAuthored} />
+        <DeckWorkspace loadCards={loadCards} loadAuthored={loadAuthored} />
       </main>
       <footer className="App-footer">
         <p>
