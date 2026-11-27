@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { CardData } from '../../carddb';
 import { cardKindLabels, cardSearchMessages as messages } from './cardSearchMessages';
 
@@ -5,26 +6,40 @@ import { cardKindLabels, cardSearchMessages as messages } from './cardSearchMess
 export interface CardSearchResult {
   card: CardData;
   hasEffectDefinitions?: boolean;
+  /** 同じ日本語名の別カードがあれば、CID も添えて見分けられるようにする。 */
+  hasSameName?: boolean;
 }
+
+/** 検索結果ごとに並べる操作（デッキへの追加など）を描く。 */
+export type CardResultActions = (result: CardSearchResult) => ReactNode;
 
 function describeDefinition(hasEffectDefinitions: boolean): string {
   return hasEffectDefinitions ? messages.hasEffectDefinitions : messages.hasNoEffectDefinitions;
 }
 
 /** 検索に一致したカードを、名前・種類・効果の定義の有無で並べる。 */
-export function CardSearchResults({ results }: { results: readonly CardSearchResult[] }) {
+export function CardSearchResults({ results, renderActions }: {
+  results: readonly CardSearchResult[];
+  renderActions?: CardResultActions;
+}) {
   return (
     <ul className="CardSearchResults">
-      {results.map(({ card, hasEffectDefinitions }) => (
-        <li className="CardSearchResults-item" key={card.konamiId}>
-          <span className="CardSearchResults-name">{card.name}</span>
-          <span className="CardSearchResults-kind">{cardKindLabels[card.kinds[0]]}</span>
-          {hasEffectDefinitions !== undefined && (
-            <span className={hasEffectDefinitions
+      {results.map(result => (
+        <li className="CardSearchResults-item" key={result.card.konamiId}>
+          <span className="CardSearchResults-name">{result.card.name}</span>
+          {result.hasSameName && (
+            <span className="CardSearchResults-id">{messages.cardId(result.card.konamiId)}</span>
+          )}
+          <span className="CardSearchResults-kind">{cardKindLabels[result.card.kinds[0]]}</span>
+          {result.hasEffectDefinitions !== undefined && (
+            <span className={result.hasEffectDefinitions
               ? 'CardSearchResults-definition CardSearchResults-definition--defined'
               : 'CardSearchResults-definition'}>
-              {describeDefinition(hasEffectDefinitions)}
+              {describeDefinition(result.hasEffectDefinitions)}
             </span>
+          )}
+          {renderActions && (
+            <span className="CardSearchResults-actions">{renderActions(result)}</span>
           )}
         </li>
       ))}

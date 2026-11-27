@@ -8,6 +8,7 @@ export const cardSearchMessages = {
   resultCount: (count: number) => `${count} 件見つかりました`,
   hasEffectDefinitions: '効果の定義あり',
   hasNoEffectDefinitions: '効果の定義なし（手動処理）',
+  cardId: (konamiId: number) => `CID ${konamiId}`,
 };
 
 /** カードの種類ごとの表示名。 */

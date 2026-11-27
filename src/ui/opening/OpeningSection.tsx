@@ -1,0 +1,60 @@
+import { useId } from 'react';
+import type { DeckVersion } from '../../core';
+import type { CardLookup, DeckDraft } from '../../deck';
+import type { CardDb } from '../cards/useCardDb';
+import { CurrentOpening } from './CurrentOpening';
+import { OpeningPicker } from './OpeningPicker';
+import { openingScreenMessages as messages } from './openingScreenMessages';
+import type { OpeningWorkspace } from './openingWorkspace';
+import type { OpeningActions } from './useOpeningActions';
+import './OpeningSection.css';
+
+/** 初手の画面が受け取るもの。deck は問題のないデッキの今の版で、問題があれば undefined。 */
+export interface OpeningSectionProps {
+  draft: DeckDraft;
+  workspace: OpeningWorkspace;
+  deck: DeckVersion | undefined;
+  cardDb: CardDb | undefined;
+  getCard: CardLookup;
+  actions: OpeningActions;
+}
+
+/** 手札を指定するか、ランダムに引いて初手を作り、最後に作った初手を表示する。 */
+export function OpeningSection({
+  draft, workspace, deck, cardDb, getCard, actions,
+}: OpeningSectionProps) {
+  const headingId = useId();
+  const reasonId = useId();
+  const canMake = deck !== undefined;
+  const describedBy = canMake ? undefined : reasonId;
+  const { picks, made, notice, error } = workspace;
+  return (
+    <section className="OpeningSection" aria-labelledby={headingId}>
+      <h2 id={headingId}>{messages.heading}</h2>
+      {!canMake && <p className="OpeningSection-reason" id={reasonId}>{messages.needsValidDeck}</p>}
+      <div className="OpeningSection-actions">
+        <button type="button" disabled={!canMake} aria-describedby={describedBy}
+          onClick={actions.startPicking}>
+          {messages.specify}
+        </button>
+        <button type="button" disabled={!canMake} aria-describedby={describedBy}
+          onClick={actions.makeRandom}>
+          {messages.random}
+        </button>
+      </div>
+      {/* 同じ文でも、作り直すたびに要素を入れ替えて読み上げさせる。 */}
+      <p className="OpeningSection-notice" role="status">
+        {notice && <span key={made?.opening.id}>{notice}</span>}
+      </p>
+      <div className="OpeningSection-error" aria-live="polite">{error}</div>
+      {deck && picks && (
+        <OpeningPicker deck={deck} draft={draft} picks={picks} cardDb={cardDb} getCard={getCard}
+          actions={actions} />
+      )}
+      {made && (
+        <CurrentOpening made={made} draft={draft} getCard={getCard} canRedraw={canMake}
+          reasonId={describedBy} actions={actions} />
+      )}
+    </section>
+  );
+}

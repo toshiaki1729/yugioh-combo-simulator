@@ -226,6 +226,18 @@ T17 で《セイクリッド・シェラタン》を `data/catalog/constellar.js
 
 基礎情報から作る定義の版は、カードデータの生成日時（`generatedAt`）です。確認できない項目は省き、カテゴリも推測せず、判定時に「情報不足」と扱えるようにします。yaml-yugi のモンスターの種類には「特殊召喚」が載っていないため、`hasCompleteMonsterTypes: false` を指定します。これで、通常召喚できるかは未確認のまま、記載された種類は判定に使えます。
 
+## デッキの下書きと初手（`src/deck/`・`src/opening/`）
+
+`src/deck/` は、画面で編集するデッキの下書き、その検証、コアの `DeckVersion` への変換をまとめたコードです。`src/opening/` は、変換した版から初手を作り、表示用に要約します。どちらも React・DOM・`crypto` の大域を使わないので、Node のテスト（`test/deck/`・`test/opening/`）で動きます。画面は `src/ui/deck/DeckWorkspace.tsx` が持ち、デッキの下書き・指定中の手札・作った初手を 1 つの state（`DeckWorkspaceState`）に置いて、操作ごとに一度だけ更新します。
+
+- 下書き（`DeckDraft`）: `deckId`（ページを開くたびに 1 つ作ります）、`revision`、ルールの形式（`MD`・`OCG`）、登録方法（`full`・`partial`）、部分登録のメインデッキの枚数、区分ごとの記名行（同じ区分の同じ CID は 1 行）、種類だけの枠を持ちます。`addCard`・`setCardCount` などの操作は、新しい下書きを返します。内容が変わったときだけ `revision` が 1 増え、何も変えない操作では増えません。下書きは保存しません。
+- 検証: `validateDeckDraft(draft, getCard)` が、すべての問題を一度に返します。問題は英語のコード、日本語の理由、区分、CID か枠の位置を持ちます。メイン 40〜60 枚、エクストラ・サイド 15 枚、同名 3 枚の上限は `deckRules.ts` の `deckLimits` に、理由の文は `deckMessages.ts` にまとめています。入れられる区分は `getAllowedSections` が、カードデータの種類から決めます（融合・シンクロ・エクシーズ・リンクはエクストラ、それ以外はメイン、紙の OCG ならサイドも）。同名の上限は、日本語名が同じカードを CID が違ってもまとめて数えます。モンスターの種類がカードデータに無いカードはエクストラに入れられないこと、マスターデュエルのサイドデッキ、部分登録以外の種類だけの枠、正の整数でない枚数も問題にします。
+- 変換: `convertDeckDraft(draft, getCard)` は、問題があれば `{ ok: false, problems }` を、無ければ `DeckVersion` を返します。`revision` は文字列にします。部分登録のメインは、記名行の後に種類だけの枠を並べ、すべてに `certainty: 'exact'` を付けます。この並びの位置が、初手の指定で枠を指す `entryIndex` になります。「魔法・罠」の枠は `kinds: ['spell', 'trap']` です。コアの `decodeDeckVersion` は、この検証の一部（区分内の重複、CID ごとの 3 枚、合計）しか確かめないため、アプリ側の検証を関門にしています。下書きを作るほかの入口（後で足すニューロンからの取り込みなど）も、同じ `convertDeckDraft` を通すようにします。
+- 指定の初手: `createSpecifiedPicks(reference)` で、選択を作った版（`DeckReference`）に結び付けます。`listOpeningCandidates`・`pickOpeningCard`・`makeSpecifiedOpening` は、別の版の選択を `different-deck-version` で拒否します。種類だけの枠は位置で指すので、編集で位置がずれた選択を別の版に持ち越さないためです。画面は、下書きが変わった更新の中で、選択を新しい版の空の選択に置き換え（`src/ui/opening/openingWorkspace.ts` の `followDeckChange`）、「デッキを変更したため、手札の選択を取り消しました」と知らせます。
+- ランダムの初手: `makeRandomOpening(deck, id, random)` は、`startOpening` を 1 回呼びます。本番の乱数は `createCryptoRandomSource()` で、`crypto.getRandomValues` の 1 バイトのうち、上限で割り切れる範囲だけを使います（範囲外は引き直す棄却法で、剰余の偏りを出しません）。引いた結果は `Opening` に記録し、後の再生では乱数を使いません。画面では、乱数を state の更新関数の外で一度だけ使います。開発時の StrictMode で更新関数が二度呼ばれても、引き直さないようにするためです。テストでは `App`・`DeckWorkspace` の `random` に、決まった値を返す乱数を渡します。
+- 「使わない」: `toggleOpeningUse(opening, position)` は、手札のその 1 枚の `use`（`available`・`reserved`）だけを変えた新しい `Opening` を返し、`createInitialState` で最初の盤面を作り直します。ID・作り方・構築の版・個体・残りのデッキは変えず、乱数も使いません。
+- 表示と変更前の版: `summarizeOpening(opening, current, getCard)` は、手札と残りの枚数を記録だけから数え、記録の `deck` と今の下書きの `deckId`・`revision` を比べて `isFromEarlierVersion` を返します。画面は、これが真のときに「この初手は変更前のデッキから作られています」と表示します。今の下書きに問題があっても、作った初手の表示と「使わない」の切り替えはできます。残しておく初手は、最後に作った 1 つだけです。
+
 ## 開発
 
 Node.js 20・22、または 24 以上を使います（CI と同じ 22 を推奨）。

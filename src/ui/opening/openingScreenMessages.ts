@@ -1,0 +1,38 @@
+import { OPENING_HAND_SIZE } from '../../core';
+
+/** 残りのデッキの枚数。summarizeOpening の remaining と同じ形。 */
+interface RemainingCounts {
+  main: number;
+  named: number;
+  kindOnly: number;
+  other: number;
+}
+
+/** 初手の画面に出す文言。候補と手札の名前は src/opening の文言をそのまま使う。 */
+export const openingScreenMessages = {
+  heading: '初手',
+  specify: '手札を指定する',
+  random: `ランダムに ${OPENING_HAND_SIZE} 枚引く`,
+  needsValidDeck: 'デッキの問題を解消すると、初手を作れます',
+  candidatesHeading: 'メインデッキから選ぶ',
+  remainingCopies: (copies: number) => `残り ${copies} 枚`,
+  addToHand: '手札に加える',
+  addToHandLabel: (label: string) => `${label}を手札に加える`,
+  pickedHeading: (count: number) => `選んだカード（${count} 枚）`,
+  position: (position: number) => `${position} 枚目`,
+  notUse: '使わない',
+  notUseLabel: (position: number, label: string) => `${position} 枚目の${label}を使わない`,
+  remove: '外す',
+  removeLabel: (position: number, label: string) => `${position} 枚目の${label}を外す`,
+  make: `この ${OPENING_HAND_SIZE} 枚で初手を作る`,
+  picksCleared: 'デッキを変更したため、手札の選択を取り消しました',
+  made: '初手を作りました',
+  currentHeading: '現在の初手',
+  earlierVersion: 'この初手は変更前のデッキから作られています',
+  method: (method: string) => `作り方: ${method}`,
+  remainingMain: ({ main, named, kindOnly, other }: RemainingCounts) =>
+    `残りのメインデッキ ${main} 枚（名前あり ${named} 枚・種類だけ ${kindOnly} 枚・その他 ${other} 枚）`,
+  extra: (copies: number) => `エクストラデッキ ${copies} 枚`,
+  side: (copies: number) => `サイドデッキ ${copies} 枚`,
+  redraw: '引き直す',
+};

@@ -38,6 +38,7 @@
   overflow-wrap: anywhere;
 }
 
+.CardSearchResults-id,
 .CardSearchResults-kind,
 .CardSearchResults-definition {
   color: var(--text-muted);
@@ -46,4 +47,10 @@
 
 .CardSearchResults-definition--defined {
   color: var(--success);
+}
+
+.CardSearchResults-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }

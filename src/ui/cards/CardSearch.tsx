@@ -1,17 +1,13 @@
-import { useEffect, useId, useMemo, useState, type ChangeEvent } from 'react';
-import { createCardDb } from '../../carddb';
+import { useId, useMemo, useState, type ChangeEvent } from 'react';
 import type { CardDbLoadResult } from '../../carddb/loadCardDb';
 import { assembleCatalog } from '../../catalog/assembleCatalog';
 import type { Catalog, DecodeResult } from '../../core';
-import { CardSearchResults, type CardSearchResult } from './CardSearchResults';
+import {
+  CardSearchResults, type CardResultActions, type CardSearchResult,
+} from './CardSearchResults';
 import { cardSearchMessages as messages } from './cardSearchMessages';
+import { useCardDb, type CardDb, type CardDbLoadState } from './useCardDb';
 import './CardSearch.css';
-
-type CardDb = ReturnType<typeof createCardDb>;
-type LoadState =
-  | { status: 'loading' }
-  | { status: 'failed'; reason: string }
-  | { status: 'ready'; cardDb: CardDb };
 
 /** カード検索が使う読み込み処理。テストでは小さなデータに差し替える。 */
 export interface CardSearchProps {
@@ -19,47 +15,44 @@ export interface CardSearchProps {
   loadAuthored: () => DecodeResult<Catalog>;
 }
 
+/** 読み込み済みのデータで検索するときの入力。結果ごとの操作は呼び出し元が描く。 */
+export interface CardSearchPanelProps {
+  load: CardDbLoadState;
+  authored: DecodeResult<Catalog>;
+  renderActions?: CardResultActions;
+}
+
 // 定義の有無はカタログの組み立て結果から取り、ここでは判断し直さない。
 function findCards(cardDb: CardDb, query: string, authored: Catalog | undefined):
   CardSearchResult[] {
   const cards = cardDb.search(query);
-  if (!authored) return cards.map(card => ({ card }));
-  const { requested } = assembleCatalog(cards.map(card => card.konamiId), cardDb, authored);
+  const requested = authored
+    ? assembleCatalog(cards.map(card => card.konamiId), cardDb, authored).requested : undefined;
   return cards.map(card => ({
-    card, hasEffectDefinitions: requested.get(card.konamiId)?.hasEffectDefinitions,
+    card,
+    hasEffectDefinitions: requested?.get(card.konamiId)?.hasEffectDefinitions,
+    hasSameName: cardDb.findByExactName(card.name).length > 1,
   }));
 }
 
-function describeStatus(load: LoadState, query: string, resultCount: number): string {
+function describeStatus(load: CardDbLoadState, query: string, resultCount: number): string {
   if (load.status === 'loading') return messages.loading;
   if (load.status === 'failed') return load.reason;
   if (!query.trim()) return '';
   return resultCount > 0 ? messages.resultCount(resultCount) : messages.noMatch;
 }
 
-function useCardDb(loadCards: CardSearchProps['loadCards']): LoadState {
-  const [load, setLoad] = useState<LoadState>({ status: 'loading' });
-  useEffect(() => {
-    let isCurrent = true;
-    void loadCards().then(result => {
-      if (!isCurrent) return;
-      setLoad(result.ok
-        ? { status: 'ready', cardDb: createCardDb(result.value) }
-        : { status: 'failed', reason: result.reason });
-    });
-    return () => {
-      isCurrent = false;
-    };
-  }, [loadCards]);
-  return load;
-}
-
 /** カード名の一部から実在のカードを探し、種類と効果の定義の有無を並べる。 */
 export function CardSearch({ loadCards, loadAuthored }: CardSearchProps) {
-  const inputId = useId();
-  const [query, setQuery] = useState('');
   const load = useCardDb(loadCards);
   const authored = useMemo(() => loadAuthored(), [loadAuthored]);
+  return <CardSearchPanel load={load} authored={authored} />;
+}
+
+/** 読み込み済みのカードデータを検索する。データの読み込みは呼び出し元が一度だけ行う。 */
+export function CardSearchPanel({ load, authored, renderActions }: CardSearchPanelProps) {
+  const inputId = useId();
+  const [query, setQuery] = useState('');
   const authoredCatalog = authored.ok ? authored.value : undefined;
   const results = useMemo(
     () => (load.status === 'ready' ? findCards(load.cardDb, query, authoredCatalog) : []),
@@ -86,7 +79,9 @@ export function CardSearch({ loadCards, loadAuthored }: CardSearchProps) {
       />
       {!authored.ok && <p className="CardSearch-error">{authored.diagnostic.reason}</p>}
       <p className={statusClass} role="status">{describeStatus(load, query, results.length)}</p>
-      {results.length > 0 && <CardSearchResults results={results} />}
+      {results.length > 0 && (
+        <CardSearchResults results={results} renderActions={renderActions} />
+      )}
     </section>
   );
 }

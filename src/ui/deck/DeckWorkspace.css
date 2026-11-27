@@ -1,0 +1,129 @@
+.DeckWorkspace {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.DeckSettings {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.DeckSettings-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.DeckSettings-label {
+  padding: 0;
+  font-weight: var(--font-weight-heading);
+}
+
+.DeckSettings-group > .DeckSettings-label {
+  flex-basis: 100%;
+}
+
+.DeckSettings-option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.DeckSettings-option input {
+  height: auto;
+  margin: 0;
+}
+
+.DeckSettings-size {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.DeckSettings-sizeInput {
+  width: 8em;
+}
+
+.DeckWorkspace-status:empty {
+  display: none;
+}
+
+.DeckList {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.DeckList-section {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  min-width: 0;
+}
+
+.DeckList-heading {
+  margin: 0;
+  font-size: var(--font-size-heading);
+  font-weight: var(--font-weight-heading);
+}
+
+.DeckList-summary {
+  color: var(--text-muted);
+}
+
+.DeckList-rows {
+  justify-self: stretch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.DeckRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.DeckRow-name {
+  flex: 1 1 16em;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.DeckRow-note {
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}
+
+.DeckRow-defined {
+  color: var(--success);
+}
+
+.DeckRow-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+.DeckRow-count {
+  min-width: 3em;
+  text-align: right;
+}
+
+.DeckRow-controls button {
+  min-width: 36px;
+}
+
+.DeckProblems-list {
+  margin: 0;
+  padding-left: var(--space-5);
+  color: var(--danger);
+}

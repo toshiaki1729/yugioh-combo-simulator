@@ -1,0 +1,102 @@
+.OpeningSection {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.OpeningSection-reason {
+  color: var(--text-muted);
+}
+
+.OpeningSection-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.OpeningSection button:disabled,
+.OpeningSection button[aria-disabled='true'] {
+  color: var(--text-muted);
+  border-color: var(--border);
+  cursor: not-allowed;
+}
+
+.OpeningSection-notice:empty,
+.OpeningSection-error:empty {
+  display: none;
+}
+
+.OpeningSection-error {
+  color: var(--danger);
+}
+
+.OpeningPicker,
+.CurrentOpening {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  min-width: 0;
+}
+
+.OpeningSection-subheading {
+  margin: 0;
+  font-size: var(--font-size-heading);
+  font-weight: var(--font-weight-heading);
+}
+
+.OpeningSection-rows {
+  justify-self: stretch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.OpeningRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.OpeningRow-position {
+  min-width: 3em;
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}
+
+.OpeningRow-name {
+  flex: 1 1 12em;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.OpeningRow-note {
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}
+
+.OpeningRow-use {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.OpeningRow-use input {
+  height: auto;
+  margin: 0;
+}
+
+.OpeningRow-action {
+  margin-left: auto;
+}
+
+.CurrentOpening-earlier {
+  font-weight: var(--font-weight-heading);
+}
+
+.CurrentOpening-remaining {
+  display: grid;
+  gap: var(--space-1);
+}
