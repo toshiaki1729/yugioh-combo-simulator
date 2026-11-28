@@ -1,5 +1,5 @@
 import type { Diagnostic, InstanceId, Location } from '../../core';
-import type { DraftCandidate, DraftQuestion } from '../../moves';
+import type { DraftCandidate, DraftQuestion, DraftRequest } from '../../moves';
 import { describeOptionParts } from './actionWords';
 import { questionMessages } from './questionMessages';
 import { routeScreenMessages as messages } from './routeScreenMessages';
@@ -21,6 +21,8 @@ export interface RowContext {
   /** 同じ結果になる候補を 1 行にまとめるか。手順の入力だけでまとめる。 */
   canGroup: boolean;
   getName: (instanceId: InstanceId | undefined) => string | undefined;
+  /** 名前の分からない枠（「その他」・種類だけの枠）の個体か。どれを選んでも同じ記録になる。 */
+  isAnonymous?: (instanceId: InstanceId) => boolean;
 }
 
 const matchRanks = { matches: 0, informationMissing: 1, doesNotMatch: 2 } as const;
@@ -117,7 +119,10 @@ function numberCopies(rows: CandidateRow[]) {
   });
 }
 
-/** 判定が合う候補を先にし、まとめられる問いでは区別できない候補を枚数付きの 1 行にする。 */
+/**
+ * 判定が合う候補を先にし、まとめられる問いでは区別できない候補を枚数付きの 1 行にする。
+ * 1 つだけ選ぶ問いでは、名前の分からない枠も、名前・場所・判定が同じなら 1 行にまとめる。
+ */
 export function listCandidateRows(question: DraftQuestion, context: RowContext): CandidateRow[] {
   const canGroup = context.canGroup && question.maximum === 1;
   const ranked = question.candidates.map((candidate, index) => ({ candidate, index }))
@@ -126,7 +131,9 @@ export function listCandidateRows(question: DraftQuestion, context: RowContext):
   const rows: (CandidateRow & { count: number; key?: string })[] = [];
   for (const { candidate, index } of ranked) {
     const { text, note } = describeCandidate(candidate, index, question.kind, context);
-    const key = canGroup ? getGroupKey(candidate, text, note) : undefined;
+    const isAnonymous = question.maximum === 1 && candidate.card !== undefined
+      && context.isAnonymous?.(candidate.card.instanceId) === true;
+    const key = canGroup || isAnonymous ? getGroupKey(candidate, text, note) : undefined;
     const same = key === undefined ? undefined : rows.find(row => row.key === key);
     if (same) {
       same.count++;
@@ -147,4 +154,20 @@ export function listSearchRows(question: DraftQuestion, text: string): Candidate
   return (question.search?.(text) ?? []).filter(candidate => !listed.has(candidate.id))
     .map(candidate => ({ id: candidate.id, text: candidate.label ?? '', note: '', reason: '',
       isMismatch: false }));
+}
+
+// カードを選ぶ問いのうち、候補がいくつものゾーンにまたがるものはゾーンごとに分けて出す。
+const zoneGroupedKinds: readonly DraftQuestion['kind'][] = ['operand', 'cards', 'targets',
+  'materials'];
+
+/**
+ * 候補をゾーンの見出しの下に分けて出すか。発動するカードを選ぶ問いは常に分け、カードを選ぶほかの
+ * 問いは、条件に合う候補が 2 つ以上のゾーン（名前の行はデッキとして数える）にまたがるときに分ける。
+ */
+export function shouldGroupByZone(question: DraftQuestion, rows: readonly CandidateRow[],
+  phase: DraftRequest['kind']) {
+  if (question.kind === 'source') return phase !== 'procedure';
+  if (!zoneGroupedKinds.includes(question.kind)) return false;
+  const zones = new Set(rows.filter(row => !row.isMismatch).map(row => row.zone ?? 'deck'));
+  return zones.size > 1;
 }

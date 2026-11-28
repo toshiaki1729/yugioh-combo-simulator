@@ -133,6 +133,9 @@ it('lists the trigger effects in the order the user checks them', async () => {
   await user.click(button('次へ'));
   expect(getLegend()).toBe('発動する誘発効果を順に選んでください');
   expect(getRoute().getByText('何も選ばなければ、誘発効果は発動しません。')).toBeVisible();
+  expect(screen.queryByRole('checkbox', { name: /^魔法/u })).toBeNull();
+  await user.click(screen.getByRole('checkbox', { name: 'ほかのカードの誘発効果も選ぶ' }));
+  await user.click(button('次へ'));
   const boxes = screen.getAllByRole('checkbox');
   const summoned = boxes[0];
   const spell = boxes.find(box => box.closest('label')!.textContent!.startsWith('魔法'))!;

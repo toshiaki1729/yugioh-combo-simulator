@@ -18,13 +18,20 @@ function ZoneRowItem({ row, isMaterial }: { row: ZoneRow; isMaterial: boolean })
   );
 }
 
+/** 領域の一覧が受け取るもの。level は領域の見出しの段（入力欄の中の盤面では 1 段下げる）。 */
+export interface ZoneListProps {
+  zones: readonly ZoneView[];
+  level?: 4 | 5;
+}
+
 /** 領域ごとに小見出しを付け、カードを 1 行ずつ並べる。空の領域は「なし」と出す。 */
-export function ZoneList({ zones }: { zones: readonly ZoneView[] }) {
+export function ZoneList({ zones, level = 4 }: ZoneListProps) {
+  const Heading = level === 5 ? 'h5' : 'h4';
   return (
     <div className="ZoneList">
       {zones.map(({ zone, rows }) => (
         <div className="ZoneList-zone" key={zone}>
-          <h4 className="ZoneList-heading">{messages.zones[zone]}</h4>
+          <Heading className="ZoneList-heading">{messages.zones[zone]}</Heading>
           {rows.length > 0 ? (
             <ul className="ZoneList-rows">
               {rows.map(row => <ZoneRowItem key={row.key} row={row} isMaterial={false} />)}

@@ -61,6 +61,26 @@ export async function tabUntil(user: UserEvent, name: string, shift = false) {
   throw new Error(`${name} に Tab で届きません`);
 }
 
+// ラベルの文字が合う入力欄まで Tab で進む（入力欄は textContent では見分けられない）。
+export async function tabToField(user: UserEvent, label: string, shift = false) {
+  for (let step = 0; step < 150; step++) {
+    const focused = document.activeElement as HTMLInputElement | null;
+    if (focused?.labels?.[0]?.textContent === label) return;
+    await user.tab({ shift });
+  }
+  throw new Error(`${label} の入力欄に Tab で届きません`);
+}
+
+// 手動処理の説明を書いて「次へ」を押す。最初の欄（何をしたか）から Tab で順に進む。
+export async function writeNotes(user: UserEvent, playerChoice: string, evidenceNote: string) {
+  await tabToField(user, '何をしたか', true);
+  await user.keyboard(playerChoice);
+  await tabToField(user, '根拠');
+  await user.keyboard(evidenceNote);
+  await tabUntil(user, '次へ');
+  await user.keyboard('{Enter}');
+}
+
 function readLabel(input: Element) {
   return input.closest('label')!.textContent!;
 }

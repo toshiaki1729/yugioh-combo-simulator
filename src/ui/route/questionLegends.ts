@@ -32,15 +32,23 @@ function describeProcedureQuestion(question: DraftQuestion, context: QuestionCon
   const { kind, minimum, maximum } = question;
   const procedure = readProcedure(question.action);
   if (kind === 'source') {
-    return procedure ? questionMessages.source[procedure] : questionMessages.activationSource;
+    if (procedure) return questionMessages.source[procedure];
+    return context.phase === 'manualProcedure' ? questionMessages.manualSource
+      : questionMessages.activationSource;
   }
   if (kind === 'materials') {
-    return procedure === 'normal' || procedure === 'monsterSet'
-      ? questionMessages.tributes(minimum, maximum) : questionMessages.materials(minimum, maximum);
+    const isTribute = procedure === 'normal' || procedure === 'monsterSet'
+      || (question.byHand && question.method === 'normal');
+    return isTribute ? questionMessages.tributes(minimum, maximum)
+      : questionMessages.materials(minimum, maximum);
   }
   const name = context.getName((question.operand ?? question.source)?.instanceId);
   if (kind === 'slot') return name ? questionMessages.slotFor(name) : questionMessages.slot;
   if (kind === 'host') return name ? questionMessages.hostFor(name) : questionMessages.host;
+  if (kind === 'destination') {
+    const moved = question.operand && context.getName(question.operand.instanceId);
+    return moved ? questionMessages.destinationFor(moved) : questionMessages.destination;
+  }
 }
 
 /** 問いの見出しを返す。カードの名前は context から、処理の語は下書きの語彙と定義の節から得る。 */
@@ -56,9 +64,12 @@ export function describeQuestion(question: DraftQuestion, context: QuestionConte
     case 'partialCards': return questionMessages.partialCards(minimum, maximum);
     case 'recipient': return describeRecipient(question);
     case 'triggerOrder': case 'auxiliaryEffect': return question.notice ?? noticeLegends[kind]!;
+    case 'amount': return question.action === 'payLifePoints'
+      ? questionMessages.amount.payLifePoints : questionMessages.amount.other;
     case 'position': case 'face': case 'effect': case 'option': case 'declareName':
     case 'clauseStatus': case 'observedCard': case 'link': case 'windowTiming':
-    case 'manualClause':
+    case 'manualClause': case 'moveReason': case 'moveCause': case 'summonMethod':
+    case 'manualNotes':
       return questionMessages[kind];
   }
   return questionMessages.any(minimum, maximum);

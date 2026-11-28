@@ -1,25 +1,30 @@
 import {
-  answerMoveDraft, backMoveDraft, readMoveDraft, startMoveDraft, type DraftAnswer,
+  answerMoveDraft, backMoveDraft, readMoveDraft, startMoveDraft,
   type DraftQuestion, type DraftRequest, type MoveDraft, type NameSearch, type ProcedureKind,
   type RouteSession,
 } from '../../moves';
 import { describeDraftReason } from './candidateRows';
-import { questionMessages } from './questionMessages';
+import {
+  buildDraftAnswer, emptyInputs, restoreAnswer, type DraftInputs, type InputField,
+} from './draftAnswers';
+import { buildManualRequest, readManualRequest } from './manualFormState';
 import { routeScreenMessages as messages } from './routeScreenMessages';
 
 /** 手順の入力。通常召喚・セットとエクストラデッキからの召喚は、先に方法を選ぶ。 */
 export type ProcedureEntry = 'normalOrSet' | 'spellTrapSet' | 'extraSummon';
 
 /** 操作の選び方。効果の発動はチェーンの途中でも同じ入力で、解決はリンクごとに続ける。 */
-export type MoveEntry = ProcedureEntry | 'activation' | 'resolution';
+export type MoveEntry = ProcedureEntry | 'activation' | 'resolution' | 'manual';
 
 /** 入力欄の状態。下書きは回答列だけを持ち、問いと候補は描くたびに読み直す。 */
 export type MoveForm =
   | { stage: 'idle' }
   | { stage: 'method'; entry: ProcedureEntry; selection: readonly string[]; problem: string }
+  /** 手動処理で記録する内容の種類と、効果の名前を決める段。 */
+  | { stage: 'manualStart'; selection: readonly string[]; label: string; problem: string }
   | { stage: 'draft'; entry: MoveEntry; draft: MoveDraft; selection: readonly string[];
       /** 名前で探す欄に入力した文字。 */
-      searchText: string; problem: string };
+      searchText: string; problem: string; inputs: DraftInputs };
 
 /** 下書きを読み直すのに使うもの。searchCards はカードデータの名前検索。 */
 export interface DraftContext {
@@ -34,7 +39,7 @@ export const entryMethods: Record<ProcedureEntry, readonly ProcedureKind[]> = {
   extraSummon: ['synchro', 'xyz', 'link'],
 };
 
-const effectRequests: Record<Exclude<MoveEntry, ProcedureEntry>, DraftRequest> = {
+const effectRequests: Record<'activation' | 'resolution', DraftRequest> = {
   activation: { kind: 'activation' }, resolution: { kind: 'resolution' },
 };
 
@@ -65,11 +70,13 @@ function prepareSelection(question: DraftQuestion | undefined): readonly string[
 
 function startDraft(context: DraftContext, entry: MoveEntry, draft: MoveDraft): MoveForm {
   const selection = prepareSelection(readOpenQuestion(readDraft(context, draft)));
-  return { stage: 'draft', entry, draft, selection, searchText: '', problem: '' };
+  return { stage: 'draft', entry, draft, selection, searchText: '', problem: '',
+    inputs: emptyInputs };
 }
 
 /** 方法が一つに決まる操作と効果の入力は、すぐに下書きを始める。 */
 export function startEntry(context: DraftContext, entry: MoveEntry): MoveForm {
+  if (entry === 'manual') return { stage: 'manualStart', selection: [], label: '', problem: '' };
   if (!isProcedureEntry(entry)) {
     return startDraft(context, entry, startMoveDraft(effectRequests[entry]));
   }
@@ -92,36 +99,39 @@ export function searchInForm(form: MoveForm, text: string): MoveForm {
   return { ...form, searchText: text, problem: '' };
 }
 
-// 名前の行（デッキの名前・検索結果）を選んだときは、個体ではなくカード名で答える。
-function buildAnswer(question: DraftQuestion, form: Extract<MoveForm, { stage: 'draft' }>):
-  DraftAnswer {
-  const [id] = form.selection;
-  const rows = [...question.candidates, ...question.search?.(form.searchText) ?? []];
-  const named = form.selection.length === 1 ? rows.find(row => row.id === id && !row.card
-    && row.konamiId !== undefined) : undefined;
-  if (named) return { kind: 'name', konamiId: named.konamiId! };
-  return { kind: 'select', ids: form.selection };
+/** 文字の入力欄を変える。効果の名前は手動処理を始める段にだけある。 */
+export function inputInForm(form: MoveForm, field: InputField, value: string): MoveForm {
+  if (form.stage === 'manualStart' && field === 'label') return { ...form, label: value };
+  if (form.stage !== 'draft' || field === 'label') return form;
+  return { ...form, inputs: { ...form.inputs, [field]: value }, problem: '' };
 }
 
-// 受け付けない回答は下書きに加えず、選択を残したまま理由を出す。
+// 受け付けない回答は下書きに加えず、選択と入力を残したまま理由を出す。
 function answerQuestion(context: DraftContext, form: Extract<MoveForm, { stage: 'draft' }>) {
   const question = readOpenQuestion(readDraft(context, form.draft));
   if (!question) return form;
-  const { minimum, maximum } = question;
-  if (form.selection.length < minimum || form.selection.length > maximum) {
-    return { ...form, problem: questionMessages.countProblem(minimum, maximum) };
-  }
-  const draft = answerMoveDraft(form.draft, buildAnswer(question, form));
+  const built = buildDraftAnswer(question, form);
+  if ('problem' in built) return { ...form, problem: built.problem };
+  const draft = answerMoveDraft(form.draft, built.answer);
   const next = readDraft(context, draft);
   if (next.kind === 'refusal') return { ...form, problem: describeDraftReason(next.diagnostic) };
   const selection = prepareSelection(readOpenQuestion(next));
-  return { ...form, draft, selection, searchText: '', problem: '' };
+  return { ...form, draft, selection, searchText: '', problem: '',
+    inputs: { ...form.inputs, amount: '' } };
+}
+
+function advanceManualStart(context: DraftContext,
+  form: Extract<MoveForm, { stage: 'manualStart' }>): MoveForm {
+  const request = buildManualRequest(context.session, form.selection[0], form.label);
+  if (!request) return { ...form, problem: messages.selectOne };
+  return startDraft(context, 'manual', startMoveDraft(request));
 }
 
 /** 次の段へ進む。進めたかどうかは、返した入力欄が変わったかで分かる。 */
 export function advanceForm(context: DraftContext, form: MoveForm): MoveForm {
   if (form.stage === 'idle') return form;
   if (form.stage === 'draft') return answerQuestion(context, form);
+  if (form.stage === 'manualStart') return advanceManualStart(context, form);
   const [method] = form.selection;
   const procedure = entryMethods[form.entry].find(entry => entry === method);
   if (!procedure) return { ...form, problem: messages.selectOne };
@@ -135,11 +145,6 @@ function restoreSearch(context: DraftContext, draft: MoveDraft, konamiId: number
   return context.session.getCard(konamiId)?.name ?? '';
 }
 
-function readSelection(answer: DraftAnswer) {
-  if (answer.kind === 'select') return answer.ids;
-  return answer.kind === 'name' ? [String(answer.konamiId)] : [];
-}
-
 /** 一つ前の段へ戻り、そこで選んでいた答えを選んだ状態にする。 */
 export function backForm(context: DraftContext, form: MoveForm): MoveForm {
   if (form.stage !== 'draft') return idleForm;
@@ -147,9 +152,13 @@ export function backForm(context: DraftContext, form: MoveForm): MoveForm {
   if (last) {
     const draft = backMoveDraft(form.draft);
     const searchText = last.kind === 'name' ? restoreSearch(context, draft, last.konamiId) : '';
-    return { ...form, draft, selection: readSelection(last), searchText, problem: '' };
+    return { ...form, draft, ...restoreAnswer(last, form.inputs), searchText, problem: '' };
   }
   const { request } = form.draft;
+  const manual = readManualRequest(request);
+  if (manual) {
+    return { stage: 'manualStart', selection: [manual.kind], label: manual.label, problem: '' };
+  }
   if (!canChooseMethod(form.entry) || request.kind !== 'procedure') return idleForm;
   return { stage: 'method', entry: form.entry, selection: [request.procedure], problem: '' };
 }
@@ -161,7 +170,8 @@ function canChooseMethod(entry: MoveEntry): entry is ProcedureEntry {
 /** 戻る先があるか。方法が一つの操作と効果の最初の問いでは「やめる」だけを出す。 */
 export function canGoBack(form: MoveForm) {
   if (form.stage !== 'draft') return false;
-  return form.draft.answers.length > 0 || canChooseMethod(form.entry);
+  return form.draft.answers.length > 0 || canChooseMethod(form.entry)
+    || form.entry === 'manual';
 }
 
 /** 解決したリンクの下に、まだ解決していないリンクが残っていれば、次のリンクの解決を始める。 */

@@ -43,7 +43,7 @@ export const routeScreenMessages = {
   entries: {
     normalOrSet: '通常召喚・セットする', spellTrapSet: '魔法・罠をセットする',
     extraSummon: 'エクストラデッキから召喚する', activation: '効果を発動する',
-    resolution: 'チェーンを解決する',
+    resolution: 'チェーンを解決する', manual: '手動処理で記録する',
   } satisfies Record<MoveEntry, string>,
   chainActivation: 'チェーンして発動する',
   chainHeading: 'チェーン',

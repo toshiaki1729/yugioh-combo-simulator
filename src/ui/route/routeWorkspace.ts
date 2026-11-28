@@ -7,9 +7,10 @@ import {
 import type { CardDb } from '../cards/useCardDb';
 import type { MadeOpening } from '../opening/openingWorkspace';
 import { describeDraftReason } from './candidateRows';
+import type { InputField } from './draftAnswers';
 import {
-  advanceForm, backForm, continueResolution, idleForm, searchInForm, selectInForm, startEntry,
-  type DraftContext, type MoveEntry, type MoveForm,
+  advanceForm, backForm, continueResolution, idleForm, inputInForm, searchInForm, selectInForm,
+  startEntry, type DraftContext, type MoveEntry, type MoveForm,
 } from './moveFormState';
 import { routeScreenMessages as messages } from './routeScreenMessages';
 
@@ -37,6 +38,9 @@ export interface RouteWorkspace {
 export type RouteAction =
   | { type: 'start'; entry: MoveEntry }
   | { type: 'select'; ids: readonly string[] } | { type: 'search'; text: string }
+  | { type: 'input'; field: InputField; value: string }
+  /** 1 つの答えを選んで、そのまま次へ進む（「操作の入力を終える」など）。 */
+  | { type: 'choose'; id: string }
   | { type: 'next' } | { type: 'back' } | { type: 'cancel' } | { type: 'commit' }
   | { type: 'undo' } | { type: 'recordLanding' };
 
@@ -71,8 +75,9 @@ function readContext(route: RouteWorkspace, session: RouteSession): DraftContext
   return { session, searchCards: route.searchCards };
 }
 
-function handleAdvance(route: RouteWorkspace, context: DraftContext): RouteWorkspace {
-  const form = advanceForm(context, route.form);
+function handleAdvance(route: RouteWorkspace, context: DraftContext,
+  current = route.form): RouteWorkspace {
+  const form = advanceForm(context, current);
   if (form.stage !== 'idle' && form.problem) return { ...route, form };
   return announce(route, { form }, 'step');
 }
@@ -118,6 +123,9 @@ export function reduceRoute(route: RouteWorkspace, action: RouteAction): RouteWo
     case 'start': return announce(route, { form: startEntry(context, action.entry) }, 'step');
     case 'select': return { ...route, form: selectInForm(route.form, action.ids) };
     case 'search': return { ...route, form: searchInForm(route.form, action.text) };
+    case 'input':
+      return { ...route, form: inputInForm(route.form, action.field, action.value) };
+    case 'choose': return handleAdvance(route, context, selectInForm(route.form, [action.id]));
     case 'next': return handleAdvance(route, context);
     case 'back': return handleBack(route, context);
     case 'cancel': return announce(route, { form: idleForm }, 'actions');

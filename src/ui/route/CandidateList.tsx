@@ -6,7 +6,7 @@ import { questionMessages } from './questionMessages';
 import { routeScreenMessages as messages } from './routeScreenMessages';
 import type { RouteAction } from './routeWorkspace';
 
-/** 候補の一覧が受け取るもの。isByZone は、発動するカードをゾーンごとに分けて出すか。 */
+/** 候補の一覧が受け取るもの。isByZone は、候補のカードをゾーンごとに分けて出すか。 */
 export interface CandidateListProps {
   question: DraftQuestion;
   rows: readonly CandidateRow[];
@@ -16,8 +16,10 @@ export interface CandidateListProps {
 }
 
 // 発動するカードを探すゾーンの順。デッキとサイドデッキのカードは候補に出さない。
-const zoneOrder: readonly Location['zone'][] = ['hand', 'monster', 'extraMonster', 'spellTrap',
+const sourceZones: readonly Location['zone'][] = ['hand', 'monster', 'extraMonster', 'spellTrap',
   'fieldSpell', 'material', 'graveyard', 'banished', 'extra'];
+// ほかのカードを選ぶ問いでは、デッキとサイドデッキを最後に出す。
+const cardZones: readonly Location['zone'][] = [...sourceZones, 'deck', 'side'];
 // 「選ばない」の行の値。下書きには何も選ばない答えとして渡す。
 const noneId = '';
 
@@ -77,10 +79,14 @@ export function CandidateList({
   const matched = rows.filter(row => !row.isMismatch);
   const mismatched = rows.filter(row => row.isMismatch);
   const isMismatchSelected = mismatched.some(row => selection.includes(row.id));
+  const zones = question.kind === 'source' ? sourceZones : cardZones;
   return (
     <>
-      {isByZone ? zoneOrder.map(zone => {
-        const inZone = matched.filter(row => row.zone === zone);
+      {isByZone ? zones.map(zone => {
+        // 名前で指定する行（デッキの名前・検索結果）は、デッキの個体の前に出す。
+        const inZone = zone === 'deck'
+          ? [...matched.filter(row => !row.zone), ...matched.filter(row => row.zone === zone)]
+          : matched.filter(row => row.zone === zone);
         return inZone.length > 0 && (
           <div className="MoveForm-group" key={zone}>
             <p className="MoveForm-groupHeading">{describeZone(zone)}</p>

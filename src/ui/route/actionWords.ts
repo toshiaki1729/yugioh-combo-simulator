@@ -64,11 +64,13 @@ function readSupportedAction(clause: EffectClause | undefined) {
   return clause?.capability === 'supported' ? clause.action : undefined;
 }
 
+// 手動処理の操作は定義の節を持たないため、下書きが問いに添えた理由と召喚方法を使う。
 function readDetail(question: DraftQuestion, clause: EffectClause | undefined): ActionDetail {
   const action = readSupportedAction(clause);
+  const byHand: Pick<DraftQuestion, 'reason' | 'method'> = question.byHand ? question : {};
   return { action: action?.kind ?? question.action,
-    reason: action?.kind === 'move' ? action.reason : undefined,
-    method: action?.kind === 'summon' ? action.method : undefined,
+    reason: action?.kind === 'move' ? action.reason : byHand.reason,
+    method: action?.kind === 'summon' ? action.method : byHand.method,
     destination: question.destination ?? (action && 'to' in action ? action.to : undefined),
     quantity: readQuantity(action) ?? question.quantity };
 }
@@ -86,6 +88,7 @@ function describePhrase(detail: ActionDetail, zones: readonly Location['zone'][]
 }
 
 function readPrefix(question: DraftQuestion, context: QuestionContext) {
+  if (question.byHand && question.cause === 'cost') return words.cost;
   const action = readSupportedAction(context.clause);
   const isCost = context.phase === 'activation' && (action?.kind === 'detach'
     || (action?.kind === 'move' && action.cause === 'cost'));

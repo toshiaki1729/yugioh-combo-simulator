@@ -2,7 +2,9 @@ import { useId, type ChangeEvent } from 'react';
 import type { DraftQuestion } from '../../moves';
 import type { QuestionContext } from './actionWords';
 import { CandidateList } from './CandidateList';
-import { listCandidateRows, listSearchRows, type RowContext } from './candidateRows';
+import {
+  listCandidateRows, listSearchRows, shouldGroupByZone, type RowContext,
+} from './candidateRows';
 import { describeClauseLine, describeQuestion, isNoticeLegend } from './questionLegends';
 import { questionMessages } from './questionMessages';
 import type { RouteAction } from './routeWorkspace';
@@ -62,8 +64,9 @@ export function QuestionOptions({
         <NameSearchField text={searchText}
           hasResults={(question.search(searchText).length) > 0} dispatch={dispatch} />
       )}
-      <CandidateList question={question} rows={rows} isByZone={context.phase !== 'procedure'
-        && question.kind === 'source'} selection={selection} dispatch={dispatch} />
+      <CandidateList question={question} rows={rows}
+        isByZone={shouldGroupByZone(question, rows, context.phase)} selection={selection}
+        dispatch={dispatch} />
     </fieldset>
   );
 }

@@ -13,10 +13,10 @@ export interface RouteSectionProps {
   dispatch: (action: RouteAction) => void;
 }
 
-// 選んであるラジオボタンがあればそこへ、無ければ最初の操作へ移す。
+// 選んであるラジオボタンがあればそこへ、無ければ最初の操作（入力欄を含む）へ移す。
 function findFirstControl(area: HTMLElement | null) {
   return area?.querySelector<HTMLElement>('input[type="radio"]:checked')
-    ?? area?.querySelector<HTMLElement>('input, button');
+    ?? area?.querySelector<HTMLElement>('input, textarea, button');
 }
 
 // 記録・取り消しの後に、次に操作する場所へフォーカスを移す。DOM との同期だけを行う。

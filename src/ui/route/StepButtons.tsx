@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { routeScreenMessages as messages } from './routeScreenMessages';
 import type { RouteAction } from './routeWorkspace';
 
@@ -6,10 +7,12 @@ export interface StepButtonsProps {
   primary?: 'next' | 'commit';
   canGoBack: boolean;
   dispatch: (action: RouteAction) => void;
+  /** 進むボタンの後ろに足すボタン。 */
+  children?: ReactNode;
 }
 
-/** 進む・戻る・やめるの順に並べる。 */
-export function StepButtons({ primary, canGoBack, dispatch }: StepButtonsProps) {
+/** 進む・（足したボタン）・戻る・やめるの順に並べる。 */
+export function StepButtons({ primary, canGoBack, dispatch, children }: StepButtonsProps) {
   return (
     <div className="MoveForm-buttons">
       {primary && (
@@ -17,6 +20,7 @@ export function StepButtons({ primary, canGoBack, dispatch }: StepButtonsProps) 
           {primary === 'next' ? messages.next : messages.commit}
         </button>
       )}
+      {children}
       {canGoBack && (
         <button type="button" onClick={() => dispatch({ type: 'back' })}>{messages.back}</button>
       )}

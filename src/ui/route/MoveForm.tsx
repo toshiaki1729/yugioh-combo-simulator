@@ -2,6 +2,7 @@ import { useId, type RefObject } from 'react';
 import type { RouteSession } from '../../moves';
 import { ChainView } from './ChainView';
 import { DraftStep } from './DraftStep';
+import { ManualStartStep } from './ManualStartStep';
 import {
   entryMethods, type DraftContext, type MoveEntry, type MoveForm as MoveFormState,
 } from './moveFormState';
@@ -9,8 +10,7 @@ import { routeScreenMessages as messages } from './routeScreenMessages';
 import type { RouteAction } from './routeWorkspace';
 import { StepButtons } from './StepButtons';
 
-const openEntries: readonly MoveEntry[] = ['normalOrSet', 'spellTrapSet', 'extraSummon',
-  'activation'];
+const openEntries = ['normalOrSet', 'spellTrapSet', 'extraSummon', 'activation'] as const;
 
 /** 入力欄が受け取るもの。ref はフォーカスを移す先を探す範囲。 */
 export interface MoveFormProps {
@@ -46,16 +46,30 @@ function MethodStep({ form, dispatch }: {
   );
 }
 
+const manualEntry = { entry: 'manual', label: messages.entries.manual } as const;
+
 // チェーンを組んでいる間は解決か追加の発動だけを、発動順を指定した誘発効果があればその発動だけを出す。
-function listEntries(session: RouteSession) {
+// 手動処理はどの時点でも選べる。
+function listEntries(session: RouteSession): readonly { entry: MoveEntry; label: string }[] {
   if (session.state.chain) {
     return [{ entry: 'resolution', label: messages.entries.resolution },
-      { entry: 'activation', label: messages.chainActivation }] as const;
+      { entry: 'activation', label: messages.chainActivation }, manualEntry];
   }
   if (session.state.pendingTriggers.length) {
-    return [{ entry: 'activation', label: messages.entries.activation }] as const;
+    return [{ entry: 'activation', label: messages.entries.activation }, manualEntry];
   }
-  return openEntries.map(entry => ({ entry, label: messages.entries[entry] }));
+  return [...openEntries.map(entry => ({ entry, label: messages.entries[entry] })), manualEntry];
+}
+
+function FormStep({ context, form, dispatch }: Omit<MoveFormProps, 'actionsRef' | 'stepRef'> & {
+  form: Exclude<MoveFormState, { stage: 'idle' }>;
+}) {
+  switch (form.stage) {
+    case 'method': return <MethodStep form={form} dispatch={dispatch} />;
+    case 'manualStart':
+      return <ManualStartStep session={context.session} form={form} dispatch={dispatch} />;
+    case 'draft': return <DraftStep context={context} form={form} dispatch={dispatch} />;
+  }
 }
 
 /** 操作を選ぶボタンか、選んだ操作の今の段を 1 つだけ出す。チェーンはどちらの間も出す。 */
@@ -73,9 +87,7 @@ export function MoveForm({ context, form, dispatch, actionsRef, stepRef }: MoveF
         </div>
       ) : (
         <div className="MoveForm-step" ref={stepRef}>
-          {form.stage === 'method'
-            ? <MethodStep form={form} dispatch={dispatch} />
-            : <DraftStep context={context} form={form} dispatch={dispatch} />}
+          <FormStep context={context} form={form} dispatch={dispatch} />
         </div>
       )}
     </>

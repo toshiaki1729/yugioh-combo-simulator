@@ -100,6 +100,8 @@ describe('effect and chain entry state', () => {
     const [summoned, other] = start.opening.hand.map(row => row.card.instanceId);
     let route = dispatch(startWorkspace(start), { type: 'start', entry: 'normalOrSet' },
       select('normal'), next, select(summoned), next, select('monster/self/0'), next);
+    expect(readQuestion(route).candidates.map(row => row.card?.instanceId)).toEqual([summoned, undefined]);
+    route = dispatch(route, select('other-triggers'), next);
     const question = readQuestion(route);
     expect(question.kind).toBe('triggerOrder');
     const idOf = (source: string) => question.candidates.find(row =>

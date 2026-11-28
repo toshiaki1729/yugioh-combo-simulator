@@ -3,17 +3,33 @@ import { routeScreenMessages as messages } from './routeScreenMessages';
 import { ZoneList } from './ZoneList';
 import { listBoardZones } from './zoneRows';
 
+/** 盤面の領域とデッキの内訳が受け取るもの。state は今の盤面か、下書きが動かした後の盤面。 */
+export interface BoardZonesProps {
+  board: Pick<RouteSession, 'state' | 'catalog' | 'getCard'>;
+  level?: 4 | 5;
+}
+
+/** 領域の一覧と、デッキの残りの内訳。 */
+export function BoardZones({ board, level = 4 }: BoardZonesProps) {
+  const { zones, decks } = projectBoard(board);
+  const Heading = level === 5 ? 'h5' : 'h4';
+  return (
+    <>
+      <ZoneList zones={listBoardZones(zones)} level={level} />
+      <div className="ZoneList-zone">
+        <Heading className="ZoneList-heading">{messages.zones.deck}</Heading>
+        <p className="tabular-nums">{messages.deckCount(decks.self)}</p>
+      </div>
+    </>
+  );
+}
+
 /** 今の盤面を、領域の一覧とデッキの残りの内訳で表示する。 */
 export function RouteBoard({ session }: { session: RouteSession }) {
-  const { zones, decks } = projectBoard(session);
   return (
     <div className="RouteBoard">
       <h3 className="RouteSection-subheading">{messages.boardHeading}</h3>
-      <ZoneList zones={listBoardZones(zones)} />
-      <div className="ZoneList-zone">
-        <h4 className="ZoneList-heading">{messages.zones.deck}</h4>
-        <p className="tabular-nums">{messages.deckCount(decks.self)}</p>
-      </div>
+      <BoardZones board={session} />
     </div>
   );
 }
