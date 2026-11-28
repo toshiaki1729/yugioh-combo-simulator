@@ -7,7 +7,7 @@ import type { GameState } from '../state/gameState';
 import { isField, isValidPlacement, matchesLocation, matchesOccurrence, sharesSlot }
   from '../state/locations';
 import { projectOrders, updateLayoutDeck } from '../state/identityLayouts';
-import { readCardProperties } from '../state/cardProperties';
+import { getKnownCardName, readCardProperties } from '../state/cardProperties';
 import { observeInstances, selectLocatedInstance } from './deckObservations';
 import { checkExtraPlacement } from './effectPlacement';
 import { checkMoveRules } from './moveRules';
@@ -27,7 +27,7 @@ export function hasMaterialHost(state: GameState, host: FieldOccurrence): boolea
     && location.occurrenceId === host.occurrenceId;
 }
 
-function checkPlacement(state: GameState, card: StateCard, to: FieldPlacement) {
+function checkPlacement(state: GameState, card: StateCard, to: FieldPlacement, catalog: Catalog) {
   if (!isValidPlacement(to)) return failPlacement(to);
   const occupant = state.cards.find(other => other.instanceId !== card.instanceId
     && isField(other.location) && sharesSlot(other.location, to));
@@ -39,7 +39,10 @@ function checkPlacement(state: GameState, card: StateCard, to: FieldPlacement) {
       && other.location.occurrenceId === to.occurrenceId);
     if (!isActive && !state.retiredOccurrences?.includes(to.occurrenceId)) return;
   }
-  return failOperation('field-occurrence-invalid', to.occurrenceId, ['to'], card.instanceId);
+  const { identity } = card;
+  const name = identity.kind === 'known' && getKnownCardName(catalog, identity.konamiId);
+  return failOperation('field-occurrence-invalid', to.occurrenceId, ['to'],
+    name ? `「${name}」` : undefined);
 }
 
 /** 素材の重ね先は、その時点で場にいるエクシーズモンスターに限る。 */
@@ -179,7 +182,7 @@ export function relocateCard(
     if (failure) return failure;
   }
   if (isField(to)) {
-    const failure = checkPlacement(state, card, to);
+    const failure = checkPlacement(state, card, to, catalog);
     if (failure) return failure;
   } else if (to.zone === 'material') {
     const failure = checkMaterialHost(

@@ -13,76 +13,93 @@ const facts: Record<string, string> = {
   declaredName: '宣言したカード名',
 };
 
+const attributeNames = new Map([
+  ['dark', '闇'], ['light', '光'], ['earth', '地'], ['water', '水'],
+  ['fire', '炎'], ['wind', '風'], ['divine', '神'],
+]);
+
 /** 自由記述のない仮定でも、属性の名前と値を表示する。 */
 export function describeAttribute(key: string,
   value: string | number | boolean | readonly string[]) {
+  if (key === 'hasCompleteMonsterTypes') {
+    return value ? 'モンスターの種類がすべて判明している' : 'モンスターの種類に未確認のものがあり得る';
+  }
   const names = new Map([['spell', '魔法'], ['trap', '罠'], ['monster', 'モンスター']]);
   let text = String(value);
-  if (Array.isArray(value)) {
+  if (key === 'attribute') text = attributeNames.get(text.toLowerCase()) ?? text;
+  else if (Array.isArray(value)) {
     text = value.map(entry => key === 'kinds' ? names.get(entry) ?? entry : entry).join('・');
   }
-  return `${facts[key]}を「${text}」`;
+  const label = key === 'kinds' ? '種類' : facts[key];
+  if (!text) return `${label}が指定されていない`;
+  if (typeof value === 'number') return `${label}が ${value} である`;
+  return `${label}が${/[a-z0-9]/iu.test(text) ? '「' + text + '」' : text}である`;
 }
 
 /** 不足している情報を、選んだ個体と一緒に示す。 */
-export function describeUnknownFact(id: string, fact: string) {
-  return `カード（${id}）について、${facts[fact]}を確認できません。`;
+export function describeUnknownFact(card: string, fact: string) {
+  return `${card}について、${facts[fact]}を確認できません。`;
 }
 
+/** カードを指定した操作の診断。所在不明のときも識別子を本文に出さない。 */
+export const operationCardMessages = {
+  'field-entry-record-mismatch': (card: string) => `${card}が場に出たときに記録された永続効果が、当時の定義と一致しません。`,
+  'field-entry-missing': (card: string) => `場に出た${card}の永続効果による制約を記録してください。`,
+  'restriction-violated': (card: string) => `${card}には現在の制約が適用されています。この操作はできません。`,
+  'selector-mismatch': (card: string) => `${card}は効果で指定された選択条件を満たしません。`,
+  'reserved-summon-material': (card: string) => `初手で「使わない」と指定した${card}は、召喚の素材に使えません。`,
+  'reserved-hand-cost': (card: string) => `初手で「使わない」と指定した${card}は、コストに使えません。`,
+  'reserved-hand-choice': (card: string) => `初手で「使わない」と指定した${card}は、この手順には使えません。`,
+  'replacement-mismatch': (card: string) => `${card}を捨てた後の行き先か表示形式が、根拠に記載された効果と合いません。`,
+  'replacement-not-evaluated': (card: string) => `${card}を捨てる際に、墓地へ送る代わりに除外する効果が適用されていたかは自動で判定していません。`,
+  'placement-selector-unknown': (card: string) => `${card}が、移動する効果の指定条件を満たすか分かりません。`,
+  'card-owner-unknown': (card: string) => `${card}の持ち主が分かりません。`,
+  'negation-source-missing': (card: string) => `効果を無効にする${card}が、記録された場所に表側で存在しません。`,
+  'observation-invalid': (card: string) => `${card}の候補と公開したカードが合いません。`,
+  'observation-missing': (card: string) => `公開した${card}がどの候補だったか分かりません。`,
+  'instance-not-in-origin': (card: string) => `指定した移動元に${card}がありません。`,
+  'field-slot-occupied': (card: string) => `指定したゾーンにはすでに${card}があります。`,
+  'field-occurrence-invalid': (card: string) => `${card}が場に出た時点が、この手順の記録と合いません。`,
+  'destination-owner-mismatch': (card: string) => `${card}の移動先には、持ち主の領域を指定してください。`,
+  'location-unchanged': (card: string) => `${card}の移動元と移動先が同じです。`,
+  'normal-summon-exhausted': (card: string) => `通常召喚の回数が残っていないため、${card}を通常召喚・セットできません。`,
+  'summon-location-invalid': (card: string) => `${card}の召喚元か召喚先のゾーンが正しくありません。`,
+  'summon-material-invalid': (card: string) => `${card}を指定した素材として処理できません。`,
+  'material-host-invalid': (card: string) => `素材を重ねる先の${card}が、指定した状態で場にいません。`,
+  'material-not-attached': (card: string) => `${card}は、指定したモンスターの素材ではありません。`,
+  'material-host-left': (card: string) => `場を離れるモンスターに重なっている${card}の移動先を指定してください。`,
+  'pendulum-must-enter-extra': (card: string) => `場を離れる${card}はペンデュラムモンスターのため、エクストラデッキに表側で置きます。`,
+  'extra-deck-destination-invalid': (card: string) => `この移動で${card}をエクストラデッキに置くことはできません。`,
+  'pendulum-type-unknown': (card: string) => `${card}がペンデュラムモンスターかどうか分かりません。`,
+  'pendulum-scale-type-invalid': (card: string) => `${card}はペンデュラムモンスターではないため、ペンデュラムゾーンに置けません。`,
+  'replacement-evidence-missing': (card: string) => `${card}を捨てる際に、墓地へ送る代わりに除外する根拠を確認できません。`,
+  'monster-treatment-unconfirmed': (card: string) => `${card}をモンスターとして特殊召喚する効果の定義を確認できません。`,
+  'side-deck-in-duel': (card: string) => `デュエル中は、${card}をサイドデッキから使うことも、サイドデッキに出し入れすることもできません。`,
+  'return-destination-invalid': (card: string) => `${card}の種類と戻す先が合いません。エクストラデッキのモンスターは裏側でエクストラデッキに戻します。`,
+  'extra-deck-type-unknown': (card: string) => `${card}がエクストラデッキのモンスターかどうか分かりません。`,
+  'move-action-invalid': (card: string) => `${card}の移動元か移動先が、記録された移動の理由と合いません。`,
+  'summon-materials-missing': (card: string) => `${card}の召喚方法に必要な素材が不足しています。`,
+  'summon-type-invalid': (card: string) => `${card}の種類では指定した召喚方法を使えません。`,
+  'summon-type-unknown': (card: string) => `${card}が指定した召喚方法に対応する種類かどうか分かりません。`,
+  'material-host-type-invalid': (card: string) => `素材を重ねる先の${card}はエクシーズモンスターではありません。`,
+  'material-host-type-unknown': (card: string) => `素材を重ねる先の${card}がエクシーズモンスターかどうか分かりません。`,
+};
+
 const messages = {
-  'field-entry-unsupported': (key: string) => `登場時の永続効果「${key}」を記録しました。この効果の適用は自動で判定していません。`,
-  'field-entry-record-mismatch': (id: string) => `カード（${id}）の登場時に記録された永続効果が、当時の定義と一致しません。`,
-  'field-entry-missing': (id: string) => `場に出たカード（${id}）の永続効果による制約を記録してください。`,
-  'restriction-violated': (id: string) => `カード（${id}）には現在の制約が適用されています。この操作はできません。`,
-  'restriction-record-invalid': (id: string) => `制約「${id}」の発生元か適用期間が手順の記録と合いません。`,
+  ...operationCardMessages,
+  'field-entry-unsupported': () => '場に出たときの永続効果を記録しました。この効果の適用は自動で判定していません。',
+  'restriction-record-invalid': () => '制約の発生元か適用期間が、この手順の記録と合いません。',
   'selector-fact-unknown': (description: string) => description,
-  'selector-mismatch': (id: string) => `カード（${id}）は効果で指定された選択条件を満たしません。`,
-  'reserved-summon-material': (id: string) => `初手で使用しないと指定したカード（${id}）は召喚の素材に使えません。`,
-  'reserved-hand-cost': (id: string) => `初手で使用しないと指定したカード（${id}）はコストに使えません。`,
-  'replacement-mismatch': (id: string) => `カード（${id}）を捨てた後の行き先か表示形式が、根拠に記載された効果と合いません。`,
-  'replacement-not-evaluated': (id: string) => `カード（${id}）を捨てる際に、墓地へ送る代わりに除外する効果が適用されていたかは自動で判定していません。`,
-  'layout-history-unknown': (id: string) => `候補の組み合わせが多いため、記録（${id}）と個体の対応を確認できません。`,
-  'placement-selector-unknown': (id: string) => `カード（${id}）が移動する効果の指定条件を満たすか分かりません。`,
-  'card-owner-unknown': (id: string) => `カード（${id}）の持ち主が分かりません。`,
-  'pending-link-missing': (id: string) => `無効にするチェーンリンク（${id}）が解決待ちではありません。`,
-  'negation-source-missing': (id: string) => `効果を無効にするカード（${id}）が記録された場所に表側で存在しません。`,
+  'layout-history-unknown': () => '候補の組み合わせが多いため、記録に対応するカードを特定できません。',
+  'pending-link-missing': () => '無効にする効果は、解決待ちのチェーンにありません。',
   'deck-size-unknown': (deck: string) => `${deck}の残り枚数が分かりません。`,
   'deck-count-invalid': (count: string) => `デッキの残りは ${count} 枚です。取り出す枚数を確認してください。`,
   'shuffle-order-invalid': (deck: string) => `${deck}の中身か順序がシャッフルの記録と合いません。`,
-  'deck-outcome-invalid': (id: string) => `デッキの一番上から取り出せるカードと記録（${id}）が合いません。`,
-  'result-id-used': (id: string) => `抽選結果の識別子（${id}）はすでに使われています。`,
-  'observation-invalid': (id: string) => `カード（${id}）の候補と公開した個体が合いません。`,
-  'observation-missing': (id: string) => `公開したカード（${id}）がどの候補だったか分かりません。`,
-  'instance-not-in-origin': (detail: string) => `指定した移動元にカード（${detail}）がありません。`,
+  'deck-outcome-invalid': () => '記録した結果が、デッキの一番上から取り出せるカードと合いません。',
+  'result-id-used': () => 'デッキの一番上から取り出した結果が、すでに記録されています。',
   'field-slot-invalid': (description: string) => description,
-  'field-slot-occupied': (detail: string) => `指定したゾーンにはすでにカード（${detail}）があります。`,
-  'field-occurrence-invalid': (card: string) => `カード（${card}）が場に出たときの識別子が記録と合いません。`,
-  'destination-owner-mismatch': (detail: string) => `カード（${detail}）の移動先は持ち主の領域を指定してください。`,
-  'location-unchanged': (detail: string) => `カード（${detail}）の移動元と移動先が同じです。`,
-  'normal-summon-exhausted': (detail: string) => `カード（${detail}）を通常召喚する回数が残っていません。`,
-  'summon-location-invalid': (detail: string) => `カード（${detail}）の召喚元か召喚先のゾーンが正しくありません。`,
-  'summon-material-invalid': (detail: string) => `カード（${detail}）を指定した素材として処理できません。`,
   'life-point-payment-invalid': (detail: string) => `指定したライフポイントを支払えません（支払額／残りの LP：${detail}）。`,
-  'material-host-invalid': (detail: string) => `素材を重ねるモンスター（${detail}）が指定した状態で場にいません。`,
-  'material-not-attached': (detail: string) => `素材（${detail}）は指定したモンスターに重なっていません。`,
-  'material-host-left': (detail: string) => `場を離れるモンスターの素材（${detail}）の移動先を指定してください。`,
-  'pendulum-must-enter-extra': (detail: string) => `場を離れるペンデュラムモンスター（${detail}）はエクストラデッキに表側で置きます。`,
-  'extra-deck-destination-invalid': (detail: string) => `この移動でカード（${detail}）をエクストラデッキに置くことはできません。`,
-  'pendulum-type-unknown': (detail: string) => `カード（${detail}）がペンデュラムモンスターかどうか分かりません。`,
-  'pendulum-scale-type-invalid': (card: string) =>
-    `カード（${card}）はペンデュラムモンスターではないため、ペンデュラムゾーンに置けません。`,
-  'replacement-evidence-missing': (card: string) => `カード（${card}）を捨てる際に、墓地へ送る代わりに除外する根拠を確認できません。`,
-  'monster-treatment-unconfirmed': (card: string) => `カード（${card}）をモンスターとして特殊召喚する効果の定義を確認できません。`,
-  'operation-unsupported': (detail: string) => `操作「${detail}」の再生にはまだ対応していません。`,
-  'side-deck-in-duel': (card: string) => `デュエル中は、カード（${card}）をサイドデッキから使うことも、サイドデッキに出し入れすることもできません。`,
-  'return-destination-invalid': (card: string) => `カード（${card}）の種類と戻す先が合いません。エクストラデッキのモンスターは裏側でエクストラデッキに戻します。`,
-  'extra-deck-type-unknown': (card: string) => `カード（${card}）がエクストラデッキのモンスターかどうか分かりません。`,
-  'move-action-invalid': (card: string) => `カード（${card}）の移動元か移動先が、記録された移動の理由と合いません。`,
-  'summon-materials-missing': (card: string) => `カード（${card}）の召喚方法に必要な素材が不足しています。`,
-  'summon-type-invalid': (card: string) => `カード（${card}）の種類では指定した召喚方法を使えません。`,
-  'summon-type-unknown': (card: string) => `カード（${card}）が指定した召喚方法に対応する種類かどうか分かりません。`,
-  'material-host-type-invalid': (card: string) => `重ね先のカード（${card}）はエクシーズモンスターではありません。`,
-  'material-host-type-unknown': (card: string) => `重ね先のカード（${card}）がエクシーズモンスターかどうか分かりません。`,
+  'operation-unsupported': () => 'この操作の再生にはまだ対応していません。',
   'duel-ended': () => 'LP が 0 になったため、これ以上操作できません。',
 } as const;
 
@@ -98,7 +115,8 @@ export interface OperationFailure {
 
 /** 呼び出し側で、操作内の位置に節や手順の位置を付け足せる。 */
 export function failOperation(
-  code: keyof typeof messages, detail: string, path: Diagnostic['path'] = [], description = detail,
+  code: keyof typeof messages, detail: string,
+  path: Diagnostic['path'] = [], description?: string,
 ): OperationFailure {
   let status: FailureStatus = 'ルール上不可能';
   if (code.endsWith('-unknown') || code === 'observation-missing') status = '情報不足';
@@ -106,17 +124,18 @@ export function failOperation(
     status = '情報不足';
   }
   if (code === 'restriction-violated' || code === 'selector-mismatch'
-    || code === 'reserved-hand-cost'
+    || code === 'reserved-hand-cost' || code === 'reserved-hand-choice'
     || code === 'reserved-summon-material') status = '条件を満たさない';
   if (code === 'operation-unsupported' || code === 'replacement-not-evaluated'
     || code === 'field-entry-unsupported') status = '自動判定未対応';
-  const reason = messages[code](description);
+  const subject = description ?? (code in operationCardMessages ? 'このカード' : detail);
+  const reason = messages[code](subject);
   return { ok: false, status, diagnostic: { code, reason, detail, path } };
 }
 
 /** 表示文が変わっても、不明だった条件を再判定で照合できるようにする。 */
 export function failUnknownFact(id: string, factKey: string, path: Diagnostic['path']) {
-  const description = describeUnknownFact(id, factKey);
+  const description = describeUnknownFact('このカード', factKey);
   const failure = failOperation('selector-fact-unknown', id, path, description);
   return { ...failure, diagnostic: { ...failure.diagnostic, factKey } };
 }

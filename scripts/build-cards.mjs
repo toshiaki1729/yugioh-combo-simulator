@@ -1,9 +1,13 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { convertCards } from './convertCards.mjs';
+import { decodeSpecialSummonList, specialSummonPath } from './specialSummonList.mjs';
 
 const [input = 'data-src/cards.json'] = process.argv.slice(2);
 const output = 'public/data/cards.ja.json';
+const messages = {
+  'list-not-found': '特殊召喚モンスターの一覧が見つかりません。モンスターの種類は未確認のまま収録します。',
+};
 
 async function buildCards() {
   const rows = JSON.parse(await readFile(input, 'utf8'));
@@ -12,7 +16,20 @@ async function buildCards() {
     process.exitCode = 1;
     return;
   }
-  const { file, stats } = convertCards(rows, new Date().toISOString());
+  let list;
+  try {
+    const decoded = decodeSpecialSummonList(JSON.parse(await readFile(specialSummonPath, 'utf8')));
+    if (!decoded.ok) {
+      console.error(decoded.code, decoded.reason);
+      process.exitCode = 1;
+      return;
+    }
+    list = decoded.value;
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+    console.warn('list-not-found', messages['list-not-found']);
+  }
+  const { file, stats } = convertCards(rows, new Date().toISOString(), list);
   await mkdir(dirname(output), { recursive: true });
   await writeFile(output, JSON.stringify(file));
   console.log(JSON.stringify(stats, null, 2));

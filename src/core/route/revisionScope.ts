@@ -21,9 +21,15 @@ function copyPrefix(edited: ExecutableNode, outcome: ExecutableNode, origin: Cho
   const clauses = [...edited.clauses.slice(0, before.index), boundClause,
     ...outcome.clauses.slice(after.index + 1)];
   // 発動の応答先は共有する。新しく開く機会とリンクの ID は各選択のものを保つ。
-  let lifecycle = point.kind === 'procedure' ? local : point;
+  let lifecycle = point;
+  if (point.kind === 'procedure' && local.kind === 'procedure') {
+    const { description, ...window } = local;
+    lifecycle = point.description ? { ...window, description: point.description } : window;
+  }
   if (point.kind === 'activate' && local.kind === 'activate') {
-    lifecycle = { ...point, link: { ...point.link, id: local.link.id,
+    const effect = point.link.effect.kind
+      ? { ...point.link.effect, revision: local.link.committedAt } : point.link.effect;
+    lifecycle = { ...point, link: { ...point.link, effect, id: local.link.id,
       committedAt: local.link.committedAt }, opens: { ...point.opens, id: local.opens.id,
       linkId: local.link.id } };
   }

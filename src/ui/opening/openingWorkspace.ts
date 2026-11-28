@@ -1,15 +1,20 @@
 import type {
-  DeckReference, Diagnostic, GameState, Opening, OpeningResult,
+  DeckReference, DeckVersion, Diagnostic, GameState, Opening, OpeningResult,
 } from '../../core';
 import type { DeckDraft } from '../../deck';
 import { createSpecifiedPicks, toggleOpeningUse, type SpecifiedPicks } from '../../opening';
 import { openingScreenMessages as messages } from './openingScreenMessages';
 
-/** 作った初手の記録と、記録から導いた最初の盤面。 */
+/** 作った初手の記録と、記録から導いた最初の盤面、初手を作ったデッキの版。 */
 export interface MadeOpening {
   readonly opening: Opening;
   readonly state: GameState;
+  /** 展開の入力は、今の下書きではなくこの版から組み立てる。 */
+  readonly deck: DeckVersion;
 }
+
+/** 手順を入力した後に初手を作り直す方法。確認を待つ間だけ持つ。 */
+export type RemakeMethod = 'specified' | 'random';
 
 /** 初手の画面の状態。デッキの下書きと同じ state に置き、一度の更新で一緒に変える。 */
 export interface OpeningWorkspace {
@@ -21,6 +26,8 @@ export interface OpeningWorkspace {
   readonly notice: string;
   /** コアや src/opening が受け付けなかった理由。 */
   readonly error: string;
+  /** 入力した手順が消える作り直しの確認を待っているとき、その作り方。 */
+  readonly pendingRemake?: RemakeMethod;
 }
 
 /** 指定も初手もない状態。 */
@@ -37,10 +44,11 @@ export function getDraftReference(draft: DeckDraft): DeckReference {
 export function followDeckChange(
   workspace: OpeningWorkspace, reference: DeckReference,
 ): OpeningWorkspace {
-  if (!workspace.picks) return { ...workspace, notice: '', error: '' };
+  const unchanged = { ...workspace, notice: '', error: '', pendingRemake: undefined };
+  if (!workspace.picks) return unchanged;
   const hadPicks = workspace.picks.hand.length > 0;
   const notice = hadPicks ? messages.picksCleared : '';
-  return { ...workspace, picks: createSpecifiedPicks(reference), notice, error: '' };
+  return { ...unchanged, picks: createSpecifiedPicks(reference), notice };
 }
 
 function refuse(workspace: OpeningWorkspace, diagnostic: Diagnostic): OpeningWorkspace {
@@ -65,11 +73,21 @@ export function changePicks(
 
 /** 作った初手で置き換える。指定で作ったときは、指定中の手札を渡さずに消す。 */
 export function replaceOpening(
-  workspace: OpeningWorkspace, result: OpeningResult<MadeOpening>,
-  picks: SpecifiedPicks | undefined,
+  workspace: OpeningWorkspace, result: OpeningResult<Omit<MadeOpening, 'deck'>>,
+  picks: SpecifiedPicks | undefined, deck: DeckVersion,
 ): OpeningWorkspace {
-  if (!result.ok) return refuse(workspace, result.diagnostic);
-  return { picks, made: result.value, notice: messages.made, error: '' };
+  if (!result.ok) return { ...refuse(workspace, result.diagnostic), pendingRemake: undefined };
+  return { picks, made: { ...result.value, deck }, notice: messages.made, error: '' };
+}
+
+/** 作り直すと手順が消えるため、先に確認を求める。乱数はまだ使わない。 */
+export function requestRemake(workspace: OpeningWorkspace, method: RemakeMethod): OpeningWorkspace {
+  return { ...workspace, pendingRemake: method, notice: '', error: '' };
+}
+
+/** 確認で「やめる」を選んだとき。初手も手順も変えない。 */
+export function cancelRemake(workspace: OpeningWorkspace): OpeningWorkspace {
+  return workspace.pendingRemake ? { ...workspace, pendingRemake: undefined } : workspace;
 }
 
 /** 作った初手の 1 枚の「使わない」だけを切り替える。引いたカードと残りのデッキは変えない。 */
@@ -77,5 +95,6 @@ export function toggleMadeUse(workspace: OpeningWorkspace, position: number): Op
   if (!workspace.made) return workspace;
   const result = toggleOpeningUse(workspace.made.opening, position);
   if (!result.ok) return refuse(workspace, result.diagnostic);
-  return { ...workspace, made: result.value, notice: '', error: '' };
+  const made = { ...result.value, deck: workspace.made.deck };
+  return { ...workspace, made, notice: '', error: '' };
 }

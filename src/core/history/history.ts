@@ -1,6 +1,6 @@
 import type { ClausePhase, EffectReference, Phase } from '../catalog/definitions';
 import type { ChainId, LinkId, NodeId, OccurrenceId, Player } from '../identifiers';
-import type { FieldOccurrence } from '../state/cards';
+import type { FieldOccurrence, LocatedCard } from '../state/cards';
 import type { Judgment } from '../judgment/judgment';
 import type { ProcessingMode } from '../manual/manual';
 import type { RecordedOperation, UsageTransition } from '../operations/operations';
@@ -24,19 +24,21 @@ export type ClauseOutcome = {
 export type LifecyclePoint =
   | { kind: 'endTurn' }
   | { kind: 'procedure'; opens: Extract<ResponseWindow, { kind: 'afterProcedure' }>;
+      description?: { kind: 'playerDescribed'; domain: 'procedure'; source: LocatedCard;
+        label?: string };
       triggerOrder?: readonly OrderedTrigger[] }
   | { kind: 'activate'; link: ChainLink; respondsTo?: ResponseWindow;
       opens: Extract<ResponseWindow, { kind: 'link' }> }
   /** 両者のパスを一手にまとめる。最後にパスするのはリンクの発動者、
    * 手順やチェーンの直後なら非ターンプレイヤー。actor にその側を記録する。 */
   | { kind: 'pass'; window: ResponseWindow }
-  | { kind: 'resolve'; chainId: ChainId; linkId: LinkId }
+  | { kind: 'resolve'; chainId: ChainId; linkId: LinkId; description?: 'playerDescribed' }
   | { kind: 'closeChain'; chainId: ChainId;
       opens: Extract<ResponseWindow, { kind: 'afterChain' }>;
       triggerOrder?: readonly OrderedTrigger[] };
 
 /** 新しい手順に記録する判定器の版。 */
-export const CURRENT_EVALUATOR_VERSION = '3';
+export const CURRENT_EVALUATOR_VERSION = '5';
 
 /** 旧版で記録した魔法の手札発動とセット時の公開範囲を再生する。 */
 export function usesLegacySpellRules(version: string) {

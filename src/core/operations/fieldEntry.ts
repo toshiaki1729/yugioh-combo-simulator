@@ -80,16 +80,31 @@ function getRequirements(catalog: Catalog, id: number, location: FieldPlacement,
   });
 }
 
+type EnteringCard = Pick<GameState['cards'][number], 'location' | 'identity' | 'instanceId'>;
+
+function findEntryRequirements(catalog: Catalog, { location, identity, instanceId }: EnteringCard,
+  before: GameState['cards'], context?: FieldEntryContext) {
+  if (!isField(location) || location.face !== 'up' || identity.kind !== 'known') return [];
+  const prior = before.find(card => isField(card.location)
+    && card.location.occurrenceId === location.occurrenceId)?.location;
+  if (prior && isField(prior) && prior.face === 'up' && prior.zone === location.zone) return [];
+  return getRequirements(catalog, identity.konamiId, location, prior, context)
+    .map(row => ({ ...row, source: { instanceId, location } }));
+}
+
+/** 現行の定義を使い、この登場・ゾーン・処理段階で有効になる節を調べる。 */
+export function getFieldEntryRequirements(catalog: Catalog, card: EnteringCard,
+  before: GameState['cards'], phase: ClauseOutcome['phase']) {
+  return findEntryRequirements(catalog, card, before, { records: [], phase });
+}
+
 function* getMissingEntries(state: GameState, before: GameState['cards'], catalog: Catalog,
   context?: FieldEntryContext) {
   if (state.cards === before) return;
-  for (const { location, identity, instanceId } of state.cards) {
-    if (!isField(location) || location.face !== 'up' || identity.kind !== 'known') continue;
-    const prior = before.find(card => isField(card.location)
-      && card.location.occurrenceId === location.occurrenceId)?.location;
-    if (prior && isField(prior) && prior.face === 'up' && prior.zone === location.zone) continue;
-    const entries = getRequirements(catalog, identity.konamiId, location, prior, context);
-    for (const { clause, rule, pin } of entries) {
+  for (const card of state.cards) {
+    for (const { clause, rule, pin, source } of findEntryRequirements(catalog, card, before,
+      context)) {
+      const { instanceId, location } = source;
       const record: FieldEntryRecord = {
         source: { instanceId, occurrenceId: location.occurrenceId },
         effect: pin, clauseKey: clause.key,
@@ -101,7 +116,7 @@ function* getMissingEntries(state: GameState, before: GameState['cards'], catalo
       const installed = state.restrictions.some(({ source, definition }) =>
         isField(source.location) && source.location.occurrenceId === location.occurrenceId
         && matchesRecord(rule, definition));
-      if (!installed) yield { source: { instanceId, location }, key: clause.key, rule };
+      if (!installed) yield { source, key: clause.key, rule };
     }
   }
 }

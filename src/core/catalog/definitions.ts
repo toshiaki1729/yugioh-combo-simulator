@@ -63,7 +63,8 @@ export type ClausePhase = 'activation' | 'resolution' | 'procedure';
 /** 各選択に安定したキーを与え、実際の選択と結ぶ。 */
 export type ChoiceDefinition = { key: string } & (
   | { kind: 'cards' | 'targets'; selector: Selector; minimum: number; maximum: number }
-  | { kind: 'option'; optionKeys: readonly string[] }
+  | { kind: 'option'; optionKeys: readonly string[];
+      optionLabels?: Readonly<Record<string, string>> }
   | { kind: 'declareName'; selector?: Pick<Selector, 'attributes' | 'konamiIds'>
       & { relation?: 'effectSource' }; distinctWithin?: string;
       period?: 'turn' | 'duel' }

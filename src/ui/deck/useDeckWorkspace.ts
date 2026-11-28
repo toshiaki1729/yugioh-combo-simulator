@@ -3,8 +3,10 @@ import type { CardData } from '../../carddb';
 import * as deck from '../../deck';
 import type { DeckDraft, DeckSection, SlotKind } from '../../deck';
 import type { OpeningWorkspace } from '../opening/openingWorkspace';
+import type { RouteAction } from '../route/routeWorkspace';
 import {
-  addCardToWorkspace, changeDraft, createWorkspaceState,
+  addCardToWorkspace, changeDraft, changeRoute, createWorkspaceState, followOpening,
+  type RouteStarter,
 } from './deckWorkspaceState';
 
 /** 初手の状態を、デッキの下書きを変えずに更新する関数。 */
@@ -26,8 +28,8 @@ export interface DeckActions {
   removeKindSlot: (slotIndex: number) => void;
 }
 
-/** 画面の状態を一つにまとめ、各操作で一度だけ更新する。 */
-export function useDeckWorkspace(createDeckId: () => string) {
+/** 画面の状態を一つにまとめ、各操作で一度だけ更新する。startRoute は作った初手から展開を始める。 */
+export function useDeckWorkspace(createDeckId: () => string, startRoute: RouteStarter) {
   const [state, setState] = useState(() => createWorkspaceState(createDeckId()));
   const actions = useMemo<DeckActions>(() => {
     const update = (change: (draft: DeckDraft) => DeckDraft) =>
@@ -48,9 +50,9 @@ export function useDeckWorkspace(createDeckId: () => string) {
     };
   }, []);
   // 初手の操作も同じ state を一度だけ更新する。変わらなければ描き直さない。
-  const updateOpening = useCallback((change: OpeningChange) => setState(current => {
-    const opening = change(current.opening);
-    return opening === current.opening ? current : { ...current, opening };
-  }), []);
-  return { state, actions, updateOpening };
+  const updateOpening = useCallback((change: OpeningChange) => setState(current =>
+    followOpening(current, change(current.opening), startRoute)), [startRoute]);
+  const updateRoute = useCallback((action: RouteAction) =>
+    setState(current => changeRoute(current, action)), []);
+  return { state, actions, updateOpening, updateRoute };
 }

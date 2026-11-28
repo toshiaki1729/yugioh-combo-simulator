@@ -919,7 +919,11 @@ it('requires a manual shared-limit check for a release procedure following an ac
 });
 
 it('records Graphlare battle protection on entry without resolving a battle', () => {
-  const initial = startBoard([21421, 21419, 21422, 21420, 21465]);
+  const opening = startBoard([21421, 21419, 21422, 21420, 21465]);
+  const field = { zone: 'fieldSpell', player: 'self', controller: 'self', face: 'up',
+    position: 'spellTrap', occurrenceId: 'occurrence:academy' } as const;
+  const initial = valueOf(applyOperations(opening, [move(opening.cards[4], field, 'place', 'rule')],
+    { ...context, catalog }));
   const source = initial.cards[0], to = monster(source);
   const node = activateEffect(initial, source, reference(21421, 'summon-and-set'), 'graphlare');
   const ready = pass(valueOf(applyNode(initial, node, catalog)));

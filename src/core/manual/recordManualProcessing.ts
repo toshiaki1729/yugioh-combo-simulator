@@ -2,11 +2,12 @@ import type { Catalog, EffectClause, EffectDefinition } from '../catalog/definit
 import { matchesRecord } from '../decoding/recordEquality';
 import type { ChainLink } from '../history/chain';
 import type { ClauseOutcome, ExecutableNode } from '../history/history';
-import { failNode } from '../history/historyMessages';
+import { describePlayerProcessing, failNode } from '../history/historyMessages';
 import { findEffectDefinition } from '../operations/effectPlacement';
 import type { OperationFailure } from '../operations/operationMessages';
 import type { GameState } from '../state/gameState';
 import type { ManualClause } from './manual';
+import { isPlayerDescribed } from './playerDescribed';
 
 type BoundClause = { clause: ClauseOutcome; index: number; entry?: EffectClause };
 
@@ -70,7 +71,9 @@ export function recordManualProcessing(state: GameState, node: ExecutableNode, c
         && entry?.capability === 'unsupported');
     node = { ...node, processing: needsManualClause ? remaining : { mode: 'automatic' } };
   }
-  const claims = bindManualClaims(node, catalog, prepared, main, link, permission);
+  const described = isPlayerDescribed(node) || link?.effect.kind === 'playerDescribed';
+  const claims = described ? { ok: true, hasMissingClause: false, manualClauses: [] } as const
+    : bindManualClaims(node, catalog, prepared, main, link, permission);
   if (!claims.ok) return claims;
   const mode = node.processing;
   if (mode.mode === 'automatic') return { ok: true, executable: node } as const;
@@ -94,6 +97,12 @@ export function recordManualProcessing(state: GameState, node: ExecutableNode, c
     }
   }
   if (!continuesCommitment) state.manualNodeIds = [...state.manualNodeIds, mode.committedAt];
+  if (described) {
+    const lifecycle = node.lifecycle.kind === 'resolve'
+      ? { ...node.lifecycle, description: 'playerDescribed' as const } : node.lifecycle;
+    return { ok: true, executable: { ...node, lifecycle },
+      judgment: describePlayerProcessing(node.id, mode.evidenceIds) } as const;
+  }
   const executable = claims.hasMissingClause ? node : { ...node, processing: { ...mode,
     manualClauses: claims.manualClauses,
     ...(permission && { manualPermission: link?.handActivationPermission?.effect }) } };

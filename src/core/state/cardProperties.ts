@@ -1,6 +1,14 @@
 import type { Catalog } from '../catalog/definitions';
 import type { CardAttributes, CardIdentity } from './cards';
 
+/** 名前の代わりに CID だけが入っている場合は、カードデータ側の名前を使う。 */
+export function getKnownCardName(catalog: Catalog, konamiId: number, fallback?: string) {
+  const name = catalog.cards.find(card => card.konamiId === konamiId)?.name;
+  const id = String(konamiId);
+  if (name && name !== id) return name;
+  return fallback !== id ? fallback : undefined;
+}
+
 /** 手札やメインデッキに戻す場合も、裏側のエクストラデッキに戻る種類。 */
 export const extraDeckTypes = ['fusion', 'synchro', 'xyz', 'link'] as const;
 

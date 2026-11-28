@@ -8,6 +8,49 @@ function card(konamiId: number, name: string, kana?: string): CardData {
 }
 
 describe('decodeCardDb', () => {
+  it('exposes the applied list and treats legacy headers and null as no list', () => {
+    const metadata = { checkedAt: header.generatedAt, count: 2 };
+    for (const fields of [{}, { specialSummonList: null }, { specialSummonList: metadata }]) {
+      const list = fields.specialSummonList ?? null;
+      const typed = { ...card(1, '試験用'), monsterTypes: list ? ['effect', 'special'] : ['effect'],
+        hasCompleteMonsterTypes: list !== null };
+      const file = { ...header, ...fields, cards: [typed, card(2, '種類未確認')] };
+      const decoded = decodeCardDb(file);
+      if (!decoded.ok) throw new Error(decoded.reason);
+      expect(decoded.value).toEqual(file);
+      expect(createCardDb(decoded.value).specialSummonList).toEqual(list);
+    }
+  });
+
+  it('bounds distinct special rows by the official list count', () => {
+    const specialSummonList = { checkedAt: header.generatedAt, count: 2 };
+    const rows = [1, 2, 3].map(cid => ({
+      ...card(cid, '試験用'), monsterTypes: ['effect', 'special'], hasCompleteMonsterTypes: true,
+    }));
+    const unlisted = { ...card(4, '試験用'), monsterTypes: ['effect'], hasCompleteMonsterTypes: true };
+    const decode = (count: number) => decodeCardDb({
+      ...header, specialSummonList, cards: [unlisted, ...rows.slice(0, count)],
+    });
+    expect(decode(1).ok).toBe(true);
+    expect(decode(2).ok).toBe(true);
+    expect(decode(3)).toMatchObject({ ok: false, code: 'invalid-special-summon-list' });
+  });
+
+  it('rejects malformed list metadata and inconsistent row completeness', () => {
+    const valid = { checkedAt: header.generatedAt, count: 2 };
+    for (const metadata of [false, [], {}, { ...valid, checkedAt: 'unknown' },
+      { ...valid, count: 0 }, { ...valid, count: 1.5 }, { ...valid, count: '2' }]) {
+      expect(decodeCardDb({ ...header, specialSummonList: metadata, cards: [] }))
+        .toMatchObject({ ok: false, code: 'invalid-special-summon-list' });
+    }
+    for (const [list, types, complete] of [[valid, ['effect'], false], [null, ['effect'], true],
+      [null, ['effect', 'special'], false], [valid, ['special'], true], [valid, undefined, true]]) {
+      expect(decodeCardDb({ ...header, specialSummonList: list, cards: [
+        { ...card(1, '試験用'), monsterTypes: types, hasCompleteMonsterTypes: complete },
+      ] })).toMatchObject({ ok: false, code: 'invalid-card-field' });
+    }
+  });
+
   it('rejects malformed file headers and identifies the file in Japanese', () => {
     for (const value of [null, [], { ...header, cards: {} }, { ...header, version: 2, cards: [] },
       { ...header, generatedAt: 1, cards: [] }]) {

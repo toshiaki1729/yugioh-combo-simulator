@@ -5,7 +5,8 @@ import { fail } from '../decoding/messages';
 import { isField } from '../state/locations';
 import { decodeEffectReference } from '../catalog/decodeDefinitions';
 import {
-  array, literals, object, optional, readPositive, readString, uniqueArray, variants,
+  array, byPresence, literals, nullable, object, optional, readCount, readPositive, readString,
+  uniqueArray, variants,
 } from '../decoding/decoder';
 import { chainId, instanceId, linkId, nodeId, player, windowId } from '../decoding/vocabulary';
 import { decodeFieldOccurrence, decodeFieldPlacement, decodeLocatedCard }
@@ -17,13 +18,18 @@ const decodeRecordedChoice: Decoder<RecordedChoice> = variants('kind', { choiceK
   cards: selected, targets: selected, option: { optionKey: readString },
   declareName: { konamiId: readPositive },
 });
+const described = literals('playerDescribed');
+const describedEffect = variants('domain', { kind: described, effectKey: instanceId,
+  revision: nodeId, printedLabel: nullable(readString), konamiId: readCount }, {
+  monster: {}, spellTrap: { activation: literals('effect', 'sendToGraveyard', 'stayOnField') },
+});
 /** 発動元と付与元の所在を保持してチェーンのリンクを読む。 */
 const decodeChainLink: Decoder<ChainLink> = object({
   id: linkId, committedAt: nodeId, chainId, number: readPositive, actor: player,
   source: decodeLocatedCard, grantSource: optional(decodeLocatedCard),
   handActivationPermission: optional(object({ source: decodeFieldOccurrence,
     effect: decodeEffectReference })),
-  effect: decodeEffectReference,
+  effect: byPresence('kind', describedEffect, decodeEffectReference),
 });
 const windows = { link: { chainId, linkId }, afterChain: { chainId }, afterProcedure: {} };
 const windowFields = { id: windowId };
@@ -37,10 +43,13 @@ const decodeResponseWindow: Decoder<ResponseWindow> = variants('kind', windowFie
 /** 応答の機会とその種類が、手順の段階に合うことを確認する。 */
 const decodeLifecyclePoint: Decoder<LifecyclePoint> = variants('kind', {}, {
   procedure: { triggerOrder,
+    description: optional(object({ kind: described, domain: literals('procedure'),
+      source: decodeLocatedCard, label: optional(readString) })),
     opens: variants('kind', windowFields, { afterProcedure: windows.afterProcedure }) },
   activate: { link: decodeChainLink, respondsTo: optional(decodeResponseWindow),
     opens: variants('kind', windowFields, { link: windows.link }) },
-  endTurn: {}, pass: { window: decodeResponseWindow }, resolve: { chainId, linkId },
+  endTurn: {}, pass: { window: decodeResponseWindow },
+  resolve: { chainId, linkId, description: optional(described) },
   closeChain: { chainId, triggerOrder,
     opens: variants('kind', windowFields, { afterChain: windows.afterChain }) },
 });

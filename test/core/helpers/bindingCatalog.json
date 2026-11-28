@@ -7,7 +7,7 @@
         {
           "konamiId": 90001, "effectKey": "test", "printedLabel": null, "domain": "monster", "revision": "1",
           "timing": { "phases": ["main1"], "opportunity": "open" },
-          "conditions": [{ "kind": "present", "minimum": 1, "selector": { "zones": ["monster"], "side": "actor" } }],
+          "conditions": [{ "kind": "unsupported", "sourceText": "Test condition.", "evidenceId": "example" }],
           "usage": [], "evidenceIds": ["example"], "clauses": [
             {
               "key": "discard", "phase": "activation", "isMandatory": true, "capability": "supported",

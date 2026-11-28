@@ -122,11 +122,19 @@ grep -rnE "(effectKey|clauseKey|choiceKey|optionKey|policyKey|groupKey|historyKe
 - 既知の違反（`ルール上不可能`・`条件を満たさない`）が 1 つでもあれば、その一手は確定せず、失敗として返します。同じ手の別の述語が `自動判定未対応` や `情報不足` でも、違反を優先します。
 - 照合に要る事実が欠けて手を進められないとき（デッキの残りの枚数が分からないドローなど）は、`情報不足` の失敗として返します。
 - 確定できた手には、参照した定義の版が見つからないこと、照合の途中で分からなかった事実、評価していない発動条件、未対応の節の順に、先に当てはまったものの状態を付けます。どれもなければ `合法` です（`history/bindClauses.ts` の `judgeBinding`）。
-- 記録が構造として整合しているだけでは `合法` にしません。たとえば発動の手は、定義に発動条件があれば `自動判定未対応` になります。
+- 発動条件をすべて確認できても、対象の適法性や発動のタイミングが未確認なら、その手は `自動判定未対応` です。
 
 各判定は、範囲（`scope` の `move`・`clause`・`condition`・`invariant`）と由来（`origin`）を持ちます。由来は、確定時に記録した判定（`recorded`）、再生や再確認で計算し直した判定（`recomputed`）、手動処理で確定した手の判定（`manual`）です。確定時の判定は閲覧用の記録（`HistoricalView` の `judgment`）に保存し、再生や再確認の結果で上書きしません。
 
 失敗のコードから状態への対応は、`history/historyMessages.ts` の `failNode` と `operations/operationMessages.ts` の `failOperation` で決めています。コードを足すときは、ここで状態を選び、同じファイルの表に日本語の理由を足します。
+
+#### 発動条件
+
+判定器の版 5 から、定義のある効果を選んだときと確定するときに、`checkActivationConditions` で発動条件を照合します。確定時に使うのは、その手の前提を反映し、コストを支払う前の盤面です。付与された効果では、付与を受けて発動するカードを発動元とします。
+
+`present` は指定枚数以上、`absent` は 0 枚で条件を満たします。`all` はすべて、`any` は少なくとも 1 つの条件を満たす必要があります。効果を選んだ時点で条件を満たさないと分かれば、コストを選ぶ前に理由を示して発動を止めます。
+
+効果を選ぶ時点では、これから宣言するカード名を使う条件の判定を保留します。確定時と再判定時には、その手で宣言したカード名を使い、コストを支払う前の盤面で条件を照合します。非公開のカードや未収録の属性のために判定できない場合は、`情報不足` として記録を続けます。`summoned`・`respondsTo`・`unsupported` は `自動判定未対応` です。いずれも、その条件だけを理由に発動や誘発順の選択を止めません。
 
 ### 手動処理
 
@@ -139,6 +147,16 @@ grep -rnE "(effectKey|clauseKey|choiceKey|optionKey|policyKey|groupKey|historyKe
 - 新しいカタログで手動の節を自動で確かめられるようになったかは、`recheckManualNode` が `now-verifiable`・`not-verifiable` として別に報告します（`rejudgeBranch` の結果の `manual`）。元の手動処理のラベルは消しません。
 
 速攻魔法を手札から発動できる許可のように、手の前提になる許可を自動で確かめられないときも、同じ手動処理で記録します（`manualPermission`）。
+
+プレイヤーが効果や召喚手順を自分で記述する場合は、定義の有無にかかわらず `playerDescribed` を使えます。発動では `describePlayerEffect` に発動元のカード、手順 ID、効果の種類、任意の名前を渡し、結果を `link.effect` に入れます。`link.source` はコストを払う前の所在です。`playerDescribed` の `effectKey` は個体 ID、`revision` は記述を作った手順 ID です。カード名が不明なときは `konamiId` を `0` として区別します。チェーンを作らない手順は `lifecycle.description` に個体と所在を記録します。どちらも本人が所有する手札・場・墓地・除外・エクストラデッキのカードを指定します。場では本人がコントロールしている必要があります。
+
+発動・解決・召喚手順の各手に、行った操作と空欄でない `playerChoice`・`evidenceNote` を記録します。出典と残った不明点は空配列でも構いません。解決は元のリンクを指定し、確定時に `description: 'playerDescribed'` が付きます。判定は「自動判定未対応」で、定義を追加した後も再確認の結果は `not-verifiable` です。定義の版や使用回数は指定しません。新しい制約を追加する操作や、記述した効果を同時発動の順序（`triggerOrder`）に入れることはできません。
+
+魔法・罠カード自体を発動するときは、`activation` に `sendToGraveyard`（チェーン終了時に墓地へ送る）か `stayOnField`（場に残す）を選びます。発動時には `place`・`rule` で自分のゾーンに表側で置きます。セット済みなら同じ枠で表にします。墓地へ送る場合は、同じ登場のカードがまだ場にあれば、チェーン終了時の操作にその移動が必要です。墓地などで魔法・罠の効果だけを発動するときは `effect` を選びます。
+
+ペンデュラムモンスターを魔法カードとして発動するときは、`stayOnField` を選びます。`position` を `pendulum` にして、自分の魔法＆罠ゾーンの左端か右端に表側で置きます。
+
+定義を参照する記録で指定した版が見つからない場合、自動の発動は節が空なら「情報不足」（`definition-missing`）で確定できます。参照先を確認できない節の操作を新たに確定しようとすると、自動でも手動でも拒否されます。手動にする節自体がないときは `manual-clause-mismatch` です。過去の記録の再生では、共通ルールを満たす記録済みの操作を適用し、見つからない版を「情報不足」として返します。
 
 ### 乱数と見えない情報
 
@@ -182,7 +200,7 @@ grep -rnE "(effectKey|clauseKey|choiceKey|optionKey|policyKey|groupKey|historyKe
 - 構築の版: `DeckReference`（`deckId`・`revision`）です。初手は構築の版を指し、登録内容の写しを持ちます。
 - 枝の版: `Branch` の `revision` です。訂正すると新しい版になり、旧版も開けます。
 - 定義の版: 各効果の `revision` です。各手順は、参照した効果の版を `versions.definitions`（`EvaluationVersions`）に記録します。
-- 判定器の版: 各手順の `versions.evaluator` です。新しく確定する手には `CURRENT_EVALUATOR_VERSION`（今は `'3'`）を入れ、再生では記録した値を使います。判定器の解釈を変えると保存済みの手の結果が変わる場合は、この版を上げ、古い版の手は古い解釈で再生します（例 `usesLegacySpellRules`）。
+- 判定器の版: 各手順の `versions.evaluator` です。新しく確定する手には `CURRENT_EVALUATOR_VERSION`（今は `'5'`）を入れ、再生では記録した値を使います。判定器の解釈を変えると保存済みの手の結果が変わる場合は、この版を上げ、古い版の手は古い解釈で再生します（例 `usesLegacySpellRules`）。版 4 から、本人は「使わない」と指定した手札のカードを召喚・セット・発動に使えません。コスト（`cause: 'cost'`）や召喚素材（`cause: 'summonMaterial'`）として手札を使うときは、移動の理由（`reason`）にかかわらず、この指定を確認します。相手のチェーンリンクの発動時や解決時に、その効果（`cause: 'effect'`）で動かす場合は、この制限を受けません。版 1〜3 の手順は、当時のコストと召喚素材の制限で再生します。版 4 以前の手順の再生では、効果自身の発動条件は照合しません。`rejudgeBranch` は現行版で再確認し、当時の判定を残したまま差を返します。
 - ルールの版: 各手順の `versions.rules` です。記録はしますが、今の判定器はまだ解釈していません。
 - 環境: `RulesContext`（MD か紙 OCG か、リスト名、適用日、枚数制限）を、構築の版・枝・出典・索引に記録します。
 
@@ -196,23 +214,29 @@ T17 で《セイクリッド・シェラタン》を `data/catalog/constellar.js
 
 1. カード検索 MCP（`ocg-cards`）で、カードの本文・補足・関係する Q&A を確かめ、CID と公式の URL を控えます。
 2. テーマごとのファイル（`data/catalog/<テーマ>.json`。なければ新しく作ります）の `cards` に、`CardDefinition` を足します。`konamiId`・`name`・`aliases`・`attributes`（種類、種族、属性、レベル、カテゴリなど）・`revision`・`evidenceIds`・`effects` を書きます。
-3. 効果ごとに `EffectDefinition` を書きます。`effectKey`（英語の安定したキー）、`printedLabel`、`domain`、`revision`（最初は `"1"`）、`timing`、`conditions`、`clauses`、`usage` です。発動条件はこの段階では評価しませんが、次の段階が読むので、表せる範囲で `Condition` として書きます。節は処理の順に並べ、`phase`・`isMandatory`・`choices`・`action`・`evidenceId` を書きます。
+3. 効果ごとに `EffectDefinition` を書きます。`effectKey`（英語の安定したキー）、`printedLabel`、`domain`、`revision`（最初は `"1"`）、`timing`、`conditions`、`clauses`、`usage` です。発動条件は `Condition` で表します（「発動条件」の節）。節は処理の順に並べ、`phase`・`isMandatory`・`choices`・`action`・`evidenceId` を書きます。
 4. 共通の操作（`ClauseAction`）で表せない節は、`capability: 'unsupported'` と原文（`sourceText`）にします。その節は、プレイヤーが手動処理で記録します。
 5. 同じファイルの `evidence` に出典を足します。カードの本文と補足は `cardText`・`supplement`、個別の Q&A は `officialQa` です。定義から参照する出典の ID が、どれかのファイルにすべてあるようにします。
 6. 読み込みを確かめます。`data/catalog/*.json` の `cards` と `evidence` をすべてまとめて `decodeCatalog` に渡し、`checkCatalogReferences(catalog, catalog)` が空になることを確かめます。`src/core/` はファイルを読まないので、ファイルを集めるのは呼び出し元です（テストでは `import.meta.glob`）。
 7. 通常の入口でルートを作るテストを書きます。`startOpening` で初手を作り、`applyNode` で手を確定し、`createRouteArchive` で保存し、JSON にしてから `readArchive` で読み、`replayBranch` で再生します。定義と矛盾する記録が拒否されることも確かめます。T17 では、1 枚を手札に加える効果で 2 枚を加えた記録が `clause-quantity-invalid` で拒否され、定義の上限だけを 2 にすると同じ記録が通ることを確かめました（`test/core/dataOnlyExtension.test.ts`）。
 
+`kind: 'option'` の選択肢には、`whenOption` で結び付いた処理の種類、カード、移動元・移動先、枚数が表示されます。これだけでは区別できない選択肢に、`optionLabels` でキーに対応する日本語の表示名を付けます。表示名だけを追加するときは、効果の `revision` は変えません。
+
 既存の共通の操作では表せず、他のカードでも同じ処理が出てくる場合は、共通の操作（`ClauseAction` と `RecordedOperation` の種類、それを当てる reducer）を足します。そのカードのためだけの分岐は書きません。
 
 ### 次の段階に回したもの
 
-この段階で作ったのは、記録の形式、その検証、盤面の再生までです。次のものは、意図して作っていません。
+段階 1 で作ったのは、記録の形式、その検証、盤面の再生までです。段階 2 では、カードデータの取り込み、デッキの登録、初手、展開の入力（相手が応答しない基準のルートを着地点まで）の画面を足しました（「展開の入力（`src/moves/`）」の節）。次のものは、まだ作っていません。
 
-- 効果定義を盤面に照らした、発動条件・コスト・対象の適法性の判定。今は記録した選択と定義を照合するだけで、評価しない述語は `自動判定未対応` と報告します。
-- 候補手やサーチ先の列挙、手の提案。
+- 召喚や応答をきっかけとする発動条件と、効果の対象の適法性の自動判定。
+- 候補手やサーチ先の列挙、手の提案。展開の入力の候補は広めに出し、合わない選択はコアの判定で止めます。
+- 相手の応答（手札誘発など）の入力、分岐、着地点の比較、到達目標、「マスカン候補」の印（設計課題 11〜14）。展開の入力で記録する応答の機会は、`forkBranch` で分岐できる形にしています。
 - 妨害の数の自動集計、妨害どうしの依存の分析、知らないルートの探索、貫通する確率。
 - 環境ごと・デッキごとに警戒する手札誘発の一覧（設計課題 12）。形式は、1 つのチェーンや 1 つのルートに相手の応答がいくつあっても表せます。
-- 画面、保存先、サーバー、本人確認、ニューロンのデッキの取り込み、カードデータの取り込み。
+- 画面での途中の手の訂正と挿入（中核の `correctSharedStep` はあります）。
+- 保存先、サーバー、本人確認、スマートフォンでの閲覧、ニューロンのデッキの取り込み。
+- ターンの終了、相手のターン、バトルフェイズ、メインフェイズ 1 以外のフェイズ。
+- 「その他」の 1 枚を特定のカードとみなす前提（`assumeAttributes` に CID を指定するもの）と、名前の分かるカードの欠けた事実をプレイヤーが確かめる入力。
 - テルミナスなど、残りの代表的な初動のルート。
 - ルールの版（`versions.rules`）の解釈。
 
@@ -224,7 +248,13 @@ T17 で《セイクリッド・シェラタン》を `data/catalog/constellar.js
 
 戻り値の `requested` で、指定した CID ごとに定義の由来を確認できます。`authored` は登録済みの定義、`base` はカードデータから作った効果のない定義、`missing` はどちらにもないカードです。`hasEffectDefinitions` は現在の `effects` が 1 件以上あるときだけ真になります。カードデータとの食い違いは `diagnostics` に記録し、判定には登録済みの定義を使います。
 
-基礎情報から作る定義の版は、カードデータの生成日時（`generatedAt`）です。確認できない項目は省き、カテゴリも推測せず、判定時に「情報不足」と扱えるようにします。yaml-yugi のモンスターの種類には「特殊召喚」が載っていないため、`hasCompleteMonsterTypes: false` を指定します。これで、通常召喚できるかは未確認のまま、記載された種類は判定に使えます。
+「特殊召喚」の分類には、[公式カードデータベースの検索結果](https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&request_locale=ja&other=16&rp=100)を使います。`npm run fetch:cards` は全ページを照合し、取得元・確認日時・ページ数・総件数・CID の一覧を `data-src/official-special-summon.json` に保存します。
+
+`cards.ja.json` の `specialSummonList` には、適用した一覧の確認日時（`checkedAt`）と総件数（`count`）を記録します。一覧がない場合は `null` です。この項目がない旧ファイルも読み込めます。`createCardDb` はどちらの場合も `specialSummonList` に `null` を返します。
+
+基礎情報から作る定義の版は、カードデータの生成日時（`generatedAt`）です。確認できない項目は省き、カテゴリも推測せず、判定時に「情報不足」と扱えるようにします。
+
+モンスターの種類を読み取れた行には `monsterTypes` を収録します。公式の一覧を適用したときは、掲載されたモンスターの種類の末尾に `special` を加え、種類を読み取れた全行の `hasCompleteMonsterTypes` を `true` にします。一覧を適用していない場合は `false` です。種類を読み取れない行では両方の項目を省きます。そのモンスターの基礎定義では `hasCompleteMonsterTypes` は `false` で、通常召喚できるかは未確認のままです。
 
 ## デッキの下書きと初手（`src/deck/`・`src/opening/`）
 
@@ -237,6 +267,78 @@ T17 で《セイクリッド・シェラタン》を `data/catalog/constellar.js
 - ランダムの初手: `makeRandomOpening(deck, id, random)` は、`startOpening` を 1 回呼びます。本番の乱数は `createCryptoRandomSource()` で、`crypto.getRandomValues` の 1 バイトのうち、上限で割り切れる範囲だけを使います（範囲外は引き直す棄却法で、剰余の偏りを出しません）。引いた結果は `Opening` に記録し、後の再生では乱数を使いません。画面では、乱数を state の更新関数の外で一度だけ使います。開発時の StrictMode で更新関数が二度呼ばれても、引き直さないようにするためです。テストでは `App`・`DeckWorkspace` の `random` に、決まった値を返す乱数を渡します。
 - 「使わない」: `toggleOpeningUse(opening, position)` は、手札のその 1 枚の `use`（`available`・`reserved`）だけを変えた新しい `Opening` を返し、`createInitialState` で最初の盤面を作り直します。ID・作り方・構築の版・個体・残りのデッキは変えず、乱数も使いません。
 - 表示と変更前の版: `summarizeOpening(opening, current, getCard)` は、手札と残りの枚数を記録だけから数え、記録の `deck` と今の下書きの `deckId`・`revision` を比べて `isFromEarlierVersion` を返します。画面は、これが真のときに「この初手は変更前のデッキから作られています」と表示します。今の下書きに問題があっても、作った初手の表示と「使わない」の切り替えはできます。残しておく初手は、最後に作った 1 つだけです。
+
+## 展開の入力（`src/moves/`）
+
+`src/moves/` は、初手から一手ずつ記録する基準のルート（相手が応答しないルート）を組み立てるコードです。React・DOM・`crypto` の大域を使わないので、Node のテスト（`test/moves/`）で動きます。外からは `src/moves/index.ts` から import します。画面（`src/ui/route/`）は、ここが返す問い・候補・プレビュー・拒否の理由を描くだけで、ルールを持ちません。判定はすべてコアの `applyNode` に任せます。処理は `ClauseAction`・`ChoiceDefinition`・`LifecyclePoint` の種類などの語彙だけで分け、カードや定義のキーでは分けません。「カード固有の処理を置かない」の節の確認は、`src/moves` と `src/ui/route` にも行います。
+
+### 経路のセッション
+
+`RouteSession`（`routeSession.ts`）は、初手を作ったデッキの版（`deck`）、初手（`opening`）、その版のカード（メイン・EX・サイド）から集めたカタログ（`catalog`）、カードデータの参照（`getCard`）、確定した手順（`nodes`）、プレイヤー操作の区切り（`actions`）、今の盤面（`state`）、採番の位置（`counter`）を持ちます。`startRouteSession(deck, opening, catalog, getCard)` で始めます。画面では `DeckWorkspace` が、初手と一緒に作ったときのデッキの版を持ち（「使わない」の切り替えでも保ちます）、`src/ui/route/routeWorkspace.ts` の `createRouteWorkspace` がその版からカタログを組み立てます。今のデッキの下書きからは作り直しません。
+
+- プレイヤー操作: 1 回の操作で、1 つ以上の手順を記録します（例: 解決と、アプリが足したパス・チェーンの終わり）。`commitPlayerAction` と `startActionRecording` は、手順を順に `applyNode(…, 'commit')` に通し、すべて通ったときだけまとめて確定します。保存するのは `applyNode` が返した `executable` です（コアが足した手動処理の記録や、場に出た時点の固定を含みます）。
+- 判定: 画面に出す判定は、`applyNode` が返したものです。判定を返さない手順（定義のない召喚・セット、パス、チェーンの終わり）は、閲覧用の記録に `自動判定未対応` と、確かめた内容を理由（`moveMessages.checked`）として記録します。`合法` にはしません。
+- 取り消し: `undoPlayerAction` は、最後のプレイヤー操作で記録した手順をすべて外し、その操作の前の盤面に戻します。戻した盤面は、残りの手順を初手から再生した盤面と同じです。
+- ID: 手順・チェーン・リンク・応答の機会・個体・制約の ID は `node:move-1` のように、1 つの採番器（`createStepSequence`）から振ります。取り消しても採番の位置は戻さず、ID を使い回しません。分岐から始めるセッション（`startWindowFork`）は、保存済みのルート全体の最大値（`readRouteCounter`）の次から振ります。場に出た時点の ID は `createFieldOccurrenceId` で作ります。
+- 着地点: `recordLanding` は、チェーンが残っておらず、発動順を指定した誘発効果も残っていないときだけ記録できます（`getLandingProblem`）。今の経路を `createRouteArchive` で保存し、JSON にしてから `readArchive`・`replayBranch`・`projectLanding` で着地点を求め、先端の閲覧用の記録に入れます。手順は増やしません。後の操作で先端が変わると、着地点の表示は消えます（`clearTipLanding`）。`getRouteArchive` は今の経路の保存形式を返します（次の段階の分岐とテストが使います）。
+- 盤面の表示: `projectBoard` は、領域ごとのカード（枠・表裏・表示形式・素材の重ね先・表示名・相手に見せたか・手札の「使わない」）と、デッキの残りの内訳（名前あり・種類だけ・その他・不明）を返します。表示名は、カタログ、カードデータ、「その他」などの無名の枠、「不明なカード」の順に決めます（`getBoardCardName`）。
+
+### 応答の機会と、アプリが足す手順
+
+プレイヤーが入力するのは、召喚・セットなどの手順、効果の発動（発動時の選択とコスト）、リンクへのチェーン、各リンクの解決時の決定（サーチ先、ドローの結果など）、発動する誘発効果とその順、手動処理、着地点の記録です。アプリは次の手順を足します。相手は、この段階では応答しません。
+
+- 召喚の後（`afterProcedure`）やチェーンの後（`afterChain`）の機会に、手順や `open` の効果を入力すると、その前に両者のパス（`pass`）を足します。パスの `actor` は、リンクの機会なら最後のリンクの発動者、それ以外はターンプレイヤーでない側です（`buildWindowPass`）。
+- 機会にそのまま応える発動（召喚を受けた誘発効果、チェーンの直後の発動、リンクへのチェーン）は、`respondsTo` にその機会を記録し、パスを足しません。どちらの時点でも発動できる効果では、「この機会に発動する」か「両者がパスした後に発動する」かを尋ねます（`chooseActivationWindow`）。
+- 「チェーンを解決する」では、新しいリンクの機会のパスを 1 つ足し、新しいリンクから順に `resolve` を記録します。最後のリンクの後に、終了時の処理（場に残った発動元を墓地へ送る）を含む `closeChain` を足します（`recordEffect.ts` の `closeChain`）。
+- 手順やチェーンの後に発動できる誘発効果があれば、発動する効果とその順を尋ね、手順の `triggerOrder` に記録します（`triggerDraft.ts`）。
+
+### 下書きの API
+
+画面からの入力は、すべて下書き（`MoveDraft`）を通します。下書きは、入力の種類（`DraftRequest`: `procedure`・`activation`・`resolution`・`manualActivation`・`manualProcedure`）と、それまでの回答の列だけを持ちます。問いや候補、仮の盤面は保存しません。
+
+- `startMoveDraft(request)` で始め、`answerMoveDraft(draft, answer)` で回答を 1 つ足し、`backMoveDraft(draft)` で 1 つ戻します。
+- `readMoveDraft(session, draft, searchCards)` は、同じ盤面と回答の列から入力をたどり直し、次の問い（`question`）、止まった理由（`refusal`）、確定できる内容（`complete`）のどれかを、ここまでの操作と盤面（`preview`）と一緒に返します。`commitMoveDraft` は、同じたどり方で新しいセッションを返します。
+- 問い（`DraftQuestion`）は、種類（`kind`）、見出しの材料（処理の種類・理由・発動元・節のキーなど）、選ぶ数（`minimum`・`maximum`）、候補（`DraftCandidate`）を持ちます。候補は個体の ID と所在、枠、効果の参照など、区別できる値を持ち、表示用の文は画面が語彙から組み立てます。名前で探す問いは、カードデータの検索（`search`）も持ちます。
+- 回答（`DraftAnswer`）は、候補の選択（`select`）、カード名（`name`）、数（`amount`）、手動処理の説明（`notes`）、操作の列（`manual`）です。
+- 受け付けない回答は、下書きに足さずに理由を出します（画面の `src/ui/route/moveFormState.ts` の `answerQuestion`）。画面の入力欄の状態は、下書き、選択、名前で探す文字、手動処理の説明と数の入力欄だけです。
+
+### 組み立ての決まり
+
+- 定義のない手順（`bareProcedures.ts`・`procedureDraft.ts`）: 通常召喚と裏側守備表示のセットは、通常召喚の回数を使います。レベル 5・6 は 1 体、7 以上は 2 体のリリースを求めます（`getTributeCount`）。魔法・罠のセットは、カードデータでフィールド魔法ならフィールドゾーンに置きます。シンクロ・エクシーズ・リンク召喚は、モンスター、素材、置くゾーンの順に尋ねます。置くゾーンは、素材が離れた後に空くゾーンから選べます。エクシーズの素材は新しい登場の下に重ね、ほかの素材は実際の行き先（墓地、場を離れるペンデュラムモンスターなら表側のエクストラデッキ）へ送ります。召喚するカードに `domain: 'procedure'` かつ `timing.opportunity: 'procedure'` の効果（例 `overlay-procedure`）があれば、その定義の選択と回数で組み立てます。なければ定義のない手順として記録し、素材の条件は確かめていないと表示します。
+- 効果の候補（`effectCandidates.ts` の `listDraftEffects`）: 発動元の今の `effects` と、`grantSource` で付与された効果を挙げます（`previousEffects` と召喚手順は挙げません）。構造の合わない候補も、理由を付けて選べるようにします。
+- 節（`clauseDraft.ts`）: 今の段階（発動時・解決時）の節を順にたどり、`whenOption`・`requiresApplied`・`subjectChoice` に従います。選択肢（`cards`・`targets`・`option`・`declareName`）は定義の数の範囲で尋ね、発動時に選んだものは解決時に尋ね直しません。選択肢のない引数（同名の個体のどれか、枠、表裏、表示形式、重ね先、素材の行き先、ドローの結果）は、尋ねて操作に記録します。架空の `RecordedChoice` は作りません。行わない強制の節は `skipped` と理由のコードを、任意の節は断れるようにし、一部だけ行えた節は `failed` と実際の操作を記録します。
+- 操作（`draftActions.ts`）: `ClauseAction` の種類ごとに、選んだ個体に当てる処理（`buildSelected`）と、個体を選ばない処理（`buildUnselected`）の網羅的な `switch` で `RecordedOperation` を作ります。前の節の操作は次の節から見えます（サーチした個体を手札で公開する、など）。
+- 回数: 使用回数の遷移は、コアの `getExpectedUsageTransitions`（検証と同じ計算）から、主体が合う方針ごとに求めます（`recordEffect.ts` の `buildDefinitionUsage`）。
+- 場に出たときの節（`fieldEntryDraft.ts`）: コアの `getFieldEntryRequirements` が返す継続の節を、登場させた操作の直後に同じ手順へ入れます。
+- 補助の定義（`auxiliaryDraft.ts`）: 解決でカードを召喚するとき、そのカードの `domain: 'procedure'` かつ `timing.opportunity: 'continuous'` の定義（例 融合素材）を、含める確認として提示します。選んだ定義の節は `clause.effect` を付けて入れ、`versions.definitions` に固定します。
+- サーチと見えない情報（`draftSearch.ts`・`draftDeckTop.ts`）: サーチは、デッキのカードの名前か、カードデータの名前検索からカードを選び、同名が複数あれば個体を選びます。`queryDeckPresence` が `present` なら個体を選び、`absent` なら拒否し、`undetermined`（「その他」の中にあるかもしれない）なら `情報不足` で止まり、「このカードをデッキに登録すると、サーチできます。」と添えます。拒否された解決は、記録済みの発動とその機会を残します。ドローとデッキの上からの除外は、指定するか不明のままにするかを尋ね、不明なら新しい `resultId` と、あり得る個体の候補を記録します。
+
+### 選択肢の表示名
+
+`option` の選択肢は、`whenOption` で結び付いた節の処理（操作の種類、カード、移動元・移動先、枚数）から説明します（`draftOptions.ts` の `describeDraftOptions`）。キーのつづりは解釈しません。説明が同じになる選択肢があると `draft-option-labels` で止まり、定義の `optionLabels` に日本語の表示名を足すよう求めます。表示名があれば、それを使います。
+
+### 手動処理の入力
+
+- 定義によらない発動と手順（`describedDraft.ts`）: `manualActivation` は、発動元のカード、任意の名前、効果の種類（モンスターの効果、魔法・罠カードの発動〔処理の後に墓地へ送る・場に残す〕、魔法・罠の効果）から、コアの `describePlayerEffect` でプレイヤーが記述した効果（`playerDescribed`）を作り、定義のある効果と同じようにチェーンに積みます。発動時はコストなどの操作だけを入力し、解決時の操作は「チェーンを解決する」で同じ入力欄から入力します。リンクの機会は定義のある効果と同じように開くので、次の段階はそこから分岐できます。解決も手動処理として記録します。`manualProcedure` はチェーンを作らない手順で、`afterProcedure` の機会を開きます。
+- 操作の列（`manualDraft.ts`・`manualOperations.ts`）: `manualClause` の問いで操作の種類（`manualMessages.kinds` の語彙: 召喚、移動、素材にする・取り除く、ドロー、デッキの上からの除外、公開、シャッフル、LP の支払い、カード名の宣言）を 1 つずつ選び、続く問いで、カード（今の所在から）、動かし方（`manualMessages.reasons`: 手札に加える・墓地へ送る・捨てる・除外する・デッキに戻す・リリース・破壊・セット）、コストか効果か、移動先などを尋ねます。同じ問いに「操作の入力を終える」（`finish`）、解決時の「一部を処理できなかった」（`failed`）、「最後の操作を外す」（`remove`）の回答もあります。
+- プレビュー（`manualPreview.ts`）: 操作を足すたびに、列全体を最初から盤面に当て直します。コアは、場に出たときの節がそろっているかを呼び出しごとに確かめるためです。移動元にないカードの移動、回数の超過、「使わない」の手札の使用などは、その操作を足した時点で拒否します。
+- 説明: 最後に「何をしたか」（`playerChoice`）と「根拠」（`evidenceNote`）を、空欄なら `manual-choice-empty`・`manual-basis-empty` で拒否して求めます。出典（`evidenceIds`、カタログの出典から選ぶ）と残った不明点（`remainingUnknowns`、1 行に 1 つ）は任意です。1 つの下書きでは、説明を 1 度だけ尋ねます（発動と解決は別の下書きです）。
+- 定義の未対応の節: `capability: 'unsupported'` の節に着くと、同じ `manualClause` の問いを `code: 'manual-required'` 付きで出します。その節の前後の選択と定義どおりの節は残し、手順全体をコアが照合します。解決の節がすべて定義どおりなら、発動に手動の節があっても、解決は自動の手順として記録します。
+- 要約は、記録した操作から作ります（`manualSummary.ts`。例「十二獣ラムを捨てました。」）。
+
+### 画面（`src/ui/route/`）
+
+`RouteSection` が、盤面（`RouteBoard`）、入力欄（`MoveForm`）、手順の一覧（`MoveList`）、着地点（`RouteLanding`）を並べます。状態は `DeckWorkspace` が持つ `RouteWorkspace` で、操作は `routeWorkspace.ts` の `reduceRoute` に振り分け、操作ごとのハンドラ関数で一度に更新します。入力欄の段は、`moveFormState.ts` の `MoveForm`（操作を選ぶ前・方法を選ぶ段・手動処理の種類を選ぶ段・下書きの段）です。下書きの段は、描くたびに `readMoveDraft` で読み直し、問いの種類に合う部品（候補の一覧、手動処理の操作の編集〔`ManualEditor`〕、説明の入力〔`TextAnswerSteps`〕、記録する内容〔`SummaryStep`〕）を出します。見出しと候補の文は、問いの種類・処理の種類・ゾーン・枚数から組み立て（`questionLegends.ts`・`actionWords.ts`・`candidateRows.ts`）、カードごとの文は持ちません。効果の候補のうち、下書きが `isCardActivation` を付けたものは「（カード名）を発動する」（印刷された番号があれば「（カード名）を発動する（①の効果）」）と表示し、カードの種類からは決めません。発動条件を満たさないと分かった候補は、下書きが付けた理由を行に出し、選んで「次へ」を押すと、下書きが返した `refusal` の理由を入力欄に出して効果の問いにとどまります（判定の決まりは「発動条件」の節）。カードの発動の候補のうち、発動元がすでに魔法＆罠ゾーンかフィールドゾーンに表側表示で存在するものには、下書き（`effectCandidates.ts`）が `card-activation-face-up`（`ルール上不可能`）の理由を付け、同じように効果の問いで止めます。判定に使うのは `isCardActivation` の印と発動元の今の所在だけです。チェーンの一覧（`chainRows.ts`）は、`isCardActivationLink` が真のリンクを「チェーン 1: （カード名）の発動」と表示し、解決するときは「…を処理します」と書きます。
+
+### 共通の操作を足したとき
+
+新しい `ClauseAction` の種類を足すときは、コア（定義の型と復号、`RecordedOperation` と reducer、節の照合）を先に直し、次に組み立てに足します。
+
+1. `draftActions.ts`: 個体を選ぶ処理（`selector` を持つ）なら `buildSelected`、選ばない処理なら `buildUnselected` の `switch` に、その種類の操作を作る分岐を足します。操作に必要で定義の選択肢にない引数は、`pick`・`pickOperand` で尋ねて操作に記録します。どちらの `switch` も網羅的なので、足し忘れは型の検査で分かります。
+2. `draftOptions.ts` の `describeClause`: 選択肢の説明に使う値（移動先・枚数など）を `OptionPart` に入れます。
+3. 手動処理でも使う操作なら、`manualMessages.ts` の `kinds` に語を足し、`manualOperations.ts` の `buildManualOperation` と `manualSummary.ts` の `summarizeManual` に分岐を足します。
+4. 画面の語: `src/ui/route/actionWords.ts`（見出しの動詞）、`questionMessages.ts`（語彙）、`operationRows.ts`（手動処理の操作の一覧の 1 行）に足します。
+5. テストは、小さな合成のカタログで、その種類の節を持つ効果の発動から解決までを `test/moves/` に書きます。
 
 ## 開発
 

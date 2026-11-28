@@ -1,11 +1,16 @@
 import type { GameState } from '../state/gameState';
 import { isField, matchesLocation } from '../state/locations';
 import type { OperationFailure } from '../operations/operationMessages';
-import type { ChainLink, LinkResolution, OrderedTrigger, ResponseWindow } from './chain';
+import type { ChainLink, ChainState, LinkResolution, OrderedTrigger, ResponseWindow }
+  from './chain';
 import type { ExecutableNode, LifecyclePoint } from './history';
 import { failNode } from './historyMessages';
 import { checkSource } from './checkSource';
+import { checkReservedHandChoice } from '../operations/moveRules';
 import { hasValidLinkWindow } from './checkLinkWindow';
+
+type LifecycleNode = Pick<ExecutableNode, 'id' | 'actor' | 'lifecycle'> & {
+  versions: Pick<ExecutableNode['versions'], 'evaluator'> };
 
 /** 記録した応答先を、機会の ID とチェーン上の位置で照合する。 */
 export function matchesWindow(left?: ResponseWindow | null, right?: ResponseWindow | null) {
@@ -20,14 +25,14 @@ export function matchesWindow(left?: ResponseWindow | null, right?: ResponseWind
 
 function matchesTrigger(link: ChainLink, trigger: OrderedTrigger) {
   const { source, effect } = trigger;
-  return link.source.instanceId === source.instanceId
+  return !link.effect.kind && link.source.instanceId === source.instanceId
     && matchesLocation(link.source.location, source.location)
     && link.effect.konamiId === effect.konamiId && link.effect.effectKey === effect.effectKey
     && link.effect.domain === effect.domain && link.effect.revision === effect.revision
     && link.effect.printedLabel === effect.printedLabel;
 }
 
-function checkSources(state: GameState, node: ExecutableNode, link: ChainLink) {
+function checkSources(state: GameState, node: LifecycleNode, link: ChainLink) {
   for (const field of ['source', 'grantSource'] as const) {
     const source = link[field];
     if (!source) continue;
@@ -38,7 +43,7 @@ function checkSources(state: GameState, node: ExecutableNode, link: ChainLink) {
   }
 }
 
-function checkActivation(state: GameState, node: ExecutableNode,
+function checkActivation(state: GameState, node: LifecycleNode,
   point: Extract<LifecyclePoint, { kind: 'activate' }>) {
   const { link, respondsTo, opens } = point;
   const { chain, window, pendingTriggers } = state;
@@ -56,16 +61,17 @@ function checkActivation(state: GameState, node: ExecutableNode,
   if (pendingTriggers.length && !matchesTrigger(link, pendingTriggers[0])) {
     return failNode('trigger-order-invalid', node.id, ['lifecycle', 'link']);
   }
+  const reserved = checkReservedHandChoice(state, link.source, node.versions.evaluator,
+    ['lifecycle', 'link', 'source']);
+  if (reserved) return { ...reserved, diagnostic: { ...reserved.diagnostic, nodeId: node.id } };
   return checkSources(state, node, link);
 }
 
-function resolveLink(state: GameState, node: ExecutableNode,
-  point: Extract<LifecyclePoint, { kind: 'resolve' }>): OperationFailure | LinkResolution {
-  const chain = state.chain;
-  const next = chain?.links.filter(entry => entry.status !== 'resolved').at(-1);
-  if (state.window || !chain || point.chainId !== chain.id || !next
-    || point.linkId !== next.link.id || node.actor !== next.link.actor) {
-    return failNode('resolution-order-invalid', node.id, ['lifecycle'], point.linkId);
+/** 未解決のリンクについて、発動時の登場にかかった無効も含めて判別する。 */
+export function classifyLinkResolution(state: GameState,
+  next: ChainState['links'][number]): LinkResolution {
+  if (next.status === 'activationNegated' || next.status === 'effectNegated') {
+    return next.status;
   }
   const { instanceId } = next.link.source;
   const location = next.activationPlacement ?? next.link.source.location;
@@ -73,10 +79,18 @@ function resolveLink(state: GameState, node: ExecutableNode,
     && (state.departedNegatedOccurrences?.includes(location.occurrenceId)
       || state.negatedEffects.some(({ occurrence }) => occurrence.instanceId === instanceId
         && occurrence.occurrenceId === location.occurrenceId));
-  let resolution: LinkResolution = 'normal';
-  if (next.status === 'activationNegated' || next.status === 'effectNegated') {
-    resolution = next.status;
-  } else if (isNegated) resolution = 'instanceNegated';
+  return isNegated ? 'instanceNegated' : 'normal';
+}
+
+function resolveLink(state: GameState, node: LifecycleNode,
+  point: Extract<LifecyclePoint, { kind: 'resolve' }>): OperationFailure | LinkResolution {
+  const chain = state.chain;
+  const next = chain?.links.filter(entry => entry.status !== 'resolved').at(-1);
+  if (state.window || !chain || point.chainId !== chain.id || !next
+    || point.linkId !== next.link.id || node.actor !== next.link.actor) {
+    return failNode('resolution-order-invalid', node.id, ['lifecycle'], point.linkId);
+  }
+  const resolution = classifyLinkResolution(state, next);
   state.chain = { ...chain, links: chain.links.map(entry => entry === next
     ? { ...entry, status: 'resolved', resolution } : entry) };
   return resolution;
@@ -84,7 +98,7 @@ function resolveLink(state: GameState, node: ExecutableNode,
 
 /** 操作と同じ下書きにだけ、リンクとその応答の機会を記録する。 */
 export function advanceLifecycle(
-  state: GameState, node: ExecutableNode,
+  state: GameState, node: LifecycleNode,
 ): OperationFailure | LinkResolution | undefined {
   const point = node.lifecycle;
   if (!hasValidLinkWindow(state)) return failNode('invalid-link-window', node.id, ['window']);

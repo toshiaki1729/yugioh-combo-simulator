@@ -115,9 +115,11 @@ export function checkActivationTargets(activation: readonly ActivationChoices[],
 /** 操作が定義と発動時の対象に合うかを確認し、未確認の対象より矛盾を優先する。 */
 export function checkBoundOperations(node: ExecutableNode, index: number, catalog: Catalog,
   definition: EffectDefinition, entry: EffectClause, respondedLink: ChainLink | undefined,
-  activation: readonly ActivationChoices[] | undefined, moves: readonly Operation[]) {
+  activation: readonly ActivationChoices[] | undefined, moves: readonly Operation[],
+  cleanup: ReadonlySet<Operation>) {
   let unknown;
   for (const [offset, operation] of node.clauses[index].operations.entries()) {
+    if (cleanup.has(operation)) continue;
     const path = ['clauses', index, 'operations', offset];
     if (entry.capability === 'supported' && !matchesRecordedAction(
       entry.action, operation, node.actor, catalog, definition, entry.key, respondedLink)) {

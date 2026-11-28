@@ -1,0 +1,58 @@
+{
+  "node:send": [
+    "自動判定未対応",
+    "activation-not-evaluated"
+  ],
+  "node:grant": [
+    "自動判定未対応",
+    "activation-not-evaluated"
+  ],
+  "node:search": [
+    "自動判定未対応",
+    "activation-not-evaluated"
+  ],
+  "node:medius": [
+    "自動判定未対応",
+    "activation-not-evaluated"
+  ],
+  "node:fusion": [
+    "自動判定未対応",
+    "activation-not-evaluated"
+  ],
+  "node:beast-search": [
+    "自動判定未対応",
+    "activation-not-evaluated"
+  ],
+  "node:academy": [
+    "自動判定未対応",
+    "field-entry-unsupported"
+  ],
+  "node:declare-21421": [
+    "自動判定未対応",
+    "activation-not-evaluated"
+  ],
+  "node:set-spell": [
+    "自動判定未対応",
+    "activation-not-evaluated"
+  ],
+  "node:burnish": [
+    "合法",
+    "binding-complete"
+  ],
+  "node:declare-21422": [
+    "自動判定未対応",
+    "activation-not-evaluated"
+  ],
+  "node:litera": [
+    "自動判定未対応",
+    "activation-not-evaluated"
+  ],
+  "node:declare-21420": [
+    "自動判定未対応",
+    "activation-not-evaluated"
+  ],
+  "node:fine-melt": [
+    "自動判定未対応",
+    "activation-not-evaluated"
+  ]
+}

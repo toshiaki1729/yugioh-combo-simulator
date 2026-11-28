@@ -1,0 +1,389 @@
+{
+  "decks": [
+    {
+      "deckId": "small",
+      "revision": "2",
+      "context": {
+        "format": "MD"
+      },
+      "registration": "full",
+      "mainTotal": 8,
+      "entries": {
+        "main": [
+          {
+            "konamiId": 90001,
+            "copies": 3
+          },
+          {
+            "konamiId": 90002,
+            "copies": 3
+          },
+          {
+            "konamiId": 90003,
+            "copies": 2
+          }
+        ],
+        "extra": [
+          {
+            "konamiId": 90101,
+            "copies": 1
+          }
+        ],
+        "side": []
+      }
+    }
+  ],
+  "openings": [
+    {
+      "id": "opening",
+      "deck": {
+        "deckId": "small",
+        "revision": "2"
+      },
+      "registeredDeck": {
+        "registration": "full",
+        "entries": {
+          "main": [
+            {
+              "konamiId": 90001,
+              "copies": 3
+            },
+            {
+              "konamiId": 90002,
+              "copies": 3
+            },
+            {
+              "konamiId": 90003,
+              "copies": 2
+            }
+          ],
+          "extra": [
+            {
+              "konamiId": 90101,
+              "copies": 1
+            }
+          ],
+          "side": []
+        }
+      },
+      "method": "specified",
+      "hand": [
+        {
+          "card": {
+            "instanceId": "instance:main-cid-90003-1",
+            "owner": "self",
+            "identity": {
+              "kind": "known",
+              "konamiId": 90003
+            }
+          },
+          "use": "available"
+        },
+        {
+          "card": {
+            "instanceId": "instance:main-cid-90001-1",
+            "owner": "self",
+            "identity": {
+              "kind": "known",
+              "konamiId": 90001
+            }
+          },
+          "use": "available"
+        },
+        {
+          "card": {
+            "instanceId": "instance:main-cid-90001-2",
+            "owner": "self",
+            "identity": {
+              "kind": "known",
+              "konamiId": 90001
+            }
+          },
+          "use": "available"
+        },
+        {
+          "card": {
+            "instanceId": "instance:main-cid-90002-1",
+            "owner": "self",
+            "identity": {
+              "kind": "known",
+              "konamiId": 90002
+            }
+          },
+          "use": "available"
+        },
+        {
+          "card": {
+            "instanceId": "instance:main-cid-90002-2",
+            "owner": "self",
+            "identity": {
+              "kind": "known",
+              "konamiId": 90002
+            }
+          },
+          "use": "available"
+        }
+      ],
+      "remaining": {
+        "main": [
+          {
+            "instanceId": "instance:main-cid-90001-3",
+            "owner": "self",
+            "identity": {
+              "kind": "known",
+              "konamiId": 90001
+            }
+          },
+          {
+            "instanceId": "instance:main-cid-90002-3",
+            "owner": "self",
+            "identity": {
+              "kind": "known",
+              "konamiId": 90002
+            }
+          },
+          {
+            "instanceId": "instance:main-cid-90003-2",
+            "owner": "self",
+            "identity": {
+              "kind": "known",
+              "konamiId": 90003
+            }
+          }
+        ],
+        "extra": [
+          {
+            "instanceId": "instance:extra-cid-90101-1",
+            "owner": "self",
+            "identity": {
+              "kind": "known",
+              "konamiId": 90101
+            }
+          }
+        ],
+        "side": []
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "executable": {
+        "id": "node:field-effect",
+        "parentId": null,
+        "actor": "self",
+        "phase": "main1",
+        "lifecycle": {
+          "kind": "activate",
+          "link": {
+            "id": "link:field-effect",
+            "chainId": "chain:field-effect",
+            "number": 1,
+            "source": {
+              "instanceId": "instance:main-cid-90003-1",
+              "location": {
+                "zone": "hand",
+                "player": "self"
+              }
+            },
+            "effect": {
+              "konamiId": 90003,
+              "revision": "1",
+              "printedLabel": null,
+              "domain": "spellTrap",
+              "effectKey": "test"
+            },
+            "committedAt": "node:field-effect",
+            "actor": "self"
+          },
+          "opens": {
+            "kind": "link",
+            "chainId": "chain:field-effect",
+            "linkId": "link:field-effect",
+            "id": "window:field-effect"
+          }
+        },
+        "processing": {
+          "mode": "automatic"
+        },
+        "premises": [],
+        "memo": [],
+        "versions": {
+          "rules": "1",
+          "evaluator": "4",
+          "definitions": [
+            {
+              "konamiId": 90003,
+              "revision": "1",
+              "printedLabel": null,
+              "domain": "spellTrap",
+              "effectKey": "test"
+            }
+          ]
+        },
+        "clauses": [],
+        "usageTransitions": [],
+        "fieldEntries": [],
+        "fieldEntryDefinitions": [],
+        "fieldEntryOccurrences": []
+      },
+      "historical": {
+        "nodeId": "node:field-effect",
+        "versions": {
+          "rules": "1",
+          "evaluator": "4",
+          "definitions": [
+            {
+              "konamiId": 90003,
+              "revision": "1",
+              "printedLabel": null,
+              "domain": "spellTrap",
+              "effectKey": "test"
+            }
+          ]
+        },
+        "summary": "効果を発動しました。",
+        "labels": [],
+        "judgment": {
+          "status": "自動判定未対応",
+          "origin": "recorded",
+          "scope": "condition",
+          "evidenceIds": [
+            "example"
+          ],
+          "finding": {
+            "nodeId": "node:field-effect",
+            "code": "activation-not-evaluated",
+            "path": [
+              "lifecycle",
+              "link"
+            ],
+            "reason": "この手順の発動条件は自動で判定していません。"
+          }
+        }
+      }
+    },
+    {
+      "executable": {
+        "id": "node:pass-field-effect",
+        "parentId": "node:field-effect",
+        "actor": "self",
+        "phase": "main1",
+        "lifecycle": {
+          "kind": "pass",
+          "window": {
+            "kind": "link",
+            "chainId": "chain:field-effect",
+            "linkId": "link:field-effect",
+            "id": "window:field-effect"
+          }
+        },
+        "processing": {
+          "mode": "automatic"
+        },
+        "premises": [],
+        "memo": [],
+        "versions": {
+          "rules": "1",
+          "evaluator": "4",
+          "definitions": []
+        },
+        "clauses": [],
+        "usageTransitions": [],
+        "fieldEntries": [],
+        "fieldEntryDefinitions": [],
+        "fieldEntryOccurrences": []
+      },
+      "historical": {
+        "nodeId": "node:pass-field-effect",
+        "versions": {
+          "rules": "1",
+          "evaluator": "4",
+          "definitions": []
+        },
+        "summary": "両者が応答を終えました。",
+        "labels": [],
+        "judgment": {
+          "scope": "move",
+          "origin": "recorded",
+          "status": "自動判定未対応",
+          "finding": {
+            "code": "move-not-evaluated",
+            "reason": "この手順は自動で判定していません。",
+            "path": [
+              "nodes",
+              "node:pass-field-effect"
+            ],
+            "nodeId": "node:pass-field-effect"
+          },
+          "evidenceIds": [
+            "example"
+          ]
+        }
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "example",
+      "kind": "application",
+      "url": "urn:test:draw",
+      "context": {
+        "format": "MD"
+      },
+      "premises": [],
+      "isUnconfirmed": true,
+      "derivedFrom": [],
+      "sourceRevision": "1"
+    }
+  ],
+  "branches": [
+    {
+      "id": "branch:field",
+      "revision": "1",
+      "openingId": "opening",
+      "context": {
+        "format": "MD"
+      },
+      "tip": "node:pass-field-effect",
+      "fork": null,
+      "criticalWindows": [],
+      "memo": []
+    }
+  ],
+  "index": {
+    "saveFormatVersion": "1",
+    "context": {
+      "format": "MD"
+    },
+    "decks": [
+      {
+        "deckId": "small",
+        "revision": "2"
+      }
+    ],
+    "openingIds": [
+      "opening"
+    ],
+    "nodeIds": [
+      "node:field-effect",
+      "node:pass-field-effect"
+    ],
+    "branches": [
+      {
+        "id": "branch:field",
+        "revision": "1"
+      }
+    ],
+    "baseline": {
+      "id": "branch:field",
+      "revision": "1",
+      "tip": "node:pass-field-effect"
+    },
+    "rootOpenings": [
+      {
+        "nodeId": "node:field-effect",
+        "openingId": "opening"
+      }
+    ]
+  }
+}

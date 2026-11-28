@@ -6,11 +6,13 @@ import { failUnknownFact, type OperationFailure }
 import type { GameState } from '../state/gameState';
 import { checkBindingReferences } from './bindingReferences';
 import { checkChoiceShape, checkQuantity } from './bindActions';
+import { materialRuleVersion } from './materialCleanup';
 import type { ClauseOutcome, ExecutableNode } from './history';
 import { describeActivation, describeBinding, failNode } from './historyMessages';
 import type { ActivationChoices, LinkResolution, RecordedChoice } from './chain';
-import { canRecordFailure, getDeckRemoval, getFollowupCards } from './searchResults';
+import { canRecordFailure, getDeckRemoval, readClausePrerequisite } from './searchResults';
 import { checkSetActivation } from './finishLifecycle';
+import { judgeActivationConditions, type CardNameResolver } from './activationConditions';
 import { checkPermissionConditions } from './permissionConditions';
 import { bindPermissionSource, checkGrantSource } from './checkSource';
 import { getRespondedLink, matchActivationTiming, matchesResponseFieldSource }
@@ -35,7 +37,7 @@ function isLegacyReplay(node: ExecutableNode, intent: 'commit' | 'replay') {
 
 /** 同じ効果の別リンクや別の効果の選択を混ぜずに、この手で扱う節を用意する。 */
 export function startBinding(state: GameState, node: ExecutableNode, catalog: Catalog,
-  intent: 'commit' | 'replay' = 'replay') {
+  intent: 'commit' | 'replay' = 'replay', getName?: CardNameResolver) {
   const point = node.lifecycle;
   const pending = point.kind === 'resolve'
     ? state.chain?.links.find(entry => entry.link.id === point.linkId) : undefined;
@@ -68,6 +70,7 @@ export function startBinding(state: GameState, node: ExecutableNode, catalog: Ca
   const references = checkBindingReferences(node, catalog, link, auxiliary);
   const respondedLink = getRespondedLink(state, link);
   return { link, permissionLink, respondedLink, main, groups, references, phase: phases[point.kind],
+    conditions: judgeActivationConditions(state, catalog, node, main, respondedLink, getName),
     isLegacyReplay: isLegacyReplay(node, intent),
     activationTiming: matchActivationTiming(state, main),
     hasOrderedTrigger: state.pendingTriggers.length > 0 };
@@ -87,7 +90,7 @@ export function checkTiming(state: GameState, node: ExecutableNode, binding: Bin
   const source = link?.effect.domain === 'granted' ? link.grantSource ?? link.source : link?.source;
   const identity = source && state.cards.find(card => card.instanceId === source.instanceId)
     ?.identity;
-  if (binding.phase === 'activation' && source && identity?.kind === 'known'
+  if (binding.phase === 'activation' && !link?.effect.kind && source && identity?.kind === 'known'
     && identity.konamiId !== link?.effect.konamiId) {
     return failNode('source-mismatch', node.id, ['lifecycle', 'link'], source.instanceId);
   }
@@ -126,7 +129,8 @@ export function checkTiming(state: GameState, node: ExecutableNode, binding: Bin
 /** 節が指す版とキーを照合し、選択肢や先行する節に応じて適用可否を決める。 */
 export function bindOutcome(node: ExecutableNode, index: number,
   binding: Binding, def: EffectDefinition | undefined, entry: EffectClause | undefined,
-  resolution?: LinkResolution): OperationFailure | undefined {
+  cleanup: ReadonlySet<ClauseOutcome['operations'][number]>, resolution?: LinkResolution):
+  OperationFailure | undefined {
   const clause = node.clauses[index];
   const key = clause.clauseKey;
   const at = ['clauses', index];
@@ -149,10 +153,10 @@ export function bindOutcome(node: ExecutableNode, index: number,
   group.seen.add(key);
   const { whenOption, requiresApplied } = entry;
   const action = entry.capability === 'supported' ? entry.action : undefined;
-  const search = requiresApplied ? getFollowupCards(action, group.removals.get(requiresApplied))
-    : undefined;
+  const dependency = readClausePrerequisite(entry, group.applied,
+    requiresApplied ? group.removals.get(requiresApplied) : undefined);
+  const { followup: search, enabled: priorApplied } = dependency;
   const removal = binding.isLegacyReplay ? undefined : getDeckRemoval(clause);
-  const priorApplied = !requiresApplied || group.applied.has(requiresApplied) || !!search?.length;
   const options = [...group.choices, ...clause.choices].filter(choice =>
     choice.kind === 'option' && choice.choiceKey === whenOption?.choiceKey);
   const negated = resolution && resolution !== 'normal';
@@ -172,8 +176,10 @@ export function bindOutcome(node: ExecutableNode, index: number,
   if (result === 'quantity') return fail('clause-quantity-invalid');
   if (result === 'choice') return fail('clause-choice-invalid');
   if (clause.status !== 'skipped') {
-    const count = checkQuantity(action, clause, entry.subjectChoice, group.choices, search,
-      !!removal);
+    const bound = cleanup.size ? { ...clause, operations: clause.operations.filter(op =>
+      !cleanup.has(op)) } : clause;
+    const count = checkQuantity(action, bound, entry.subjectChoice, group.choices, search,
+      !!removal, Number(node.versions.evaluator) >= materialRuleVersion);
     if (count === 'outcome') return fail('clause-outcome-invalid');
     if (count === 'quantity') return fail('clause-quantity-invalid');
     if (count === 'choice') return fail('clause-choice-invalid');
@@ -209,8 +215,9 @@ export function judgeBinding(node: ExecutableNode, binding: Binding, catalog: Ca
   const definitions = [...binding.groups.keys()];
   const grant = link?.handActivationPermission;
   const permission = grant && findEffectDefinition(catalog, grant.effect);
+  const checkedMain = binding.conditions !== undefined ? main : undefined;
   const hasUnverifiedCondition = definitions.some(def =>
-    def !== permission && def.conditions.length)
+    def !== permission && def !== checkedMain && def.conditions.length)
     || node.premises.some(premise => premise.requiredConditions?.length);
   const isProcedure = node.lifecycle.kind === 'procedure';
   const isActivation = node.lifecycle.kind === 'activate';

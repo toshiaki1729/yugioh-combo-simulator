@@ -8,7 +8,8 @@ import { selectLanding } from '../route/archivedLanding';
 import { failRoute } from '../route/routeMessages';
 import { branchKey } from './decodeIndex';
 
-function shareBoard(landing: Landing, conditions: readonly string[]) {
+/** 複数の枝で共有する盤面に、経路そのものに属する未確認条件だけを残す。 */
+export function shareBoard(landing: Landing, conditions: readonly string[]) {
   const { goal, stopReason, ...board } = landing;
   const unresolved = conditions.filter(note => landing.unresolved.includes(note));
   return { ...board, criticalWindows: [], interruptionDetails: [], unresolved };

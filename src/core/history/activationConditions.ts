@@ -1,0 +1,87 @@
+import type { Catalog, EffectDefinition } from '../catalog/definitions';
+import type { Player } from '../identifiers';
+import type { Diagnostic } from '../judgment/judgment';
+import { nameDiagnosticCard } from '../judgment/nameDiagnosticCard';
+import { findEffectDefinition } from '../operations/effectPlacement';
+import type { CardIdentity, LocatedCard } from '../state/cards';
+import { getKnownCardName } from '../state/cardProperties';
+import type { GameState } from '../state/gameState';
+import type { ChainLink } from './chain';
+import { evaluateConditions } from './evaluateConditions';
+import type { ExecutableNode } from './history';
+import { activationConditionMessages } from './historyMessages';
+import { getActivationSource } from './responseBinding';
+
+const activationConditionsVersion = 5;
+
+/** 発動時にルールで発動元を表側で魔法＆罠ゾーンかフィールドゾーンに置く定義を識別する。 */
+export function isCardActivation(effect: EffectDefinition) {
+  return effect.clauses.some(clause => clause.phase === 'activation'
+    && clause.capability === 'supported' && clause.action.kind === 'move'
+    && clause.action.selector.relation === 'effectSource' && clause.action.reason === 'place'
+    && clause.action.cause === 'rule' && clause.action.destinationFace !== 'down'
+    && (clause.action.to === 'spellTrap' || clause.action.to === 'fieldSpell'));
+}
+
+/** ルートに取り込んだカード情報を含む表示名の照会。 */
+export type CardNameResolver = (identity: CardIdentity) => string;
+
+type ActivationConditionResult =
+  | { kind: 'satisfied' }
+  | { kind: 'disproved'; status: '条件を満たさない'; finding: Diagnostic }
+  | { kind: 'undecidable'; status: '情報不足' | '自動判定未対応'; finding: Diagnostic };
+
+/** 発動元（付与効果なら使う側）のコスト支払い前の盤面で、効果を選べるか調べる。 */
+export function checkActivationConditions(state: GameState, catalog: Catalog,
+  effect: EffectDefinition, actor: Player, source: LocatedCard,
+  triggerSource: LocatedCard | null,
+  options: { declaredName?: number; getName?: CardNameResolver } = {},
+): ActivationConditionResult {
+  const result = evaluateConditions(state, catalog, effect.conditions, actor, source,
+    { triggerSource, declaredName: options.declaredName });
+  if (result.kind === 'satisfied') return result;
+  const path = ['lifecycle', 'link', 'effect', 'conditions'];
+  if (result.kind === 'disproved') {
+    const identity = state.cards.find(card => card.instanceId === source.instanceId)?.identity;
+    const name = identity && (options.getName?.(identity)
+      ?? (identity.kind === 'known' ? getKnownCardName(catalog, identity.konamiId) : undefined));
+    const reason = activationConditionMessages.unmet(name, source.location, result.selector,
+      isCardActivation(effect));
+    return { kind: 'disproved', status: '条件を満たさない', finding: {
+      code: 'activation-condition-unmet', detail: source.instanceId, reason, path } };
+  }
+  if (result.cause === 'unsupported') {
+    return { kind: 'undecidable', status: '自動判定未対応', finding: {
+      code: 'activation-not-evaluated', reason: activationConditionMessages.unsupported(), path } };
+  }
+  const finding = result.cause === 'hidden' ? { code: 'activation-zone-unknown',
+    detail: result.zone, reason: activationConditionMessages.hidden(result.zone), path }
+    : { ...result.finding, path: [...path, ...result.finding.path] };
+  return { kind: 'undecidable', status: '情報不足',
+    finding: nameDiagnosticCard(finding, state, catalog, options.getName) };
+}
+
+/** 旧版の再生と定義のない発動は対象外。照合できた条件には追加の指摘がない。 */
+export function judgeActivationConditions(state: GameState, catalog: Catalog, node: ExecutableNode,
+  effect?: EffectDefinition, respondedLink?: ChainLink, getName?: CardNameResolver) {
+  if (node.lifecycle.kind !== 'activate' || !effect
+    || !(Number(node.versions.evaluator) >= activationConditionsVersion)) return;
+  const { actor, source } = node.lifecycle.link;
+  const names = new Set<number>();
+  for (const clause of node.clauses) {
+    if (clause.phase !== 'activation' || clause.status === 'skipped'
+      || (clause.effect && findEffectDefinition(catalog, clause.effect) !== effect)) continue;
+    for (const entry of [...clause.choices, ...clause.operations]) {
+      if (entry.kind === 'declareName') names.add(entry.konamiId);
+    }
+  }
+  const declaredName = names.size === 1 ? [...names][0] : undefined;
+  const result = checkActivationConditions(state, catalog, effect, actor, source,
+    getActivationSource(state, respondedLink) ?? null, { declaredName, getName });
+  if (result.kind === 'satisfied') return result;
+  const finding = { ...result.finding, nodeId: node.id };
+  if (result.kind === 'disproved') return { kind: result.kind,
+    failure: { ok: false, status: result.status, diagnostic: finding } } as const;
+  return { kind: result.kind, judgment: { origin: 'recomputed', scope: 'condition',
+    status: result.status, finding, evidenceIds: effect.evidenceIds } } as const;
+}

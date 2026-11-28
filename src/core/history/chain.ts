@@ -9,6 +9,16 @@ export type RecordedChoice = { choiceKey: string } & (
   | { kind: 'declareName'; konamiId: number }
 );
 
+/** プレイヤーが記録した効果は、発動元の個体とその手順で識別する。 */
+export type PlayerDescribedEffect = {
+  kind: 'playerDescribed';
+  konamiId: number;
+  effectKey: InstanceId;
+  revision: NodeId;
+  printedLabel: string | null;
+} & ({ domain: 'monster' } | { domain: 'spellTrap';
+  activation: 'effect' | 'sendToGraveyard' | 'stayOnField' });
+
 /** コスト支払い前の所在を保存し、付与元が離れた後の解決にも使う。 */
 export interface ChainLink {
   readonly id: LinkId;
@@ -19,7 +29,7 @@ export interface ChainLink {
   readonly source: LocatedCard;
   readonly grantSource?: LocatedCard;
   readonly handActivationPermission?: { source: FieldOccurrence; effect: EffectReference };
-  readonly effect: EffectReference;
+  readonly effect: (EffectReference & { kind?: never }) | PlayerDescribedEffect;
 }
 
 /** 直接チェーンする機会と、チェーンを作らない手順の直後の機会を区別する。 */

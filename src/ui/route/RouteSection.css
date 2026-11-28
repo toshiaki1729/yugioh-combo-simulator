@@ -1,0 +1,310 @@
+.RouteSection {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.RouteSection-subheading {
+  margin: 0;
+  font-size: var(--font-size-heading);
+  font-weight: var(--font-weight-heading);
+}
+
+.RouteSection-notice:empty,
+.MoveForm-problem:empty {
+  display: none;
+}
+
+.RouteBoard,
+.MoveList,
+.RouteLanding,
+.RouteLanding-view {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.ZoneList {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.ZoneList-zone {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.ZoneList-heading {
+  margin: 0;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-heading);
+}
+
+.ZoneList-rows,
+.ZoneList-materials {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ZoneList-materials {
+  padding-left: var(--space-5);
+}
+
+.ZoneList-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-3);
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+.ZoneList-materials .ZoneList-row:last-child {
+  border-bottom: 0;
+}
+
+.ZoneList-name {
+  min-width: 0;
+}
+
+.ZoneList-materials {
+  flex-basis: 100%;
+}
+
+.ZoneList-note,
+.ZoneList-empty {
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}
+
+.MoveForm-actions,
+.MoveForm-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.MoveForm-step {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.MoveForm-fieldset {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.MoveForm-legend {
+  padding: 0;
+  font-weight: var(--font-weight-heading);
+}
+
+.MoveForm-option {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.MoveForm-option input {
+  flex: none;
+  height: auto;
+  margin: 0;
+}
+
+.MoveForm-optionText {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.MoveForm-note,
+.MoveForm-notice {
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}
+
+.MoveForm-reason {
+  flex-basis: 100%;
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}
+
+.MoveForm-problem {
+  color: var(--danger);
+}
+
+.MoveList-actions {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.MoveList-action {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.MoveList-empty {
+  color: var(--text-muted);
+}
+
+.MoveNodes,
+.MoveNodes-node {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.MoveNodes-status {
+  font-size: var(--font-size-small);
+}
+
+.MoveNodes-danger {
+  color: var(--danger);
+}
+
+.MoveNodes-reason,
+.MoveNodes-added {
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}
+
+.MoveNodes-added {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.MoveNodes-labels {
+  font-weight: var(--font-weight-heading);
+}
+
+.RouteLanding-record {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+.RouteLanding-reason {
+  color: var(--text-muted);
+}
+
+.RouteSection button:disabled {
+  color: var(--text-muted);
+  border-color: var(--border);
+  cursor: not-allowed;
+}
+
+.ChainView {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.ChainView-rows {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ChainView-triggers {
+  padding-left: var(--space-5);
+  list-style: decimal;
+}
+
+.ChainView-row {
+  overflow-wrap: anywhere;
+}
+
+.ChainView-status {
+  margin-left: var(--space-3);
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}
+
+.MoveForm-context {
+  font-weight: var(--font-weight-heading);
+  overflow-wrap: anywhere;
+}
+
+.MoveForm-group,
+.MoveForm-more {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.MoveForm-groupHeading {
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-heading);
+}
+
+.MoveForm-more summary {
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.MoveForm-search {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.MoveForm-search input {
+  width: 100%;
+  max-width: 480px;
+}
+
+.MoveForm-field {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.MoveForm-field input,
+.MoveForm-field textarea {
+  width: 100%;
+  max-width: 480px;
+}
+
+.MoveForm-field textarea {
+  resize: vertical;
+}
+
+.ManualEditor-operations,
+.ManualEditor-preview {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.ManualEditor-list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding-left: var(--space-5);
+  overflow-wrap: anywhere;
+}

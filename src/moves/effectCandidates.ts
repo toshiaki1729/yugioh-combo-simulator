@@ -1,0 +1,134 @@
+import { checkActivationConditions, checkSelector, findEffectDefinition, isCardActivation,
+  getActivationSource, getRespondedLink, type ChainLink,
+  type EffectDefinition, type EffectReference, type GameState, type LocatedCard, type Player,
+  type Selector } from '../core';
+import { describeRouteDiagnostic, getBoardCardName } from './board';
+import { locate, cardCandidate } from './draftQuestions';
+import { moveMessages, refuseMove } from './moveMessages';
+import type { DraftCandidate, DraftDiagnostic, DraftFrame } from './draftTypes';
+import type { RouteSession, StepContext } from './routeSession';
+
+/** リンクに記録する項目だけを定義から取り出す。 */
+export function pinEffect(reference: EffectReference) {
+  const { konamiId, effectKey, revision, printedLabel, domain } = reference;
+  return { konamiId, effectKey, revision, printedLabel, domain };
+}
+
+/** リンクの効果がカードの発動か。定義の見つからない効果とプレイヤーが記述した効果は含めない。 */
+export function isCardActivationLink(session: Pick<RouteSession, 'catalog'>, link: ChainLink) {
+  const effect = findEffectDefinition(session.catalog, link.effect);
+  return effect !== undefined && isCardActivation(effect);
+}
+
+// 場に表側表示で残っているカードは、カードとしてもう一度は発動できない。裏側のセットや手札の別の個体は対象外。
+function checkFaceUpActivation(session: RouteSession, card: GameState['cards'][number],
+  effect: EffectDefinition): DraftDiagnostic | undefined {
+  const { location } = card;
+  const isOnField = location.zone === 'spellTrap' || location.zone === 'fieldSpell';
+  if (!isOnField || location.face !== 'up' || !isCardActivation(effect)) return;
+  const { diagnostic } = refuseMove('card-activation-face-up', ['lifecycle', 'link', 'source'],
+    getBoardCardName(session, card.identity));
+  return { ...diagnostic, status: 'ルール上不可能' };
+}
+
+/** 発動元と付与元を区別し、個体ごとの現行の発動効果を列挙する。 */
+export function listDraftEffects(session: RouteSession, source: LocatedCard, actor: Player) {
+  const effects = new Map(session.catalog.cards.map(card => [card.konamiId, card.effects]));
+  const window = session.state.window;
+  const previous = window?.kind === 'link' && session.state.chain?.links.find(
+    item => item.link.id === window.linkId);
+  const trigger = getActivationSource(session.state, previous ? previous.link : undefined);
+  const candidates = [];
+  for (const card of session.state.cards) {
+    if (card.identity.kind !== 'known') continue;
+    for (const effect of effects.get(card.identity.konamiId) ?? []) {
+      const granted = effect.domain === 'granted';
+      const summonProcedure = effect.domain === 'procedure'
+        && effect.timing.opportunity === 'procedure';
+      if (effect.timing.opportunity === 'continuous' || summonProcedure
+        || (!granted && source.instanceId !== card.instanceId)) continue;
+      let diagnostic: DraftDiagnostic | undefined;
+      let canGrant = true;
+      if (granted) {
+        const selector = effect.grantSource ?? { side: 'either', zones: ['material'],
+          relation: 'itsMaterial' };
+        const issue = checkSelector(session.state, selector, card, session.catalog, actor, source,
+          undefined, trigger ?? null);
+        canGrant = issue?.status !== '条件を満たさない';
+        diagnostic = issue && describeRouteDiagnostic(session, session.state, issue.diagnostic);
+      }
+      if (!canGrant) continue;
+      diagnostic ??= checkFaceUpActivation(session, card, effect);
+      const condition = checkActivationConditions(session.state, session.catalog, effect,
+        actor, source, trigger ?? null,
+        { getName: identity => getBoardCardName(session, identity) });
+      if (!diagnostic && condition.kind === 'disproved') {
+        diagnostic = { ...condition.finding, status: condition.status };
+      }
+      const pin = pinEffect(effect);
+      candidates.push({ id: JSON.stringify([card.instanceId, pin]), effect: pin,
+        isCardActivation: isCardActivation(effect),
+        label: getBoardCardName(session, card.identity), definition: effect, diagnostic,
+        effectLabel: effect.printedLabel ?? (granted ? moveMessages.grantedEffect : undefined),
+        ...(granted && { grantSource: locate(card) }) });
+    }
+  }
+  return candidates;
+}
+
+/** 発動元は現在のコントローラー、場以外ではそのゾーンのプレイヤーから選ぶ。 */
+export function hasController(card: GameState['cards'][number], actor: Player) {
+  if ('controller' in card.location) return card.location.controller === actor;
+  if ('player' in card.location) return card.location.player === actor;
+  return card.owner === actor;
+}
+
+/** 一つの効果の処理中だけ共有する元のリンクと入力順の採番。 */
+export interface EffectFrame extends DraftFrame {
+  actor: Player;
+  source: LocatedCard;
+  effect: EffectDefinition;
+  link?: ChainLink;
+  procedure?: import('./procedureChoices').ProcedureKind;
+  phase: 'activation' | 'resolution' | 'procedure';
+  step: StepContext;
+  activation: readonly import('../core').ActivationChoices[];
+  choices: import('../core').RecordedChoice[];
+  preceding: import('../core').ClauseOutcome['operations'];
+  clause?: {
+    before: import('../core').ClauseOutcome[];
+    operations: DraftFrame['operations'];
+    after: import('../core').ClauseOutcome[];
+  };
+  auxiliary?: Set<EffectDefinition>;
+}
+
+/** 手動の操作でも選択条件を照合するための所在と選択履歴。 */
+export type SelectorFrame = DraftFrame & Pick<EffectFrame, 'actor' | 'source' | 'choices' | 'link'>;
+
+/** 選択時・操作直前の両方で、その時点の宣言名と誘発元を使って照合する。 */
+export function checkDraftSelector(frame: SelectorFrame, selector: Selector,
+  card: GameState['cards'][number]) {
+  const names = frame.choices.filter(choice => choice.kind === 'declareName');
+  const declared = names.length === 1 ? names[0].konamiId : undefined;
+  const trigger = getActivationSource(frame.state, getRespondedLink(frame.state, frame.link));
+  return checkSelector(frame.state, selector, card, frame.session.catalog, frame.actor,
+    frame.source, declared, trigger ?? null);
+}
+
+/** 所在・属性が不一致または不明な個体も、コアの診断とともに返す。 */
+export function listSelectorCandidates(frame: SelectorFrame, selector: Selector,
+  cards: GameState['cards'] = frame.state.cards) {
+  return cards.map(card => {
+    const issue = checkDraftSelector(frame, selector, card);
+    let match: DraftCandidate['match'] = 'matches';
+    if (issue) match = issue.status === '情報不足' ? 'informationMissing' : 'doesNotMatch';
+    return { ...cardCandidate(frame, card), match,
+      diagnostic: issue && { ...issue.diagnostic, status: issue.status } };
+  });
+}
+
+/** 現在のプレビューから個体を取り直し、過去の所在を流用しない。 */
+export function findDraftCard(state: GameState, card: LocatedCard['instanceId']) {
+  return state.cards.find(entry => entry.instanceId === card);
+}

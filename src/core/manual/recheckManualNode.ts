@@ -3,6 +3,7 @@ import { findCurrentDefinitions } from '../operations/effectPlacement';
 import type { ExecutableNode } from '../history/history';
 import type { NodeId } from '../identifiers';
 import type { ManualClause } from './manual';
+import { isPlayerDescribed } from './playerDescribed';
 
 function readLegacyClause(node: ExecutableNode, path: readonly ExecutableNode[]): ManualClause[] {
   const active = node.clauses.filter(entry => entry.status !== 'skipped');
@@ -28,6 +29,7 @@ export function recheckManualNode(node: ExecutableNode, catalog: Catalog,
   path: readonly ExecutableNode[] = []) {
   const { processing, id: nodeId } = node;
   if (processing.mode === 'automatic') return { nodeId, status: 'automatic' } as const;
+  if (isPlayerDescribed(node)) return { nodeId, status: 'not-verifiable' } as const;
   const manual = processing.manualClauses ?? readLegacyClause(node, path);
   const permission = processing.manualPermission;
   if (!manual.length && !permission) return { nodeId, status: 'unrecorded' } as const;

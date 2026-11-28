@@ -76,7 +76,8 @@ it('names the missing card type for an unknown spell or trap cost', () => {
   const { state } = open();
   const issue = expectIssue(state, activate(state, 'test', 1), 'selector-fact-unknown', '情報不足');
   expect(issue.reason).toContain('カードの種類');
-  expect(issue.reason).toContain(state.cards[1].instanceId);
+  expect(issue.detail).toBe(state.cards[1].instanceId);
+  expect(issue.reason).not.toContain(state.cards[1].instanceId);
 });
 
 it('returns an unsupported judgment for an unevaluated predicate after checking the known cost', () => {

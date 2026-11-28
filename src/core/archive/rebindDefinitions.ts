@@ -13,6 +13,7 @@ type Operation = ClauseOutcome['operations'][number];
 function rebindLifecycle(point: LifecyclePoint, resolve: Resolve): LifecyclePoint {
   if (point.kind === 'activate') {
     const { link } = point;
+    if (link.effect.kind) return point;
     const permission = link.handActivationPermission;
     return { ...point, link: { ...link,
       effect: resolve(link.effect, ['lifecycle', 'link', 'effect']),

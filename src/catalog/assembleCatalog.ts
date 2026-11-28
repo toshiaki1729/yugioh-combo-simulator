@@ -39,9 +39,13 @@ function checkAuthoredFacts(card: CardDefinition, data: CardData | undefined): C
   return diagnostics;
 }
 
-function createBaseDefinition(data: CardData, revision: string): CardDefinition {
+function createBaseDefinition(
+  data: CardData, cardDb: ReturnType<typeof createCardDb>,
+): CardDefinition {
   const attributes: CardAttributes = { kinds: data.kinds };
-  if (data.kinds[0] === 'monster') attributes.hasCompleteMonsterTypes = false;
+  if (data.kinds[0] === 'monster') {
+    attributes.hasCompleteMonsterTypes = cardDb.specialSummonList !== null && !!data.monsterTypes;
+  }
   if (data.monsterTypes !== undefined) attributes.monsterTypes = data.monsterTypes;
   if (data.race !== undefined) attributes.race = data.race;
   if (data.attribute !== undefined) attributes.attribute = data.attribute;
@@ -50,7 +54,7 @@ function createBaseDefinition(data: CardData, revision: string): CardDefinition 
   if (data.linkArrows !== undefined) attributes.linkArrows = data.linkArrows;
   const isQuickPlaySpell = data.kinds[0] === 'spell' && data.property === 'quickPlay';
   return {
-    konamiId: data.konamiId, name: data.name, aliases: [], revision, attributes,
+    konamiId: data.konamiId, name: data.name, aliases: [], revision: cardDb.generatedAt, attributes,
     ...(isQuickPlaySpell ? { isQuickPlaySpell } : {}),
     effects: [], evidenceIds: [],
   };
@@ -74,7 +78,7 @@ export function assembleCatalog(
     }
     const data = cardDb.getCard(konamiId);
     if (data) {
-      cards.push(createBaseDefinition(data, cardDb.generatedAt));
+      cards.push(createBaseDefinition(data, cardDb));
       requested.set(konamiId, { source: 'base', hasEffectDefinitions: false });
     } else {
       const code = 'missing-requested-card';

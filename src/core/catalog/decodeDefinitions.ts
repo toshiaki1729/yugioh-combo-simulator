@@ -10,6 +10,7 @@ import {
 } from '../decoding/vocabulary';
 import { decodeCardAttributes, zone } from '../state/decodeCards';
 import { decodeEvidence } from './decodeEvidence';
+import { decodeOptionLabels } from './decodeOptionLabels';
 import { decodeTiming, fieldZones } from './decodeTiming';
 import type {
   CardDefinition, Catalog, ChoiceDefinition, ClauseAction, Condition, EffectClause,
@@ -69,7 +70,8 @@ const decodeClauseAction: Decoder<ClauseAction> = byPresence('requiredField', ob
 const actionKind = literals(...Object.keys(actions) as (keyof typeof actions)[]);
 const cardChoice = { ...selected, minimum: readCount, maximum: readCount };
 const choice = variants('kind', { key: readString }, {
-  cards: cardChoice, targets: cardChoice, option: { optionKeys: strings },
+  cards: cardChoice, targets: cardChoice, option: { optionKeys: strings,
+    optionLabels: optional(decodeOptionLabels) },
   declareName: { selector: optional(object({ attributes: optional(decodeCardAttributes),
     konamiIds: optional(array(readPositive)), relation: optional(literals('effectSource')) })),
     distinctWithin: optional(readString),
@@ -81,6 +83,11 @@ const decodeChoiceDefinition: Decoder<ChoiceDefinition> = (input, path = []) => 
   const result = choice(input, path);
   if (!result.ok) return result;
   const value = result.value;
+  if (value.kind === 'option') {
+    const keys = Object.keys(value.optionLabels ?? {});
+    const extra = keys.find(key => !value.optionKeys.includes(key));
+    if (extra !== undefined) return fail('unexpected-field', [...path, 'optionLabels', extra]);
+  }
   if ('maximum' in value && value.maximum < value.minimum) {
     return fail('choice-bounds', [...path, 'maximum'], String(value.minimum));
   }
