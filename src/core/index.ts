@@ -13,6 +13,8 @@ export { classifyLinkResolution } from './history/advanceLifecycle';
 export { describeNegation } from './history/historyMessages';
 export { checkActivationTargets } from './history/activationTargets';
 export { checkSelector } from './judgment/checkSelector';
+export { nameDiagnosticCard } from './judgment/nameDiagnosticCard';
+export { getKnownCardName } from './state/cardProperties';
 export { matchesSummonMethod } from './operations/restrictions';
 export { getDeckRemoval, readClausePrerequisite, canRecordFailure, getConfirmedSetViewer }
   from './history/searchResults';

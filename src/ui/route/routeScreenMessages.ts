@@ -70,7 +70,6 @@ export const routeScreenMessages = {
   summaryLegend: '記録する内容',
   selectOne: 'どれか 1 つを選んでください。',
   // コアの理由は内部の個体 ID を含むため、「使わない」の手札には画面用の文を出す。
-  reservedHand: '「使わない」と指定した手札のため、使えません。',
   movesHeading: '手順',
   noMoves: 'まだ手順はありません',
   judgment: (status: JudgmentStatus) => `判定: ${status}`,

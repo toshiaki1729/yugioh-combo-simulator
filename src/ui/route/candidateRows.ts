@@ -26,17 +26,14 @@ export interface RowContext {
 }
 
 const matchRanks = { matches: 0, informationMissing: 1, doesNotMatch: 2 } as const;
-const reservedCodes: readonly string[] = [
-  'reserved-hand-choice', 'reserved-hand-cost', 'reserved-summon-material',
-];
 // 下書きが識別子だけを渡す候補の表示名。
 const fixedLabels: Partial<Record<DraftQuestion['kind'], Record<string, string>>> = {
   clauseStatus: questionMessages.clauseStatuses, recipient: questionMessages.players,
 };
 
-/** 下書きやコアが受け付けなかった理由。「使わない」の手札は内部 ID を出さない文に置き換える。 */
-export function describeDraftReason({ code, reason }: Pick<Diagnostic, 'code' | 'reason'>) {
-  return reservedCodes.includes(code) ? messages.reservedHand : reason;
+/** フォームと候補の行に、下書きが返した理由をそのまま表示する。 */
+export function describeDraftReason({ reason }: Pick<Diagnostic, 'code' | 'reason'>) {
+  return reason;
 }
 
 /** ゾーンと枠の番号（1 始まり）で、カードの今の場所を示す。 */

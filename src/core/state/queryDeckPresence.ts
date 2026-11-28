@@ -5,10 +5,11 @@ import type { CardIdentity, CardInstance } from './cards';
 import type { GameState } from './gameState';
 import { getLayouts } from './identityLayouts';
 import { matchInstances } from './instanceAssignments';
-import { matchCardAttributes } from './cardProperties';
+import { getKnownCardName, matchCardAttributes } from './cardProperties';
 
 const messages = {
-  'deck-presence-unknown': (name: string) => `デッキに残る「${name}」の枚数が分かりません。`,
+  'deck-presence-unknown': (name?: string) => name ? `「${name}」がデッキに何枚残っているか分かりません。`
+    : '指定したカードがデッキに何枚残っているか分かりません。',
 };
 
 /** 指定したプレイヤーから見て、メインデッキにその名前が残っているか。 */
@@ -18,10 +19,9 @@ export type DeckPresence = { presence: 'present' | 'absent' }
 /** 各割り当てについて、全コピーが同時にデッキの外にあり得るかを調べる。 */
 export function queryDeckPresence(
   state: GameState, konamiId: number, catalog: Catalog, player: Player = 'self',
-  viewer: Player = player,
+  viewer: Player = player, cardName?: string,
 ): DeckPresence {
   const owner = state.players[player];
-  const definition = catalog.cards.find(card => card.konamiId === konamiId);
   const registration = owner.registeredDeck;
   const isExact = registration?.registration === 'full' || registration?.entries.main.some(entry =>
     'konamiId' in entry && entry.konamiId === konamiId && 'certainty' in entry
@@ -57,6 +57,6 @@ export function queryDeckPresence(
   if (!canBeAbsent) return { presence: 'present' };
   const code = 'deck-presence-unknown';
   return { presence: 'undetermined', status: '情報不足', diagnostic: { code,
-    detail: String(konamiId), reason: messages[code](definition?.name ?? `CID ${konamiId}`),
+    detail: String(konamiId), reason: messages[code](getKnownCardName(catalog, konamiId, cardName)),
     path: ['players', player, 'deckKnowledgeByViewer', viewer] } };
 }

@@ -51,9 +51,12 @@ export function checkPlayerDescription(state: GameState, node: ExecutableNode, c
   const name = identity?.kind === 'known'
     ? catalog.cards.find(row => row.konamiId === identity.konamiId)?.name : undefined;
   const subject = name ?? source?.instanceId ?? node.id;
+  const cardSubject = name && identity?.kind === 'known' && name !== String(identity.konamiId)
+    ? `「${name}」` : undefined;
   const mode = node.processing;
   if (mode.mode !== 'manual') {
-    return failNode('description-needs-manual', node.id, ['processing'], subject);
+    return failNode('description-needs-manual', node.id, ['processing'], subject, undefined,
+      cardSubject);
   }
   if (mode.manualClauses || mode.manualPermission || link?.handActivationPermission
     || link?.grantSource || node.versions.definitions.length || node.clauses.some(c => c.effect)) {
@@ -65,7 +68,7 @@ export function checkPlayerDescription(state: GameState, node: ExecutableNode, c
   for (const [i, clause] of node.clauses.entries()) {
     const index = clause.operations.findIndex(op => op.kind === 'applyRestriction');
     if (index >= 0) return failNode('description-restriction', node.id,
-      ['clauses', i, 'operations', index], subject, clause.clauseKey);
+      ['clauses', i, 'operations', index], subject, clause.clauseKey, cardSubject);
   }
   if (point.kind === 'resolve' || !source) return;
   const path = point.kind === 'procedure' ? ['lifecycle', 'description', 'source']

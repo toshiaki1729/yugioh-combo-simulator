@@ -108,7 +108,7 @@ it('stops a search for an unregistered card with the reason and keeps the activa
   await user.click(screen.getByRole('radio', { name: '上級' }));
   await user.click(button('次へ'));
   expect(getProblem()).toBe(
-    'デッキに「上級」が残っているか分かりません。このカードをデッキに登録すると、サーチできます。');
+    '「上級」がデッキに何枚残っているか分かりません。このカードをデッキに登録すると、サーチできます。');
   expect(screen.getByRole('radio', { name: '上級' })).toBeChecked();
   expect(getMoveSummaries()).toEqual(['下級の①の効果を発動しました。']);
   expect(getChainRows()).toEqual(['チェーン 1: 下級の①の効果']);

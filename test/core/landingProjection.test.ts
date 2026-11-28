@@ -39,6 +39,21 @@ it('projects comparison zones, material hosts, consumed usages, restrictions and
   expect(valueOf(decodeLanding(JSON.parse(JSON.stringify(landing))))).toStrictEqual(landing);
 });
 
+it('describes single and combined attribute premises on the landing and preserves free text', () => {
+  const { route } = enterRoute();
+  const [node] = route.path;
+  const premise = { kind: 'assumeAttributes', instanceId: route.state.cards[0].instanceId,
+    evidenceIds: [], assumptions: [], attributes: { attribute: 'dark' } } as const;
+  const path = [{ ...node, premises: [premise, { ...premise, attributes: { kinds: ['monster'] as const,
+    level: 4, hasCompleteMonsterTypes: false } }, { ...premise, assumptions: ['記録者の説明'] }] }];
+  expect(projectLanding({ ...route, path }, route.branch, catalog).unresolved).toEqual([
+    'このカードの属性が闇であると仮定しています。',
+    'このカードの種類がモンスターであると仮定しています。このカードのレベルが 4 であると仮定しています。'
+      + 'このカードのモンスターの種類に未確認のものがあり得ると仮定しています。',
+    '記録者の説明',
+  ]);
+});
+
 it('preserves a known name and both possible original instances of an unknown draw', () => {
   const { route } = enterRoute();
   const passed = passWindow(route);
@@ -87,7 +102,7 @@ it('projects a private transfer from each viewer and preserves both views throug
       expect(actual.possibleInstances!.self.length).toBeGreaterThan(1);
       expect(transfer.identity).toEqual({ kind: 'unresolved', candidates: actual.possibleInstances!.self });
       expect(transfer.instanceId).not.toBe(source.instanceId);
-      expect(transfer.displayName).toBe('カード名不明');
+      expect(transfer.displayName).toBe('不明なカード');
     } else {
       expect(transfer.identity).toEqual(source.identity);
     }
@@ -108,7 +123,7 @@ it('preserves the sole original instance and known attributes of an anonymous dr
   const landing = projectLanding({ ...route, state }, route.branch, catalog);
   expect(valueOf(decodeLanding(JSON.parse(JSON.stringify(landing)))).cards.at(-1)).toMatchObject({
     instanceId: 'instance:anonymous-draw', identity: { kind: 'anonymous', attributes },
-    displayName: 'カード名不明', candidateInstances: [original] });
+    displayName: '不明なカード', candidateInstances: [original] });
 });
 
 it('distinguishes an active instance negation by occurrence and duration after JSON decoding', () => {

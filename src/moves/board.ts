@@ -1,7 +1,8 @@
-import { checkReservedInstance, type CardIdentity, type GameState, type HandUse,
+import { checkReservedInstance, getKnownCardName, nameDiagnosticCard,
+  type CardIdentity, type Diagnostic, type GameState, type HandUse,
   type Location } from '../core';
 import { countDeckInventory } from './deckInventory';
-import { getAnonymousLabel, getNamedLabel } from '../opening/openingMessages';
+import { getAnonymousLabel } from '../opening/openingMessages';
 import { moveMessages } from './moveMessages';
 import type { RouteSession } from './routeSession';
 
@@ -9,11 +10,19 @@ type Card = GameState['cards'][number];
 type CardNames = Pick<RouteSession, 'catalog' | 'getCard'>;
 
 /** 定義名を優先し、無名枠・抽選結果も区別して表示する。 */
-export function getBoardCardName({ catalog, getCard }: CardNames, identity: CardIdentity) {
+export function getBoardCardName({ catalog, getCard }: CardNames, identity: CardIdentity,
+  fallback: string = moveMessages.unknown) {
   if (identity.kind === 'anonymous') return getAnonymousLabel(identity.attributes);
-  if (identity.kind === 'unresolved') return moveMessages.unknown;
-  return catalog.cards.find(card => card.konamiId === identity.konamiId)?.name
-    ?? getNamedLabel(identity.konamiId, getCard);
+  if (identity.kind === 'unresolved') return fallback;
+  return getKnownCardName(catalog, identity.konamiId, getCard(identity.konamiId)?.name)
+    ?? fallback;
+}
+
+/** 候補や試算でも、確定した手順と同じ盤面の表示名を使う。 */
+export function describeRouteDiagnostic<T extends Diagnostic>(session: RouteSession,
+  state: GameState, diagnostic: T) {
+  return nameDiagnosticCard(diagnostic, state, session.catalog,
+    identity => getBoardCardName(session, identity));
 }
 
 /** 所在には枠・表示形式・素材の重ね先を含める。 */

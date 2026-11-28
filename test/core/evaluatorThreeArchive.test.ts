@@ -12,6 +12,10 @@ it('replays both frozen evaluator-3 Zoodiac branches to their recorded landings'
     const branch = valueOf(entry);
     const replay = valueOf(replayBranch(archive, branch, catalog));
     const historical = archive.nodes.map(node => valueOf(node.historical)).find(view => view.nodeId === branch.tip)!;
-    expect(projectLanding(replay, archive.index.baseline, catalog)).toEqual(getArchivedLanding(historical, branch));
+    const stored = getArchivedLanding(historical, branch)!;
+    expect(stored.cards.filter(card => card.displayName === 'カード名不明')).toHaveLength(4);
+    const cards = stored.cards.map(card => card.displayName === 'カード名不明'
+      ? { ...card, displayName: '不明なカード' } : card);
+    expect(projectLanding(replay, archive.index.baseline, catalog)).toEqual({ ...stored, cards });
   }
 });

@@ -26,7 +26,7 @@ it('keeps a departed Xyz host editable until its material has been sent to the g
   const destroy = [select('move'), select('destroy'), select('effect'), select(host.instanceId), select('graveyard')];
   const partial = readMoveDraft(route, procedure(route, ...destroy));
   expect(partial).toMatchObject({ kind: 'question', question: { kind: 'manualClause',
-    diagnostic: { code: 'material-host-left' }, notice: expect.stringContaining(material.instanceId) } });
+    diagnostic: { code: 'material-host-left', detail: material.instanceId }, notice: expect.stringContaining('下級') } });
   expect(partial.preview.state.cards.find(row => row.instanceId === host.instanceId)?.location).toEqual(graveyard);
   expect(commitMoveDraft(route, procedure(route, ...destroy, ...finish)))
     .toMatchObject({ kind: 'refusal', diagnostic: { code: 'material-host-left' } });

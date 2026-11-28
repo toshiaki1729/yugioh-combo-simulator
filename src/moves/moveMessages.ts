@@ -1,8 +1,9 @@
-import type { Diagnostic } from '../core';
+import { routeMessages, type Diagnostic } from '../core';
 
 /** 手順の操作、確認できた範囲、入力を止めた理由を画面と記録で共有する。 */
 export const moveMessages = {
-  unknown: '不明なカード',
+  unknown: routeMessages['unknown-card-name'],
+  landingRecordInvalid: '手順の記録を読み込めないため、着地点を記録できません。',
   unjudged: '自動判定未対応',
   drawMode: { draw: '引いたカードを指定する', banishTop: '除外するカードを指定する',
     unknown: '不明のままにする' },
@@ -27,7 +28,7 @@ export const moveMessages = {
     'manual-basis-empty': () => '「根拠」を入力してください。',
     'draft-link-missing': () => '解決する効果のリンクが見つかりません。',
     'draft-definition-missing': () => 'この効果の定義が見つかりません。',
-    'draft-option-labels': (keys: string) => `効果定義の選択肢（${keys}）に、区別できる表示名を付けてください。`,
+    'draft-option-labels': () => '効果の選択肢を区別できません。効果の定義に、それぞれの選択肢の表示名を付けてください。',
   },
   activate: (name: string, label: string | null) =>
     `${name}の${label ? label + 'の' : ''}効果を発動しました。`,
@@ -42,8 +43,7 @@ export const moveMessages = {
   closeChain: 'チェーンの処理が終わりました。',
   deckSlotUnknown: (name: string) => `デッキに「${name}」の枠が残っているか分かりません。`,
   deckAbsent: (name: string) => `デッキに「${name}」は残っていません。`,
-  deckUnknown: (name: string) =>
-    `デッキに「${name}」が残っているか分かりません。このカードをデッキに登録すると、サーチできます。`,
+  deckRegistrationHint: 'このカードをデッキに登録すると、サーチできます。',
   normal: (name: string) => `${name}を通常召喚しました。`,
   monsterSet: (name: string) => `${name}を裏側守備表示でセットしました。`,
   spellTrapSet: (name: string) => `${name}をセットしました。`,
@@ -64,12 +64,12 @@ export const moveMessages = {
     'empty-route': '手順を 1 つ以上入力してください。',
     'chain-open': 'チェーンを最後まで解決してください。',
     'trigger-pending': '先に、発動順を指定した誘発効果を発動してください。',
-    'procedure-source': (name: string) => `${name}の種類または所在が、この手順に合いません。`,
+    'procedure-source': (name: string) => `${name || 'このカード'}の種類または所在が、この手順に合いません。`,
     'set-kind-unknown': (name: string) => `${name}が魔法・罠カードか分かりません。`,
-    'material-source': '素材またはリリースするカードは、自分のモンスターゾーンから選んでください。',
+    'material-source': (name: string) => `「${name}」は素材またはリリースに使えません。自分のモンスターゾーンのカードを選んでください。`,
     'tribute-count': (name: string) => `${name}のレベルに合う数のモンスターをリリースしてください。`,
     'set-zone': (name: string) => `${name}の種類に合うセット先を選んでください。`,
-    'link-position': 'リンクモンスターは攻撃表示で召喚してください。',
+    'link-position': (name: string) => `「${name}」はリンクモンスターのため、攻撃表示で召喚してください。`,
   },
 } as const;
 

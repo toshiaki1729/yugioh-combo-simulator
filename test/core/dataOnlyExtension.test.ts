@@ -104,7 +104,7 @@ it('rejects a two-card search in Japanese and accepts the same archive when only
   const { archive, selectedIds } = recordSearch(expanded, 2);
   expect(replayBranch(archive, archive.index.baseline, catalog)).toMatchObject({
     ok: false, diagnostic: { code: 'clause-quantity-invalid', nodeId: 'node:resolve-search', clauseKey: 'search',
-      reason: '節「search」で記録した数が効果で指定された範囲に収まりません。' },
+      reason: 'この手順で記録した数が、効果で指定された範囲に収まりません。' },
   });
   const route = valueOf(replayBranch(archive, archive.index.baseline, expanded));
   for (const id of selectedIds) {

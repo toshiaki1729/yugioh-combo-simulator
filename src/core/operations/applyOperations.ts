@@ -8,6 +8,7 @@ import { checkDescribedSource } from '../manual/playerDescribed';
 import { expireRestriction, startRestriction } from './restrictions';
 import type { ChainLink } from '../history/chain';
 import type { Diagnostic, Judgment } from '../judgment/judgment';
+import { nameDiagnosticCard } from '../judgment/nameDiagnosticCard';
 import type { GameState } from '../state/gameState';
 import { isField, matchesOccurrence } from '../state/locations';
 import { checkOpeningReservations, checkReservedCost } from './moveRules';
@@ -199,16 +200,18 @@ export function applyOperations(
 ): OperationResult {
   const draft = { ...state, players: { ...state.players } };
   const operationPath = context.path ?? ['operations'];
+  function refuse(issue: OperationFailure, path?: Diagnostic['path']): OperationFailure {
+    const diagnostic = nameDiagnosticCard(issue.diagnostic, draft, context.catalog);
+    return { ...issue, diagnostic: path ? { ...diagnostic, nodeId: context.nodeId, path }
+      : diagnostic };
+  }
   const pending = state.chain?.links.filter(entry => entry.status !== 'resolved').at(-1)?.link;
   const effectLink = getPreviewEffectLink(draft, context, pending);
-  if (effectLink && 'ok' in effectLink) return effectLink;
+  if (effectLink && 'ok' in effectLink) return refuse(effectLink);
   if (context.activation && !context.phase) context = { ...context, phase: 'activation' };
   const link = context.activation?.link ?? pending;
   const reserved = checkOpeningReservations(draft, operations, effectLink);
-  if (reserved) {
-    return { ...reserved, diagnostic: { ...reserved.diagnostic, nodeId: context.nodeId,
-      path: [...operationPath, ...reserved.diagnostic.path] } };
-  }
+  if (reserved) return refuse(reserved, [...operationPath, ...reserved.diagnostic.path]);
   const entries: FieldEntryContext = { records: [], phase: context.phase };
   let judgment;
   for (const [index, operation] of operations.entries()) {
@@ -216,19 +219,16 @@ export function applyOperations(
       ?? applyOperation(draft, operation, context.catalog, link, context, state.cards,
         true, entries);
     const path = [...operationPath, index];
-    if (failure) {
-      const diagnostic = failure.diagnostic;
-      return { ...failure, diagnostic: { ...diagnostic, nodeId: context.nodeId,
-        path: [...path, ...diagnostic.path] } };
-    }
+    if (failure) return refuse(failure, [...path, ...failure.diagnostic.path]);
     if (operation.kind === 'move' && operation.replacedBy) {
       judgment = describeReplacement(operation, context.nodeId, path);
+      judgment.finding = nameDiagnosticCard(judgment.finding, draft, context.catalog);
     }
   }
   const missing = checkFieldEntries(draft, state.cards, context.catalog, entries);
-  if (missing) return { ...missing, diagnostic: { ...missing.diagnostic, nodeId: context.nodeId,
-    path: operationPath } };
+  if (missing) return refuse(missing, operationPath);
   judgment ??= judgeFieldEntries(entries, context.nodeId, context.catalog);
-  return checkRemainingMaterials(draft, operationPath, context.nodeId)
-    ?? { ok: true, value: draft, ...(judgment && { judgment }) };
+  const orphan = checkRemainingMaterials(draft, operationPath, context.nodeId);
+  if (orphan) return refuse(orphan);
+  return { ok: true, value: draft, ...(judgment && { judgment }) };
 }

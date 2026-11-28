@@ -11,7 +11,8 @@ import { DEFAULT_LANDING_VIEWER } from './route';
 import { describeAttributePremise, routeMessages } from './routeMessages';
 import type { ExecutableNode } from '../history/history';
 
-function projectCards(state: GameState, catalog: Catalog, viewer: Player) {
+function projectCards(state: GameState, catalog: Catalog, viewer: Player,
+  getCardName?: (konamiId: number) => string | undefined) {
   const cards: LandingCard[] = [];
   const originals = state.identitySources ?? state.cards;
   const sources = new Map(originals.map(card => [card.instanceId, card]));
@@ -33,8 +34,9 @@ function projectCards(state: GameState, catalog: Catalog, viewer: Player) {
         && source.identity.konamiId === first.konamiId;
     })) identity = first;
     const displayName = identity.kind === 'known'
-      ? catalog.cards.find(card => card.konamiId === identity.konamiId)?.name
-        ?? `CID ${identity.konamiId}`
+      ? getCardName?.(identity.konamiId)
+        ?? catalog.cards.find(row => row.konamiId === identity.konamiId)?.name
+        ?? routeMessages['unknown-card-name']
       : routeMessages['unknown-card-name'];
     let instanceId = entry.instanceId;
     if (!isVisible && candidates.length > 1 && sources.has(instanceId)) {
@@ -75,8 +77,9 @@ export function collectPathConditions(path: readonly ExecutableNode[]) {
 
 /** 比較に使う所在と記録者の注記を取り出し、各カードの正体は指定した側の知識で示す。 */
 export function projectLanding({ state, branch, path }: ReplayedBranch, baseline: BaselineReference,
-  catalog: Catalog, viewer: Player = branch.landingViewer ?? DEFAULT_LANDING_VIEWER) {
-  const cards = projectCards(state, catalog, viewer);
+  catalog: Catalog, viewer: Player = branch.landingViewer ?? DEFAULT_LANDING_VIEWER,
+  getCardName?: (konamiId: number) => string | undefined) {
+  const cards = projectCards(state, catalog, viewer, getCardName);
   const manualNodeIds = collectManualNodeIds(path);
   const unresolved = new Set([...branch.notes?.unresolved ?? [], ...collectPathConditions(path)]);
   // 比較に含めるのは消費した回数だけ。解決待ちのリンクの仮押さえは盤面に残す。

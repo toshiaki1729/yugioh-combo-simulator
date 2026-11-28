@@ -26,7 +26,7 @@ const emptyAuthored: DecodeResult<Catalog> = { ok: true, value: { cards: [], evi
 const loadAuthored = () => emptyAuthored;
 const lockText =
   '手順を入力した後は「使わない」の切り替えができません。すべての手順を取り消すと切り替えられます。';
-const reservedReason = '「使わない」と指定した手札のため、使えません。';
+const reservedReason = '初手で「使わない」と指定した「試験の下級」は、この手順には使えません。';
 // Tab だけで登録から展開まで通すため、既定の 5 秒では足りない。
 const KEYBOARD_TEST_TIMEOUT = 40_000;
 

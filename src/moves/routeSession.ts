@@ -8,6 +8,7 @@ import type { CardLookup } from '../deck';
 import { refuseOpening } from '../opening/openingMessages';
 import { isSameDeckVersion } from '../opening/recordedOpening';
 import { moveMessages } from './moveMessages';
+import { getBoardCardName } from './board';
 
 /** 共通の初手、確定した経路と、操作単位の取り消し位置。 */
 export interface RouteSession {
@@ -106,7 +107,8 @@ export function startActionRecording(session: RouteSession) {
       clauses: [], usageTransitions: [], premises: [], memo: [], ...fields,
       id, parentId, lifecycle, phase: 'main1',
       versions: { rules: '1', evaluator: CURRENT_EVALUATOR_VERSION, definitions } };
-    return applyNode(before, input, session.catalog, 'commit');
+    return applyNode(before, input, session.catalog, 'commit',
+      identity => getBoardCardName(session, identity));
   }
   function record(id: NodeId, fields: ReturnType<ActionStep>) {
     const { summary, checked } = fields;

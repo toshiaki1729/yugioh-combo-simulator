@@ -23,13 +23,13 @@ export function* checkDeckPresence(frame: DraftFrame & { actor: Player }, konami
   const { catalog } = frame.session;
   const name = findDraftCardName(frame.session, konamiId);
   if (!name) return yield* stopDraft(draftProblem(frame, 'draft-answer-invalid'));
-  const result = queryDeckPresence(frame.state, konamiId, catalog, player, frame.actor);
+  const result = queryDeckPresence(frame.state, konamiId, catalog, player, frame.actor, name);
   if (result.presence === 'present') return;
   if (result.presence === 'undetermined') {
     const registered = frame.state.players[player].registeredDeck?.entries.main
       .some(entry => 'konamiId' in entry && entry.konamiId === konamiId);
     return yield* stopDraft({ ...result.diagnostic, status: result.status,
-      reason: registered ? result.diagnostic.reason : moveMessages.deckUnknown(name) });
+      reason: result.diagnostic.reason + (registered ? '' : moveMessages.deckRegistrationHint) });
   }
   return yield* stopDraft({ code: 'deck-card-absent', status: '条件を満たさない',
     detail: String(konamiId), path: ['players', player], reason: moveMessages.deckAbsent(name) });

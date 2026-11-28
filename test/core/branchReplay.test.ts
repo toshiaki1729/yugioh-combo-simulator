@@ -52,7 +52,7 @@ it('opens a synthetic deck, commits an activation, forks at its response window,
   expect(normal.cards.filter(card => card.use === 'reserved')).toHaveLength(3);
   expect(normal.cards.filter(card => card.use === 'available')).toHaveLength(3);
   const drawn = normal.cards.find(card => card.instanceId === 'instance:drawn');
-  expect(drawn).toMatchObject({ displayName: 'カード名不明', identity: { kind: 'unresolved',
+  expect(drawn).toMatchObject({ displayName: '不明なカード', identity: { kind: 'unresolved',
     candidates: entries.openings[0].remaining.main.map(card => card.instanceId) } });
   expect(interrupted.cards).toHaveLength(6);
   expect(interrupted.cards.find(card => card.instanceId === 'instance:answer')).toMatchObject({

@@ -106,10 +106,11 @@ export function commitOpenAction(session: RouteSession, step: ActionStep) {
 /** 入力済みの個体・素材・枠を照合し、召喚・セットの操作を組み立てる。 */
 export function prepareBareProcedure(session: RouteSession, answer: BareProcedure) {
   const card = session.state.cards.find(entry => entry.instanceId === answer.card);
-  const name = card ? getBoardCardName(session, card.identity) : answer.card;
+  const sourceName = card ? getBoardCardName(session, card.identity, '') : '';
   if (!card || !matchesProcedureSource(session, answer.kind, card)) {
-    return refuseMove('procedure-source', ['card'], name);
+    return refuseMove('procedure-source', ['card'], sourceName);
   }
+  const name = sourceName || moveMessages.unknown;
   const materials: Card[] = [];
   if (answer.kind === 'spellTrapSet') {
     if (readCardProperties(card.identity, session.catalog).isMonster !== false) {
@@ -122,7 +123,9 @@ export function prepareBareProcedure(session: RouteSession, answer: BareProcedur
     for (const id of answer.materials) {
       const material = session.state.cards.find(entry => entry.instanceId === id);
       if (!material || !isProcedureMaterial(material)) {
-        return refuseMove('material-source', ['materials']);
+        const materialName = material ? getBoardCardName(session, material.identity)
+          : moveMessages.unknown;
+        return refuseMove('material-source', ['materials'], materialName);
       }
       materials.push(material);
     }
@@ -133,7 +136,7 @@ export function prepareBareProcedure(session: RouteSession, answer: BareProcedur
       }
     }
     if (answer.kind === 'link' && answer.position !== 'attack') {
-      return refuseMove('link-position', ['position']);
+      return refuseMove('link-position', ['position'], name);
     }
   }
   return { ok: true, value: buildProcedure(session, answer, card, materials, name) } as const;

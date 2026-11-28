@@ -54,7 +54,7 @@ export function describeDraftOptions(effect: EffectDefinition, choice: Option) {
     const code = 'draft-option-labels';
     return { ok: false, diagnostic: { code, path: ['choices', choice.key],
       detail: ambiguous.join(', '),
-      reason: moveMessages.draftProblems[code](ambiguous.join('、')) } } as const;
+      reason: moveMessages.draftProblems[code]() } } as const;
   }
   return { ok: true, value: rows } as const;
 }

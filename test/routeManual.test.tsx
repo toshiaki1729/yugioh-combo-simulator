@@ -207,7 +207,7 @@ it('refuses a 「使わない」 card and a second Normal Summon, and removes th
     await answerWithKeyboard(user, '捨てる');
     await answerWithKeyboard(user, 'コスト');
     await answerAfterSearch(user, '魔法手札');
-    expect(getProblem()).toBe('「使わない」と指定した手札のため、使えません。');
+    expect(getProblem()).toBe('初手で「使わない」と指定した「魔法」は、コストに使えません。');
     expect(getLegend()).toBe('コストとして捨てるカードを選んでください');
     await tabUntil(user, '戻る');
     await user.keyboard('{Enter}');

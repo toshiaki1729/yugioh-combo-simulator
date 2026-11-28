@@ -7,69 +7,73 @@ const hiddenZones: Record<string, string> = {
   hand: '手札', deck: 'デッキ', extra: 'エクストラデッキ', side: 'サイドデッキ',
 };
 
+/** カード名が分かる場合は、その名前を理由に使う。 */
+export const historyCardMessages = {
+  'description-needs-manual': (card: string) => `${card}についてプレイヤーが記述した効果や手順は、手動処理で記録してください。`,
+  'description-restriction': (card: string) => `${card}の手動処理では新しい制約を追加できません。`,
+  'future-set-turn': (card: string) => `${card}をセットしたターンが現在のターンより後になっています。`,
+  'set-slot-invalid': (card: string) => `セットした${card}は、同じゾーンで表側にして発動してください。`,
+  'set-turn-invalid': (card: string) => `${card}はセットしたターンには発動できません。`,
+  'set-turn-unknown': (card: string) => `${card}をセットしたターンが分かりません。`,
+  'grant-source-missing': (card: string) => `${card}に効果を与えたカードを指定してください。`,
+  'declaration-repeated': (card: string) => `${card}の名前は、この期間にすでに宣言しています。`,
+  'target-occurrence-mismatch': (card: string) => `${card}の所在または場に出た時点が、対象に選んだときの記録と合いません。`,
+  'target-occurrence-unknown': (card: string) => `${card}が対象に選ばれてから場に残り続けたかを記録から確認できません。`,
+  'assumption-invalid': (card: string) => `${card}の仮定には、既知の情報と両立する属性と出典を指定してください。`,
+  'chain-cleanup-unbound': (card: string) => `${card}の移動が、チェーン終了時に必要な移動と合いません。`,
+  'chain-cleanup-missing': (card: string) => `チェーン終了時に場を離れる${card}の移動を記録してください。`,
+  'history-card-missing': (card: string) => `${card}をこのルートの記録で確認できません。`,
+  'source-mismatch': (card: string) => `${card}の所在または発動するプレイヤーが、記録と合いません。`,
+  'premise-card-invalid': (card: string) => `前提に追加する${card}の所在と、記録に同じカードがないかを確認してください。`,
+};
+
 const messages = {
-  'description-needs-manual': (name: string) => `「${name}」についてプレイヤーが記述した効果や手順は、手動処理で記録してください。`,
+  ...historyCardMessages,
   'description-processed': () => 'プレイヤーが手動で処理しました。',
-  'description-restriction': (name: string) => `「${name}」の手動処理では新しい制約を追加できません。`,
   'description-placement': () => '発動する魔法・罠カードを、自分の魔法＆罠ゾーンかフィールドゾーンに表側で置いてください。',
-  'permission-condition-unmet': (id: string) => `手順（${id}）は、速攻魔法を手札から発動できる条件を満たしていません。`,
-  'permission-condition-manual': (id: string) => `手順（${id}）で速攻魔法を手札から発動できるかは、根拠を確認して手動で記録してください。`,
+  'permission-condition-unmet': () => 'この手順では、速攻魔法を手札から発動できる条件を満たしていません。',
+  'permission-condition-manual': () => 'この手順で速攻魔法を手札から発動できるかは、根拠を確認して手動で記録してください。',
   'permission-zone-unknown': (zone: string) => `発動条件を確認するには、${hiddenZones[zone]}にあるカードの情報が必要です。`,
-  'future-set-turn': (id: string) => `カード（${id}）をセットしたターンが現在のターンより後になっています。`,
-  'set-slot-invalid': (id: string) => `セットされたカード（${id}）は、同じゾーンで表側にして発動してください。`,
-  'set-turn-invalid': (id: string) => `カード（${id}）はセットしたターンには発動できません。`,
-  'set-turn-unknown': (id: string) => `カード（${id}）をセットしたターンが分かりません。`,
-  'response-source-invalid': (id: string) => `手順（${id}）では応答できません。直前の効果を発動したカードの所在と表示形式を確認してください。`,
-  'grant-source-missing': (id: string) => `カード（${id}）に効果を与えたカードを指定してください。`,
-  'manual-required': (key: string) => `節「${key}」は手動処理で結果を記録してください。`,
-  'manual-record-invalid': (id: string) => `手順（${id}）の手動処理を確認できません。確定した手順、選んだ内容、根拠を確認してください。`,
-  'manual-clause-mismatch': (id: string) => `手順（${id}）で手動処理した節が効果の定義と合いません。`,
-  'turn-end-invalid': (id: string) => `手順（${id}）でターンを終了できません。手番と未処理の応答を確認してください。`,
-  'usage-transition-invalid': (id: string) => `手順（${id}）の使用回数を変更できません。使用した効果と予約元、変更のタイミングを確認してください。`,
-  'usage-limit-reached': (key: string) => `使用回数の制限「${key}」に達しています。`,
-  'declaration-repeated': (id: string) => `カード名（CID ${id}）はこの期間にすでに宣言しています。`,
-  'target-occurrence-mismatch': (id: string) => `カード（${id}）の所在かフィールドに出た時点が、対象に選んだときの記録と合いません。`,
-  'target-occurrence-unknown': (id: string) => `カード（${id}）が対象に選ばれてからフィールドに残り続けたかを記録から確認できません。`,
-  'definition-pin-mismatch': (key: string) => `効果「${key}」の参照先が、手順に記録した定義の版と一致しません。`,
-  'procedure-not-evaluated': (id: string) => `手順（${id}）で召喚の条件を満たすかどうかは、自動で判定していません。`,
-  'binding-complete': (id: string) => `手順（${id}）の選択と処理が効果の定義に合っています。`,
-  'binding-unsupported': (key: string) => `節「${key}」の処理は自動で判定していません。`,
-  'definition-missing': (key: string) => `効果「${key}」の参照先の版を確認できません。`,
-  'definition-ambiguous': (key: string) => `効果「${key}」の現行版が複数あり、再確認に使う版を特定できません。`,
-  'clause-unbound': (key: string) => `節「${key}」はこの効果の定義にありません。`,
-  'clause-missing': (key: string) => `必須の節「${key}」の結果を記録してください。`,
-  'clause-repeated': (key: string) => `節「${key}」の結果が重複しています。`,
-  'clause-choice-invalid': (key: string) => `節「${key}」の選択項目か選んだ内容が定義と合いません。`,
-  'choice-not-recorded': (key: string, clauseKey?: string) =>
-    `節「${clauseKey}」を再確認するには、選択項目「${key}」で選んだ内容が必要です。`,
-  'clause-quantity-invalid': (key: string) => `節「${key}」で記録した数が効果で指定された範囲に収まりません。`,
-  'clause-operation-invalid': (key: string) => `節「${key}」の操作が効果で指定された処理と合いません。`,
-  'effect-timing-invalid': (id: string, clauseKey?: string) => clauseKey
-    ? `手順（${id}）のフェイズでは節「${clauseKey}」を適用できません。`
-    : `手順（${id}）では、この効果を発動するタイミングを満たしません。`,
-  'assumption-invalid': (id: string) => `カード（${id}）の仮定には、既知の情報と両立する属性と出典を指定してください。`,
-  'invalid-link-window': (id: string) => `手順（${id}）の応答の機会が、チェーンまたは直前の手順の記録と合いません。`,
-  'chain-cleanup-unbound': (id: string) => `カード（${id}）の移動が、チェーン終了時に必要な移動と合いません。`,
-  'pass-actor-invalid': (id: string) => `手順（${id}）で最後にパスしたプレイヤーが応答の順番と合いません。`,
-  'chain-cleanup-missing': (id: string) => `チェーン終了時に場を離れるカード（${id}）の移動を記録してください。`,
-  'history-prefix-invalid': (id: string) => `手順（${id}）がこのルートの直前の手順につながっていません。`,
-  'history-phase-invalid': (id: string) => `手順（${id}）のフェイズが現在の盤面と合いません。`,
-  'window-mismatch': (id: string) => `手順（${id}）で指定した応答の機会が現在の盤面と合いません。`,
-  'link-mismatch': (id: string) => `チェーンリンク（${id}）の発動記録が現在のチェーンと合いません。`,
-  'resolution-order-invalid': (id: string) => `チェーンリンク（${id}）は今は解決できません。最後に発動したリンクから順に処理してください。`,
-  'chain-close-invalid': (id: string) => `チェーン（${id}）の終了を記録できません。チェーンの識別子と未処理のリンクを確認してください。`,
-  'trigger-order-invalid': (id: string) => `手順（${id}）が同時に発動する効果の記録順と合いません。`,
-  'history-card-missing': (id: string) => `カード（${id}）をこのルートの記録で確認できません。`,
-  'source-mismatch': (id: string) => `カード（${id}）の所在か発動するプレイヤーが記録と合いません。`,
-  'premise-card-invalid': (id: string) => `前提に追加するカード（${id}）の識別子か所在を確認してください。`,
-  'premise-unsupported': (id: string) => `手順（${id}）に記録された前提の再生にはまだ対応していません。`,
-  'clause-phase-invalid': (key: string) => `節「${key}」をこの時点で処理することはできません。`,
-  'clause-outcome-invalid': (key: string) => `節「${key}」の結果と、記録した理由・選択・操作が合いません。`,
-  'activation-not-evaluated': (id: string) => `手順（${id}）の発動条件は自動で判定していません。`,
-  'clause-applied': (key: string) => `節「${key}」を適用しました。`,
-  'link-activation-negated': (id: string) => `チェーンリンク（${id}）の発動が無効になりました。`,
-  'link-effect-negated': (id: string) => `チェーンリンク（${id}）の効果が無効になりました。`,
-  'instance-effects-negated': (id: string) => `発動元のカードの効果が無効のため、チェーンリンク（${id}）の効果を適用しませんでした。`,
+  'response-source-invalid': () => 'この手順では応答できません。直前の効果を発動したカードの所在と表示形式を確認してください。',
+  'manual-required': () => 'この効果には自動で処理できない部分があります。その部分の結果を手動処理で記録してください。',
+  'manual-record-invalid': () => 'この手順の手動処理を確認できません。記録した手順と「何をしたか」「根拠」を確認してください。',
+  'manual-clause-mismatch': () => 'この手順で手動処理した部分が、効果の定義と合いません。',
+  'turn-end-invalid': () => 'この手順でターンを終了できません。手番と未処理の応答を確認してください。',
+  'usage-transition-invalid': () => 'この手順で使用回数を変更できません。使った効果と、回数を数えるタイミングを確認してください。',
+  'usage-limit-reached': () => 'この効果は使用回数の上限に達しています。',
+  'definition-pin-mismatch': () => 'この効果の定義の版が、この手順に記録した版と一致しません。',
+  'procedure-not-evaluated': () => 'この手順で召喚の条件を満たすかどうかは、自動で判定していません。',
+  'binding-complete': () => 'この手順の選択と処理が効果の定義に合っています。',
+  'binding-unsupported': () => 'この効果の該当する部分は、自動で判定していません。',
+  'definition-missing': () => 'この手順で使う効果の定義の版を確認できません。',
+  'definition-ambiguous': () => 'この効果には現行の定義が複数あり、再確認に使う版を特定できません。',
+  'clause-unbound': () => '記録された処理が、この効果の定義にありません。',
+  'clause-missing': () => 'この効果で必要な処理の結果を記録してください。',
+  'clause-repeated': () => 'この効果の同じ処理の結果が重複しています。',
+  'clause-choice-invalid': () => 'この手順で選んだ項目かその内容が、効果の定義と合いません。',
+  'choice-not-recorded': () => 'この手順を再確認するには、効果の処理で選んだ内容の記録が必要です。',
+  'clause-quantity-invalid': () => 'この手順で記録した数が、効果で指定された範囲に収まりません。',
+  'clause-operation-invalid': () => 'この手順で記録した操作が、効果で指定された処理と合いません。',
+  'effect-timing-invalid': (_detail: string, clauseKey?: string) => clauseKey
+    ? 'この手順のフェイズでは、効果の該当する部分を適用できません。'
+    : 'この手順では、この効果を発動できません。発動のタイミングを確認してください。',
+  'invalid-link-window': () => 'この手順の応答の機会が、チェーンまたは直前の手順の記録と合いません。',
+  'pass-actor-invalid': () => 'この手順で最後にパスしたプレイヤーが応答の順番と合いません。',
+  'history-prefix-invalid': () => 'この手順は、このルートの直前の手順につながっていません。',
+  'history-phase-invalid': () => 'この手順のフェイズが現在の盤面と合いません。',
+  'window-mismatch': () => 'この手順で指定した応答の機会が現在の盤面と合いません。',
+  'link-mismatch': () => 'この手順の発動記録が現在のチェーンと合いません。',
+  'resolution-order-invalid': () => 'この手順では、選んだ効果をまだ解決できません。最後に発動した効果から順に処理してください。',
+  'chain-close-invalid': () => 'この手順ではチェーンを終了できません。処理中のチェーンと、未解決の効果を確認してください。',
+  'trigger-order-invalid': () => 'この手順は、同時に発動する効果の記録順と合いません。',
+  'premise-unsupported': () => 'この手順に記録された前提の再生にはまだ対応していません。',
+  'clause-phase-invalid': () => 'このタイミングでは、効果の該当する部分を処理できません。',
+  'clause-outcome-invalid': () => '効果の処理結果と、記録した理由・選択・操作が合いません。',
+  'activation-not-evaluated': () => 'この手順の発動条件は自動で判定していません。',
+  'clause-applied': () => '効果の該当する部分を適用しました。',
+  'link-activation-negated': () => 'この手順で解決する効果は、発動が無効になりました。',
+  'link-effect-negated': () => 'この手順で解決する効果は無効になりました。',
+  'instance-effects-negated': () => '発動元のカードの効果が無効のため、この手順では効果を適用しませんでした。',
 };
 
 const negations = {
@@ -90,13 +94,13 @@ export function describeNegation(
 ): Diagnostic {
   const code = negations[resolution];
   return { code, nodeId, detail: linkId, path: ['lifecycle', 'linkId'],
-    reason: messages[code](linkId) };
+    reason: messages[code]() };
 }
 
 /** 盤面と記録が合わない位置を、その手順の診断として返す。 */
 export function failNode(
-  code: keyof typeof messages, nodeId: NodeId, path: Diagnostic['path'], detail: string = nodeId,
-  clauseKey?: string,
+  code: keyof typeof messages, nodeId: NodeId,
+  path: Diagnostic['path'], detail: string = nodeId, clauseKey?: string, cardSubject = 'このカード',
 ): OperationFailure {
   let status: OperationFailure['status'] = 'ルール上不可能';
   if (code === 'premise-unsupported' || code === 'binding-unsupported'
@@ -111,8 +115,9 @@ export function failNode(
     || code === 'response-source-invalid') {
     status = '条件を満たさない';
   }
+  const reason = messages[code](code in historyCardMessages ? cardSubject : detail, clauseKey);
   return { ok: false, status,
-    diagnostic: { code, nodeId, path, detail, reason: messages[code](detail, clauseKey),
+    diagnostic: { code, nodeId, path, detail, reason,
       ...(clauseKey !== undefined && { clauseKey }) } };
 }
 
@@ -127,7 +132,7 @@ export function describePlayerProcessing(nodeId: NodeId, evidenceIds: readonly s
 export function describeBinding(nodeId: NodeId, evidenceIds: string[]): Judgment {
   const code = 'binding-complete';
   return { status: '合法', origin: 'recomputed', scope: 'clause', evidenceIds,
-    finding: { nodeId, code, path: ['clauses'], reason: messages[code](nodeId) } };
+    finding: { nodeId, code, path: ['clauses'], reason: messages[code]() } };
 }
 
 /** 当時の記録と別に、自動判定の範囲を返す。 */
@@ -135,10 +140,10 @@ export function describeActivation(nodeId: NodeId, isProcedure = false): Judgmen
   const code = isProcedure ? 'procedure-not-evaluated' : 'activation-not-evaluated';
   return { status: '自動判定未対応', origin: 'recomputed', scope: 'condition', evidenceIds: [],
     finding: { nodeId, code, path: isProcedure ? ['lifecycle'] : ['lifecycle', 'link'],
-      reason: messages[code](nodeId) } };
+      reason: messages[code]() } };
 }
 
 /** 旧形式で理由が省かれていても、適用した節を表示できる。 */
-export function describeAppliedClause(key: string) {
-  return messages['clause-applied'](key);
+export function describeAppliedClause(_key: string) {
+  return messages['clause-applied']();
 }

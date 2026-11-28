@@ -1,7 +1,7 @@
 import { checkSelector, getActivationSource, getRespondedLink, type ChainLink, type Diagnostic,
   type EffectDefinition, type EffectReference, type GameState, type LocatedCard, type Player,
   type Selector } from '../core';
-import { getBoardCardName } from './board';
+import { describeRouteDiagnostic, getBoardCardName } from './board';
 import { locate, cardCandidate } from './draftQuestions';
 import { moveMessages } from './moveMessages';
 import type { DraftCandidate, DraftFrame } from './draftTypes';
@@ -37,7 +37,7 @@ export function listDraftEffects(session: RouteSession, source: LocatedCard, act
         const issue = checkSelector(session.state, selector, card, session.catalog, actor, source,
           undefined, trigger ?? null);
         canGrant = issue?.status !== '条件を満たさない';
-        diagnostic = issue?.diagnostic;
+        diagnostic = issue && describeRouteDiagnostic(session, session.state, issue.diagnostic);
       }
       if (!canGrant) continue;
       const pin = pinEffect(effect);

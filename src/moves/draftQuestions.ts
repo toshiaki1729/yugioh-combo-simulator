@@ -32,8 +32,9 @@ export function cardCandidate(frame: DraftFrame, card: GameState['cards'][number
 
 /** デッキ外の宣言名も、入力と履歴の表示で同じ出典から引く。 */
 export function findDraftCardName(session: DraftFrame['session'], konamiId: number) {
-  return session.getCard(konamiId)?.name
+  const name = session.getCard(konamiId)?.name
     ?? session.catalog.cards.find(card => card.konamiId === konamiId)?.name;
+  return name === String(konamiId) ? getBoardCardName(session, { kind: 'known', konamiId }) : name;
 }
 
 /** 宣言名はデッキ外のカードも検索できる。採用する値は共通のカード ID で照合する。 */

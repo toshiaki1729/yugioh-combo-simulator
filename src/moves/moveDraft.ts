@@ -3,7 +3,7 @@ import { checkReservedInstance, findEffectDefinition, matchActivationTiming, typ
 import { walkDescribedStart, walkDescribedResolution } from './describedDraft';
 import { closeChain, openLink, passWindow, recordDefinedStep, summarizeResolution }
   from './recordEffect';
-import { getBoardCardName } from './board';
+import { describeRouteDiagnostic, getBoardCardName } from './board';
 import { moveMessages, refuseMove } from './moveMessages';
 import { walkClauses } from './clauseDraft';
 import { cardCandidate, draftProblem, locate, pick, pickOperand, stopDraft }
@@ -161,15 +161,17 @@ function evaluateDraft(session: RouteSession, draft: MoveDraft, commit: boolean,
   }
   let optionalQuestion: DraftQuestion | undefined;
   if (!step.done && 'kind' in step.value && step.value.kind === 'triggerOrder') {
-    optionalQuestion = step.value;
+    optionalQuestion = describeQuestion(frame, step.value);
     step = walk.next({ kind: 'select', ids: [] });
   }
   const preview = { state: frame.state, operations: frame.operations };
   if (!step.done) {
     if (!('kind' in step.value)) {
-      return { kind: 'refusal', diagnostic: step.value, draft, preview } as const;
+      const diagnostic = describeRouteDiagnostic(session, frame.state, step.value);
+      return { kind: 'refusal', diagnostic, draft, preview } as const;
     }
-    return { kind: 'question', question: step.value, draft, preview } as const;
+    const question = describeQuestion(frame, step.value);
+    return { kind: 'question', question, draft, preview } as const;
   }
   if (index !== draft.answers.length) {
     const diagnostic = draftProblem(frame, 'draft-answer-invalid');
@@ -177,6 +179,14 @@ function evaluateDraft(session: RouteSession, draft: MoveDraft, commit: boolean,
   }
   return { kind: 'complete', ...step.value, draft, preview,
     ...(optionalQuestion && { optionalQuestion }) } as const;
+}
+
+function describeQuestion({ session, state }: DraftFrame, question: DraftQuestion): DraftQuestion {
+  const diagnostic = question.diagnostic && describeRouteDiagnostic(session, state,
+    question.diagnostic);
+  return { ...question, ...(diagnostic && { diagnostic, notice: diagnostic.reason }),
+    candidates: question.candidates.map(row => row.diagnostic
+      ? { ...row, diagnostic: describeRouteDiagnostic(session, state, row.diagnostic) } : row) };
 }
 
 /** 同じ盤面と回答列から、次の質問・診断・完成したプレビューを再現する。 */

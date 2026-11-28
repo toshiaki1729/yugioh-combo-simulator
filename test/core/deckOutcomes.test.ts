@@ -74,7 +74,7 @@ it('distinguishes the last known copy from a private or unspecified draw', () =>
   expect(presence(shown, nameA, 'opponent').presence).toBe('absent');
   const hidden = apply(state, draw(unknown('instance:draw', ids)));
   expect(presence(hidden)).toMatchObject({ presence: 'undetermined', status: '情報不足',
-    diagnostic: { code: 'deck-presence-unknown', reason: 'デッキに残る「試験用の甲」の枚数が分かりません。' } });
+    diagnostic: { code: 'deck-presence-unknown', reason: '「試験用の甲」がデッキに何枚残っているか分かりません。' } });
   expect(presence(hidden, nameB)).toEqual({ presence: 'present' });
   expect(hidden.cards.find(card => card.instanceId === 'instance:draw')?.identity)
     .toEqual({ kind: 'unresolved', candidates: ids });

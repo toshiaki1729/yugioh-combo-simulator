@@ -2,6 +2,7 @@ import type { Catalog } from '../catalog/definitions';
 import type { Diagnostic, Judgment } from '../judgment/judgment';
 import { failOperation, type OperationFailure } from '../operations/operationMessages';
 import type { GameState } from '../state/gameState';
+import type { CardIdentity } from '../state/cards';
 import { CURRENT_EVALUATOR_VERSION } from './history';
 import type { LinkResolution } from './chain';
 import type { ClauseOutcome, ExecutableNode } from './history';
@@ -11,6 +12,7 @@ import { applyClauses } from './applyClauses';
 import type { SharedFieldPins } from './bindFieldEntries';
 import { applyPremises, hasRecordedInstance } from './applyPremises';
 import { describeNegation, failNode } from './historyMessages';
+import { nameDiagnosticCard } from '../judgment/nameDiagnosticCard';
 
 /** 当時の判定に上書きせず、解決結果と再判定を呼び出し元へ返す。 */
 type AppliedNode = {
@@ -79,21 +81,28 @@ function reduceNode(state: GameState, node: ExecutableNode, catalog: Catalog,
 
 /** 新しい手順を現行版で確定する。保存した手順は replay を指定して当時の版で再生する。 */
 export function applyNode(state: GameState, node: ExecutableNode, catalog: Catalog,
-  intent: 'commit' | 'replay' = 'commit'): NodeResult {
-  return evaluateNode(state, node, catalog, intent);
+  intent: 'commit' | 'replay' = 'commit',
+  getName?: (identity: CardIdentity) => string): NodeResult {
+  return evaluateNode(state, node, catalog, intent, undefined, getName);
 }
 
 /** 選択の共通部分を確定し直すときは、その時点で参照した登場時の効果を使う。 */
 export function evaluateNode(state: GameState, node: ExecutableNode, catalog: Catalog,
-  intent: 'commit' | 'replay' | 'rejudge', shared?: SharedFieldPins): NodeResult {
+  intent: 'commit' | 'replay' | 'rejudge', shared?: SharedFieldPins,
+  getName?: (identity: CardIdentity) => string): NodeResult {
   if (intent !== 'replay') {
     node = { ...node, versions: { ...node.versions, evaluator: CURRENT_EVALUATOR_VERSION } };
   }
   const result = reduceNode(state, node, catalog, intent, shared);
-  if (result.ok) return result;
-  const { diagnostic, status } = result;
+  if (result.ok) {
+    if (!result.judgment) return result;
+    const finding = nameDiagnosticCard(result.judgment.finding, result.value, catalog, getName);
+    return { ...result, judgment: { ...result.judgment, finding } };
+  }
+  const { status } = result;
+  const diagnostic = nameDiagnosticCard(result.diagnostic, state, catalog, getName);
   const scope = diagnostic.clauseKey || diagnostic.code === 'definition-missing'
     ? 'clause' : 'invariant';
-  return { ...result, judgment: { origin: 'recomputed', status, scope, finding: diagnostic,
-    evidenceIds: [] } };
+  return { ...result, diagnostic, judgment: { origin: 'recomputed', status, scope,
+    finding: diagnostic, evidenceIds: [] } };
 }
