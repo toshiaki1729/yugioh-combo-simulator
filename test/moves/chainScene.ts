@@ -38,3 +38,10 @@ export function orderTriggers(route: RouteSession, action: ReturnType<typeof ins
     candidate.card?.instanceId === source)!.id);
   return confirm(route, answerMoveDraft(draft, select(...ids)));
 }
+
+export function requestOtherTriggers(route: RouteSession, action: ReturnType<typeof inspectAction>) {
+  const draft = answerMoveDraft(action.draft, select('other-triggers'));
+  const read = readMoveDraft(route, draft);
+  if (read.kind !== 'complete') throw Error('Expected expanded trigger order');
+  return { ...action, draft, read };
+}

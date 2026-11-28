@@ -1,13 +1,26 @@
 import type { Catalog, EffectReference } from '../catalog/definitions';
 import type { Diagnostic } from '../judgment/judgment';
 import { findEffectDefinition } from '../operations/effectPlacement';
-import type { ExecutableNode } from './history';
+import type { ClauseOutcome, ExecutableNode } from './history';
+import type { startBinding } from './bindClauses';
 import type { ChainLink } from './chain';
 import { failNode } from './historyMessages';
 
 interface ReferenceUse {
   ref: EffectReference;
   path: Diagnostic['path'];
+}
+
+/** 節が参照する定義と、それを適用するリンクを選ぶ。 */
+export function getClauseBinding(clause: ClauseOutcome, binding: ReturnType<typeof startBinding>,
+  catalog: Catalog) {
+  const definition = clause.effect ? findEffectDefinition(catalog, clause.effect) : binding.main;
+  const entry = definition?.clauses.find(entry => entry.key === clause.clauseKey);
+  const grant = binding.permissionLink;
+  const link = definition === binding.main ? binding.link : undefined;
+  const usesGrant = grant && definition
+    && definition === findEffectDefinition(catalog, grant.effect);
+  return { definition, entry, link: usesGrant ? grant : link };
 }
 
 /** 手の版一覧と実際に参照する効果の版を照合し、未収録の出典を残す。 */

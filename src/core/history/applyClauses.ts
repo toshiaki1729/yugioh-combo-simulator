@@ -25,6 +25,8 @@ import { hasRecordedInstance } from './applyPremises';
 import { describeAppliedClause, failNode, matchesNegationReason } from './historyMessages';
 import { getActivationSource, matchesPresence } from './responseBinding';
 import { getConfirmedSetViewer } from './searchResults';
+import { getMaterialCleanup } from './materialCleanup';
+import { getClauseBinding } from './bindingReferences';
 
 function checkClause(node: ExecutableNode, index: number,
   effect: EffectDefinition | undefined, definition: EffectClause | undefined,
@@ -79,7 +81,8 @@ function checkChoiceInstances(state: GameState, clause: ClauseOutcome, node: Exe
 function applyClauseOperations(state: GameState, node: ExecutableNode, index: number,
   catalog: Catalog, entry: EffectClause | undefined, before: GameState['cards'],
   entries: FieldEntryContext | undefined, moves: ClauseOutcome['operations'],
-  binding: ReturnType<typeof startBinding>, link?: ChainLink, declaredName?: number) {
+  binding: ReturnType<typeof startBinding>, cleanup: ReturnType<typeof getMaterialCleanup>,
+  link?: ChainLink, declaredName?: number) {
   const clause = node.clauses[index];
   const respondedLink = link && binding.respondedLink;
   const missing = checkChoiceInstances(state, clause, node, index);
@@ -97,7 +100,7 @@ function applyClauseOperations(state: GameState, node: ExecutableNode, index: nu
     const path = ['clauses', index, 'operations', offset];
     const reserved = checkReservedCost(state, operation, binding.link, node.versions.evaluator);
     if (reserved) return locateFailure(reserved, node, clause, path);
-    if (entry?.capability === 'supported') {
+    if (entry?.capability === 'supported' && !cleanup.has(operation)) {
       const issue = checkActionSelector(state, entry.action, operation, catalog, node.actor, link,
         declaredName, triggerSource);
       if (issue) return locateFailure(issue, node, clause, path);
@@ -138,15 +141,10 @@ function prepareClauses(state: GameState, node: ExecutableNode, catalog: Catalog
   const prepared = [];
   let unverified: Judgment | undefined;
   for (const [index, clause] of node.clauses.entries()) {
-    const definition = clause.effect ? findEffectDefinition(catalog, clause.effect) : binding.main;
-    const entry = definition?.clauses.find(entry => entry.key === clause.clauseKey);
-    const grant = binding.permissionLink;
-    let link = definition === binding.main ? binding.link : undefined;
-    if (grant && definition && definition === findEffectDefinition(catalog, grant.effect)) {
-      link = grant;
-    }
+    const { definition, entry, link } = getClauseBinding(clause, binding, catalog);
+    const cleanup = getMaterialCleanup(node, index, entry);
     const failure = checkClause(node, index, definition, entry, binding.phase, resolution)
-      ?? bindOutcome(node, index, binding, definition, entry, resolution);
+      ?? bindOutcome(node, index, binding, definition, entry, cleanup, resolution);
     if (failure) return failure;
     const reserved = checkOpeningReservations(state, clause.operations, binding.link,
       node.versions.evaluator);
@@ -157,7 +155,7 @@ function prepareClauses(state: GameState, node: ExecutableNode, catalog: Catalog
       ? group?.dependencies.get(entry.requiresApplied) ?? [] : [];
     if (entry && definition) {
       const issue = checkBoundOperations(node, index, catalog, definition, entry,
-        link && binding.respondedLink, activation, moves);
+        link && binding.respondedLink, activation, moves, cleanup);
       if (issue && issue.status !== '情報不足') return issue;
       if (issue) {
         unverified ??= { status: issue.status, origin: 'recomputed', scope: 'clause',
@@ -171,7 +169,8 @@ function prepareClauses(state: GameState, node: ExecutableNode, catalog: Catalog
       && definition.clauses.some(candidate => candidate.requiresApplied === clause.clauseKey);
     const names = group?.choices.filter(choice => choice.kind === 'declareName');
     const declaredName = names?.length === 1 ? names[0].konamiId : undefined;
-    prepared.push({ index, clause, entry, link, suppliesPrerequisite, declaredName, moves });
+    prepared.push({ index, clause, entry, link, suppliesPrerequisite, declaredName,
+      moves, cleanup });
   }
   const issue = checkCompleteness(binding, node)
     ?? checkTiming(state, node, binding, catalog, intent);
@@ -216,7 +215,7 @@ export function applyClauses(state: GameState, node: ExecutableNode, catalog: Ca
       activationChoices.push(recordActivationChoices(state, clause));
     }
     const applied = applyClauseOperations(state, node, index, catalog, entry, before,
-      entries, moves, binding, link, declaredName);
+      entries, moves, binding, row.cleanup, link, declaredName);
     if (!applied.ok) return applied;
     judgment ??= applied.judgment;
   }

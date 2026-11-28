@@ -6,6 +6,7 @@ import { failUnknownFact, type OperationFailure }
 import type { GameState } from '../state/gameState';
 import { checkBindingReferences } from './bindingReferences';
 import { checkChoiceShape, checkQuantity } from './bindActions';
+import { materialRuleVersion } from './materialCleanup';
 import type { ClauseOutcome, ExecutableNode } from './history';
 import { describeActivation, describeBinding, failNode } from './historyMessages';
 import type { ActivationChoices, LinkResolution, RecordedChoice } from './chain';
@@ -126,7 +127,8 @@ export function checkTiming(state: GameState, node: ExecutableNode, binding: Bin
 /** 節が指す版とキーを照合し、選択肢や先行する節に応じて適用可否を決める。 */
 export function bindOutcome(node: ExecutableNode, index: number,
   binding: Binding, def: EffectDefinition | undefined, entry: EffectClause | undefined,
-  resolution?: LinkResolution): OperationFailure | undefined {
+  cleanup: ReadonlySet<ClauseOutcome['operations'][number]>, resolution?: LinkResolution):
+  OperationFailure | undefined {
   const clause = node.clauses[index];
   const key = clause.clauseKey;
   const at = ['clauses', index];
@@ -172,8 +174,10 @@ export function bindOutcome(node: ExecutableNode, index: number,
   if (result === 'quantity') return fail('clause-quantity-invalid');
   if (result === 'choice') return fail('clause-choice-invalid');
   if (clause.status !== 'skipped') {
-    const count = checkQuantity(action, clause, entry.subjectChoice, group.choices, search,
-      !!removal);
+    const bound = cleanup.size ? { ...clause, operations: clause.operations.filter(op =>
+      !cleanup.has(op)) } : clause;
+    const count = checkQuantity(action, bound, entry.subjectChoice, group.choices, search,
+      !!removal, Number(node.versions.evaluator) >= materialRuleVersion);
     if (count === 'outcome') return fail('clause-outcome-invalid');
     if (count === 'quantity') return fail('clause-quantity-invalid');
     if (count === 'choice') return fail('clause-choice-invalid');

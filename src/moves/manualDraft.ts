@@ -46,6 +46,7 @@ export function* walkManualList(frame: ManualFrame,
   authored?: { frame: EffectFrame; entry: EffectClause }
 ): Walk<{ operations: ClauseOutcome['operations']; status: Status }> {
   const preview = startManualPreview(frame, authored);
+  frame.manual.needsNotes = true;
   const legend = frame.legend;
   const { operations } = preview;
   while (true) {
@@ -72,7 +73,6 @@ export function* walkManualList(frame: ManualFrame,
     const [{ id }] = yield* readSelection(frame, answer, candidates, 1, 1);
     if (id === 'finish' || id === 'failed') {
       if (preview.incomplete && !authored) return yield* stopDraft(preview.incomplete);
-      frame.manual.needsNotes = true;
       return { operations, status: id === 'finish' ? 'applied' : 'failed' };
     }
     if (id === 'remove') preview.remove();

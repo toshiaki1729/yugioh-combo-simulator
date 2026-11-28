@@ -3,6 +3,8 @@ import {
   type InstanceId, type LocatedCard, type Location,
 } from '../core';
 import { getBoardCardName } from './board';
+import { getReleasedMaterialDestination, listAttachedMaterials, releaseAttachedMaterials }
+  from './summonMaterials';
 import { moveMessages, refuseMove } from './moveMessages';
 import {
   getSetZone, getTributeCount, isProcedureMaterial, listProcedurePositions, matchesProcedureSource,
@@ -33,26 +35,16 @@ function summonOperations(session: RouteSession, answer: Exclude<BareProcedure,
   { kind: 'spellTrapSet' }>, card: Card, materials: readonly Card[], to: FieldPlacement):
   Operations {
   const method = answer.kind === 'monsterSet' ? 'normal' : answer.kind;
-  const attached = session.state.cards.filter(({ location }) => location.zone === 'material'
-    && materials.some(entry => entry.instanceId === location.host.instanceId
-      && 'occurrenceId' in entry.location
-      && entry.location.occurrenceId === location.host.occurrenceId));
+  const attached = listAttachedMaterials(session.state, answer.materials);
   const host = { instanceId: card.instanceId, occurrenceId: to.occurrenceId };
   const selected = method === 'xyz' ? [...materials, ...attached] : materials;
   const destinations = selected.map(material => {
     const source = locateCard(material);
-    const player = material.owner!;
-    let destination: Location = { zone: 'graveyard', player };
-    if (method === 'xyz') destination = { zone: 'material', host };
-    else if (readCardProperties(material.identity, session.catalog).hasType('pendulum')) {
-      destination = { zone: 'extra', player, face: 'up' };
-    }
+    const destination: Location = method === 'xyz' ? { zone: 'material', host }
+      : getReleasedMaterialDestination(material, session.catalog);
     return { card: source, to: destination };
   });
-  const cleanup: Operations = method === 'xyz' ? [] : attached.map(material => ({
-    kind: 'move', card: locateCard(material), cause: 'rule', reason: 'send',
-    to: { zone: 'graveyard', player: material.owner! },
-  }));
+  const cleanup = method === 'xyz' ? [] : releaseAttachedMaterials(attached);
   return [...cleanup, { kind: 'summon', card: locateCard(card), method, to,
     materials: destinations }];
 }

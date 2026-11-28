@@ -87,7 +87,7 @@ function getSubjectCandidates(operation: Operation): readonly InstanceId[] {
 }
 
 function checkSummonMaterials(requirement: Extract<ClauseAction, { kind: 'summon' }>['materials'],
-  clause: ClauseOutcome, earlier: readonly RecordedChoice[]) {
+  clause: ClauseOutcome, earlier: readonly RecordedChoice[], hasMaterialRules: boolean) {
   const choices = [...earlier, ...clause.choices].filter(choice =>
     choice.choiceKey === requirement?.choiceKey);
   if (requirement && (choices.length !== 1 || !('cards' in choices[0]))) return 'choice';
@@ -95,12 +95,18 @@ function checkSummonMaterials(requirement: Extract<ClauseAction, { kind: 'summon
   const materials = new Set(selected && 'cards' in selected ? selected.cards : []);
   for (const op of clause.operations) {
     if (op.kind !== 'summon') return 'operation';
-    const ids = new Set(op.materials.map(material => material.card.instanceId));
-    if (op.materials.length !== materials.size || ids.size !== materials.size) return 'quantity';
-    if (op.materials.some(({ card }) => !materials.has(card.instanceId))) return 'choice';
-    if (op.materials.some(({ to }) => to.zone !== requirement?.to
-      || (requirement.face && (!('face' in to) || to.face !== requirement.face)))) {
-      return 'operation';
+    const chosen = op.materials.filter(({ card }) => !(hasMaterialRules && op.method === 'xyz'
+      && card.location.zone === 'material' && materials.has(card.location.host.instanceId)
+      && !materials.has(card.instanceId)));
+    const ids = new Set(chosen.map(material => material.card.instanceId));
+    if (chosen.length !== materials.size || ids.size !== materials.size) return 'quantity';
+    if (chosen.some(({ card }) => !materials.has(card.instanceId))) return 'choice';
+    for (const { card, to } of op.materials) {
+      // ペンデュラムかどうかと、重ね直す素材の実際の重ね先は盤面の適用時に照合する。
+      if (hasMaterialRules && requirement?.to === 'graveyard' && 'occurrenceId' in card.location
+        && to.zone === 'extra' && to.face === 'up') continue;
+      if (to.zone !== requirement?.to || (requirement.face
+        && (!('face' in to) || to.face !== requirement.face))) return 'operation';
     }
   }
 }
@@ -108,7 +114,7 @@ function checkSummonMaterials(requirement: Extract<ClauseAction, { kind: 'summon
 /** 節が処理する個体は、同じ節か先行する節で選ばれた個体に限る。 */
 export function checkQuantity(action: ClauseAction | undefined, clause: ClauseOutcome,
   subjectChoice?: string, earlier: readonly RecordedChoice[] = [], search?: readonly InstanceId[],
-  hasDeckRemoval = false) {
+  hasDeckRemoval = false, hasMaterialRules = false) {
   if (!action && !subjectChoice) return;
   const subjects = subjectChoice
     ? [...earlier, ...clause.choices].filter(choice => choice.choiceKey === subjectChoice)
@@ -153,7 +159,9 @@ export function checkQuantity(action: ClauseAction | undefined, clause: ClauseOu
       return 'choice';
     }
   }
-  if (action.kind === 'summon') return checkSummonMaterials(action.materials, clause, earlier);
+  if (action.kind === 'summon') {
+    return checkSummonMaterials(action.materials, clause, earlier, hasMaterialRules);
+  }
 }
 
 function matchesSide(player: Player | null, side: 'actor' | 'other' | undefined, actor: Player) {

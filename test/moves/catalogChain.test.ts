@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { applyNode } from '../../src/core';
-import { commitMoveDraft, startRouteSession } from '../../src/moves';
+import { backMoveDraft, commitMoveDraft, readMoveDraft, startRouteSession } from '../../src/moves';
 import { valueOf } from '../core/helpers/branchRoute';
 import { catalog as artmage } from '../core/helpers/artmageScene';
 import { beast, diactorus, medius } from '../fixtures/routes/artmageScenario';
@@ -10,6 +10,8 @@ import { buildZoodiacSuenRoute } from '../fixtures/routes/zoodiacSuen';
 import { confirm, inspectAction, orderTriggers } from './chainScene';
 import { select } from './draftScene';
 import { findCards } from './scene';
+
+const explanation = { kind: 'notes', notes: { playerChoice: '確認しました。', evidenceNote: '本文を確認しました。' } } as const;
 
 it('records the single Zoodiac Normal Summon trigger and activates it directly from the ordered window', () => {
   const archive = buildZoodiacSuenRoute();
@@ -55,6 +57,7 @@ it('recruits the Artmage beast and offers the summoned Fusion monster’s materi
   const fusion = confirm(closed, next.draft);
   const targetCopy = findCards(fusion,diactorus,'extra')[0].instanceId;
   const attempt = inspectAction(fusion, { kind: 'resolution' }, q => {
+    if (q.kind === 'manualNotes') return explanation;
     if (q.kind === 'option') return select('artmage-pair');
     if (q.kind === 'manualClause') {
       expect(q.code).toBe('manual-required');
@@ -73,12 +76,14 @@ it('recruits the Artmage beast and offers the summoned Fusion monster’s materi
   const manual = attempt.questions.filter(q => q.kind === 'manualClause');
   expect(manual.map(q => [q.effect?.konamiId,q.clauseKey])).toEqual([
     [beast,'verify-materials'],[diactorus,'verify-fusion-materials']]);
-  expect(attempt.read).toMatchObject({ kind: 'refusal', diagnostic: { code: 'manual-required', clauseKey: 'verify-materials' } });
+  expect(attempt.questions.filter(q => q.kind === 'manualNotes')).toHaveLength(1);
+  expect(attempt.read.kind).toBe('complete');
+  expect(confirm(fusion, attempt.draft).state.chain).toBeNull();
   expect(attempt.read.preview.operations).toMatchObject([{ kind: 'summon', method: 'fusion', card: { instanceId: targetCopy } }]);
   expect(fusion.state.window?.kind).toBe('link');
 });
 
-it('reaches verify-material-grant on the Zoodiac host and keeps the cost uncommitted at manual-required', () => {
+it('requires notes before completing the granted activation and commits the previewed cost', () => {
   const archive = buildZoodiacSuenRoute();
   let route = valueOf(startRouteSession(archive.decks[0], archive.openings[0], zoodiac, () => undefined));
   for (const { executable } of archive.nodes) {
@@ -88,6 +93,7 @@ it('reaches verify-material-grant on the Zoodiac host and keeps the cost uncommi
   const host = findCards(route, wildbow, 'monster')[0];
   const material = route.opening.hand[0].card.instanceId;
   const attempt = inspectAction(route, { kind: 'activation', source: host.instanceId }, q => {
+    if (q.kind === 'manualNotes') return explanation;
     if (q.kind === 'manualClause') {
       expect(q).toMatchObject({ code: 'manual-required', clauseKey: 'verify-material-grant', effect: effects.grant });
       return { kind: 'manual', operations: [], status: 'applied' };
@@ -96,8 +102,12 @@ it('reaches verify-material-grant on the Zoodiac host and keeps the cost uncommi
   });
   expect(attempt.read).toMatchObject({ kind: 'complete', result: { link: {
     source: { instanceId: host.instanceId }, grantSource: { instanceId: material } } } });
-  expect(commitMoveDraft(route, attempt.draft)).toMatchObject({ kind: 'refusal',
-    diagnostic: { code: 'manual-required', clauseKey: 'verify-material-grant' } });
+  const incomplete = backMoveDraft(attempt.draft);
+  for (const check of [readMoveDraft, commitMoveDraft]) {
+    expect(check(route, incomplete)).toMatchObject({ kind: 'question', question: { kind: 'manualNotes' } });
+  }
+  const active = confirm(route, attempt.draft);
+  expect(active.state.cards.find(row => row.instanceId === material)?.location.zone).toBe('graveyard');
   expect(route.state.chain).toBeNull();
   expect(route.state.cards.find(row => row.instanceId === material)?.location.zone).toBe('material');
 });

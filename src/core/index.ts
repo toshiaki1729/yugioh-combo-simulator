@@ -13,6 +13,7 @@ export { classifyLinkResolution } from './history/advanceLifecycle';
 export { describeNegation } from './history/historyMessages';
 export { checkActivationTargets } from './history/activationTargets';
 export { checkSelector } from './judgment/checkSelector';
+export { matchesSummonMethod } from './operations/restrictions';
 export { getDeckRemoval, readClausePrerequisite, canRecordFailure, getConfirmedSetViewer }
   from './history/searchResults';
 export { getActivationSource, getRespondedLink, matchesPresence } from './history/responseBinding';

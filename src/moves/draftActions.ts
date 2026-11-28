@@ -12,6 +12,8 @@ import type { DraftFrame, Walk } from './draftTypes';
 import { checkDraftSelector, findDraftCard, listSelectorCandidates, pinEffect, type EffectFrame }
   from './effectCandidates';
 import { previewOperation } from './previewOperation';
+import { getReleasedMaterialDestination, listAttachedMaterials, releaseAttachedMaterials }
+  from './summonMaterials';
 
 type Card = GameState['cards'][number];
 type Operations = ClauseOutcome['operations'];
@@ -36,20 +38,35 @@ function* buildSummon(frame: EffectFrame, entry: Entry, card: Card,
   const to = yield* pickPlacement(frame, card, zones, player, isSet ? 'down' : face, ids,
     false, isNormal ? 'attack' : undefined);
   const materials = [];
-  for (const id of ids) {
+  const attached = listAttachedMaterials(frame.state, ids);
+  const inherited = action.method === 'xyz' && requirement?.to === 'material'
+    ? attached.map(row => row.instanceId) : [];
+  for (const id of [...ids, ...inherited]) {
     const material = findDraftCard(frame.state, id);
     if (!material) return yield* stopDraft(draftProblem(frame, 'draft-no-candidate'));
-    const target: Location = requirement!.to === 'material' ? { zone: 'material',
-      host: { instanceId: card.instanceId, occurrenceId: to.occurrenceId } }
-      : yield* pickDestination(frame, material, requirement!.to, material.owner, requirement!.face,
-        false, { reason: 'material', cause: 'summonMaterial' });
+    let target: Location;
+    if (requirement!.to === 'material') {
+      target = { zone: 'material', host: { instanceId: card.instanceId,
+        occurrenceId: to.occurrenceId } };
+    } else if (requirement!.to === 'graveyard' && material.owner) {
+      target = getReleasedMaterialDestination(material, frame.session.catalog);
+    } else {
+      target = yield* pickDestination(frame, material, requirement!.to, material.owner,
+        requirement!.face, false, { reason: 'material', cause: 'summonMaterial' });
+    }
     materials.push({ card: locate(material), to: target });
   }
   const fields = { kind: 'summon', card: locate(card), to, materials } as const;
-  if (action.asMonster) return [{ ...fields, method: 'special', asMonster: { cause: 'effect',
-    effect: pinEffect(frame.effect), clauseKey: entry.key } }];
-  if (action.treatedAs) return [{ ...fields, method: 'special', treatedAs: action.treatedAs }];
-  return [{ ...fields, method: action.method }];
+  const cleanup = action.method === 'xyz' ? [] : releaseAttachedMaterials(attached);
+  if (action.asMonster) {
+    const asMonster = { cause: 'effect' as const, effect: pinEffect(frame.effect),
+      clauseKey: entry.key };
+    return [...cleanup, { ...fields, method: 'special', asMonster }];
+  }
+  if (action.treatedAs) {
+    return [...cleanup, { ...fields, method: 'special', treatedAs: action.treatedAs }];
+  }
+  return [...cleanup, { ...fields, method: action.method }];
 }
 
 function* buildMove(frame: EffectFrame, entry: Entry, card: Card,
@@ -208,6 +225,9 @@ export function* applyDraftAction(frame: EffectFrame, entry: Entry,
     const issue = checkDraftSelector(frame, action.selector, card);
     if (issue) return yield* stopDraft(issue.diagnostic);
     const operations = yield* buildSelected(frame, entry, action, card);
-    for (const operation of operations) yield* previewOperation(frame, operation, entry);
+    for (const operation of operations) {
+      const cleanup = action.kind === 'summon' && operation.kind === 'move';
+      yield* previewOperation(frame, operation, cleanup ? undefined : entry);
+    }
   }
 }

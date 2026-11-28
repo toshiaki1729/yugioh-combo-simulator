@@ -3,7 +3,7 @@ import { forkBranch, replayBranch } from '../../src/core';
 import { answerMoveDraft, commitMoveDraft, getRouteArchive, recordLanding, startMoveDraft, undoPlayerAction }
   from '../../src/moves';
 import { readSaved, valueOf } from '../core/helpers/branchRoute';
-import { confirm, inspectAction, orderTriggers } from './chainScene';
+import { confirm, inspectAction, orderTriggers, requestOtherTriggers } from './chainScene';
 import { clause, definition, select, withEffects } from './draftScene';
 import { scene } from './scene';
 
@@ -73,7 +73,10 @@ it.each([false, true])('orders two triggers, resolves newest first and forks eve
   const [summoned, other] = start.opening.hand.map(row => row.card.instanceId);
   const order = reverse ? [other, summoned] : [summoned, other];
   const procedure = inspectAction(start, normal, q => select(q.kind === 'source' ? summoned : 'monster/self/0'));
-  const waiting = orderTriggers(start, procedure, ...order);
+  if (procedure.read.kind !== 'complete') throw Error('Expected trigger review');
+  expect(procedure.read.optionalQuestion!.candidates.map(row => row.card?.instanceId))
+    .toEqual([summoned, undefined]);
+  const waiting = orderTriggers(start, requestOtherTriggers(start, procedure), ...order);
   expect(waiting.state.pendingTriggers.map(row => row.source.instanceId)).toEqual(order);
   expect(waiting.state.pendingTriggers.find(row => row.source.instanceId === summoned)?.source.location)
     .toMatchObject({ zone: 'monster', slot: 0 });
@@ -100,7 +103,9 @@ it.each([false, true])('orders two triggers, resolves newest first and forks eve
     kind: 'refusal', diagnostic: { code: 'draft-link-missing' } });
   const bottom = inspectAction(half, resolve,
     q => q.kind === 'declareName' ? { kind: 'name', konamiId: 90002 } : undefined);
-  const closed = orderTriggers(half, bottom, summoned);
+  if (bottom.read.kind !== 'complete') throw Error('Expected chain close');
+  expect(bottom.read.optionalQuestion!.candidates.map(row => row.id)).toEqual(['other-triggers']);
+  const closed = orderTriggers(half, requestOtherTriggers(half, bottom), summoned);
   expect(closed.nodes.map(row => row.executable.lifecycle.kind)).toEqual([
     'procedure', 'activate', 'activate', 'pass', 'resolve', 'resolve', 'closeChain']);
   expect(closed.state.declarations.map(row => row.konamiId)).toEqual([90003, 90002]);

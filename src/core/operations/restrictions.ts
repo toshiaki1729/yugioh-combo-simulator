@@ -38,6 +38,13 @@ export function getActiveRestrictions(state: GameState) {
   return active;
 }
 
+/** 特殊召喚には融合召喚などの各種召喚と、別の方法として扱う召喚を含める。 */
+export function matchesSummonMethod(methods: readonly SummonMethod[], method?: SummonMethod,
+  treatedAs?: SummonMethod) {
+  return methods.some(value => value === method || value === treatedAs
+    || (value === 'special' && method !== 'normal'));
+}
+
 /** 禁止条件に合っても、例外のどれかに合えばその操作を行える。 */
 export function checkRestrictions(state: GameState, catalog: Catalog, actor: Player,
   source: LocatedCard, action: RestrictionDefinition['action'], method?: SummonMethod,
@@ -48,8 +55,8 @@ export function checkRestrictions(state: GameState, catalog: Catalog, actor: Pla
   for (const rule of getActiveRestrictions(state)) {
     const def = rule.definition;
     if (rule.player !== actor || def.action !== action) continue;
-    if (def.action === 'summon' && def.methods && !def.methods.some(value =>
-      value === method || value === treatedAs || (value === 'special' && method !== 'normal'))) {
+    if (def.action === 'summon' && def.methods && !matchesSummonMethod(def.methods, method,
+      treatedAs)) {
       continue;
     }
     const test = (selector: typeof def.forbidden) =>

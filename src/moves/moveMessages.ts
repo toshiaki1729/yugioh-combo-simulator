@@ -9,6 +9,7 @@ export const moveMessages = {
   grantedEffect: '付与された効果',
   windowTiming: { respond: 'この機会に発動する', pass: '両者がパスした後に発動する' },
   triggerOrder: '発動する誘発効果を順に選んでください',
+  otherTriggers: 'ほかのカードの誘発効果も選ぶ',
   auxiliaryEffect: '召喚するカードの条件を確認する場合は、使う定義を選んでください',
   manualClause: 'この効果には自動で処理できない部分があります。手動処理で記録してください。',
   clauseReasons: {

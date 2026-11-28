@@ -166,12 +166,16 @@ it('records restriction source and start and refuses a subsequent prohibited sum
   expect(result).toMatchObject({kind:'refusal',diagnostic:{code:'restriction-violated',status:'条件を満たさない'}});
 });
 
-it('returns manual-required for an unsupported authored clause and keeps its activation uncommitted', () => {
+it('asks for notes before committing a hand-entered unsupported authored clause', () => {
   const start = withEffects(scene(),definition([{key:'review',capability:'unsupported',sourceText:'test',
     phase:'activation',isMandatory:true,choices:[],evidenceId:'test'}]));
-  const draft = drive(start,activating(start),q=>q.kind==='manualClause' ?
-    {kind:'manual',status:'applied',operations:[]} : undefined).draft;
-  expect(commitMoveDraft(start,draft)).toMatchObject({kind:'refusal',draft,diagnostic:{code:'manual-required'}});
+  const preview = drive(start, activating(start), q => {
+    if (q.kind === 'manualClause') return { kind: 'manual', status: 'applied', operations: [] };
+    if (q.kind === 'manualNotes') return { kind: 'notes', notes: {
+      playerChoice: '確認しました。', evidenceNote: '本文を確認しました。' } };
+  });
+  expect(preview.questions.at(-1)?.kind).toBe('manualNotes');
+  expect(commitMoveDraft(start, preview.draft).kind).toBe('complete');
   expect(start.nodes).toEqual([]);
 });
 

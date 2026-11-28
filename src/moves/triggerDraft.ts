@@ -1,4 +1,6 @@
-import { checkReservedInstance, type EffectDefinition, type OrderedTrigger } from '../core';
+import { checkReservedInstance, checkSelector, matchesSummonMethod, type Condition,
+  type EffectDefinition, type GameState, type OrderedTrigger, type RecordedOperation }
+  from '../core';
 import { cardCandidate, readSelection, stopDraft } from './draftQuestions';
 import type { DraftFrame, DraftQuestion, Walk } from './draftTypes';
 import { hasController, listDraftEffects, pinEffect } from './effectCandidates';
@@ -10,16 +12,67 @@ function isTrigger(effect: EffectDefinition) {
   return timing === 'trigger' || (Array.isArray(timing) && timing.includes('trigger'));
 }
 
+type Summon = Extract<RecordedOperation, { kind: 'summon' }>;
+
+function permitsSummonEvent(condition: Condition, route: RouteSession,
+  source: GameState['cards'][number], summons: readonly Summon[]): boolean {
+  if (condition.kind === 'all') return condition.conditions.every(entry =>
+    permitsSummonEvent(entry, route, source, summons));
+  if (condition.kind === 'any') return condition.conditions.some(entry =>
+    permitsSummonEvent(entry, route, source, summons));
+  if (condition.kind !== 'summoned' || condition.selector.relation !== 'effectSource') return true;
+  return summons.some(op => matchesSummonMethod(condition.methods, op.method, op.treatedAs)
+    && op.card.instanceId === source.instanceId
+    && checkSelector(route.state, condition.selector, { ...source, location: op.to },
+      route.catalog, 'self', source)?.status !== '条件を満たさない');
+}
+
+function getWindowMovements(route: RouteSession) {
+  const tip = route.nodes.at(-1)!.executable.lifecycle;
+  const start = tip.kind === 'closeChain' ? route.nodes.findIndex(({ executable }) => {
+    const point = executable.lifecycle;
+    return point.kind === 'activate' && point.link.chainId === tip.chainId;
+  }) : route.nodes.length - 1;
+  const events = route.nodes.slice(start);
+  const operations = events.flatMap(row =>
+    row.executable.clauses.flatMap(clause => clause.operations));
+  const summons = operations.filter((op): op is Summon => op.kind === 'summon');
+  const moved = new Set(operations.flatMap(op => {
+    if (op.kind === 'summon') {
+      return [op.card.instanceId, ...op.materials.map(material => material.card.instanceId)];
+    }
+    if (op.kind === 'attach' || op.kind === 'move') return [op.card.instanceId];
+    if (op.kind === 'detach') return [op.material];
+    if ('results' in op) {
+      return op.results.map(result =>
+        result.kind === 'unknown' ? result.resultId : result.instanceId);
+    }
+    return [];
+  }));
+  return { moved, summons };
+}
+
 function listWindowTriggers(frame: DraftFrame, route: RouteSession) {
   if (!route.catalog.cards.some(card => card.effects.some(isTrigger))) return [];
-  const before = new Map(frame.session.state.cards.map(card => [card.instanceId, card.location]));
+  const { moved, summons } = getWindowMovements(route);
   const candidates = [];
   for (const card of route.state.cards) {
-    if (card.location.zone === 'side' || !hasController(card, 'self')) continue;
+    const { location, instanceId } = card;
+    if (location.zone === 'side' || location.zone === 'deck') continue;
+    const canRequest = 'occurrenceId' in location || location.zone === 'graveyard';
+    if (!hasController(card, 'self')) continue;
     const candidate = cardCandidate(frame, card);
     const effects = listDraftEffects(route, candidate.card, 'self')
       .filter(row => isTrigger(row.definition) && !row.diagnostic).map(row => row.definition);
+    const entries = summons.filter(op => 'occurrenceId' in location
+      && op.to.occurrenceId === location.occurrenceId);
     for (const definition of new Set(effects)) {
+      const movedHere = moved.has(instanceId);
+      const canRequestHand = location.zone === 'hand' && !definition.conditions.length;
+      if (!movedHere && !canRequest && !canRequestHand) continue;
+      if (!definition.conditions.every(entry => permitsSummonEvent(entry, route, card, entries))) {
+        continue;
+      }
       const effect = pinEffect(definition);
       const reserved = card.location.zone === 'hand'
         && checkReservedInstance(route.state, card.instanceId, [], 'reserved-hand-choice');
@@ -29,7 +82,7 @@ function listWindowTriggers(frame: DraftFrame, route: RouteSession) {
       candidates.push({ ...candidate, id: JSON.stringify([card.instanceId, effect]), effect,
         effectLabel: effect.printedLabel ?? undefined,
         ...(issue && { diagnostic: issue.diagnostic }),
-        moved: before.get(card.instanceId) !== card.location });
+        moved: movedHere });
     }
   }
   return candidates.sort((a, b) => Number(b.moved) - Number(a.moved));
@@ -41,10 +94,20 @@ export function* orderWindowTriggers(frame: DraftFrame, route: RouteSession): Wa
   if (tip.lifecycle.kind !== 'procedure' && tip.lifecycle.kind !== 'closeChain') return route;
   const candidates = listWindowTriggers(frame, route);
   if (!candidates.length) return route;
-  const question: DraftQuestion = { kind: 'triggerOrder', minimum: 0, maximum: candidates.length,
-    candidates, notice: moveMessages.triggerOrder };
-  const answer = yield question;
-  const selected = yield* readSelection(frame, answer, candidates, 0, candidates.length);
+  const recent = candidates.filter(row => row.moved);
+  const more = { id: 'other-triggers', label: moveMessages.otherTriggers };
+  const options = recent.length === candidates.length ? recent : [...recent, more];
+  const question: DraftQuestion = { kind: 'triggerOrder', minimum: 0, maximum: options.length,
+    candidates: options, notice: moveMessages.triggerOrder };
+  const initial = yield* readSelection(frame, yield question, options, 0, options.length);
+  const selected = initial.filter(row => 'effect' in row);
+  const moreAt = initial.findIndex(row => row.id === more.id);
+  if (moreAt >= 0) {
+    const rest = candidates.filter(row => !selected.some(chosen => chosen.id === row.id));
+    const answer = yield { ...question, candidates: rest, maximum: rest.length };
+    const extra = yield* readSelection(frame, answer, rest, 0, rest.length);
+    selected.splice(moreAt, 0, ...extra);
+  }
   if (!selected.length) return route;
   const order: OrderedTrigger[] = selected.map(row => ({ source: row.card, effect: row.effect }));
   const recording = startActionRecording(frame.session);
