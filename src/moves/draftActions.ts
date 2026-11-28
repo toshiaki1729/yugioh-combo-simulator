@@ -3,6 +3,7 @@ import { getCandidates, getRespondedLink, readCardProperties,
   type FieldPlacement, type GameState, type InstanceId, type Location, type RecordedChoice,
   type Selector } from '../core';
 import { getBoardCardName } from './board';
+import { includeSummonCheck } from './auxiliaryDraft';
 import { buildDeckTop } from './draftDeckTop';
 import { pickDestination, pickHost, pickPlacement, readSide } from './draftPlacement';
 import { checkSearchOrigin, listSearchOrigins, pickDeckCards } from './draftSearch';
@@ -88,7 +89,9 @@ function* buildSelected(frame: EffectFrame, entry: Entry, action: SelectedAction
   const { location, instanceId } = card;
   frame.legend = { ...frame.legend, operand: locate(card) };
   switch (action.kind) {
-    case 'summon': return yield* buildSummon(frame, entry, card, action);
+    case 'summon':
+      yield* includeSummonCheck(frame, card);
+      return yield* buildSummon(frame, entry, card, action);
     case 'move': return yield* buildMove(frame, entry, card, action);
     case 'attach': return [{ kind: 'attach', card: locate(card), host: yield* pickHost(frame) }];
     case 'detach': {
@@ -161,8 +164,11 @@ function* buildUnselected(frame: EffectFrame, entry: Entry,
     }
     case 'restrict': {
       const definition = action.restriction;
+      const source = frame.source;
+      const issuer = definition.starts === 'fieldEntry' && 'controller' in source.location
+        ? source.location.controller : actor;
       return [{ kind: 'applyRestriction', restriction: { id: frame.step.nextId('restriction'),
-        definition, source: frame.source, player: readSide(actor, definition.affectedSide),
+        definition, source, player: readSide(issuer, definition.affectedSide),
         startsAt: frame.step.id } }];
     }
   }

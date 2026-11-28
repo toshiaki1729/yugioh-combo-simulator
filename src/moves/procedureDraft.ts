@@ -1,10 +1,12 @@
 import { walkClauses } from './clauseDraft';
 import { pinEffect, type EffectFrame } from './effectCandidates';
-import { passWindow, recordDefinedStep } from './recordEffect';
+import { buildDefinitionUsage, passWindow, recordDefinedStep } from './recordEffect';
 import { startActionRecording } from './routeSession';
-import { moveMessages } from './moveMessages';
-import { checkReservedInstance, type EffectDefinition, type FieldSlot } from '../core';
-import { commitBareProcedure, type BareProcedure } from './bareProcedures';
+import { moveMessages, refuseMove } from './moveMessages';
+import { applyOperation, checkReservedInstance, type EffectDefinition, type FieldSlot }
+  from '../core';
+import { prepareBareProcedure, type BareProcedure } from './bareProcedures';
+import { appendFieldEntries, walkFieldEntries } from './fieldEntryDraft';
 import { getTributeCount, listProcedureCards, listProcedureMaterials, listProcedurePositions,
   listProcedureSlots, matchesProcedureSource, type ProcedureKind } from './procedureChoices';
 import { cardCandidate, draftProblem, pick, pickOperand, stopDraft } from './draftQuestions';
@@ -41,8 +43,7 @@ function* walkAuthoredProcedure(frame: DraftFrame, procedures: readonly EffectDe
     opens: { kind: 'afterProcedure', id: step.nextId('window') } } as const;
   const summary = method === 'normal' || method === 'monsterSet' ? moveMessages[method](card.label)
     : moveMessages.authoredSummon[method](card.label);
-  yield* recordDefinedStep(frame, recording, step, effect, source, 'self', lifecycle,
-    clauses, summary);
+  yield* recordDefinedStep(effectFrame, recording, lifecycle, clauses, summary);
   if (!summoned) return yield* stopDraft(draftProblem(frame, 'draft-answer-invalid'));
   const session = recording.finish();
   return { kind: 'procedure', session, nodes: session.nodes.slice(frame.session.nodes.length) };
@@ -95,13 +96,36 @@ export function* walkProcedure(frame: DraftFrame, kind: ProcedureKind): Walk<Dra
     && position !== 'spellTrap') {
     answer = { kind, card: selected.id, destination, materials, position };
   } else return yield* stopDraft(draftProblem(frame, 'draft-answer-invalid'));
-  const result = commitBareProcedure(session, answer);
-  if (!result.ok) {
-    const status = 'status' in result ? result.status : undefined;
-    return yield* stopDraft({ ...result.diagnostic, status });
+  return yield* recordBareDraft(frame, answer);
+}
+
+function* recordBareDraft(frame: DraftFrame, answer: BareProcedure): Walk<DraftCompletion> {
+  const prepared = prepareBareProcedure(frame.session, answer);
+  if (!prepared.ok) return yield* stopDraft(prepared.diagnostic);
+  if (frame.state.pendingTriggers.length) {
+    return yield* stopDraft(refuseMove('trigger-pending', ['pendingTriggers']).diagnostic);
   }
-  const nodes = result.value.nodes.slice(session.nodes.length);
-  frame.state = result.value.state;
-  frame.operations.push(...nodes.flatMap(row => row.executable.clauses.flatMap(c => c.operations)));
-  return { kind: 'procedure', session: result.value, nodes };
+  const recording = startActionRecording(frame.session);
+  if (frame.state.window?.kind !== 'link') yield* passWindow(frame, recording);
+  const step = recording.nextStep();
+  const fields = prepared.value(step);
+  const clauses = [...fields.clauses ?? []];
+  const scope = Object.assign(frame, { actor: 'self' as const, phase: 'procedure' as const, step });
+  const context = { nodeId: step.id, actor: scope.actor, phase: scope.phase };
+  for (const op of clauses.flatMap(row => row.operations)) {
+    const before = frame.state.cards;
+    const state = { ...frame.state, players: { ...frame.state.players } };
+    const issue = applyOperation(state, op, frame.session.catalog, undefined, context, before);
+    if (issue) return yield* stopDraft({ ...issue.diagnostic, status: issue.status });
+    frame.operations.push(op);
+    frame.state = state;
+    appendFieldEntries(clauses, yield* walkFieldEntries(scope, before));
+  }
+  const usage = buildDefinitionUsage(step.state, frame.session.catalog,
+    { id: step.id, actor: scope.actor, lifecycle: fields.lifecycle }, clauses);
+  const failure = recording.record(step.id, { ...fields, clauses, ...usage });
+  if (failure) return yield* stopDraft({ ...failure.diagnostic, status: failure.status });
+  const session = recording.finish();
+  frame.state = session.state;
+  return { kind: 'procedure', session, nodes: session.nodes.slice(frame.session.nodes.length) };
 }

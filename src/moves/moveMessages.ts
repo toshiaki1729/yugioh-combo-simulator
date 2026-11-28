@@ -7,6 +7,9 @@ export const moveMessages = {
   drawMode: { draw: '引いたカードを指定する', banishTop: '除外するカードを指定する',
     unknown: '不明のままにする' },
   grantedEffect: '付与された効果',
+  windowTiming: { respond: 'この機会に発動する', pass: '両者がパスした後に発動する' },
+  triggerOrder: '発動する誘発効果を順に選んでください',
+  auxiliaryEffect: '召喚するカードの条件を確認する場合は、使う定義を選んでください',
   manualClause: 'この効果には自動で処理できない部分があります。手動処理で記録してください。',
   clauseReasons: {
     'condition-skipped': '先に選んだ内容または処理結果により、この処理は行いません。',
@@ -54,6 +57,7 @@ export const moveMessages = {
     pass: '応答の機会とパスの順番を確認しました。',
   },
   problems: {
+    'trigger-phase-invalid': (name: string) => `「${name}」のこの誘発効果は、現在のフェイズでは発動できません。`,
     'empty-route': '手順を 1 つ以上入力してください。',
     'chain-open': 'チェーンを最後まで解決してください。',
     'trigger-pending': '先に、発動順を指定した誘発効果を発動してください。',

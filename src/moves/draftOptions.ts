@@ -1,4 +1,4 @@
-import type { ChoiceDefinition, EffectDefinition } from '../core';
+import type { ChoiceDefinition, EffectClause, EffectDefinition } from '../core';
 import type { DraftCandidate, OptionPart } from './draftTypes';
 import { moveMessages } from './moveMessages';
 
@@ -14,6 +14,23 @@ function describeValue(value: unknown): string {
   return JSON.stringify(value);
 }
 
+/** 選択肢や召喚条件を、節に記された操作・枚数・行き先で説明する。 */
+export function describeClause(entry: EffectClause): OptionPart {
+  if (entry.capability === 'unsupported') return { action: 'manual', sourceText: entry.sourceText };
+  const { action } = entry;
+  const choices = entry.choices.flatMap(value => 'minimum' in value ? [{
+    minimum: value.minimum, maximum: value.maximum, selector: value.selector }] : []);
+  return { action: action.kind, choices,
+    ...('selector' in action && { selector: action.selector }),
+    ...('to' in action && { destination: action.to, face: action.destinationFace,
+      reason: action.reason }),
+    ...('destinationSide' in action && { side: action.destinationSide }),
+    ...('recipient' in action && { side: action.recipient }),
+    ...('method' in action && { method: action.method }),
+    ...('count' in action && { quantity: action.count }),
+    ...('amount' in action && { quantity: action.amount }) };
+}
+
 /** キーのつづりを解釈せず、選んだ先の処理から表示する内容を得る。 */
 export function describeDraftOptions(effect: EffectDefinition, choice: Option) {
   const rows: DraftCandidate[] = [];
@@ -24,22 +41,7 @@ export function describeDraftOptions(effect: EffectDefinition, choice: Option) {
     const description: OptionPart[] = [];
     for (const entry of effect.clauses) {
       if (entry.whenOption?.choiceKey !== choice.key || entry.whenOption.optionKey !== id) continue;
-      if (entry.capability === 'unsupported') {
-        description.push({ action: 'manual', sourceText: entry.sourceText });
-        continue;
-      }
-      const { action } = entry;
-      const choices = entry.choices.flatMap(value => 'minimum' in value ? [{
-        minimum: value.minimum, maximum: value.maximum, selector: value.selector }] : []);
-      description.push({ action: action.kind, choices,
-        ...('selector' in action && { selector: action.selector }),
-        ...('to' in action && { destination: action.to, face: action.destinationFace,
-          reason: action.reason }),
-        ...('destinationSide' in action && { side: action.destinationSide }),
-        ...('recipient' in action && { side: action.recipient }),
-        ...('method' in action && { method: action.method }),
-        ...('count' in action && { quantity: action.count }),
-        ...('amount' in action && { quantity: action.amount }) });
+      description.push(describeClause(entry));
     }
     const signature = label ? JSON.stringify(label.trim())
       : description.map(describeValue).join('/');

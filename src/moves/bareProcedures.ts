@@ -111,8 +111,8 @@ export function commitOpenAction(session: RouteSession, step: ActionStep) {
   return commitPlayerAction(session, [() => buildWindowPass(session.state, window), step]);
 }
 
-/** 選択した個体・素材・枠のまま、定義のない召喚・セットを一操作として確定する。 */
-export function commitBareProcedure(session: RouteSession, answer: BareProcedure) {
+/** 入力済みの個体・素材・枠を照合し、召喚・セットの操作を組み立てる。 */
+export function prepareBareProcedure(session: RouteSession, answer: BareProcedure) {
   const card = session.state.cards.find(entry => entry.instanceId === answer.card);
   const name = card ? getBoardCardName(session, card.identity) : answer.card;
   if (!card || !matchesProcedureSource(session, answer.kind, card)) {
@@ -144,5 +144,11 @@ export function commitBareProcedure(session: RouteSession, answer: BareProcedure
       return refuseMove('link-position', ['position']);
     }
   }
-  return commitOpenAction(session, buildProcedure(session, answer, card, materials, name));
+  return { ok: true, value: buildProcedure(session, answer, card, materials, name) } as const;
+}
+
+/** 選択した個体・素材・枠のまま、定義のない召喚・セットを一操作として確定する。 */
+export function commitBareProcedure(session: RouteSession, answer: BareProcedure) {
+  const step = prepareBareProcedure(session, answer);
+  return step.ok ? commitOpenAction(session, step.value) : step;
 }

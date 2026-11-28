@@ -1,13 +1,15 @@
-import { classifyLinkResolution, getExpectedUsageTransitions, type ChainLink, type ClauseOutcome,
-  type EffectDefinition, type LifecyclePoint, type LocatedCard, type Player,
+import { classifyLinkResolution, findEffectDefinition, getExpectedUsageTransitions,
+  type Catalog, type ChainLink, type ClauseOutcome, type ExecutableNode, type GameState,
+  type EffectDefinition, type LifecyclePoint, type NodeId,
   type UsageTransition } from '../core';
 import { buildWindowPass } from './bareProcedures';
+import { chooseActivationWindow } from './activationWindow';
 import { getBoardCardName } from './board';
 import { locate, stopDraft } from './draftQuestions';
 import type { DraftFrame, Walk } from './draftTypes';
-import { pinEffect } from './effectCandidates';
+import { pinEffect, type EffectFrame } from './effectCandidates';
 import { moveMessages } from './moveMessages';
-import { startActionRecording, type StepContext } from './routeSession';
+import { startActionRecording } from './routeSession';
 
 /** 一操作の記録に、パス・本体・必要なチェーン終了を順に追加する。 */
 export type ActionRecording = ReturnType<typeof startActionRecording>;
@@ -22,24 +24,51 @@ export function* passWindow(frame: DraftFrame, recording: ActionRecording): Walk
   frame.state = recording.state;
 }
 
-/** 確定する節が使った全ポリシーを、コアが照合するのと同じ対象・時点で記録する。 */
-export function* recordDefinedStep(frame: DraftFrame, recording: ActionRecording, step: StepContext,
-  effect: EffectDefinition, source: LocatedCard, actor: Player,
-  lifecycle: Extract<LifecyclePoint, { kind: 'activate' | 'resolve' | 'procedure' }>,
-  clauses: ClauseOutcome[], summary: string, link?: ChainLink): Walk<void> {
-  const pending = recording.state.chain?.links.find(row => row.link.id === link?.id);
-  const resolution = lifecycle.kind === 'resolve' && pending
-    ? classifyLinkResolution(recording.state, pending) : undefined;
-  const applied = clauses.some(clause => clause.operations.length > 0);
-  const pin = pinEffect(effect);
-  const usageTransitions: UsageTransition[] = [];
-  for (const policy of effect.usage) {
-    const expected = getExpectedUsageTransitions(frame.state, { id: step.id, actor, lifecycle },
-      pin, policy, applied, source, link, resolution);
-    if (expected) usageTransitions.push(...expected);
+/** 手順本体と登場時の節が使う定義を固定し、定義ごとの対象に使用回数を付ける。 */
+export function buildDefinitionUsage(state: GameState, catalog: Catalog,
+  node: Pick<ExecutableNode, 'id' | 'actor' | 'lifecycle'>, clauses: ClauseOutcome[],
+  effect?: EffectDefinition, link?: ChainLink, auxiliary?: ReadonlySet<EffectDefinition>) {
+  const pending = state.chain?.links.find(row => row.link.id === link?.id);
+  const resolution = node.lifecycle.kind === 'resolve' && pending
+    ? classifyLinkResolution(state, pending) : undefined;
+  const definitions = new Set(effect ? [effect] : []);
+  const references = [...pending?.auxiliaryEffects ?? [],
+    ...clauses.flatMap(row => row.effect ?? [])];
+  for (const pin of references) {
+    const definition = findEffectDefinition(catalog, pin);
+    if (definition) definitions.add(definition);
   }
-  const failure = recording.record(step.id, { actor, lifecycle, clauses, definitions: [pin],
-    usageTransitions, summary, checked: moveMessages.checked.effect });
+  for (const definition of auxiliary ?? []) definitions.add(definition);
+  const usageTransitions: UsageTransition[] = [];
+  for (const definition of definitions) {
+    const own = clauses.filter(row => (row.effect
+      ? findEffectDefinition(catalog, row.effect) : effect) === definition);
+    const applied = own.some(clause => clause.operations.length > 0);
+    const summon = own.flatMap(row => row.operations).find(op => op.kind === 'summon');
+    for (const policy of definition.usage) {
+      const expected = getExpectedUsageTransitions(state, node, definition, policy, applied,
+        link?.source ?? summon?.card, link, resolution);
+      if (expected) usageTransitions.push(...expected);
+    }
+  }
+  return { definitions: [...definitions].map(pinEffect), usageTransitions };
+}
+
+/** 定義を使う一手を、選んだ応答の機会とともに確定する。 */
+export function* recordDefinedStep(frame: EffectFrame, recording: ActionRecording,
+  lifecycle: Extract<LifecyclePoint, { kind: 'activate' | 'resolve' | 'procedure' }>,
+  clauses: ClauseOutcome[], summary: string, passId?: NodeId, commit = true): Walk<void> {
+  const { step, actor, effect, link, auxiliary } = frame;
+  const usage = buildDefinitionUsage(step.state, frame.session.catalog,
+    { id: step.id, actor, lifecycle }, clauses, effect, link, auxiliary);
+  const fields = { actor, lifecycle, clauses, ...usage, summary,
+    checked: moveMessages.checked.effect };
+  if (passId && lifecycle.kind === 'activate') {
+    fields.lifecycle = yield* chooseActivationWindow(frame, recording, step.id, passId,
+      { ...fields, lifecycle });
+  }
+  if (!commit) return;
+  const failure = recording.record(step.id, fields);
   if (failure) return yield* stopDraft({ ...failure.diagnostic, status: failure.status });
   frame.state = recording.state;
 }
@@ -61,8 +90,9 @@ export function* closeChain(frame: DraftFrame, recording: ActionRecording): Walk
   const step = recording.nextStep();
   const chainId = chain!.id;
   const clauses: ClauseOutcome[] = [];
-  for (const { cleanupSource } of chain!.links) {
-    if (!cleanupSource) continue;
+  const sources = new Map(chain!.links.flatMap(({ cleanupSource }) =>
+    cleanupSource ? [[cleanupSource.occurrenceId, cleanupSource] as const] : []));
+  for (const cleanupSource of sources.values()) {
     const card = cards.find(row => row.instanceId === cleanupSource.instanceId);
     if (!card || !('occurrenceId' in card.location)
       || card.location.occurrenceId !== cleanupSource.occurrenceId) continue;

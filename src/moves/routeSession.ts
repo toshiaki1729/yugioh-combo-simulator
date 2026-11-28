@@ -99,14 +99,18 @@ export function startActionRecording(session: RouteSession) {
   let state = session.state;
   const sequence = createStepSequence(session.counter);
   const records: HistoryNode[] = [];
-  function record(id: NodeId, fieldsToRecord: ReturnType<ActionStep>) {
+  function preview(id: NodeId, fieldsToRecord: ReturnType<ActionStep>, before = state) {
     const { lifecycle, definitions = [], summary, checked, ...fields } = fieldsToRecord;
-    const parentId = state.history?.at(-1)?.nodeId ?? null;
+    const parentId = before.history?.at(-1)?.nodeId ?? null;
     const input: ExecutableNode = { actor: 'self', processing: { mode: 'automatic' },
       clauses: [], usageTransitions: [], premises: [], memo: [], ...fields,
       id, parentId, lifecycle, phase: 'main1',
       versions: { rules: '1', evaluator: CURRENT_EVALUATOR_VERSION, definitions } };
-    const result = applyNode(state, input, session.catalog, 'commit');
+    return applyNode(before, input, session.catalog, 'commit');
+  }
+  function record(id: NodeId, fields: ReturnType<ActionStep>) {
+    const { summary, checked } = fields;
+    const result = preview(id, fields);
     if (!result.ok) return result;
     const { executable } = result;
     const judgment: Judgment = result.judgment ?? { scope: 'move', origin: 'recorded',
@@ -121,6 +125,7 @@ export function startActionRecording(session: RouteSession) {
     get state() { return state; },
     get counter() { return sequence.counter; },
     nextStep: () => sequence.nextStep(state),
+    preview,
     record,
     finish(): RouteSession {
       const nodeIds = records.map(record => record.executable.id);

@@ -6,7 +6,7 @@ import { pickFace } from './draftPlacement';
 import { draftProblem, pick, stopDraft } from './draftQuestions';
 import type { Walk } from './draftTypes';
 import type { EffectFrame } from './effectCandidates';
-import { previewOperation } from './previewOperation';
+import { applyPreviewOperation } from './previewOperation';
 
 /** 一枚ごとに残りの候補を更新し、一つの抽選操作にまとめる。 */
 export function* buildDeckTop(frame: EffectFrame,
@@ -47,7 +47,7 @@ export function* buildDeckTop(frame: EffectFrame,
     results.push(result);
     const one = action.kind === 'draw' ? { kind: action.kind, player, results: [result] }
       : { kind: action.kind, face: face!, player, results: [result] };
-    yield* previewOperation(frame, one);
+    yield* applyPreviewOperation(frame, one);
   }
   // 一枚ずつの仮適用を戻し、呼び出し側で全結果を一操作として適用する。
   frame.state = previous;

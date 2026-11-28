@@ -19,6 +19,8 @@ export { getActivationSource, getRespondedLink, matchesPresence } from './histor
 export { matchActivationTiming } from './history/responseBinding';
 export { findEffectDefinition } from './operations/effectPlacement';
 export { applyOperation } from './operations/applyOperations';
+export { getFieldEntryRequirements } from './operations/fieldEntry';
+export { matchesRecord } from './decoding/recordEquality';
 export { checkMoveRules, checkReservedCost } from './operations/moveRules';
 export { getTopCandidates, readKnownOrder } from './state/retainDeckOrder';
 export { getLayouts } from './state/identityLayouts';

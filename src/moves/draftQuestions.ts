@@ -47,11 +47,12 @@ export function* pickCardName(frame: DraftFrame): Walk<number> {
 
 /** 選択数と候補を一か所で照合し、回答の順序を維持する。 */
 export function* pick<T extends DraftCandidate>(frame: DraftFrame, kind: QuestionKind,
-  candidates: readonly T[], minimum = 1, maximum = 1): Walk<T[]> {
+  candidates: readonly T[], minimum = 1, maximum = 1, notice?: string): Walk<T[]> {
   if (candidates.length < minimum || maximum < minimum) {
     return yield* stopDraft(draftProblem(frame, 'draft-no-candidate'));
   }
-  const answer = yield { ...frame.legend, kind, minimum, maximum, candidates };
+  const answer = yield { ...frame.legend, kind, minimum, maximum, candidates,
+    ...(notice && { notice }) };
   return yield* readSelection(frame, answer, candidates, minimum, maximum);
 }
 

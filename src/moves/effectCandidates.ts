@@ -50,6 +50,13 @@ export function listDraftEffects(session: RouteSession, source: LocatedCard, act
   return candidates;
 }
 
+/** 発動元は現在のコントローラー、場以外ではそのゾーンのプレイヤーから選ぶ。 */
+export function hasController(card: GameState['cards'][number], actor: Player) {
+  if ('controller' in card.location) return card.location.controller === actor;
+  if ('player' in card.location) return card.location.player === actor;
+  return card.owner === actor;
+}
+
 /** 一つの効果の処理中だけ共有する元のリンクと入力順の採番。 */
 export interface EffectFrame extends DraftFrame {
   actor: Player;
@@ -62,6 +69,12 @@ export interface EffectFrame extends DraftFrame {
   activation: readonly import('../core').ActivationChoices[];
   choices: import('../core').RecordedChoice[];
   preceding: import('../core').ClauseOutcome['operations'];
+  clause?: {
+    before: import('../core').ClauseOutcome[];
+    operations: DraftFrame['operations'];
+    after: import('../core').ClauseOutcome[];
+  };
+  auxiliary?: Set<EffectDefinition>;
 }
 
 /** 選択時・操作直前の両方で、その時点の宣言名と誘発元を使って照合する。 */

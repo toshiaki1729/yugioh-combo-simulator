@@ -11,6 +11,7 @@ import { checkDraftSelector, listSelectorCandidates, pinEffect, type EffectFrame
   from './effectCandidates';
 import { moveMessages } from './moveMessages';
 import { previewOperation } from './previewOperation';
+import { appendFieldEntries } from './fieldEntryDraft';
 
 type Outcome = 'apply' | 'skip' | 'fail' | 'partial';
 
@@ -107,7 +108,8 @@ function* chooseStatus(frame: EffectFrame, entry: EffectClause, initial: ClauseO
 }
 
 function* recordManual(frame: EffectFrame, entry: EffectClause): Walk<'applied' | 'failed'> {
-  const answer = yield { ...frame.legend, kind: 'manualClause', candidates: [], minimum: 0,
+  const answer = yield { ...frame.legend, kind: 'manualClause', code: 'manual-required',
+    candidates: [], minimum: 0,
     maximum: 0, notice: moveMessages.manualClause };
   if (answer.kind !== 'manual' || (answer.status === 'failed' && frame.phase !== 'resolution')) {
     return yield* stopDraft(draftProblem(frame, 'draft-answer-invalid'));
@@ -201,12 +203,11 @@ function* walkClause(frame: EffectFrame, entry: EffectClause, applied: Set<strin
     return failed;
   }
   frame.legend = makeLegend(frame, entry);
-  const start = frame.operations.length;
   let wasFailed = status === 'partial';
   if (entry.capability === 'unsupported') {
     wasFailed = (yield* recordManual(frame, entry)) === 'failed';
   } else yield* bindAction(frame, entry, choices, revealCards, wasFailed);
-  const result = { ...(wasFailed ? failed : initial), operations: frame.operations.slice(start) };
+  const result = { ...(wasFailed ? failed : initial), operations: frame.clause!.operations };
   if (wasFailed && !getDeckRemoval(result)) frame.choices = earlier;
   return result;
 }
@@ -224,15 +225,22 @@ export function* walkClauses(frame: EffectFrame, pending?: ChainState['links'][n
   const applied = new Set(pending?.appliedActivationClauses);
   const previous = new Map<string, ClauseOutcome>();
   const dependencies = new Map<string, ClauseOutcome['operations']>();
+  const outcomes: ClauseOutcome[] = [];
+  const start = frame.operations.length;
   for (const entry of entries) {
+    frame.clause = { before: [], after: [], operations: [] };
     frame.legend = makeLegend(frame, entry);
     frame.preceding = dependencies.get(entry.requiresApplied ?? '') ?? [];
     const result = yield* walkClause(frame, entry, applied, previous);
+    outcomes.push(...frame.clause.before, result);
+    appendFieldEntries(outcomes, frame.clause.after);
     previous.set(entry.key, result);
     if (result.status === 'applied') {
       applied.add(entry.key);
       dependencies.set(entry.key, [...frame.preceding, ...result.operations]);
     }
   }
-  return [...previous.values()];
+  frame.operations.splice(start, frame.operations.length - start,
+    ...outcomes.flatMap(outcome => outcome.operations));
+  return outcomes;
 }

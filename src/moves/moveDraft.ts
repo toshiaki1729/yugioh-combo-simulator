@@ -1,21 +1,17 @@
 import { checkReservedInstance, findEffectDefinition, matchActivationTiming, type ChainLink,
-  type GameState, type LocatedCard, type Player } from '../core';
+  type LocatedCard, type NodeId } from '../core';
 import { closeChain, passWindow, recordDefinedStep, summarizeResolution } from './recordEffect';
 import { getBoardCardName } from './board';
-import { moveMessages } from './moveMessages';
+import { moveMessages, refuseMove } from './moveMessages';
 import { walkClauses } from './clauseDraft';
-import { cardCandidate, draftProblem, locate, pick, stopDraft } from './draftQuestions';
-import type { DraftAnswer, DraftCompletion, DraftFrame, DraftRequest, MoveDraft, NameSearch,
-  Walk } from './draftTypes';
-import { listDraftEffects, pinEffect, type EffectFrame } from './effectCandidates';
+import { cardCandidate, draftProblem, locate, pick, pickOperand, stopDraft }
+  from './draftQuestions';
+import type { DraftAnswer, DraftCompletion, DraftFrame, DraftQuestion, DraftRequest, MoveDraft,
+  NameSearch, Walk } from './draftTypes';
+import { hasController, listDraftEffects, pinEffect, type EffectFrame } from './effectCandidates';
 import { walkProcedure } from './procedureDraft';
 import { startActionRecording, type RouteSession } from './routeSession';
-
-function hasController(card: GameState['cards'][number], actor: Player) {
-  if ('controller' in card.location) return card.location.controller === actor;
-  if ('player' in card.location) return card.location.player === actor;
-  return card.owner === actor;
-}
+import { orderWindowTriggers } from './triggerDraft';
 
 type Activation = Extract<DraftRequest, { kind: 'activation' }>;
 type Resolution = Extract<DraftRequest, { kind: 'resolution' }>;
@@ -25,8 +21,13 @@ function* selectActivation(frame: DraftFrame, request: Activation,
   const actor = request.actor ?? 'self';
   const cards = frame.state.cards.filter(card => hasController(card, actor));
   let source: LocatedCard;
-  if (request.source) {
-    const card = cards.find(item => item.instanceId === request.source);
+  const pending = frame.state.pendingTriggers[0];
+  const requested = request.source ?? pending?.source.instanceId;
+  if (pending && requested !== pending.source.instanceId) {
+    return yield* stopDraft(refuseMove('trigger-pending', ['pendingTriggers']).diagnostic);
+  }
+  if (requested) {
+    const card = cards.find(item => item.instanceId === requested);
     if (!card) return yield* stopDraft(draftProblem(frame, 'draft-answer-invalid'));
     source = locate(card);
   } else {
@@ -39,19 +40,22 @@ function* selectActivation(frame: DraftFrame, request: Activation,
     if (issue) return yield* stopDraft(issue.diagnostic);
   }
   const effects = listDraftEffects(frame.session, source, actor);
-  const [chosen] = yield* pick(frame, 'effect', effects);
-  const timing = chosen.definition.timing.opportunity;
-  if (frame.state.window && frame.state.window.kind !== 'link'
-    && (timing === 'open' || (Array.isArray(timing) && timing.includes('open')))
-    && matchActivationTiming(frame.state, chosen.definition) === 'unavailable') {
-    yield* passWindow(frame, recording);
+  const chosen = pending ? yield* pickOperand(frame, 'effect', effects.filter(row =>
+    row.definition === findEffectDefinition(frame.session.catalog, pending.effect)))
+    : (yield* pick(frame, 'effect', effects))[0];
+  let passId: NodeId | undefined;
+  if (frame.state.window && !frame.state.chain && !pending
+    && matchActivationTiming({ ...frame.state, window: null }, chosen.definition) === 'verified') {
+    const canRespond = matchActivationTiming(frame.state, chosen.definition) !== 'unavailable';
+    if (canRespond) passId = recording.nextStep().id;
+    else yield* passWindow(frame, recording);
   }
   const step = recording.nextStep();
   const chain = frame.state.chain;
   const link: ChainLink = { actor, source, committedAt: step.id, id: step.nextId('link'),
     chainId: chain?.id ?? step.nextId('chain'), number: (chain?.links.length ?? 0) + 1,
     effect: chosen.effect, ...(chosen.grantSource && { grantSource: chosen.grantSource }) };
-  return { effect: chosen.definition, link, pending: undefined, step };
+  return { effect: chosen.definition, link, pending: undefined, step, passId };
 }
 
 function* readResolution(frame: DraftFrame, request: Resolution,
@@ -64,14 +68,14 @@ function* readResolution(frame: DraftFrame, request: Resolution,
   const effect = findEffectDefinition(frame.session.catalog, link.effect);
   if (!effect) return yield* stopDraft(draftProblem(frame, 'draft-definition-missing'));
   if (frame.state.window?.kind === 'link') yield* passWindow(frame, recording);
-  return { effect, link, pending, step: recording.nextStep() };
+  return { effect, link, pending, step: recording.nextStep(), passId: undefined };
 }
 
 function* walkMove(frame: DraftFrame, request: DraftRequest,
   recording: ReturnType<typeof startActionRecording>, commit: boolean): Walk<DraftCompletion> {
   if (request.kind === 'procedure') return yield* walkProcedure(frame, request.procedure);
   const phase = request.kind;
-  const { effect, link, pending, step } = phase === 'activation'
+  const { effect, link, pending, step, passId } = phase === 'activation'
     ? yield* selectActivation(frame, request, recording)
     : yield* readResolution(frame, request, recording);
   const { actor, source, grantSource } = link;
@@ -80,7 +84,7 @@ function* walkMove(frame: DraftFrame, request: DraftRequest,
   const effectFrame: EffectFrame = Object.assign(frame, { effect, link, phase, source, actor, step,
     activation, choices: activation.flatMap(row => row.choices), preceding: [] });
   const clauses = yield* walkClauses(effectFrame, pending);
-  if (commit || phase === 'resolution') {
+  if (commit || phase === 'resolution' || passId) {
     const card = step.state.cards.find(row => row.instanceId === source.instanceId);
     const name = getBoardCardName(frame.session, card?.identity
       ?? { kind: 'known', konamiId: effect.konamiId });
@@ -93,8 +97,8 @@ function* walkMove(frame: DraftFrame, request: DraftRequest,
       : { kind: 'resolve', chainId, linkId } as const;
     const summary = phase === 'activation' ? moveMessages.activate(name, printedLabel)
       : summarizeResolution(frame, clauses, moveMessages.resolve(name, printedLabel));
-    yield* recordDefinedStep(frame, recording, step, effect, source, actor, lifecycle, clauses,
-      summary, link);
+    yield* recordDefinedStep(effectFrame, recording, lifecycle, clauses, summary, passId,
+      commit || phase === 'resolution');
     if (phase === 'resolution'
       && recording.state.chain?.links.every(row => row.status === 'resolved')) {
       yield* closeChain(frame, recording);
@@ -124,20 +128,35 @@ export function cancelMoveDraft(_draft: MoveDraft): null {
   return null;
 }
 
+function* reviewMove(frame: DraftFrame, request: DraftRequest, commit: boolean) {
+  const recording = startActionRecording(frame.session);
+  const result = yield* walkMove(frame, request, recording, commit);
+  const route = result.kind === 'procedure' ? result.session : recording.finish();
+  if (request.kind === 'activation') return { result, session: route };
+  const session = yield* orderWindowTriggers(frame, route);
+  if (result.kind === 'clauses') return { result, session };
+  const nodes = session.nodes.slice(frame.session.nodes.length);
+  return { result: { ...result, nodes, session }, session };
+}
+
 function evaluateDraft(session: RouteSession, draft: MoveDraft, commit: boolean,
   searchCards?: NameSearch) {
-  const recording = startActionRecording(session);
   const frame: DraftFrame = { session, state: session.state, operations: [], legend: {},
     searchCards };
-  const walk = walkMove(frame, draft.request, recording, commit);
+  const walk = reviewMove(frame, draft.request, commit);
   let step = walk.next();
   let index = 0;
-  while (!step.done && !('code' in step.value) && index < draft.answers.length) {
+  while (!step.done && 'kind' in step.value && index < draft.answers.length) {
     step = walk.next(draft.answers[index++]);
+  }
+  let optionalQuestion: DraftQuestion | undefined;
+  if (!step.done && 'kind' in step.value && step.value.kind === 'triggerOrder') {
+    optionalQuestion = step.value;
+    step = walk.next({ kind: 'select', ids: [] });
   }
   const preview = { state: frame.state, operations: frame.operations };
   if (!step.done) {
-    if ('code' in step.value) {
+    if (!('kind' in step.value)) {
       return { kind: 'refusal', diagnostic: step.value, draft, preview } as const;
     }
     return { kind: 'question', question: step.value, draft, preview } as const;
@@ -146,23 +165,19 @@ function evaluateDraft(session: RouteSession, draft: MoveDraft, commit: boolean,
     const diagnostic = draftProblem(frame, 'draft-answer-invalid');
     return { kind: 'refusal', diagnostic, draft, preview } as const;
   }
-  return { kind: 'complete', result: step.value, draft, preview,
-    recording } as const;
+  return { kind: 'complete', ...step.value, draft, preview,
+    ...(optionalQuestion && { optionalQuestion }) } as const;
 }
 
 /** 同じ盤面と回答列から、次の質問・診断・完成したプレビューを再現する。 */
 export function readMoveDraft(session: RouteSession, draft: MoveDraft, searchCards?: NameSearch) {
   const read = evaluateDraft(session, draft, false, searchCards);
   if (read.kind !== 'complete') return read;
-  const { recording, ...result } = read;
+  const { session: committed, ...result } = read;
   return result;
 }
 
 /** 指定の回答を再現し、コアが全手順を受け入れた場合だけ新しい経路を返す。 */
 export function commitMoveDraft(session: RouteSession, draft: MoveDraft, searchCards?: NameSearch) {
-  const read = evaluateDraft(session, draft, true, searchCards);
-  if (read.kind !== 'complete') return read;
-  const { recording, ...completed } = read;
-  return { ...completed, session: read.result.kind === 'procedure'
-    ? read.result.session : recording.finish() };
+  return evaluateDraft(session, draft, true, searchCards);
 }

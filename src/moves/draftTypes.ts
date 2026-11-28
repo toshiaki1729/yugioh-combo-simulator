@@ -1,7 +1,7 @@
 import type { CardData } from '../carddb';
-import type { ChainLink, ChoiceDefinition, ClauseAction, ClauseOutcome, Diagnostic, EffectReference,
-  FieldPlacement, FieldSlot, GameState, HistoryNode, InstanceId, LinkId, LocatedCard, Location,
-  JudgmentStatus, NodeId, Player, Selector, SummonMethod } from '../core';
+import type { ChainLink, ChoiceDefinition, ClauseAction, ClauseOutcome, Condition, Diagnostic,
+  EffectReference, FieldPlacement, FieldSlot, GameState, HistoryNode, InstanceId, LinkId,
+  LocatedCard, Location, JudgmentStatus, NodeId, Player, Selector, SummonMethod } from '../core';
 import type { ProcedureKind } from './procedureChoices';
 import type { RouteSession } from './routeSession';
 
@@ -27,7 +27,7 @@ export type DraftAnswer =
 export type QuestionKind = 'source' | 'effect' | 'materials' | 'slot' | 'position' | 'face'
   | ChoiceDefinition['kind'] | 'operand' | 'host' | 'destination' | 'recipient' | 'link'
   | 'searchName' | 'drawMode' | 'drawCard' | 'observedCard' | 'clauseStatus'
-  | 'partialCards' | 'manualClause';
+  | 'partialCards' | 'manualClause' | 'windowTiming' | 'triggerOrder' | 'auxiliaryEffect';
 
 /** 表示用の語彙だけで選択先の処理を説明する。 */
 export interface OptionPart {
@@ -57,6 +57,8 @@ export interface DraftCandidate {
   number?: number;
   grantSource?: LocatedCard;
   description?: readonly OptionPart[];
+  options?: readonly DraftCandidate[];
+  conditions?: readonly Condition[];
   match?: 'matches' | 'doesNotMatch' | 'informationMissing';
   diagnostic?: DraftDiagnostic;
 }
@@ -78,6 +80,7 @@ export interface DraftLegend {
 /** 名前の検索だけは経路の外から注入したカードデータも候補に含める。 */
 export interface DraftQuestion extends DraftLegend {
   notice?: string;
+  code?: 'manual-required';
   kind: QuestionKind;
   minimum: number;
   maximum: number;
