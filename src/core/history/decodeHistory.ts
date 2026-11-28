@@ -1,3 +1,4 @@
+import { isPlayerDescribed } from '../manual/playerDescribed';
 import { decodeFieldOccurrence } from '../state/decodeCards';
 import { decodeEffectReference } from '../catalog/decodeDefinitions';
 import {
@@ -33,7 +34,7 @@ const decodeEvaluationVersions: Decoder<EvaluationVersions> = object({
   rules: readString, evaluator: readString, definitions: array(decodeEffectReference),
 });
 /** 当時の閲覧用記録から独立して、実行用の手順を読む。 */
-const decodeExecutableNode: Decoder<ExecutableNode> = object({
+const readExecutable = object({
   id: nodeId, parentId: nullable(nodeId), actor: player, phase, lifecycle: decodeLifecyclePoint,
   revisionOf: optional(nodeId), choiceOrigin: optional(decodeChoiceOrigin),
   processing: decodeProcessingMode, versions: decodeEvaluationVersions,
@@ -47,6 +48,18 @@ const decodeExecutableNode: Decoder<ExecutableNode> = object({
   clauses: array(decodeClauseOutcome), usageTransitions: array(decodeUsageTransition),
   memo: array(decodeMemoReference),
 });
+const decodeExecutableNode: Decoder<ExecutableNode> = (input, path = []) => {
+  const record = readExecutable(input, path);
+  if (!record.ok || !isPlayerDescribed(record.value)) return record;
+  const mode = record.value.processing;
+  if (mode.mode !== 'manual') {
+    return fail('invalid-choice', [...path, 'processing', 'mode'], 'manual');
+  }
+  for (const key of ['playerChoice', 'evidenceNote'] as const) {
+    if (!mode[key].trim()) return fail('blank-description', [...path, 'processing', key]);
+  }
+  return record;
+};
 /** 現在のカタログを使わず、保存された判定と着地点を読む。 */
 const decodeHistoricalView: Decoder<HistoricalView> = object({
   nodeId, versions: decodeEvaluationVersions, summary: readString, judgment: decodeJudgment,

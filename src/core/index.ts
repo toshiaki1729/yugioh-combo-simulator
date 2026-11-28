@@ -11,6 +11,7 @@ export { CURRENT_EVALUATOR_VERSION } from './history/history';
 export type * from './identifiers';
 export type * from './judgment/judgment';
 export type * from './manual/manual';
+export { describePlayerEffect } from './manual/playerDescribed';
 export { recheckManualCommitment, recheckManualNode } from './manual/recheckManualNode';
 export { getProcessingLabels } from './manual/manualLabels';
 export type * from './operations/operations';

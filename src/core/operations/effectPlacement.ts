@@ -10,6 +10,7 @@ import type { CardInstance, LocatedCard } from '../state/cards';
 
 /** 現行版だけから、保存した効果と同じ番号・領域・キーを持つ定義を探す。 */
 export function findCurrentDefinitions(catalog: Catalog, effect: EffectReference) {
+  if ('kind' in effect && effect.kind === 'playerDescribed') return [];
   const card = catalog.cards.find(entry => entry.konamiId === effect.konamiId);
   return card?.effects.filter(entry => entry.effectKey === effect.effectKey
     && entry.domain === effect.domain && entry.printedLabel === effect.printedLabel) ?? [];
@@ -17,6 +18,7 @@ export function findCurrentDefinitions(catalog: Catalog, effect: EffectReference
 
 /** 発動時に参照した版と領域に一致する定義を取得する。 */
 export function findEffectDefinition(catalog: Catalog, effect: EffectReference) {
+  if ('kind' in effect && effect.kind === 'playerDescribed') return;
   const card = catalog.cards.find(entry => entry.konamiId === effect.konamiId);
   const matches = (entry: EffectReference) => entry.effectKey === effect.effectKey
     && entry.revision === effect.revision && entry.domain === effect.domain

@@ -140,6 +140,16 @@ grep -rnE "(effectKey|clauseKey|choiceKey|optionKey|policyKey|groupKey|historyKe
 
 速攻魔法を手札から発動できる許可のように、手の前提になる許可を自動で確かめられないときも、同じ手動処理で記録します（`manualPermission`）。
 
+プレイヤーが効果や召喚手順を自分で記述する場合は、定義の有無にかかわらず `playerDescribed` を使えます。発動では `describePlayerEffect` に発動元のカード、手順 ID、効果の種類、任意の名前を渡し、結果を `link.effect` に入れます。`link.source` はコストを払う前の所在です。`playerDescribed` の `effectKey` は個体 ID、`revision` は記述を作った手順 ID です。カード名が不明なときは `konamiId` を `0` として区別します。チェーンを作らない手順は `lifecycle.description` に個体と所在を記録します。どちらも本人が所有する手札・場・墓地・除外・エクストラデッキのカードを指定します。場では本人がコントロールしている必要があります。
+
+発動・解決・召喚手順の各手に、行った操作と空欄でない `playerChoice`・`evidenceNote` を記録します。出典と残った不明点は空配列でも構いません。解決は元のリンクを指定し、確定時に `description: 'playerDescribed'` が付きます。判定は「自動判定未対応」で、定義を追加した後も再確認の結果は `not-verifiable` です。定義の版や使用回数は指定しません。新しい制約を追加する操作や、記述した効果を同時発動の順序（`triggerOrder`）に入れることはできません。
+
+魔法・罠カード自体を発動するときは、`activation` に `sendToGraveyard`（チェーン終了時に墓地へ送る）か `stayOnField`（場に残す）を選びます。発動時には `place`・`rule` で自分のゾーンに表側で置きます。セット済みなら同じ枠で表にします。墓地へ送る場合は、同じ登場のカードがまだ場にあれば、チェーン終了時の操作にその移動が必要です。墓地などで魔法・罠の効果だけを発動するときは `effect` を選びます。
+
+ペンデュラムモンスターを魔法カードとして発動するときは、`stayOnField` を選びます。`position` を `pendulum` にして、自分の魔法＆罠ゾーンの左端か右端に表側で置きます。
+
+定義を参照する記録で指定した版が見つからない場合、自動の発動は節が空なら「情報不足」（`definition-missing`）で確定できます。参照先を確認できない節の操作を新たに確定しようとすると、自動でも手動でも拒否されます。手動にする節自体がないときは `manual-clause-mismatch` です。過去の記録の再生では、共通ルールを満たす記録済みの操作を適用し、見つからない版を「情報不足」として返します。
+
 ### 乱数と見えない情報
 
 - 乱数は `RandomSource`（`(exclusiveMax) => number`）として引数で渡します。無作為の初手（`OpeningRequest` の `sampled`）は、引いた結果を `Opening` に保存し、再生では乱数を使いません。分岐や開き直しでも、保存した結果を使います。
@@ -182,7 +192,7 @@ grep -rnE "(effectKey|clauseKey|choiceKey|optionKey|policyKey|groupKey|historyKe
 - 構築の版: `DeckReference`（`deckId`・`revision`）です。初手は構築の版を指し、登録内容の写しを持ちます。
 - 枝の版: `Branch` の `revision` です。訂正すると新しい版になり、旧版も開けます。
 - 定義の版: 各効果の `revision` です。各手順は、参照した効果の版を `versions.definitions`（`EvaluationVersions`）に記録します。
-- 判定器の版: 各手順の `versions.evaluator` です。新しく確定する手には `CURRENT_EVALUATOR_VERSION`（今は `'3'`）を入れ、再生では記録した値を使います。判定器の解釈を変えると保存済みの手の結果が変わる場合は、この版を上げ、古い版の手は古い解釈で再生します（例 `usesLegacySpellRules`）。
+- 判定器の版: 各手順の `versions.evaluator` です。新しく確定する手には `CURRENT_EVALUATOR_VERSION`（今は `'4'`）を入れ、再生では記録した値を使います。判定器の解釈を変えると保存済みの手の結果が変わる場合は、この版を上げ、古い版の手は古い解釈で再生します（例 `usesLegacySpellRules`）。版 4 から、本人は「使わない」と指定した手札のカードを召喚・セット・発動に使えません。コスト（`cause: 'cost'`）や召喚素材（`cause: 'summonMaterial'`）として手札を使うときは、移動の理由（`reason`）にかかわらず、この指定を確認します。相手のチェーンリンクの発動時や解決時に、その効果（`cause: 'effect'`）で動かす場合は、この制限を受けません。版 1〜3 の手順は、当時のコストと召喚素材の制限で再生します。
 - ルールの版: 各手順の `versions.rules` です。記録はしますが、今の判定器はまだ解釈していません。
 - 環境: `RulesContext`（MD か紙 OCG か、リスト名、適用日、枚数制限）を、構築の版・枝・出典・索引に記録します。
 

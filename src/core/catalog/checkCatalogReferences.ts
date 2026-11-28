@@ -30,6 +30,7 @@ export function checkCatalogReferences(
         pending.push({ value: value[i], position: [...position, i] });
       }
     } else if (typeof value === 'object' && value !== null) {
+      if ('kind' in value && value.kind === 'playerDescribed' && 'effectKey' in value) continue;
       for (const [key, child] of Object.entries(value).reverse()) {
         pending.push({ value: child, position: [...position, key] });
       }

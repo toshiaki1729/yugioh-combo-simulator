@@ -87,7 +87,7 @@ export function checkTiming(state: GameState, node: ExecutableNode, binding: Bin
   const source = link?.effect.domain === 'granted' ? link.grantSource ?? link.source : link?.source;
   const identity = source && state.cards.find(card => card.instanceId === source.instanceId)
     ?.identity;
-  if (binding.phase === 'activation' && source && identity?.kind === 'known'
+  if (binding.phase === 'activation' && !link?.effect.kind && source && identity?.kind === 'known'
     && identity.konamiId !== link?.effect.konamiId) {
     return failNode('source-mismatch', node.id, ['lifecycle', 'link'], source.instanceId);
   }

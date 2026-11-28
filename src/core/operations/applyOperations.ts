@@ -1,6 +1,10 @@
 import type { Catalog } from '../catalog/definitions';
 import type { LinkId, NodeId, Player } from '../identifiers';
-import type { ClauseOutcome } from '../history/history';
+import { CURRENT_EVALUATOR_VERSION, type ClauseOutcome, type LifecyclePoint }
+  from '../history/history';
+import { advanceLifecycle } from '../history/advanceLifecycle';
+import { failNode } from '../history/historyMessages';
+import { checkDescribedSource } from '../manual/playerDescribed';
 import { expireRestriction, startRestriction } from './restrictions';
 import type { ChainLink } from '../history/chain';
 import type { Diagnostic, Judgment } from '../judgment/judgment';
@@ -29,6 +33,7 @@ export interface OperationContext {
   path?: Diagnostic['path'];
   actor?: Player;
   phase?: ClauseOutcome['phase'];
+  activation?: Extract<LifecyclePoint, { kind: 'activate' }>;
 }
 
 /** 成功した操作列の盤面か、最初に失敗した操作の診断。 */
@@ -164,22 +169,50 @@ export function checkRemainingMaterials(state: GameState, path: Diagnostic['path
   }
 }
 
+function getPreviewEffectLink(state: GameState, context: OperationContext, pending?: ChainLink) {
+  const { activation, phase } = context;
+  if (activation && phase && phase !== 'activation') {
+    return failNode('clause-phase-invalid', context.nodeId, ['phase']);
+  }
+  const link = activation?.link ?? pending;
+  if (!link || (!activation && (state.window || (phase && phase !== 'resolution')))) return;
+  const lifecycle = activation ?? { kind: 'resolve', chainId: link.chainId, linkId: link.id };
+  const node = { id: context.nodeId, actor: context.actor ?? link.actor, lifecycle,
+    versions: { evaluator: CURRENT_EVALUATOR_VERSION } };
+  // 操作だけを試算した盤面では、リンクを解決済みにしない。
+  const result = advanceLifecycle(activation ? state : { ...state }, node);
+  if (activation) {
+    if (typeof result === 'object') return result;
+    if (link.effect.kind === 'playerDescribed') {
+      const card = state.cards.find(entry => entry.instanceId === link.source.instanceId);
+      return checkDescribedSource(node, link.source, card?.owner, ['lifecycle', 'link', 'source'])
+        ?? link;
+    }
+    return link;
+  }
+  if (result === 'normal') return link;
+}
+
 /** 手順内の全操作を適用できた場合だけ、新しい盤面を返す。 */
 export function applyOperations(
   state: GameState, operations: readonly RecordedOperation[], context: OperationContext,
 ): OperationResult {
   const draft = { ...state, players: { ...state.players } };
   const operationPath = context.path ?? ['operations'];
-  const reserved = checkOpeningReservations(state, operations);
+  const pending = state.chain?.links.filter(entry => entry.status !== 'resolved').at(-1)?.link;
+  const effectLink = getPreviewEffectLink(draft, context, pending);
+  if (effectLink && 'ok' in effectLink) return effectLink;
+  if (context.activation && !context.phase) context = { ...context, phase: 'activation' };
+  const link = context.activation?.link ?? pending;
+  const reserved = checkOpeningReservations(draft, operations, effectLink);
   if (reserved) {
     return { ...reserved, diagnostic: { ...reserved.diagnostic, nodeId: context.nodeId,
       path: [...operationPath, ...reserved.diagnostic.path] } };
   }
-  const link = state.chain?.links.filter(entry => entry.status !== 'resolved').at(-1)?.link;
   const entries: FieldEntryContext = { records: [], phase: context.phase };
   let judgment;
   for (const [index, operation] of operations.entries()) {
-    const failure = checkReservedCost(draft, operation)
+    const failure = checkReservedCost(draft, operation, effectLink)
       ?? applyOperation(draft, operation, context.catalog, link, context, state.cards,
         true, entries);
     const path = [...operationPath, index];

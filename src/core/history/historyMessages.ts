@@ -8,6 +8,10 @@ const hiddenZones: Record<string, string> = {
 };
 
 const messages = {
+  'description-needs-manual': (name: string) => `「${name}」についてプレイヤーが記述した効果や手順は、手動処理で記録してください。`,
+  'description-processed': () => 'プレイヤーが手動で処理しました。',
+  'description-restriction': (name: string) => `「${name}」の手動処理では新しい制約を追加できません。`,
+  'description-placement': () => '発動する魔法・罠カードを、自分の魔法＆罠ゾーンかフィールドゾーンに表側で置いてください。',
   'permission-condition-unmet': (id: string) => `手順（${id}）は、速攻魔法を手札から発動できる条件を満たしていません。`,
   'permission-condition-manual': (id: string) => `手順（${id}）で速攻魔法を手札から発動できるかは、根拠を確認して手動で記録してください。`,
   'permission-zone-unknown': (zone: string) => `発動条件を確認するには、${hiddenZones[zone]}にあるカードの情報が必要です。`,
@@ -96,7 +100,8 @@ export function failNode(
 ): OperationFailure {
   let status: OperationFailure['status'] = 'ルール上不可能';
   if (code === 'premise-unsupported' || code === 'binding-unsupported'
-    || code === 'manual-required' || code === 'permission-condition-manual') status = '自動判定未対応';
+    || code === 'manual-required' || code === 'description-needs-manual'
+    || code === 'permission-condition-manual') status = '自動判定未対応';
   if (code === 'definition-missing' || code === 'definition-ambiguous'
     || code === 'choice-not-recorded' || code === 'target-occurrence-unknown'
     || code === 'set-turn-unknown' || code === 'permission-zone-unknown') status = '情報不足';
@@ -109,6 +114,13 @@ export function failNode(
   return { ok: false, status,
     diagnostic: { code, nodeId, path, detail, reason: messages[code](detail, clauseKey),
       ...(clauseKey !== undefined && { clauseKey }) } };
+}
+
+/** プレイヤーの記述には自動で合法とする判定を付けない。 */
+export function describePlayerProcessing(nodeId: NodeId, evidenceIds: readonly string[]): Judgment {
+  const code = 'description-processed';
+  return { status: '自動判定未対応', origin: 'manual', scope: 'move', evidenceIds,
+    finding: { nodeId, code, path: ['processing'], reason: messages[code]() } };
 }
 
 /** 照合できた節に範囲を限って根拠と再判定を返す。 */

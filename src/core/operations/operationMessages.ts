@@ -39,6 +39,7 @@ const messages = {
   'selector-mismatch': (id: string) => `カード（${id}）は効果で指定された選択条件を満たしません。`,
   'reserved-summon-material': (id: string) => `初手で使用しないと指定したカード（${id}）は召喚の素材に使えません。`,
   'reserved-hand-cost': (id: string) => `初手で使用しないと指定したカード（${id}）はコストに使えません。`,
+  'reserved-hand-choice': (id: string) => `「使わない」と指定した手札のカード（${id}）は、この手順には使えません。`,
   'replacement-mismatch': (id: string) => `カード（${id}）を捨てた後の行き先か表示形式が、根拠に記載された効果と合いません。`,
   'replacement-not-evaluated': (id: string) => `カード（${id}）を捨てる際に、墓地へ送る代わりに除外する効果が適用されていたかは自動で判定していません。`,
   'layout-history-unknown': (id: string) => `候補の組み合わせが多いため、記録（${id}）と個体の対応を確認できません。`,
@@ -106,7 +107,7 @@ export function failOperation(
     status = '情報不足';
   }
   if (code === 'restriction-violated' || code === 'selector-mismatch'
-    || code === 'reserved-hand-cost'
+    || code === 'reserved-hand-cost' || code === 'reserved-hand-choice'
     || code === 'reserved-summon-material') status = '条件を満たさない';
   if (code === 'operation-unsupported' || code === 'replacement-not-evaluated'
     || code === 'field-entry-unsupported') status = '自動判定未対応';

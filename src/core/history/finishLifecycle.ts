@@ -23,28 +23,49 @@ function findActivationPlacement(node: ExecutableNode, link: ChainLink) {
   }
 }
 
+function checkDescribedPlacement(link: ChainLink, node: ExecutableNode, isSet: boolean,
+  placement: ReturnType<typeof findActivationPlacement>) {
+  const effect = link.effect;
+  if (!effect.kind || effect.domain !== 'spellTrap') return;
+  const path = ['lifecycle', 'link', 'source'];
+  if (effect.activation === 'effect') {
+    if (placement || isSet) return failNode('description-placement', node.id, path);
+    return;
+  }
+  if ((!isSet && link.source.location.zone !== 'hand') || !placement
+    || (placement.zone !== 'spellTrap' && placement.zone !== 'fieldSpell')
+    || placement.controller !== node.actor
+    || (placement.position === 'pendulum' && effect.activation !== 'stayOnField')) {
+    return failNode('description-placement', node.id, path);
+  }
+}
+
 /** 魔法・罠カード自体の発動時に、発動できる時点とセットされた登場を確認する。 */
 export function checkSetActivation(state: GameState, node: ExecutableNode, catalog: Catalog) {
   if (node.lifecycle.kind !== 'activate') return;
   const { link } = node.lifecycle;
-  if (link.effect.domain !== 'spellTrap' && !link.handActivationPermission) return;
+  const { effect, handActivationPermission } = link;
+  const placement = findActivationPlacement(node, link);
+  const isDescribedScale = effect.kind === 'playerDescribed' && placement?.position === 'pendulum';
+  if (effect.domain !== 'spellTrap' && !handActivationPermission && !isDescribedScale) return;
   const { instanceId, location } = link.source;
   const isSet = (location.zone === 'spellTrap' || location.zone === 'fieldSpell')
     && location.face === 'down';
-  const placement = findActivationPlacement(node, link);
   const path = ['lifecycle', 'link', 'source'];
-  const card = catalog.cards.find(entry => entry.konamiId === link.effect.konamiId);
+  const invalid = checkDescribedPlacement(link, node, isSet, placement);
+  if (invalid) return invalid;
+  const card = catalog.cards.find(entry => entry.konamiId === effect.konamiId);
   const isTrap = card?.attributes.kinds?.includes('trap');
+  const isQuickPlay = card?.isQuickPlaySpell && !isDescribedScale;
   const isOwnTurn = node.actor === state.turnPlayer;
   const needsPermission = location.zone === 'hand' && placement && !isOwnTurn
-    && link.effect.domain === 'spellTrap' && card?.isQuickPlaySpell;
-  if (link.handActivationPermission && !needsPermission) {
+    && effect.domain === 'spellTrap' && isQuickPlay;
+  if (handActivationPermission && !needsPermission) {
     return failNode('effect-timing-invalid', node.id,
       ['lifecycle', 'link', 'handActivationPermission']);
   }
-  const checksPermission = !!link.handActivationPermission
-    || !usesLegacySpellRules(node.versions.evaluator);
-  if (needsPermission && checksPermission) {
+  const isLegacy = usesLegacySpellRules(node.versions.evaluator);
+  if (needsPermission && (handActivationPermission || !isLegacy)) {
     return checkHandActivationPermission(state, link, catalog);
   }
   if (!isSet && !(location.zone === 'hand' && placement)) return;
@@ -58,14 +79,14 @@ export function checkSetActivation(state: GameState, node: ExecutableNode, catal
     if (setTurn !== undefined && setTurn > state.turn) {
       return failNode('future-set-turn', node.id, path, instanceId);
     }
-    const definition = findEffectDefinition(catalog, link.effect);
-    const isLimited = !isOwnTurn || isTrap || card?.isQuickPlaySpell;
+    const definition = findEffectDefinition(catalog, effect);
+    const isLimited = !isOwnTurn || isTrap || isQuickPlay;
     if (isLimited && !definition?.canActivateOnSetTurn && !source?.canActivateOnSetTurn) {
       if (setTurn === undefined) return failNode('set-turn-unknown', node.id, path, instanceId);
       if (setTurn === state.turn) return failNode('set-turn-invalid', node.id, path, instanceId);
     }
   }
-  if (card?.attributes.kinds?.includes('spell') && !isTrap && !card.isQuickPlaySpell) {
+  if (isDescribedScale || (card?.attributes.kinds?.includes('spell') && !isTrap && !isQuickPlay)) {
     const isMainPhase = state.phase === 'main1' || state.phase === 'main2';
     if (!isOwnTurn || !isMainPhase || state.chain || state.window || state.pendingTriggers.length) {
       return failNode('effect-timing-invalid', node.id, path);
@@ -86,7 +107,9 @@ function commitLink(state: GameState, node: ExecutableNode, catalog: Catalog,
     && definition?.clauses.some(entry => entry.requiresApplied === clause.clauseKey))
     .map(clause => clause.clauseKey);
   let cleanupSource;
-  if (definition?.requiresSourceCleanup) {
+  const manualCleanup = link.effect.kind && link.effect.domain === 'spellTrap'
+    && link.effect.activation === 'sendToGraveyard';
+  if (manualCleanup || definition?.requiresSourceCleanup) {
     const { instanceId, location: origin } = link.source;
     const location = activationPlacement ?? (isField(origin) ? origin
       : state.cards.find(card => card.instanceId === instanceId)?.location);
@@ -156,12 +179,14 @@ export function finishLifecycle(state: GameState, node: ExecutableNode, catalog:
 /** すでに場を離れたカードや、同じ個体の再登場には終了時の移動を適用しない。 */
 export function checkChainCleanup(state: GameState, node: ExecutableNode) {
   const outstanding = new Map<OccurrenceId, InstanceId>();
-  for (const { cleanupSource } of state.chain!.links) {
+  const toGraveyard = new Set<OccurrenceId>();
+  for (const { link, cleanupSource } of state.chain!.links) {
     if (!cleanupSource) continue;
     const { instanceId, occurrenceId } = cleanupSource;
     const location = state.cards.find(card => card.instanceId === instanceId)?.location;
     if (location && isField(location) && location.occurrenceId === occurrenceId) {
       outstanding.set(occurrenceId, instanceId);
+      if (link.effect.kind) toGraveyard.add(occurrenceId);
     }
   }
   for (const [index, clause] of node.clauses.entries()) {
@@ -178,7 +203,8 @@ export function checkChainCleanup(state: GameState, node: ExecutableNode) {
       }
       const { instanceId, location } = operation.card;
       if (!isField(location) || outstanding.get(location.occurrenceId) !== instanceId
-        || isField(operation.to)) {
+        || isField(operation.to) || (toGraveyard.has(location.occurrenceId)
+          && (operation.to.zone !== 'graveyard' || operation.reason !== 'send'))) {
         return failNode('chain-cleanup-unbound', node.id, at, instanceId, key);
       }
       outstanding.delete(location.occurrenceId);

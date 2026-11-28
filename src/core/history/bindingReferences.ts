@@ -16,7 +16,7 @@ export function checkBindingReferences(node: ExecutableNode, catalog: Catalog, l
   const pins = node.versions.definitions.map((ref, index) =>
     ({ ref, path: ['versions', 'definitions', index] }));
   const uses: ReferenceUse[] = auxiliary.map(ref => ({ ref, path: ['lifecycle', 'linkId'] }));
-  if (link) {
+  if (link && !link.effect.kind) {
     const path = node.lifecycle.kind === 'activate' ? ['lifecycle', 'link', 'effect']
       : ['lifecycle', 'linkId'];
     uses.push({ ref: link.effect, path });
@@ -47,6 +47,10 @@ export function checkBindingReferences(node: ExecutableNode, catalog: Catalog, l
   }
   if ('triggerOrder' in node.lifecycle) {
     for (const [index, trigger] of (node.lifecycle.triggerOrder ?? []).entries()) {
+      if ('kind' in trigger.effect && trigger.effect.kind === 'playerDescribed') {
+        return { invalid: failNode('trigger-order-invalid', node.id, ['lifecycle', 'triggerOrder',
+          index, 'effect']) };
+      }
       uses.push({ ref: trigger.effect, path: ['lifecycle', 'triggerOrder', index, 'effect'] });
     }
   }

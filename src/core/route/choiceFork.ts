@@ -87,9 +87,10 @@ function readChoiceContext(node: ExecutableNode) {
   let timing;
   if (lifecycle.kind === 'activate') {
     const { id, committedAt, ...link } = lifecycle.link;
-    timing = { kind: lifecycle.kind, link, respondsTo: lifecycle.respondsTo };
+    const effect = link.effect.kind ? { ...link.effect, revision: null } : link.effect;
+    timing = { kind: lifecycle.kind, link: { ...link, effect }, respondsTo: lifecycle.respondsTo };
   } else {
-    timing = lifecycle.kind === 'procedure' ? lifecycle.kind : lifecycle;
+    timing = lifecycle.kind === 'procedure' ? lifecycle.description ?? lifecycle.kind : lifecycle;
   }
   return { parentId, phase, actor, premises, timing,
     versions: { rules: versions.rules, definitions: versions.definitions } };

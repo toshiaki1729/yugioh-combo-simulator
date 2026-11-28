@@ -1,0 +1,17 @@
+import { expect, it } from 'vitest';
+import { getArchivedLanding, projectLanding, readArchive, replayBranch } from '../../src/core';
+import { catalog } from '../fixtures/routes/zoodiacScenario';
+import { valueOf } from './helpers/branchRoute';
+import frozen from './helpers/evaluatorThreeZoodiac.json';
+
+it('replays both frozen evaluator-3 Zoodiac branches to their recorded landings', () => {
+  expect(new Set(frozen.nodes.map(node => node.executable.versions.evaluator))).toEqual(new Set(['3']));
+  const archive = valueOf(readArchive(frozen));
+  expect(archive.diagnostics).toEqual([]);
+  for (const entry of archive.branches) {
+    const branch = valueOf(entry);
+    const replay = valueOf(replayBranch(archive, branch, catalog));
+    const historical = archive.nodes.map(node => valueOf(node.historical)).find(view => view.nodeId === branch.tip)!;
+    expect(projectLanding(replay, archive.index.baseline, catalog)).toEqual(getArchivedLanding(historical, branch));
+  }
+});
