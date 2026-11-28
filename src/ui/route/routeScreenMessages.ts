@@ -82,6 +82,9 @@ export const routeScreenMessages = {
   unresolvedHeading: '未解決の事項',
   effectOf: (name: string, label: string | null | undefined) =>
     (label ? `${name}の${label}の効果` : `${name}の効果`),
+  /** 魔法・罠カードの発動。印刷された番号があれば、どの効果の発動かを括弧で添える。 */
+  cardActivation: (name: string, label: string | null | undefined) =>
+    (label ? `${name}を発動する（${label}の効果）` : `${name}を発動する`),
   usage: (label: string, consumed: number) => `${label}: ${consumed} 回`,
   restriction: (label: string, action: 'summon' | 'activate' | 'move') =>
     `${label}による${restrictionActions[action]}`,

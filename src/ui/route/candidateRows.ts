@@ -60,7 +60,10 @@ function describeEffect(candidate: DraftCandidate, context: RowContext) {
   if (candidate.grantSource) {
     return messages.grantedFrom(candidate.label ?? '', effect.printedLabel);
   }
-  return messages.effectOf(candidate.label ?? '', candidate.effectLabel ?? effect.printedLabel);
+  const label = candidate.effectLabel ?? effect.printedLabel;
+  // カードの発動かどうかは下書きの印だけで決め、カードの種類からは推し量らない。
+  if (candidate.isCardActivation) return messages.cardActivation(candidate.label ?? '', label);
+  return messages.effectOf(candidate.label ?? '', label);
 }
 
 function describePlacement({ slot, position, face }: DraftCandidate) {

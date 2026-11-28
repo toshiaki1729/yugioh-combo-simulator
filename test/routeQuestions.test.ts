@@ -190,4 +190,20 @@ describe('question legends and candidate texts', () => {
       .toBe(`チェーン 2: 十二獣モルモラットの①の効果`);
     expect(rat).toBe(12749);
   });
+
+  it('labels a card activation from the draft’s flag, with or without a printed label', () => {
+    const card = { instanceId: 'instance:spell', location: { zone: 'hand', player: 'self' } } as const;
+    const reference = { konamiId: 90002, effectKey: 'activate', revision: '1', domain: 'spellTrap' } as const;
+    const effect: DraftQuestion = { kind: 'effect', minimum: 1, maximum: 1, candidates: [
+      { id: 'plain', card, label: '試験の魔法', isCardActivation: true,
+        effect: { ...reference, printedLabel: null } },
+      { id: 'labelled', card, label: '試験の魔法', isCardActivation: true, effectLabel: '①',
+        effect: { ...reference, printedLabel: '①' } },
+      { id: 'effect', card, label: '試験の魔法', isCardActivation: false, effectLabel: '②',
+        effect: { ...reference, effectKey: 'second', printedLabel: '②' } },
+      { id: 'unlabelled', card, label: '試験の魔法', effect: { ...reference, printedLabel: null } },
+    ] };
+    expect(listCandidateRows(effect, base).map(row => row.text)).toEqual(['試験の魔法を発動する',
+      '試験の魔法を発動する（①の効果）', '試験の魔法の②の効果', '試験の魔法の効果']);
+  });
 });
