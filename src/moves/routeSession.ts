@@ -1,0 +1,123 @@
+import {
+  applyNode, createFieldOccurrenceId, createInitialState, CURRENT_EVALUATOR_VERSION,
+  getProcessingLabels, type Branch, type Catalog, type DeckVersion, type DecodeResult,
+  type ExecutableNode, type GameState, type HistoryNode, type InstanceId, type Judgment,
+  type NodeId, type OccurrenceId, type Opening, type RouteArchive,
+} from '../core';
+import type { CardLookup } from '../deck';
+import { refuseOpening } from '../opening/openingMessages';
+import { isSameDeckVersion } from '../opening/recordedOpening';
+import { moveMessages } from './moveMessages';
+
+/** 共通の初手、確定した経路と、操作単位の取り消し位置。 */
+export interface RouteSession {
+  readonly deck: DeckVersion;
+  readonly opening: Opening;
+  readonly catalog: Catalog;
+  readonly getCard: CardLookup;
+  readonly state: GameState;
+  readonly nodes: readonly HistoryNode[];
+  readonly actions: readonly { nodeIds: readonly NodeId[]; before: GameState }[];
+  readonly counter: bigint;
+  readonly fork?: { archive: RouteArchive; branch: Branch };
+}
+
+/** 保存済みの ID と重ならないよう、元の記録全体から採番の開始位置を求める。 */
+export function readRouteCounter(record: Opening | RouteArchive) {
+  let counter = 0n;
+  for (const match of JSON.stringify(record).matchAll(/(?:node|chain|link|window|instance|restriction):move-(\d+)/g)) {
+    const value = BigInt(match[1]);
+    if (value > counter) counter = value;
+  }
+  return counter;
+}
+
+/** 初手を引き直さず、その構築版を経路に固定する。 */
+export function startRouteSession(deck: DeckVersion, opening: Opening, catalog: Catalog,
+  getCard: CardLookup): DecodeResult<RouteSession> {
+  if (!isSameDeckVersion(deck, opening.deck)) {
+    return refuseOpening('different-deck-version', ['opening', 'deck']);
+  }
+  return { ok: true, value: { deck, opening, catalog, getCard, state: createInitialState(opening),
+    nodes: [], actions: [], counter: readRouteCounter(opening) } };
+}
+
+/** 応答を受け付ける時点と、処理中のチェーン・誘発・記録済みの着地点を読む。 */
+export function getRouteStatus(session: RouteSession) {
+  const { window, chain, pendingTriggers } = session.state;
+  return { window, hasOpenChain: chain !== null, hasPendingTrigger: pendingTriggers.length > 0,
+    landing: session.nodes.at(-1)?.historical.landing };
+}
+
+/** 一手の中で参照し合う値は同じ採番器から取り、登場は手順内の順番で区別する。 */
+export interface StepContext {
+  state: GameState;
+  id: NodeId;
+  nextId<K extends 'chain' | 'link' | 'window' | 'instance' | 'restriction'>(kind: K):
+    `${K}:${string}`;
+  enterField(instance: InstanceId): OccurrenceId;
+}
+
+type NodeFields = Partial<Pick<ExecutableNode,
+  'actor' | 'processing' | 'clauses' | 'premises' | 'usageTransitions' | 'memo'>>;
+
+/** 直前の盤面から、この一手で記録する内容を作る。 */
+export type ActionStep = (context: StepContext) => NodeFields & {
+  lifecycle: Exclude<ExecutableNode['lifecycle'], { kind: 'endTurn' }>;
+  definitions?: ExecutableNode['versions']['definitions'];
+  summary: string;
+  checked: string;
+};
+
+/** 先端が変わると、以前の着地点の表示も消す。 */
+export function clearTipLanding(nodes: readonly HistoryNode[]): readonly HistoryNode[] {
+  const tip = nodes.at(-1);
+  if (!tip?.historical.landing) return nodes;
+  const { landing, alternateLanding, landingBranches, ...historical } = tip.historical;
+  const labels = getProcessingLabels(tip.executable.processing, []);
+  return [...nodes.slice(0, -1), { ...tip, historical: { ...historical, labels } }];
+}
+
+/** 全手順を仮の盤面に順に適用し、すべて通ったときだけ一つの操作として返す。 */
+export function commitPlayerAction(session: RouteSession,
+  steps: readonly [ActionStep, ...ActionStep[]]) {
+  let { state, counter } = session;
+  function nextId<K extends string>(kind: K): `${K}:${string}` {
+    return `${kind}:move-${++counter}`;
+  }
+  const records: HistoryNode[] = [];
+  for (const step of steps) {
+    const id = nextId('node');
+    let entryIndex = 0;
+    const { lifecycle, definitions = [], summary, checked, ...fields } = step({
+      state, id, nextId, enterField: card => createFieldOccurrenceId(id, entryIndex++, card),
+    });
+    const parentId = state.history?.at(-1)?.nodeId ?? null;
+    const input: ExecutableNode = { actor: 'self', processing: { mode: 'automatic' },
+      clauses: [], usageTransitions: [], premises: [], memo: [], ...fields,
+      id, parentId, lifecycle, phase: 'main1',
+      versions: { rules: '1', evaluator: CURRENT_EVALUATOR_VERSION, definitions } };
+    const result = applyNode(state, input, session.catalog, 'commit');
+    if (!result.ok) return result;
+    const { executable } = result;
+    const judgment: Judgment = result.judgment ?? { scope: 'move', origin: 'recorded',
+      status: moveMessages.unjudged, evidenceIds: [], finding: { code: 'move-not-evaluated',
+        path: ['nodes', id], nodeId: id, reason: checked } };
+    records.push({ executable, historical: { nodeId: id, versions: executable.versions,
+      summary, judgment, operationsApplied: true, labels: getProcessingLabels(
+        executable.processing, []) } });
+    state = result.value;
+  }
+  const action = { before: session.state, nodeIds: records.map(record => record.executable.id) };
+  const value: RouteSession = { ...session, state, counter, actions: [...session.actions, action],
+    nodes: [...clearTipLanding(session.nodes), ...records] };
+  return { ok: true, value } as const;
+}
+
+/** 直前のプレイヤー操作を丸ごと戻し、採番位置だけは保持する。 */
+export function undoPlayerAction(session: RouteSession): RouteSession {
+  const action = session.actions.at(-1);
+  if (!action) return session;
+  return { ...session, state: action.before, actions: session.actions.slice(0, -1),
+    nodes: clearTipLanding(session.nodes.slice(0, -action.nodeIds.length)) };
+}
