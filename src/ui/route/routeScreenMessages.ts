@@ -1,5 +1,6 @@
 import type { FieldPlacement, JudgmentStatus, Location } from '../../core';
 import type { ProcedureKind } from '../../moves';
+import type { MoveEntry } from './moveFormState';
 
 /** 見出しや場所の説明に名前を出す領域。素材は重ね先のモンスターの下に出す。 */
 export type BoardZone = Exclude<Location['zone'], 'material'>;
@@ -41,8 +42,19 @@ export const routeScreenMessages = {
     : `残り ${total} 枚（名前あり ${named} 枚・種類だけ ${kindOnly} 枚・その他 ${other} 枚・不明 ${unknown} 枚）`),
   entries: {
     normalOrSet: '通常召喚・セットする', spellTrapSet: '魔法・罠をセットする',
-    extraSummon: 'エクストラデッキから召喚する',
-  },
+    extraSummon: 'エクストラデッキから召喚する', activation: '効果を発動する',
+    resolution: 'チェーンを解決する',
+  } satisfies Record<MoveEntry, string>,
+  chainActivation: 'チェーンして発動する',
+  chainHeading: 'チェーン',
+  chainLink: (number: number, effect: string) => `チェーン ${number}: ${effect}`,
+  linkStatuses: { resolved: '解決済み', activationNegated: '発動を無効にされました',
+    effectNegated: '効果を無効にされました' } as Record<string, string>,
+  resolving: (link: string) => `${link}を解決します`,
+  triggersHeading: '発動を待っている誘発効果',
+  grantedFrom: (name: string, label: string | null) =>
+    (label ? `${name}から付与された${label}の効果` : `${name}から付与された効果`),
+  grantedEffectOf: (name: string) => `${name}に付与された効果`,
   methodLegends: {
     normalOrSet: '通常召喚するか、セットするかを選んでください',
     extraSummon: '召喚方法を選んでください',

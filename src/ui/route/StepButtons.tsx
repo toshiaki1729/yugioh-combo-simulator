@@ -24,3 +24,8 @@ export function StepButtons({ primary, canGoBack, dispatch }: StepButtonsProps) 
     </div>
   );
 }
+
+/** 段の下に、受け付けなかった理由を出す。空なら何も出さない。 */
+export function StepProblem({ text }: { text: string }) {
+  return <p className="MoveForm-problem" aria-live="polite">{text}</p>;
+}

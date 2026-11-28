@@ -1,59 +1,74 @@
-import { getBoardCardName, readMoveDraft, type RouteSession } from '../../moves';
-import { describeDraftReason } from './candidateRows';
-import { canGoBack, type MoveForm } from './moveFormState';
-import { MoveNodes } from './MoveNodes';
+import { findEffectDefinition, type GameState, type InstanceId } from '../../core';
+import { getBoardCardName, readMoveDraft, type DraftQuestion } from '../../moves';
+import type { QuestionContext } from './actionWords';
+import { describeDraftReason, type RowContext } from './candidateRows';
+import { describeResolvingLink } from './chainRows';
+import { canGoBack, readOpenQuestion, type DraftContext, type MoveForm } from './moveFormState';
 import { QuestionOptions } from './QuestionOptions';
-import { routeScreenMessages as messages } from './routeScreenMessages';
 import type { RouteAction } from './routeWorkspace';
-import { StepButtons } from './StepButtons';
+import { StepButtons, StepProblem } from './StepButtons';
+import { SummaryStep } from './SummaryStep';
 
 type DraftForm = Extract<MoveForm, { stage: 'draft' }>;
 
 /** 下書きの段が受け取るもの。 */
 export interface DraftStepProps {
-  session: RouteSession;
+  context: DraftContext;
   form: DraftForm;
   dispatch: (action: RouteAction) => void;
 }
 
-function Problem({ text }: { text: string }) {
-  return <p className="MoveForm-problem" aria-live="polite">{text}</p>;
+// 候補の名前は、下書きが途中まで動かした盤面から読む。
+function buildQuestionContext({ session }: DraftContext, form: DraftForm, question: DraftQuestion,
+  state: GameState): QuestionContext & RowContext {
+  const phase = form.draft.request.kind;
+  const definition = question.effect && findEffectDefinition(session.catalog, question.effect);
+  const clause = definition?.clauses.find(entry => entry.key === question.clauseKey);
+  function getName(instanceId: InstanceId | undefined) {
+    const card = instanceId === undefined ? undefined
+      : (state.cards.find(row => row.instanceId === instanceId)
+        ?? session.state.cards.find(row => row.instanceId === instanceId));
+    return card && getBoardCardName(session, card.identity);
+  }
+  return { phase, clause, getName, canGroup: phase === 'procedure' };
 }
 
 /** 下書きを今の盤面で読み直し、次の問い・止まった理由・記録する内容のどれかを出す。 */
-export function DraftStep({ session, form, dispatch }: DraftStepProps) {
-  const read = readMoveDraft(session, form.draft);
+export function DraftStep({ context, form, dispatch }: DraftStepProps) {
+  const read = readMoveDraft(context.session, form.draft, context.searchCards);
   const isBackable = canGoBack(form);
+  const resolving = form.draft.request.kind === 'resolution'
+    ? describeResolvingLink(context.session) : '';
+  const heading = resolving && <p className="MoveForm-context">{resolving}</p>;
   if (read.kind === 'refusal') {
     return (
       <>
-        <Problem text={describeDraftReason(read.diagnostic)} />
+        {heading}
+        <StepProblem text={describeDraftReason(read.diagnostic)} />
         <StepButtons canGoBack={isBackable} dispatch={dispatch} />
       </>
     );
   }
-  if (read.kind === 'complete') {
-    const nodes = read.result.kind === 'procedure' ? read.result.nodes : [];
+  const question = readOpenQuestion(read);
+  if (!question) {
     return (
       <>
-        <div className="MoveForm-fieldset">
-          <p className="MoveForm-legend">{messages.summaryLegend}</p>
-          <MoveNodes nodes={nodes} />
-        </div>
-        <StepButtons primary="commit" canGoBack={isBackable} dispatch={dispatch} />
+        {heading}
+        <SummaryStep context={context} form={form} canGoBack={isBackable} dispatch={dispatch} />
       </>
     );
   }
-  const { question, preview } = read;
-  const source = question.source
-    && preview.state.cards.find(card => card.instanceId === question.source?.instanceId);
-  const sourceName = source ? getBoardCardName(session, source.identity) : undefined;
+  // 手動処理の入力はまだ無いため、自動で処理できない部分では戻るかやめるだけを出す。
+  const isManual = question.kind === 'manualClause';
   return (
     <>
-      <QuestionOptions question={question} sourceName={sourceName} selection={form.selection}
+      {heading}
+      <QuestionOptions question={question} selection={form.selection} searchText={form.searchText}
+        context={buildQuestionContext(context, form, question, read.preview.state)}
         dispatch={dispatch} />
-      <Problem text={form.problem} />
-      <StepButtons primary="next" canGoBack={isBackable} dispatch={dispatch} />
+      <StepProblem text={form.problem} />
+      <StepButtons primary={isManual ? undefined : 'next'} canGoBack={isBackable}
+        dispatch={dispatch} />
     </>
   );
 }

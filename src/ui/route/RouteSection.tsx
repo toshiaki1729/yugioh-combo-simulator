@@ -50,8 +50,8 @@ export function RouteSection({ route, dispatch }: RouteSectionProps) {
       {!session ? <p className="MoveForm-problem">{route.startProblem}</p> : (
         <>
           <RouteBoard session={session} />
-          <MoveForm session={session} form={route.form} dispatch={dispatch}
-            actionsRef={refs.actionsRef} stepRef={refs.stepRef} />
+          <MoveForm context={{ session, searchCards: route.searchCards }} form={route.form}
+            dispatch={dispatch} actionsRef={refs.actionsRef} stepRef={refs.stepRef} />
           <MoveList session={session} dispatch={dispatch} headingRef={refs.movesRef} />
           <RouteLanding session={session} problem={route.landingProblem} dispatch={dispatch}
             headingRef={refs.landingRef} />

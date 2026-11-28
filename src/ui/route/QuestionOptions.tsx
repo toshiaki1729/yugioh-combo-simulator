@@ -1,56 +1,69 @@
-import { useId } from 'react';
+import { useId, type ChangeEvent } from 'react';
 import type { DraftQuestion } from '../../moves';
-import { listCandidateRows, type CandidateRow } from './candidateRows';
-import { describeQuestion } from './questionLegends';
+import type { QuestionContext } from './actionWords';
+import { CandidateList } from './CandidateList';
+import { listCandidateRows, listSearchRows, type RowContext } from './candidateRows';
+import { describeClauseLine, describeQuestion, isNoticeLegend } from './questionLegends';
+import { questionMessages } from './questionMessages';
 import type { RouteAction } from './routeWorkspace';
 
-/** 下書きの問いを描くのに使うもの。sourceName は問いの元になったカードの表示名。 */
+/** 下書きの問いを描くのに使うもの。context は見出しと候補の文を組み立てる材料。 */
 export interface QuestionOptionsProps {
   question: DraftQuestion;
-  sourceName: string | undefined;
+  context: QuestionContext & RowContext;
   selection: readonly string[];
+  searchText: string;
   dispatch: (action: RouteAction) => void;
 }
 
-function OptionText({ row }: { row: CandidateRow }) {
+function NameSearchField({ text, hasResults, dispatch }: {
+  text: string; hasResults: boolean; dispatch: (action: RouteAction) => void;
+}) {
+  const id = useId();
+  function handleChange(event: ChangeEvent<HTMLInputElement>) {
+    dispatch({ type: 'search', text: event.target.value });
+  }
   return (
-    <span className="MoveForm-optionText">
-      <span className="MoveForm-optionName">{row.text}</span>
-      {row.note && <span className="MoveForm-note">{row.note}</span>}
-      {row.reason && <span className="MoveForm-reason">{row.reason}</span>}
-    </span>
+    <div className="MoveForm-search">
+      <label htmlFor={id}>{questionMessages.searchLabel}</label>
+      <input id={id} type="search" value={text} onChange={handleChange} />
+      {text.trim() && !hasResults && (
+        <p className="MoveForm-notice">{questionMessages.noSearchResult}</p>
+      )}
+    </div>
   );
 }
 
-/** 1 つだけ選ぶ問いはラジオボタン、複数選べる問いはチェックボックスで候補を並べる。 */
+// 節の結果や手動処理を尋ねる問いでは、どの処理についての問いかを 1 行で添える。
+function readClauseLine(question: DraftQuestion, context: QuestionContext) {
+  if (question.kind === 'clauseStatus') return describeClauseLine(question, context);
+  if (question.kind === 'manualClause') return question.sourceText ?? '';
+  return '';
+}
+
+/** 問いの見出し・注記・名前の検索欄と、候補の一覧を出す。 */
 export function QuestionOptions({
-  question, sourceName, selection, dispatch,
+  question, context, selection, searchText, dispatch,
 }: QuestionOptionsProps) {
-  const name = useId();
-  const rows = listCandidateRows(question);
-  const isMultiple = question.maximum > 1;
-  function handleChange(id: string) {
-    if (!isMultiple) {
-      dispatch({ type: 'select', ids: [id] });
-      return;
-    }
-    // 回答は候補の並び順にそろえ、チェックした順に左右されないようにする。
-    const isSelected = selection.includes(id);
-    const ids = rows.map(row => row.id)
-      .filter(rowId => (rowId === id ? !isSelected : selection.includes(rowId)));
-    dispatch({ type: 'select', ids });
-  }
+  const searchRows = question.search ? listSearchRows(question, searchText) : [];
+  const rows = [...listCandidateRows(question, context), ...searchRows];
+  const clauseLine = readClauseLine(question, context);
   return (
     <fieldset className="MoveForm-fieldset">
-      <legend className="MoveForm-legend">{describeQuestion(question, sourceName)}</legend>
-      {question.notice && <p className="MoveForm-notice">{question.notice}</p>}
-      {rows.map(row => (
-        <label className="MoveForm-option" key={row.id}>
-          <input type={isMultiple ? 'checkbox' : 'radio'} name={name} value={row.id}
-            checked={selection.includes(row.id)} onChange={() => handleChange(row.id)} />
-          <OptionText row={row} />
-        </label>
-      ))}
+      <legend className="MoveForm-legend">{describeQuestion(question, context)}</legend>
+      {question.notice && !isNoticeLegend(question) && (
+        <p className="MoveForm-notice">{question.notice}</p>
+      )}
+      {clauseLine && <p className="MoveForm-notice">{clauseLine}</p>}
+      {question.kind === 'triggerOrder' && (
+        <p className="MoveForm-notice">{questionMessages.triggerHint}</p>
+      )}
+      {question.search && (
+        <NameSearchField text={searchText}
+          hasResults={(question.search(searchText).length) > 0} dispatch={dispatch} />
+      )}
+      <CandidateList question={question} rows={rows} isByZone={context.phase !== 'procedure'
+        && question.kind === 'source'} selection={selection} dispatch={dispatch} />
     </fieldset>
   );
 }

@@ -214,3 +214,66 @@
   border-color: var(--border);
   cursor: not-allowed;
 }
+
+.ChainView {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.ChainView-rows {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ChainView-triggers {
+  padding-left: var(--space-5);
+  list-style: decimal;
+}
+
+.ChainView-row {
+  overflow-wrap: anywhere;
+}
+
+.ChainView-status {
+  margin-left: var(--space-3);
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}
+
+.MoveForm-context {
+  font-weight: var(--font-weight-heading);
+  overflow-wrap: anywhere;
+}
+
+.MoveForm-group,
+.MoveForm-more {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.MoveForm-groupHeading {
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-heading);
+}
+
+.MoveForm-more summary {
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.MoveForm-search {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.MoveForm-search input {
+  width: 100%;
+  max-width: 480px;
+}

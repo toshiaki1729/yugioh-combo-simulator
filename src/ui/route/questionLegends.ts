@@ -1,56 +1,70 @@
 import type { DraftQuestion, ProcedureKind } from '../../moves';
-
-const sourceLegends: Record<ProcedureKind, string> = {
-  normal: '手札から通常召喚するモンスターを選んでください',
-  monsterSet: '手札からセットするモンスターを選んでください',
-  spellTrapSet: '手札からセットする魔法・罠を選んでください',
-  synchro: 'エクストラデッキからシンクロ召喚するモンスターを選んでください',
-  xyz: 'エクストラデッキからエクシーズ召喚するモンスターを選んでください',
-  link: 'エクストラデッキからリンク召喚するモンスターを選んでください',
-};
-
-function countRange(minimum: number, maximum: number, unit: string) {
-  return minimum === maximum ? `${minimum} ${unit}` : `${minimum}〜${maximum} ${unit}`;
-}
-
-/** 下書きの問いの見出し。問いの種類・手順の種類・数から組み立て、カードごとには書かない。 */
-export const questionMessages = {
-  source: sourceLegends,
-  anySource: 'カードを選んでください',
-  tributes: (minimum: number, maximum: number) =>
-    `リリースするモンスターを ${countRange(minimum, maximum, '体')}選んでください`,
-  materials: (minimum: number, maximum: number) =>
-    `素材にするモンスターを ${countRange(minimum, maximum, '体')}選んでください`,
-  slotFor: (name: string) => `${name}を置くゾーンを選んでください`,
-  slot: 'カードを置くゾーンを選んでください',
-  position: '表示形式を選んでください',
-  face: '表側か裏側かを選んでください',
-  any: (minimum: number, maximum: number) => (maximum === 1
-    ? '候補から 1 つ選んでください'
-    : `候補から ${countRange(minimum, maximum, '個')}選んでください`),
-  unnamed: '名前の分からないカード',
-  alternative: (number: number) => `候補 ${number}`,
-};
+import { describeCardQuestion, describeClauseAction, type QuestionContext } from './actionWords';
+import { questionMessages, sourceLegends } from './questionMessages';
 
 function readProcedure(action: DraftQuestion['action']): ProcedureKind | undefined {
   return action && Object.hasOwn(sourceLegends, action) ? action as ProcedureKind : undefined;
 }
 
-/** 問いの見出しを返す。sourceName は下書きの元になったカードの表示名。 */
-export function describeQuestion(question: DraftQuestion, sourceName: string | undefined) {
+// 下書きが見出しの文を渡す問いは、その文をそのまま使う。
+const noticeLegends: Partial<Record<DraftQuestion['kind'], string>> = {
+  triggerOrder: questionMessages.triggerOrder, auxiliaryEffect: questionMessages.auxiliaryEffect,
+};
+
+/** 下書きの文を見出しにした問いでは、同じ文を注記として重ねて出さない。 */
+export function isNoticeLegend(question: DraftQuestion) {
+  return Object.hasOwn(noticeLegends, question.kind);
+}
+
+function describeRecipient(question: DraftQuestion) {
+  const { recipient } = questionMessages;
+  if (question.action === 'reveal' || question.action === 'shuffle') {
+    return recipient[question.action];
+  }
+  return recipient.other;
+}
+
+function describeDeckTop(question: DraftQuestion, table: { draw: string; banishTop: string }) {
+  return question.action === 'banishTop' ? table.banishTop : table.draw;
+}
+
+function describeProcedureQuestion(question: DraftQuestion, context: QuestionContext) {
   const { kind, minimum, maximum } = question;
   const procedure = readProcedure(question.action);
   if (kind === 'source') {
-    return procedure ? questionMessages.source[procedure] : questionMessages.anySource;
+    return procedure ? questionMessages.source[procedure] : questionMessages.activationSource;
   }
   if (kind === 'materials') {
     return procedure === 'normal' || procedure === 'monsterSet'
       ? questionMessages.tributes(minimum, maximum) : questionMessages.materials(minimum, maximum);
   }
-  if (kind === 'slot') {
-    return sourceName ? questionMessages.slotFor(sourceName) : questionMessages.slot;
+  const name = context.getName((question.operand ?? question.source)?.instanceId);
+  if (kind === 'slot') return name ? questionMessages.slotFor(name) : questionMessages.slot;
+  if (kind === 'host') return name ? questionMessages.hostFor(name) : questionMessages.host;
+}
+
+/** 問いの見出しを返す。カードの名前は context から、処理の語は下書きの語彙と定義の節から得る。 */
+export function describeQuestion(question: DraftQuestion, context: QuestionContext): string {
+  const { kind, minimum, maximum } = question;
+  const procedure = describeProcedureQuestion(question, context);
+  if (procedure) return procedure;
+  switch (kind) {
+    case 'cards': case 'operand': case 'searchName': case 'targets':
+      return describeCardQuestion(question, context);
+    case 'drawMode': return describeDeckTop(question, questionMessages.drawMode);
+    case 'drawCard': return describeDeckTop(question, questionMessages.drawCard);
+    case 'partialCards': return questionMessages.partialCards(minimum, maximum);
+    case 'recipient': return describeRecipient(question);
+    case 'triggerOrder': case 'auxiliaryEffect': return question.notice ?? noticeLegends[kind]!;
+    case 'position': case 'face': case 'effect': case 'option': case 'declareName':
+    case 'clauseStatus': case 'observedCard': case 'link': case 'windowTiming':
+    case 'manualClause':
+      return questionMessages[kind];
   }
-  if (kind === 'position') return questionMessages.position;
-  if (kind === 'face') return questionMessages.face;
   return questionMessages.any(minimum, maximum);
+}
+
+/** 節の結果を選ぶ問いで、どの処理かを示す 1 行。定義の本文があればそれを使う。 */
+export function describeClauseLine(question: DraftQuestion, context: QuestionContext) {
+  return question.sourceText ?? describeClauseAction(question, context);
 }
