@@ -212,6 +212,8 @@ T17 で《セイクリッド・シェラタン》を `data/catalog/constellar.js
 6. 読み込みを確かめます。`data/catalog/*.json` の `cards` と `evidence` をすべてまとめて `decodeCatalog` に渡し、`checkCatalogReferences(catalog, catalog)` が空になることを確かめます。`src/core/` はファイルを読まないので、ファイルを集めるのは呼び出し元です（テストでは `import.meta.glob`）。
 7. 通常の入口でルートを作るテストを書きます。`startOpening` で初手を作り、`applyNode` で手を確定し、`createRouteArchive` で保存し、JSON にしてから `readArchive` で読み、`replayBranch` で再生します。定義と矛盾する記録が拒否されることも確かめます。T17 では、1 枚を手札に加える効果で 2 枚を加えた記録が `clause-quantity-invalid` で拒否され、定義の上限だけを 2 にすると同じ記録が通ることを確かめました（`test/core/dataOnlyExtension.test.ts`）。
 
+`kind: 'option'` の選択肢には、`whenOption` で結び付いた処理の種類、カード、移動元・移動先、枚数が表示されます。これだけでは区別できない選択肢に、`optionLabels` でキーに対応する日本語の表示名を付けます。表示名だけを追加するときは、効果の `revision` は変えません。
+
 既存の共通の操作では表せず、他のカードでも同じ処理が出てくる場合は、共通の操作（`ClauseAction` と `RecordedOperation` の種類、それを当てる reducer）を足します。そのカードのためだけの分岐は書きません。
 
 ### 次の段階に回したもの

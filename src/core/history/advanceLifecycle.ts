@@ -1,7 +1,8 @@
 import type { GameState } from '../state/gameState';
 import { isField, matchesLocation } from '../state/locations';
 import type { OperationFailure } from '../operations/operationMessages';
-import type { ChainLink, LinkResolution, OrderedTrigger, ResponseWindow } from './chain';
+import type { ChainLink, ChainState, LinkResolution, OrderedTrigger, ResponseWindow }
+  from './chain';
 import type { ExecutableNode, LifecyclePoint } from './history';
 import { failNode } from './historyMessages';
 import { checkSource } from './checkSource';
@@ -66,6 +67,21 @@ function checkActivation(state: GameState, node: LifecycleNode,
   return checkSources(state, node, link);
 }
 
+/** 未解決のリンクについて、発動時の登場にかかった無効も含めて判別する。 */
+export function classifyLinkResolution(state: GameState,
+  next: ChainState['links'][number]): LinkResolution {
+  if (next.status === 'activationNegated' || next.status === 'effectNegated') {
+    return next.status;
+  }
+  const { instanceId } = next.link.source;
+  const location = next.activationPlacement ?? next.link.source.location;
+  const isNegated = isField(location)
+    && (state.departedNegatedOccurrences?.includes(location.occurrenceId)
+      || state.negatedEffects.some(({ occurrence }) => occurrence.instanceId === instanceId
+        && occurrence.occurrenceId === location.occurrenceId));
+  return isNegated ? 'instanceNegated' : 'normal';
+}
+
 function resolveLink(state: GameState, node: LifecycleNode,
   point: Extract<LifecyclePoint, { kind: 'resolve' }>): OperationFailure | LinkResolution {
   const chain = state.chain;
@@ -74,16 +90,7 @@ function resolveLink(state: GameState, node: LifecycleNode,
     || point.linkId !== next.link.id || node.actor !== next.link.actor) {
     return failNode('resolution-order-invalid', node.id, ['lifecycle'], point.linkId);
   }
-  const { instanceId } = next.link.source;
-  const location = next.activationPlacement ?? next.link.source.location;
-  const isNegated = isField(location)
-    && (state.departedNegatedOccurrences?.includes(location.occurrenceId)
-      || state.negatedEffects.some(({ occurrence }) => occurrence.instanceId === instanceId
-        && occurrence.occurrenceId === location.occurrenceId));
-  let resolution: LinkResolution = 'normal';
-  if (next.status === 'activationNegated' || next.status === 'effectNegated') {
-    resolution = next.status;
-  } else if (isNegated) resolution = 'instanceNegated';
+  const resolution = classifyLinkResolution(state, next);
   state.chain = { ...chain, links: chain.links.map(entry => entry === next
     ? { ...entry, status: 'resolved', resolution } : entry) };
   return resolution;

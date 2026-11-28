@@ -8,6 +8,18 @@ export type * from './history/chain';
 export { applyNode, type NodeResult } from './history/applyNode';
 export type * from './history/history';
 export { CURRENT_EVALUATOR_VERSION } from './history/history';
+export { classifyLinkResolution } from './history/advanceLifecycle';
+export { describeNegation } from './history/historyMessages';
+export { checkActivationTargets } from './history/activationTargets';
+export { checkSelector } from './judgment/checkSelector';
+export { getDeckRemoval, readClausePrerequisite, canRecordFailure, getConfirmedSetViewer }
+  from './history/searchResults';
+export { getActivationSource, getRespondedLink, matchesPresence } from './history/responseBinding';
+export { findEffectDefinition } from './operations/effectPlacement';
+export { applyOperation } from './operations/applyOperations';
+export { checkReservedCost } from './operations/moveRules';
+export { getTopCandidates, readKnownOrder } from './state/retainDeckOrder';
+export { getLayouts } from './state/identityLayouts';
 export type * from './identifiers';
 export type * from './judgment/judgment';
 export type * from './manual/manual';

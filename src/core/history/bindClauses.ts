@@ -9,7 +9,7 @@ import { checkChoiceShape, checkQuantity } from './bindActions';
 import type { ClauseOutcome, ExecutableNode } from './history';
 import { describeActivation, describeBinding, failNode } from './historyMessages';
 import type { ActivationChoices, LinkResolution, RecordedChoice } from './chain';
-import { canRecordFailure, getDeckRemoval, getFollowupCards } from './searchResults';
+import { canRecordFailure, getDeckRemoval, readClausePrerequisite } from './searchResults';
 import { checkSetActivation } from './finishLifecycle';
 import { checkPermissionConditions } from './permissionConditions';
 import { bindPermissionSource, checkGrantSource } from './checkSource';
@@ -149,10 +149,10 @@ export function bindOutcome(node: ExecutableNode, index: number,
   group.seen.add(key);
   const { whenOption, requiresApplied } = entry;
   const action = entry.capability === 'supported' ? entry.action : undefined;
-  const search = requiresApplied ? getFollowupCards(action, group.removals.get(requiresApplied))
-    : undefined;
+  const dependency = readClausePrerequisite(entry, group.applied,
+    requiresApplied ? group.removals.get(requiresApplied) : undefined);
+  const { followup: search, enabled: priorApplied } = dependency;
   const removal = binding.isLegacyReplay ? undefined : getDeckRemoval(clause);
-  const priorApplied = !requiresApplied || group.applied.has(requiresApplied) || !!search?.length;
   const options = [...group.choices, ...clause.choices].filter(choice =>
     choice.kind === 'option' && choice.choiceKey === whenOption?.choiceKey);
   const negated = resolution && resolution !== 'normal';

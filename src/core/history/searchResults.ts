@@ -29,6 +29,15 @@ export function getFollowupCards(action?: ClauseAction, removal?: DeckRemoval) {
   if (action?.kind === 'reveal' && removal?.addedToHand.length) return removal.addedToHand;
 }
 
+/** 一部だけ成功したサーチでは、実際に動いた個体に対する後続処理が残る。 */
+export function readClausePrerequisite(entry: EffectClause, applied: ReadonlySet<string>,
+  removal?: DeckRemoval) {
+  const key = entry.requiresApplied;
+  const action = entry.capability === 'supported' ? entry.action : undefined;
+  const followup = key ? getFollowupCards(action, removal) : undefined;
+  return { followup, enabled: !key || applied.has(key) || !!followup?.length };
+}
+
 /** デッキから選んだ 1 枚を先に確認した側には、セット先でもその正体が分かる。 */
 export function getConfirmedSetViewer(operation: ClauseOutcome['operations'][number],
   prerequisites: ClauseOutcome['operations'], evaluator: string) {

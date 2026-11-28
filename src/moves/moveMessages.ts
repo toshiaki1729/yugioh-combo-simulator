@@ -4,6 +4,23 @@ import type { Diagnostic } from '../core';
 export const moveMessages = {
   unknown: '不明なカード',
   unjudged: '自動判定未対応',
+  grantedEffect: '付与された効果',
+  manualClause: 'この効果には自動で処理できない部分があります。手動処理で記録してください。',
+  clauseReasons: {
+    'condition-skipped': '先に選んだ内容または処理結果により、この処理は行いません。',
+    'optional-declined': '任意の処理を行わないことを選びました。',
+    'clause-failed': 'この処理をすべては適用できませんでした。',
+  },
+  draftProblems: {
+    'draft-answer-invalid': (name: string) => name
+      ? `「${name}」の処理では、表示された候補から指定された数だけ選んでください。`
+      : '表示された候補から、指定された数だけ選んでください。',
+    'draft-no-candidate': (name: string) => name ? `「${name}」の処理に必要な候補が足りません。`
+      : 'この操作に必要な候補が足りません。',
+    'draft-link-missing': () => '解決する効果のリンクが見つかりません。',
+    'draft-definition-missing': () => 'この効果の定義が見つかりません。',
+    'draft-option-labels': (keys: string) => `効果定義の選択肢（${keys}）に、区別できる表示名を付けてください。`,
+  },
   normal: (name: string) => `${name}を通常召喚しました。`,
   monsterSet: (name: string) => `${name}を裏側守備表示でセットしました。`,
   spellTrapSet: (name: string) => `${name}をセットしました。`,

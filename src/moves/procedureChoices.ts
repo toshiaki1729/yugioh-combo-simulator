@@ -1,6 +1,6 @@
 import {
   EXTRA_MONSTER_ZONE_COUNT, MAIN_MONSTER_ZONE_COUNT, SPELL_TRAP_ZONE_COUNT, readCardProperties,
-  checkReservedInstance, sharesSlot, type FieldSlot, type GameState, type InstanceId,
+  checkReservedInstance, sharesSlot, type FieldSlot, type GameState, type InstanceId, type Player,
 } from '../core';
 import type { RouteSession } from './routeSession';
 
@@ -61,23 +61,27 @@ export function getSetZone(session: RouteSession, card: Card) {
 /** 選んだ素材が離れた後の空き枠。エクストラモンスターゾーンは相手と共有する。 */
 export function listProcedureSlots(session: RouteSession, kind: ProcedureKind, card: Card,
   materials: readonly InstanceId[] = []) {
-  let slots: FieldSlot[];
-  if (kind === 'spellTrapSet') {
-    slots = [{ zone: 'fieldSpell', player: 'self' }];
-    if (getSetZone(session, card) === 'spellTrap') {
-      slots = Array.from({ length: SPELL_TRAP_ZONE_COUNT },
-        (_, slot) => ({ zone: 'spellTrap', player: 'self', slot }));
-    }
-  } else {
-    slots = Array.from({ length: MAIN_MONSTER_ZONE_COUNT },
-      (_, slot) => ({ zone: 'monster', player: 'self', slot }));
-    if (kind !== 'normal' && kind !== 'monsterSet') {
-      slots.push(...Array.from({ length: EXTRA_MONSTER_ZONE_COUNT },
-        (_, slot) => ({ zone: 'extraMonster' as const, slot })));
+  const zones: FieldSlot['zone'][] = ['monster'];
+  if (kind === 'spellTrapSet') return listOpenFieldSlots(session.state,
+    [getSetZone(session, card)], 'self', materials);
+  if (kind !== 'normal' && kind !== 'monsterSet') zones.push('extraMonster');
+  return listOpenFieldSlots(session.state, zones, 'self', materials);
+}
+
+/** 場に残るカードだけが占める枠を除き、指定した側の移動先を列挙する。 */
+export function listOpenFieldSlots(state: GameState, zones: readonly FieldSlot['zone'][],
+  player: Player, leaving: readonly InstanceId[]) {
+  const sizes = { monster: MAIN_MONSTER_ZONE_COUNT, extraMonster: EXTRA_MONSTER_ZONE_COUNT,
+    spellTrap: SPELL_TRAP_ZONE_COUNT };
+  const slots: FieldSlot[] = [];
+  for (const zone of zones) {
+    if (zone === 'fieldSpell') slots.push({ zone, player });
+    else for (let slot = 0; slot < sizes[zone]; slot++) {
+      slots.push(zone === 'extraMonster' ? { zone, slot } : { zone, slot, player });
     }
   }
-  const occupied = session.state.cards.flatMap(({ instanceId, location }) =>
-    'occurrenceId' in location && !materials.includes(instanceId) ? [location] : []);
+  const occupied = state.cards.flatMap(({ instanceId, location }) =>
+    'occurrenceId' in location && !leaving.includes(instanceId) ? [location] : []);
   return slots.filter(slot => !occupied.some(location => sharesSlot(location, slot)));
 }
 

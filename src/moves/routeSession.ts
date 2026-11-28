@@ -58,6 +58,22 @@ export interface StepContext {
   enterField(instance: InstanceId): OccurrenceId;
 }
 
+/** 下書きと確定で、同じ開始位置から同じ順序の識別子を割り当てる。 */
+export function createStepSequence(counter: bigint) {
+  function nextId<K extends string>(kind: K): `${K}:${string}` {
+    return `${kind}:move-${++counter}`;
+  }
+  return {
+    get counter() { return counter; },
+    nextStep(state: GameState): StepContext {
+      const id = nextId('node');
+      let entryIndex = 0;
+      return { state, id, nextId,
+        enterField: card => createFieldOccurrenceId(id, entryIndex++, card) };
+    },
+  };
+}
+
 type NodeFields = Partial<Pick<ExecutableNode,
   'actor' | 'processing' | 'clauses' | 'premises' | 'usageTransitions' | 'memo'>>;
 
@@ -81,17 +97,13 @@ export function clearTipLanding(nodes: readonly HistoryNode[]): readonly History
 /** 全手順を仮の盤面に順に適用し、すべて通ったときだけ一つの操作として返す。 */
 export function commitPlayerAction(session: RouteSession,
   steps: readonly [ActionStep, ...ActionStep[]]) {
-  let { state, counter } = session;
-  function nextId<K extends string>(kind: K): `${K}:${string}` {
-    return `${kind}:move-${++counter}`;
-  }
+  let state = session.state;
+  const sequence = createStepSequence(session.counter);
   const records: HistoryNode[] = [];
   for (const step of steps) {
-    const id = nextId('node');
-    let entryIndex = 0;
-    const { lifecycle, definitions = [], summary, checked, ...fields } = step({
-      state, id, nextId, enterField: card => createFieldOccurrenceId(id, entryIndex++, card),
-    });
+    const context = sequence.nextStep(state);
+    const { id } = context;
+    const { lifecycle, definitions = [], summary, checked, ...fields } = step(context);
     const parentId = state.history?.at(-1)?.nodeId ?? null;
     const input: ExecutableNode = { actor: 'self', processing: { mode: 'automatic' },
       clauses: [], usageTransitions: [], premises: [], memo: [], ...fields,
@@ -109,7 +121,8 @@ export function commitPlayerAction(session: RouteSession,
     state = result.value;
   }
   const action = { before: session.state, nodeIds: records.map(record => record.executable.id) };
-  const value: RouteSession = { ...session, state, counter, actions: [...session.actions, action],
+  const value: RouteSession = { ...session, state, counter: sequence.counter,
+    actions: [...session.actions, action],
     nodes: [...clearTipLanding(session.nodes), ...records] };
   return { ok: true, value } as const;
 }
