@@ -1,10 +1,32 @@
 import type { Diagnostic, Judgment } from '../judgment/judgment';
 import type { LinkId, NodeId } from '../identifiers';
+import type { Selector } from '../catalog/definitions';
+import type { Location } from '../state/cards';
 import type { LinkResolution } from './chain';
 import type { OperationFailure } from '../operations/operationMessages';
 
-const hiddenZones: Record<string, string> = {
+const zones: Record<Location['zone'], string> = {
   hand: '手札', deck: 'デッキ', extra: 'エクストラデッキ', side: 'サイドデッキ',
+  monster: 'モンスターゾーン', extraMonster: 'エクストラモンスターゾーン', spellTrap: '魔法＆罠ゾーン',
+  fieldSpell: 'フィールドゾーン', graveyard: '墓地', banished: '除外', material: 'エクシーズ素材',
+};
+
+/** 発動元の所在・表示形式が違うときだけ、必要な所在を理由に示す。 */
+export const activationConditionMessages = {
+  unmet(name: string | undefined, location: Location, selector: Selector | undefined,
+    isCard: boolean) {
+    const card = name ? `「${name}」` : 'このカード';
+    if (selector?.relation === 'effectSource' && (!selector.zones.includes(location.zone)
+      || (selector.face && 'face' in location && location.face !== selector.face))) {
+      const zone = selector.zones.map(zone => zones[zone]).join('か');
+      const faces = { up: '表側表示で', down: '裏側表示で' };
+      const face = selector.face ? faces[selector.face] : '';
+      return `${card}が${zone}に${face}存在しないため、${isCard ? '' : 'この効果は'}発動できません。`;
+    }
+    return `発動条件を満たしていないため、${card}${isCard ? 'は' : 'の効果は'}発動できません。`;
+  },
+  hidden: (zone: string) => `発動条件を確認するには、${zones[zone as Location['zone']]}にあるカードの情報が必要です。`,
+  unsupported: () => 'この手順の発動条件は自動で判定していません。',
 };
 
 /** カード名が分かる場合は、その名前を理由に使う。 */
@@ -33,7 +55,7 @@ const messages = {
   'description-placement': () => '発動する魔法・罠カードを、自分の魔法＆罠ゾーンかフィールドゾーンに表側で置いてください。',
   'permission-condition-unmet': () => 'この手順では、速攻魔法を手札から発動できる条件を満たしていません。',
   'permission-condition-manual': () => 'この手順で速攻魔法を手札から発動できるかは、根拠を確認して手動で記録してください。',
-  'permission-zone-unknown': (zone: string) => `発動条件を確認するには、${hiddenZones[zone]}にあるカードの情報が必要です。`,
+  'permission-zone-unknown': activationConditionMessages.hidden,
   'response-source-invalid': () => 'この手順では応答できません。直前の効果を発動したカードの所在と表示形式を確認してください。',
   'manual-required': () => 'この効果には自動で処理できない部分があります。その部分の結果を手動処理で記録してください。',
   'manual-record-invalid': () => 'この手順の手動処理を確認できません。記録した手順と「何をしたか」「根拠」を確認してください。',
@@ -69,7 +91,7 @@ const messages = {
   'premise-unsupported': () => 'この手順に記録された前提の再生にはまだ対応していません。',
   'clause-phase-invalid': () => 'このタイミングでは、効果の該当する部分を処理できません。',
   'clause-outcome-invalid': () => '効果の処理結果と、記録した理由・選択・操作が合いません。',
-  'activation-not-evaluated': () => 'この手順の発動条件は自動で判定していません。',
+  'activation-not-evaluated': activationConditionMessages.unsupported,
   'clause-applied': () => '効果の該当する部分を適用しました。',
   'link-activation-negated': () => 'この手順で解決する効果は、発動が無効になりました。',
   'link-effect-negated': () => 'この手順で解決する効果は無効になりました。',

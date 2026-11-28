@@ -7,7 +7,8 @@ import { catalog as zoodiac } from '../fixtures/routes/zoodiacScenario';
 import frozen from '../core/helpers/evaluatorThreeZoodiac.json';
 import { valueOf } from '../core/helpers/branchRoute';
 import { monster, scene } from './scene';
-import { pending, withEffects } from './draftScene';
+import { activation, effect } from '../core/helpers/historyNodes';
+import { activating, definition, pending, question, withEffects } from './draftScene';
 
 const internalId = /(?:node|instance|link|window|chain|occurrence|restriction|branch|result|evidence):|\bCID\b|\b(?:90001|12749)\b/u;
 
@@ -18,6 +19,21 @@ it('keeps numeric card names and uses card data for a catalog name equal to its 
   expect(getKnownCardName(named('7'), card.konamiId, '下級')).toBe('7');
   expect(getKnownCardName(named(String(card.konamiId)), card.konamiId, '下級')).toBe('下級');
   expect(getKnownCardName(named(String(card.konamiId)), card.konamiId)).toBeUndefined();
+});
+
+it('uses the route card name for condition refusals at selection and commit', () => {
+  const route = withEffects(scene(), definition([], { ...effect, conditions: [{ kind: 'present',
+    selector: { side: 'actor', zones: ['graveyard'], relation: 'effectSource' }, minimum: 1 }] }));
+  const session = { ...route, catalog: { ...route.catalog, cards: route.catalog.cards.map(card =>
+    ({ ...card, name: String(card.konamiId) })) } };
+  const expected = { code: 'activation-condition-unmet',
+    reason: '「下級」が墓地に存在しないため、この効果は発動できません。' };
+  expect(question(session, activating(session)).candidates[0])
+    .toMatchObject({ label: '下級', diagnostic: expected });
+  const node = activation(session.state, 'condition', session.state.cards[0]);
+  const result = commitPlayerAction(session, [({ id }) => ({ lifecycle: { ...node.lifecycle,
+    link: { ...node.lifecycle.link, committedAt: id } }, definitions: [effect], summary: '', checked: '' })]);
+  expect(result).toMatchObject({ ok: false, diagnostic: expected });
 });
 
 it('keeps identifiers in the detail and path for an unchanged location or unsupported premise', () => {
@@ -160,7 +176,10 @@ it('rejudges old evaluator-3 wording on both branches without rewriting the arch
   for (const entry of archive.branches) {
     const report = valueOf(rejudgeBranch(archive, valueOf(entry), zoodiac));
     expect(report.blockedAt).toBeUndefined();
-    expect(report.changed).toEqual([]);
+    const changes = report.changed.map(row => [row.nodeId, row.previous.judgment.finding.code,
+      row.current.judgment.finding.code]);
+    expect(changes).toEqual(valueOf(entry).id === 'branch:suen'
+      ? [['node:grant', 'activation-not-evaluated', 'binding-unsupported']] : []);
     const updated = report.wordingOnly.find(row => row.previous.judgment.finding.code === 'activation-not-evaluated');
     expect(updated?.previous.judgment.finding.reason).toContain('node:');
     expect(updated?.current.judgment.finding.reason).not.toMatch(internalId);

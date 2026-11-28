@@ -59,7 +59,8 @@ function listWindowTriggers(frame: DraftFrame, route: RouteSession) {
   for (const card of route.state.cards) {
     const { location, instanceId } = card;
     if (location.zone === 'side' || location.zone === 'deck') continue;
-    const canRequest = 'occurrenceId' in location || location.zone === 'graveyard';
+    const canRequest = 'occurrenceId' in location || location.zone === 'graveyard'
+      || location.zone === 'hand';
     if (!hasController(card, 'self')) continue;
     const candidate = cardCandidate(frame, card);
     const effects = listDraftEffects(route, candidate.card, 'self')
@@ -68,8 +69,7 @@ function listWindowTriggers(frame: DraftFrame, route: RouteSession) {
       && op.to.occurrenceId === location.occurrenceId);
     for (const definition of new Set(effects)) {
       const movedHere = moved.has(instanceId);
-      const canRequestHand = location.zone === 'hand' && !definition.conditions.length;
-      if (!movedHere && !canRequest && !canRequestHand) continue;
+      if (!movedHere && !canRequest) continue;
       if (!definition.conditions.every(entry => permitsSummonEvent(entry, route, card, entries))) {
         continue;
       }

@@ -34,6 +34,10 @@ export const moveMessages = {
     `${name}の${label ? label + 'の' : ''}効果を発動しました。`,
   resolve: (name: string, label: string | null) =>
     `${name}の${label ? label + 'の' : ''}効果を解決しました。`,
+  activateCard: (name: string, label: string | null) =>
+    `${name}を発動しました${label ? `（${label}の効果）` : ''}。`,
+  resolveCard: (name: string, label: string | null) =>
+    `${name}の発動を処理しました${label ? `（${label}の効果）` : ''}。`,
   addToHand: (name: string) => `${name}を手札に加えました。`,
   authoredSummon: {
     xyz: (name: string) => `${name}をエクシーズ召喚しました。`,

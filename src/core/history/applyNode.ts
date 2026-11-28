@@ -2,7 +2,7 @@ import type { Catalog } from '../catalog/definitions';
 import type { Diagnostic, Judgment } from '../judgment/judgment';
 import { failOperation, type OperationFailure } from '../operations/operationMessages';
 import type { GameState } from '../state/gameState';
-import type { CardIdentity } from '../state/cards';
+import type { CardNameResolver } from './activationConditions';
 import { CURRENT_EVALUATOR_VERSION } from './history';
 import type { LinkResolution } from './chain';
 import type { ClauseOutcome, ExecutableNode } from './history';
@@ -34,7 +34,7 @@ export type NodeResult = (OperationFailure & { judgment: Judgment }) | AppliedNo
  * 前提・選択・操作・応答の機会は、一手のすべてが整合した場合だけ確定する。
  */
 function reduceNode(state: GameState, node: ExecutableNode, catalog: Catalog,
-  intent: 'commit' | 'replay' | 'rejudge', shared?: SharedFieldPins):
+  intent: 'commit' | 'replay' | 'rejudge', shared?: SharedFieldPins, getName?: CardNameResolver):
   OperationFailure | AppliedNode {
   const history = state.history ?? [];
   if (node.parentId !== (history.at(-1)?.nodeId ?? null)
@@ -53,7 +53,7 @@ function reduceNode(state: GameState, node: ExecutableNode, catalog: Catalog,
   if (premiseFailure) return premiseFailure;
   const resolution = advanceLifecycle(draft, node);
   if (typeof resolution === 'object') return resolution;
-  const reduced = applyClauses(draft, node, catalog, resolution, intent, shared);
+  const reduced = applyClauses(draft, node, catalog, resolution, intent, shared, getName);
   if (!reduced.ok) return reduced;
   const point = node.lifecycle;
   const { activationChoices, permissionSource, ...applied } = reduced;
@@ -82,18 +82,18 @@ function reduceNode(state: GameState, node: ExecutableNode, catalog: Catalog,
 /** 新しい手順を現行版で確定する。保存した手順は replay を指定して当時の版で再生する。 */
 export function applyNode(state: GameState, node: ExecutableNode, catalog: Catalog,
   intent: 'commit' | 'replay' = 'commit',
-  getName?: (identity: CardIdentity) => string): NodeResult {
+  getName?: CardNameResolver): NodeResult {
   return evaluateNode(state, node, catalog, intent, undefined, getName);
 }
 
 /** 選択の共通部分を確定し直すときは、その時点で参照した登場時の効果を使う。 */
 export function evaluateNode(state: GameState, node: ExecutableNode, catalog: Catalog,
   intent: 'commit' | 'replay' | 'rejudge', shared?: SharedFieldPins,
-  getName?: (identity: CardIdentity) => string): NodeResult {
+  getName?: CardNameResolver): NodeResult {
   if (intent !== 'replay') {
     node = { ...node, versions: { ...node.versions, evaluator: CURRENT_EVALUATOR_VERSION } };
   }
-  const result = reduceNode(state, node, catalog, intent, shared);
+  const result = reduceNode(state, node, catalog, intent, shared, getName);
   if (result.ok) {
     if (!result.judgment) return result;
     const finding = nameDiagnosticCard(result.judgment.finding, result.value, catalog, getName);
@@ -101,8 +101,9 @@ export function evaluateNode(state: GameState, node: ExecutableNode, catalog: Ca
   }
   const { status } = result;
   const diagnostic = nameDiagnosticCard(result.diagnostic, state, catalog, getName);
-  const scope = diagnostic.clauseKey || diagnostic.code === 'definition-missing'
+  let scope: Judgment['scope'] = diagnostic.clauseKey || diagnostic.code === 'definition-missing'
     ? 'clause' : 'invariant';
+  if (diagnostic.code === 'activation-condition-unmet') scope = 'condition';
   return { ...result, diagnostic, judgment: { origin: 'recomputed', status, scope,
     finding: diagnostic, evidenceIds: [] } };
 }

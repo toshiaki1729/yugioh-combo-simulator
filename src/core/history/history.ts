@@ -38,7 +38,7 @@ export type LifecyclePoint =
       triggerOrder?: readonly OrderedTrigger[] };
 
 /** 新しい手順に記録する判定器の版。 */
-export const CURRENT_EVALUATOR_VERSION = '4';
+export const CURRENT_EVALUATOR_VERSION = '5';
 
 /** 旧版で記録した魔法の手札発動とセット時の公開範囲を再生する。 */
 export function usesLegacySpellRules(version: string) {

@@ -1,10 +1,11 @@
-import { checkSelector, getActivationSource, getRespondedLink, type ChainLink, type Diagnostic,
+import { checkActivationConditions, checkSelector, isCardActivation, getActivationSource,
+  getRespondedLink, type ChainLink,
   type EffectDefinition, type EffectReference, type GameState, type LocatedCard, type Player,
   type Selector } from '../core';
 import { describeRouteDiagnostic, getBoardCardName } from './board';
 import { locate, cardCandidate } from './draftQuestions';
 import { moveMessages } from './moveMessages';
-import type { DraftCandidate, DraftFrame } from './draftTypes';
+import type { DraftCandidate, DraftDiagnostic, DraftFrame } from './draftTypes';
 import type { RouteSession, StepContext } from './routeSession';
 
 /** リンクに記録する項目だけを定義から取り出す。 */
@@ -29,7 +30,7 @@ export function listDraftEffects(session: RouteSession, source: LocatedCard, act
         && effect.timing.opportunity === 'procedure';
       if (effect.timing.opportunity === 'continuous' || summonProcedure
         || (!granted && source.instanceId !== card.instanceId)) continue;
-      let diagnostic: Diagnostic | undefined;
+      let diagnostic: DraftDiagnostic | undefined;
       let canGrant = true;
       if (granted) {
         const selector = effect.grantSource ?? { side: 'either', zones: ['material'],
@@ -40,8 +41,15 @@ export function listDraftEffects(session: RouteSession, source: LocatedCard, act
         diagnostic = issue && describeRouteDiagnostic(session, session.state, issue.diagnostic);
       }
       if (!canGrant) continue;
+      const condition = checkActivationConditions(session.state, session.catalog, effect,
+        actor, source, trigger ?? null,
+        { getName: identity => getBoardCardName(session, identity) });
+      if (!diagnostic && condition.kind === 'disproved') {
+        diagnostic = { ...condition.finding, status: condition.status };
+      }
       const pin = pinEffect(effect);
       candidates.push({ id: JSON.stringify([card.instanceId, pin]), effect: pin,
+        isCardActivation: isCardActivation(effect),
         label: getBoardCardName(session, card.identity), definition: effect, diagnostic,
         effectLabel: effect.printedLabel ?? (granted ? moveMessages.grantedEffect : undefined),
         ...(granted && { grantSource: locate(card) }) });

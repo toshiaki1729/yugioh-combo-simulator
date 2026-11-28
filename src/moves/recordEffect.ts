@@ -1,4 +1,5 @@
 import { classifyLinkResolution, findEffectDefinition, getExpectedUsageTransitions,
+  isCardActivation,
   type Catalog, type ChainLink, type ClauseOutcome, type ExecutableNode, type GameState,
   type EffectDefinition, type LifecyclePoint, type NodeId,
   type UsageTransition } from '../core';
@@ -72,9 +73,12 @@ export function* recordDefinedStep(frame: EffectFrame, recording: ActionRecordin
   const usage = buildDefinitionUsage(step.state, frame.session.catalog,
     { id: step.id, actor, lifecycle }, clauses, effect, link, auxiliary);
   const processing = yield* readManualProcessing(frame);
+  if (processing) {
+    summary = isCardActivation(effect) ? summary + summarizeManual(frame, clauses, '')
+      : summarizeManual(frame, clauses, summary);
+  }
   const fields = { actor, lifecycle, clauses, ...usage, ...(processing && { processing }),
-    summary: processing ? summarizeManual(frame, clauses, summary) : summary,
-    checked: moveMessages.checked.effect };
+    summary, checked: moveMessages.checked.effect };
   if (passId && lifecycle.kind === 'activate') {
     fields.lifecycle = yield* chooseActivationWindow(frame, recording, step.id, passId,
       { ...fields, lifecycle });
@@ -83,6 +87,18 @@ export function* recordDefinedStep(frame: EffectFrame, recording: ActionRecordin
   const failure = recording.record(step.id, fields);
   if (failure) return yield* stopDraft({ ...failure.diagnostic, status: failure.status });
   frame.state = recording.state;
+}
+
+/** カードの発動を区別し、効果で手札に加えた個体は名前で示す。 */
+export function summarizeDefinedEffect(frame: EffectFrame, clauses: ClauseOutcome[], name: string) {
+  const { effect, phase } = frame;
+  const label = effect.printedLabel;
+  if (isCardActivation(effect)) {
+    return phase === 'activation' ? moveMessages.activateCard(name, label)
+      : moveMessages.resolveCard(name, label);
+  }
+  if (phase === 'activation') return moveMessages.activate(name, label);
+  return summarizeResolution(frame, clauses, moveMessages.resolve(name, label));
 }
 
 /** 解決時に実際に手札に加えた個体を、その名前で示す。 */

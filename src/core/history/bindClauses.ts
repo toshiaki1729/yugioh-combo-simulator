@@ -12,6 +12,7 @@ import { describeActivation, describeBinding, failNode } from './historyMessages
 import type { ActivationChoices, LinkResolution, RecordedChoice } from './chain';
 import { canRecordFailure, getDeckRemoval, readClausePrerequisite } from './searchResults';
 import { checkSetActivation } from './finishLifecycle';
+import { judgeActivationConditions, type CardNameResolver } from './activationConditions';
 import { checkPermissionConditions } from './permissionConditions';
 import { bindPermissionSource, checkGrantSource } from './checkSource';
 import { getRespondedLink, matchActivationTiming, matchesResponseFieldSource }
@@ -36,7 +37,7 @@ function isLegacyReplay(node: ExecutableNode, intent: 'commit' | 'replay') {
 
 /** 同じ効果の別リンクや別の効果の選択を混ぜずに、この手で扱う節を用意する。 */
 export function startBinding(state: GameState, node: ExecutableNode, catalog: Catalog,
-  intent: 'commit' | 'replay' = 'replay') {
+  intent: 'commit' | 'replay' = 'replay', getName?: CardNameResolver) {
   const point = node.lifecycle;
   const pending = point.kind === 'resolve'
     ? state.chain?.links.find(entry => entry.link.id === point.linkId) : undefined;
@@ -69,6 +70,7 @@ export function startBinding(state: GameState, node: ExecutableNode, catalog: Ca
   const references = checkBindingReferences(node, catalog, link, auxiliary);
   const respondedLink = getRespondedLink(state, link);
   return { link, permissionLink, respondedLink, main, groups, references, phase: phases[point.kind],
+    conditions: judgeActivationConditions(state, catalog, node, main, respondedLink, getName),
     isLegacyReplay: isLegacyReplay(node, intent),
     activationTiming: matchActivationTiming(state, main),
     hasOrderedTrigger: state.pendingTriggers.length > 0 };
@@ -213,8 +215,9 @@ export function judgeBinding(node: ExecutableNode, binding: Binding, catalog: Ca
   const definitions = [...binding.groups.keys()];
   const grant = link?.handActivationPermission;
   const permission = grant && findEffectDefinition(catalog, grant.effect);
+  const checkedMain = binding.conditions !== undefined ? main : undefined;
   const hasUnverifiedCondition = definitions.some(def =>
-    def !== permission && def.conditions.length)
+    def !== permission && def !== checkedMain && def.conditions.length)
     || node.premises.some(premise => premise.requiredConditions?.length);
   const isProcedure = node.lifecycle.kind === 'procedure';
   const isActivation = node.lifecycle.kind === 'activate';

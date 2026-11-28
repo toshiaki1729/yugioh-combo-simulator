@@ -9,10 +9,32 @@ import { forkBranch, projectLanding, readArchive, replayBranch, type RouteArchiv
 import { getRouteArchive, recordLanding, type RouteSession } from '../../src/moves';
 import { valueOf } from '../core/helpers/branchRoute';
 import { compareRoute } from './routeComparator';
+import evaluatorFour from './evaluatorFourActivations.json';
+
+const intendedChanges: Record<string, string[]> = {
+  'node:grant': ['自動判定未対応', 'binding-unsupported'],
+  'node:fusion': ['合法', 'binding-complete'],
+  'node:set-spell': ['合法', 'binding-complete'],
+  'node:litera': ['合法', 'binding-complete'],
+  'node:fine-melt': ['合法', 'binding-complete'],
+  'node:declare-21421': ['合法', 'binding-complete'],
+  'node:declare-21422': ['合法', 'binding-complete'],
+  'node:declare-21420': ['合法', 'binding-complete'],
+};
 
 function checkRoute(fixture: RouteArchive, route: RouteSession, windows: number) {
   expect(route.opening).toEqual(fixture.openings[0]);
   const expected = valueOf(replayBranch(valueOf(readArchive(fixture)), fixture.index.baseline, route.catalog));
+  const before: Record<string, string[]> = evaluatorFour;
+  for (const [index, node] of expected.path.entries()) {
+    if (node.lifecycle.kind !== 'activate') continue;
+    const { status, finding } = route.nodes[index].historical.judgment;
+    expect(before[node.id], node.id).toBeDefined();
+    if (intendedChanges[node.id]) {
+      expect(before[node.id], node.id).toEqual(['自動判定未対応', 'activation-not-evaluated']);
+    }
+    expect([status, finding.code], node.id).toEqual(intendedChanges[node.id] ?? before[node.id]);
+  }
   const tip = fixture.nodes.find(row => row.executable.id === expected.branch.tip)!;
   const saved = valueOf(recordLanding(route));
   const compareLanding = compareRoute(route.opening, expected.path, route.nodes.map(row => row.executable), route.catalog);
@@ -47,5 +69,9 @@ it('reproduces the current Medius baseline through move drafts', () => {
   const fixture = buildMediusBaselineRoute(getEffect(graflare, 'summon-and-set').revision);
   const route = reproduceMedius(fixture);
   expect(route.nodes).toHaveLength(54);
+  const summaries = ['node:burnish', 'node:resolve-link:burnish'].map(id =>
+    route.nodes[fixture.nodes.findIndex(row => row.executable.id === id)]?.historical.summary);
+  expect(summaries).toEqual(['アルトメギア・バーニッシュ－改変－を発動しました（①の効果）。',
+    'アルトメギア・バーニッシュ－改変－の発動を処理しました（①の効果）。']);
   checkRoute(fixture, route, 23);
 });

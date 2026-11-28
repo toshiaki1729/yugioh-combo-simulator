@@ -1,10 +1,10 @@
 import { checkReservedInstance, findEffectDefinition, matchActivationTiming, type ChainLink,
   type LocatedCard, type NodeId } from '../core';
 import { walkDescribedStart, walkDescribedResolution } from './describedDraft';
-import { closeChain, openLink, passWindow, recordDefinedStep, summarizeResolution }
+import { closeChain, openLink, passWindow, recordDefinedStep, summarizeDefinedEffect }
   from './recordEffect';
 import { describeRouteDiagnostic, getBoardCardName } from './board';
-import { moveMessages, refuseMove } from './moveMessages';
+import { refuseMove } from './moveMessages';
 import { walkClauses } from './clauseDraft';
 import { cardCandidate, draftProblem, locate, pick, pickOperand, stopDraft }
   from './draftQuestions';
@@ -99,12 +99,10 @@ function* walkMove(frame: DraftFrame, request: DraftRequest,
     const card = step.state.cards.find(row => row.instanceId === source.instanceId);
     const name = getBoardCardName(frame.session, card?.identity
       ?? { kind: 'known', konamiId: effect.konamiId });
-    const { printedLabel } = effect;
     const { chainId, id: linkId } = link;
     const lifecycle = phase === 'activation' ? frame.activationPoint!
       : { kind: 'resolve', chainId, linkId } as const;
-    const summary = phase === 'activation' ? moveMessages.activate(name, printedLabel)
-      : summarizeResolution(frame, clauses, moveMessages.resolve(name, printedLabel));
+    const summary = summarizeDefinedEffect(effectFrame, clauses, name);
     yield* recordDefinedStep(effectFrame, recording, lifecycle, clauses, summary, passId,
       shouldRecord);
     if (phase === 'resolution'

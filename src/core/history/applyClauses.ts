@@ -4,6 +4,7 @@ import type { Catalog, EffectClause, EffectDefinition } from '../catalog/definit
 import { judgeFieldEntries, type FieldEntryContext }
   from '../operations/fieldEntry';
 import { checkChainCleanup } from './finishLifecycle';
+import type { CardNameResolver } from './activationConditions';
 import type { Judgment } from '../judgment/judgment';
 import { bindOutcome, checkCompleteness, checkTiming, judgeBinding, locateFailure, startBinding }
   from './bindClauses';
@@ -132,14 +133,15 @@ function applyClauseOperations(state: GameState, node: ExecutableNode, index: nu
 }
 
 function prepareClauses(state: GameState, node: ExecutableNode, catalog: Catalog,
-  resolution: LinkResolution | undefined, intent: 'commit' | 'replay') {
-  const binding = startBinding(state, node, catalog, intent);
+  resolution: LinkResolution | undefined, intent: 'commit' | 'replay', getName?: CardNameResolver) {
+  const binding = startBinding(state, node, catalog, intent, getName);
   const invalid = checkPlayerDescription(state, node, catalog, binding.link)
     ?? binding.references.invalid
     ?? (node.lifecycle.kind === 'closeChain' ? checkChainCleanup(state, node) : undefined);
   if (invalid) return invalid;
   const prepared = [];
-  let unverified: Judgment | undefined;
+  let unverified: Judgment | undefined = binding.conditions?.kind === 'undecidable'
+    ? binding.conditions.judgment : undefined;
   for (const [index, clause] of node.clauses.entries()) {
     const { definition, entry, link } = getClauseBinding(clause, binding, catalog);
     const cleanup = getMaterialCleanup(node, index, entry);
@@ -187,13 +189,14 @@ function prepareClauses(state: GameState, node: ExecutableNode, catalog: Catalog
 /** 各節の選択と操作は直前の盤面で照合し、素材の移動は一手全体で確認する。 */
 export function applyClauses(state: GameState, node: ExecutableNode, catalog: Catalog,
   resolution: LinkResolution | undefined, evaluation: 'commit' | 'replay' | 'rejudge' = 'replay',
-  shared?: SharedFieldPins) {
+  shared?: SharedFieldPins, getName?: CardNameResolver) {
   const intent = evaluation === 'rejudge' ? 'commit' : evaluation;
-  const plan = prepareClauses(state, node, catalog, resolution, intent);
+  const plan = prepareClauses(state, node, catalog, resolution, intent, getName);
   if (!plan.ok) return plan;
   const { prepared, binding, unverified } = plan;
   const declarations = checkDeclarations(state, node, prepared, catalog);
   if (declarations && declarations.status !== '情報不足') return declarations;
+  if (binding.conditions?.kind === 'disproved') return binding.conditions.failure;
   const usage = applyUsageRules(state, node, catalog, [...binding.groups.keys()], binding.main,
     binding.link, resolution, binding.permissionLink);
   if (usage) return usage;

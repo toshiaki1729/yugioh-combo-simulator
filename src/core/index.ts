@@ -13,6 +13,7 @@ export { classifyLinkResolution } from './history/advanceLifecycle';
 export { describeNegation } from './history/historyMessages';
 export { checkActivationTargets } from './history/activationTargets';
 export { checkSelector } from './judgment/checkSelector';
+export { checkActivationConditions, isCardActivation } from './history/activationConditions';
 export { nameDiagnosticCard } from './judgment/nameDiagnosticCard';
 export { getKnownCardName } from './state/cardProperties';
 export { matchesSummonMethod } from './operations/restrictions';

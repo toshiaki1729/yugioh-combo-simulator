@@ -17,7 +17,7 @@ type Outcome = 'apply' | 'skip' | 'fail' | 'partial';
 
 function* readChoice(frame: EffectFrame, choice: ChoiceDefinition,
   revealCards?: readonly InstanceId[], status: Outcome = 'apply',
-  subjectSelector?: Selector): Walk<RecordedChoice> {
+  subjectSelector?: Selector, isMoveCost = false): Walk<RecordedChoice> {
   const { key: choiceKey, kind } = choice;
   frame.legend = { ...frame.legend, choiceKey };
   if (kind === 'option') {
@@ -30,13 +30,18 @@ function* readChoice(frame: EffectFrame, choice: ChoiceDefinition,
   if (kind === 'declareName') {
     return { kind, choiceKey, konamiId: yield* pickCardName(frame) };
   }
-  frame.legend = { ...frame.legend, zones: choice.selector.zones };
-  if (!revealCards && choice.selector.zones.includes('deck')) {
-    const cards = yield* pickDeckCards(frame, choice.selector, kind, choice.minimum,
+  const selector = isMoveCost && subjectSelector ? { ...choice.selector,
+    zones: choice.selector.zones.filter(zone => subjectSelector.zones.includes(zone)) }
+    : choice.selector;
+  frame.legend = { ...frame.legend, zones: selector.zones };
+  if (!revealCards && selector.zones.includes('deck')) {
+    const cards = yield* pickDeckCards(frame, selector, kind, choice.minimum,
       choice.maximum, subjectSelector);
     return { kind, choiceKey, cards };
   }
-  let candidates = listSelectorCandidates(frame, choice.selector);
+  const cards = isMoveCost && subjectSelector
+    ? frame.state.cards.filter(card => selector.zones.includes(card.location.zone)) : undefined;
+  let candidates = listSelectorCandidates(frame, selector, cards);
   let { minimum, maximum } = choice;
   if (revealCards) {
     candidates = candidates.filter(row => revealCards.includes(row.id));
@@ -148,7 +153,9 @@ function* collectClauseChoices(frame: EffectFrame, entry: EffectClause, choices:
     const searched = choice.key === subjectKey ? revealCards : undefined;
     const subjectSelector = choice.key === subjectKey && entry.capability === 'supported'
       && 'selector' in entry.action ? entry.action.selector : undefined;
-    choices.push(yield* readChoice(frame, choice, searched, status, subjectSelector));
+    const isMoveCost = entry.capability === 'supported' && entry.action.kind === 'move'
+      && entry.action.cause === 'cost';
+    choices.push(yield* readChoice(frame, choice, searched, status, subjectSelector, isMoveCost));
   }
   frame.choices = status === 'fail' ? earlier : [...earlier, ...choices];
 }

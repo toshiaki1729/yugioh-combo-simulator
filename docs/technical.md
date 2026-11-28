@@ -122,11 +122,19 @@ grep -rnE "(effectKey|clauseKey|choiceKey|optionKey|policyKey|groupKey|historyKe
 - 既知の違反（`ルール上不可能`・`条件を満たさない`）が 1 つでもあれば、その一手は確定せず、失敗として返します。同じ手の別の述語が `自動判定未対応` や `情報不足` でも、違反を優先します。
 - 照合に要る事実が欠けて手を進められないとき（デッキの残りの枚数が分からないドローなど）は、`情報不足` の失敗として返します。
 - 確定できた手には、参照した定義の版が見つからないこと、照合の途中で分からなかった事実、評価していない発動条件、未対応の節の順に、先に当てはまったものの状態を付けます。どれもなければ `合法` です（`history/bindClauses.ts` の `judgeBinding`）。
-- 記録が構造として整合しているだけでは `合法` にしません。たとえば発動の手は、定義に発動条件があれば `自動判定未対応` になります。
+- 発動条件をすべて確認できても、対象の適法性や発動のタイミングが未確認なら、その手は `自動判定未対応` です。
 
 各判定は、範囲（`scope` の `move`・`clause`・`condition`・`invariant`）と由来（`origin`）を持ちます。由来は、確定時に記録した判定（`recorded`）、再生や再確認で計算し直した判定（`recomputed`）、手動処理で確定した手の判定（`manual`）です。確定時の判定は閲覧用の記録（`HistoricalView` の `judgment`）に保存し、再生や再確認の結果で上書きしません。
 
 失敗のコードから状態への対応は、`history/historyMessages.ts` の `failNode` と `operations/operationMessages.ts` の `failOperation` で決めています。コードを足すときは、ここで状態を選び、同じファイルの表に日本語の理由を足します。
+
+#### 発動条件
+
+判定器の版 5 から、定義のある効果を選んだときと確定するときに、`checkActivationConditions` で発動条件を照合します。確定時に使うのは、その手の前提を反映し、コストを支払う前の盤面です。付与された効果では、付与を受けて発動するカードを発動元とします。
+
+`present` は指定枚数以上、`absent` は 0 枚で条件を満たします。`all` はすべて、`any` は少なくとも 1 つの条件を満たす必要があります。効果を選んだ時点で条件を満たさないと分かれば、コストを選ぶ前に理由を示して発動を止めます。
+
+効果を選ぶ時点では、これから宣言するカード名を使う条件の判定を保留します。確定時と再判定時には、その手で宣言したカード名を使い、コストを支払う前の盤面で条件を照合します。非公開のカードや未収録の属性のために判定できない場合は、`情報不足` として記録を続けます。`summoned`・`respondsTo`・`unsupported` は `自動判定未対応` です。いずれも、その条件だけを理由に発動や誘発順の選択を止めません。
 
 ### 手動処理
 
@@ -192,7 +200,7 @@ grep -rnE "(effectKey|clauseKey|choiceKey|optionKey|policyKey|groupKey|historyKe
 - 構築の版: `DeckReference`（`deckId`・`revision`）です。初手は構築の版を指し、登録内容の写しを持ちます。
 - 枝の版: `Branch` の `revision` です。訂正すると新しい版になり、旧版も開けます。
 - 定義の版: 各効果の `revision` です。各手順は、参照した効果の版を `versions.definitions`（`EvaluationVersions`）に記録します。
-- 判定器の版: 各手順の `versions.evaluator` です。新しく確定する手には `CURRENT_EVALUATOR_VERSION`（今は `'4'`）を入れ、再生では記録した値を使います。判定器の解釈を変えると保存済みの手の結果が変わる場合は、この版を上げ、古い版の手は古い解釈で再生します（例 `usesLegacySpellRules`）。版 4 から、本人は「使わない」と指定した手札のカードを召喚・セット・発動に使えません。コスト（`cause: 'cost'`）や召喚素材（`cause: 'summonMaterial'`）として手札を使うときは、移動の理由（`reason`）にかかわらず、この指定を確認します。相手のチェーンリンクの発動時や解決時に、その効果（`cause: 'effect'`）で動かす場合は、この制限を受けません。版 1〜3 の手順は、当時のコストと召喚素材の制限で再生します。
+- 判定器の版: 各手順の `versions.evaluator` です。新しく確定する手には `CURRENT_EVALUATOR_VERSION`（今は `'5'`）を入れ、再生では記録した値を使います。判定器の解釈を変えると保存済みの手の結果が変わる場合は、この版を上げ、古い版の手は古い解釈で再生します（例 `usesLegacySpellRules`）。版 4 から、本人は「使わない」と指定した手札のカードを召喚・セット・発動に使えません。コスト（`cause: 'cost'`）や召喚素材（`cause: 'summonMaterial'`）として手札を使うときは、移動の理由（`reason`）にかかわらず、この指定を確認します。相手のチェーンリンクの発動時や解決時に、その効果（`cause: 'effect'`）で動かす場合は、この制限を受けません。版 1〜3 の手順は、当時のコストと召喚素材の制限で再生します。版 4 以前の手順の再生では、効果自身の発動条件は照合しません。`rejudgeBranch` は現行版で再確認し、当時の判定を残したまま差を返します。
 - ルールの版: 各手順の `versions.rules` です。記録はしますが、今の判定器はまだ解釈していません。
 - 環境: `RulesContext`（MD か紙 OCG か、リスト名、適用日、枚数制限）を、構築の版・枝・出典・索引に記録します。
 
@@ -206,7 +214,7 @@ T17 で《セイクリッド・シェラタン》を `data/catalog/constellar.js
 
 1. カード検索 MCP（`ocg-cards`）で、カードの本文・補足・関係する Q&A を確かめ、CID と公式の URL を控えます。
 2. テーマごとのファイル（`data/catalog/<テーマ>.json`。なければ新しく作ります）の `cards` に、`CardDefinition` を足します。`konamiId`・`name`・`aliases`・`attributes`（種類、種族、属性、レベル、カテゴリなど）・`revision`・`evidenceIds`・`effects` を書きます。
-3. 効果ごとに `EffectDefinition` を書きます。`effectKey`（英語の安定したキー）、`printedLabel`、`domain`、`revision`（最初は `"1"`）、`timing`、`conditions`、`clauses`、`usage` です。発動条件はこの段階では評価しませんが、次の段階が読むので、表せる範囲で `Condition` として書きます。節は処理の順に並べ、`phase`・`isMandatory`・`choices`・`action`・`evidenceId` を書きます。
+3. 効果ごとに `EffectDefinition` を書きます。`effectKey`（英語の安定したキー）、`printedLabel`、`domain`、`revision`（最初は `"1"`）、`timing`、`conditions`、`clauses`、`usage` です。発動条件は `Condition` で表します（「発動条件」の節）。節は処理の順に並べ、`phase`・`isMandatory`・`choices`・`action`・`evidenceId` を書きます。
 4. 共通の操作（`ClauseAction`）で表せない節は、`capability: 'unsupported'` と原文（`sourceText`）にします。その節は、プレイヤーが手動処理で記録します。
 5. 同じファイルの `evidence` に出典を足します。カードの本文と補足は `cardText`・`supplement`、個別の Q&A は `officialQa` です。定義から参照する出典の ID が、どれかのファイルにすべてあるようにします。
 6. 読み込みを確かめます。`data/catalog/*.json` の `cards` と `evidence` をすべてまとめて `decodeCatalog` に渡し、`checkCatalogReferences(catalog, catalog)` が空になることを確かめます。`src/core/` はファイルを読まないので、ファイルを集めるのは呼び出し元です（テストでは `import.meta.glob`）。
@@ -220,7 +228,7 @@ T17 で《セイクリッド・シェラタン》を `data/catalog/constellar.js
 
 段階 1 で作ったのは、記録の形式、その検証、盤面の再生までです。段階 2 では、カードデータの取り込み、デッキの登録、初手、展開の入力（相手が応答しない基準のルートを着地点まで）の画面を足しました（「展開の入力（`src/moves/`）」の節）。次のものは、まだ作っていません。
 
-- 効果定義を盤面に照らした、発動条件・コスト・対象の適法性の判定。今は記録した選択と定義を照合するだけで、評価しない述語は `自動判定未対応` と報告します。
+- 召喚や応答をきっかけとする発動条件と、効果の対象の適法性の自動判定。
 - 候補手やサーチ先の列挙、手の提案。展開の入力の候補は広めに出し、合わない選択はコアの判定で止めます。
 - 相手の応答（手札誘発など）の入力、分岐、着地点の比較、到達目標、「マスカン候補」の印（設計課題 11〜14）。展開の入力で記録する応答の機会は、`forkBranch` で分岐できる形にしています。
 - 妨害の数の自動集計、妨害どうしの依存の分析、知らないルートの探索、貫通する確率。

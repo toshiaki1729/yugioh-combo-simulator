@@ -139,7 +139,10 @@ function* bindSubjects(frame: EffectFrame, action: SelectedAction,
   if (action.selector.zones.includes('deck')) {
     return yield* pickDeckCards(frame, action.selector, 'operand', 1, 1);
   }
-  const candidates = listSelectorCandidates(frame, action.selector);
+  const cards = action.kind === 'move' && action.cause === 'cost'
+    ? frame.state.cards.filter(card => action.selector.zones.includes(card.location.zone))
+    : frame.state.cards;
+  const candidates = listSelectorCandidates(frame, action.selector, cards);
   return [(yield* pickOperand(frame, 'operand', candidates)).id];
 }
 

@@ -113,3 +113,30 @@ it('checks an unsupported summon and its authored field-entry restriction as one
   { clauseKey: 'entry', effect: { effectKey: 'continuous' }, operations: [{ kind: 'applyRestriction' }] }]);
   expect(resolved.state.restrictions).toMatchObject([{ source: { instanceId: target.instanceId }, definition: rule }]);
 });
+
+it.each([true, false])('summarizes a manual card resolution with a recorded move: %s', hasMove => {
+  const manual: EffectClause = { key: 'manual', phase: 'resolution', isMandatory: true,
+    capability: 'unsupported', choices: [], evidenceId: 'synthetic', sourceText: '手札に加えます。' };
+  const place = clause('place', { kind: 'move', reason: 'place', cause: 'rule', to: 'spellTrap',
+    selector: { side: 'actor', zones: ['hand'], relation: 'effectSource' } });
+  const effect = definition([place, manual], { konamiId: 90002, domain: 'spellTrap' });
+  const route = withEffects(scene(undefined, [90008, 90001]), effect);
+  const source = findCards(route, 90002, 'hand')[0].instanceId;
+  const active = confirm(route, inspectAction(route, { kind: 'activation', source }, q => {
+    if (q.kind === 'slot') return select(q.candidates[0].id);
+    if (q.kind === 'face') return select('up');
+  }).draft);
+  const [copy] = findCards(active, 90008, 'deck');
+  const notes = { playerChoice: '確認しました。', evidenceNote: '本文を確認しました。' };
+  const resolved = confirm(active, inspectAction(active, { kind: 'resolution' }, q => {
+    if (q.kind === 'windowTiming') return select('pass');
+    if (q.kind === 'manualClause') return { kind: 'manual', status: 'applied', notes,
+      operations: hasMove ? [{ kind: 'move', reason: 'addToHand', cause: 'effect',
+        card: copy, to: { zone: 'hand', player: 'self' } }] : [] };
+    if (q.kind === 'manualNotes') return { kind: 'notes', notes };
+  }).draft);
+  const record = resolved.nodes.find(node => node.executable.lifecycle.kind === 'resolve')!;
+  expect(record.executable.processing.mode).toBe('manual');
+  expect(record.historical.summary).toBe(hasMove
+    ? '魔法の発動を処理しました（①の効果）。振り子を手札に加えました。' : '魔法の発動を処理しました（①の効果）。');
+});

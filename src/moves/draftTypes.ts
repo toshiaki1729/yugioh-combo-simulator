@@ -70,6 +70,7 @@ export interface DraftCandidate {
   position?: FieldPlacement['position'];
   face?: FieldPlacement['face'];
   effect?: EffectReference;
+  isCardActivation?: boolean;
   effectLabel?: string;
   number?: number;
   grantSource?: LocatedCard;
