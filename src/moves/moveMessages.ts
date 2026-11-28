@@ -4,6 +4,8 @@ import type { Diagnostic } from '../core';
 export const moveMessages = {
   unknown: '不明なカード',
   unjudged: '自動判定未対応',
+  drawMode: { draw: '引いたカードを指定する', banishTop: '除外するカードを指定する',
+    unknown: '不明のままにする' },
   grantedEffect: '付与された効果',
   manualClause: 'この効果には自動で処理できない部分があります。手動処理で記録してください。',
   clauseReasons: {
@@ -21,6 +23,21 @@ export const moveMessages = {
     'draft-definition-missing': () => 'この効果の定義が見つかりません。',
     'draft-option-labels': (keys: string) => `効果定義の選択肢（${keys}）に、区別できる表示名を付けてください。`,
   },
+  activate: (name: string, label: string | null) =>
+    `${name}の${label ? label + 'の' : ''}効果を発動しました。`,
+  resolve: (name: string, label: string | null) =>
+    `${name}の${label ? label + 'の' : ''}効果を解決しました。`,
+  addToHand: (name: string) => `${name}を手札に加えました。`,
+  authoredSummon: {
+    xyz: (name: string) => `${name}をエクシーズ召喚しました。`,
+    synchro: (name: string) => `${name}をシンクロ召喚しました。`,
+    link: (name: string) => `${name}をリンク召喚しました。`,
+  },
+  closeChain: 'チェーンの処理が終わりました。',
+  deckSlotUnknown: (name: string) => `デッキに「${name}」の枠が残っているか分かりません。`,
+  deckAbsent: (name: string) => `デッキに「${name}」は残っていません。`,
+  deckUnknown: (name: string) =>
+    `デッキに「${name}」が残っているか分かりません。このカードをデッキに登録すると、サーチできます。`,
   normal: (name: string) => `${name}を通常召喚しました。`,
   monsterSet: (name: string) => `${name}を裏側守備表示でセットしました。`,
   spellTrapSet: (name: string) => `${name}をセットしました。`,
@@ -29,6 +46,8 @@ export const moveMessages = {
   link: (name: string) => `${name}をリンク召喚しました。素材の条件は確かめていません。`,
   pass: '両者とも応答しませんでした。',
   checked: {
+    closeChain: 'リンクの解決と、場に残ったカードの終了時の処理を確認しました。',
+    effect: '定義に記録された処理とカードの所在を確認しました。',
     normal: 'カードの所在、召喚先の空き、通常召喚の残り回数を確認しました。',
     spellTrapSet: '手札のカードの種類とセット先の空きを確認しました。',
     extra: 'カードと素材の所在、召喚先の空きを確認しました。',

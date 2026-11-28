@@ -1,22 +1,27 @@
 import { canRecordFailure, classifyLinkResolution, describeNegation, getDeckRemoval,
   getRespondedLink, matchesPresence, readClausePrerequisite, type ChainState,
   type ChoiceDefinition, type ClauseOutcome, type EffectClause, type InstanceId,
-  type RecordedChoice } from '../core';
+  type RecordedChoice, type Selector } from '../core';
 import { applyDraftAction } from './draftActions';
 import { describeDraftOptions } from './draftOptions';
+import { pickDeckCards } from './draftSearch';
 import { draftProblem, pick, pickCardName, stopDraft } from './draftQuestions';
 import type { Walk } from './draftTypes';
-import { listSelectorCandidates, pinEffect, type EffectFrame } from './effectCandidates';
+import { checkDraftSelector, listSelectorCandidates, pinEffect, type EffectFrame }
+  from './effectCandidates';
 import { moveMessages } from './moveMessages';
 import { previewOperation } from './previewOperation';
 
 type Outcome = 'apply' | 'skip' | 'fail' | 'partial';
 
 function* readChoice(frame: EffectFrame, choice: ChoiceDefinition,
-  revealCards?: readonly InstanceId[], status: Outcome = 'apply'): Walk<RecordedChoice> {
+  revealCards?: readonly InstanceId[], status: Outcome = 'apply',
+  subjectSelector?: Selector): Walk<RecordedChoice> {
   const { key: choiceKey, kind } = choice;
   frame.legend = { ...frame.legend, choiceKey };
   if (kind === 'option') {
+    const origin = getPlacementOption(frame, choice);
+    if (origin) return { kind, choiceKey, optionKey: origin };
     const rows = describeDraftOptions(frame.effect, choice);
     if (!rows.ok) return yield* stopDraft(rows.diagnostic);
     return { kind, choiceKey, optionKey: (yield* pick(frame, kind, rows.value))[0].id };
@@ -25,17 +30,41 @@ function* readChoice(frame: EffectFrame, choice: ChoiceDefinition,
     return { kind, choiceKey, konamiId: yield* pickCardName(frame) };
   }
   frame.legend = { ...frame.legend, zones: choice.selector.zones };
+  if (!revealCards && choice.selector.zones.includes('deck')) {
+    const cards = yield* pickDeckCards(frame, choice.selector, kind, choice.minimum,
+      choice.maximum, subjectSelector);
+    return { kind, choiceKey, cards };
+  }
   let candidates = listSelectorCandidates(frame, choice.selector);
   let { minimum, maximum } = choice;
   if (revealCards) {
     candidates = candidates.filter(row => revealCards.includes(row.id));
     if (status === 'apply') minimum = Math.max(minimum, revealCards.length);
     if (status === 'partial') minimum = Math.max(minimum, 1);
-    const limit = status === 'partial' ? revealCards.length - 1 : revealCards.length;
-    maximum = Math.min(maximum, limit);
+    maximum = Math.min(maximum, revealCards.length);
   }
   const selected = yield* pick(frame, kind, candidates, minimum, maximum);
   return { kind, choiceKey, cards: selected.map(row => row.id) };
+}
+
+function getPlacementOption(frame: EffectFrame,
+  choice: Extract<ChoiceDefinition, { kind: 'option' }>) {
+  if (frame.phase !== 'activation') return;
+  const source = frame.state.cards.find(row => row.instanceId === frame.source.instanceId)!;
+  const options = new Map<string, boolean>();
+  for (const entry of frame.effect.clauses) {
+    if (entry.phase !== 'activation' || !entry.isMandatory || entry.capability !== 'supported'
+      || entry.whenOption?.choiceKey !== choice.key) continue;
+    const { action } = entry;
+    if (action.kind !== 'move' || action.reason !== 'place' || action.cause !== 'rule'
+      || action.selector.relation !== 'effectSource') continue;
+    const issue = checkDraftSelector(frame, action.selector, source);
+    if (issue?.status === '情報不足') return;
+    options.set(entry.whenOption.optionKey, !issue);
+  }
+  if (choice.optionKeys.some(key => !options.has(key))) return;
+  const matches = choice.optionKeys.filter(key => options.get(key));
+  if (matches.length === 1) return matches[0];
 }
 
 function makeLegend(frame: EffectFrame, entry: EffectClause) {
@@ -109,8 +138,7 @@ function* bindAction(frame: EffectFrame, entry: Extract<EffectClause, { capabili
   }
   const bound = revealCards && selected ? selected.filter(id => revealCards.includes(id))
     : revealCards ?? selected;
-  // この節で公開する個体を選んだ場合は、一部だけ公開するときも選び直さない。
-  const needsSubset = partial && !(revealCards && local);
+  const needsSubset = partial && !(revealCards && local && bound?.length === 1);
   yield* applyDraftAction(frame, entry, choices, bound, needsSubset, revealCards?.length);
 }
 
@@ -127,7 +155,9 @@ function* collectClauseChoices(frame: EffectFrame, entry: EffectClause, choices:
     }
     frame.choices = [...earlier, ...choices];
     const searched = choice.key === subjectKey ? revealCards : undefined;
-    choices.push(yield* readChoice(frame, choice, searched, status));
+    const subjectSelector = choice.key === subjectKey && entry.capability === 'supported'
+      && 'selector' in entry.action ? entry.action.selector : undefined;
+    choices.push(yield* readChoice(frame, choice, searched, status, subjectSelector));
   }
   frame.choices = status === 'fail' ? earlier : [...earlier, ...choices];
 }
@@ -187,7 +217,7 @@ export function* walkClauses(frame: EffectFrame, pending?: ChainState['links'][n
   const entries = frame.effect.clauses.filter(entry => entry.phase === frame.phase);
   const resolution = pending && classifyLinkResolution(frame.state, pending);
   if (resolution && resolution !== 'normal') {
-    const { code, reason } = describeNegation(resolution, frame.step.id, frame.link.id);
+    const { code, reason } = describeNegation(resolution, frame.step.id, pending!.link.id);
     return entries.map(({ key, phase }) => ({ clauseKey: key, phase, status: 'skipped',
       code, reason, choices: [], operations: [] }));
   }

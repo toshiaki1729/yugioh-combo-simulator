@@ -11,7 +11,7 @@ import type { ChainLink, LinkResolution } from './chain';
 import type { ExecutableNode } from './history';
 import { failNode } from './historyMessages';
 
-function getSubject(state: GameState, node: ExecutableNode,
+function getSubject(state: GameState, node: Pick<ExecutableNode, 'actor'>,
   policy: Pick<UsagePolicy, 'key' | 'scope' | 'groupKey'>, effect: EffectReference,
   source?: LocatedCard): UsageSubject | undefined {
   const { scope, key: policyKey } = policy;
@@ -56,7 +56,8 @@ function matchesSubmittedSubject(state: GameState, expected: UsageSubject | unde
 
 type Transition = UsageTransition['transition'];
 
-function getTransitions(consumeOn: UsagePolicy['consumeOn'], node: ExecutableNode, applied: boolean,
+function getTransitions(consumeOn: UsagePolicy['consumeOn'],
+  node: Pick<ExecutableNode, 'lifecycle'>, applied: boolean,
   resolution?: LinkResolution): readonly Transition[] {
   if (node.lifecycle.kind === 'procedure') return ['consume'];
   if (node.lifecycle.kind === 'activate') {
@@ -66,6 +67,22 @@ function getTransitions(consumeOn: UsagePolicy['consumeOn'], node: ExecutableNod
   if (resolution === 'activationNegated') return ['release'];
   if (consumeOn === 'successfulActivation') return ['confirm'];
   return resolution === 'normal' && applied ? ['consume'] : ['release'];
+}
+
+/** 一つの制限について、発動・適用の時点と対象に応じた使用記録を返す。 */
+export function getExpectedUsageTransitions(state: GameState,
+  node: Pick<ExecutableNode, 'id' | 'actor' | 'lifecycle'>, effect: EffectReference,
+  policy: UsagePolicy, applied: boolean, source?: LocatedCard, link?: ChainLink,
+  resolution?: LinkResolution): UsageTransition[] | undefined {
+  if (!['activate', 'resolve', 'procedure'].includes(node.lifecycle.kind)) return;
+  if ((policy.reserveAt === 'procedure') !== (node.lifecycle.kind === 'procedure')) return;
+  const subject = getSubject(state, node, policy, effect, source);
+  if (!subject) return;
+  const commitment = link ? { linkId: link.id } : { procedureNodeId: node.id };
+  const { konamiId, effectKey, revision, printedLabel, domain } = effect;
+  const pin = { konamiId, effectKey, revision, printedLabel, domain };
+  return getTransitions(policy.consumeOn, node, applied, resolution).map(transition =>
+    ({ kind: 'usage', transition, subject, commitment, effect: pin }));
 }
 
 function updateUsage(state: GameState, subject: UsageSubject, commitment: UsageCommitment,
@@ -182,23 +199,22 @@ export function applyUsageRules(state: GameState, node: ExecutableNode, catalog:
     const source = permissionLink && def === findEffectDefinition(catalog, permissionLink.effect)
       ? permissionLink.source : link?.source ?? summon?.card;
     for (const policy of def.usage) {
-      if ((policy.reserveAt === 'procedure') !== (point.kind === 'procedure')) {
-        return failNode('usage-transition-invalid', node.id, at);
-      }
-      const subject = getSubject(state, node, policy, def, source);
       const records = supplied.filter(use => use.def === def
         && use.record.subject.policyKey === policy.key);
       const applied = outcomes.some(clause => clause.operations.length > 0);
-      const expected = getTransitions(policy.consumeOn, node, applied, resolution);
-      if (!subject || expected.length !== records.length) {
+      const expected = getExpectedUsageTransitions(state, node, def, policy, applied, source,
+        link, resolution);
+      if (!expected || expected.length !== records.length) {
         return failNode('usage-transition-invalid', node.id, at);
       }
-      const invalid = records.find(({ record }, index) => record.transition !== expected[index]
-        || !matchesSubmittedSubject(state, subject, record.subject));
+      const invalid = records.find(({ record }, index) =>
+        record.transition !== expected[index].transition
+        || !matchesSubmittedSubject(state, expected[index].subject, record.subject));
       if (invalid) return failNode('usage-transition-invalid', node.id, [...at, invalid.index]);
       records.forEach(use => used.add(use.index));
       if (!expected.length) continue;
-      const failure = updateUsage(state, subject, commitment, policy, expected, node);
+      const failure = updateUsage(state, expected[0].subject, commitment, policy,
+        expected.map(record => record.transition), node);
       if (failure) return failure;
     }
   }

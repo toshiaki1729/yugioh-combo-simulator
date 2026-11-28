@@ -7,8 +7,8 @@ export {
   getTributeCount, type ProcedureKind,
 } from './procedureChoices';
 export { commitBareProcedure, commitOpenAction, type BareProcedure } from './bareProcedures';
-export { startMoveDraft, answerMoveDraft, backMoveDraft, cancelMoveDraft, readMoveDraft }
-  from './moveDraft';
+export { startMoveDraft, answerMoveDraft, backMoveDraft, cancelMoveDraft, readMoveDraft,
+  commitMoveDraft } from './moveDraft';
 export { listDraftEffects } from './effectCandidates';
 export { describeDraftOptions } from './draftOptions';
 export type { MoveDraft, DraftAnswer, DraftRequest, DraftCompletion, DraftLegend, DraftCandidate,

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { applyOperations, createFieldOccurrenceId, type RecordedOperation, type Selector } from '../../src/core';
-import { answerMoveDraft, backMoveDraft, readMoveDraft } from '../../src/moves';
+import { answerMoveDraft, backMoveDraft, commitMoveDraft, readMoveDraft } from '../../src/moves';
 import { valueOf } from '../core/helpers/branchRoute';
 import { graveyard, move, summon } from '../core/helpers/reducerBoards';
 import { activating, clause, commitPhase, deck, definition, drive, effectResult, hand,
@@ -93,7 +93,7 @@ it.each([1, 2])('binds a partial reveal to the remaining searched copy with choi
     return select(remaining);
   });
   const shown = completed.questions.find(prompt => prompt.choiceKey === 'shown')!;
-  expect(shown).toMatchObject({ kind: 'cards', minimum: 1, maximum: 1 });
+  expect(shown).toMatchObject({ kind: 'cards', minimum: 1, maximum });
   expect(shown.candidates.filter(card => card.match === 'matches').map(card => card.id)).toEqual([remaining]);
   const record = effectResult(completed.result);
   expect(record.clauses[2]).toMatchObject({ status: 'failed',
@@ -152,11 +152,15 @@ it.each([
     clauseKey, phase: 'resolution', status: 'skipped', code, reason: expect.any(String),
     choices: [], operations: [],
   })));
-  expect(result.preview).toEqual({ state, operations: [] });
+  expect(result.preview.operations).toEqual([]);
   const committed = commitPhase(ready, record);
   expect(committed.state.chain!.links[0]).toMatchObject({ status: 'resolved', resolution });
   expect(committed.state.players).toEqual(state.players);
   expect(committed.state.cards).toEqual(state.cards);
+  const closed = commitMoveDraft(ready, resolving());
+  if (closed.kind !== 'complete') throw Error('Expected completed resolution');
+  expect(closed.session.state.window?.kind).toBe('afterChain');
+  expect(result.preview.state).toEqual(closed.session.state);
 });
 
 it.each([false, true])('follows the targeted occurrence through its prerequisites (returned: %s)', returned => {
@@ -233,4 +237,24 @@ it('can decline a resolution presence check when there was no triggering source'
   expect(readMoveDraft(route, attempted)).toMatchObject({ kind: 'refusal', diagnostic: { code: 'draft-no-candidate' } });
   const result = drive(route, backMoveDraft(attempted), q => q.clauseKey === 'presence' ? select('skip') : undefined);
   expect(commitPhase(route, effectResult(result.result)).state.players).toEqual(result.preview.state.players);
+});
+
+it('keeps a two-card reveal choice when only the remaining hand card is revealed (C1)', () => {
+  const material = { side: 'actor', zones: ['hand', 'graveyard'] } as const;
+  const route = pending([clause('search', search, { choices: [selectorChoice('wanted', deck, 2)] }),
+    clause('send', { kind: 'move', selector: hand, to: 'graveyard', reason: 'send', cause: 'effect' },
+      { choices: [selectorChoice('leaves', hand)] }),
+    clause('show', { kind: 'reveal', selector: hand }, { requiresApplied: 'search', choices: [
+      { ...selectorChoice('shown', material, 2), minimum: 2 }] })], scene(undefined, [90001, 90001]));
+  const ids = route.opening.remaining.main.map(card => card.instanceId);
+  const result = drive(route, resolving(), q => {
+    if (q.kind === 'clauseStatus' && q.clauseKey === 'show') return select('partial');
+    if (q.kind === 'partialCards') return select(ids[1]);
+    if (q.kind === 'recipient') return select('opponent');
+    if (q.kind === 'cards') return q.choiceKey === 'leaves' ? select(ids[0]) : select(...ids);
+  });
+  const record = effectResult(result.result);
+  expect(record.clauses[2]).toMatchObject({ status: 'failed', choices: [{ cards: ids }],
+    operations: [{ kind: 'reveal', card: { instanceId: ids[1] } }] });
+  expect(commitPhase(route, record).state.cards).toEqual(result.preview.state.cards);
 });

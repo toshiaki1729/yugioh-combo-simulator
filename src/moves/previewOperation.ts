@@ -19,7 +19,7 @@ export function* previewOperation(frame: EffectFrame,
   const issue = checkReservedCost(state, operation, frame.link)
     ?? applyOperation(state, operation, frame.session.catalog, frame.link, context,
       frame.session.state.cards);
-  if (issue) return yield* stopDraft(issue.diagnostic);
+  if (issue) return yield* stopDraft({ ...issue.diagnostic, status: issue.status });
   frame.state = state;
   frame.operations.push(operation);
 }

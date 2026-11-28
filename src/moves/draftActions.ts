@@ -5,6 +5,7 @@ import { getCandidates, getRespondedLink, readCardProperties,
 import { getBoardCardName } from './board';
 import { buildDeckTop } from './draftDeckTop';
 import { pickDestination, pickHost, pickPlacement, readSide } from './draftPlacement';
+import { checkSearchOrigin, listSearchOrigins, pickDeckCards } from './draftSearch';
 import { draftProblem, locate, pick, pickCardName, pickOperand, stopDraft } from './draftQuestions';
 import type { Walk } from './draftTypes';
 import { checkDraftSelector, findDraftCard, listSelectorCandidates, pinEffect, type EffectFrame }
@@ -29,14 +30,18 @@ function* buildSummon(frame: EffectFrame, entry: Entry, card: Card,
   const player = readSide(frame.actor, action.destinationSide);
   const isLink = readCardProperties(card.identity, frame.session.catalog).hasType('link');
   const face = action.method === 'special' && !action.treatedAs && !isLink ? undefined : 'up';
-  const to = yield* pickPlacement(frame, card, zones, player, face, ids);
+  const isSet = frame.procedure === 'monsterSet';
+  const isNormal = frame.procedure === 'normal';
+  const to = yield* pickPlacement(frame, card, zones, player, isSet ? 'down' : face, ids,
+    false, isNormal ? 'attack' : undefined);
   const materials = [];
   for (const id of ids) {
     const material = findDraftCard(frame.state, id);
     if (!material) return yield* stopDraft(draftProblem(frame, 'draft-no-candidate'));
     const target: Location = requirement!.to === 'material' ? { zone: 'material',
       host: { instanceId: card.instanceId, occurrenceId: to.occurrenceId } }
-      : yield* pickDestination(frame, material, requirement!.to, material.owner, requirement!.face);
+      : yield* pickDestination(frame, material, requirement!.to, material.owner, requirement!.face,
+        false, { reason: 'material', cause: 'summonMaterial' });
     materials.push({ card: locate(material), to: target });
   }
   const fields = { kind: 'summon', card: locate(card), to, materials } as const;
@@ -56,8 +61,8 @@ function* buildMove(frame: EffectFrame, entry: Entry, card: Card,
   const player = directed ? readSide(frame.actor, action.destinationSide) : card.owner;
   const activation = cause === 'rule' && frame.phase === 'activation' && reason === 'place'
     && card.instanceId === frame.source.instanceId;
-  const to = yield* pickDestination(frame, card, action.to, player,
-    action.destinationFace ?? (activation ? 'up' : undefined), activation);
+  const face = action.destinationFace ?? (activation ? 'up' : undefined);
+  const to = yield* pickDestination(frame, card, action.to, player, face, activation, action);
   if (reason === 'place' && cause === 'effect' && to.zone === 'extraMonster') {
     return [{ kind: 'move', card: locate(card), reason, cause, to, placementEffect: {
       effect: pinEffect(frame.effect), clauseKey: entry.key, actor: frame.actor } }];
@@ -90,10 +95,8 @@ function* buildSelected(frame: EffectFrame, entry: Entry, action: SelectedAction
       if (location.zone !== 'material') {
         return yield* stopDraft(draftProblem(frame, 'draft-answer-invalid'));
       }
-      const zones = ['graveyard', 'extra', 'banished', 'deck', 'material'] as const;
-      const [target] = yield* pick(frame, 'destination', zones.map(id => ({ id })));
       return [{ kind: 'detach', material: instanceId, host: location.host,
-        to: yield* pickDestination(frame, card, target.id, card.owner) }];
+        to: yield* pickDestination(frame, card, 'graveyard', card.owner) }];
     }
     case 'reveal': return yield* buildReveal(frame, card, action.recipient);
     case 'negateInstance': {
@@ -109,7 +112,11 @@ function* buildSelected(frame: EffectFrame, entry: Entry, action: SelectedAction
 function* bindSubjects(frame: EffectFrame, action: SelectedAction,
   bound?: readonly InstanceId[]): Walk<readonly InstanceId[]> {
   if (bound) return bound;
-  if (action.selector.relation === 'effectSource') return [frame.source.instanceId];
+  if ((frame.phase === 'procedure' && action.kind === 'summon')
+    || action.selector.relation === 'effectSource') return [frame.source.instanceId];
+  if (action.selector.zones.includes('deck')) {
+    return yield* pickDeckCards(frame, action.selector, 'operand', 1, 1);
+  }
   const candidates = listSelectorCandidates(frame, action.selector);
   return [(yield* pickOperand(frame, 'operand', candidates)).id];
 }
@@ -147,7 +154,7 @@ function* buildUnselected(frame: EffectFrame, entry: Entry,
     case 'negateActivation': case 'negateEffect': {
       const responded = getRespondedLink(frame.state, link);
       const links = frame.state.chain?.links.filter(row => row.status === 'pending'
-        && row.link.id !== link.id && (!action.link || row.link.id === responded?.id)) ?? [];
+        && row.link.id !== link?.id && (!action.link || row.link.id === responded?.id)) ?? [];
       const target = yield* pickOperand(frame, 'link', links.map(({ link: item }) => ({
         id: item.id, effect: item.effect, card: item.source, number: item.number })));
       return [{ kind: action.kind, linkId: target.id }];
@@ -172,13 +179,21 @@ export function* applyDraftAction(frame: EffectFrame, entry: Entry,
     return;
   }
   let ids = yield* bindSubjects(frame, action, bound);
+  const selectedOrigins = action.selector.zones.includes('deck')
+    ? listSearchOrigins(frame, action.selector) : undefined;
   if (partial) {
-    const rows = listSelectorCandidates(frame, action.selector).filter(row => ids.includes(row.id));
+    const cards = selectedOrigins ? [...selectedOrigins.values()] : frame.state.cards;
+    const rows = listSelectorCandidates(frame, action.selector, cards)
+      .filter(row => ids.includes(row.id));
     const maximum = Math.min(ids.length, (totalSubjects ?? ids.length) - 1);
     ids = (yield* pick(frame, 'partialCards', rows, 1, maximum)).map(row => row.id);
   }
-  for (const id of ids) {
-    const card = findDraftCard(frame.state, id);
+  for (const [index, id] of ids.entries()) {
+    const origins = selectedOrigins && index > 0 ? listSearchOrigins(frame, action.selector)
+      : selectedOrigins;
+    const card = origins ? origins.get(id) : findDraftCard(frame.state, id);
+    const requested = selectedOrigins && (card ?? selectedOrigins.get(id));
+    if (requested) yield* checkSearchOrigin(frame, requested);
     if (!card) return yield* stopDraft(draftProblem(frame, 'draft-no-candidate'));
     const issue = checkDraftSelector(frame, action.selector, card);
     if (issue) return yield* stopDraft(issue.diagnostic);

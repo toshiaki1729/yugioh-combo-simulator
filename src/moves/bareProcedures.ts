@@ -93,17 +93,22 @@ function buildProcedure(session: RouteSession, answer: BareProcedure, card: Card
   };
 }
 
+/** 現在の応答機会を閉じる最後のパスを、そのリンクの発動者か非ターンプレイヤーに割り当てる。 */
+export function buildWindowPass(state: GameState, window: NonNullable<GameState['window']>) {
+  const actor = state.chain?.links.at(-1)?.link.actor
+    ?? (state.turnPlayer === 'self' ? 'opponent' : 'self');
+  return { actor, lifecycle: { kind: 'pass', window }, summary: moveMessages.pass,
+    checked: moveMessages.checked.pass } as const;
+}
+
 /** 直前の応答機会を閉じるパスは次の操作に含めて取り消せるようにする。 */
 export function commitOpenAction(session: RouteSession, step: ActionStep) {
   const { window, hasPendingTrigger } = getRouteStatus(session);
   if (hasPendingTrigger) {
     return refuseMove('trigger-pending', ['pendingTriggers']);
   }
-  const { turnPlayer } = session.state;
   if (!window || window.kind === 'link') return commitPlayerAction(session, [step]);
-  return commitPlayerAction(session, [() => ({ actor: turnPlayer === 'self' ? 'opponent' : 'self',
-    lifecycle: { kind: 'pass', window }, summary: moveMessages.pass,
-    checked: moveMessages.checked.pass }), step]);
+  return commitPlayerAction(session, [() => buildWindowPass(session.state, window), step]);
 }
 
 /** 選択した個体・素材・枠のまま、定義のない召喚・セットを一操作として確定する。 */

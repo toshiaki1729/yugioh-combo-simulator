@@ -1,4 +1,5 @@
-import { readCardProperties, sharesSlot, SPELL_TRAP_ZONE_COUNT, type FieldPlacement, type FieldSlot,
+import { checkMoveRules, readCardProperties, sharesSlot, SPELL_TRAP_ZONE_COUNT, type FieldPlacement,
+  type FieldSlot, type MoveCause, type MoveReason,
   type GameState, type InstanceId, type Location, type Player } from '../core';
 import { cardCandidate, draftProblem, pickOperand, stopDraft } from './draftQuestions';
 import type { Walk } from './draftTypes';
@@ -35,7 +36,8 @@ export function* pickHost(frame: EffectFrame) {
 
 /** 同じ登場の表示変更と、新しく場に出る個体を区別する。 */
 export function* pickPlacement(frame: EffectFrame, card: Card, zones: readonly FieldSlot['zone'][],
-  controller: Player, face?: Face, leaving: readonly InstanceId[] = [], keepsSlot = false
+  controller: Player, face?: Face, leaving: readonly InstanceId[] = [], keepsSlot = false,
+  position?: 'attack' | 'defense'
 ): Walk<FieldPlacement> {
   const open = listOpenFieldSlots(frame.state, zones, controller, [...leaving, card.instanceId]);
   const from = card.location;
@@ -57,21 +59,36 @@ export function* pickPlacement(frame: EffectFrame, card: Card, zones: readonly F
       : positions.slice(0, 1));
     return { ...field, ...slot, position };
   }
+  if (position) return { ...field, ...slot, position };
   const forms = [{ id: 'attack', position: 'attack' as const },
     { id: 'defense', position: 'defense' as const }];
   const link = readCardProperties(card.identity, frame.session.catalog).hasType('link');
   const positions = forms.filter(row => row.position === 'attack' ? selectedFace === 'up' : !link);
-  const { position } = yield* pickOperand(frame, 'position', positions);
-  return { ...field, ...slot, position };
+  const chosen = yield* pickOperand(frame, 'position', positions);
+  return { ...field, ...slot, position: chosen.position };
 }
 
 /** 移動先に応じて必要な表裏・枠・重ね先を尋ねる。 */
 export function* pickDestination(frame: EffectFrame, card: Card, zone: Location['zone'],
-  player: Player | null, face?: Face, keepsSlot = false): Walk<Location> {
+  player: Player | null, face?: Face, keepsSlot = false,
+  move?: { reason: MoveReason; cause: MoveCause }): Walk<Location> {
   frame.legend = { ...frame.legend, operand: cardCandidate(frame, card).card, destination: zone };
   if (zone === 'material') return { zone, host: yield* pickHost(frame) };
   if (zone === 'banished') return { zone, player, face: yield* pickFace(frame, face) };
   if (!player) return yield* stopDraft(draftProblem(frame, 'draft-no-candidate'));
+  if (zone === 'extra' && !face && move) {
+    const options = (['up', 'down'] as const).map(face => {
+      const to = { zone, player, face } as const;
+      const issue = checkMoveRules(card, to, move.reason, frame.session.catalog, move.cause);
+      return { id: face, face, to, diagnostic: issue && { ...issue.diagnostic,
+        status: issue.status } };
+    });
+    const viable = options.filter(row => !row.diagnostic || row.diagnostic.status === '情報不足');
+    if (!viable.some(row => !row.diagnostic)) {
+      return yield* stopDraft((viable[0] ?? options[0]).diagnostic!);
+    }
+    return (yield* pickOperand(frame, 'face', viable)).to;
+  }
   if (zone === 'extra') return { zone, player, face: yield* pickFace(frame, face) };
   if (zone === 'monster' || zone === 'extraMonster' || zone === 'spellTrap'
     || zone === 'fieldSpell') return yield* pickPlacement(frame, card, [zone], player, face,

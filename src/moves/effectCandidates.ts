@@ -55,8 +55,9 @@ export interface EffectFrame extends DraftFrame {
   actor: Player;
   source: LocatedCard;
   effect: EffectDefinition;
-  link: ChainLink;
-  phase: 'activation' | 'resolution';
+  link?: ChainLink;
+  procedure?: import('./procedureChoices').ProcedureKind;
+  phase: 'activation' | 'resolution' | 'procedure';
   step: StepContext;
   activation: readonly import('../core').ActivationChoices[];
   choices: import('../core').RecordedChoice[];
@@ -74,12 +75,14 @@ export function checkDraftSelector(frame: EffectFrame, selector: Selector,
 }
 
 /** 所在・属性が不一致または不明な個体も、コアの診断とともに返す。 */
-export function listSelectorCandidates(frame: EffectFrame, selector: Selector) {
-  return frame.state.cards.map(card => {
+export function listSelectorCandidates(frame: EffectFrame, selector: Selector,
+  cards: GameState['cards'] = frame.state.cards) {
+  return cards.map(card => {
     const issue = checkDraftSelector(frame, selector, card);
     let match: DraftCandidate['match'] = 'matches';
     if (issue) match = issue.status === '情報不足' ? 'informationMissing' : 'doesNotMatch';
-    return { ...cardCandidate(frame, card), match, diagnostic: issue?.diagnostic };
+    return { ...cardCandidate(frame, card), match,
+      diagnostic: issue && { ...issue.diagnostic, status: issue.status } };
   });
 }
 

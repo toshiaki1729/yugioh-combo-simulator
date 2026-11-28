@@ -1,7 +1,7 @@
 import type { CardData } from '../carddb';
 import type { ChainLink, ChoiceDefinition, ClauseAction, ClauseOutcome, Diagnostic, EffectReference,
   FieldPlacement, FieldSlot, GameState, HistoryNode, InstanceId, LinkId, LocatedCard, Location,
-  NodeId, Player, Selector, SummonMethod } from '../core';
+  JudgmentStatus, NodeId, Player, Selector, SummonMethod } from '../core';
 import type { ProcedureKind } from './procedureChoices';
 import type { RouteSession } from './routeSession';
 
@@ -26,7 +26,8 @@ export type DraftAnswer =
 /** 画面で組み立てる質問の種類。 */
 export type QuestionKind = 'source' | 'effect' | 'materials' | 'slot' | 'position' | 'face'
   | ChoiceDefinition['kind'] | 'operand' | 'host' | 'destination' | 'recipient' | 'link'
-  | 'drawMode' | 'drawCard' | 'observedCard' | 'clauseStatus' | 'partialCards' | 'manualClause';
+  | 'searchName' | 'drawMode' | 'drawCard' | 'observedCard' | 'clauseStatus'
+  | 'partialCards' | 'manualClause';
 
 /** 表示用の語彙だけで選択先の処理を説明する。 */
 export interface OptionPart {
@@ -57,7 +58,7 @@ export interface DraftCandidate {
   grantSource?: LocatedCard;
   description?: readonly OptionPart[];
   match?: 'matches' | 'doesNotMatch' | 'informationMissing';
-  diagnostic?: Diagnostic;
+  diagnostic?: DraftDiagnostic;
 }
 
 /** 処理の入力と選択枚数をそのまま描画するための見出しの要素。 */
@@ -81,6 +82,7 @@ export interface DraftQuestion extends DraftLegend {
   minimum: number;
   maximum: number;
   candidates: readonly DraftCandidate[];
+  names?: readonly DraftCandidate[];
   search?: (text: string) => readonly DraftCandidate[];
 }
 
@@ -96,8 +98,11 @@ export interface DraftFrame {
   searchCards?: NameSearch;
 }
 
+/** 入力を止めたコアの判定を、理由とともに返す。 */
+export type DraftDiagnostic = Diagnostic & { status?: JudgmentStatus };
+
 /** 質問または診断で中断できる入力処理。 */
-export type Walk<T> = Generator<DraftQuestion | Diagnostic, T, DraftAnswer>;
+export type Walk<T> = Generator<DraftQuestion | DraftDiagnostic, T, DraftAnswer>;
 
 /** 手順は確定可能な経路を、効果は次のタスクでリンクに束ねる節を返す。 */
 export type DraftCompletion =

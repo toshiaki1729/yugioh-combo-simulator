@@ -94,16 +94,13 @@ export function clearTipLanding(nodes: readonly HistoryNode[]): readonly History
   return [...nodes.slice(0, -1), { ...tip, historical: { ...historical, labels } }];
 }
 
-/** 全手順を仮の盤面に順に適用し、すべて通ったときだけ一つの操作として返す。 */
-export function commitPlayerAction(session: RouteSession,
-  steps: readonly [ActionStep, ...ActionStep[]]) {
+/** 回答途中の盤面と採番を一操作の中に閉じ、最後にまとめて確定する。 */
+export function startActionRecording(session: RouteSession) {
   let state = session.state;
   const sequence = createStepSequence(session.counter);
   const records: HistoryNode[] = [];
-  for (const step of steps) {
-    const context = sequence.nextStep(state);
-    const { id } = context;
-    const { lifecycle, definitions = [], summary, checked, ...fields } = step(context);
+  function record(id: NodeId, fieldsToRecord: ReturnType<ActionStep>) {
+    const { lifecycle, definitions = [], summary, checked, ...fields } = fieldsToRecord;
     const parentId = state.history?.at(-1)?.nodeId ?? null;
     const input: ExecutableNode = { actor: 'self', processing: { mode: 'automatic' },
       clauses: [], usageTransitions: [], premises: [], memo: [], ...fields,
@@ -120,11 +117,30 @@ export function commitPlayerAction(session: RouteSession,
         executable.processing, []) } });
     state = result.value;
   }
-  const action = { before: session.state, nodeIds: records.map(record => record.executable.id) };
-  const value: RouteSession = { ...session, state, counter: sequence.counter,
-    actions: [...session.actions, action],
-    nodes: [...clearTipLanding(session.nodes), ...records] };
-  return { ok: true, value } as const;
+  return {
+    get state() { return state; },
+    get counter() { return sequence.counter; },
+    nextStep: () => sequence.nextStep(state),
+    record,
+    finish(): RouteSession {
+      const nodeIds = records.map(record => record.executable.id);
+      const action = { before: session.state, nodeIds };
+      return { ...session, state, counter: sequence.counter, actions: [...session.actions, action],
+        nodes: [...clearTipLanding(session.nodes), ...records] };
+    },
+  };
+}
+
+/** 全手順を仮の盤面に順に適用し、すべて通ったときだけ一つの操作として返す。 */
+export function commitPlayerAction(session: RouteSession,
+  steps: readonly [ActionStep, ...ActionStep[]]) {
+  const recording = startActionRecording(session);
+  for (const build of steps) {
+    const context = recording.nextStep();
+    const failure = recording.record(context.id, build(context));
+    if (failure) return failure;
+  }
+  return { ok: true, value: recording.finish() } as const;
 }
 
 /** 直前のプレイヤー操作を丸ごと戻し、採番位置だけは保持する。 */

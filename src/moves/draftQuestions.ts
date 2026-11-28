@@ -1,12 +1,12 @@
 import type { Diagnostic, GameState, LocatedCard } from '../core';
 import { getBoardCardName } from './board';
 import { moveMessages } from './moveMessages';
-import type { DraftCandidate, DraftFrame, QuestionKind, Walk } from './draftTypes';
+import type { DraftCandidate, DraftDiagnostic, DraftFrame, QuestionKind, Walk } from './draftTypes';
 
 type Problem = keyof typeof moveMessages.draftProblems;
 
 /** 診断が出た位置で回答の消費を止める。再開時は初手側から回答を読み直す。 */
-export function* stopDraft(diagnostic: Diagnostic): Walk<never> {
+export function* stopDraft(diagnostic: DraftDiagnostic): Walk<never> {
   while (true) yield diagnostic;
 }
 
@@ -52,6 +52,13 @@ export function* pick<T extends DraftCandidate>(frame: DraftFrame, kind: Questio
     return yield* stopDraft(draftProblem(frame, 'draft-no-candidate'));
   }
   const answer = yield { ...frame.legend, kind, minimum, maximum, candidates };
+  return yield* readSelection(frame, answer, candidates, minimum, maximum);
+}
+
+/** 名前と個体のどちらから選んでも、同じ条件で回答を照合する。 */
+export function* readSelection<T extends DraftCandidate>(frame: DraftFrame,
+  answer: import('./draftTypes').DraftAnswer, candidates: readonly T[],
+  minimum: number, maximum: number): Walk<T[]> {
   if (answer.kind !== 'select' || answer.ids.length < minimum || answer.ids.length > maximum
     || new Set(answer.ids).size !== answer.ids.length) {
     return yield* stopDraft(draftProblem(frame, 'draft-answer-invalid'));

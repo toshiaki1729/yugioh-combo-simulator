@@ -66,15 +66,14 @@ describe('operation operands', () => {
     const result = drive(route, startMoveDraft({ kind:'activation',source:owner.instanceId }), q => {
       if (q.kind === 'cards') return select(card.instanceId);
       if (q.kind === 'host') return select(hosts[1].instanceId);
-      if (q.kind === 'destination') return select('banished');
-      if (q.kind === 'face') return select('down');
+      expect(q.kind).not.toBe('destination');
     });
     const record = effectResult(result.result);
     const host = route.state.cards.find(c => c.instanceId === hosts[1].instanceId)!;
     if (!('occurrenceId' in host.location)) throw Error('Missing occurrence');
     const occurrence = { instanceId:host.instanceId, occurrenceId:host.location.occurrenceId };
     expect(result.preview.operations).toEqual([{kind:'attach',card:at(card),host:occurrence},
-      {kind:'detach',material:card.instanceId,host:occurrence,to:{zone:'banished',player:'self',face:'down'}}]);
+      {kind:'detach',material:card.instanceId,host:occurrence,to:{zone:'graveyard',player:'self'}}]);
     expect(record.clauses[1].choices).toEqual([]);
     expect(commitPhase(route, record).state.cards).toEqual(result.preview.state.cards);
   });

@@ -1,5 +1,6 @@
 import { getCandidates, getLayouts, getTopCandidates, readKnownOrder, type CardOutcome,
   type ClauseAction, type ClauseOutcome, type InstanceId } from '../core';
+import { moveMessages } from './moveMessages';
 import { getBoardCardName } from './board';
 import { pickFace } from './draftPlacement';
 import { draftProblem, pick, stopDraft } from './draftQuestions';
@@ -29,7 +30,10 @@ export function* buildDeckTop(frame: EffectFrame,
     }
     const ids = [...new Set(candidates)].filter(id => !bound || bound.includes(id));
     if (!ids.length) return yield* stopDraft(draftProblem(frame, 'draft-no-candidate'));
-    const [mode] = yield* pick(frame, 'drawMode', [{ id: 'specified' }, { id: 'unknown' }]);
+    const [mode] = yield* pick(frame, 'drawMode', [
+      { id: 'specified', label: moveMessages.drawMode[action.kind] },
+      { id: 'unknown', label: moveMessages.drawMode.unknown },
+    ]);
     let result: CardOutcome;
     if (mode.id === 'unknown') {
       result = { kind: 'unknown', resultId: frame.step.nextId('instance'), candidates: ids };
