@@ -1,6 +1,8 @@
 import { checkReservedInstance, findEffectDefinition, matchActivationTiming, type ChainLink,
   type LocatedCard, type NodeId } from '../core';
-import { closeChain, passWindow, recordDefinedStep, summarizeResolution } from './recordEffect';
+import { walkDescribedStart, walkDescribedResolution } from './describedDraft';
+import { closeChain, openLink, passWindow, recordDefinedStep, summarizeResolution }
+  from './recordEffect';
 import { getBoardCardName } from './board';
 import { moveMessages, refuseMove } from './moveMessages';
 import { walkClauses } from './clauseDraft';
@@ -55,7 +57,7 @@ function* selectActivation(frame: DraftFrame, request: Activation,
   const link: ChainLink = { actor, source, committedAt: step.id, id: step.nextId('link'),
     chainId: chain?.id ?? step.nextId('chain'), number: (chain?.links.length ?? 0) + 1,
     effect: chosen.effect, ...(chosen.grantSource && { grantSource: chosen.grantSource }) };
-  return { effect: chosen.definition, link, pending: undefined, step, passId };
+  return { link, pending: undefined, step, passId };
 }
 
 function* readResolution(frame: DraftFrame, request: Resolution,
@@ -65,40 +67,46 @@ function* readResolution(frame: DraftFrame, request: Resolution,
     return yield* stopDraft(draftProblem(frame, 'draft-link-missing'));
   }
   const { link } = pending;
-  const effect = findEffectDefinition(frame.session.catalog, link.effect);
-  if (!effect) return yield* stopDraft(draftProblem(frame, 'draft-definition-missing'));
   if (frame.state.window?.kind === 'link') yield* passWindow(frame, recording);
-  return { effect, link, pending, step: recording.nextStep(), passId: undefined };
+  return { link, pending, step: recording.nextStep(), passId: undefined };
 }
 
 function* walkMove(frame: DraftFrame, request: DraftRequest,
   recording: ReturnType<typeof startActionRecording>, commit: boolean): Walk<DraftCompletion> {
   if (request.kind === 'procedure') return yield* walkProcedure(frame, request.procedure);
+  if (request.kind === 'manualActivation' || request.kind === 'manualProcedure') {
+    return yield* walkDescribedStart(frame, request, recording);
+  }
   const phase = request.kind;
-  const { effect, link, pending, step, passId } = phase === 'activation'
+  const { link, pending, step, passId } = phase === 'activation'
     ? yield* selectActivation(frame, request, recording)
     : yield* readResolution(frame, request, recording);
+  if (pending && link.effect.kind === 'playerDescribed') {
+    return yield* walkDescribedResolution(frame, pending, step, recording);
+  }
+  const effect = findEffectDefinition(frame.session.catalog, link.effect);
+  if (!effect) return yield* stopDraft(draftProblem(frame, 'draft-definition-missing'));
+  if (phase === 'activation') frame.activationPoint = openLink(step, link);
   const { actor, source, grantSource } = link;
   const activation = pending?.activationChoices?.filter(row => !row.effect
     || findEffectDefinition(frame.session.catalog, row.effect) === effect) ?? [];
   const effectFrame: EffectFrame = Object.assign(frame, { effect, link, phase, source, actor, step,
     activation, choices: activation.flatMap(row => row.choices), preceding: [] });
   const clauses = yield* walkClauses(effectFrame, pending);
-  if (commit || phase === 'resolution' || passId) {
+  const shouldRecord = commit || phase === 'resolution' || !!frame.manual.notes
+    || !!frame.manual.needsNotes;
+  if (shouldRecord || passId) {
     const card = step.state.cards.find(row => row.instanceId === source.instanceId);
     const name = getBoardCardName(frame.session, card?.identity
       ?? { kind: 'known', konamiId: effect.konamiId });
     const { printedLabel } = effect;
     const { chainId, id: linkId } = link;
-    const window = step.state.window;
-    const lifecycle = phase === 'activation' ? { kind: 'activate', link,
-      ...(window && { respondsTo: window }),
-      opens: { kind: 'link', id: step.nextId('window'), chainId, linkId } } as const
+    const lifecycle = phase === 'activation' ? frame.activationPoint!
       : { kind: 'resolve', chainId, linkId } as const;
     const summary = phase === 'activation' ? moveMessages.activate(name, printedLabel)
       : summarizeResolution(frame, clauses, moveMessages.resolve(name, printedLabel));
     yield* recordDefinedStep(effectFrame, recording, lifecycle, clauses, summary, passId,
-      commit || phase === 'resolution');
+      shouldRecord);
     if (phase === 'resolution'
       && recording.state.chain?.links.every(row => row.status === 'resolved')) {
       yield* closeChain(frame, recording);
@@ -132,7 +140,9 @@ function* reviewMove(frame: DraftFrame, request: DraftRequest, commit: boolean) 
   const recording = startActionRecording(frame.session);
   const result = yield* walkMove(frame, request, recording, commit);
   const route = result.kind === 'procedure' ? result.session : recording.finish();
-  if (request.kind === 'activation') return { result, session: route };
+  if (request.kind === 'activation' || request.kind === 'manualActivation') {
+    return { result, session: route };
+  }
   const session = yield* orderWindowTriggers(frame, route);
   if (result.kind === 'clauses') return { result, session };
   const nodes = session.nodes.slice(frame.session.nodes.length);
@@ -142,7 +152,7 @@ function* reviewMove(frame: DraftFrame, request: DraftRequest, commit: boolean) 
 function evaluateDraft(session: RouteSession, draft: MoveDraft, commit: boolean,
   searchCards?: NameSearch) {
   const frame: DraftFrame = { session, state: session.state, operations: [], legend: {},
-    searchCards };
+    searchCards, manual: {} };
   const walk = reviewMove(frame, draft.request, commit);
   let step = walk.next();
   let index = 0;

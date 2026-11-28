@@ -70,7 +70,7 @@ export function listProcedureSlots(session: RouteSession, kind: ProcedureKind, c
 
 /** 場に残るカードだけが占める枠を除き、指定した側の移動先を列挙する。 */
 export function listOpenFieldSlots(state: GameState, zones: readonly FieldSlot['zone'][],
-  player: Player, leaving: readonly InstanceId[]) {
+  player: Player, leaving: readonly InstanceId[], includeFullZone = false) {
   const sizes = { monster: MAIN_MONSTER_ZONE_COUNT, extraMonster: EXTRA_MONSTER_ZONE_COUNT,
     spellTrap: SPELL_TRAP_ZONE_COUNT };
   const slots: FieldSlot[] = [];
@@ -82,7 +82,8 @@ export function listOpenFieldSlots(state: GameState, zones: readonly FieldSlot['
   }
   const occupied = state.cards.flatMap(({ instanceId, location }) =>
     'occurrenceId' in location && !leaving.includes(instanceId) ? [location] : []);
-  return slots.filter(slot => !occupied.some(location => sharesSlot(location, slot)));
+  const open = slots.filter(slot => !occupied.some(location => sharesSlot(location, slot)));
+  return includeFullZone && !open.length ? slots : open;
 }
 
 const attack = { face: 'up', position: 'attack' } as const;

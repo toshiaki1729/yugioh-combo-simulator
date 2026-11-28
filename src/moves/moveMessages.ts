@@ -22,6 +22,8 @@ export const moveMessages = {
       : '表示された候補から、指定された数だけ選んでください。',
     'draft-no-candidate': (name: string) => name ? `「${name}」の処理に必要な候補が足りません。`
       : 'この操作に必要な候補が足りません。',
+    'manual-choice-empty': () => '「何をしたか」を入力してください。',
+    'manual-basis-empty': () => '「根拠」を入力してください。',
     'draft-link-missing': () => '解決する効果のリンクが見つかりません。',
     'draft-definition-missing': () => 'この効果の定義が見つかりません。',
     'draft-option-labels': (keys: string) => `効果定義の選択肢（${keys}）に、区別できる表示名を付けてください。`,

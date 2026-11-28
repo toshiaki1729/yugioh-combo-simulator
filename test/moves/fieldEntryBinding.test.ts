@@ -139,3 +139,24 @@ it.each([false, true])('keeps both field occurrences and only shares identical c
     kind: 'applyRestriction', restriction: { source, startsAt: node.id } })));
   expect(attempt.read.preview.operations).toEqual(node.clauses.flatMap(row => row.operations));
 });
+
+it.each(['first-lock', 'second-lock'])('commits only the chosen field-entry restriction %s after a manual summon', key => {
+  const manual: EffectClause = { key: 'call', phase: 'resolution', isMandatory: true, choices: [],
+    capability: 'unsupported', sourceText: '特殊召喚します。', evidenceId: 'test' };
+  const route = withEffects(scene(), definition([manual]), conditionalEntry('resolution'));
+  const [source, target] = route.state.cards;
+  const active = confirm(route, inspectAction(route, { kind: 'activation', source: source.instanceId }).draft);
+  const draft = inspectAction(active, { kind: 'resolution' }, q => {
+    if (q.kind === 'option') return select(key);
+    if (q.kind === 'manualClause') return { kind: 'manual', status: 'applied',
+      notes: { playerChoice: '特殊召喚します。', evidenceNote: '確認しました。' },
+      operations: [{ kind: 'summon', method: 'special', card: at(target), materials: [],
+        to: { zone: 'monster', player: 'self', slot: 2, face: 'up', controller: 'self',
+          position: 'attack', occurrenceId: 'occurrence:entry' } }] };
+  }).draft;
+  const result = confirm(active, draft);
+  const clauses = result.nodes.at(-2)!.executable.clauses;
+  expect(clauses.filter(row => row.clauseKey.endsWith('-lock')).map(row => row.status))
+    .toEqual(key === 'first-lock' ? ['applied', 'skipped'] : ['skipped', 'applied']);
+  expect(result.state.restrictions.map(row => row.definition.key)).toEqual([key]);
+});

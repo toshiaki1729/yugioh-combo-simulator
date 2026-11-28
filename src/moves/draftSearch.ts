@@ -2,12 +2,12 @@ import { getCandidates, getLayouts, matchCardAttributes, matchInstances, queryDe
   type GameState, type InstanceId, type Player, type Selector } from '../core';
 import { getBoardCardName } from './board';
 import { readSide } from './draftPlacement';
-import { draftProblem, pick, readSelection, stopDraft } from './draftQuestions';
-import type { DraftCandidate, Walk } from './draftTypes';
-import { checkDraftSelector, listSelectorCandidates, type EffectFrame } from './effectCandidates';
+import { draftProblem, findDraftCardName, pick, readSelection, stopDraft } from './draftQuestions';
+import type { DraftCandidate, DraftFrame, Walk } from './draftTypes';
+import { checkDraftSelector, listSelectorCandidates, type SelectorFrame } from './effectCandidates';
 import { moveMessages } from './moveMessages';
 
-function isNameSearch(frame: EffectFrame, selector: Selector) {
+function isNameSearch(frame: SelectorFrame, selector: Selector) {
   return frame.legend.destination === 'hand' || !!selector.konamiIds?.length
     || !!selector.excludedKonamiIds?.length || selector.relation === 'declaredName';
 }
@@ -18,11 +18,10 @@ function isCurrentSlot(state: GameState, id: InstanceId) {
 }
 
 /** 選択時と移動直前の盤面で、指定した名前がデッキに残るかを照合する。 */
-function* checkDeckPresence(frame: EffectFrame, konamiId: number,
+export function* checkDeckPresence(frame: DraftFrame & { actor: Player }, konamiId: number,
   player: Player): Walk<void> {
-  const { catalog, getCard } = frame.session;
-  const name = getCard(konamiId)?.name
-    ?? catalog.cards.find(row => row.konamiId === konamiId)?.name;
+  const { catalog } = frame.session;
+  const name = findDraftCardName(frame.session, konamiId);
   if (!name) return yield* stopDraft(draftProblem(frame, 'draft-answer-invalid'));
   const result = queryDeckPresence(frame.state, konamiId, catalog, player, frame.actor);
   if (result.presence === 'present') return;
@@ -37,7 +36,8 @@ function* checkDeckPresence(frame: EffectFrame, konamiId: number,
 }
 
 /** 名前のない登録枠は、同じ既知属性の枠がすべてデッキ外にあり得るかで確かめる。 */
-export function* checkSearchOrigin(frame: EffectFrame, card: Origin): Walk<void> {
+export function* checkSearchOrigin(frame: DraftFrame & { actor: Player },
+  card: Pick<Origin, 'instanceId' | 'location' | 'identity'>): Walk<void> {
   const { identity, location } = card;
   if (location.zone !== 'deck' || isCurrentSlot(frame.state, card.instanceId)) return;
   if (identity.kind === 'known') return yield* checkDeckPresence(frame, identity.konamiId,
@@ -63,7 +63,7 @@ export function* checkSearchOrigin(frame: EffectFrame, card: Origin): Walk<void>
 }
 
 /** 不明のドロー後も、デッキにあり得る元の個体を名前と所在の組で指定できる。 */
-export function listSearchOrigins(frame: EffectFrame, selector: Selector) {
+export function listSearchOrigins(frame: SelectorFrame, selector: Selector) {
   const { state, actor } = frame;
   const origins = new Map((state.identitySources ?? state.cards).map(card =>
     [card.instanceId, card]));
@@ -73,7 +73,7 @@ export function listSearchOrigins(frame: EffectFrame, selector: Selector) {
     const { location } = slot;
     if (location.zone !== 'deck' || (selector.side !== 'either'
       && (location.player === actor) !== (selector.side === 'actor'))) continue;
-    if (canSelectSlot && !origins.has(slot.instanceId)
+    if (canSelectSlot && (frame.legend.byHand || !origins.has(slot.instanceId))
       && !checkDraftSelector(frame, selector, slot)) {
       copies.set(slot.instanceId, slot);
     }
@@ -97,14 +97,17 @@ type Origin = GameState['cards'][number];
 type OriginKind = 'cards' | 'operand' | 'targets';
 type Row = ReturnType<typeof listSelectorCandidates>[number];
 
-function* chooseNamedCopies(frame: EffectFrame, selector: Selector, kind: OriginKind,
+function* chooseNamedCopies(frame: SelectorFrame, selector: Selector, kind: OriginKind,
   rows: readonly Row[], origins: Map<InstanceId, Origin>, konamiId: number,
   minimum: number, maximum: number): Walk<Row[]> {
   let player = readSide(frame.actor, selector.side === 'other' ? 'other' : 'actor');
   if (selector.side === 'either') {
     const players = ['self', 'opponent'] as const;
-    const [side] = yield* pick(frame, 'recipient', players.map(id => ({ id })));
-    player = side.id;
+    const decks = players.filter(id => frame.state.players[id].registeredDeck
+      || frame.state.cards.some(({ location }) => location.zone === 'deck'
+        && location.player === id));
+    if (frame.legend.byHand && decks.length === 1) player = decks[0];
+    else player = (yield* pick(frame, 'recipient', players.map(id => ({ id }))))[0].id;
   }
   yield* checkDeckPresence(frame, konamiId, player);
   const copies = rows.filter(row => {
@@ -118,13 +121,15 @@ function* chooseNamedCopies(frame: EffectFrame, selector: Selector, kind: Origin
 }
 
 /** デッキは名前から個体を選べる。種類の判明した無名枠と他の領域は個体を直接指定する。 */
-export function* pickDeckCards(frame: EffectFrame, selector: Selector,
+export function* pickDeckCards(frame: SelectorFrame, selector: Selector,
   kind: OriginKind, minimum: number, maximum: number,
   subjectSelector?: Selector): Walk<InstanceId[]> {
   const origins = listSearchOrigins(frame, selector);
   const needsName = isNameSearch(frame, selector);
+  const hasBoardSlots = frame.legend.byHand && !needsName;
   const rows = listSelectorCandidates(frame, selector, [...origins.values()]).filter(row => {
     const card = origins.get(row.id)!;
+    if (hasBoardSlots) return true;
     if (card.location.zone === 'deck' && isCurrentSlot(frame.state, row.id)) {
       if (!selector.attributes && !subjectSelector?.attributes) return false;
       return !subjectSelector || (!isNameSearch(frame, subjectSelector)
@@ -143,7 +148,7 @@ export function* pickDeckCards(frame: EffectFrame, selector: Selector,
     if (row.match === 'matches') {
       names.set(identity.konamiId, named({ konamiId: identity.konamiId, name: row.label }));
     }
-    return !!selector.attributes && !needsName && selector.zones.length === 1;
+    return hasBoardSlots || (!!selector.attributes && !needsName && selector.zones.length === 1);
   });
   const search = frame.searchCards;
   const byName = (!!search || selector.zones.length > 1) && maximum === 1 && minimum === 1;

@@ -52,7 +52,8 @@ export function* orderWindowTriggers(frame: DraftFrame, route: RouteSession): Wa
     const { lifecycle, versions, ...fields } = executable;
     const isTip = executable.id === tip.id;
     const definitions = [...versions.definitions];
-    for (const { effect } of isTip ? order : []) {
+    const isDescribed = lifecycle.kind === 'procedure' && lifecycle.description;
+    for (const { effect } of isTip && !isDescribed ? order : []) {
       const exists = definitions.some(row => row.konamiId === effect.konamiId
         && row.domain === effect.domain && row.effectKey === effect.effectKey);
       if (!exists) definitions.push(effect);

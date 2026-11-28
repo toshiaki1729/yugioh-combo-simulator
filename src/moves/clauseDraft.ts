@@ -10,7 +10,7 @@ import type { Walk } from './draftTypes';
 import { checkDraftSelector, listSelectorCandidates, pinEffect, type EffectFrame }
   from './effectCandidates';
 import { moveMessages } from './moveMessages';
-import { previewOperation } from './previewOperation';
+import { walkManualList } from './manualDraft';
 import { appendFieldEntries } from './fieldEntryDraft';
 
 type Outcome = 'apply' | 'skip' | 'fail' | 'partial';
@@ -107,17 +107,6 @@ function* chooseStatus(frame: EffectFrame, entry: EffectClause, initial: ClauseO
   return status;
 }
 
-function* recordManual(frame: EffectFrame, entry: EffectClause): Walk<'applied' | 'failed'> {
-  const answer = yield { ...frame.legend, kind: 'manualClause', code: 'manual-required',
-    candidates: [], minimum: 0,
-    maximum: 0, notice: moveMessages.manualClause };
-  if (answer.kind !== 'manual' || (answer.status === 'failed' && frame.phase !== 'resolution')) {
-    return yield* stopDraft(draftProblem(frame, 'draft-answer-invalid'));
-  }
-  for (const operation of answer.operations) yield* previewOperation(frame, operation, entry);
-  return answer.status;
-}
-
 function getSubjectChoiceKey(entry: EffectClause) {
   const materialKey = entry.capability === 'supported' && entry.action.kind === 'summon'
     ? entry.action.materials?.choiceKey : undefined;
@@ -205,7 +194,8 @@ function* walkClause(frame: EffectFrame, entry: EffectClause, applied: Set<strin
   frame.legend = makeLegend(frame, entry);
   let wasFailed = status === 'partial';
   if (entry.capability === 'unsupported') {
-    wasFailed = (yield* recordManual(frame, entry)) === 'failed';
+    const manual = yield* walkManualList(frame, { frame, entry });
+    wasFailed = manual.status === 'failed';
   } else yield* bindAction(frame, entry, choices, revealCards, wasFailed);
   const result = { ...(wasFailed ? failed : initial), operations: frame.clause!.operations };
   if (wasFailed && !getDeckRemoval(result)) frame.choices = earlier;

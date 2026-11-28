@@ -5,11 +5,21 @@ import { classifyLinkResolution, findEffectDefinition, getExpectedUsageTransitio
 import { buildWindowPass } from './bareProcedures';
 import { chooseActivationWindow } from './activationWindow';
 import { getBoardCardName } from './board';
+import { readManualProcessing } from './manualDraft';
+import { summarizeManual } from './manualSummary';
 import { locate, stopDraft } from './draftQuestions';
 import type { DraftFrame, Walk } from './draftTypes';
 import { pinEffect, type EffectFrame } from './effectCandidates';
 import { moveMessages } from './moveMessages';
-import { startActionRecording } from './routeSession';
+import { startActionRecording, type StepContext } from './routeSession';
+
+/** 発動の試算と確定で、同じ応答先とリンクの機会を使う。 */
+export function openLink(step: StepContext, link: ChainLink) {
+  const window = step.state.window;
+  return { kind: 'activate', link, ...(window && { respondsTo: window }),
+    opens: { kind: 'link', id: step.nextId('window'), chainId: link.chainId, linkId: link.id },
+  } as const;
+}
 
 /** 一操作の記録に、パス・本体・必要なチェーン終了を順に追加する。 */
 export type ActionRecording = ReturnType<typeof startActionRecording>;
@@ -61,7 +71,9 @@ export function* recordDefinedStep(frame: EffectFrame, recording: ActionRecordin
   const { step, actor, effect, link, auxiliary } = frame;
   const usage = buildDefinitionUsage(step.state, frame.session.catalog,
     { id: step.id, actor, lifecycle }, clauses, effect, link, auxiliary);
-  const fields = { actor, lifecycle, clauses, ...usage, summary,
+  const processing = yield* readManualProcessing(frame);
+  const fields = { actor, lifecycle, clauses, ...usage, ...(processing && { processing }),
+    summary: processing ? summarizeManual(frame, clauses, summary) : summary,
     checked: moveMessages.checked.effect };
   if (passId && lifecycle.kind === 'activate') {
     fields.lifecycle = yield* chooseActivationWindow(frame, recording, step.id, passId,

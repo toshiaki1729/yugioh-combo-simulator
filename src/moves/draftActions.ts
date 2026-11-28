@@ -8,7 +8,7 @@ import { buildDeckTop } from './draftDeckTop';
 import { pickDestination, pickHost, pickPlacement, readSide } from './draftPlacement';
 import { checkSearchOrigin, listSearchOrigins, pickDeckCards } from './draftSearch';
 import { draftProblem, locate, pick, pickCardName, pickOperand, stopDraft } from './draftQuestions';
-import type { Walk } from './draftTypes';
+import type { DraftFrame, Walk } from './draftTypes';
 import { checkDraftSelector, findDraftCard, listSelectorCandidates, pinEffect, type EffectFrame }
   from './effectCandidates';
 import { previewOperation } from './previewOperation';
@@ -71,7 +71,9 @@ function* buildMove(frame: EffectFrame, entry: Entry, card: Card,
   return [{ kind: 'move', card: locate(card), reason, cause, to }];
 }
 
-function* buildReveal(frame: EffectFrame, card: Card, recipient?: 'actor' | 'other'):
+/** 公開先と、抽選結果から判明した個体を記録する。 */
+export function* buildReveal(frame: DraftFrame & Pick<EffectFrame, 'actor'>, card: Card,
+  recipient?: 'actor' | 'other'):
   Walk<Operations> {
   const toPlayer = yield* pickPlayer(frame, recipient);
   const reveal = { kind: 'reveal', card: locate(card), toPlayer } as const;
@@ -124,7 +126,9 @@ function* bindSubjects(frame: EffectFrame, action: SelectedAction,
   return [(yield* pickOperand(frame, 'operand', candidates)).id];
 }
 
-function* pickPlayer(frame: EffectFrame, side?: 'actor' | 'other') {
+/** 対象のプレイヤーが定義で決まらない場合は入力を受ける。 */
+export function* pickPlayer(frame: DraftFrame & Pick<EffectFrame, 'actor'>,
+  side?: 'actor' | 'other') {
   if (side) return readSide(frame.actor, side);
   const players = [{ id: 'self' }, { id: 'opponent' }] as const;
   return (yield* pick(frame, 'recipient', players))[0].id;

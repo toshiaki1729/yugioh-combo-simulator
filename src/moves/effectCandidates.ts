@@ -77,8 +77,11 @@ export interface EffectFrame extends DraftFrame {
   auxiliary?: Set<EffectDefinition>;
 }
 
+/** 手動の操作でも選択条件を照合するための所在と選択履歴。 */
+export type SelectorFrame = DraftFrame & Pick<EffectFrame, 'actor' | 'source' | 'choices' | 'link'>;
+
 /** 選択時・操作直前の両方で、その時点の宣言名と誘発元を使って照合する。 */
-export function checkDraftSelector(frame: EffectFrame, selector: Selector,
+export function checkDraftSelector(frame: SelectorFrame, selector: Selector,
   card: GameState['cards'][number]) {
   const names = frame.choices.filter(choice => choice.kind === 'declareName');
   const declared = names.length === 1 ? names[0].konamiId : undefined;
@@ -88,7 +91,7 @@ export function checkDraftSelector(frame: EffectFrame, selector: Selector,
 }
 
 /** 所在・属性が不一致または不明な個体も、コアの診断とともに返す。 */
-export function listSelectorCandidates(frame: EffectFrame, selector: Selector,
+export function listSelectorCandidates(frame: SelectorFrame, selector: Selector,
   cards: GameState['cards'] = frame.state.cards) {
   return cards.map(card => {
     const issue = checkDraftSelector(frame, selector, card);

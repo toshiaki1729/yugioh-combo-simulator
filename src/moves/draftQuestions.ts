@@ -30,6 +30,12 @@ export function cardCandidate(frame: DraftFrame, card: GameState['cards'][number
     card.identity) };
 }
 
+/** デッキ外の宣言名も、入力と履歴の表示で同じ出典から引く。 */
+export function findDraftCardName(session: DraftFrame['session'], konamiId: number) {
+  return session.getCard(konamiId)?.name
+    ?? session.catalog.cards.find(card => card.konamiId === konamiId)?.name;
+}
+
 /** 宣言名はデッキ外のカードも検索できる。採用する値は共通のカード ID で照合する。 */
 export function* pickCardName(frame: DraftFrame): Walk<number> {
   const named = ({ konamiId, name }: { konamiId: number; name: string }) =>
@@ -38,8 +44,7 @@ export function* pickCardName(frame: DraftFrame): Walk<number> {
   const candidates = frame.session.catalog.cards.map(named);
   const answer = yield { ...frame.legend, kind: 'declareName', minimum: 1, maximum: 1, candidates,
     ...(search && { search: (text: string) => search(text).map(named) }) };
-  if (answer.kind !== 'name' || (!frame.session.getCard(answer.konamiId)
-    && !candidates.some(item => item.konamiId === answer.konamiId))) {
+  if (answer.kind !== 'name' || findDraftCardName(frame.session, answer.konamiId) === undefined) {
     return yield* stopDraft(draftProblem(frame, 'draft-answer-invalid'));
   }
   return answer.konamiId;

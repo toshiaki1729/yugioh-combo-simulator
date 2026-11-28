@@ -11,5 +11,6 @@ export { startMoveDraft, answerMoveDraft, backMoveDraft, cancelMoveDraft, readMo
   commitMoveDraft } from './moveDraft';
 export { listDraftEffects } from './effectCandidates';
 export { describeDraftOptions } from './draftOptions';
-export type { MoveDraft, DraftAnswer, DraftRequest, DraftCompletion, DraftLegend, DraftCandidate,
+export type { MoveDraft, DraftAnswer, ManualNotes, DraftRequest, DraftCompletion, DraftLegend,
+  DraftCandidate,
   DraftQuestion, NameSearch, OptionPart, QuestionKind } from './draftTypes';

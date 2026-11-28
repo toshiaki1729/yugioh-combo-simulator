@@ -7,7 +7,7 @@ import type { Walk } from './draftTypes';
 import type { EffectFrame } from './effectCandidates';
 
 type EntryFrame = Pick<EffectFrame, 'session' | 'state' | 'operations' | 'actor' | 'step'
-  | 'searchCards' | 'phase' | 'auxiliary'>;
+  | 'searchCards' | 'phase' | 'auxiliary' | 'manual' | 'activationPoint'>;
 
 /** 登場した個体に必要な制約を、その定義の選択と新しい登場に結び付ける。 */
 export function* walkFieldEntries(frame: EntryFrame, before: GameState['cards']):
