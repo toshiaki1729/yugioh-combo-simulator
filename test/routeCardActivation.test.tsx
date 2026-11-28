@@ -249,3 +249,67 @@ it('refuses Academy ② at commit when the declared name is on the field', async
   await user.keyboard('{Enter}');
   expect(getLegend()).toBe('宣言するカード名を選んでください');
 }, KEYBOARD_TEST_TIMEOUT);
+
+const faceUpRefusal = '「神芸学都アルトメギア」はすでに場に表側表示で存在するため、発動できません。';
+
+// カードの発動はチェーンでも「…の発動」と書き、解決するときは「…の発動を処理します」と書く。
+// 場に表側表示で残った学都は、カードとしてもう一度は発動できない。
+it('names a card activation in the chain and refuses activating a face-up Academy again', async () => {
+  const user = await prepareOpening();
+  await chooseAcademyEffects(user);
+  await answerWithKeyboard(user, `${academyName}を発動する`);
+  await answerWithKeyboard(user, academyName);
+  await commitWithKeyboard(user);
+  expect(getChainRows()).toEqual([`チェーン 1: ${academyName}の発動`]);
+  await user.keyboard('{Enter}');
+  expect(getRoute().getByText(`チェーン 1: ${academyName}の発動を処理します`)).toBeVisible();
+  await commitWithKeyboard(user);
+  const board = getBoardText();
+  const summaries = getMoveSummaries();
+  await chooseAcademyEffects(user);
+  expect(getOptionReason(`${academyName}を発動する`)).toBe(faceUpRefusal);
+  await chooseRadio(user, `${academyName}を発動する`);
+  await tabUntil(user, '次へ');
+  await user.keyboard('{Enter}');
+  expect(getProblem()).toBe(faceUpRefusal);
+  expect(getLegend()).toBe('発動する効果を選んでください');
+  expect(getMoveSummaries()).toEqual(summaries);
+  expect(getBoardText()).toBe(board);
+  // 同じ問いのまま、②の効果を選び直せる。
+  await tabBackToRadio(user);
+  await answerWithKeyboard(user, `${academyName}の②の効果`);
+  expect(getProblem()).toBe('');
+  expect(getLegend()).toBe('コストとして手札から捨てるカードを選んでください');
+}, KEYBOARD_TEST_TIMEOUT);
+
+// バーニッシュの①（カードの発動）に、リテラの③（効果）をチェーンする。
+it('lists a card activation with its label beside an effect link in the chain', async () => {
+  const user = await prepareOpening();
+  await normalSummon(user, '神芸学徒 リテラ');
+  await tabUntil(user, '効果を発動する');
+  await user.keyboard('{Enter}');
+  await answerWithKeyboard(user, burnishName);
+  await answerWithKeyboard(user, `${burnishName}を発動する（①の効果）`);
+  await answerWithKeyboard(user, '魔法＆罠ゾーン 1');
+  // 表側で置いたバーニッシュを、発動したカードとして選ぶ。
+  await answerWithKeyboard(user, burnishName);
+  await commitWithKeyboard(user);
+  const burnishLink = `チェーン 1: ${burnishName}の発動（①の効果）`;
+  expect(getChainRows()).toEqual([burnishLink]);
+  expect(button('チェーンを解決する')).toHaveFocus();
+  await user.keyboard('{Enter}');
+  expect(getRoute().getByText(`${burnishLink}を処理します`)).toBeVisible();
+  await tabUntil(user, 'やめる');
+  await user.keyboard('{Enter}');
+  await tabUntil(user, 'チェーンして発動する');
+  await user.keyboard('{Enter}');
+  await answerWithKeyboard(user, '神芸学徒 リテラ');
+  await answerWithKeyboard(user, '神芸学徒 リテラの③の効果');
+  await commitWithKeyboard(user);
+  expect(getChainRows()).toEqual([burnishLink, 'チェーン 2: 神芸学徒 リテラの③の効果']);
+  expect(getMoveSummaries().slice(-2)).toEqual([`${burnishName}を発動しました（①の効果）。`,
+    '神芸学徒 リテラの③の効果を発動しました。']);
+  expect(button('チェーンを解決する')).toHaveFocus();
+  await user.keyboard('{Enter}');
+  expect(getRoute().getByText('チェーン 2: 神芸学徒 リテラの③の効果を解決します')).toBeVisible();
+}, KEYBOARD_TEST_TIMEOUT);

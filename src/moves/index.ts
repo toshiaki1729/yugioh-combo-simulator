@@ -9,7 +9,7 @@ export {
 export { commitBareProcedure, commitOpenAction, type BareProcedure } from './bareProcedures';
 export { startMoveDraft, answerMoveDraft, backMoveDraft, cancelMoveDraft, readMoveDraft,
   commitMoveDraft } from './moveDraft';
-export { listDraftEffects } from './effectCandidates';
+export { isCardActivationLink, listDraftEffects } from './effectCandidates';
 export { describeDraftOptions } from './draftOptions';
 export type { MoveDraft, DraftAnswer, ManualNotes, DraftRequest, DraftCompletion, DraftLegend,
   DraftCandidate,

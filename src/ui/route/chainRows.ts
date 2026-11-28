@@ -1,5 +1,5 @@
 import type { ChainLink, LocatedCard } from '../../core';
-import { getBoardCardName, type RouteSession } from '../../moves';
+import { getBoardCardName, isCardActivationLink, type RouteSession } from '../../moves';
 import { routeScreenMessages as messages } from './routeScreenMessages';
 
 /** チェーンの 1 行。status は解決済みなどの状態で、まだ解決していなければ空。 */
@@ -14,10 +14,14 @@ function getSourceName(session: RouteSession, source: LocatedCard) {
   return card ? getBoardCardName(session, card.identity) : '';
 }
 
-/** リンクの効果を「〈カード名〉の〈①〉の効果」の形で示す。付与された効果は付与されたことを書く。 */
+/**
+ * リンクの効果を「〈カード名〉の〈①〉の効果」の形で示す。付与された効果は付与されたことを書き、
+ * カードの発動は「〈カード名〉の発動」と書く。
+ */
 export function describeLinkEffect(session: RouteSession, link: ChainLink) {
   const name = getSourceName(session, link.source);
   const label = link.effect.printedLabel;
+  if (isCardActivationLink(session, link)) return messages.cardActivationLink(name, label);
   if (link.grantSource && !label) return messages.grantedEffectOf(name);
   return messages.effectOf(name, label);
 }
@@ -40,6 +44,8 @@ export function listTriggerRows(session: RouteSession) {
 export function describeResolvingLink(session: RouteSession) {
   const row = session.state.chain?.links.filter(item => item.status !== 'resolved').at(-1);
   if (!row) return '';
-  return messages.resolving(messages.chainLink(row.link.number,
-    describeLinkEffect(session, row.link)));
+  const text = messages.chainLink(row.link.number, describeLinkEffect(session, row.link));
+  // カードの発動は「解決」ではなく「処理」と書き、手順の一覧の「…の発動を処理しました。」とそろえる。
+  return isCardActivationLink(session, row.link) ? messages.processing(text)
+    : messages.resolving(text);
 }

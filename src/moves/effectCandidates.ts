@@ -1,10 +1,10 @@
-import { checkActivationConditions, checkSelector, isCardActivation, getActivationSource,
-  getRespondedLink, type ChainLink,
+import { checkActivationConditions, checkSelector, findEffectDefinition, isCardActivation,
+  getActivationSource, getRespondedLink, type ChainLink,
   type EffectDefinition, type EffectReference, type GameState, type LocatedCard, type Player,
   type Selector } from '../core';
 import { describeRouteDiagnostic, getBoardCardName } from './board';
 import { locate, cardCandidate } from './draftQuestions';
-import { moveMessages } from './moveMessages';
+import { moveMessages, refuseMove } from './moveMessages';
 import type { DraftCandidate, DraftDiagnostic, DraftFrame } from './draftTypes';
 import type { RouteSession, StepContext } from './routeSession';
 
@@ -12,6 +12,23 @@ import type { RouteSession, StepContext } from './routeSession';
 export function pinEffect(reference: EffectReference) {
   const { konamiId, effectKey, revision, printedLabel, domain } = reference;
   return { konamiId, effectKey, revision, printedLabel, domain };
+}
+
+/** リンクの効果がカードの発動か。定義の見つからない効果とプレイヤーが記述した効果は含めない。 */
+export function isCardActivationLink(session: Pick<RouteSession, 'catalog'>, link: ChainLink) {
+  const effect = findEffectDefinition(session.catalog, link.effect);
+  return effect !== undefined && isCardActivation(effect);
+}
+
+// 場に表側表示で残っているカードは、カードとしてもう一度は発動できない。裏側のセットや手札の別の個体は対象外。
+function checkFaceUpActivation(session: RouteSession, card: GameState['cards'][number],
+  effect: EffectDefinition): DraftDiagnostic | undefined {
+  const { location } = card;
+  const isOnField = location.zone === 'spellTrap' || location.zone === 'fieldSpell';
+  if (!isOnField || location.face !== 'up' || !isCardActivation(effect)) return;
+  const { diagnostic } = refuseMove('card-activation-face-up', ['lifecycle', 'link', 'source'],
+    getBoardCardName(session, card.identity));
+  return { ...diagnostic, status: 'ルール上不可能' };
 }
 
 /** 発動元と付与元を区別し、個体ごとの現行の発動効果を列挙する。 */
@@ -41,6 +58,7 @@ export function listDraftEffects(session: RouteSession, source: LocatedCard, act
         diagnostic = issue && describeRouteDiagnostic(session, session.state, issue.diagnostic);
       }
       if (!canGrant) continue;
+      diagnostic ??= checkFaceUpActivation(session, card, effect);
       const condition = checkActivationConditions(session.state, session.catalog, effect,
         actor, source, trigger ?? null,
         { getName: identity => getBoardCardName(session, identity) });

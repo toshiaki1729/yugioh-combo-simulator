@@ -51,6 +51,9 @@ export const routeScreenMessages = {
   linkStatuses: { resolved: '解決済み', activationNegated: '発動を無効にされました',
     effectNegated: '効果を無効にされました' } as Record<string, string>,
   resolving: (link: string) => `${link}を解決します`,
+  processing: (link: string) => `${link}を処理します`,
+  cardActivationLink: (name: string, label: string | null | undefined) =>
+    (label ? `${name}の発動（${label}の効果）` : `${name}の発動`),
   triggersHeading: '発動を待っている誘発効果',
   grantedFrom: (name: string, label: string | null) =>
     (label ? `${name}から付与された${label}の効果` : `${name}から付与された効果`),

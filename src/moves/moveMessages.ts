@@ -73,6 +73,7 @@ export const moveMessages = {
     'material-source': (name: string) => `「${name}」は素材またはリリースに使えません。自分のモンスターゾーンのカードを選んでください。`,
     'tribute-count': (name: string) => `${name}のレベルに合う数のモンスターをリリースしてください。`,
     'set-zone': (name: string) => `${name}の種類に合うセット先を選んでください。`,
+    'card-activation-face-up': (name: string) => `「${name}」はすでに場に表側表示で存在するため、発動できません。`,
     'link-position': (name: string) => `「${name}」はリンクモンスターのため、攻撃表示で召喚してください。`,
   },
 } as const;
