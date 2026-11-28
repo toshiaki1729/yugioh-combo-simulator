@@ -1,0 +1,26 @@
+import { routeScreenMessages as messages } from './routeScreenMessages';
+import type { RouteAction } from './routeWorkspace';
+
+/** 段の下に並べるボタン。primary は「次へ」か「この内容で記録する」で、無ければ出さない。 */
+export interface StepButtonsProps {
+  primary?: 'next' | 'commit';
+  canGoBack: boolean;
+  dispatch: (action: RouteAction) => void;
+}
+
+/** 進む・戻る・やめるの順に並べる。 */
+export function StepButtons({ primary, canGoBack, dispatch }: StepButtonsProps) {
+  return (
+    <div className="MoveForm-buttons">
+      {primary && (
+        <button type="button" onClick={() => dispatch({ type: primary })}>
+          {primary === 'next' ? messages.next : messages.commit}
+        </button>
+      )}
+      {canGoBack && (
+        <button type="button" onClick={() => dispatch({ type: 'back' })}>{messages.back}</button>
+      )}
+      <button type="button" onClick={() => dispatch({ type: 'cancel' })}>{messages.cancel}</button>
+    </div>
+  );
+}

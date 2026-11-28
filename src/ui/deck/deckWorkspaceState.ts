@@ -2,8 +2,10 @@ import type { CardData } from '../../carddb';
 import { addCard, createDeckDraft, type DeckDraft, type DeckSection } from '../../deck';
 import type { CardDb } from '../cards/useCardDb';
 import {
-  followDeckChange, getDraftReference, initialOpeningWorkspace, type OpeningWorkspace,
+  followDeckChange, getDraftReference, initialOpeningWorkspace, type MadeOpening,
+  type OpeningWorkspace,
 } from '../opening/openingWorkspace';
+import { reduceRoute, type RouteAction, type RouteWorkspace } from '../route/routeWorkspace';
 import { deckScreenMessages as messages } from './deckScreenMessages';
 
 /** 登録と初手で共有する画面の状態。 */
@@ -13,18 +15,40 @@ export interface DeckWorkspaceState {
   readonly announcement: string;
   /** 初手の指定中の手札と作った初手。下書きが変わると同じ更新で指定中の手札を取り消す。 */
   readonly opening: OpeningWorkspace;
+  /** 作った初手から入力する展開。初手が無ければ undefined。デッキを変えても残す。 */
+  readonly route: RouteWorkspace | undefined;
 }
+
+/** 作った初手から空の展開を始める関数。カードデータと定義を読み込んだ側が用意する。 */
+export type RouteStarter = (made: MadeOpening) => RouteWorkspace;
 
 /** 空のデッキから始める。 */
 export function createWorkspaceState(deckId: string): DeckWorkspaceState {
-  return { draft: createDeckDraft(deckId), announcement: '', opening: initialOpeningWorkspace };
+  return { draft: createDeckDraft(deckId), announcement: '', opening: initialOpeningWorkspace,
+    route: undefined };
 }
 
 /** 内容が変わらない操作では、状態をそのまま返す。 */
 export function changeDraft(state: DeckWorkspaceState, draft: DeckDraft): DeckWorkspaceState {
   if (draft === state.draft) return state;
   const opening = followDeckChange(state.opening, getDraftReference(draft));
-  return { draft, announcement: '', opening };
+  return { ...state, draft, announcement: '', opening };
+}
+
+/** 作った初手が変わったら（作り直し・「使わない」の切り替え）、その初手から展開を始め直す。 */
+export function followOpening(
+  state: DeckWorkspaceState, opening: OpeningWorkspace, startRoute: RouteStarter,
+): DeckWorkspaceState {
+  if (opening === state.opening) return state;
+  if (opening.made === state.opening.made) return { ...state, opening };
+  return { ...state, opening, route: opening.made && startRoute(opening.made) };
+}
+
+/** 展開の入力の操作を、作った初手の展開にだけ適用する。 */
+export function changeRoute(state: DeckWorkspaceState, action: RouteAction): DeckWorkspaceState {
+  if (!state.route) return state;
+  const route = reduceRoute(state.route, action);
+  return route === state.route ? state : { ...state, route };
 }
 
 /** 追加した行の枚数を、追加の結果として伝える。 */
@@ -35,7 +59,7 @@ export function addCardToWorkspace(
   const entry = draft.entries[section].find(({ konamiId }) => konamiId === card.konamiId);
   const announcement = messages.added(cardLabel, section, entry?.copies ?? 0);
   const opening = followDeckChange(state.opening, getDraftReference(draft));
-  return { draft, announcement, opening };
+  return { ...state, draft, announcement, opening };
 }
 
 /** 同じ日本語名の別カードがあれば CID を添え、操作の名前から見分けられるようにする。 */

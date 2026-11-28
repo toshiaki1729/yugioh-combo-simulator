@@ -5,6 +5,7 @@ import type { CardDb } from '../cards/useCardDb';
 import { CurrentOpening } from './CurrentOpening';
 import { OpeningPicker } from './OpeningPicker';
 import { openingScreenMessages as messages } from './openingScreenMessages';
+import { RemakeConfirm } from './RemakeConfirm';
 import type { OpeningWorkspace } from './openingWorkspace';
 import type { OpeningActions } from './useOpeningActions';
 import './OpeningSection.css';
@@ -16,18 +17,20 @@ export interface OpeningSectionProps {
   deck: DeckVersion | undefined;
   cardDb: CardDb | undefined;
   getCard: CardLookup;
+  /** 展開の手順を入力済みなら真。作った初手の「使わない」を切り替えさせない。 */
+  isUseLocked: boolean;
   actions: OpeningActions;
 }
 
 /** 手札を指定するか、ランダムに引いて初手を作り、最後に作った初手を表示する。 */
 export function OpeningSection({
-  draft, workspace, deck, cardDb, getCard, actions,
+  draft, workspace, deck, cardDb, getCard, isUseLocked, actions,
 }: OpeningSectionProps) {
   const headingId = useId();
   const reasonId = useId();
   const canMake = deck !== undefined;
   const describedBy = canMake ? undefined : reasonId;
-  const { picks, made, notice, error } = workspace;
+  const { picks, made, notice, error, pendingRemake } = workspace;
   return (
     <section className="OpeningSection" aria-labelledby={headingId}>
       <h2 id={headingId}>{messages.heading}</h2>
@@ -47,13 +50,14 @@ export function OpeningSection({
         {notice && <span key={made?.opening.id}>{notice}</span>}
       </p>
       <div className="OpeningSection-error" aria-live="polite">{error}</div>
+      {pendingRemake && <RemakeConfirm method={pendingRemake} actions={actions} />}
       {deck && picks && (
         <OpeningPicker deck={deck} draft={draft} picks={picks} cardDb={cardDb} getCard={getCard}
           actions={actions} />
       )}
       {made && (
         <CurrentOpening made={made} draft={draft} getCard={getCard} canRedraw={canMake}
-          reasonId={describedBy} actions={actions} />
+          reasonId={describedBy} isUseLocked={isUseLocked} actions={actions} />
       )}
     </section>
   );

@@ -5,7 +5,10 @@ import { createCryptoRandomSource } from '../../opening';
 import type { CardSearchProps } from '../cards/CardSearch';
 import { useCardDb } from '../cards/useCardDb';
 import { OpeningSection } from '../opening/OpeningSection';
+import type { MadeOpening } from '../opening/openingWorkspace';
 import { useOpeningActions } from '../opening/useOpeningActions';
+import { RouteSection } from '../route/RouteSection';
+import { createRouteWorkspace, hasRouteMoves } from '../route/routeWorkspace';
 import { DeckRegistration } from './DeckRegistration';
 import { useDeckWorkspace } from './useDeckWorkspace';
 
@@ -22,21 +25,27 @@ function createRandomDeckId(): string {
 const findNoCard: CardLookup = () => undefined;
 const cryptoRandom = createCryptoRandomSource();
 
-/** カードデータと定義を一度だけ読み込み、デッキの下書きと初手を持って登録と初手の画面に渡す。 */
+/** カードデータと定義を一度だけ読み込み、デッキの下書き・初手・展開を持って各画面に渡す。 */
 export function DeckWorkspace({
   loadCards, loadAuthored, createDeckId = createRandomDeckId, random = cryptoRandom,
 }: DeckWorkspaceProps) {
   const load = useCardDb(loadCards);
   const authored = useMemo(() => loadAuthored(), [loadAuthored]);
-  const { state, actions, updateOpening } = useDeckWorkspace(createDeckId);
   const cardDb = load.status === 'ready' ? load.cardDb : undefined;
+  const startRoute = useMemo(
+    () => (made: MadeOpening) => createRouteWorkspace(made, cardDb, authored), [cardDb, authored],
+  );
+  const { state, actions, updateOpening, updateRoute } = useDeckWorkspace(createDeckId, startRoute);
   const getCard = cardDb?.getCard ?? findNoCard;
+  const isRouteStarted = hasRouteMoves(state.route);
   // 問題が無ければ初手に使う版、あれば validateDeckDraft の問題をそのまま得る。
   const conversion = useMemo(
     () => convertDeckDraft(state.draft, getCard), [state.draft, getCard],
   );
   const deck = conversion.ok ? conversion.value : undefined;
-  const openingActions = useOpeningActions({ updateOpening, deck, getCard, random });
+  const openingActions = useOpeningActions({
+    updateOpening, deck, getCard, random, hasRouteMoves: isRouteStarted,
+  });
   return (
     <>
       <DeckRegistration
@@ -47,7 +56,8 @@ export function DeckWorkspace({
         problems={conversion.ok ? [] : conversion.problems}
       />
       <OpeningSection draft={state.draft} workspace={state.opening} deck={deck} cardDb={cardDb}
-        getCard={getCard} actions={openingActions} />
+        getCard={getCard} isUseLocked={isRouteStarted} actions={openingActions} />
+      {state.route && <RouteSection route={state.route} dispatch={updateRoute} />}
     </>
   );
 }

@@ -35,4 +35,8 @@ export const openingScreenMessages = {
   extra: (copies: number) => `エクストラデッキ ${copies} 枚`,
   side: (copies: number) => `サイドデッキ ${copies} 枚`,
   redraw: '引き直す',
+  useLocked: '手順を入力した後は「使わない」の切り替えができません。すべての手順を取り消すと切り替えられます。',
+  remakeWarning: '入力した手順は消えます。',
+  remake: '作り直す',
+  cancelRemake: 'やめる',
 };

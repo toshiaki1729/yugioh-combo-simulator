@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useId, useLayoutEffect, useRef } from 'react';
 import type { CardLookup, DeckDraft } from '../../deck';
 import { summarizeOpening } from '../../opening';
 import { getDraftReference, type MadeOpening } from './openingWorkspace';
@@ -13,6 +13,8 @@ export interface CurrentOpeningProps {
   canRedraw: boolean;
   /** 引き直せない理由の要素の id。 */
   reasonId: string | undefined;
+  /** 展開の手順を入力済みなら真。「使わない」の切り替えを止め、理由を出す。 */
+  isUseLocked: boolean;
   actions: OpeningActions;
 }
 
@@ -27,8 +29,9 @@ function useFocusOnNewOpening(openingId: string) {
 
 /** 記録した初手を、記録だけから表示する。今のデッキとは版の比較にだけ使う。 */
 export function CurrentOpening({
-  made, draft, getCard, canRedraw, reasonId, actions,
+  made, draft, getCard, canRedraw, reasonId, isUseLocked, actions,
 }: CurrentOpeningProps) {
+  const lockId = useId();
   const { opening } = made;
   const headingRef = useFocusOnNewOpening(opening.id);
   const summary = summarizeOpening(opening, getDraftReference(draft), getCard);
@@ -42,6 +45,7 @@ export function CurrentOpening({
         <p className="CurrentOpening-earlier">{messages.earlierVersion}</p>
       )}
       <p>{messages.method(summary.method)}</p>
+      {isUseLocked && <p className="CurrentOpening-locked" id={lockId}>{messages.useLocked}</p>}
       <ol className="OpeningSection-rows">
         {summary.hand.map(({ label, use }, position) => (
           <li className="OpeningRow" key={position}>
@@ -50,8 +54,9 @@ export function CurrentOpening({
             </span>
             <span className="OpeningRow-name">{label}</span>
             <label className="OpeningRow-use">
-              <input type="checkbox" checked={use === 'reserved'}
+              <input type="checkbox" checked={use === 'reserved'} disabled={isUseLocked}
                 aria-label={messages.notUseLabel(position + 1, label)}
+                aria-describedby={isUseLocked ? lockId : undefined}
                 onChange={() => actions.toggleMadeUse(position)} />
               {messages.notUse}
             </label>
