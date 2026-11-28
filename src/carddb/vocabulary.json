@@ -5,7 +5,7 @@
     "normal": "Normal", "effect": "Effect", "fusion": "Fusion", "ritual": "Ritual",
     "synchro": "Synchro", "xyz": "Xyz", "pendulum": "Pendulum", "link": "Link",
     "tuner": "Tuner", "flip": "Flip", "toon": "Toon", "spirit": "Spirit",
-    "union": "Union", "gemini": "Gemini"
+    "union": "Union", "gemini": "Gemini", "special": "Special Summon"
   },
   "races": {
     "魔法使い族": "Spellcaster", "ドラゴン族": "Dragon", "アンデット族": "Zombie",

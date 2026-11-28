@@ -25,6 +25,7 @@ export function createCardDb(file: CardDbFile) {
   });
   return {
     generatedAt: file.generatedAt,
+    specialSummonList: file.specialSummonList ?? null,
     getCard: (konamiId: number) => byId.get(konamiId),
     findByExactName: (name: string) => byName.get(name)?.slice() ?? [],
     search(query: string): CardData[] {

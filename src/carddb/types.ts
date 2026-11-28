@@ -7,7 +7,7 @@ export interface CardData {
   kana?: string;
   kinds: readonly [keyof typeof vocabulary.kinds];
   monsterTypes?: readonly (keyof typeof vocabulary.monsterTypes)[];
-  hasCompleteMonsterTypes?: false;
+  hasCompleteMonsterTypes?: boolean;
   race?: keyof typeof vocabulary.races;
   attribute?: keyof typeof vocabulary.attributes;
   level?: number;
@@ -20,5 +20,6 @@ export interface CardData {
 export interface CardDbFile {
   version: number;
   generatedAt: string;
+  specialSummonList?: { checkedAt: string; count: number } | null;
   cards: readonly CardData[];
 }

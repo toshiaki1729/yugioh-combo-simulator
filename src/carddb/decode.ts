@@ -3,6 +3,7 @@ import vocabulary from './vocabulary.json';
 
 const messages = {
   'invalid-card-file': 'cards.ja.json のファイル形式が正しくありません。',
+  'invalid-special-summon-list': 'cards.ja.json から特殊召喚モンスター一覧の確認日時または件数を読み取れません。',
   'invalid-card-id': (position: number) =>
     `cards.ja.json の ${position} 件目のカードから CID を読み取れません。`,
   'invalid-card-field': (cid: number, field: string) =>
@@ -26,17 +27,22 @@ function hasWord(table: object, value: unknown): boolean {
   return typeof value === 'string' && Object.hasOwn(table, value);
 }
 
-function isWordList(table: object, value: unknown): boolean {
+function isWordList(table: object, value: unknown): value is string[] {
   return Array.isArray(value) && value.length > 0 && new Set(value).size === value.length
     && value.every(word => hasWord(table, word));
 }
 
-function findInvalidField(card: Record<string, unknown>): string | undefined {
+function hasListMetadata(value: unknown): value is NonNullable<CardDbFile['specialSummonList']> {
+  return isRecord(value) && isText(value.checkedAt) && Number.isFinite(Date.parse(value.checkedAt))
+    && typeof value.count === 'number' && Number.isSafeInteger(value.count) && value.count > 0;
+}
+
+function findInvalidField(card: Record<string, unknown>, hasList: boolean): string | undefined {
   if (!isText(card.name)) return 'name';
   if (!Array.isArray(card.kinds) || card.kinds.length !== 1
     || !hasWord(vocabulary.kinds, card.kinds[0])) return 'kinds';
   const [kind] = card.kinds;
-  if (card.monsterTypes !== undefined && card.hasCompleteMonsterTypes !== false) {
+  if (card.monsterTypes !== undefined && card.hasCompleteMonsterTypes !== hasList) {
     return 'hasCompleteMonsterTypes';
   }
   for (const [field, value] of Object.entries(card)) {
@@ -47,8 +53,11 @@ function findInvalidField(card: Record<string, unknown>): string | undefined {
       if (kind === 'trap' && hasWord(vocabulary.trapProperties, value)) continue;
     }
     if (kind !== 'monster') return field;
-    if (field === 'monsterTypes' && isWordList(vocabulary.monsterTypes, value)) continue;
-    if (field === 'hasCompleteMonsterTypes' && value === false && card.monsterTypes) continue;
+    if (field === 'monsterTypes' && isWordList(vocabulary.monsterTypes, value)) {
+      if (value.includes('special') && (!hasList || value.length === 1)) return field;
+      continue;
+    }
+    if (field === 'hasCompleteMonsterTypes' && card.monsterTypes !== undefined) continue;
     if (field === 'race' && hasWord(vocabulary.races, value)) continue;
     if (field === 'attribute' && hasWord(vocabulary.attributes, value)) continue;
     if (field === 'linkArrows' && isWordList(vocabulary.linkArrows, value)) continue;
@@ -66,6 +75,12 @@ export function decodeCardDb(value: unknown): DecodeResult {
   }
   const ids = new Set<number>();
   const cards: CardData[] = [];
+  let specialRowCount = 0;
+  const { specialSummonList } = value;
+  if (specialSummonList != null && !hasListMetadata(specialSummonList)) {
+    const code = 'invalid-special-summon-list';
+    return { ok: false, code, reason: messages[code] };
+  }
   for (const [index, card] of (value.cards as unknown[]).entries()) {
     if (!isRecord(card) || typeof card.konamiId !== 'number'
       || !Number.isSafeInteger(card.konamiId) || card.konamiId <= 0) {
@@ -75,14 +90,21 @@ export function decodeCardDb(value: unknown): DecodeResult {
     if (ids.has(cid)) {
       return { ok: false, code: 'duplicate-card-id', reason: messages['duplicate-card-id'](cid) };
     }
-    const field = findInvalidField(card);
+    const field = findInvalidField(card, specialSummonList != null);
     if (field !== undefined) {
       const code = 'invalid-card-field';
       return { ok: false, code, reason: messages[code](cid, field) };
     }
     ids.add(cid);
-    cards.push(card as unknown as CardData);
+    const decoded = card as unknown as CardData;
+    if (decoded.monsterTypes?.includes('special')) specialRowCount++;
+    cards.push(decoded);
   }
-  const file = { version: vocabulary.version, generatedAt: value.generatedAt, cards };
+  if (specialSummonList && specialRowCount > specialSummonList.count) {
+    const code = 'invalid-special-summon-list';
+    return { ok: false, code, reason: messages[code] };
+  }
+  const file = { version: vocabulary.version, generatedAt: value.generatedAt, cards,
+    ...(specialSummonList !== undefined && { specialSummonList }) };
   return { ok: true, value: file };
 }

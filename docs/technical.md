@@ -224,7 +224,13 @@ T17 で《セイクリッド・シェラタン》を `data/catalog/constellar.js
 
 戻り値の `requested` で、指定した CID ごとに定義の由来を確認できます。`authored` は登録済みの定義、`base` はカードデータから作った効果のない定義、`missing` はどちらにもないカードです。`hasEffectDefinitions` は現在の `effects` が 1 件以上あるときだけ真になります。カードデータとの食い違いは `diagnostics` に記録し、判定には登録済みの定義を使います。
 
-基礎情報から作る定義の版は、カードデータの生成日時（`generatedAt`）です。確認できない項目は省き、カテゴリも推測せず、判定時に「情報不足」と扱えるようにします。yaml-yugi のモンスターの種類には「特殊召喚」が載っていないため、`hasCompleteMonsterTypes: false` を指定します。これで、通常召喚できるかは未確認のまま、記載された種類は判定に使えます。
+「特殊召喚」の分類には、[公式カードデータベースの検索結果](https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&request_locale=ja&other=16&rp=100)を使います。`npm run fetch:cards` は全ページを照合し、取得元・確認日時・ページ数・総件数・CID の一覧を `data-src/official-special-summon.json` に保存します。
+
+`cards.ja.json` の `specialSummonList` には、適用した一覧の確認日時（`checkedAt`）と総件数（`count`）を記録します。一覧がない場合は `null` です。この項目がない旧ファイルも読み込めます。`createCardDb` はどちらの場合も `specialSummonList` に `null` を返します。
+
+基礎情報から作る定義の版は、カードデータの生成日時（`generatedAt`）です。確認できない項目は省き、カテゴリも推測せず、判定時に「情報不足」と扱えるようにします。
+
+モンスターの種類を読み取れた行には `monsterTypes` を収録します。公式の一覧を適用したときは、掲載されたモンスターの種類の末尾に `special` を加え、種類を読み取れた全行の `hasCompleteMonsterTypes` を `true` にします。一覧を適用していない場合は `false` です。種類を読み取れない行では両方の項目を省きます。そのモンスターの基礎定義では `hasCompleteMonsterTypes` は `false` で、通常召喚できるかは未確認のままです。
 
 ## デッキの下書きと初手（`src/deck/`・`src/opening/`）
 

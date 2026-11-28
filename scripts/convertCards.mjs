@@ -7,6 +7,8 @@ function invertTranslations(table) {
 const kinds = invertTranslations(vocabulary.kinds);
 const races = invertTranslations(vocabulary.races);
 const monsterTypes = invertTranslations(vocabulary.monsterTypes);
+// 「特殊召喚」の確認には公式の一覧を使う。
+monsterTypes.delete(vocabulary.monsterTypes.special);
 const attributes = invertTranslations(vocabulary.attributes);
 const linkArrows = invertTranslations(vocabulary.linkArrows);
 const spellProperties = invertTranslations(vocabulary.spellProperties);
@@ -130,7 +132,7 @@ function mergePrintings(printings, warn) {
 }
 
 /** 同じ CID の印刷を照合し、確認できた事実だけを CID 順に返す。 */
-export function convertCards(rows, generatedAt) {
+export function convertCards(rows, generatedAt, list) {
   const groups = new Map();
   const stats = {
     converted: 0, skippedWithoutJapaneseName: 0, skippedWithoutCid: 0,
@@ -147,17 +149,25 @@ export function convertCards(rows, generatedAt) {
     else groups.set(card.konamiId, [card]);
   }
   const cards = [];
+  const missingRows = new Set(list?.cids);
+  const nonMonsters = [];
   for (const printings of groups.values()) {
     const card = printings.length === 1 ? printings[0] : mergePrintings(printings, warn);
     if (!card.name || !card.kinds) {
       stats.otherSkips += printings.length;
       continue;
     }
-    // yaml-yugi の一覧からは特殊召喚モンスターを除外できない。
-    if (card.monsterTypes) card.hasCompleteMonsterTypes = false;
+    const isListed = missingRows.delete(card.konamiId);
+    if (isListed && card.kinds[0] !== 'monster') nonMonsters.push(card.konamiId);
+    if (card.monsterTypes) {
+      if (isListed) card.monsterTypes.push('special');
+      card.hasCompleteMonsterTypes = Boolean(list);
+    }
     cards.push(card);
   }
   cards.sort((left, right) => left.konamiId - right.konamiId);
   stats.converted = cards.length;
-  return { file: { version: vocabulary.version, generatedAt, cards }, stats };
+  if (list) stats.ignoredSpecialSummonCids = { missingRows: [...missingRows], nonMonsters };
+  const specialSummonList = list ? { checkedAt: list.checkedAt, count: list.cids.length } : null;
+  return { file: { version: vocabulary.version, generatedAt, specialSummonList, cards }, stats };
 }

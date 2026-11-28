@@ -12,6 +12,28 @@ function monster(konamiId: number, facts: Record<string, unknown> = {}) {
 }
 
 describe('convertCards', () => {
+  it('appends the official type after merging printings and reports unused CIDs', () => {
+    const rows = [
+      monster(1, { monster_type_line: 'Dragon / Tuner / Effect' }),
+      monster(1, { monster_type_line: 'Dragon / Effect / Tuner' }),
+      monster(2), monster(3, { monster_type_line: undefined }),
+      { konami_id: 4, card_type: 'Spell', property: 'Field', name: { ja: '魔法' } },
+    ];
+    const without = convertCards(rows, generatedAt).file;
+    const { file, stats } = convertCards(rows, generatedAt, { checkedAt: generatedAt, cids: [1, 3, 4, 5] });
+    expect(without.specialSummonList).toBeNull();
+    expect(without.cards[0]).toMatchObject({ monsterTypes: ['tuner', 'effect'], hasCompleteMonsterTypes: false });
+    expect(file.specialSummonList).toEqual({ checkedAt: generatedAt, count: 4 });
+    expect(file.cards).toEqual([
+      { ...without.cards[0], monsterTypes: ['tuner', 'effect', 'special'], hasCompleteMonsterTypes: true },
+      { ...without.cards[1], hasCompleteMonsterTypes: true }, without.cards[2], without.cards[3],
+    ]);
+    expect(file.cards[2]).not.toHaveProperty('monsterTypes');
+    expect(file.cards[2]).not.toHaveProperty('hasCompleteMonsterTypes');
+    expect(stats.ignoredSpecialSummonCids).toEqual({ missingRows: [5], nonMonsters: [4] });
+    expect(decodeCardDb(file)).toEqual({ ok: true, value: file });
+  });
+
   it('keeps ruby names, readings and only the requested monster facts', () => {
     const { file, stats } = convertCards([
       monster(5, { monster_type_line: 'Dragon / Pendulum / Effect', pendulum_scale: 8 }),
