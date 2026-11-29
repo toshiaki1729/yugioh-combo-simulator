@@ -35,8 +35,8 @@ export interface DraftContext {
   searchCards: NameSearch | undefined;
   /** 相手の発動のカードを名前で探す欄。枝を持つ展開でだけある。 */
   cardSearch?: CardSearchPanelProps;
-  /** 分岐の下書きのとき、分岐する時点の説明。 */
-  forkPoint?: string;
+  /** 分岐の下書きのとき、分岐する時点か選び直す選択の説明。 */
+  forkHeading?: string;
 }
 
 /** 方法を選ぶ段がある操作と、その選択肢。 */

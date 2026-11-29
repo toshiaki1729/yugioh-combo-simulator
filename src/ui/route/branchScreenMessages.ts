@@ -1,7 +1,7 @@
 /** 枝の状態。着地点を記録した枝・止めた枝・入力を続けている枝。 */
 export type BranchStatus = 'editing' | 'landing' | 'stopped';
 
-/** 枝の一覧・応答できる時点・相手の発動の画面に出す文言。 */
+/** 枝の一覧・応答できる時点・相手の発動・選択の分岐の画面に出す文言。 */
 export const branchScreenMessages = {
   treeHeading: '枝',
   statuses: { editing: '入力中', landing: '着地点', stopped: '停止' } satisfies
@@ -29,6 +29,13 @@ export const branchScreenMessages = {
   undecidable: '確かめられない誘発',
   undecidableCard: (name: string, reason: string) => `${name}: ${reason}`,
   forkPoint: (point: string) => `分岐する時点: ${point}`,
+  choiceFork: '別の選択で分岐する',
+  /** 同じ処理の名前が別の手にも出るため、何手目の選択かを添える。 */
+  choiceForkLabel: (position: number, choice: string) =>
+    `別の選択で分岐する（${position} 手目: ${choice}）`,
+  /** 手の下に出す、記録した選択の説明（節の本文か処理の種類）。 */
+  choicePoint: (choice: string) => `選んだ処理: ${choice}`,
+  forkChoice: (choice: string) => `分岐する選択: ${choice}`,
   choose: '選ぶ',
   chooseLabel: (name: string) => `選ぶ（${name}）`,
   branchCreated: '枝を作りました',

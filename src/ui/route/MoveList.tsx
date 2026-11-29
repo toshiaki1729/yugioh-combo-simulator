@@ -1,6 +1,7 @@
 import type { RefObject } from 'react';
 import type { RouteSession, WarnedResponsePoint } from '../../moves';
 import { getPointKey, type BookWorkspace } from './bookWorkspace';
+import { ChoiceForkRows } from './ChoiceForkRows';
 import { MoveNodes } from './MoveNodes';
 import { ResponsePointRow } from './ResponsePointRow';
 import { routeScreenMessages as messages } from './routeScreenMessages';
@@ -30,16 +31,20 @@ function groupPoints(session: RouteSession, points: readonly WarnedResponsePoint
   return groups;
 }
 
-function readForkProblem(book: BookWorkspace | undefined, point: WarnedResponsePoint) {
+function readForkProblem(book: BookWorkspace | undefined, key: string) {
   const problem = book?.forkProblem;
-  return problem?.key === getPointKey(point) ? problem.reason : '';
+  return problem?.key === key ? problem.reason : '';
 }
 
-/** プレイヤー操作ごとに記録した手順を並べ、最後の操作だけを取り消せるようにする。 */
+/**
+ * プレイヤー操作ごとに記録した手順を並べ、最後の操作だけを取り消せるようにする。book があれば、
+ * 操作の下に記録した選択と、その後に相手が応答できる時点を並べる。
+ */
 export function MoveList({ session, dispatch, headingRef, book }: MoveListProps) {
   const nodes = new Map(session.nodes.map(node => [node.executable.id, node]));
   const { actions } = session;
   const points = groupPoints(session, book?.points ?? []);
+  const problemOf = (key: string) => readForkProblem(book, key);
   return (
     <div className="MoveList">
       <h3 className="RouteSection-subheading" ref={headingRef} tabIndex={-1}>
@@ -51,6 +56,8 @@ export function MoveList({ session, dispatch, headingRef, book }: MoveListProps)
           {actions.map((action, index) => (
             <li className="MoveList-action" key={action.nodeIds[0]}>
               <MoveNodes nodes={action.nodeIds.flatMap(id => nodes.get(id) ?? [])} />
+              <ChoiceForkRows points={action.nodeIds.flatMap(id => book?.choices.get(id) ?? [])}
+                position={index + 1} problemOf={problemOf} dispatch={dispatch} />
               {index === actions.length - 1 && (
                 <div className="MoveList-undoArea">
                   <button type="button" className="MoveList-undo"
@@ -62,7 +69,7 @@ export function MoveList({ session, dispatch, headingRef, book }: MoveListProps)
               )}
               {points.get(index)?.map(point => (
                 <ResponsePointRow key={getPointKey(point)} point={point} session={session}
-                  problem={readForkProblem(book, point)} dispatch={dispatch} />
+                  problem={problemOf(getPointKey(point))} dispatch={dispatch} />
               ))}
             </li>
           ))}

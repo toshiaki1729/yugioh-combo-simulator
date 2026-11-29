@@ -1,21 +1,25 @@
 import type { BranchId, NodeId, WindowId } from '../../core';
-import { commitBookDraft } from '../../moves';
+import { commitBookDraft, type MoveDraft } from '../../moves';
 import {
-  createBookWorkspace, deleteInBook, getPointKey, openBranchInBook, recordLandingInBook,
-  renameInBook, startForkInBook, undoInBook, type BookWorkspace,
+  createBookWorkspace, deleteInBook, openBranchInBook, recordLandingInBook, renameInBook,
+  rewarnInBook, startForkInBook, undoInBook, type BookWorkspace,
 } from './bookWorkspace';
 import { branchScreenMessages as words } from './branchScreenMessages';
 import { describeDraftReason } from './candidateRows';
+import { startChoiceForkInBook } from './choiceForks';
 import { continueResolution, idleForm, startDraftEntry, type MoveForm } from './moveFormState';
 import { routeScreenMessages as messages } from './routeScreenMessages';
 import type { RouteFocus, RouteWorkspace } from './routeWorkspace';
 
-/** 枝の一覧と応答できる時点から受け付ける操作。 */
+/** 枝の一覧・応答できる時点・記録した選択から受け付ける操作。 */
 export type BookAction =
   | { type: 'openBranch'; id: BranchId }
   | { type: 'fork'; nodeId: NodeId; windowId: WindowId }
+  | { type: 'choiceFork'; nodeId: NodeId; clauseKey: string; choiceKey: string }
   | { type: 'renameBranch'; id: BranchId; name: string }
-  | { type: 'deleteBranch'; id: BranchId };
+  | { type: 'deleteBranch'; id: BranchId }
+  /** デッキの警戒する誘発が変わった。開いている枝のまま、応答できる時点を判定し直す。 */
+  | { type: 'setWarned'; warned: readonly number[] };
 
 /** 結果を読み上げる文とフォーカスの移動先を、操作のたびに区別して渡す。 */
 export function announce(route: RouteWorkspace, changes: Partial<RouteWorkspace>,
@@ -28,9 +32,9 @@ function adopt(book: BookWorkspace): Pick<RouteWorkspace, 'book' | 'session'> {
   return { book, session: book.editor.session };
 }
 
-/** 分岐の下書きをやめ、押した「ここから分岐する」へフォーカスを戻す。 */
+/** 分岐の下書きをやめ、押した「ここから分岐する」「別の選択で分岐する」へフォーカスを戻す。 */
 export function cancelFork(route: RouteWorkspace, book: BookWorkspace): RouteWorkspace {
-  const key = book.fork && getPointKey(book.fork.point);
+  const key = book.fork?.key;
   return announce(route, { form: idleForm, book: { ...book, fork: undefined }, focusKey: key },
     'element');
 }
@@ -39,12 +43,25 @@ function handleFork(route: RouteWorkspace, book: BookWorkspace,
   { nodeId, windowId }: Extract<BookAction, { type: 'fork' }>): RouteWorkspace {
   const point = book.points.find(row => row.nodeId === nodeId && row.windowId === windowId);
   if (!point) return route;
-  const started = startForkInBook(book, point);
+  return beginFork(route, startForkInBook(book, point));
+}
+
+// 分岐の下書きは仮の正本の盤面で読む。最初の問いより前へ戻ると、分岐をやめる。
+function beginFork(route: RouteWorkspace,
+  started: { workspace: BookWorkspace; draft?: MoveDraft }): RouteWorkspace {
   const staged = started.workspace.fork;
   if (!started.draft || !staged) return { ...route, form: idleForm, book: started.workspace };
   const context = { session: staged.editor.session, searchCards: route.searchCards };
   const form = startDraftEntry(context, 'activation', started.draft);
   return announce(route, { book: started.workspace, form }, 'step');
+}
+
+function handleChoiceFork(route: RouteWorkspace, book: BookWorkspace,
+  { nodeId, clauseKey, choiceKey }: Extract<BookAction, { type: 'choiceFork' }>): RouteWorkspace {
+  const point = book.choices.get(nodeId)?.find(row => row.clauseKey === clauseKey
+    && row.choiceKey === choiceKey);
+  if (!point || point.diagnostic) return route;
+  return beginFork(route, startChoiceForkInBook(book, point, route.searchCards));
 }
 
 // 枝を開き直すと、分岐の下書きは仮の正本ごと捨てる。ふつうの下書きは同じ盤面で続けられる。
@@ -61,6 +78,7 @@ export function reduceBookAction(route: RouteWorkspace, action: BookAction): Rou
       return announce(route, { ...adopt(openBranchInBook(book, action.id)), form: idleForm },
         'branch');
     case 'fork': return handleFork(route, book, action);
+    case 'choiceFork': return handleChoiceFork(route, book, action);
     case 'renameBranch':
       return announce(route, { ...adopt(renameInBook(book, action.id, action.name)),
         form: keepForm(route, book) }, undefined, words.renamed);
@@ -70,6 +88,9 @@ export function reduceBookAction(route: RouteWorkspace, action: BookAction): Rou
       return announce(route, { ...adopt(next),
         form: isSameBranch ? keepForm(route, book) : idleForm }, 'tree', words.removed);
     }
+    // デッキの欄で操作しているので、フォーカスと読み上げる結果は変えない。
+    case 'setWarned':
+      return { ...route, ...adopt(rewarnInBook(book, action.warned)), form: keepForm(route, book) };
   }
 }
 

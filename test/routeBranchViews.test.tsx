@@ -107,6 +107,8 @@ it('lists an undecidable warned hand trap with its reason in a disclosure and ne
   expect(summary).toHaveFocus();
   const reason = fusion.cards[0].effects[0].reason;
   expect(within(row).getByText(`灰流うらら: ${reason}`, { exact: false })).toBeInTheDocument();
+  // 効果の理由に含まれる、欠けた事実の同じ文は繰り返さない。
+  expect(row.querySelector('.ResponsePoint-reasons li')!.textContent).toBe(`灰流うらら: ${reason}`);
   const marked = book.points.filter(point => point.marked).length;
   expect(rows.filter(item => item.textContent?.includes('この時点で撃てる誘発: 灰流うらら')))
     .toHaveLength(marked);

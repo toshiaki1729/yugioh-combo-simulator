@@ -416,3 +416,33 @@
   color: var(--text-muted);
   font-size: var(--font-size-small);
 }
+
+.ChoiceFork-list {
+  display: grid;
+  gap: var(--space-1);
+  justify-self: stretch;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ChoiceFork {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ChoiceFork-description,
+.ChoiceFork-reason {
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}
+
+.ChoiceFork .MoveForm-problem {
+  flex-basis: 100%;
+}

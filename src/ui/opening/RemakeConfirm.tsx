@@ -9,25 +9,25 @@ export interface RemakeConfirmProps {
   actions: OpeningActions;
 }
 
-// 出したときに「作り直す」へ移し、閉じたら押したボタンへ戻す。
+// 入力した手順を消す操作の確認なので、出したときは「やめる」へ移し、閉じたら押したボタンへ戻す。
 function useReturnFocus() {
-  const confirmRef = useRef<HTMLButtonElement>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
   const returnRef = useRef<Element | null>(null);
   useLayoutEffect(() => {
     returnRef.current = document.activeElement;
-    confirmRef.current?.focus();
+    cancelRef.current?.focus();
   }, []);
   function restoreFocus() {
     const target = returnRef.current;
     if (target instanceof HTMLElement && target.isConnected) target.focus();
   }
-  return { confirmRef, restoreFocus };
+  return { cancelRef, restoreFocus };
 }
 
 /** 手順を入力した後に初手を作り直す前に、手順が消えることを伝えて確かめる。 */
 export function RemakeConfirm({ method, actions }: RemakeConfirmProps) {
   const textId = useId();
-  const { confirmRef, restoreFocus } = useReturnFocus();
+  const { cancelRef, restoreFocus } = useReturnFocus();
   function handleConfirm() {
     // 作り直せたときは、新しい初手の見出しへ移る。失敗したときは押したボタンに残る。
     restoreFocus();
@@ -41,8 +41,10 @@ export function RemakeConfirm({ method, actions }: RemakeConfirmProps) {
     <div className="RemakeConfirm" role="group" aria-labelledby={textId}>
       <p id={textId}>{messages.remakeWarning}</p>
       <div className="OpeningSection-actions">
-        <button type="button" ref={confirmRef} onClick={handleConfirm}>{messages.remake}</button>
-        <button type="button" onClick={handleCancel}>{messages.cancelRemake}</button>
+        <button type="button" ref={cancelRef} onClick={handleCancel}>
+          {messages.cancelRemake}
+        </button>
+        <button type="button" onClick={handleConfirm}>{messages.remake}</button>
       </div>
     </div>
   );

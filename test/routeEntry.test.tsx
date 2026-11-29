@@ -343,9 +343,10 @@ describe('展開の入力', () => {
     const calls = counter.calls;
     await user.click(button('ランダムに 5 枚引く'));
     expect(screen.getByRole('group', { name: '入力した手順は消えます。' })).toBeVisible();
-    expect(button('作り直す')).toHaveFocus();
+    // 手順を消す操作の確認なので、「やめる」が先にあり、開いた直後の Enter はやめる。
+    expect(button('やめる')).toHaveFocus();
     expect(counter.calls).toBe(calls);
-    await user.keyboard('{Tab}{Enter}');
+    await user.keyboard('{Enter}');
     expect(screen.queryByRole('group', { name: '入力した手順は消えます。' })).toBeNull();
     expect(button('ランダムに 5 枚引く')).toHaveFocus();
     expect(counter.calls).toBe(calls);
@@ -379,8 +380,10 @@ describe('展開の入力', () => {
     expect(getZoneRows('モンスターゾーン')).toEqual(['試験の下級ゾーン 1・表側攻撃表示']);
     await user.type(screen.getByRole('spinbutton', { name: 'メインデッキの枚数' }), '40');
     await makeOpening(user);
+    expect(button('やめる')).toHaveFocus();
+    await user.keyboard('{Tab}');
     expect(button('作り直す')).toHaveFocus();
-    await user.click(button('作り直す'));
+    await user.keyboard('{Enter}');
     expect(getRoute().getByText('まだ手順はありません')).toBeVisible();
   });
 });

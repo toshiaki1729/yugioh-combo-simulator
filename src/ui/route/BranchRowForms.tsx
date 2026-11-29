@@ -46,19 +46,22 @@ export interface BranchRemoveConfirmProps {
   onCancel: () => void;
 }
 
-/** 枝を削除する前に、元に戻せないことと、一緒に消える枝の数を伝えて確かめる。 */
+/**
+ * 枝を削除する前に、元に戻せないことと、一緒に消える枝の数を伝えて確かめる。消す操作の確認なので
+ * 「やめる」を先に置き、開いたときにそこへフォーカスを移す。
+ */
 export function BranchRemoveConfirm({ forks, onConfirm, onCancel }: BranchRemoveConfirmProps) {
   const textId = useId();
-  const confirmRef = useRef<HTMLButtonElement>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
   useLayoutEffect(() => {
-    confirmRef.current?.focus();
+    cancelRef.current?.focus();
   }, []);
   return (
     <div className="BranchTree-confirm" role="group" aria-labelledby={textId}>
       <p id={textId}>{words.removeWarning(forks)}</p>
       <div className="BranchTree-buttons">
-        <button type="button" ref={confirmRef} onClick={onConfirm}>{words.confirmRemove}</button>
-        <button type="button" onClick={onCancel}>{words.cancel}</button>
+        <button type="button" ref={cancelRef} onClick={onCancel}>{words.cancel}</button>
+        <button type="button" onClick={onConfirm}>{words.confirmRemove}</button>
       </div>
     </div>
   );

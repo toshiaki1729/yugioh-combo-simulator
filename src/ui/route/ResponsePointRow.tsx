@@ -12,11 +12,12 @@ export interface ResponsePointRowProps {
   dispatch: (action: RouteAction) => void;
 }
 
-// 確かめられない理由は効果ごとに出る。同じ文は 1 回だけにする。
+// 確かめられない理由は効果ごとに出る。同じ文と、ほかの理由の文に含まれる文は 1 回だけにする。
 function listReasons(card: CardResponseAnswer) {
-  const reasons = card.effects.filter(effect => effect.kind === 'undecidable')
-    .flatMap(effect => [effect.reason, ...effect.missingFacts.map(fact => fact.reason)]);
-  return [...new Set(reasons)];
+  const reasons = [...new Set(card.effects.filter(effect => effect.kind === 'undecidable')
+    .flatMap(effect => [effect.reason, ...effect.missingFacts.map(fact => fact.reason)]))];
+  return reasons.filter(reason => !reasons.some(other => other !== reason
+    && other.includes(reason)));
 }
 
 /**

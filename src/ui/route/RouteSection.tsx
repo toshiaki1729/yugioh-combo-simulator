@@ -59,8 +59,9 @@ function OpenBranch({ route, dispatch, refs }: RouteSectionProps & { refs: Refs 
   const cardSearch = useCardSearch(route.book);
   const session = route.session!;
   const draftSession = getDraftSession(route) ?? session;
-  const forkPoint = route.book?.fork?.point.description;
-  const context = { session: draftSession, searchCards: route.searchCards, cardSearch, forkPoint };
+  const forkHeading = route.book?.fork?.heading;
+  const context = { session: draftSession, searchCards: route.searchCards, cardSearch,
+    forkHeading };
   return (
     <>
       <RouteBoard session={draftSession} />

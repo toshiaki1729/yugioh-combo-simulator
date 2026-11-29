@@ -38,8 +38,9 @@ function findSearchedCard({ question, form }: Pick<ResponseCardOptionsProps, 'qu
 }
 
 /**
- * 警戒している誘発・定義のある誘発の一覧と、名前で探す欄。最後のグループ（下書きが候補を渡さない
- * もの）は、カード検索から選ぶ。どれも 1 つのラジオボタンの組として選ぶ。
+ * 下書きが渡す順に「警戒している誘発」「定義のある誘発」「確かめられない誘発」（空のものは下書きが
+ * 省く）と、いつも最後の「名前で探す」。最後のグループ（下書きが候補を渡さないもの）は、カード検索
+ * から選ぶ。どれも 1 つのラジオボタンの組として選ぶ。
  */
 export function ResponseCardOptions({ question, form, context, dispatch }:
   ResponseCardOptionsProps) {

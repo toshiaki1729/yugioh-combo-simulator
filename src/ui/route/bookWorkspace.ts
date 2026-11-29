@@ -1,16 +1,18 @@
 import { assembleCatalog } from '../../catalog/assembleCatalog';
 import {
   branchKey, type BranchId, type Catalog, type DecodeResult, type DeckVersion, type HistoricalView,
+  type NodeId,
 } from '../../core';
 import {
   BASELINE_BRANCH_ID, createRouteBook, deleteBookBranch, listBookIntroducedCardIds,
   listWarnedResponsePoints, openBookBranch, previewBookDeletion, recordBookLanding,
-  renameBookBranch, startWindowForkDraft, undoBookAction, viewBookRevision, type BookEditor,
-  type MoveDraft, type RouteBook, type WarnedResponsePoint,
+  renameBookBranch, startWindowForkDraft, undoBookAction, viewBookRevision, type BookChoicePoint,
+  type BookEditor, type MoveDraft, type RouteBook, type WarnedResponsePoint,
 } from '../../moves';
 import type { CardDb } from '../cards/useCardDb';
 import type { MadeOpening } from '../opening/openingWorkspace';
 import { branchScreenMessages as messages } from './branchScreenMessages';
+import { listBranchChoices } from './choiceForks';
 
 /** 枝を開くたびにカタログを組み立て直すための材料。warned は警戒する誘発の CID。 */
 export interface BookSources {
@@ -27,10 +29,13 @@ export interface HistoricalBranch {
   readonly actions: readonly (readonly HistoricalView[])[] | undefined;
 }
 
-/** 分岐の下書きを入力している間だけ持つ、仮の正本と分岐する時点。 */
+/** 分岐の下書きを入力している間だけ持つ、仮の正本と分岐の説明。 */
 export interface StagedFork {
   readonly editor: BookEditor;
-  readonly point: WarnedResponsePoint;
+  /** 分岐を始めたボタンの data-focus-key。分岐をやめたら、そこへフォーカスを戻す。 */
+  readonly key: string;
+  /** 入力欄の上に出す、分岐する時点か選び直す選択の説明。 */
+  readonly heading: string;
 }
 
 /** 一つのルートのすべての枝と、いま開いている枝。 */
@@ -38,13 +43,15 @@ export interface BookWorkspace {
   readonly editor: BookEditor;
   readonly sources: BookSources;
   readonly points: readonly WarnedResponsePoint[];
+  /** 開いている枝の手ごとの、記録した選択。別の選択で分岐できない選択には理由が付く。 */
+  readonly choices: ReadonlyMap<NodeId, readonly BookChoicePoint[]>;
   /** 応答できる時点を調べられなかった理由。 */
   readonly pointsProblem: string;
   /** 再生できない枝を開いたとき、その記録。編集用の盤面（editor）は前に開いた枝のまま。 */
   readonly view?: HistoricalBranch;
   readonly fork?: StagedFork;
   readonly undoProblem: string;
-  /** 分岐を始められなかった時点（focusKey）と理由。 */
+  /** 分岐を始められなかったボタン（focusKey）と理由。 */
   readonly forkProblem?: { readonly key: string; readonly reason: string };
 }
 
@@ -72,12 +79,13 @@ function findBaseDefinition(sources: BookSources) {
     .find(card => card.konamiId === konamiId);
 }
 
-/** 開いた枝を一度だけ再生し、各時点で警戒する誘発を判定する。 */
+/** 開いた枝を一度だけ再生し、各時点で警戒する誘発を判定し、各手の選択を並べる。 */
 export function createBookWorkspace(editor: BookEditor, sources: BookSources): BookWorkspace {
   const catalog = buildCatalog(sources, editor.book.deck, editor.book);
   const read = listWarnedResponsePoints(editor.book, editor.ref, sources.warned, catalog,
     sources.cardDb.getCard);
   return { editor, sources, points: read.ok ? read.value : [],
+    choices: listBranchChoices(editor, sources.cardDb.search),
     pointsProblem: read.ok ? '' : messages.pointsProblem(read.diagnostic.reason),
     undoProblem: '' };
 }
@@ -125,6 +133,15 @@ function reopenCurrent(workspace: BookWorkspace, book: RouteBook) {
   return { ...reopened, view: viewHistory(book, view.id, view.reason) };
 }
 
+/**
+ * 警戒する誘発が変わったら、開いている枝と版のまま、応答できる時点を判定し直す。新しく警戒した
+ * カードの定義も使えるように、カタログを組み直して再生する。
+ */
+export function rewarnInBook(workspace: BookWorkspace, warned: readonly number[]) {
+  const sources = { ...workspace.sources, warned };
+  return reopenCurrent({ ...workspace, sources }, workspace.editor.book);
+}
+
 /** 空の名前は分岐したときの名前に戻す。 */
 export function renameInBook(workspace: BookWorkspace, id: BranchId, name: string) {
   const renamed = renameBookBranch(workspace.editor.book, id, name);
@@ -160,7 +177,8 @@ export function startForkInBook(workspace: BookWorkspace, point: WarnedResponseP
     const forkProblem = { key: getPointKey(point), reason: started.diagnostic.reason };
     return { workspace: { ...workspace, fork: undefined, forkProblem } };
   }
-  const fork = { editor: started.value.editor, point };
+  const fork = { editor: started.value.editor, key: getPointKey(point),
+    heading: messages.forkPoint(point.description) };
   return { workspace: { ...workspace, fork, forkProblem: undefined, undoProblem: '' },
     draft: started.value.draft };
 }

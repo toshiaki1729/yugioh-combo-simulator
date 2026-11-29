@@ -6,7 +6,6 @@ import { describeDraftReason, type RowContext } from './candidateRows';
 import { describeResolvingLink } from './chainRows';
 import { ManualEditor } from './ManualEditor';
 import { canGoBack, readOpenQuestion, type DraftContext, type MoveForm } from './moveFormState';
-import { branchScreenMessages as words } from './branchScreenMessages';
 import { QuestionOptions } from './QuestionOptions';
 import { ResponseCardOptions } from './ResponseCardOptions';
 import type { RouteAction } from './routeWorkspace';
@@ -86,9 +85,7 @@ export function DraftStep({ context, form, dispatch }: DraftStepProps) {
   const placement = read.preview.automaticPlacement;
   const heading = (
     <>
-      {context.forkPoint && (
-        <p className="MoveForm-context">{words.forkPoint(context.forkPoint)}</p>
-      )}
+      {context.forkHeading && <p className="MoveForm-context">{context.forkHeading}</p>}
       {resolving && <p className="MoveForm-context">{resolving}</p>}
       {placement && <p className="MoveForm-notice">{placement}</p>}
     </>

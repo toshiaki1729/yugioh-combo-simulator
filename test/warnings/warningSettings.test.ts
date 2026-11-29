@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { createDeckWarningSetting, createWarningEnvironment, decodeDeckWarningSetting,
   decodeWarningEnvironment, deleteWarningEnvironment, getEffectiveWarnings, renameWarningEnvironment,
-  selectWarningEnvironment, setDeckWarning, setEnvironmentWarning } from '../../src/warnings';
+  resetDeckWarning, selectWarningEnvironment, setDeckWarning, setEnvironmentWarning } from '../../src/warnings';
 import { valueOf } from '../core/helpers/branchRoute';
 
 const ash = 12950, impermanence = 13631, veiler = 8933, ogre = 11708, maxx = 9455;
@@ -76,4 +76,19 @@ it('rejects malformed records, conflicting overrides and invalid edits with fiel
   expect(createWarningEnvironment('', '大会').ok).toBe(false);
   expect(setEnvironmentWarning(md, -1, true).ok).toBe(false);
   expect(setDeckWarning(empty, [md], NaN, false).ok).toBe(false);
+});
+
+it('resets a deck override without adding the opposite one, also after an environment switch', () => {
+  const environment = valueOf(setEnvironmentWarning(md, ash, true));
+  const other = valueOf(createWarningEnvironment('other', '大会'));
+  const shared = [environment, other];
+  const selected = selectWarningEnvironment(empty, environment);
+  const changed = valueOf(setDeckWarning(valueOf(setDeckWarning(selected, shared, ash, false)), shared, ogre, true));
+  expect(resetDeckWarning(changed, ash)).toEqual({ environmentId: 'md', additions: [ogre], removals: [] });
+  expect(resetDeckWarning(changed, ogre)).toEqual({ environmentId: 'md', additions: [], removals: [ash] });
+  expect(resetDeckWarning(changed, veiler)).toBe(changed);
+  // 別の環境では効かない解除も、追加に変えずに消す。
+  const switched = selectWarningEnvironment(changed, other);
+  expect(getEffectiveWarnings(resetDeckWarning(switched, ash), shared)).toEqual([ogre]);
+  expect(resetDeckWarning(switched, ash).additions).toEqual([ogre]);
 });

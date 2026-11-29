@@ -250,11 +250,15 @@ it('keeps a second reply, a branch from a branch and manual Veiler and Maxx C br
   await user.keyboard('{Enter}');
   const confirm = getRoute().getByRole('group',
     { name: 'この枝と、ここから分かれた 1 本の枝を削除します。元に戻せません。' });
-  expect(within(confirm).getByRole('button', { name: '削除する' })).toHaveFocus();
-  await tabUntil(user, 'やめる');
+  // 消す操作の確認なので「やめる」が先にあり、開いた直後の Enter は何も消さない。
+  expect(within(confirm).getByRole('button', { name: 'やめる' })).toHaveFocus();
   await user.keyboard('{Enter}');
   expect(remove).toHaveFocus();
+  expect(getTreeRows()).toHaveLength(5);
   await user.keyboard('{Enter}');
+  await user.keyboard('{Tab}');
+  expect(within(getRoute().getByRole('group', { name: /を削除します。/u }))
+    .getByRole('button', { name: '削除する' })).toHaveFocus();
   await user.keyboard('{Enter}');
   expect(getRouteStatus()).toHaveTextContent('枝を削除しました');
   expect(screen.getByRole('heading', { name: '枝', level: 3 })).toHaveFocus();

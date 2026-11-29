@@ -128,6 +128,17 @@ export function getEffectiveWarnings(setting: DeckWarningSetting,
   return [...ids];
 }
 
+/**
+ * このデッキでの追加・解除を取り消し、そのカードは環境の設定に従わせる。環境を選び直して効かなく
+ * なった追加・解除も、ほかの CID を足さずに消せる。
+ */
+export function resetDeckWarning(setting: DeckWarningSetting, konamiId: number):
+  DeckWarningSetting {
+  if (!setting.additions.includes(konamiId) && !setting.removals.includes(konamiId)) return setting;
+  return { ...setting, additions: setting.additions.filter(id => id !== konamiId),
+    removals: setting.removals.filter(id => id !== konamiId) };
+}
+
 /** 指定したカードだけ、環境との差をデッキに記録する。 */
 export function setDeckWarning(setting: DeckWarningSetting,
   environments: readonly WarningEnvironment[], konamiId: number, isWarned: boolean):
