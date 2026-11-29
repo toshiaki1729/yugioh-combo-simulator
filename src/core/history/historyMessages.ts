@@ -31,6 +31,7 @@ export const activationConditionMessages = {
 
 /** カード名が分かる場合は、その名前を理由に使う。 */
 export const historyCardMessages = {
+  'hand-activation-placement': (card: string) => `手札から${card}を発動するときは、自分の手札から自分の魔法＆罠ゾーンかフィールドゾーンに表側表示で置いてください。`,
   'description-needs-manual': (card: string) => `${card}についてプレイヤーが記述した効果や手順は、手動処理で記録してください。`,
   'description-restriction': (card: string) => `${card}の手動処理では新しい制約を追加できません。`,
   'future-set-turn': (card: string) => `${card}をセットしたターンが現在のターンより後になっています。`,
@@ -134,7 +135,7 @@ export function failNode(
   if (code === 'effect-timing-invalid' || code === 'target-occurrence-mismatch'
     || code === 'usage-limit-reached' || code === 'declaration-repeated'
     || code === 'permission-condition-unmet' || code === 'set-turn-invalid'
-    || code === 'response-source-invalid') {
+    || code === 'response-source-invalid' || code === 'hand-activation-placement') {
     status = '条件を満たさない';
   }
   const reason = messages[code](code in historyCardMessages ? cardSubject : detail, clauseKey);

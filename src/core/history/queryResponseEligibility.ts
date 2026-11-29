@@ -8,7 +8,7 @@ import type { OperationFailure } from '../operations/operationMessages';
 import { getKnownCardName } from '../state/cardProperties';
 import type { LocatedCard } from '../state/cards';
 import type { GameState } from '../state/gameState';
-import { isField } from '../state/locations';
+import { isField, matchesLocation } from '../state/locations';
 import { checkActivationConditions, isCardActivation } from './activationConditions';
 import { applyNode } from './applyNode';
 import { getHypotheticalHandCard, introduceHandCard } from './applyPremises';
@@ -21,6 +21,7 @@ import { prepareResponses, failResponse, type ResponseTrialChoices } from './res
 import { responseMessages } from './responseMessages';
 import { checkActivationTiming, getActivationSource, getRespondedLink } from './responseBinding';
 import { getExpectedUsageTransitions } from './usageRules';
+import { checkFixedHandPlacement } from './handActivationPlacement';
 
 function createQueryLink(state: GameState, source: LocatedCard, actor: Player,
   effect: EffectReference): ChainLink {
@@ -76,9 +77,11 @@ function isDefiniteRefusal(code: string, stage: RefusalStage, link: ChainLink,
     case 'invalid-link-window':
     case 'duel-ended': return stage === 'window';
     case 'effect-timing-invalid':
+    case 'hand-activation-placement':
     case 'response-source-invalid': return stage === 'timing';
     case 'usage-limit-reached': return stage === 'commit';
     case 'activation-condition-unmet': return stage === 'conditions' || stage === 'commit';
+    case 'activation-source-face-down': return stage === 'conditions';
     case 'set-turn-invalid':
     case 'future-set-turn': return stage === 'commit' && isField(link.source.location);
     case 'life-point-payment-invalid':
@@ -130,6 +133,8 @@ function checkResponseTiming(state: GameState, link: ChainLink, definition: Effe
   const timing = checkActivationTiming(state, definition, getRespondedLink(state, link),
     link.committedAt);
   if (timing) return timing;
+  const placement = checkFixedHandPlacement(rows, link, catalog);
+  if (placement) return placement;
   if (definition.domain !== 'spellTrap' || link.source.location.zone !== 'hand'
     || state.turnPlayer === link.actor) return;
   const card = catalog.cards.find(row => row.konamiId === definition.konamiId);
@@ -203,7 +208,8 @@ export function queryResponseEligibility(state: GameState, window: ResponseWindo
   const unbound = definition && findUnboundSource(board, link, definition, catalog);
   let result: TrialResult;
   if (issue) result = judgeRefusal(issue, 'window', link, unbound);
-  else if (!board.cards.some(card => card.instanceId === source.instanceId)) {
+  else if (!board.cards.some(card => card.instanceId === source.instanceId
+    && matchesLocation(card.location, source.location))) {
     const absent = failNode('source-mismatch', link.committedAt, ['source'], source.instanceId);
     result = judgeRefusal(absent, 'source', link, unbound);
   } else if (!definition) {

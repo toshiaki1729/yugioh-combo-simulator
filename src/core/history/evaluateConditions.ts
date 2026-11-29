@@ -1,4 +1,5 @@
-import type { Catalog, Condition, EffectDefinition, Selector } from '../catalog/definitions';
+import type { Catalog, Condition, EffectClause, EffectDefinition, Selector }
+  from '../catalog/definitions';
 import type { Player } from '../identifiers';
 import { checkSelector } from '../judgment/checkSelector';
 import type { Diagnostic } from '../judgment/judgment';
@@ -14,7 +15,7 @@ import { evaluateRespondedEffect } from './respondedEffect';
 type PresenceCondition = Extract<Condition, { kind: 'present' | 'absent' }>;
 type Verdict =
   | { kind: 'satisfied' }
-  | { kind: 'disproved'; selector?: Selector }
+  | { kind: 'disproved'; selector?: Selector; code?: 'activation-source-face-down' }
   | { kind: 'undecidable'; cause: 'unsupported' }
   | { kind: 'undecidable'; cause: 'hidden'; zone: Location['zone'] }
   | { kind: 'undecidable'; cause: 'fact'; finding: Diagnostic };
@@ -28,6 +29,56 @@ function combine(kind: 'all' | 'any', members: Verdict[]): Verdict {
     && member.cause !== 'unsupported') ?? members.find(member => member.kind === 'undecidable');
   if (unknown) return unknown;
   return kind === 'all' ? { kind: 'satisfied' } : { kind: 'disproved' };
+}
+
+function mustFlipSource(row: EffectClause, activation: readonly EffectClause[]) {
+  function isRequired(entry: EffectClause) {
+    return entry.isMandatory && !entry.whenOption && entry.requiresApplied === undefined;
+  }
+  if (!isRequired(row)) return false;
+  const choices = row.subjectChoice === undefined ? row.choices : activation
+    .slice(0, activation.indexOf(row) + 1).filter(isRequired).flatMap(entry => entry.choices)
+    .filter(choice => choice.key === row.subjectChoice);
+  if (!choices.length) return row.subjectChoice === undefined;
+  const [choice] = choices;
+  return choices.length === 1 && 'minimum' in choice && choice.minimum === 1
+    && choice.maximum === 1 && choice.selector.relation === 'effectSource';
+}
+
+// 裏側の発動元を指定した条件は、その条件を含む選択肢が成立するときだけ使う。
+function checkMonsterSourceFace(definition: EffectDefinition, source: LocatedCard,
+  conditions: Verdict, evaluate: (condition: Condition) => Verdict): Verdict {
+  if (definition.domain !== 'monster' && definition.domain !== 'granted') return conditions;
+  const { location } = source;
+  if (location.zone !== 'monster' && location.zone !== 'extraMonster') return conditions;
+  if (location.face !== 'down') return conditions;
+  const activation = definition.clauses.filter(row => row.phase === 'activation');
+  const flipCosts = activation.filter(row => row.capability === 'supported'
+    && row.action.kind === 'move' && row.action.cause === 'cost'
+    && row.action.reason === 'place'
+    && row.action.selector.relation === 'effectSource' && row.action.selector.face !== 'up'
+    && row.action.selector.zones.includes(location.zone) && row.action.to === location.zone
+    && row.action.destinationFace === 'up');
+  if (flipCosts.some(row => mustFlipSource(row, activation))) return conditions;
+  function evaluateException(condition: Condition): Verdict {
+    if (condition.kind === 'all' || condition.kind === 'any') {
+      const permission = combine('any', condition.conditions.map(evaluateException));
+      if (condition.kind === 'any') return permission;
+      return combine('all', [permission, evaluate(condition)]);
+    }
+    if (condition.kind === 'unsupported' || (condition.kind === 'present' && condition.minimum > 0
+      && condition.selector.relation === 'effectSource' && condition.selector.face === 'down')) {
+      return evaluate(condition);
+    }
+    return { kind: 'disproved' };
+  }
+  const permission = combine('any', definition.conditions.map(evaluateException));
+  if (permission.kind !== 'disproved') return combine('all', [conditions, permission]);
+  if (flipCosts.length || activation.some(row => row.capability === 'unsupported')) {
+    return { kind: 'undecidable', cause: 'unsupported' };
+  }
+  return { kind: 'disproved', code: 'activation-source-face-down',
+    selector: { zones: [location.zone], side: 'actor', relation: 'effectSource', face: 'up' } };
 }
 
 /** 選択範囲に、まだ記録されていない個体があり得る領域を探す。 */
@@ -68,6 +119,17 @@ export function evaluateConditions(state: GameState, catalog: Catalog,
   definition: EffectDefinition, actor: Player, source: LocatedCard,
   evaluator: string, activation?: { triggerSource?: LocatedCard | null; declaredName?: number },
 ): Verdict {
+  const { location } = source;
+  const checksSource = activation && usesResponseRules(evaluator);
+  let missingSourceFact: 'face' | 'zone' | undefined;
+  if (checksSource) {
+    const isMonster = definition.domain === 'monster' || definition.domain === 'granted';
+    const fieldSource = isMonster ? location.zone === 'monster' || location.zone === 'extraMonster'
+      : location.zone === 'spellTrap' || location.zone === 'fieldSpell';
+    const face = 'face' in location ? location.face : undefined;
+    if (!location.zone) missingSourceFact = 'zone';
+    else if (fieldSource && face !== 'up' && face !== 'down') missingSourceFact = 'face';
+  }
   function evaluate(condition: Condition): Verdict {
     if (condition.kind === 'all' || condition.kind === 'any') {
       return combine(condition.kind, condition.conditions.map(evaluate));
@@ -111,7 +173,7 @@ export function evaluateConditions(state: GameState, catalog: Catalog,
       return { kind: 'undecidable', cause: 'fact', finding: issue.diagnostic };
     }
     const checks = state.cards.map(card => checkSelector(state, selector, card, catalog, actor,
-      source, activation?.declaredName, activation?.triggerSource));
+      source, activation?.declaredName, activation?.triggerSource, missingSourceFact));
     const minimum = condition.kind === 'present' ? condition.minimum : 1;
     const confirmed = checks.filter(issue => !issue).length;
     if (confirmed >= minimum) {
@@ -128,5 +190,15 @@ export function evaluateConditions(state: GameState, catalog: Catalog,
     }
     return condition.kind === 'absent' ? { kind: 'satisfied' } : { kind: 'disproved', selector };
   }
-  return combine('all', definition.conditions.map(evaluate));
+  const conditions = combine('all', definition.conditions.map(evaluate));
+  if (conditions.kind === 'disproved') return conditions;
+  if (checksSource) {
+    if (missingSourceFact) {
+      const issue = failUnknownFact(source.instanceId, missingSourceFact,
+        ['lifecycle', 'link', 'source', 'location', missingSourceFact]);
+      return { kind: 'undecidable', cause: 'fact', finding: issue.diagnostic };
+    }
+    return checkMonsterSourceFace(definition, source, conditions, evaluate);
+  }
+  return conditions;
 }

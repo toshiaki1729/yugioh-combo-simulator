@@ -48,8 +48,10 @@ export function checkActivationConditions(state: GameState, catalog: Catalog,
       ?? (identity.kind === 'known' ? getKnownCardName(catalog, identity.konamiId) : undefined));
     const reason = activationConditionMessages.unmet(name, source.location, result.selector,
       isCardActivation(effect));
+    const at = result.code ? ['lifecycle', 'link', 'source', 'location', 'face'] : path;
     return { kind: 'disproved', status: '条件を満たさない', finding: {
-      code: 'activation-condition-unmet', detail: source.instanceId, reason, path } };
+      code: result.code ?? 'activation-condition-unmet', detail: source.instanceId,
+      reason, path: at } };
   }
   if (result.cause === 'unsupported') {
     return { kind: 'undecidable', status: '自動判定未対応', finding: {
@@ -58,7 +60,8 @@ export function checkActivationConditions(state: GameState, catalog: Catalog,
   const finding = result.cause === 'hidden' ? { code: 'activation-zone-unknown',
     detail: result.zone, reason: activationConditionMessages.hidden(result.zone), path }
     : result.finding;
-  const location = finding.path[0] === 'chain' || result.cause === 'hidden'
+  const absolute = finding.path[0] === 'chain' || finding.path[0] === 'lifecycle';
+  const location = absolute || result.cause === 'hidden'
     ? finding.path : [...path, ...finding.path];
   return { kind: 'undecidable', status: '情報不足',
     finding: nameDiagnosticCard({ ...finding, path: location }, state, catalog, options.getName) };

@@ -85,6 +85,10 @@ function buildMove(state: GameState, action: Extract<ClauseAction, { kind: 'move
     if (action.to === 'graveyard') {
       if (!card.owner) return failResponse('activation-cost-unverified');
       to = { zone: action.to, player: card.owner };
+    } else if ((action.to === 'monster' || action.to === 'extraMonster')
+      && card.location.zone === action.to && action.destinationFace === 'up'
+      && action.reason === 'place' && action.cause === 'cost') {
+      to = { ...card.location, face: 'up' } as const;
     } else if (action.to === 'spellTrap' || action.to === 'fieldSpell') {
       if (ids.length > 1 || action.destinationSide === 'other') {
         return failResponse('activation-cost-unverified');

@@ -13,6 +13,7 @@ import type { SharedFieldPins } from './bindFieldEntries';
 import { applyPremises, hasRecordedInstance } from './applyPremises';
 import { describeNegation, failNode } from './historyMessages';
 import { nameDiagnosticCard } from '../judgment/nameDiagnosticCard';
+import { checkRecordedHandPlacement } from './handActivationPlacement';
 
 /** 当時の判定に上書きせず、解決結果と再判定を呼び出し元へ返す。 */
 type AppliedNode = {
@@ -54,7 +55,17 @@ function reduceNode(state: GameState, node: ExecutableNode, catalog: Catalog,
   const resolution = advanceLifecycle(draft, node, catalog);
   if (typeof resolution === 'object') return resolution;
   const reduced = applyClauses(draft, node, catalog, resolution, intent, shared, getName);
+  const placement = checkRecordedHandPlacement(draft, node, catalog);
+  if (placement && !reduced.ok && reduced.status === '条件を満たさない') {
+    const diagnostic = nameDiagnosticCard(reduced.diagnostic, draft, catalog, getName);
+    return { ...reduced, diagnostic };
+  }
+  if (placement && placement.status !== '情報不足') return placement;
   if (!reduced.ok) return reduced;
+  if (placement && (!reduced.judgment || reduced.judgment.status === '合法')) {
+    reduced.judgment = { origin: 'recomputed', scope: 'condition', status: placement.status,
+      finding: { ...placement.diagnostic, nodeId: node.id }, evidenceIds: [] };
+  }
   const point = node.lifecycle;
   const { activationChoices, permissionSource, ...applied } = reduced;
   const finishFailure = finishLifecycle(reduced.value, node, catalog, activationChoices,
@@ -103,7 +114,8 @@ export function evaluateNode(state: GameState, node: ExecutableNode, catalog: Ca
   const diagnostic = nameDiagnosticCard(result.diagnostic, state, catalog, getName);
   let scope: Judgment['scope'] = diagnostic.clauseKey || diagnostic.code === 'definition-missing'
     ? 'clause' : 'invariant';
-  if (diagnostic.code === 'activation-condition-unmet') scope = 'condition';
+  if (['activation-condition-unmet', 'activation-source-face-down', 'hand-activation-placement']
+    .includes(diagnostic.code)) scope = 'condition';
   return { ...result, diagnostic, judgment: { origin: 'recomputed', status, scope,
     finding: diagnostic, evidenceIds: [] } };
 }

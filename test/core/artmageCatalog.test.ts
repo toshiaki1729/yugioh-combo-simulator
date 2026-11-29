@@ -566,12 +566,14 @@ it.each([
   const ref = reference(sourceId, zone === 'monster' ? 'on-summon' : 'declare-and-search');
   // 発動元の比較だけを試すため、先行リンクには発動コストのないテスト用の効果を使う。
   const flip = field.zone === 'fieldSpell' && face === 'down';
+  const conditions = zone === 'monster' && face === 'down' ? [{ kind: 'present', minimum: 1,
+    selector: { side: 'actor', zones: ['monster'], face: 'down', relation: 'effectSource' } }] : [];
   const flipClause = { key: 'flip', phase: 'activation', isMandatory: true, choices: [], evidenceId: 'qa-191',
     capability: 'supported', action: { kind: 'move', reason: 'place', cause: 'rule', to: 'fieldSpell',
       selector: { side: 'actor', zones: ['fieldSpell'], relation: 'effectSource' } } };
   const definitions = valueOf(decodeCatalog({ ...catalog, cards: catalog.cards.map(card => card.konamiId !== sourceId ? card
     : { ...card, effects: card.effects.map(effect => effect.effectKey !== ref.effectKey ? effect : {
-      ...effect, usage: [], conditions: [], clauses: flip ? [flipClause] : [], timing: { phases: ['main1'], opportunity: 'open' } }) }) }));
+      ...effect, usage: [], conditions, clauses: flip ? [flipClause] : [], timing: { phases: ['main1'], opportunity: 'open' } }) }) }));
   const first = activateEffect(placed, placed.cards[0], ref, 'field-source', flip ? [
     clause('flip', 'activation', move(placed.cards[0], { ...field, face: 'up' }, 'place', 'rule'))] : []);
   const pending = valueOf(applyNode(placed, { ...first, usageTransitions: [] }, definitions));

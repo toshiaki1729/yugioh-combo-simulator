@@ -6,6 +6,8 @@ import {
 } from '../state/locations';
 
 const facts: Record<string, string> = {
+  zone: 'カードの所在',
+  handActivationSource: '手札を離れたカードと発動したカードが同じ 1 枚かどうか',
   side: 'どちらのプレイヤーの側にあるか', face: '表側か裏側か', konamiIds: 'カード名',
   kinds: 'カードの種類', monsterTypes: 'モンスターの種類', hasCompleteMonsterTypes: 'モンスターの種類',
   archetypes: '属するテーマ', race: '種族', attribute: '属性', level: 'レベル', rank: 'ランク',

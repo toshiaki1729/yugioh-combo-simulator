@@ -64,14 +64,17 @@ function checkIdentity(selector: Selector, identity: CardIdentity, state: GameSt
 export function checkSelector(state: GameState, selector: Selector,
   card: LocatedCard & { identity: CardIdentity },
   catalog: Catalog, actor?: Player, source?: LocatedCard, declaredName?: number,
-  triggerSource?: LocatedCard | null) {
+  triggerSource?: LocatedCard | null, missingSourceFact?: 'zone' | 'face') {
   const { location, identity, instanceId } = card;
   const checks: [string, boolean | undefined][] = [];
-  checks.push(['zone', selector.zones.includes(location.zone)]);
+  const isSource = instanceId === source?.instanceId;
+  const isZoneUnknown = isSource && missingSourceFact === 'zone';
+  checks.push(['zone', isZoneUnknown ? undefined : selector.zones.includes(location.zone)]);
   if (selector.forEffectNegation) {
     const monsterZone = location.zone === 'monster' || location.zone === 'extraMonster';
-    checks.push(['negation', monsterZone && !state.negatedEffects.some(({ occurrence }) =>
-      occurrence.instanceId === instanceId && occurrence.occurrenceId === location.occurrenceId)]);
+    checks.push(['negation', isZoneUnknown ? undefined : monsterZone && !state.negatedEffects.some(
+      ({ occurrence }) => occurrence.instanceId === instanceId
+        && occurrence.occurrenceId === location.occurrenceId)]);
   }
   let side: Player | null | undefined;
   if (isField(location)) side = location.controller;
@@ -85,7 +88,8 @@ export function checkSelector(state: GameState, selector: Selector,
       : undefined]);
   }
   if (selector.face) {
-    checks.push(['face', 'face' in location ? location.face === selector.face : undefined]);
+    const hasFace = !(isSource && missingSourceFact === 'face') && 'face' in location;
+    checks.push(['face', hasFace ? location.face === selector.face : undefined]);
   }
   let identitySelector = selector;
   if (selector.relation === 'declaredName' && declaredName !== undefined) {
@@ -98,9 +102,10 @@ export function checkSelector(state: GameState, selector: Selector,
       && (!isField(source.location) || (isField(location)
         && location.occurrenceId === source.location.occurrenceId))]);
   } else if (selector.relation === 'itsMaterial') {
-    checks.push(['effectSource', source && isField(source.location) && location.zone === 'material'
-      && location.host.instanceId === source.instanceId
-      && location.host.occurrenceId === source.location.occurrenceId]);
+    const matchesHost = source && location.zone === 'material'
+      && location.host.instanceId === source.instanceId;
+    checks.push(['effectSource', matchesHost && (missingSourceFact === 'zone' ? undefined
+      : isField(source.location) && location.host.occurrenceId === source.location.occurrenceId)]);
   } else if (selector.relation === 'triggerSource') {
     const matches = triggerSource === undefined ? undefined : !!triggerSource
       && instanceId === triggerSource.instanceId && (isField(triggerSource.location)
