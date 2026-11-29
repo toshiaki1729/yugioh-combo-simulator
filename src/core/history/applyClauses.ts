@@ -28,7 +28,7 @@ import { usesResponseRules, type ClauseOutcome, type ExecutableNode } from './hi
 import { describeAppliedClause, failNode, matchesNegationReason } from './historyMessages';
 import { getActivationSource, matchesPresence } from './responseBinding';
 import { getConfirmedSetViewer } from './searchResults';
-import { getMaterialCleanup } from './materialCleanup';
+import { getRuleCleanup } from './materialCleanup';
 import { getClauseBinding } from './bindingReferences';
 
 function checkClause(node: ExecutableNode, index: number,
@@ -70,7 +70,7 @@ function checkClause(node: ExecutableNode, index: number,
 function applyClauseOperations(state: GameState, node: ExecutableNode, index: number,
   catalog: Catalog, entry: EffectClause | undefined, before: GameState['cards'],
   entries: FieldEntryContext | undefined, moves: ClauseOutcome['operations'],
-  binding: ReturnType<typeof startBinding>, cleanup: ReturnType<typeof getMaterialCleanup>,
+  binding: ReturnType<typeof startBinding>, cleanup: ReturnType<typeof getRuleCleanup>,
   origins?: readonly RecordedChoice[], link?: ChainLink, declaredName?: number) {
   const clause = node.clauses[index];
   const respondedLink = link && binding.respondedLink;
@@ -105,7 +105,7 @@ function applyClauseOperations(state: GameState, node: ExecutableNode, index: nu
     const grantsSetTurnActivation = action?.kind === 'move' && action.reason === 'place'
       && action.cause === 'effect' && action.grantsSetTurnActivation;
     const frame = { actor: node.actor, nodeId: node.id, phase: clause.phase,
-      grantsSetTurnActivation,
+      grantsSetTurnActivation, evaluator: node.versions.evaluator,
       confirmedViewer: getConfirmedSetViewer(operation, moves, node.versions.evaluator) };
     const failure = applyOperation(state, operation, catalog, link, frame, before,
       !!entries, entries);
@@ -130,7 +130,7 @@ function prepareClauses(state: GameState, node: ExecutableNode, catalog: Catalog
     ? binding.conditions.judgment : undefined;
   for (const [index, clause] of node.clauses.entries()) {
     const { definition, entry, link } = getClauseBinding(clause, binding, catalog);
-    const cleanup = getMaterialCleanup(node, index, entry);
+    const cleanup = getRuleCleanup(node, index, entry);
     const failure = checkClause(node, index, definition, entry, binding.phase, resolution)
       ?? bindOutcome(node, index, binding, definition, entry, cleanup, resolution);
     if (failure) return failure;

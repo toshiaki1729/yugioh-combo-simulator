@@ -1,4 +1,4 @@
-import { getCandidates, getRespondedLink, readCardProperties,
+import { buildActivationPlacement, getCandidates, getRespondedLink, readCardProperties,
   type ClauseAction, type ClauseOutcome, type EffectClause,
   type FieldPlacement, type GameState, type InstanceId, type Location, type RecordedChoice,
   type Selector } from '../core';
@@ -89,7 +89,9 @@ function* buildMove(frame: EffectFrame, entry: Entry, card: Card,
     return [{ kind: 'move', card: locate(card), reason, cause, to, placementEffect: {
       effect: pinEffect(frame.effect), clauseKey: entry.key, actor: frame.actor } }];
   }
-  return [{ kind: 'move', card: locate(card), reason, cause, to }];
+  const move = { kind: 'move', card: locate(card), reason, cause, to } as const;
+  if (activation && frame.link) return buildActivationPlacement(frame.state, frame.link, move);
+  return [move];
 }
 
 /** 公開先と、抽選結果から判明した個体を記録する。 */

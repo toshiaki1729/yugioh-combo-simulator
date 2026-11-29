@@ -29,6 +29,8 @@ export { getDeckRemoval, readClausePrerequisite, canRecordFailure, getConfirmedS
 export { getActivationSource, getRespondedLink, matchesPresence } from './history/responseBinding';
 export { matchActivationTiming } from './history/responseBinding';
 export { findEffectDefinition } from './operations/effectPlacement';
+export { buildActivationPlacement, findFieldSpellReplacement }
+  from './operations/fieldSpellReplacement';
 export { applyOperation, checkRemainingMaterials } from './operations/applyOperations';
 export { getFieldEntryRequirements } from './operations/fieldEntry';
 export { matchesRecord } from './decoding/recordEquality';

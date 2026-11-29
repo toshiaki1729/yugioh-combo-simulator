@@ -3,6 +3,7 @@ import type { InstanceId } from '../identifiers';
 import type { LocatedCard } from '../state/cards';
 import type { GameState } from '../state/gameState';
 import { applyOperation } from '../operations/applyOperations';
+import { buildActivationPlacement } from '../operations/fieldSpellReplacement';
 import type { ClauseOutcome } from './history';
 import type { ChainLink, RecordedChoice } from './chain';
 import { checkSelectedCard } from './selectedCard';
@@ -62,7 +63,7 @@ function placeCard(state: GameState, link: ChainLink, source: LocatedCard,
   }
   const occupied = state.cards.map(card => card.location)
     .filter(location => location.zone === zone && location.player === actor);
-  if (zone === 'fieldSpell') return occupied.length ? undefined : { ...placement, zone };
+  if (zone === 'fieldSpell') return { ...placement, zone };
   for (let slot = 0; slot < SPELL_TRAP_ZONE_COUNT; slot++) {
     if (!occupied.some(location => 'slot' in location && location.slot === slot)) {
       return { ...placement, zone, slot };
@@ -96,8 +97,8 @@ function buildMove(state: GameState, action: Extract<ClauseAction, { kind: 'move
       to = placeCard(state, link, subject, action.to);
       if (!to) return failResponse('activation-slot-missing');
     } else return failResponse('activation-cost-unverified');
-    operations.push({ kind: 'move', reason: action.reason, cause: action.cause,
-      card: subject, to });
+    operations.push(...buildActivationPlacement(state, link, { kind: 'move', reason: action.reason,
+      cause: action.cause, card: subject, to }));
   }
   return { ok: true, operations } as const;
 }

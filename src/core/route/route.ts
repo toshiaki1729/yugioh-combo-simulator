@@ -37,6 +37,8 @@ export interface Landing {
   viewer?: Player;
   /** 自分の裏側のエクストラデッキの枚数。旧版の記録では不明。 */
   faceDownExtraCount?: number;
+  /** 初手の後で相手が引いた枚数。集計前の着地点には存在しない。 */
+  opponentDrawCount?: number;
   cards: readonly LandingCard[];
   usages: GameState['usages'];
   declarations: GameState['declarations'];

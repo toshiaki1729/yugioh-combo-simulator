@@ -1,4 +1,4 @@
-import type { ClauseOutcome, GameState, Location, Selector } from '../core';
+import type { ClauseOutcome, GameState, Location, Player, Selector } from '../core';
 import { buildReveal, pickPlayer } from './draftActions';
 import { pickDeckResult } from './draftDeckTop';
 import { pickDestination, pickFace, pickHost, pickPlacement } from './draftPlacement';
@@ -100,7 +100,8 @@ function* summonCard(frame: ManualFrame): Walk<Operation> {
 }
 
 /** 次に選んだ一操作の引数を、そこまでの操作を適用した盤面から組み立てる。 */
-export function* buildManualOperation(frame: ManualFrame, kind: Kind): Walk<Operation> {
+export function* buildManualOperation(frame: ManualFrame, kind: Kind, drawPlayer: Player):
+  Walk<Operation> {
   switch (kind) {
     case 'move': return yield* moveCard(frame);
     case 'summon': return yield* summonCard(frame);
@@ -116,8 +117,8 @@ export function* buildManualOperation(frame: ManualFrame, kind: Kind): Walk<Oper
         to: yield* pickDestination(frame, card, zone, card.owner) };
     }
     case 'reveal': return (yield* buildReveal(frame, yield* chooseCard(frame)))[0];
-    case 'draw': return { kind, player: frame.actor,
-      results: [yield* pickDeckResult(frame, kind)] };
+    case 'draw': return { kind, player: drawPlayer,
+      results: [yield* pickDeckResult(frame, kind, undefined, drawPlayer)] };
     case 'banishTop': return { kind, player: frame.actor, face: yield* pickFace(frame),
       results: [yield* pickDeckResult(frame, kind)] };
     case 'shuffle': return { kind, player: yield* pickPlayer(frame), outcome: 'unknown' };

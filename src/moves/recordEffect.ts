@@ -1,5 +1,5 @@
 import { classifyLinkResolution, findEffectDefinition, getExpectedUsageTransitions,
-  isCardActivation,
+  findFieldSpellReplacement, isCardActivation,
   type Catalog, type ChainLink, type ClauseOutcome, type ExecutableNode, type GameState,
   type EffectDefinition, type LifecyclePoint, type NodeId,
   type UsageTransition } from '../core';
@@ -94,13 +94,27 @@ export function summarizeDefinedEffect(frame: EffectFrame, clauses: ClauseOutcom
   const { effect, phase } = frame;
   const label = effect.printedLabel;
   if (isCardActivation(effect)) {
-    return phase === 'activation' ? moveMessages.activateCard(name, label)
+    return phase === 'activation' ? summarizeCardActivation(frame, frame.link!,
+      clauses.map(row => row.operations), name)
       : moveMessages.resolveCard(name, label);
   }
   if (phase === 'activation') {
     return moveMessages.activate(name, frame.manual.needsNotes ? null : label);
   }
   return summarizeResolution(frame, clauses, moveMessages.resolve(name, label));
+}
+
+/** カードの発動に伴って墓地へ送ったフィールド魔法も、手順の要約に残す。 */
+export function summarizeCardActivation(frame: DraftFrame, link: ChainLink,
+  groups: readonly ClauseOutcome['operations'][], name: string) {
+  const summary = moveMessages.activateCard(name, link.effect.printedLabel);
+  for (const operations of groups) {
+    const send = findFieldSpellReplacement(link, operations);
+    if (!send) continue;
+    const old = frame.state.cards.find(card => card.instanceId === send.card.instanceId)!;
+    return moveMessages.fieldSpellSent(getBoardCardName(frame.session, old.identity)) + summary;
+  }
+  return summary;
 }
 
 /** 解決時に実際に手札に加えた個体を、その名前で示す。 */

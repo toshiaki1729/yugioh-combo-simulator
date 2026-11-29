@@ -9,7 +9,7 @@ import type { ReplayedBranch } from './replayBranch';
 import type { BaselineReference, Landing, LandingCard } from './route';
 import { DEFAULT_LANDING_VIEWER } from './route';
 import { describeAttributePremise, routeMessages } from './routeMessages';
-import type { ExecutableNode } from '../history/history';
+import { usesResponseRules, type ExecutableNode } from '../history/history';
 
 function projectCards(state: GameState, catalog: Catalog, viewer: Player,
   getCardName?: (konamiId: number) => string | undefined) {
@@ -84,6 +84,10 @@ export function projectLanding({ state, branch, path }: ReplayedBranch, baseline
   getCardName?: (konamiId: number) => string | undefined) {
   const cards = projectCards(state, catalog, viewer, getCardName);
   const manualNodeIds = collectManualNodeIds(path);
+  const countsDraws = path.some(node => usesResponseRules(node.versions.evaluator));
+  const opponentDrawCount = path.flatMap(node => node.clauses).flatMap(clause => clause.operations)
+    .reduce((count, op) => count + (op.kind === 'draw' && op.player === 'opponent'
+      ? op.results.length : 0), 0);
   const unresolved = new Set([...branch.notes?.unresolved ?? [], ...collectPathConditions(path)]);
   // 比較に含めるのは消費した回数だけ。解決待ちのリンクの仮押さえは盤面に残す。
   const usages = state.usages.filter(usage => usage.consumed > 0)
@@ -91,6 +95,7 @@ export function projectLanding({ state, branch, path }: ReplayedBranch, baseline
   const faceDownExtraCount = state.cards.filter(({ location }) => location.zone === 'extra'
     && location.face === 'down' && location.player === 'self').length;
   return { viewer, cards, faceDownExtraCount, usages, declarations: state.declarations,
+    ...(countsDraws && { opponentDrawCount }),
     restrictions: getActiveRestrictions(state), negatedEffects: state.negatedEffects, manualNodeIds,
     interruptionDetails: branch.notes?.interruptionDetails ?? [], unresolved: [...unresolved],
     ...(branch.notes?.stopReason !== undefined && { stopReason: branch.notes.stopReason }),

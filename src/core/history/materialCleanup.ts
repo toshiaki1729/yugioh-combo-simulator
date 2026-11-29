@@ -1,10 +1,24 @@
 import type { EffectClause } from '../catalog/definitions';
 import type { ClauseOutcome, ExecutableNode } from './history';
+import { usesResponseRules } from './history';
+import { findFieldSpellReplacement } from '../operations/fieldSpellReplacement';
+import { isActivationPlacement } from './activationConditions';
 
 type Operation = ClauseOutcome['operations'][number];
 
 /** 評価器 4 から、選んだ素材と、その素材に付いていたカードの移動を区別する。 */
 export const materialRuleVersion = 4;
+
+/** 発動や召喚で付随するルール処理を、定義が指定した操作の枚数から除く。 */
+export function getRuleCleanup(node: ExecutableNode, index: number, entry?: EffectClause) {
+  const cleanup = getMaterialCleanup(node, index, entry);
+  if (usesResponseRules(node.versions.evaluator) && node.lifecycle.kind === 'activate'
+    && entry && isActivationPlacement(entry)) {
+    const send = findFieldSpellReplacement(node.lifecycle.link, node.clauses[index].operations);
+    if (send) cleanup.add(send);
+  }
+  return cleanup;
+}
 
 /** 召喚の直前に、その素材の登場に付いているカードだけをルールで墓地へ送れる。 */
 export function getMaterialCleanup(node: ExecutableNode, index: number, entry?: EffectClause) {

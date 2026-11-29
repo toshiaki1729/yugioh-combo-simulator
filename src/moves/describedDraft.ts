@@ -1,4 +1,5 @@
-import { classifyLinkResolution, describeNegation, describePlayerEffect, type ChainLink,
+import { buildActivationPlacement, classifyLinkResolution, describeNegation, describePlayerEffect,
+  type ChainLink,
   type ChainState, type ClauseOutcome, type LifecyclePoint } from '../core';
 import { getBoardCardName } from './board';
 import { pickPlacement } from './draftPlacement';
@@ -11,7 +12,8 @@ import { listVocabulary, type ManualFrame } from './manualOperations';
 import { summarizeManual } from './manualSummary';
 import { moveMessages } from './moveMessages';
 import { getSetZone } from './procedureChoices';
-import { closeChain, openLink, passWindow, type ActionRecording } from './recordEffect';
+import { closeChain, openLink, passWindow, summarizeCardActivation, type ActionRecording }
+  from './recordEffect';
 import type { StepContext } from './routeSession';
 
 type Request = Extract<DraftRequest, { kind: 'manualActivation' | 'manualProcedure' }>;
@@ -85,9 +87,9 @@ export function* walkDescribedStart(frame: DraftFrame, request: Request,
     const zone = getSetZone(frame.session, card);
     const to = yield* pickPlacement(scope, card, [zone], actor, 'up', [], true);
     const placement = { kind: 'move', card: source, cause: 'rule', reason: 'place', to } as const;
-    yield* startManualPreview(scope).append([placement]);
+    yield* startManualPreview(scope).append(buildActivationPlacement(frame.state, link, placement));
   }
-  const summary = isCard ? moveMessages.activateCard(name, effect.printedLabel)
+  const summary = isCard ? summarizeCardActivation(frame, link, [frame.operations], name)
     : moveMessages.activate(name, null);
   return yield* recordDescribed(scope, lifecycle, recording, summary);
 }

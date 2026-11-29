@@ -51,7 +51,9 @@ export function* walkManualList(frame: ManualFrame,
   const { operations } = preview;
   while (true) {
     frame.legend = legend;
-    const candidates: { id: string; label: string }[] = listVocabulary(messages.kinds);
+    const candidates: { id: string; label: string }[] = listVocabulary(messages.kinds)
+      .flatMap(row => row.id === 'draw' ? [row, { id: 'opponentDraw',
+        label: messages.chooseOpponentDraw }] : [row]);
     candidates.push({ id: 'finish', label: messages.finish });
     if (frame.phase === 'resolution') candidates.push({ id: 'failed', label: messages.failed });
     if (operations.length) candidates.push({ id: 'remove', label: messages.remove });
@@ -77,9 +79,11 @@ export function* walkManualList(frame: ManualFrame,
     }
     if (id === 'remove') preview.remove();
     else {
-      const kind = listVocabulary(messages.kinds).find(row => row.id === id)!.id;
+      const kind = id === 'opponentDraw' ? 'draw'
+        : listVocabulary(messages.kinds).find(row => row.id === id)!.id;
       frame.legend = { ...legend, action: kind, byHand: true };
-      yield* preview.append([yield* buildManualOperation(frame, kind)]);
+      yield* preview.append([yield* buildManualOperation(frame, kind,
+        id === 'opponentDraw' ? 'opponent' : 'self')]);
     }
   }
 }

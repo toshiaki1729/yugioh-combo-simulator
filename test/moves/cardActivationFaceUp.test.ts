@@ -1,5 +1,7 @@
 import { expect, it } from 'vitest';
 import type { InstanceId } from '../../src/core';
+import { applyNode, applyOperations, introduceHandCard } from '../../src/core';
+import { valueOf } from '../core/helpers/branchRoute';
 import { answerMoveDraft, backMoveDraft, commitMoveDraft, isCardActivationLink, readMoveDraft,
   startMoveDraft, type RouteSession } from '../../src/moves';
 import { moveMessages } from '../../src/moves/moveMessages';
@@ -8,6 +10,7 @@ import { academy, burnish, medius } from '../fixtures/routes/artmageScenario';
 import { clause, definition, question, select, withEffects } from './draftScene';
 import { instance, play } from './routeChoices';
 import { scene } from './scene';
+import { confirm } from './chainScene';
 
 const academyFaceUp = { code: 'card-activation-face-up', status: 'ルール上不可能',
   reason: '「神芸学都アルトメギア」はすでに場に表側表示で存在するため、発動できません。' };
@@ -70,15 +73,78 @@ it('refuses the card activation of Academy face-up in the Field Zone before any 
     .toBeUndefined();
 });
 
-it('does not refuse another copy in the hand while one is face-up on the field', () => {
-  const start = artmageRoute();
+it('replaces a face-up Academy with the second copy from hand', () => {
+  const base = artmageRoute();
+  const negation = definition([clause('negate', { kind: 'negateActivation', link: 'respondedLink' },
+    { phase: 'resolution', evidenceId: catalog.evidence[0].id })],
+    { timing: { opportunity: 'linkResponse', phases: ['main1'] } });
+  const start = { ...base, catalog: { ...catalog, cards: [...catalog.cards,
+    { ...scene().catalog.cards.find(card => card.konamiId === 90001)!, effects: [negation] }] } };
   const { ready } = activateAcademy(start, instance(start, academy, 1));
   const other = instance(ready, academy, 2);
   const { candidate, draft } = chooseEffect(ready, other, 'activate-field-spell');
   expect(candidate.isCardActivation).toBe(true);
   expect(candidate.diagnostic).toBeUndefined();
   const read = readMoveDraft(ready, draft);
-  if (read.kind === 'refusal') expect(read.diagnostic.code).not.toBe('card-activation-face-up');
+  expect(read).toMatchObject({ kind: 'complete', preview: { operations: [
+    { kind: 'move', cause: 'rule', reason: 'send', card: { instanceId: instance(ready, academy, 1) },
+      to: { zone: 'graveyard', player: 'self' } },
+    { kind: 'move', cause: 'rule', reason: 'place', card: { instanceId: other },
+      to: { zone: 'fieldSpell', player: 'self', face: 'up' } },
+  ] } });
+  const active = confirm(ready, draft);
+  const replaced = active.nodes.at(-1)!;
+  expect(replaced.historical.summary).toBe('フィールドゾーンの神芸学都アルトメギアをルールで墓地へ送りました。神芸学都アルトメギアを発動しました。');
+  expect(replaced.executable.clauses[0].operations).toEqual(read.preview.operations);
+  const before = valueOf(applyNode(ready.state, active.nodes.at(-2)!.executable, catalog, 'replay'));
+  const snapshot = structuredClone(before);
+  const node = replaced.executable;
+  const [send, place] = node.clauses[0].operations;
+  if (place.kind !== 'move' || place.cause !== 'rule' || place.reason !== 'place'
+    || place.to.zone !== 'fieldSpell' || send.kind !== 'move'
+    || send.card.location.zone !== 'fieldSpell') throw Error('Expected replacement');
+  const conflicting = { ...place, to: { ...place.to, occurrenceId: send.card.location.occurrenceId } };
+  for (const operations of [[place], [send, conflicting], [place, send]]) {
+    const clauses = [{ ...node.clauses[0], operations }, ...node.clauses.slice(1)];
+    expect(applyNode(before, { ...node, clauses }, catalog, 'commit').ok).toBe(false);
+    expect(before).toEqual(snapshot);
+  }
+  expect(applyNode(before, { ...node, versions: { ...node.versions, evaluator: '5' } }, catalog,
+    'replay').ok).toBe(false);
+  const response = play(active, { kind: 'activation', source: instance(active, 90001) },
+    { effect: negation.effectKey });
+  const negated = play(response, { kind: 'resolution' });
+  expect(negated.state.chain!.links[0].status).toBe('activationNegated');
+  const resolved = play(negated, { kind: 'resolution' });
+  expect(resolved.state.cards.find(card => card.instanceId === instance(ready, academy, 1))?.location)
+    .toEqual({ zone: 'graveyard', player: 'self' });
+});
+
+it.each(['up', 'down'] as const)('replaces a %s Academy in a player-described activation and preserves the opposing Field Zone', face => {
+  const base = scene([academy, 90004, burnish, medius, 90001]);
+  const start = { ...base, catalog: { ...catalog, cards: [...catalog.cards,
+    base.catalog.cards.find(row => row.konamiId === 90004)!] },
+    getCard: (cid: number) => cid === academy ? { ...base.getCard(90004)!, konamiId: cid,
+      name: '神芸学都アルトメギア' } : base.getCard(cid) };
+  const opponent = { instanceId: 'instance:opposing-field', owner: 'opponent',
+    identity: { kind: 'known', konamiId: academy }, location: { zone: 'hand', player: 'opponent' } } as const;
+  introduceHandCard(start.state, opponent);
+  const oppositeZone = { zone: 'fieldSpell', player: 'opponent', controller: 'opponent',
+    occurrenceId: 'occurrence:opposing-field', position: 'spellTrap', face: 'up' } as const;
+  const state = valueOf(applyOperations(start.state, [{ kind: 'move', reason: 'place', cause: 'rule',
+    card: opponent, to: oppositeZone }], { catalog, nodeId: 'node:setup' }));
+  const source = instance(start, academy);
+  const ready = face === 'up' ? activateAcademy({ ...start, state }, source).ready
+    : play({ ...start, state }, { kind: 'procedure', procedure: 'spellTrapSet' }, { source });
+  const next = play(ready, { kind: 'manualActivation', source: instance(start, 90004),
+    description: { domain: 'spellTrap', activation: 'stayOnField' } });
+  const record = next.nodes.at(-1)!;
+  expect(record.executable.clauses[0].operations).toMatchObject([
+    { cause: 'rule', reason: 'send', card: { instanceId: source, location: { face } }, to: { zone: 'graveyard' } },
+    { cause: 'rule', reason: 'place', to: { zone: 'fieldSpell', player: 'self', face: 'up' } },
+  ]);
+  expect(record.historical.summary).toBe('フィールドゾーンの神芸学都アルトメギアをルールで墓地へ送りました。フィールド魔法を発動しました。');
+  expect(next.state.cards.find(card => card.instanceId === opponent.instanceId)?.location).toEqual(oppositeZone);
 });
 
 it('activates a Set Burnish from the Set and refuses it once it is face-up', () => {

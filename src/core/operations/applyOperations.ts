@@ -33,6 +33,7 @@ export interface OperationContext {
   nodeId: NodeId;
   path?: Diagnostic['path'];
   actor?: Player;
+  evaluator?: string;
   phase?: ClauseOutcome['phase'];
   activation?: Extract<LifecyclePoint, { kind: 'activate' }>;
 }
@@ -111,7 +112,7 @@ function reduceOperation(state: GameState, operation: RecordedOperation, catalog
   const actor = context?.actor ?? link?.actor;
   switch (operation.kind) {
     case 'shuffle': return applyShuffle(state, operation);
-    case 'draw': return applyDraw(state, operation, catalog, actor);
+    case 'draw': return applyDraw(state, operation, catalog, actor, context?.evaluator);
     case 'banishTop': return applyBanishTop(state, operation, catalog, actor);
     case 'move': return relocateCard(state, operation.card, operation.to, operation.reason, catalog,
       { ...operation, link, actor: actor ?? state.turnPlayer,

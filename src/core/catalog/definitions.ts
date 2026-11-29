@@ -122,7 +122,8 @@ export type ClauseAction =
       & SummonSpecification<'effect'>)
   | { kind: 'attach' | 'detach'; selector: Selector }
   | { kind: 'reveal'; selector: Selector; recipient?: 'actor' | 'other' }
-  | { kind: 'draw' | 'banishTop'; count: number }
+  | { kind: 'draw'; count: number; recipient?: 'actor' | 'other' }
+  | { kind: 'banishTop'; count: number }
   | { kind: 'choose' | 'declareName' }
   | { kind: 'shuffle'; ruleDeck?: 'actor' | 'other' }
   | { kind: 'negateActivation' | 'negateEffect'; link?: 'respondedLink' }

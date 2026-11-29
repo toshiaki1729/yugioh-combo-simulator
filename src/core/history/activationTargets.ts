@@ -190,6 +190,15 @@ export function checkBoundOperations(node: ExecutableNode, index: number, catalo
   for (const [offset, operation] of node.clauses[index].operations.entries()) {
     if (cleanup.has(operation)) continue;
     const path = ['clauses', index, 'operations', offset];
+    if (usesResponseRules(node.versions.evaluator) && entry.capability === 'supported'
+      && entry.action.kind === 'draw' && operation.kind === 'draw') {
+      const recipient = operation.player === node.actor ? 'actor' : 'other';
+      const unbound = entry.subjectChoice && operation.results.some(result =>
+        result.kind === 'unknown' && !result.candidates.length);
+      if (recipient !== (entry.action.recipient ?? 'actor') || unbound) {
+        return failNode('clause-operation-invalid', node.id, path, entry.key, entry.key);
+      }
+    }
     if (entry.capability === 'supported' && !matchesRecordedAction(
       entry.action, operation, node.actor, catalog, definition, entry.key, respondedLink)) {
       return failNode('clause-operation-invalid', node.id, path, entry.key, entry.key);

@@ -188,12 +188,12 @@ it('records a specified and an unknown draw by manual processing (S14)', async (
   const user = userEvent.setup();
   render(<Harness session={scene(undefined, [90008, 90001, 90002])} />);
   await startManual(user, 'チェーンを作らない手順として記録する', '下級手札・1 枚目');
-  await answerWithKeyboard(user, 'ドローする');
+  await answerWithKeyboard(user, '自分がドローする');
   expect(getLegend()).toBe('引いたカードの記録方法を選んでください');
   await answerWithKeyboard(user, '引いたカードを指定する');
   expect(getLegend()).toBe('引いたカードを選んでください');
   await answerWithKeyboard(user, '振り子');
-  await answerWithKeyboard(user, 'ドローする');
+  await answerWithKeyboard(user, '自分がドローする');
   await answerWithKeyboard(user, '不明のままにする');
   expect(getOperations()).toEqual(['1 枚ドローする: 振り子', '1 枚ドローする: 不明なカード']);
   await finishOperations(user);
@@ -203,6 +203,24 @@ it('records a specified and an unknown draw by manual processing (S14)', async (
   expect(getMoveLabels()).toEqual(['手動処理']);
   expect(getZoneRows('手札')).toEqual(expect.arrayContaining(['振り子', '不明なカード']));
   expect(getDeckCount()).toMatch(/^残り 1 枚/u);
+});
+
+it('chooses the opponent as the drawing player by keyboard and announces the recorded move', async () => {
+  const user = userEvent.setup();
+  render(<Harness session={scene()} />);
+  await startManual(user, 'チェーンを作らない手順として記録する', '下級手札・1 枚目');
+  const option = getRoute().getByRole('radio', { name: '相手がドローする' });
+  expect(option).not.toBeChecked();
+  await chooseRadio(user, '相手がドローする');
+  expect(option).toBeChecked();
+  expect(option).toHaveFocus();
+  await tabUntil(user, '次へ');
+  await user.keyboard('{Enter}');
+  expect(getOperations()).toHaveLength(1);
+  await finishOperations(user);
+  await writeNotes(user, '相手が 1 枚引きました。', '本文のとおりです。');
+  await commitWithKeyboard(user);
+  expect(getMoveSummaries()).toEqual(['相手が 1 枚ドローしました。']);
 });
 
 it('refuses a 「使わない」 card and a second Normal Summon, and removes the last operation',
@@ -299,7 +317,7 @@ it('groups the unknown deck cards after an unknown draw and filters a long list 
     const user = userEvent.setup();
     render(<Harness session={partialScene()} />);
     await startManual(user, 'チェーンを作らない手順として記録する', '下級手札');
-    await answerWithKeyboard(user, 'ドローする');
+    await answerWithKeyboard(user, '自分がドローする');
     await answerWithKeyboard(user, '不明のままにする');
     await answerWithKeyboard(user, 'カードを移動する');
     await answerWithKeyboard(user, '墓地へ送る');

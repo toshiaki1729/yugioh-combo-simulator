@@ -32,7 +32,8 @@ export function summarizeManual(frame: DraftFrame, clauses: ClauseOutcome[], fal
       }
       case 'attach': return messages.attach(name(op.card.instanceId), name(op.host.instanceId));
       case 'detach': return messages.detach(name(op.host.instanceId), name(op.material));
-      case 'draw': return messages.draw(op.results.length);
+      case 'draw': return op.player === 'opponent' ? messages.opponentDraw(op.results.length)
+        : messages.draw(op.results.length);
       case 'banishTop': return messages.banishTop(op.results.length);
       case 'reveal': return messages.reveal(name(op.card.instanceId));
       case 'shuffle': return messages.shuffle;

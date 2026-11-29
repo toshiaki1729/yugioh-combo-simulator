@@ -27,6 +27,7 @@ export function compareLandings(before: Landing, after: Landing) {
     return { removed: cards.removed.filter(predicate), added: cards.added.filter(predicate) };
   }
   const value = {
+    opponentDrawCount: { before: before.opponentDrawCount, after: after.opponentDrawCount },
     zones: [...zones].map(zone => ({ zone, ...selectCards(card => card.location.zone === zone) })),
     materials: selectCards(card => card.location.zone === 'material'),
     hand: { available: selectCards(card => card.use === 'available'),

@@ -16,12 +16,14 @@ import { locateDeckIdentitySelection } from '../route/deckIdentitySelection';
 import { confirmRecordedDeckChoices } from '../state/confirmDeckSelection';
 import { locateFailure } from './bindClauses';
 import { getChoiceDeckPlayer } from './chain';
+import { introduceCard, hasRecordedInstance } from '../state/introduceCard';
 
-/** 表示中の枠名のほか、抽選前の個体と以前の結果 ID も同じ経路に属する。 */
-export function hasRecordedInstance(state: GameState, id: InstanceId) {
-  return state.cards.some(card => card.instanceId === id)
-    || state.identitySources?.some(card => card.instanceId === id)
-    || state.layouts?.actual[0]?.bindings.some(row => row.includes(id));
+export { hasRecordedInstance };
+
+/** 手札の個体を各視点の割り当てにも加える。 */
+export function introduceHandCard(state: GameState,
+  card: Extract<BranchPremise, { kind: 'introduce' }>['cards'][number]) {
+  introduceCard(state, card, [card.owner]);
 }
 
 /** 照会専用の個体は履歴中の個体と区別し、元の盤面には書き込まない。 */
@@ -30,25 +32,6 @@ export function getHypotheticalHandCard(state: GameState, owner: Player, identit
   let instanceId: InstanceId = 'instance:response-query';
   while (hasRecordedInstance(state, instanceId)) instanceId = `instance:response-query-${++suffix}`;
   return { instanceId, owner, identity, location: { zone: 'hand', player: owner } } as const;
-}
-
-/** 手札の個体を各視点の割り当てにも加える。 */
-export function introduceHandCard(state: GameState,
-  card: Extract<BranchPremise, { kind: 'introduce' }>['cards'][number]) {
-  const { instanceId, owner, identity } = card;
-  const possibleInstances = { actual: [instanceId], self: [instanceId], opponent: [instanceId] };
-  state.cards = [...state.cards, { ...card, knownTo: [owner], possibleInstances }];
-  if (state.identitySources) {
-    state.identitySources = [...state.identitySources, { instanceId, owner, identity }];
-  }
-  if (state.layouts) {
-    const layouts = { ...state.layouts };
-    for (const view of ['actual', 'self', 'opponent'] as const) {
-      layouts[view] = layouts[view].map(layout => ({ ...layout,
-        domains: [...layout.domains, [instanceId]], bindings: [...layout.bindings, []] }));
-    }
-    state.layouts = layouts;
-  }
 }
 
 type AttributePremise = Extract<BranchPremise, { kind: 'assumeAttributes' }>;

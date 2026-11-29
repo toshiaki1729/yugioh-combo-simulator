@@ -77,7 +77,8 @@ export function* pickPlacement(frame: PlacementFrame, card: Card,
   leaving: readonly InstanceId[] = [], keepsSlot = false, position?: 'attack' | 'defense'
 ): Walk<FieldPlacement> {
   const open = listOpenFieldSlots(frame.state, zones, controller, [...leaving, card.instanceId],
-    frame.legend.byHand);
+    frame.legend.byHand || (keepsSlot && card.location.zone === 'hand'
+      && zones.length === 1 && zones[0] === 'fieldSpell'));
   const from = card.location;
   const choices = keepsSlot && 'occurrenceId' in from && from.face === 'down'
     ? open.filter(slot => sharesSlot(slot, from)) : open;

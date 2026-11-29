@@ -51,6 +51,7 @@ const noteFields = { interruptionDetails: strings, unresolved: strings,
 const decodeLanding: Decoder<Landing> = object({
   viewer: optional(player),
   faceDownExtraCount: optional(readCount),
+  opponentDrawCount: optional(readCount),
   cards: uniqueArray(decodeLandingCard, card => card.instanceId, ['instanceId']),
   ...histories, ...noteFields, manualNodeIds: array(nodeId), goal,
   criticalWindows: optional(array(windowId)),

@@ -52,7 +52,7 @@ const actions = {
   summon: { ...summonFields, method: summonMethod },
   attach: selected, detach: selected,
   reveal: { ...selected, recipient: relativeSide },
-  draw: { count: readPositive }, banishTop: { count: readPositive },
+  draw: { count: readPositive, recipient: relativeSide }, banishTop: { count: readPositive },
   choose: {}, shuffle: { ruleDeck: relativeSide }, declareName: {},
   negateActivation: { link: optional(literals('respondedLink')) },
   negateEffect: { link: optional(literals('respondedLink')) },
