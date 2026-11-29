@@ -1,12 +1,13 @@
 import type { ActiveRestriction, InstanceId, Landing } from '../../core';
 import { getBoardCardName, type RouteSession } from '../../moves';
+import { nameRouteCard } from './cardNames';
 import { routeScreenMessages as messages } from './routeScreenMessages';
 
 type Usage = Landing['usages'][number];
 
 function nameInstance(session: RouteSession, instanceId: InstanceId) {
   const card = session.state.cards.find(entry => entry.instanceId === instanceId);
-  return card ? getBoardCardName(session, card.identity) : undefined;
+  return card ? nameRouteCard(session, card) : undefined;
 }
 
 function nameSubject(session: RouteSession, subject: Usage['subject']) {

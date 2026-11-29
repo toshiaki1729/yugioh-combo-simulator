@@ -36,6 +36,8 @@ export const openingScreenMessages = {
   side: (copies: number) => `サイドデッキ ${copies} 枚`,
   redraw: '引き直す',
   useLocked: '手順を入力した後は「使わない」の切り替えができません。すべての手順を取り消すと切り替えられます。',
+  /** 今の版の手順をすべて取り消しても、訂正の前の版などに手順が残っているとき。 */
+  useLockedByEarlierRevisions: '前の版に手順が残っているため、「使わない」の切り替えはできません。切り替えるときは、初手を作り直してください。',
   remakeWarning: '入力した手順は消えます。',
   remake: '作り直す',
   cancelRemake: 'やめる',

@@ -5,6 +5,7 @@ import { BranchNameForm, BranchRemoveConfirm } from './BranchRowForms';
 import { countForkedBranches, type BookWorkspace } from './bookWorkspace';
 import { branchScreenMessages as words } from './branchScreenMessages';
 import { listBranchTree, type BranchTreeNode } from './branchRows';
+import { editScreenMessages as editWords } from './editScreenMessages';
 import type { RouteAction } from './routeWorkspace';
 
 /** 枝の一覧が受け取るもの。headingRef は枝を削除した後にフォーカスを移す見出し。 */
@@ -43,6 +44,10 @@ function BranchRow({ node, openId, book, dispatch }: RowProps) {
     <div className="BranchTree-row" aria-current={isOpen || undefined}>
       <span className="BranchTree-name">{node.name}</span>
       <span className="BranchTree-status">{words.statuses[node.status]}</span>
+      {node.needsReview && <span className="BranchTree-review">{editWords.review}</span>}
+      {node.assumptions.map(assumption => (
+        <span className="BranchTree-assumption" key={assumption}>{assumption}</span>
+      ))}
       {isOpen ? <span className="BranchTree-status">{words.isOpen}</span> : (
         <button type="button" aria-label={words.openLabel(node.name)}
           onClick={() => dispatch({ type: 'openBranch', id: node.id })}>{words.open}</button>
@@ -54,7 +59,8 @@ function BranchRow({ node, openId, book, dispatch }: RowProps) {
           onClick={() => setMode('remove')}>{words.remove}</button>
       )}
       {mode === 'rename' && (
-        <BranchNameForm name={node.name} onApply={handleRename} onCancel={() => close(renameRef)} />
+        <BranchNameForm name={node.ownName} onApply={handleRename}
+          onCancel={() => close(renameRef)} />
       )}
       {mode === 'remove' && (
         <BranchRemoveConfirm forks={countForkedBranches(book.editor.book, node.id) ?? 0}

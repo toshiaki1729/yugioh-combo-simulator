@@ -218,8 +218,9 @@ it('keeps a second reply, a branch from a branch and manual Veiler and Maxx C br
   await answerWithKeyboard(user, 'エフェクト・ヴェーラー');
   await recordManualActivation(user, '手札から捨てて発動しました。');
   const veilerBranch = 'エフェクト・ヴェーラー（灰流うららの①の効果に）';
-  expect(getTreeRows()).toEqual(['無誘発ルート 停止', `-${ashBranch} 入力中`,
-    `-${ashBranch} 入力中`, `--${veilerBranch} 入力中 開いています`]);
+  // 同じ時点・同じ誘発の応手は同じ名前になるため、作った順の番号を添えて見分ける。
+  expect(getTreeRows()).toEqual(['無誘発ルート 停止', `-${ashBranch}（1 本目） 入力中`,
+    `-${ashBranch}（2 本目） 入力中`, `--${veilerBranch} 入力中 開いています`]);
   expect(getMoveSummaries().at(-1)).toBe('エフェクト・ヴェーラーの効果を発動しました。');
 
   await tabUntil(user, '開く（無誘発ルート）');
@@ -234,8 +235,7 @@ it('keeps a second reply, a branch from a branch and manual Veiler and Maxx C br
   expect(getTreeRows().at(-1)).toBe('-増殖するＧ（十二獣ブルホーンのエクシーズ召喚後に） 入力中 開いています');
 
   // 分かれた枝がある操作は取り消せない。理由はボタンの隣に出る。
-  const [, firstAsh] = getRoute().getAllByRole('button', { name: `開く（${ashBranch}）` });
-  firstAsh.focus();
+  getRoute().getByRole('button', { name: `開く（${ashBranch}（2 本目））` }).focus();
   await user.keyboard('{Enter}');
   await tabUntil(user, '最後の操作を取り消す');
   await user.keyboard('{Enter}');
@@ -245,7 +245,8 @@ it('keeps a second reply, a branch from a branch and manual Veiler and Maxx C br
   expect(refusal).toHaveAttribute('aria-live', 'polite');
   expect(button('最後の操作を取り消す')).toHaveFocus();
 
-  const [, remove] = getRoute().getAllByRole('button', { name: `この枝を削除する（${ashBranch}）` });
+  const remove = getRoute().getByRole('button',
+    { name: `この枝を削除する（${ashBranch}（2 本目））` });
   remove.focus();
   await user.keyboard('{Enter}');
   const confirm = getRoute().getByRole('group',

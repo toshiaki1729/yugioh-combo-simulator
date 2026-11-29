@@ -19,12 +19,14 @@ export interface OpeningSectionProps {
   getCard: CardLookup;
   /** 展開の手順を入力済みなら真。作った初手の「使わない」を切り替えさせない。 */
   isUseLocked: boolean;
+  /** 保持した前の版に手順があり、今の版の手順を取り消しても切り替えられないとき真。 */
+  isLockedByEarlierRevisions?: boolean;
   actions: OpeningActions;
 }
 
 /** 手札を指定するか、ランダムに引いて初手を作り、最後に作った初手を表示する。 */
 export function OpeningSection({
-  draft, workspace, deck, cardDb, getCard, isUseLocked, actions,
+  draft, workspace, deck, cardDb, getCard, isUseLocked, isLockedByEarlierRevisions, actions,
 }: OpeningSectionProps) {
   const headingId = useId();
   const reasonId = useId();
@@ -57,7 +59,8 @@ export function OpeningSection({
       )}
       {made && (
         <CurrentOpening made={made} draft={draft} getCard={getCard} canRedraw={canMake}
-          reasonId={describedBy} isUseLocked={isUseLocked} actions={actions} />
+          reasonId={describedBy} isUseLocked={isUseLocked}
+          isLockedByEarlierRevisions={isLockedByEarlierRevisions} actions={actions} />
       )}
     </section>
   );

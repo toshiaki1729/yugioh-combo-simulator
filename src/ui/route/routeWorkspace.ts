@@ -7,9 +7,13 @@ import {
   announce, cancelFork, commitInBook, recordLandingInRoute, reduceBookAction, undoInRoute,
   type BookAction,
 } from './bookActions';
-import { hasBookActions, startBookWorkspace, type BookWorkspace } from './bookWorkspace';
+import {
+  hasBookActions, hasEarlierRevisionActions, startBookWorkspace, type BookWorkspace,
+} from './bookWorkspace';
 import { describeDraftReason } from './candidateRows';
 import type { InputField } from './draftAnswers';
+import { continuationKey, continueInForm } from './draftContinuation';
+import { cancelEdit, commitEdit, reduceEditAction, type EditAction } from './editActions';
 import {
   advanceForm, backForm, chooseNameInForm, continueResolution, filterInForm, idleForm,
   inputInForm, searchInForm, selectInForm, startEntry, type DraftContext, type MoveEntry,
@@ -57,7 +61,9 @@ export type RouteAction =
   | { type: 'chooseName'; konamiId: number; name: string }
   | { type: 'next' } | { type: 'back' } | { type: 'cancel' } | { type: 'commit' }
   | { type: 'undo' } | { type: 'recordLanding' }
-  | BookAction;
+  /** 止めた下書きを、下書きが返した続け方（「その他」の 1 枚の仮定など）で続ける。 */
+  | { type: 'continueDraft'; id: string }
+  | BookAction | EditAction;
 
 const emptyCatalog: Catalog = { cards: [], evidence: [] };
 
@@ -82,9 +88,18 @@ export function hasRouteMoves(route: RouteWorkspace | undefined) {
   return (route?.session?.actions.length ?? 0) > 0;
 }
 
-/** 下書きを読む盤面。分岐の下書きの間は、分岐する時点の仮の盤面。 */
+/**
+ * 保持した前の版に手順があるか。あれば今の版の手順をすべて取り消しても「使わない」を切り替えられない
+ * ため、その説明に使う。
+ */
+export function hasEarlierRevisionMoves(route: RouteWorkspace | undefined) {
+  const book = route?.book?.editor.book;
+  return book !== undefined && hasEarlierRevisionActions(book);
+}
+
+/** 下書きを読む盤面。分岐の下書きの間は分岐する時点の、訂正の間は訂正位置の仮の盤面。 */
 export function getDraftSession(route: RouteWorkspace) {
-  return route.book?.fork?.editor.session ?? route.session;
+  return route.book?.fork?.editor.session ?? route.book?.edit?.edit.session ?? route.session;
 }
 
 function readContext(route: RouteWorkspace, session: RouteSession): DraftContext {
@@ -94,6 +109,14 @@ function readContext(route: RouteWorkspace, session: RouteSession): DraftContext
 function handleAdvance(route: RouteWorkspace, context: DraftContext,
   current = route.form): RouteWorkspace {
   const form = advanceForm(context, current);
+  return announceForm(route, form);
+}
+
+// 止めた理由に続け方が付いていれば、その最初のボタンへフォーカスを移す。
+function announceForm(route: RouteWorkspace, form: MoveForm): RouteWorkspace {
+  if (form.stage === 'draft' && form.problem && form.continuation) {
+    return announce(route, { form, focusKey: continuationKey }, 'element');
+  }
   if (form.stage !== 'idle' && form.problem) return { ...route, form };
   return announce(route, { form }, 'step');
 }
@@ -107,6 +130,7 @@ function handleBack(route: RouteWorkspace, context: DraftContext): RouteWorkspac
 
 function handleCancel(route: RouteWorkspace): RouteWorkspace {
   if (route.book?.fork) return cancelFork(route, route.book);
+  if (route.book?.edit) return cancelEdit(route, route.book);
   return announce(route, { form: idleForm }, 'actions');
 }
 
@@ -114,6 +138,7 @@ function handleCancel(route: RouteWorkspace): RouteWorkspace {
 function handleCommit(route: RouteWorkspace, session: RouteSession): RouteWorkspace {
   const { form } = route;
   if (form.stage !== 'draft') return route;
+  if (route.book?.edit) return commitEdit(route, route.book, form);
   if (route.book) return commitInBook(route, route.book, form);
   const result = commitMoveDraft(session, form.draft, route.searchCards);
   if (result.kind === 'refusal') {
@@ -161,6 +186,11 @@ export function reduceRoute(route: RouteWorkspace, action: RouteAction): RouteWo
     case 'commit': return handleCommit(route, session);
     case 'undo': return handleUndo(route, session);
     case 'recordLanding': return handleLanding(route, session);
+    case 'continueDraft': return announceForm(route, continueInForm(context, route.form,
+      action.id));
+    case 'editAction': case 'showHistory': case 'hideHistory': case 'viewRevision':
+    case 'restoreRevision':
+      return reduceEditAction(route, action);
     default: return reduceBookAction(route, action);
   }
 }

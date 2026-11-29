@@ -8,7 +8,9 @@ import { OpeningSection } from '../opening/OpeningSection';
 import type { MadeOpening } from '../opening/openingWorkspace';
 import { useOpeningActions } from '../opening/useOpeningActions';
 import { RouteSection } from '../route/RouteSection';
-import { createRouteWorkspace, hasRouteMoves } from '../route/routeWorkspace';
+import {
+  createRouteWorkspace, hasEarlierRevisionMoves, hasRouteMoves,
+} from '../route/routeWorkspace';
 import { DeckRegistration } from './DeckRegistration';
 import { readDeckWarnings, useDeckWarnings, type WarningBinding } from './useDeckWarnings';
 import { useDeckWorkspace } from './useDeckWorkspace';
@@ -62,7 +64,9 @@ export function DeckWorkspace({
         warnings={warningSettings}
       />
       <OpeningSection draft={state.draft} workspace={state.opening} deck={deck} cardDb={cardDb}
-        getCard={getCard} isUseLocked={isRouteStarted} actions={openingActions} />
+        getCard={getCard} isUseLocked={isRouteStarted}
+        isLockedByEarlierRevisions={hasEarlierRevisionMoves(state.route)}
+        actions={openingActions} />
       {state.route && <RouteSection route={state.route} dispatch={updateRoute} />}
     </>
   );

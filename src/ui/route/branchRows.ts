@@ -1,19 +1,95 @@
-import { branchKey, type BranchId, type Landing } from '../../core';
-import { BASELINE_BRANCH_ID, getBookBranchName, type RouteBook } from '../../moves';
+import {
+  branchKey, decodeExecutableNode, getMoveLabels, getProcessingLabels, type BranchId,
+  type Landing,
+} from '../../core';
+import {
+  BASELINE_BRANCH_ID, getBookBranchName, getBookForkReview, type BookBranchRef, type BookRevision,
+  type RouteBook,
+} from '../../moves';
 import type { BranchStatus } from './branchScreenMessages';
+import { editScreenMessages } from './editScreenMessages';
 
 /** 枝の一覧の 1 行と、その枝から分かれた枝。 */
 export interface BranchTreeNode {
   readonly id: BranchId;
+  /** 画面に出す名前。同じ名前の枝には作った順の番号を添える。 */
   readonly name: string;
+  /** 名前を変える欄の最初の値（番号を添えない名前）。 */
+  readonly ownName: string;
   readonly status: BranchStatus;
+  /** 訂正で止まった手があるか、分岐元を直して分かれた時点がなくなった枝か。 */
+  readonly needsReview: boolean;
+  /** この枝の経路の手が置いた仮定（「仮定:「その他」の 1 枚が…」）。 */
+  readonly assumptions: readonly string[];
   readonly children: readonly BranchTreeNode[];
 }
 
-/** 枝の今の版の名前。見つからなければ空。 */
+function readHead(book: RouteBook, id: BranchId): BookRevision | undefined {
+  return book.revisions[branchKey({ id, revision: book.heads[id] })];
+}
+
+/**
+ * 今の版の枝の、画面に出す名前。派生した名前は同じ時点・同じ誘発の応手で重なるため、同じ名前が
+ * 2 本以上あれば、正本に作った順で「（2 本目）」のように番号を添える。
+ */
+export function listBranchNames(book: RouteBook): ReadonlyMap<BranchId, string> {
+  const ids = Object.keys(book.heads) as BranchId[];
+  const own = new Map(ids.map(id => {
+    const revision = readHead(book, id);
+    return [id, revision ? getBookBranchName(revision) : ''];
+  }));
+  const counts = new Map<string, number>();
+  for (const name of own.values()) counts.set(name, (counts.get(name) ?? 0) + 1);
+  const seen = new Map<string, number>();
+  return new Map(ids.map(id => {
+    const name = own.get(id)!;
+    if ((counts.get(name) ?? 0) < 2) return [id, name];
+    const number = (seen.get(name) ?? 0) + 1;
+    seen.set(name, number);
+    return [id, editScreenMessages.sameName(name, number)];
+  }));
+}
+
+/** 枝の今の版の、画面に出す名前。見つからなければ空。 */
 export function getBranchName(book: RouteBook, id: BranchId) {
-  const revision = book.revisions[branchKey({ id, revision: book.heads[id] })];
-  return revision ? getBookBranchName(revision) : '';
+  return listBranchNames(book).get(id) ?? '';
+}
+
+/** 訂正で止まった手（再生しなかった手）を、今の版に含むか。 */
+export function isBlockedRevision(book: RouteBook, revision: BookRevision) {
+  return revision.actions.some(group => group.some(id =>
+    book.nodes[id]?.historical?.operationsApplied === false));
+}
+
+/** 枝自身か、分岐元をたどった祖先に、分かれた時点を失った印があるか。 */
+export function hasInheritedForkReview(book: RouteBook, id: BranchId) {
+  const visited = new Set<string>();
+  let ref: BookBranchRef | null = { id, revision: book.heads[id] };
+  while (ref && !visited.has(branchKey(ref))) {
+    visited.add(branchKey(ref));
+    if (getBookForkReview(book, ref)) return true;
+    ref = book.revisions[branchKey(ref)]?.parent ?? null;
+  }
+  return false;
+}
+
+/**
+ * 枝の経路の手が置いた仮定を、手順の一覧の印と同じ文で集める。手の印から手動処理の印を除いたものが
+ * 仮定。訂正で止まった手とその後の手（成り立っていない手）は数えず、読めない記録の手は飛ばす。
+ */
+export function listBranchAssumptions(book: RouteBook, revision: BookRevision) {
+  const labels = new Set<string>();
+  for (const id of revision.actions.flat()) {
+    const record = book.nodes[id];
+    if (record?.historical?.operationsApplied === false) break;
+    const decoded = decodeExecutableNode(record?.executable);
+    if (!decoded.ok) continue;
+    const processing = getProcessingLabels(decoded.value.processing, []);
+    for (const label of getMoveLabels(decoded.value)) {
+      if (!processing.includes(label)) labels.add(label);
+    }
+  }
+  return [...labels];
 }
 
 function readStatus(landing: Landing | undefined): BranchStatus {
@@ -27,20 +103,23 @@ function readStatus(landing: Landing | undefined): BranchStatus {
  */
 export function listBranchTree(book: RouteBook): BranchTreeNode[] {
   const ids = Object.keys(book.heads) as BranchId[];
+  const names = listBranchNames(book);
   const parents = new Map<BranchId, BranchId | undefined>();
-  const statuses = new Map<BranchId, BranchStatus>();
   for (const id of ids) {
-    const revision = book.revisions[branchKey({ id, revision: book.heads[id] })];
-    const parent = revision?.parent?.id;
+    const parent = readHead(book, id)?.parent?.id;
     parents.set(id, parent && parent !== id && book.heads[parent] ? parent : undefined);
-    statuses.set(id, readStatus(revision?.landing));
   }
   const visited = new Set<BranchId>();
   function build(id: BranchId): BranchTreeNode {
     visited.add(id);
+    const revision = readHead(book, id);
     const children = ids.filter(child => parents.get(child) === id && !visited.has(child))
       .map(build);
-    return { id, name: getBranchName(book, id), status: statuses.get(id)!, children };
+    const needsReview = (revision !== undefined && isBlockedRevision(book, revision))
+      || hasInheritedForkReview(book, id);
+    return { id, name: names.get(id) ?? '', ownName: revision ? getBookBranchName(revision) : '',
+      status: readStatus(revision?.landing), needsReview, children,
+      assumptions: revision ? listBranchAssumptions(book, revision) : [] };
   }
   const roots = [BASELINE_BRANCH_ID, ...ids.filter(id => id !== BASELINE_BRANCH_ID
     && parents.get(id) === undefined)].filter(id => book.heads[id]);

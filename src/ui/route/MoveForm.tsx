@@ -64,12 +64,43 @@ function listEntries(session: RouteSession): readonly { entry: MoveEntry; label:
 function FormStep({ context, form, dispatch }: Omit<MoveFormProps, 'actionsRef' | 'stepRef'> & {
   form: Exclude<MoveFormState, { stage: 'idle' }>;
 }) {
-  switch (form.stage) {
-    case 'method': return <MethodStep form={form} dispatch={dispatch} />;
-    case 'manualStart':
-      return <ManualStartStep session={context.session} form={form} dispatch={dispatch} />;
-    case 'draft': return <DraftStep context={context} form={form} dispatch={dispatch} />;
+  if (form.stage === 'draft') {
+    return <DraftStep context={context} form={form} dispatch={dispatch} />;
   }
+  // 下書きの段は DraftStep が、直す操作か入れる位置を問いの上に出す。
+  const heading = context.edit?.staged.heading;
+  return (
+    <>
+      {heading && <p className="MoveForm-context">{heading}</p>}
+      {form.stage === 'method' ? <MethodStep form={form} dispatch={dispatch} />
+        : <ManualStartStep session={context.session} form={form} dispatch={dispatch} />}
+    </>
+  );
+}
+
+// 訂正・挿入の間は、直す操作か入れる位置をボタンの組の名前にし、入力をやめるボタンを添える。
+function EntryButtons({ context, dispatch, actionsRef }: Pick<MoveFormProps,
+  'context' | 'dispatch' | 'actionsRef'>) {
+  const headingId = useId();
+  const heading = context.edit?.staged.heading;
+  return (
+    <>
+      {heading && <p className="MoveForm-context" id={headingId}>{heading}</p>}
+      <div className="MoveForm-actions" ref={actionsRef} role={heading ? 'group' : undefined}
+        aria-labelledby={heading ? headingId : undefined}>
+        {listEntries(context.session).map(({ entry, label }) => (
+          <button type="button" key={entry} onClick={() => dispatch({ type: 'start', entry })}>
+            {label}
+          </button>
+        ))}
+        {heading && (
+          <button type="button" onClick={() => dispatch({ type: 'cancel' })}>
+            {messages.cancel}
+          </button>
+        )}
+      </div>
+    </>
+  );
 }
 
 /** 操作を選ぶボタンか、選んだ操作の今の段を 1 つだけ出す。チェーンはどちらの間も出す。 */
@@ -78,13 +109,7 @@ export function MoveForm({ context, form, dispatch, actionsRef, stepRef }: MoveF
     <>
       <ChainView session={context.session} />
       {form.stage === 'idle' ? (
-        <div className="MoveForm-actions" ref={actionsRef}>
-          {listEntries(context.session).map(({ entry, label }) => (
-            <button type="button" key={entry} onClick={() => dispatch({ type: 'start', entry })}>
-              {label}
-            </button>
-          ))}
-        </div>
+        <EntryButtons context={context} dispatch={dispatch} actionsRef={actionsRef} />
       ) : (
         <div className="MoveForm-step" ref={stepRef}>
           <FormStep context={context} form={form} dispatch={dispatch} />

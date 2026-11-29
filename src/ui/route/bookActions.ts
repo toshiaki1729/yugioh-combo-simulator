@@ -5,6 +5,7 @@ import {
   rewarnInBook, startForkInBook, undoInBook, type BookWorkspace,
 } from './bookWorkspace';
 import { branchScreenMessages as words } from './branchScreenMessages';
+import { editScreenMessages as editWords } from './editScreenMessages';
 import { describeDraftReason } from './candidateRows';
 import { startChoiceForkInBook } from './choiceForks';
 import { continueResolution, idleForm, startDraftEntry, type MoveForm } from './moveFormState';
@@ -27,8 +28,8 @@ export function announce(route: RouteWorkspace, changes: Partial<RouteWorkspace>
   return { ...route, landingProblem: '', ...changes, notice, focus, serial: route.serial + 1 };
 }
 
-// 開いた枝の盤面を、入力欄と盤面・手順の一覧が読む session にも渡す。
-function adopt(book: BookWorkspace): Pick<RouteWorkspace, 'book' | 'session'> {
+/** 開いた枝の盤面を、入力欄と盤面・手順の一覧が読む session にも渡す。 */
+export function adopt(book: BookWorkspace): Pick<RouteWorkspace, 'book' | 'session'> {
   return { book, session: book.editor.session };
 }
 
@@ -43,7 +44,7 @@ function handleFork(route: RouteWorkspace, book: BookWorkspace,
   { nodeId, windowId }: Extract<BookAction, { type: 'fork' }>): RouteWorkspace {
   const point = book.points.find(row => row.nodeId === nodeId && row.windowId === windowId);
   if (!point) return route;
-  return beginFork(route, startForkInBook(book, point));
+  return beginFork(route, startForkInBook({ ...book, edit: undefined }, point));
 }
 
 // 分岐の下書きは仮の正本の盤面で読む。最初の問いより前へ戻ると、分岐をやめる。
@@ -61,12 +62,13 @@ function handleChoiceFork(route: RouteWorkspace, book: BookWorkspace,
   const point = book.choices.get(nodeId)?.find(row => row.clauseKey === clauseKey
     && row.choiceKey === choiceKey);
   if (!point || point.diagnostic) return route;
-  return beginFork(route, startChoiceForkInBook(book, point, route.searchCards));
+  return beginFork(route, startChoiceForkInBook({ ...book, edit: undefined }, point,
+    route.searchCards));
 }
 
-// 枝を開き直すと、分岐の下書きは仮の正本ごと捨てる。ふつうの下書きは同じ盤面で続けられる。
+// 枝を開き直すと、分岐と訂正の下書きは訂正位置の盤面ごと捨てる。ふつうの下書きは同じ盤面で続けられる。
 function keepForm(route: RouteWorkspace, book: BookWorkspace): MoveForm {
-  return book.fork ? idleForm : route.form;
+  return book.fork || book.edit ? idleForm : route.form;
 }
 
 /** 枝の一覧と応答できる時点の操作を振り分ける。 */
@@ -116,7 +118,11 @@ export function undoInRoute(route: RouteWorkspace, book: BookWorkspace): RouteWo
   if (!book.editor.session.actions.length) return route;
   const undone = undoInBook({ ...book, fork: undefined });
   if (!undone.ok) {
-    return { ...route, book: { ...book, undoProblem: undone.diagnostic.reason } };
+    // 分岐点までが止まった枝では、上の案内と同じ抜け方（この枝の訂正か前の版）を示す。
+    const isBeforeFork = undone.diagnostic.code === 'undo-at-fork'
+      && book.editor.repair?.forkProblem !== undefined;
+    const undoProblem = isBeforeFork ? editWords.undoBeforeFork : undone.diagnostic.reason;
+    return { ...route, book: { ...book, undoProblem } };
   }
   return announce(route, { ...adopt(undone.value), form: idleForm }, 'moves', messages.undone);
 }

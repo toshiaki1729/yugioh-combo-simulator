@@ -63,6 +63,8 @@ export const questionMessages = {
   actionVerbs: { attach: '素材にする', detach: '取り除く', reveal: '公開する',
     negateInstance: '効果を無効にする' },
   draw: (count: number) => `${count} 枚ドローする`,
+  /** 手動処理で足した操作の行。どちらのプレイヤーが引くかを先に書く。 */
+  drawBy: (player: string, count: number) => `${player}が ${count} 枚ドローする`,
   banishTop: (count: number) => `デッキの上から ${count} 枚除外する`,
   payLifePoints: (amount: number) => `${amount} LP を払う`,
   plainActions: { shuffle: 'デッキをシャッフルする', declareName: 'カード名を宣言する',

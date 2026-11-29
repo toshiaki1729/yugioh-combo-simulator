@@ -1,12 +1,19 @@
 import { useId, useLayoutEffect, useMemo, useRef } from 'react';
 import type { CardSearchPanelProps } from '../cards/CardSearch';
 import type { BookWorkspace } from './bookWorkspace';
+import { editResultKey } from './actionEditWorkspace';
 import { BranchTree } from './BranchTree';
+import { ChainView } from './ChainView';
+import { historyKeys } from './editActions';
+import { EditResultView } from './EditBranchLists';
+import { editScreenMessages as editWords } from './editScreenMessages';
 import { getBranchName } from './branchRows';
 import { findFirstControl } from './focusTargets';
 import { HistoricalBranchView } from './HistoricalBranchView';
 import { MoveForm } from './MoveForm';
 import { MoveList } from './MoveList';
+import { BranchReviewNotice } from './RepairSuffix';
+import { RevisionHistory } from './RevisionHistory';
 import { RouteBoard } from './RouteBoard';
 import { RouteLanding } from './RouteLanding';
 import { routeScreenMessages as messages } from './routeScreenMessages';
@@ -54,19 +61,25 @@ function useCardSearch(book: BookWorkspace | undefined): CardSearchPanelProps | 
   }, [book?.sources]);
 }
 
-// 開いている枝の盤面・入力欄・手順・着地点。分岐の下書きの間は、盤面と入力欄が分岐の時点を示す。
+// 開いている枝の盤面・入力欄・手順・着地点。分岐と訂正の下書きの間は、盤面と入力欄がその時点を示す。
+// 分岐点までの手に確かめ直しが必要な枝は、新しい操作を受け付けないため、入力欄を出さない。分岐と
+// 訂正の下書きは別の盤面で入力するため、その間は入力欄を出す。
 function OpenBranch({ route, dispatch, refs }: RouteSectionProps & { refs: Refs }) {
-  const cardSearch = useCardSearch(route.book);
+  const { book } = route;
+  const cardSearch = useCardSearch(book);
   const session = route.session!;
   const draftSession = getDraftSession(route) ?? session;
-  const forkHeading = route.book?.fork?.heading;
+  const edit = book?.edit && { staged: book.edit, openId: book.editor.ref.id };
   const context = { session: draftSession, searchCards: route.searchCards, cardSearch,
-    forkHeading };
+    forkHeading: book?.fork?.heading, edit };
+  const isLocked = book?.editor.repair?.forkProblem !== undefined && !edit && !book.fork;
   return (
     <>
       <RouteBoard session={draftSession} />
-      <MoveForm context={context} form={route.form} dispatch={dispatch}
-        actionsRef={refs.actionsRef} stepRef={refs.stepRef} />
+      {isLocked ? <ChainView session={session} /> : (
+        <MoveForm context={context} form={route.form} dispatch={dispatch}
+          actionsRef={refs.actionsRef} stepRef={refs.stepRef} />
+      )}
       <MoveList session={session} dispatch={dispatch} headingRef={refs.movesRef}
         book={route.book} />
       <RouteLanding session={session} problem={route.landingProblem} dispatch={dispatch}
@@ -86,8 +99,32 @@ function RouteBody({ route, dispatch, refs }: RouteSectionProps & { refs: Refs }
         tabIndex={-1}>
         {getBranchName(book.editor.book, shownId)}
       </h3>
-      {book.view ? <HistoricalBranchView view={book.view} />
-        : <OpenBranch route={route} dispatch={dispatch} refs={refs} />}
+      {book.history ? (
+        <RevisionHistory book={book} history={book.history} dispatch={dispatch} />
+      ) : (
+        <>
+          <BranchTools book={book} dispatch={dispatch} />
+          {book.view ? <HistoricalBranchView view={book.view} />
+            : <OpenBranch route={route} dispatch={dispatch} refs={refs} />}
+        </>
+      )}
+    </>
+  );
+}
+
+// 開いている枝の「前の版を見る」と、確かめ直しが必要な理由、直前の訂正の結果。
+function BranchTools({ book, dispatch }: { book: BookWorkspace;
+  dispatch: (action: RouteAction) => void }) {
+  return (
+    <>
+      <div className="MoveForm-buttons">
+        <button type="button" data-focus-key={historyKeys.toggle}
+          onClick={() => dispatch({ type: 'showHistory' })}>
+          {editWords.history}
+        </button>
+      </div>
+      {!book.view && <BranchReviewNotice book={book} />}
+      {book.editResult && <EditResultView names={book.editResult} focusKey={editResultKey} />}
     </>
   );
 }

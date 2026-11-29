@@ -1,4 +1,5 @@
 import { projectBoard, type RouteSession } from '../../moves';
+import { isUnknownOpponentCard } from './cardNames';
 import { routeScreenMessages as messages } from './routeScreenMessages';
 import { ZoneList } from './ZoneList';
 import { listBoardZones } from './zoneRows';
@@ -13,7 +14,9 @@ export interface BoardZonesProps {
 export function BoardZones({ board, level = 4 }: BoardZonesProps) {
   const { zones, decks } = projectBoard(board);
   const Heading = level === 5 ? 'h5' : 'h4';
-  const views = listBoardZones(zones);
+  const unknown = new Set(board.state.cards.filter(isUnknownOpponentCard)
+    .map(card => card.instanceId));
+  const views = listBoardZones(zones, unknown);
   // 自分のデッキの内訳は自分の領域の後ろに置き、相手の領域はその後に続ける。
   const opponent = views.filter(view => view.side === 'opponent');
   return (

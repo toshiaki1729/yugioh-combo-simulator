@@ -1,6 +1,6 @@
 import { assembleCatalog } from '../../catalog/assembleCatalog';
 import {
-  branchKey, type BranchId, type Catalog, type DecodeResult, type DeckVersion, type HistoricalView,
+  type BranchId, type Catalog, type DecodeResult, type DeckVersion, type HistoricalView,
   type NodeId,
 } from '../../core';
 import {
@@ -11,6 +11,7 @@ import {
 } from '../../moves';
 import type { CardDb } from '../cards/useCardDb';
 import type { MadeOpening } from '../opening/openingWorkspace';
+import type { EditBranchNames, StagedEdit } from './actionEditWorkspace';
 import { branchScreenMessages as messages } from './branchScreenMessages';
 import { listBranchChoices } from './choiceForks';
 
@@ -53,6 +54,21 @@ export interface BookWorkspace {
   readonly undoProblem: string;
   /** 分岐を始められなかったボタン（focusKey）と理由。 */
   readonly forkProblem?: { readonly key: string; readonly reason: string };
+  /** 「この操作を直す」「この前に操作を入れる」の入力中だけある。 */
+  readonly edit?: StagedEdit;
+  /** 訂正・挿入を始められなかったボタン（focusKey）と理由。 */
+  readonly editProblem?: { readonly key: string; readonly reason: string };
+  /** 直前に確定した訂正・挿入で、直した枝と残した枝。次の操作で消える。 */
+  readonly editResult?: EditBranchNames;
+  /** 「前の版を見る」で開いた版の一覧。開いている間は、編集の欄の代わりに出す。 */
+  readonly history?: RevisionPanel;
+}
+
+/** 版の一覧の状態。viewed は読むだけで表示している版、problem は戻せなかった理由。 */
+export interface RevisionPanel {
+  readonly id: BranchId;
+  readonly viewed?: string;
+  readonly problem: string;
 }
 
 /** 応答できる時点の行のボタンを見分けるキー。フォーカスを戻す先にも使う。 */
@@ -102,10 +118,18 @@ export function startBookWorkspace(made: MadeOpening, sources: BookSources):
   return { ok: true, value: createBookWorkspace(opened.value, sources) };
 }
 
-/** 無誘発ルートを含め、どれかの枝に手順があるか。「使わない」の切り替えを止める。 */
+/**
+ * 今の版か、保持した前の版のどれかに手順があるか。「使わない」の切り替えと初手の作り直しを止める。
+ * 訂正や直した後に今の版の手順をすべて取り消しても、前の版の手順は残っているため数える。
+ */
 export function hasBookActions(book: RouteBook) {
-  return Object.entries(book.heads).some(([id, revision]) =>
-    (book.revisions[branchKey({ id: id as BranchId, revision })]?.actions.length ?? 0) > 0);
+  return Object.values(book.revisions).some(revision => revision.actions.length > 0);
+}
+
+/** 今の版ではない（保持した前の）版のどれかに手順があるか。今の版に手順があるかは問わない。 */
+export function hasEarlierRevisionActions(book: RouteBook) {
+  return Object.values(book.revisions).some(revision =>
+    book.heads[revision.branch.id] !== revision.branch.revision && revision.actions.length > 0);
 }
 
 function viewHistory(book: RouteBook, id: BranchId, reason: string): HistoricalBranch {
@@ -122,7 +146,8 @@ export function openBranchInBook(workspace: BookWorkspace, id: BranchId,
   if (opened.ok) return createBookWorkspace(opened.value, sources);
   const { editor } = workspace;
   return { ...workspace, editor: { ...editor, book }, fork: undefined, undoProblem: '',
-    forkProblem: undefined, view: viewHistory(book, id, opened.diagnostic.reason) };
+    forkProblem: undefined, edit: undefined, editProblem: undefined, editResult: undefined,
+    history: undefined, view: viewHistory(book, id, opened.diagnostic.reason) };
 }
 
 /** 枝の名前と削除の後も、開いていた枝を新しい正本で開き直す。 */

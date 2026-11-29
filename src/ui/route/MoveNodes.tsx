@@ -9,16 +9,27 @@ function isAddedNode({ executable }: HistoryNode) {
   return kind === 'pass' || kind === 'closeChain';
 }
 
-function MoveNode({ view }: { view: HistoricalView }) {
-  const { summary, judgment, labels } = view;
+/** 手の判定と理由。判定の語を先に、危険な判定は --danger で出す。 */
+export function JudgmentLines({ judgment }: Pick<HistoricalView, 'judgment'>) {
   const isDanger = dangerStatuses.includes(judgment.status);
   return (
-    <div className="MoveNodes-node">
-      <p className="MoveNodes-summary">{summary}</p>
+    <>
       <p className={isDanger ? 'MoveNodes-status MoveNodes-danger' : 'MoveNodes-status'}>
         {messages.judgment(judgment.status)}
       </p>
       {judgment.finding.reason && <p className="MoveNodes-reason">{judgment.finding.reason}</p>}
+    </>
+  );
+}
+
+function MoveNode({ view, isJudgmentShown = true }: {
+  view: HistoricalView; isJudgmentShown?: boolean;
+}) {
+  const { summary, judgment, labels } = view;
+  return (
+    <div className="MoveNodes-node">
+      <p className="MoveNodes-summary">{summary}</p>
+      {isJudgmentShown && <JudgmentLines judgment={judgment} />}
       {labels.length > 0 && <p className="MoveNodes-labels">{labels.join('・')}</p>}
     </div>
   );
@@ -42,11 +53,19 @@ export function MoveNodes({ nodes }: { nodes: readonly HistoryNode[] }) {
   );
 }
 
-/** 再生できない枝の 1 つの操作。実行用の記録を読まず、記録した表示文と判定だけを順に出す。 */
-export function HistoricalMoves({ views }: { views: readonly HistoricalView[] }) {
+/**
+ * 再生できない枝の 1 つの操作。実行用の記録を読まず、記録した表示文と判定だけを順に出す。
+ * hidesJudgment が真を返す手は、判定と理由を省く（まとめて別に出すとき）。
+ */
+export function HistoricalMoves({ views, hidesJudgment }: {
+  views: readonly HistoricalView[];
+  hidesJudgment?: (view: HistoricalView) => boolean;
+}) {
   return (
     <div className="MoveNodes">
-      {views.map(view => <MoveNode key={view.nodeId} view={view} />)}
+      {views.map(view => (
+        <MoveNode key={view.nodeId} view={view} isJudgmentShown={!hidesJudgment?.(view)} />
+      ))}
     </div>
   );
 }

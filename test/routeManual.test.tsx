@@ -195,7 +195,7 @@ it('records a specified and an unknown draw by manual processing (S14)', async (
   await answerWithKeyboard(user, '振り子');
   await answerWithKeyboard(user, '自分がドローする');
   await answerWithKeyboard(user, '不明のままにする');
-  expect(getOperations()).toEqual(['1 枚ドローする: 振り子', '1 枚ドローする: 不明なカード']);
+  expect(getOperations()).toEqual(['自分が 1 枚ドローする: 振り子', '自分が 1 枚ドローする: 不明なカード']);
   await finishOperations(user);
   await writeNotes(user, '2 枚ドローしました。', '本文のとおりです。');
   await commitWithKeyboard(user);
@@ -327,7 +327,7 @@ it('groups the unknown deck cards after an unknown draw and filters a long list 
     expect(unknownRows).toEqual(['不明なカード手札', '不明なカード（34 枚）デッキ']);
     await answerAfterSearch(user, '不明なカード（34 枚）デッキ');
     await answerWithKeyboard(user, '墓地');
-    expect(getOperations()).toEqual(['1 枚ドローする: 不明なカード',
+    expect(getOperations()).toEqual(['自分が 1 枚ドローする: 不明なカード',
       '墓地へ送る: 不明なカード（デッキ → 墓地）']);
     await answerWithKeyboard(user, '召喚する');
     await answerWithKeyboard(user, '通常召喚');

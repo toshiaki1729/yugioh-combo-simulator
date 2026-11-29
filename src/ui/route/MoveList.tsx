@@ -1,9 +1,8 @@
 import type { RefObject } from 'react';
 import type { RouteSession, WarnedResponsePoint } from '../../moves';
-import { getPointKey, type BookWorkspace } from './bookWorkspace';
-import { ChoiceForkRows } from './ChoiceForkRows';
-import { MoveNodes } from './MoveNodes';
-import { ResponsePointRow } from './ResponsePointRow';
+import type { BookWorkspace } from './bookWorkspace';
+import { MoveActionRow } from './MoveActionRow';
+import { RepairSuffix } from './RepairSuffix';
 import { routeScreenMessages as messages } from './routeScreenMessages';
 import type { RouteAction } from './routeWorkspace';
 
@@ -38,7 +37,8 @@ function readForkProblem(book: BookWorkspace | undefined, key: string) {
 
 /**
  * プレイヤー操作ごとに記録した手順を並べ、最後の操作だけを取り消せるようにする。book があれば、
- * 操作の下に記録した選択と、その後に相手が応答できる時点を並べる。
+ * 操作ごとに訂正・挿入のボタンと記録した選択を、その後に相手が応答できる時点を並べ、確かめ直しが
+ * 必要な枝では、その後に記録していた手順を読むだけで並べる。
  */
 export function MoveList({ session, dispatch, headingRef, book }: MoveListProps) {
   const nodes = new Map(session.nodes.map(node => [node.executable.id, node]));
@@ -54,27 +54,14 @@ export function MoveList({ session, dispatch, headingRef, book }: MoveListProps)
       {actions.length === 0 ? <p className="MoveList-empty">{messages.noMoves}</p> : (
         <ol className="MoveList-actions">
           {actions.map((action, index) => (
-            <li className="MoveList-action" key={action.nodeIds[0]}>
-              <MoveNodes nodes={action.nodeIds.flatMap(id => nodes.get(id) ?? [])} />
-              <ChoiceForkRows points={action.nodeIds.flatMap(id => book?.choices.get(id) ?? [])}
-                position={index + 1} problemOf={problemOf} dispatch={dispatch} />
-              {index === actions.length - 1 && (
-                <div className="MoveList-undoArea">
-                  <button type="button" className="MoveList-undo"
-                    onClick={() => dispatch({ type: 'undo' })}>
-                    {messages.undo}
-                  </button>
-                  <p className="MoveForm-problem" aria-live="polite">{book?.undoProblem}</p>
-                </div>
-              )}
-              {points.get(index)?.map(point => (
-                <ResponsePointRow key={getPointKey(point)} point={point} session={session}
-                  problem={problemOf(getPointKey(point))} dispatch={dispatch} />
-              ))}
-            </li>
+            <MoveActionRow key={action.nodeIds[0]} session={session} index={index}
+              nodes={action.nodeIds.flatMap(id => nodes.get(id) ?? [])}
+              isLast={index === actions.length - 1} points={points.get(index) ?? []} book={book}
+              problemOf={problemOf} dispatch={dispatch} />
           ))}
         </ol>
       )}
+      {book && <RepairSuffix book={book} />}
     </div>
   );
 }

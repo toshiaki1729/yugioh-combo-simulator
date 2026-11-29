@@ -1,15 +1,18 @@
 import type { ReactNode } from 'react';
 import { findEffectDefinition, type GameState, type InstanceId } from '../../core';
-import { getBoardCardName, readMoveDraft, type DraftQuestion } from '../../moves';
+import { readMoveDraft, type DraftQuestion } from '../../moves';
 import type { QuestionContext } from './actionWords';
+import { isUnknownOpponentCard, nameRouteCard } from './cardNames';
 import { describeDraftReason, type RowContext } from './candidateRows';
 import { describeResolvingLink } from './chainRows';
 import { ManualEditor } from './ManualEditor';
-import { canGoBack, readOpenQuestion, type DraftContext, type MoveForm } from './moveFormState';
+import {
+  canGoBack, readContinuation, readOpenQuestion, type DraftContext, type MoveForm,
+} from './moveFormState';
 import { QuestionOptions } from './QuestionOptions';
 import { ResponseCardOptions } from './ResponseCardOptions';
 import type { RouteAction } from './routeWorkspace';
-import { StepButtons, StepProblem } from './StepButtons';
+import { StepButtons, StepContinuation, StepProblem } from './StepButtons';
 import { SummaryStep } from './SummaryStep';
 import { AmountStep, ManualNotesStep } from './TextAnswerSteps';
 
@@ -35,11 +38,16 @@ function buildQuestionContext({ session }: DraftContext, form: DraftForm, questi
   }
   function getName(instanceId: InstanceId | undefined) {
     const card = findCard(instanceId);
-    return card && getBoardCardName(session, card.identity);
+    return card && nameRouteCard(session, card);
   }
   const isAnonymous = (instanceId: InstanceId) => findCard(instanceId)?.identity.kind
     === 'anonymous';
-  return { phase, clause, getName, isAnonymous, canGroup: phase === 'procedure' };
+  function isUnknownOpponent(instanceId: InstanceId) {
+    const card = findCard(instanceId);
+    return card !== undefined && isUnknownOpponentCard(card);
+  }
+  return { phase, clause, getName, isAnonymous, isUnknownOpponent,
+    canGroup: phase === 'procedure' };
 }
 
 type Preview = ReturnType<typeof readMoveDraft>['preview'];
@@ -66,10 +74,12 @@ function QuestionStep({ context, form, question, preview, isBackable, dispatch }
       searchText={form.searchText} filterText={form.filterText} context={questionContext}
       dispatch={dispatch} />;
   }
+  const continuation = form.problem ? form.continuation?.options : undefined;
   return (
     <>
       {body}
       <StepProblem text={form.problem} />
+      <StepContinuation options={continuation} dispatch={dispatch} />
       <StepButtons primary="next" canGoBack={isBackable} dispatch={dispatch} />
     </>
   );
@@ -86,6 +96,7 @@ export function DraftStep({ context, form, dispatch }: DraftStepProps) {
   const heading = (
     <>
       {context.forkHeading && <p className="MoveForm-context">{context.forkHeading}</p>}
+      {context.edit && <p className="MoveForm-context">{context.edit.staged.heading}</p>}
       {resolving && <p className="MoveForm-context">{resolving}</p>}
       {placement && <p className="MoveForm-notice">{placement}</p>}
     </>
@@ -95,6 +106,7 @@ export function DraftStep({ context, form, dispatch }: DraftStepProps) {
       <>
         {heading}
         <StepProblem text={describeDraftReason(read.diagnostic)} />
+        <StepContinuation options={readContinuation(read)?.options} dispatch={dispatch} />
         <StepButtons canGoBack={isBackable} dispatch={dispatch} />
       </>
     );

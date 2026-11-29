@@ -1,5 +1,7 @@
 import type { Landing, LandingCard, Location } from '../../core';
-import { getBoardCardName, type BoardCard, type RouteSession } from '../../moves';
+import type { BoardCard, RouteSession } from '../../moves';
+import { editScreenMessages } from './editScreenMessages';
+import { nameRouteCard } from './cardNames';
 import { routeScreenMessages as messages, type BoardZone } from './routeScreenMessages';
 
 /** 領域の中の 1 行。素材は重ね先の行の下に入れる。 */
@@ -79,20 +81,25 @@ function groupSame(rows: readonly ZoneRow[]): ZoneRow[] {
     ? { ...row, notes: [...row.notes, messages.copies(count)] } : row));
 }
 
-function toBoardRow(card: BoardCard): ZoneRow {
+function toBoardRow(card: BoardCard, unknown: ReadonlySet<string>): ZoneRow {
   const { location } = card;
   const isHidden = location.zone === 'hand' || ('face' in location && location.face === 'down');
   const notes = [...describeLocation(location),
     ...(card.use === 'reserved' ? [messages.notUse] : []),
     ...(card.isPublic && isHidden ? [messages.public] : [])];
-  return { key: card.instanceId, name: card.displayName, notes,
-    materials: card.materials.map(toBoardRow) };
+  const name = unknown.has(card.instanceId) ? editScreenMessages.unknownCard : card.displayName;
+  return { key: card.instanceId, name, notes,
+    materials: card.materials.map(material => toBoardRow(material, unknown)) };
 }
 
-/** projectBoard の各領域を、表示する順・枠の順に並べる。 */
-export function listBoardZones(zones: Record<Location['zone'], BoardCard[]>): ZoneView[] {
+/**
+ * projectBoard の各領域を、表示する順・枠の順に並べる。unknown は「不明なカード」と呼ぶ個体
+ * （相手が引いたカードなど）。
+ */
+export function listBoardZones(zones: Record<Location['zone'], BoardCard[]>,
+  unknown: ReadonlySet<string> = new Set()): ZoneView[] {
   return listSides(zoneOrder.flatMap(zone => zones[zone]), (zone, cards) => {
-    const rows = cards.map(toBoardRow);
+    const rows = cards.map(card => toBoardRow(card, unknown));
     return zone === 'extra' ? groupSame(rows) : rows;
   });
 }
@@ -101,7 +108,7 @@ type CardNames = Pick<RouteSession, 'catalog' | 'getCard'>;
 
 // 名前の分かるカードは着地点に記録した名前、それ以外は盤面と同じ「その他」などの呼び方にする。
 function nameLandingCard(names: CardNames, card: LandingCard) {
-  return card.identity.kind === 'known' ? card.displayName : getBoardCardName(names, card.identity);
+  return card.identity.kind === 'known' ? card.displayName : nameRouteCard(names, card);
 }
 
 function toLandingRow(names: CardNames, card: LandingCard, materials: readonly LandingCard[]):

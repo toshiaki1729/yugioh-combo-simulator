@@ -1,6 +1,7 @@
 import type { Diagnostic, InstanceId, JudgmentStatus, Location } from '../../core';
 import type { DraftCandidate, DraftQuestion, DraftRequest } from '../../moves';
 import { describeOptionParts } from './actionWords';
+import { editScreenMessages } from './editScreenMessages';
 import { isOpponentSide } from './zoneRows';
 import { questionMessages } from './questionMessages';
 import { routeScreenMessages as messages } from './routeScreenMessages';
@@ -24,6 +25,8 @@ export interface RowContext {
   getName: (instanceId: InstanceId | undefined) => string | undefined;
   /** 名前の分からない枠（「その他」・種類だけの枠）の個体か。どれを選んでも同じ記録になる。 */
   isAnonymous?: (instanceId: InstanceId) => boolean;
+  /** 中身の分からない相手のカード（相手が引いたカード）か。「その他」ではなく「不明なカード」と呼ぶ。 */
+  isUnknownOpponent?: (instanceId: InstanceId) => boolean;
 }
 
 const matchRanks = { matches: 0, informationMissing: 1, doesNotMatch: 2 } as const;
@@ -96,7 +99,11 @@ function describeCandidate(candidate: DraftCandidate, index: number, kind: Draft
     const place = card && candidate.number === undefined ? describePlace(card.location) : '';
     return { text: describeEffect(candidate, context), note: joinNotes(place, details) };
   }
-  if (card) return { text: label ?? questionMessages.unnamed, note: describePlace(card.location) };
+  if (card) {
+    const text = context.isUnknownOpponent?.(card.instanceId) ? editScreenMessages.unknownCard
+      : label ?? questionMessages.unnamed;
+    return { text, note: describePlace(card.location) };
+  }
   const placement = describePlacement(candidate);
   if (placement) return { text: placement, note: '' };
   if (candidate.number !== undefined) return { text: String(candidate.number), note: '' };
