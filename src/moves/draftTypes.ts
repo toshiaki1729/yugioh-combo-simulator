@@ -63,6 +63,9 @@ export interface OptionPart {
 /** 個体・枠・定義を区別できる候補。識別子は表示文には使わない。 */
 export interface DraftCandidate {
   id: string;
+  count?: number;
+  memberIds?: readonly InstanceId[];
+  finding?: DraftDiagnostic;
   konamiId?: number;
   label?: string;
   card?: LocatedCard;
@@ -101,6 +104,8 @@ export interface DraftLegend {
 
 /** 名前の検索だけは経路の外から注入したカードデータも候補に含める。 */
 export interface DraftQuestion extends DraftLegend {
+  isOptional?: boolean;
+  legendText?: string;
   notice?: string;
   diagnostic?: DraftDiagnostic;
   code?: 'manual-required';
@@ -108,6 +113,8 @@ export interface DraftQuestion extends DraftLegend {
   minimum: number;
   maximum: number;
   candidates: readonly DraftCandidate[];
+  /** デッキ内で区別できない枠をまとめた表示用の行。回答は元の候補の ID を使う。 */
+  groupedCandidates?: readonly DraftCandidate[];
   names?: readonly DraftCandidate[];
   search?: (text: string) => readonly DraftCandidate[];
 }
@@ -117,6 +124,8 @@ export type NameSearch = (text: string) => readonly Pick<CardData, 'konamiId' | 
 
 /** 一つの入力を読み直す間だけ使う作業用の盤面。 */
 export interface DraftFrame {
+  selectedInstances: Set<InstanceId>;
+  automaticPlacement?: string;
   session: RouteSession;
   state: GameState;
   operations: ClauseOutcome['operations'][number][];

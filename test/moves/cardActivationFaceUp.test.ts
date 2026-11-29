@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import type { InstanceId } from '../../src/core';
 import { answerMoveDraft, backMoveDraft, commitMoveDraft, isCardActivationLink, readMoveDraft,
   startMoveDraft, type RouteSession } from '../../src/moves';
+import { moveMessages } from '../../src/moves/moveMessages';
 import { catalog } from '../core/helpers/artmageScene';
 import { academy, burnish, medius } from '../fixtures/routes/artmageScenario';
 import { clause, definition, question, select, withEffects } from './draftScene';
@@ -28,6 +29,23 @@ function activateAcademy(route: RouteSession, source: InstanceId) {
     cards: { 'check-face-up-activation': source } });
   return { active, ready: play(active, { kind: 'resolution' }) };
 }
+
+it('applies Academy’s single placement in the preview and keeps its recorded source choice', () => {
+  const start = artmageRoute();
+  const source = instance(start, academy);
+  const { draft } = chooseEffect(start, source, 'activate-field-spell');
+  const read = readMoveDraft(start, draft);
+  expect(read).toMatchObject({ kind: 'complete', preview: {
+    automaticPlacement: moveMessages.automaticPlacement('神芸学都アルトメギア', 'フィールドゾーン'),
+    operations: [{ kind: 'move', card: { instanceId: source }, to: { zone: 'fieldSpell', face: 'up' } }]
+  } });
+  expect(commitMoveDraft(start, draft)).toMatchObject({ kind: 'complete', result: { clauses: [
+    { clauseKey: 'activate-card' }, { choices: [{ kind: 'cards', cards: [source] }] }
+  ] } });
+  const burnishDraft = chooseEffect(start, instance(start, burnish), 'place-or-search').draft;
+  expect(question(start, burnishDraft)).toMatchObject({ kind: 'slot',
+    legendText: moveMessages.placementQuestion('アルトメギア・バーニッシュ－改変－') });
+});
 
 it('refuses the card activation of Academy face-up in the Field Zone before any question', () => {
   const start = artmageRoute();

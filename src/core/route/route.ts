@@ -33,6 +33,8 @@ export type LandingCard = Pick<CardInstance, 'instanceId' | 'identity'>
 /** 当時の表示名を含めて、現在のカード定義がなくても着地点を読めるようにする。 */
 export interface Landing {
   viewer?: Player;
+  /** 自分の裏側のエクストラデッキの枚数。旧版の記録では不明。 */
+  faceDownExtraCount?: number;
   cards: readonly LandingCard[];
   usages: GameState['usages'];
   declarations: GameState['declarations'];

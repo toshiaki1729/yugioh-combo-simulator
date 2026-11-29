@@ -33,7 +33,8 @@ function* recordDescribed(frame: ManualFrame, lifecycle: Point, recording: Actio
   }
   const processing = yield* readManualProcessing(frame);
   const clauses = [clause];
-  const summary = summarizeManual(frame, clauses, fallback);
+  const summary = lifecycle.kind === 'activate' ? fallback
+    : summarizeManual(frame, clauses, fallback);
   const failure = recording.record(step.id, { actor, lifecycle, processing, clauses, summary,
     checked: fallback });
   if (failure) return yield* stopDraft({ ...failure.diagnostic, status: failure.status });
@@ -79,14 +80,16 @@ export function* walkDescribedStart(frame: DraftFrame, request: Request,
     chainId: chain?.id ?? step.nextId('chain'), number: (chain?.links.length ?? 0) + 1 };
   const lifecycle = openLink(step, link);
   frame.activationPoint = lifecycle;
-  if (effect.domain === 'spellTrap' && effect.activation !== 'effect') {
+  const isCard = effect.domain === 'spellTrap' && effect.activation !== 'effect';
+  if (isCard) {
     const zone = getSetZone(frame.session, card);
     const to = yield* pickPlacement(scope, card, [zone], actor, 'up', [], true);
     const placement = { kind: 'move', card: source, cause: 'rule', reason: 'place', to } as const;
     yield* startManualPreview(scope).append([placement]);
   }
-  return yield* recordDescribed(scope, lifecycle, recording, moveMessages.activate(name,
-    effect.printedLabel));
+  const summary = isCard ? moveMessages.activateCard(name, effect.printedLabel)
+    : moveMessages.activate(name, null);
+  return yield* recordDescribed(scope, lifecycle, recording, summary);
 }
 
 /** リンクの発動前の所在と記述を保ち、解決時の操作だけを新しく入力する。 */

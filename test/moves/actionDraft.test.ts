@@ -38,9 +38,9 @@ describe('operation operands', () => {
     const result = drive(route,resolving(),q => {
       if (q.kind === 'operand') return select(target);
       if (q.kind === 'slot') return select(q.candidates.find(c => c.slot?.zone === 'monster' && c.slot.slot === 4)!.id);
-      if (q.kind === 'face') return select('down');
+      if (q.kind === 'position') return select('down');
     });
-    expect(result.questions.map(q => q.kind)).toEqual(['clauseStatus','operand','slot','face']);
+    expect(result.questions.map(q => q.kind)).toEqual(['clauseStatus','operand','slot','position']);
     expect(result.preview.operations[0]).toMatchObject({kind:'summon',card:{instanceId:target},
       to:{face:'down',position:'defense',zone:'monster',slot:4}});
     const record = effectResult(result.result);

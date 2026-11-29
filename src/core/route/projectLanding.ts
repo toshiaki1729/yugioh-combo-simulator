@@ -85,7 +85,9 @@ export function projectLanding({ state, branch, path }: ReplayedBranch, baseline
   // 比較に含めるのは消費した回数だけ。解決待ちのリンクの仮押さえは盤面に残す。
   const usages = state.usages.filter(usage => usage.consumed > 0)
     .map(({ subject, turn, consumed }) => ({ subject, turn, consumed, reservations: [] }));
-  return { viewer, cards, usages, declarations: state.declarations,
+  const faceDownExtraCount = state.cards.filter(({ location }) => location.zone === 'extra'
+    && location.face === 'down' && location.player === 'self').length;
+  return { viewer, cards, faceDownExtraCount, usages, declarations: state.declarations,
     restrictions: getActiveRestrictions(state), negatedEffects: state.negatedEffects, manualNodeIds,
     interruptionDetails: branch.notes?.interruptionDetails ?? [], unresolved: [...unresolved],
     ...(branch.notes?.stopReason !== undefined && { stopReason: branch.notes.stopReason }),

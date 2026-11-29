@@ -47,7 +47,8 @@ function manualSelector(frame: ManualFrame): Selector {
 
 function* moveCard(frame: ManualFrame): Walk<Operation> {
   const [{ id: reason }] = yield* pick(frame, 'moveReason', listVocabulary(messages.reasons));
-  const [{ id: cause }] = yield* pick(frame, 'moveCause', listVocabulary(messages.causes));
+  const cause = frame.phase === 'resolution' ? 'effect'
+    : (yield* pick(frame, 'moveCause', listVocabulary(messages.causes)))[0].id;
   frame.legend = { ...frame.legend, reason, cause };
   if (reason === 'addToHand') frame.legend.destination = 'hand';
   const card = yield* chooseCard(frame);

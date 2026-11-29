@@ -8,7 +8,8 @@ import { moveMessages } from './moveMessages';
 
 /** 他の定義の選択や依存関係は独立させ、操作した盤面だけを呼び出し元と共有する。 */
 export function* walkRelatedClauses(frame: Pick<EffectFrame, 'session' | 'state' | 'actor'
-  | 'phase' | 'step' | 'operations' | 'searchCards' | 'auxiliary' | 'manual' | 'activationPoint'>,
+  | 'phase' | 'step' | 'selectedInstances' | 'operations' | 'searchCards'
+  | 'auxiliary' | 'manual' | 'activationPoint'>,
   definition: EffectDefinition, source: LocatedCard): Walk<ClauseOutcome[]> {
   const child: EffectFrame = { ...frame, effect: definition, source, link: undefined,
     legend: {}, choices: [], activation: [], preceding: [],

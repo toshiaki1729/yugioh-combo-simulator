@@ -32,7 +32,8 @@ function checkFaceUpActivation(session: RouteSession, card: GameState['cards'][n
 }
 
 /** 発動元と付与元を区別し、個体ごとの現行の発動効果を列挙する。 */
-export function listDraftEffects(session: RouteSession, source: LocatedCard, actor: Player) {
+export function listDraftEffects(session: RouteSession, source: LocatedCard, actor: Player,
+  isOrderingTriggers = false) {
   const effects = new Map(session.catalog.cards.map(card => [card.konamiId, card.effects]));
   const window = session.state.window;
   const previous = window?.kind === 'link' && session.state.chain?.links.find(
@@ -60,7 +61,7 @@ export function listDraftEffects(session: RouteSession, source: LocatedCard, act
       if (!canGrant) continue;
       diagnostic ??= checkFaceUpActivation(session, card, effect);
       const condition = checkActivationConditions(session.state, session.catalog, effect,
-        actor, source, trigger ?? null,
+        actor, source, isOrderingTriggers ? undefined : trigger ?? null,
         { getName: identity => getBoardCardName(session, identity) });
       if (!diagnostic && condition.kind === 'disproved') {
         diagnostic = { ...condition.finding, status: condition.status };
@@ -69,6 +70,8 @@ export function listDraftEffects(session: RouteSession, source: LocatedCard, act
       candidates.push({ id: JSON.stringify([card.instanceId, pin]), effect: pin,
         isCardActivation: isCardActivation(effect),
         label: getBoardCardName(session, card.identity), definition: effect, diagnostic,
+        ...(isOrderingTriggers && condition.kind === 'undecidable'
+          && { finding: { ...condition.finding, status: condition.status } }),
         effectLabel: effect.printedLabel ?? (granted ? moveMessages.grantedEffect : undefined),
         ...(granted && { grantSource: locate(card) }) });
     }

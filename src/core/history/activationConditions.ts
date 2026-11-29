@@ -34,7 +34,7 @@ type ActivationConditionResult =
 /** 発動元（付与効果なら使う側）のコスト支払い前の盤面で、効果を選べるか調べる。 */
 export function checkActivationConditions(state: GameState, catalog: Catalog,
   effect: EffectDefinition, actor: Player, source: LocatedCard,
-  triggerSource: LocatedCard | null,
+  triggerSource: LocatedCard | null | undefined,
   options: { declaredName?: number; getName?: CardNameResolver } = {},
 ): ActivationConditionResult {
   const result = evaluateConditions(state, catalog, effect.conditions, actor, source,

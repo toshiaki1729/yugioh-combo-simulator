@@ -129,7 +129,6 @@ it('labels card activations apart from effects and refuses an unmet condition be
   await tabUntil(user, '次へ');
   await user.keyboard('{Enter}');
   expect(getProblem()).toBe('');
-  await answerWithKeyboard(user, academyName);
   await commitWithKeyboard(user);
   expect(getMoveSummaries()).toEqual([`${academyName}を発動しました。`]);
   expect(getChainRows()).toHaveLength(1);
@@ -219,7 +218,6 @@ async function activateAndResolveAcademy(user: UserEvent) {
   await user.keyboard('{Enter}');
   await answerWithKeyboard(user, academyName);
   await answerWithKeyboard(user, `${academyName}を発動する`);
-  await answerWithKeyboard(user, academyName);
   await commitWithKeyboard(user);
   await user.keyboard('{Enter}');
   await commitWithKeyboard(user);
@@ -258,7 +256,6 @@ it('names a card activation in the chain and refuses activating a face-up Academ
   const user = await prepareOpening();
   await chooseAcademyEffects(user);
   await answerWithKeyboard(user, `${academyName}を発動する`);
-  await answerWithKeyboard(user, academyName);
   await commitWithKeyboard(user);
   expect(getChainRows()).toEqual([`チェーン 1: ${academyName}の発動`]);
   await user.keyboard('{Enter}');
@@ -291,8 +288,6 @@ it('lists a card activation with its label beside an effect link in the chain', 
   await answerWithKeyboard(user, burnishName);
   await answerWithKeyboard(user, `${burnishName}を発動する（①の効果）`);
   await answerWithKeyboard(user, '魔法＆罠ゾーン 1');
-  // 表側で置いたバーニッシュを、発動したカードとして選ぶ。
-  await answerWithKeyboard(user, burnishName);
   await commitWithKeyboard(user);
   const burnishLink = `チェーン 1: ${burnishName}の発動（①の効果）`;
   expect(getChainRows()).toEqual([burnishLink]);

@@ -73,7 +73,7 @@ export function* recordDefinedStep(frame: EffectFrame, recording: ActionRecordin
   const usage = buildDefinitionUsage(step.state, frame.session.catalog,
     { id: step.id, actor, lifecycle }, clauses, effect, link, auxiliary);
   const processing = yield* readManualProcessing(frame);
-  if (processing) {
+  if (processing && lifecycle.kind !== 'activate') {
     summary = isCardActivation(effect) ? summary + summarizeManual(frame, clauses, '')
       : summarizeManual(frame, clauses, summary);
   }
@@ -97,7 +97,9 @@ export function summarizeDefinedEffect(frame: EffectFrame, clauses: ClauseOutcom
     return phase === 'activation' ? moveMessages.activateCard(name, label)
       : moveMessages.resolveCard(name, label);
   }
-  if (phase === 'activation') return moveMessages.activate(name, label);
+  if (phase === 'activation') {
+    return moveMessages.activate(name, frame.manual.needsNotes ? null : label);
+  }
   return summarizeResolution(frame, clauses, moveMessages.resolve(name, label));
 }
 

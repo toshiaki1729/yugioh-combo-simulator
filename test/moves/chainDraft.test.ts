@@ -185,6 +185,28 @@ it('cleans a shared source occurrence once and lists its trigger in the graveyar
   expect(undoPlayerAction(closed).state).toEqual(half.state);
 });
 
+it('labels the card activation among link candidates for a response', () => {
+  const spell = definition([clause('place', { kind: 'move', selector: {
+    side: 'actor', zones: ['hand'], relation: 'effectSource' }, reason: 'place', cause: 'rule', to: 'spellTrap' })],
+    { konamiId: 90002, domain: 'spellTrap', printedLabel: null });
+  const timing = { phases: ['main1'], opportunity: 'linkResponse' } as const;
+  const base = withEffects(scene(), spell, definition([], { timing }), definition([
+    clause('negate', { kind: 'negateEffect' }, { phase: 'resolution' })], { timing, effectKey: 'negate' }));
+  const [first, second, source] = base.opening.hand.map(row => row.card.instanceId);
+  const one = confirm(base, inspectAction(base, { ...activate, source }, q =>
+    q.kind === 'slot' ? select(q.candidates[0].id) : undefined).draft);
+  const two = confirm(one, inspectAction(one, { ...activate, source: first }).draft);
+  const three = confirm(two, inspectAction(two, { ...activate, source: second },
+    q => select(q.candidates.find(row => row.effect?.effectKey === 'negate')!.id)).draft);
+  const draft = inspectAction(three, resolve, q => {
+    if (q.kind !== 'link') return;
+    expect(q.candidates).toMatchObject([{ number: 1, isCardActivation: true, label: '魔法を発動する' },
+      { number: 2, isCardActivation: false }]);
+    return select(q.candidates[0].id);
+  });
+  expect(draft.questions.some(q => q.kind === 'link')).toBe(true);
+});
+
 it('uses the responding actor for the pass, resolution and payment', () => {
   const base = scene();
   const [source, other] = base.opening.hand.map(row => row.card.instanceId);

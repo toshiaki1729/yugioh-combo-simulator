@@ -115,7 +115,7 @@ async function activateBaseCard(user: UserEvent) {
   expect(getRoute().getByText('出典を選ぶ（任意・1 件）')).toBeVisible();
   await writeNotes(user, '上級を捨てて発動しました。', 'カードの本文を確認しました。');
   await commitWithKeyboard(user);
-  expect(getMoveSummaries()).toEqual(['上級を捨てました。']);
+  expect(getMoveSummaries()).toEqual(['上級の効果を発動しました。']);
   expect(getMoveLabels()).toEqual(['手動処理']);
   expect(getChainRows()).toEqual(['チェーン 1: 上級の①の効果']);
   expect(getZoneRows('墓地')).toEqual(['上級']);
@@ -137,7 +137,6 @@ async function resolveBaseCard(user: UserEvent) {
   expect(getRoute().getByText('チェーン 1: 上級の①の効果を解決します')).toBeVisible();
   await answerWithKeyboard(user, 'カードを移動する');
   await answerWithKeyboard(user, '手札に加える');
-  await answerWithKeyboard(user, '効果');
   expect(getLegend()).toBe('手札に加えるカードを選んでください');
   await answerAfterSearch(user, '振り子カード名で指定');
   expect(getOperations()).toEqual(['手札に加える: 振り子（デッキ → 手札）']);
@@ -223,9 +222,9 @@ it('refuses a 「使わない」 card and a second Normal Summon, and removes th
     await answerAfterSearch(user, '下級手札');
     await acceptWithKeyboard(user);
     await answerWithKeyboard(user, 'モンスターゾーン 2');
-    await answerWithKeyboard(user, '表側');
+    await answerWithKeyboard(user, '表側攻撃表示');
     expect(getProblem()).not.toBe('');
-    expect(getLegend()).toBe('表側か裏側かを選んでください');
+    expect(getLegend()).toBe('表示形式を選んでください');
     expect(getZoneRows('モンスターゾーン')).toEqual([]);
     await tabUntil(user, 'やめる', true);
     await user.keyboard('{Enter}');
@@ -245,8 +244,8 @@ async function summonByHand(user: UserEvent, card: string, slot: string) {
   expect(getLegend()).toMatch(/^リリースするモンスターを 0〜\d+ 体選んでください$/u);
   await acceptWithKeyboard(user);
   await answerWithKeyboard(user, slot);
-  expect(getLegend()).toBe('表側か裏側かを選んでください');
-  await answerWithKeyboard(user, '表側');
+  expect(getLegend()).toBe('表示形式を選んでください');
+  await answerWithKeyboard(user, '表側攻撃表示');
 }
 
 // メイン 40 枚のうち、下級 3 枚と魔法 1 枚だけを登録した部分登録のデッキ。初手は下級 1 枚と「その他」4 枚。

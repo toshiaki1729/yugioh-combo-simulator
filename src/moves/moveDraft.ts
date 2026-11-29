@@ -14,6 +14,7 @@ import { hasController, listDraftEffects, pinEffect, type EffectFrame } from './
 import { walkProcedure } from './procedureDraft';
 import { startActionRecording, type RouteSession } from './routeSession';
 import { orderWindowTriggers } from './triggerDraft';
+import { groupDeckCandidates } from './groupDeckCandidates';
 
 type Activation = Extract<DraftRequest, { kind: 'activation' }>;
 type Resolution = Extract<DraftRequest, { kind: 'resolution' }>;
@@ -150,7 +151,10 @@ function* reviewMove(frame: DraftFrame, request: DraftRequest, commit: boolean) 
 function evaluateDraft(session: RouteSession, draft: MoveDraft, commit: boolean,
   searchCards?: NameSearch) {
   const frame: DraftFrame = { session, state: session.state, operations: [], legend: {},
-    searchCards, manual: {} };
+    selectedInstances: new Set(), searchCards, manual: {} };
+  if ('source' in draft.request && draft.request.source) {
+    frame.selectedInstances.add(draft.request.source);
+  }
   const walk = reviewMove(frame, draft.request, commit);
   let step = walk.next();
   let index = 0;
@@ -158,11 +162,12 @@ function evaluateDraft(session: RouteSession, draft: MoveDraft, commit: boolean,
     step = walk.next(draft.answers[index++]);
   }
   let optionalQuestion: DraftQuestion | undefined;
-  if (!step.done && 'kind' in step.value && step.value.kind === 'triggerOrder') {
+  if (!step.done && 'kind' in step.value && step.value.isOptional) {
     optionalQuestion = describeQuestion(frame, step.value);
     step = walk.next({ kind: 'select', ids: [] });
   }
-  const preview = { state: frame.state, operations: frame.operations };
+  const preview = { state: frame.state, operations: frame.operations,
+    ...(frame.automaticPlacement && { automaticPlacement: frame.automaticPlacement }) };
   if (!step.done) {
     if (!('kind' in step.value)) {
       const diagnostic = describeRouteDiagnostic(session, frame.state, step.value);
@@ -179,12 +184,15 @@ function evaluateDraft(session: RouteSession, draft: MoveDraft, commit: boolean,
     ...(optionalQuestion && { optionalQuestion }) } as const;
 }
 
-function describeQuestion({ session, state }: DraftFrame, question: DraftQuestion): DraftQuestion {
+function describeQuestion(frame: DraftFrame, question: DraftQuestion): DraftQuestion {
+  const { session, state } = frame;
   const diagnostic = question.diagnostic && describeRouteDiagnostic(session, state,
     question.diagnostic);
-  return { ...question, ...(diagnostic && { diagnostic, notice: diagnostic.reason }),
-    candidates: question.candidates.map(row => row.diagnostic
-      ? { ...row, diagnostic: describeRouteDiagnostic(session, state, row.diagnostic) } : row) };
+  const candidates = question.candidates.map(row => row.diagnostic
+    ? { ...row, diagnostic: describeRouteDiagnostic(session, state, row.diagnostic) } : row);
+  const groupedCandidates = groupDeckCandidates(frame, candidates);
+  return { ...question, ...(diagnostic && { diagnostic, notice: diagnostic.reason }), candidates,
+    ...(groupedCandidates && { groupedCandidates }) };
 }
 
 /** 同じ盤面と回答列から、次の質問・診断・完成したプレビューを再現する。 */

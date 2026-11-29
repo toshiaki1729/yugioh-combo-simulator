@@ -8,6 +8,10 @@ export const moveMessages = {
   drawMode: { draw: '引いたカードを指定する', banishTop: '除外するカードを指定する',
     unknown: '不明のままにする' },
   grantedEffect: '付与された効果',
+  placementQuestion: (name: string) => `${name}を置く場所を選んでください`,
+  automaticPlacement: (name: string, place: string) =>
+    `置ける場所が 1 か所しかないため、${name}を「${place}」に置きます。`,
+  cardActivationCandidate: (name: string) => `${name}を発動する`,
   windowTiming: { respond: 'この機会に発動する', pass: '両者がパスした後に発動する' },
   triggerOrder: '発動する誘発効果を順に選んでください',
   otherTriggers: 'ほかのカードの誘発効果も選ぶ',

@@ -38,7 +38,7 @@ function findHiddenZone(state: GameState, selector: Selector, actor: Player) {
 /** 発動前の盤面で条件を照合する。許可元には応答リンクの情報を渡さない。 */
 export function evaluateConditions(state: GameState, catalog: Catalog,
   conditions: readonly Condition[], actor: Player, source: LocatedCard,
-  activation?: { triggerSource: LocatedCard | null; declaredName?: number }): Verdict {
+  activation?: { triggerSource?: LocatedCard | null; declaredName?: number }): Verdict {
   function evaluate(condition: Condition): Verdict {
     if (condition.kind === 'all' || condition.kind === 'any') {
       return combine(condition.kind, condition.conditions.map(evaluate));

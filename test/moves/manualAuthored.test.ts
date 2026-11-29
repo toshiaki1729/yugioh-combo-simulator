@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import { applyNode, type EffectClause } from '../../src/core';
+import { moveMessages } from '../../src/moves/moveMessages';
 import { recordLanding, startRouteSession } from '../../src/moves';
 import { valueOf } from '../core/helpers/branchRoute';
 import { buildZoodiacSuenRoute } from '../fixtures/routes/zoodiacSuen';
@@ -40,14 +41,35 @@ it('commits the Zoodiac manual grant verification and automatic cost, then resol
   expect(node.executable.clauses).toMatchObject([{ clauseKey: 'verify-material-grant', operations: [] },
   { clauseKey: 'detach-cost', operations: [{ kind: 'detach', material: cost, host: { instanceId: host.instanceId } }] }]);
   expect(node.historical.labels).toContain('手動処理');
+  expect(node.historical.summary).toBe(moveMessages.activate('十二獣ワイルドボウ', null));
+  const manualCost = { ...route, catalog: { ...route.catalog, cards: route.catalog.cards.map(card => ({
+    ...card, effects: card.effects.map(effect => effect.effectKey !== effects.grant.effectKey ? effect : {
+      ...effect, clauses: effect.clauses.map(entry => entry.key !== 'detach-cost' ? entry : {
+        key: entry.key, phase: entry.phase, choices: entry.choices, evidenceId: entry.evidenceId,
+        isMandatory: entry.isMandatory, capability: 'unsupported' as const, sourceText: '素材を取り除きます。'
+      })
+    })
+  })) } };
+  const detached = confirm(manualCost, inspectAction(manualCost,
+    { kind: 'activation', source: host.instanceId }, q => {
+      if (q.kind === 'cards') return select(cost);
+      if (q.kind === 'manualClause' && q.clauseKey === 'detach-cost') return { kind: 'manual',
+        operations: node.executable.clauses[1].operations, status: 'applied', notes };
+      if (q.kind === 'manualClause') return select('finish');
+    }).draft);
+  expect(detached.nodes.at(-1)!.historical.summary).toBe(moveMessages.activate('十二獣ワイルドボウ', null));
+  expect(detached.nodes.at(-1)!.executable.clauses[1].operations).toEqual(node.executable.clauses[1].operations);
   const copy = findCards(accepted, rat, 'deck')[1];
-  const resolved = confirm(accepted, inspectAction(accepted, { kind: 'resolution' }, q => {
+  const resolutionDraft = inspectAction(accepted, { kind: 'resolution' }, q => {
     if (q.kind === 'option') return select('deck');
     if (q.kind === 'cards') return select(copy.instanceId);
     if (q.kind === 'slot') return select('monster/self/1');
-    if (q.kind === 'face') return select('up');
     if (q.kind === 'position') return select('attack');
-  }).draft);
+  });
+  const forms = resolutionDraft.questions.filter(q => q.kind === 'face' || q.kind === 'position');
+  expect(forms).toHaveLength(1);
+  expect(forms[0].candidates.map(c => [c.face, c.position])).toEqual([['up', 'attack'], ['up', 'defense'], ['down', 'defense']]);
+  const resolved = confirm(accepted, resolutionDraft.draft);
   expect(resolved.nodes.at(-2)!.executable.processing).toEqual({ mode: 'automatic' });
   expect(findCards(resolved, rat, 'monster').map(card => card.instanceId)).toContain(copy.instanceId);
   expect(valueOf(recordLanding(resolved)).nodes.at(-1)!.historical.labels).toContain('手動処理を含む');

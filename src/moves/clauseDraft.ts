@@ -5,7 +5,7 @@ import { canRecordFailure, classifyLinkResolution, describeNegation, getDeckRemo
 import { applyDraftAction } from './draftActions';
 import { describeDraftOptions } from './draftOptions';
 import { pickDeckCards } from './draftSearch';
-import { draftProblem, pick, pickCardName, stopDraft } from './draftQuestions';
+import { draftProblem, pick, pickCardName, recordCardChoice, stopDraft } from './draftQuestions';
 import type { Walk } from './draftTypes';
 import { checkDraftSelector, listSelectorCandidates, pinEffect, type EffectFrame }
   from './effectCandidates';
@@ -37,12 +37,19 @@ function* readChoice(frame: EffectFrame, choice: ChoiceDefinition,
   if (!revealCards && selector.zones.includes('deck')) {
     const cards = yield* pickDeckCards(frame, selector, kind, choice.minimum,
       choice.maximum, subjectSelector);
-    return { kind, choiceKey, cards };
+    return recordCardChoice(frame, choice, cards);
   }
   const cards = isMoveCost && subjectSelector
     ? frame.state.cards.filter(card => selector.zones.includes(card.location.zone)) : undefined;
   let candidates = listSelectorCandidates(frame, selector, cards);
   let { minimum, maximum } = choice;
+  if (frame.phase === 'activation' && selector.relation === 'effectSource'
+    && minimum === 1 && maximum === 1 && frame.operations.some(op => op.kind === 'move'
+      && op.card.instanceId === frame.source.instanceId && op.reason === 'place'
+      && op.cause === 'rule' && (op.to.zone === 'spellTrap' || op.to.zone === 'fieldSpell'))) {
+    const source = candidates.find(row => row.id === frame.source.instanceId);
+    if (source && !source.diagnostic) return recordCardChoice(frame, choice, [source.id]);
+  }
   if (revealCards) {
     candidates = candidates.filter(row => revealCards.includes(row.id));
     if (status === 'apply') minimum = Math.max(minimum, revealCards.length);
@@ -50,7 +57,7 @@ function* readChoice(frame: EffectFrame, choice: ChoiceDefinition,
     maximum = Math.min(maximum, revealCards.length);
   }
   const selected = yield* pick(frame, kind, candidates, minimum, maximum);
-  return { kind, choiceKey, cards: selected.map(row => row.id) };
+  return recordCardChoice(frame, choice, selected.map(row => row.id));
 }
 
 function getPlacementOption(frame: EffectFrame,

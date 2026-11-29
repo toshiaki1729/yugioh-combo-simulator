@@ -230,7 +230,6 @@ async function resolveGranted(user: UserEvent) {
   await answerWithKeyboard(user, label => label === '十二獣モルモラットカード名で指定');
   await answerWithKeyboard(user, '十二獣モルモラットデッキ・1 枚目');
   await answerWithKeyboard(user, 'モンスターゾーン 2');
-  await answerWithKeyboard(user, '表側');
   await answerWithKeyboard(user, '表側攻撃表示');
   await skipTriggers(user);
   expect(getPreviewLabels()).toEqual([]);

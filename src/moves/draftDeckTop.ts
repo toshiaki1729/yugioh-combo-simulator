@@ -1,9 +1,8 @@
 import { getCandidates, getLayouts, getTopCandidates, readKnownOrder, type CardOutcome,
   type ClauseAction, type ClauseOutcome, type InstanceId } from '../core';
 import { moveMessages } from './moveMessages';
-import { getBoardCardName } from './board';
 import { pickFace } from './draftPlacement';
-import { draftProblem, pick, stopDraft } from './draftQuestions';
+import { draftProblem, pick, pickOriginalCard, stopDraft } from './draftQuestions';
 import type { DraftFrame, Walk } from './draftTypes';
 import type { EffectFrame } from './effectCandidates';
 import { applyPreviewOperation } from './previewOperation';
@@ -34,11 +33,8 @@ export function* pickDeckResult(frame: DraftFrame & Pick<EffectFrame, 'actor' | 
   if (mode.id === 'unknown') {
     result = { kind: 'unknown', resultId: frame.step.nextId('instance'), candidates: ids };
   } else {
-    const originals = state.identitySources ?? state.cards;
-    const rows = ids.map(id => ({ id, label: getBoardCardName(frame.session,
-      originals.find(row => row.instanceId === id)!.identity) }));
-    const [selected] = yield* pick(frame, 'drawCard', rows);
-    result = { kind: 'specified', instanceId: selected.id };
+    const instanceId = yield* pickOriginalCard(frame, 'drawCard', ids);
+    result = { kind: 'specified', instanceId };
   }
   return result;
 }

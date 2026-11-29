@@ -4,6 +4,7 @@ import {
   answerMoveDraft, commitMoveDraft, getRouteArchive, readMoveDraft, recordLanding,
   startMoveDraft, undoPlayerAction, type DraftAnswer, type DraftRequest, type RouteSession
 } from '../../src/moves';
+import { moveMessages } from '../../src/moves/moveMessages';
 import { valueOf } from '../core/helpers/branchRoute';
 import { confirm, inspectAction } from './chainScene';
 import { at, definition, select, withEffects } from './draftScene';
@@ -36,7 +37,8 @@ it.each([false, true])('forks and resolves a described hand effect with an autho
     }, lifecycle: { kind: 'activate', link: { source: at(source), effect: { kind: 'playerDescribed', printedLabel: '②' } } },
     usageTransitions: [], versions: { definitions: [] }
   });
-  expect(first.historical).toMatchObject({ summary: '下級を捨てました。', labels: ['手動処理'], judgment: { origin: 'manual', status: '自動判定未対応' } });
+  expect(first.historical).toMatchObject({ summary: moveMessages.activate('下級', null), labels: ['手動処理'], judgment: { origin: 'manual', status: '自動判定未対応' } });
+  expect(first.executable.clauses[0].operations).toMatchObject([{ kind: 'move', cause: 'cost', reason: 'discard', card: at(source) }]);
   const archive = valueOf(getRouteArchive(active));
   const read = valueOf(readArchive(JSON.parse(JSON.stringify(archive))));
   expect(read.diagnostics).toEqual([]);
@@ -44,7 +46,9 @@ it.each([false, true])('forks and resolves a described hand effect with an autho
     { kind: 'window', nodeId: first.executable.id, windowId: active.state.window!.id }, route.catalog));
   expect(fork.state).toEqual(active.state);
   const copy = findCards(route, 90008, 'deck')[1];
-  const draft = path({ kind: 'resolution' }, select('move'), select('addToHand'), select('effect'), { kind: 'name', konamiId: 90008 },
+  const add = path({ kind: 'resolution' }, select('move'), select('addToHand'));
+  expect(readMoveDraft(active, add)).toMatchObject({ kind: 'question', question: { kind: 'operand', cause: 'effect' } });
+  const draft = path({ kind: 'resolution' }, ...add.answers, { kind: 'name', konamiId: 90008 },
     select(copy.instanceId), select('reveal'));
   const choosing = readMoveDraft(active, draft);
   expect(choosing).toMatchObject({
@@ -151,6 +155,7 @@ it('places a described spell for activation and cleans up that occurrence at cha
     kind: 'manualActivation', source: card.instanceId,
     description: { domain: 'spellTrap', activation: 'sendToGraveyard' }
   }, select('spellTrap/self/2'), finish, explain));
+  expect(result.nodes.at(-1)!.historical.summary).toBe(moveMessages.activateCard('魔法', null));
   expect(result.state.chain?.links[0].cleanupSource?.instanceId).toBe(card.instanceId);
   const closed = confirm(result, path({ kind: 'resolution' }, finish, explain));
   expect(findCards(closed, 90002, 'graveyard')).toHaveLength(1);
@@ -234,7 +239,7 @@ it('lets the core reject a selected slot when every monster zone is occupied', (
   const route = fillMonsters(base, base.state.cards.slice(0, 5).map(row => row.instanceId));
   const target = findCards(route, 90001, 'deck')[0];
   const draft = path(proc(route), select('summon'), select('special'), select(target.instanceId), select(),
-    select('monster/self/4'), select('up'), select('attack'));
+    select('monster/self/4'), select('attack'));
   expect(readMoveDraft(route, draft)).toMatchObject({ kind: 'refusal', diagnostic: { code: 'field-slot-occupied' } });
   expect(findCards(route, 90001, 'monster')).toHaveLength(5);
 });
@@ -266,8 +271,7 @@ it.each(['normal', 'special', 'fusion', 'synchro', 'xyz', 'link', 'ritual'] as c
     const materials = method === 'special' || method === 'normal' ? [] : route.state.cards.slice(0, 2);
     const selections = [select('summon'), select(method), select(target.instanceId), select(...materials.map(card => card.instanceId))];
     selections.push(select(isExtra ? 'extraMonster/false/0' : 'monster/self/2'));
-    if (method === 'special' || method === 'normal') selections.push(select('up'));
-    if (method !== 'link' && method !== 'normal') selections.push(select('attack'));
+    if (method !== 'link') selections.push(select('attack'));
     if (method !== 'xyz') selections.push(...materials.map(() => select('graveyard')));
     const result = confirm(route, path(proc(route), ...selections, finish, explain));
     expect(result.nodes.at(-1)!.executable.clauses[0].operations).toMatchObject([{

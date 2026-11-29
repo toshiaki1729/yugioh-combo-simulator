@@ -60,7 +60,7 @@ it('special summons the chosen original deck copy after an unknown draw', () => 
   const options = readMoveDraft(route, procedure(route, ...before, name), db.search);
   expect(options).toMatchObject({ kind: 'question', question: { candidates: copies.map(card => ({ id: card.instanceId })) } });
   const committed = confirm(route, procedure(route, ...before, name, select(copies[1].instanceId),
-    select(), select('monster/self/2'), select('up'), select('attack'), ...finish));
+    select(), select('monster/self/2'), select('attack'), ...finish));
   expect(committed.nodes.at(-1)!.executable.clauses[0].operations[1]).toMatchObject({
     kind: 'summon', card: at(copies[1]), to: { slot: 2 } });
   expect(findCards(committed, 90008, 'monster')[0].instanceId).toBe(copies[1].instanceId);
@@ -131,8 +131,12 @@ it('sets a Level 7 monster with one manually chosen Tribute', () => {
   const tribute = base.state.cards[0];
   const route = fillMonsters(base, [tribute.instanceId]);
   const card = findCards(route, 90007, 'hand')[0];
-  const committed = confirm(route, procedure(route, select('summon'), select('normal'), select(card.instanceId),
-    select(tribute.instanceId), select('monster/self/0'), select('down'), select('graveyard'), ...finish));
+  const placement = procedure(route, select('summon'), select('normal'), select(card.instanceId),
+    select(tribute.instanceId), select('monster/self/0'));
+  expect(readMoveDraft(route, placement)).toMatchObject({ kind: 'question', question: {
+    kind: 'position', candidates: [{ face: 'up', position: 'attack' }, { face: 'down', position: 'defense' }]
+  } });
+  const committed = confirm(route, procedure(route, ...placement.answers, select('down'), select('graveyard'), ...finish));
   const node = committed.nodes.at(-1)!;
   expect(node.executable.clauses[0].operations).toMatchObject([{ kind: 'summon', method: 'normal',
     to: { slot: 0, face: 'down', position: 'defense' }, materials: [{ card: { instanceId: tribute.instanceId }, to: graveyard }] }]);
