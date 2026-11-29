@@ -1,8 +1,8 @@
 import type { Catalog } from '../catalog/definitions';
 import { matchCardAttributes } from '../state/cardProperties';
-import type { CardAttributes } from '../state/cards';
+import type { CardAttributes, CardIdentity } from '../state/cards';
 import { getCandidates } from '../state/instanceAssignments';
-import type { InstanceId } from '../identifiers';
+import type { InstanceId, Player } from '../identifiers';
 import { describeAttributePremise } from '../route/routeMessages';
 import type { BranchPremise } from '../route/route';
 import type { GameState } from '../state/gameState';
@@ -16,7 +16,16 @@ export function hasRecordedInstance(state: GameState, id: InstanceId) {
     || state.layouts?.actual[0]?.bindings.some(row => row.includes(id));
 }
 
-function introduceHandCard(state: GameState,
+/** 照会専用の個体は履歴中の個体と区別し、元の盤面には書き込まない。 */
+export function getHypotheticalHandCard(state: GameState, owner: Player, identity: CardIdentity) {
+  let suffix = 0;
+  let instanceId: InstanceId = 'instance:response-query';
+  while (hasRecordedInstance(state, instanceId)) instanceId = `instance:response-query-${++suffix}`;
+  return { instanceId, owner, identity, location: { zone: 'hand', player: owner } } as const;
+}
+
+/** 手札の個体を各視点の割り当てにも加える。 */
+export function introduceHandCard(state: GameState,
   card: Extract<BranchPremise, { kind: 'introduce' }>['cards'][number]) {
   const { instanceId, owner, identity } = card;
   const possibleInstances = { actual: [instanceId], self: [instanceId], opponent: [instanceId] };

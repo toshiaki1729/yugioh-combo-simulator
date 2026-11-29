@@ -14,14 +14,15 @@ import { checkPlayerDescription } from '../manual/playerDescribed';
 import { recordManualProcessing } from '../manual/recordManualProcessing';
 import { applyUsageRules } from './usageRules';
 import { checkOpeningReservations, checkReservedCost } from '../operations/moveRules';
-import { checkActionSelector, checkChoiceSelectors } from './bindActions';
+import { checkChoiceSelectors } from './selectedCard';
+import { checkActionSelector } from './bindActions';
 import { checkBoundOperations, recordActivationChoices } from './activationTargets';
 import { applyOperation, checkRemainingMaterials, describeReplacement }
   from '../operations/applyOperations';
 import { findEffectDefinition } from '../operations/effectPlacement';
 import type { GameState } from '../state/gameState';
 import type { ActivationChoices, ChainLink, LinkResolution } from './chain';
-import type { ClauseOutcome, ExecutableNode } from './history';
+import { usesResponseRules, type ClauseOutcome, type ExecutableNode } from './history';
 import { hasRecordedInstance } from './applyPremises';
 import { describeAppliedClause, failNode, matchesNegationReason } from './historyMessages';
 import { getActivationSource, matchesPresence } from './responseBinding';
@@ -93,10 +94,10 @@ function applyClauseOperations(state: GameState, node: ExecutableNode, index: nu
       clause.clauseKey, clause.clauseKey);
   }
   const triggerSource = getActivationSource(state, respondedLink) ?? null;
-  const selected = entry && checkChoiceSelectors(state, entry, clause, catalog, node.actor,
+  const selected = entry && checkChoiceSelectors(state, entry, node, index, catalog,
     link?.source, declaredName, triggerSource);
-  if (selected) return locateFailure(selected, node, clause, ['clauses', index, 'choices']);
-  let judgment: Judgment | undefined;
+  if (selected?.failure) return selected.failure;
+  let judgment = selected?.judgment;
   for (const [offset, operation] of clause.operations.entries()) {
     const path = ['clauses', index, 'operations', offset];
     const reserved = checkReservedCost(state, operation, binding.link, node.versions.evaluator);
@@ -203,7 +204,8 @@ export function applyClauses(state: GameState, node: ExecutableNode, catalog: Ca
   const before = state.cards;
   const entries = bindFieldEntries(node, catalog, binding, prepared, intent, shared);
   if (entries && 'ok' in entries) return entries;
-  if (node.lifecycle.kind === 'activate') {
+  if (node.lifecycle.kind === 'activate' && (!node.lifecycle.respondsTo
+    || !usesResponseRules(node.versions.evaluator))) {
     const blocked = checkRestrictions(state, catalog, node.actor, node.lifecycle.link.source,
       'activate');
     if (blocked) return { ...blocked, diagnostic: { ...blocked.diagnostic, nodeId: node.id,

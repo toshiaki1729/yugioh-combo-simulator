@@ -117,7 +117,7 @@ const childInputs: Decoder<unknown[]> = (input, path = []) =>
 const group = { conditions: childInputs };
 const condition = variants('kind', {}, {
   present: { ...selected, minimum: readCount },
-  absent: selected,
+  absent: selected, outsideDamageStep: {},
   summoned: { ...selected, methods: array(summonMethod) },
   respondsTo: { operations: array(actionKind) }, all: group, any: group,
   unsupported: { sourceText: readString, evidenceId: readString },

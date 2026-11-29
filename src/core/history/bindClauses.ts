@@ -7,7 +7,7 @@ import type { GameState } from '../state/gameState';
 import { checkBindingReferences } from './bindingReferences';
 import { checkChoiceShape, checkQuantity } from './bindActions';
 import { materialRuleVersion } from './materialCleanup';
-import type { ClauseOutcome, ExecutableNode } from './history';
+import { usesResponseRules, type ClauseOutcome, type ExecutableNode } from './history';
 import { describeActivation, describeBinding, failNode } from './historyMessages';
 import type { ActivationChoices, LinkResolution, RecordedChoice } from './chain';
 import { canRecordFailure, getDeckRemoval, readClausePrerequisite } from './searchResults';
@@ -15,7 +15,7 @@ import { checkSetActivation } from './finishLifecycle';
 import { judgeActivationConditions, type CardNameResolver } from './activationConditions';
 import { checkPermissionConditions } from './permissionConditions';
 import { bindPermissionSource, checkGrantSource } from './checkSource';
-import { getRespondedLink, matchActivationTiming, matchesResponseFieldSource }
+import { checkActivationTiming, getRespondedLink, matchActivationTiming }
   from './responseBinding';
 
 const phases = { activate: 'activation', resolve: 'resolution', procedure: 'procedure',
@@ -112,13 +112,9 @@ export function checkTiming(state: GameState, node: ExecutableNode, binding: Bin
   // 旧版の open は、リンクのない応答の機会も含んでいた。
   const isLegacyOpen = isLegacy && main.timing.opportunity === 'open'
     && !!state.window && state.window.kind !== 'link' && !state.chain;
-  const invalid = !main.timing.phases.includes(node.phase)
-    || (binding.activationTiming === 'unavailable' && !isLegacyOpen);
-  if (invalid) return failNode('effect-timing-invalid', node.id, ['lifecycle']);
-  const requiredSource = main.timing.responseFieldSource;
-  if (requiredSource && !matchesResponseFieldSource(state, requiredSource, binding.respondedLink)) {
-    return failNode('response-source-invalid', node.id, ['lifecycle', 'respondsTo']);
-  }
+  const timing = checkActivationTiming(state, main, binding.respondedLink, node.id,
+    isLegacyOpen ? 'verified' : binding.activationTiming);
+  if (timing) return timing;
   if (source && identity?.kind !== 'known') {
     const issue = failUnknownFact(source.instanceId, 'konamiIds', ['lifecycle', 'link']);
     return { ...issue, diagnostic: { ...issue.diagnostic, nodeId: node.id } };
@@ -221,10 +217,10 @@ export function judgeBinding(node: ExecutableNode, binding: Binding, catalog: Ca
     || node.premises.some(premise => premise.requiredConditions?.length);
   const isProcedure = node.lifecycle.kind === 'procedure';
   const isActivation = node.lifecycle.kind === 'activate';
-  const hasUnverifiedTiming = binding.activationTiming === 'unconfirmed';
-  const hasTargets = node.clauses.some(clause => clause.choices.some(c => c.kind === 'targets'));
+  const hasTargets = !usesResponseRules(node.versions.evaluator)
+    && node.clauses.some(clause => clause.choices.some(c => c.kind === 'targets'));
   if (((isProcedure || isActivation) && hasUnverifiedCondition)
-    || (isActivation && (!main || hasUnverifiedTiming || hasTargets))) {
+    || (isActivation && (!main || binding.activationTiming === 'unconfirmed' || hasTargets))) {
     const evidenceIds = [...new Set(definitions.flatMap(def => def.evidenceIds))];
     return { ...describeActivation(node.id, isProcedure), evidenceIds };
   }

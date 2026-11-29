@@ -39,6 +39,7 @@ export interface Selector {
 export type Condition =
   | { kind: 'present'; selector: Selector; minimum: number }
   | { kind: 'absent'; selector: Selector }
+  | { kind: 'outsideDamageStep' }
   | { kind: 'summoned'; selector: Selector; methods: readonly SummonMethod[] }
   | { kind: 'respondsTo'; operations: readonly ClauseAction['kind'][] }
   | { kind: 'all' | 'any'; conditions: readonly Condition[] }

@@ -45,7 +45,8 @@ export function recheckManualNode(node: ExecutableNode, catalog: Catalog,
     if (condition.kind === 'all' || condition.kind === 'any') {
       return condition.conditions.every(canCheck);
     }
-    return condition.kind === 'present' || condition.kind === 'absent';
+    return condition.kind === 'present' || condition.kind === 'absent'
+      || condition.kind === 'outsideDamageStep';
   }
   const revisions = permission ? findCurrentDefinitions(catalog, permission) : [];
   const grant = revisions.length === 1 ? revisions[0] : undefined;

@@ -9,6 +9,8 @@ export { applyNode, type NodeResult } from './history/applyNode';
 export type * from './history/history';
 export { CURRENT_EVALUATOR_VERSION } from './history/history';
 export { getExpectedUsageTransitions } from './history/usageRules';
+export { checkResponseWindow } from './history/checkResponseWindow';
+export { queryResponseEligibility } from './history/queryResponseEligibility';
 export { classifyLinkResolution } from './history/advanceLifecycle';
 export { describeNegation } from './history/historyMessages';
 export { checkActivationTargets } from './history/activationTargets';

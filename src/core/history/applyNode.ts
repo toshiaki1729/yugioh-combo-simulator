@@ -51,7 +51,7 @@ function reduceNode(state: GameState, node: ExecutableNode, catalog: Catalog,
       || entry.turn === undefined || entry.turn === state.turn) };
   const premiseFailure = applyPremises(draft, node, catalog);
   if (premiseFailure) return premiseFailure;
-  const resolution = advanceLifecycle(draft, node);
+  const resolution = advanceLifecycle(draft, node, catalog);
   if (typeof resolution === 'object') return resolution;
   const reduced = applyClauses(draft, node, catalog, resolution, intent, shared, getName);
   if (!reduced.ok) return reduced;

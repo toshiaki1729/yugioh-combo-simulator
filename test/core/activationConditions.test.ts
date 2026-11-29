@@ -4,7 +4,7 @@ import { applyNode, checkActivationConditions, type Condition, type GameState,
 import { evaluateNode } from '../../src/core/history/applyNode';
 import { cost, scene } from './helpers/bindingScene';
 import { activation, clause, response, step } from './helpers/historyNodes';
-import { apply, graveyard, monster, move, specify, summon } from './helpers/reducerBoards';
+import { apply, graveyard, monster, move, openBoard, specify, summon } from './helpers/reducerBoards';
 import { partialDeck, start } from './helpers/openingDecks';
 import { valueOf } from './helpers/branchRoute';
 
@@ -94,6 +94,23 @@ it('counts confirmed and possible matches in a partially registered deck', () =>
   expect(assess([present(deck)], board).query.kind).toBe('satisfied');
 });
 
+it('checks an exact CID after its last copy leaves a full deck and leaves other selectors undecidable', () => {
+  const board = openBoard();
+  const card = board.cards.find(row => row.location.zone === 'deck' && row.identity.kind === 'known'
+    && row.identity.konamiId === 90001)!;
+  const selector: Selector = { zones: ['deck'], side: 'actor', konamiIds: [90001] };
+  const absent: Condition = { kind: 'absent', selector };
+  expect(assess([absent], board).applied).toMatchObject({ ok: false, status: '条件を満たさない' });
+  const left = apply(board, move(card, graveyard, 'send', 'effect'));
+  expect(assess([present(selector)], left).applied).toMatchObject({ ok: false,
+    diagnostic: { code: 'activation-condition-unmet' } });
+  expect(assess([absent], left).applied).toMatchObject({ ok: true, judgment: { status: '合法' } });
+  for (const condition of [present(selector, 2), present({ ...selector, side: 'either' }),
+    present({ ...selector, zones: ['deck', 'hand'] }), present({ ...selector, attributes: { level: 4 } })]) {
+    expect(assess([condition], left).query.kind).toBe('undecidable');
+  }
+});
+
 it('evaluates a same-node opponent premise after introduction and before the discard', () => {
   const discard = { ...cost, key: 'cost', action: { kind: 'move', selector: hand,
     cause: 'cost', reason: 'discard', to: 'graveyard' } };
@@ -154,7 +171,8 @@ it('keeps unchecked targets and unconfirmed trigger timing out of fully verified
   const { state, catalog, node } = scene([choose], { conditions: [present(hand)] });
   const targets = { ...clause('target', 'activation'), choices: [
     { kind: 'targets' as const, choiceKey: 'selected', cards: [state.cards[0].instanceId] }] };
-  expect(applyNode(state, { ...node, clauses: [targets] }, catalog)).toMatchObject({
+  const legacy = { ...node, versions: { ...node.versions, evaluator: '5' }, clauses: [targets] };
+  expect(applyNode(state, legacy, catalog, 'replay')).toMatchObject({
     ok: true, judgment: { status: '自動判定未対応' } });
   const trigger = scene([], { conditions: [present(hand)], timing: { phases: ['main1'], opportunity: 'trigger' } });
   const opens = { kind: 'afterProcedure', id: 'window:procedure' } as const;

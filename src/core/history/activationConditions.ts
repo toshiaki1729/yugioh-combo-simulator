@@ -8,7 +8,7 @@ import { getKnownCardName } from '../state/cardProperties';
 import type { GameState } from '../state/gameState';
 import type { ChainLink } from './chain';
 import { evaluateConditions } from './evaluateConditions';
-import type { ExecutableNode } from './history';
+import { CURRENT_EVALUATOR_VERSION, type ExecutableNode } from './history';
 import { activationConditionMessages } from './historyMessages';
 import { getActivationSource } from './responseBinding';
 
@@ -35,9 +35,10 @@ type ActivationConditionResult =
 export function checkActivationConditions(state: GameState, catalog: Catalog,
   effect: EffectDefinition, actor: Player, source: LocatedCard,
   triggerSource: LocatedCard | null | undefined,
-  options: { declaredName?: number; getName?: CardNameResolver } = {},
+  options: { evaluator?: string; declaredName?: number; getName?: CardNameResolver } = {},
 ): ActivationConditionResult {
   const result = evaluateConditions(state, catalog, effect.conditions, actor, source,
+    options.evaluator ?? CURRENT_EVALUATOR_VERSION,
     { triggerSource, declaredName: options.declaredName });
   if (result.kind === 'satisfied') return result;
   const path = ['lifecycle', 'link', 'effect', 'conditions'];
@@ -77,7 +78,8 @@ export function judgeActivationConditions(state: GameState, catalog: Catalog, no
   }
   const declaredName = names.size === 1 ? [...names][0] : undefined;
   const result = checkActivationConditions(state, catalog, effect, actor, source,
-    getActivationSource(state, respondedLink) ?? null, { declaredName, getName });
+    getActivationSource(state, respondedLink) ?? null,
+    { declaredName, getName, evaluator: node.versions.evaluator });
   if (result.kind === 'satisfied') return result;
   const finding = { ...result.finding, nodeId: node.id };
   if (result.kind === 'disproved') return { kind: result.kind,

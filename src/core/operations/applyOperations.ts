@@ -181,7 +181,7 @@ function getPreviewEffectLink(state: GameState, context: OperationContext, pendi
   const node = { id: context.nodeId, actor: context.actor ?? link.actor, lifecycle,
     versions: { evaluator: CURRENT_EVALUATOR_VERSION } };
   // 操作だけを試算した盤面では、リンクを解決済みにしない。
-  const result = advanceLifecycle(activation ? state : { ...state }, node);
+  const result = advanceLifecycle(activation ? state : { ...state }, node, context.catalog);
   if (activation) {
     if (typeof result === 'object') return result;
     if (link.effect.kind === 'playerDescribed') {

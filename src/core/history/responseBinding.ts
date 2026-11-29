@@ -1,9 +1,11 @@
 import type { EffectClause, EffectDefinition } from '../catalog/definitions';
+import type { NodeId } from '../identifiers';
 import type { LocatedCard } from '../state/cards';
 import type { GameState } from '../state/gameState';
 import { isField, sharesSlot } from '../state/locations';
 import type { ChainLink } from './chain';
 import type { ClauseOutcome } from './history';
+import { failNode } from './historyMessages';
 
 /** 発動の機会を照合し、誘発した効果が未記録の場合は未確認とする。 */
 export function matchActivationTiming(state: GameState, definition?: EffectDefinition) {
@@ -55,6 +57,19 @@ export function matchesResponseFieldSource(state: GameState,
   const alternatives = 'anyOf' in requirement ? requirement.anyOf : [requirement];
   return isField(origin) && alternatives.some(({ zones, face }) =>
     zones.includes(origin.zone) && (!face || face === origin.face));
+}
+
+/** コストや置く枠を選ぶ前の盤面で、発動の機会と応答先の登場を照合する。 */
+export function checkActivationTiming(state: GameState, definition: EffectDefinition,
+  respondedLink: ChainLink | undefined, nodeId: NodeId,
+  opportunity = matchActivationTiming(state, definition)) {
+  if (!definition.timing.phases.includes(state.phase) || opportunity === 'unavailable') {
+    return failNode('effect-timing-invalid', nodeId, ['lifecycle']);
+  }
+  const requiredSource = definition.timing.responseFieldSource;
+  if (requiredSource && !matchesResponseFieldSource(state, requiredSource, respondedLink)) {
+    return failNode('response-source-invalid', nodeId, ['lifecycle', 'respondsTo']);
+  }
 }
 
 /** 前提の成否は、その節に入った時点の盤面で確かめる。無効のリンクは解決側で扱う。 */

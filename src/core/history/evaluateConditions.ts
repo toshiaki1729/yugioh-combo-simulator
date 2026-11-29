@@ -5,6 +5,9 @@ import type { Diagnostic } from '../judgment/judgment';
 import { failUnknownFact } from '../operations/operationMessages';
 import type { LocatedCard, Location } from '../state/cards';
 import type { GameState } from '../state/gameState';
+import { queryDeckPresence } from '../state/queryDeckPresence';
+import { usesResponseRules } from './history';
+import { responseMessages } from './responseMessages';
 
 type Verdict =
   | { kind: 'satisfied' }
@@ -24,7 +27,8 @@ function combine(kind: 'all' | 'any', members: Verdict[]): Verdict {
   return kind === 'all' ? { kind: 'satisfied' } : { kind: 'disproved' };
 }
 
-function findHiddenZone(state: GameState, selector: Selector, actor: Player) {
+/** 選択範囲に、まだ記録されていない個体があり得る領域を探す。 */
+export function findHiddenZone(state: GameState, selector: Selector, actor: Player) {
   const sides = (['self', 'opponent'] as const).filter(player => selector.side === 'either'
     || (player === actor) === (selector.side === 'actor'));
   return selector.zones.find(zone => sides.some(player => {
@@ -35,18 +39,47 @@ function findHiddenZone(state: GameState, selector: Selector, actor: Player) {
   }));
 }
 
+function evaluateDeck(state: GameState, catalog: Catalog, actor: Player,
+  condition: Extract<Condition, { kind: 'present' | 'absent' }>): Verdict {
+  const { selector } = condition;
+  if (selector.zones.length !== 1 || selector.side === 'either' || selector.konamiIds?.length !== 1
+    || selector.relation || selector.face || selector.attributes || selector.excludedKonamiIds) {
+    return { kind: 'undecidable', cause: 'unsupported' };
+  }
+  if (condition.kind === 'present' && condition.minimum !== 1) {
+    return { kind: 'undecidable', cause: 'hidden', zone: 'deck' };
+  }
+  const other = actor === 'self' ? 'opponent' : 'self';
+  const player = selector.side === 'actor' ? actor : other;
+  const result = queryDeckPresence(state, selector.konamiIds[0], catalog, player, actor);
+  if (result.presence === 'undetermined') {
+    return { kind: 'undecidable', cause: 'fact', finding: result.diagnostic };
+  }
+  return condition.kind === result.presence
+    ? { kind: 'satisfied' } : { kind: 'disproved', selector };
+}
+
 /** 発動前の盤面で条件を照合する。許可元には応答リンクの情報を渡さない。 */
 export function evaluateConditions(state: GameState, catalog: Catalog,
   conditions: readonly Condition[], actor: Player, source: LocatedCard,
-  activation?: { triggerSource?: LocatedCard | null; declaredName?: number }): Verdict {
+  evaluator: string, activation?: { triggerSource?: LocatedCard | null; declaredName?: number },
+): Verdict {
   function evaluate(condition: Condition): Verdict {
     if (condition.kind === 'all' || condition.kind === 'any') {
       return combine(condition.kind, condition.conditions.map(evaluate));
+    }
+    if (condition.kind === 'outsideDamageStep' && usesResponseRules(evaluator)) {
+      if (state.phase !== 'battle') return { kind: 'satisfied' };
+      return { kind: 'undecidable', cause: 'fact', finding: { code: 'battle-step-unknown',
+        path: ['phase'], reason: responseMessages['battle-step-unknown'] } };
     }
     if (condition.kind !== 'present' && condition.kind !== 'absent') {
       return { kind: 'undecidable', cause: 'unsupported' };
     }
     const { selector } = condition;
+    if (usesResponseRules(evaluator) && selector.zones.includes('deck')) {
+      return evaluateDeck(state, catalog, actor, condition);
+    }
     if (activation && selector.relation === 'declaredName'
       && activation.declaredName === undefined) {
       const issue = failUnknownFact(source.instanceId, 'declaredName', ['declaredName']);
