@@ -58,7 +58,7 @@ export function* walkDescribedStart(frame: DraftFrame, request: Request,
   const source = locate(card);
   frame.legend = { source, action: 'manual', byHand: true };
   const window = frame.state.window;
-  if (window && window.kind !== 'link') {
+  if (!frame.isFixedResponse && window && window.kind !== 'link') {
     const shouldPass = request.kind === 'manualProcedure' || (yield* pick(frame, 'windowTiming',
       listVocabulary(moveMessages.windowTiming)))[0].id === 'pass';
     if (shouldPass) yield* passWindow(frame, recording);

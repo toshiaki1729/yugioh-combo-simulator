@@ -19,8 +19,8 @@ export function slotCandidate(slot: FieldSlot) {
 }
 
 function* walkAuthoredProcedure(frame: DraftFrame, procedures: readonly EffectDefinition[],
-  card: ReturnType<typeof cardCandidate>, method: Exclude<ProcedureKind, 'spellTrapSet'>):
-  Walk<DraftCompletion> {
+  card: ReturnType<typeof cardCandidate>,
+  method: Exclude<ProcedureKind, 'spellTrapSet'> | 'special'): Walk<DraftCompletion> {
   const rows = procedures.map(definition => {
     const effect = pinEffect(definition);
     return { id: JSON.stringify(effect), definition, effect, label: card.label,
@@ -47,6 +47,27 @@ function* walkAuthoredProcedure(frame: DraftFrame, procedures: readonly EffectDe
   if (!summoned) return yield* stopDraft(draftProblem(frame, 'draft-answer-invalid'));
   const session = recording.finish();
   return { kind: 'procedure', session, nodes: session.nodes.slice(frame.session.nodes.length) };
+}
+
+/** 特殊召喚の手順を持つ個体について、その定義のコスト・選択・召喚を一操作で記録する。 */
+export function* walkSpecialProcedure(frame: DraftFrame): Walk<DraftCompletion> {
+  const { catalog } = frame.session;
+  const candidates = frame.state.cards.flatMap(card => {
+    if (card.identity.kind !== 'known' || !('player' in card.location)
+      || card.location.player !== 'self') return [];
+    const { konamiId } = card.identity;
+    const effects = catalog.cards.find(row => row.konamiId === konamiId)?.effects ?? [];
+    const procedures = effects.filter(effect => effect.domain === 'procedure'
+      && effect.timing.opportunity === 'procedure' && effect.clauses.some(entry =>
+        entry.phase === 'procedure' && entry.capability === 'supported'
+        && entry.action.kind === 'summon' && entry.action.method === 'special'
+        && entry.action.selector.zones.includes(card.location.zone)));
+    if (!procedures.length) return [];
+    const issue = checkReservedInstance(frame.state, card.instanceId, [], 'reserved-hand-choice');
+    return [{ ...cardCandidate(frame, card), procedures, diagnostic: issue?.diagnostic }];
+  });
+  const [chosen] = yield* pick(frame, 'source', candidates);
+  return yield* walkAuthoredProcedure(frame, chosen.procedures, chosen, 'special');
 }
 
 /** 既存の手順ビルダーに、指定された個体・素材・枠・表示形式をそのまま渡す。 */

@@ -15,12 +15,16 @@ import { walkProcedure } from './procedureDraft';
 import { startActionRecording, type RouteSession } from './routeSession';
 import { orderWindowTriggers } from './triggerDraft';
 import { groupDeckCandidates } from './groupDeckCandidates';
+import { prepareWindowResponse } from './windowResponse';
+import { walkSpecialProcedure } from './procedureDraft';
 
 type Activation = Extract<DraftRequest, { kind: 'activation' }>;
 type Resolution = Extract<DraftRequest, { kind: 'resolution' }>;
 
+type Candidate = ReturnType<typeof listDraftEffects>[number];
+
 function* selectActivation(frame: DraftFrame, request: Activation,
-  recording: ReturnType<typeof startActionRecording>) {
+  recording: ReturnType<typeof startActionRecording>, response?: Candidate) {
   const actor = request.actor ?? 'self';
   const cards = frame.state.cards.filter(card => hasController(card, actor));
   let source: LocatedCard;
@@ -42,12 +46,15 @@ function* selectActivation(frame: DraftFrame, request: Activation,
     const issue = checkReservedInstance(frame.state, source.instanceId, [], 'reserved-hand-choice');
     if (issue) return yield* stopDraft(issue.diagnostic);
   }
-  const effects = listDraftEffects(frame.session, source, actor);
-  const chosen = pending ? yield* pickOperand(frame, 'effect', effects.filter(row =>
-    row.definition === findEffectDefinition(frame.session.catalog, pending.effect)))
-    : (yield* pick(frame, 'effect', effects))[0];
+  let chosen = response;
+  if (!chosen) {
+    const effects = listDraftEffects(frame.session, source, actor);
+    chosen = pending ? yield* pickOperand(frame, 'effect', effects.filter(row =>
+      row.definition === findEffectDefinition(frame.session.catalog, pending.effect)))
+      : (yield* pick(frame, 'effect', effects))[0];
+  }
   let passId: NodeId | undefined;
-  if (frame.state.window && !frame.state.chain && !pending
+  if (!frame.isFixedResponse && frame.state.window && !frame.state.chain && !pending
     && matchActivationTiming({ ...frame.state, window: null }, chosen.definition) === 'verified') {
     const canRespond = matchActivationTiming(frame.state, chosen.definition) !== 'unavailable';
     if (canRespond) passId = recording.nextStep().id;
@@ -72,15 +79,17 @@ function* readResolution(frame: DraftFrame, request: Resolution,
   return { link, pending, step: recording.nextStep(), passId: undefined };
 }
 
-function* walkMove(frame: DraftFrame, request: DraftRequest,
-  recording: ReturnType<typeof startActionRecording>, commit: boolean): Walk<DraftCompletion> {
+function* walkMove(frame: DraftFrame, request: Exclude<DraftRequest, { kind: 'windowResponse' }>,
+  recording: ReturnType<typeof startActionRecording>, commit: boolean,
+  response?: Candidate): Walk<DraftCompletion> {
+  if (request.kind === 'specialProcedure') return yield* walkSpecialProcedure(frame);
   if (request.kind === 'procedure') return yield* walkProcedure(frame, request.procedure);
   if (request.kind === 'manualActivation' || request.kind === 'manualProcedure') {
     return yield* walkDescribedStart(frame, request, recording);
   }
   const phase = request.kind;
   const { link, pending, step, passId } = phase === 'activation'
-    ? yield* selectActivation(frame, request, recording)
+    ? yield* selectActivation(frame, request, recording, response)
     : yield* readResolution(frame, request, recording);
   if (pending && link.effect.kind === 'playerDescribed') {
     return yield* walkDescribedResolution(frame, pending, step, recording);
@@ -136,6 +145,12 @@ export function cancelMoveDraft(_draft: MoveDraft): null {
 }
 
 function* reviewMove(frame: DraftFrame, request: DraftRequest, commit: boolean) {
+  if (request.kind === 'windowResponse') {
+    const prepared = yield* prepareWindowResponse(frame, request);
+    const { recording } = prepared;
+    const result = yield* walkMove(frame, prepared.request, recording, true, prepared.effect);
+    return { result, session: recording.finish() };
+  }
   const recording = startActionRecording(frame.session);
   const result = yield* walkMove(frame, request, recording, commit);
   const route = result.kind === 'procedure' ? result.session : recording.finish();
@@ -170,7 +185,7 @@ function evaluateDraft(session: RouteSession, draft: MoveDraft, commit: boolean,
     ...(frame.automaticPlacement && { automaticPlacement: frame.automaticPlacement }) };
   if (!step.done) {
     if (!('kind' in step.value)) {
-      const diagnostic = describeRouteDiagnostic(session, frame.state, step.value);
+      const diagnostic = describeRouteDiagnostic(frame.session, frame.state, step.value);
       return { kind: 'refusal', diagnostic, draft, preview } as const;
     }
     const question = describeQuestion(frame, step.value);

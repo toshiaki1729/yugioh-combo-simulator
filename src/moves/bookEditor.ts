@@ -3,6 +3,9 @@ import {
   type BranchId, type Catalog, type DecodeResult, type GameState, type HistoryNode, type NodeId,
 } from '../core';
 import type { CardLookup } from '../deck';
+import { getBoardCardName } from './board';
+import { describeResponsePoint } from './responsePoints';
+import { forkMessages } from './forkMessages';
 import { getBookArchive, readBookArchive } from './bookArchive';
 import { getBookRevision, writeBookHead, type BookBranchRef, type BookEditor,
   type BookRevision, type RouteBook } from './routeBook';
@@ -19,11 +22,13 @@ export function stripBookLanding(record: HistoryNode): HistoryNode {
   return { ...record, historical: { ...history, labels } };
 }
 
-function storeSession(book: RouteBook, previous: BookRevision, session: RouteSession) {
+function storeSession(book: RouteBook, previous: BookRevision, session: RouteSession,
+  derivedName = previous.derivedName) {
   const tip = session.nodes.at(-1);
   const branch = { ...previous.branch, tip: tip?.executable.id ?? null };
   let counter = session.counter;
   const isUndo = session.actions.length < previous.actions.length;
+  if (branch.fork?.kind === 'window' && branch.tip === branch.fork.nodeId) derivedName = undefined;
   // 取り消した後も旧版の分岐元をたどれ、着地点では当時の比較元を読めるようにする。
   if (branch.tip !== previous.branch.tip && Object.values(book.revisions).some(row => {
     const baseline = row.landing?.baseline;
@@ -43,7 +48,9 @@ function storeSession(book: RouteBook, previous: BookRevision, session: RouteSes
   }
   const landing = tip?.historical.landing;
   const pathConditions = landing && collectPathConditions(session.nodes.map(row => row.executable));
-  const value = { branch, actions, parent: previous.parent, ...(landing && { landing }),
+  const { customName } = previous;
+  const value = { branch, actions, parent: previous.parent, ...(derivedName && { derivedName }),
+    ...(customName && { customName }), ...(landing && { landing }),
     ...(pathConditions?.length && { pathConditions }) };
   return { book: writeBookHead({ ...book, evidence: session.catalog.evidence }, value,
     counter, nodes), value };
@@ -123,14 +130,27 @@ export function commitBookAction(editor: BookEditor,
 export function commitBookDraft(editor: BookEditor, draft: MoveDraft, searchCards?: NameSearch) {
   const result = commitMoveDraft(editor.session, draft, searchCards);
   if (result.kind !== 'complete') return result;
-  const updated = updateBookSession(editor, result.session);
+  let derivedName: string | undefined;
+  if (draft.request.kind === 'windowResponse') {
+    const original = editor.session.nodes.at(-1)!;
+    const source = result.session.nodes.at(-1)!.executable.lifecycle;
+    const card = source.kind === 'activate' && result.session.state.cards.find(row =>
+      row.instanceId === source.link.source.instanceId);
+    if (card) {
+      const name = getBoardCardName(editor.session, card.identity);
+      const timing = describeResponsePoint(editor.session, original, editor.session.state);
+      derivedName = forkMessages.branchName(name, timing.branchTiming);
+    }
+  }
+  const updated = updateBookSession(editor, result.session, derivedName);
   return { ...result, session: updated.session, editor: updated };
 }
 
 /** 確定、取り消し、着地点のいずれも、編集用の盤面と正本を一緒に更新する。 */
-export function updateBookSession(editor: BookEditor, session: RouteSession): BookEditor {
+export function updateBookSession(editor: BookEditor, session: RouteSession,
+  derivedName?: string): BookEditor {
   const previous = editor.book.revisions[branchKey(editor.ref)];
-  const { book, value } = storeSession(editor.book, previous, session);
+  const { book, value } = storeSession(editor.book, previous, session, derivedName);
   return bindBookEditor(book, value, session);
 }
 

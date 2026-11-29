@@ -44,6 +44,7 @@ export const moveMessages = {
     `${name}の発動を処理しました${label ? `（${label}の効果）` : ''}。`,
   addToHand: (name: string) => `${name}を手札に加えました。`,
   authoredSummon: {
+    special: (name: string) => `${name}を特殊召喚しました。`,
     xyz: (name: string) => `${name}をエクシーズ召喚しました。`,
     synchro: (name: string) => `${name}をシンクロ召喚しました。`,
     link: (name: string) => `${name}をリンク召喚しました。`,
@@ -68,6 +69,7 @@ export const moveMessages = {
     pass: '応答の機会とパスの順番を確認しました。',
   },
   problems: {
+    'response-card-data-missing': (name: string) => `「${name}」のカード情報を読み込めないため、発動を記録できません。`,
     'undo-at-fork': '分岐点までの操作は、この枝では取り消せません。直すときは、分岐元の枝で「この操作を直す」を使ってください。',
     'undo-shared-action': 'この操作から分かれた枝があるため、取り消せません。直すときは「この操作を直す」を使ってください。',
     'delete-baseline': '無誘発ルートは削除できません。',

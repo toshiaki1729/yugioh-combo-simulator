@@ -1,8 +1,10 @@
 import {
-  branchKey, refuseRecord, type Branch, type BranchId, type Catalog, type DeckVersion,
+  branchKey, decodeExecutableNode, refuseRecord, type Branch, type BranchId, type Catalog,
+  type DeckVersion,
   type DecodeResult, type Evidence, type HistoryNode, type Landing, type NodeId, type Opening,
 } from '../core';
 import { startRouteSession, type RouteSession } from './routeSession';
+import { forkMessages } from './forkMessages';
 
 /** 基準の枝は最初の操作を入力する前から選択できる。 */
 export const BASELINE_BRANCH_ID: BranchId = 'branch:baseline';
@@ -17,6 +19,8 @@ export type BookBranchRef = Pick<Branch, 'id' | 'revision'>;
 export interface BookRevision {
   readonly branch: Omit<Branch, 'tip'> & { tip: NodeId | null };
   readonly parent: BookBranchRef | null;
+  readonly derivedName?: string;
+  readonly customName?: string;
   readonly actions: readonly (readonly NodeId[])[];
   readonly landing?: Landing;
   /** 実行部が読めなくても、共有盤面の未確認条件と各枝の注記を区別できるようにする。 */
@@ -43,6 +47,20 @@ export interface BookEditor {
   readonly session: RouteSession;
 }
 
+/** 保存した全版の手札の前提から、再生用のカタログに足すカードを重複なく集める。 */
+export function listBookIntroducedCardIds(book: RouteBook): number[] {
+  const ids = new Set<number>();
+  for (const record of Object.values(book.nodes)) {
+    const decoded = decodeExecutableNode(record?.executable);
+    if (!decoded.ok) continue;
+    const cards = decoded.value.premises.flatMap(row => row.kind === 'introduce' ? row.cards : []);
+    for (const { identity } of cards) {
+      if (identity.kind === 'known') ids.add(identity.konamiId);
+    }
+  }
+  return [...ids];
+}
+
 /** 構築版と初手を照合し、先端を持たない無誘発ルートを用意する。 */
 export function createRouteBook(deck: DeckVersion, opening: Opening, catalog: Catalog):
   DecodeResult<RouteBook> {
@@ -64,6 +82,21 @@ export function getBookRevision(book: RouteBook, target: BranchId | BookBranchRe
   const key = branchKey(ref);
   const value = book.revisions[key];
   return value ? { ok: true, value } : refuseRecord('missing-entry', ['revisions'], key);
+}
+
+/** 手入力の枝名を優先し、未入力なら分岐時の名前を返す。 */
+export function getBookBranchName(value: BookRevision) {
+  return value.customName ?? value.derivedName
+    ?? (value.branch.id === BASELINE_BRANCH_ID ? forkMessages.baseline : forkMessages.branch);
+}
+
+/** 空の名前に戻したときも、元の分岐名はそのまま使える。 */
+export function renameBookBranch(book: RouteBook, id: BranchId, name: string) {
+  const found = getBookRevision(book, id);
+  if (!found.ok) return found;
+  const { customName, ...revision } = found.value;
+  const value = name.trim() ? { ...revision, customName: name.trim() } : revision;
+  return { ok: true, value: writeBookHead(book, value, BigInt(book.counter)) } as const;
 }
 
 /** ノード、現行版の参照、採番位置を一緒に差し替える。 */

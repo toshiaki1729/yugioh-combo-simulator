@@ -92,7 +92,7 @@ export interface EffectFrame extends DraftFrame {
   source: LocatedCard;
   effect: EffectDefinition;
   link?: ChainLink;
-  procedure?: import('./procedureChoices').ProcedureKind;
+  procedure?: import('./procedureChoices').ProcedureKind | 'special';
   phase: 'activation' | 'resolution' | 'procedure';
   step: StepContext;
   activation: readonly import('../core').ActivationChoices[];
