@@ -60,7 +60,8 @@ export function includeArchiveEvidence(catalog: Catalog, archive: ReadArchive): 
 
 /** 初手から指定した経路を再生し、訂正や分岐で使う直前の盤面を得る。 */
 export function replayPath(opening: Opening, branch: Branch, path: readonly ExecutableNode[],
-  catalog: Catalog, at: RecordPath, archive: ReadArchive) {
+  catalog: Catalog, at: RecordPath, archive: ReadArchive,
+  beforeNode?: (node: ExecutableNode, state: GameState) => void) {
   let state = createInitialState(opening);
   const nodes: ExecutableNode[] = [];
   const judgments: Judgment[] = [];
@@ -69,6 +70,7 @@ export function replayPath(opening: Opening, branch: Branch, path: readonly Exec
     if (!bound.ok) return bound;
     const result = applyNode(state, bound.value, catalog, 'replay');
     if (!result.ok) return result;
+    beforeNode?.(bound.value, state);
     state = result.value;
     nodes.push(bound.value);
     if (result.judgment) judgments.push(result.judgment);
@@ -77,8 +79,8 @@ export function replayPath(opening: Opening, branch: Branch, path: readonly Exec
 }
 
 /** 指定した版の先端まで、保存した初手と各手順の結果から盤面を再生する。 */
-export function replayBranch(archive: ReadArchive, ref: BranchReference, catalog: Catalog):
-  BranchReplayResult {
+export function replayBranch(archive: ReadArchive, ref: BranchReference, catalog: Catalog,
+  beforeNode?: (node: ExecutableNode, state: GameState) => void): BranchReplayResult {
   const result = readBranchPath(archive, ref);
   if (!result.ok) return result;
   const { opening, branch, path, at } = result.value;
@@ -86,7 +88,7 @@ export function replayBranch(archive: ReadArchive, ref: BranchReference, catalog
     return failRoute('fork-point-invalid', [...at, 'fork'], branch.fork.nodeId);
   }
   const played = replayPath(opening, branch, path, includeArchiveEvidence(catalog, archive),
-    at, archive);
+    at, archive, beforeNode);
   if (!played.ok) return played;
   const missing = checkCriticalWindows(branch, played.value.state, at);
   if (missing) return missing;

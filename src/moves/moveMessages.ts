@@ -68,6 +68,9 @@ export const moveMessages = {
     pass: '応答の機会とパスの順番を確認しました。',
   },
   problems: {
+    'undo-at-fork': '分岐点までの操作は、この枝では取り消せません。直すときは、分岐元の枝で「この操作を直す」を使ってください。',
+    'undo-shared-action': 'この操作から分かれた枝があるため、取り消せません。直すときは「この操作を直す」を使ってください。',
+    'delete-baseline': '無誘発ルートは削除できません。',
     'trigger-phase-invalid': (name: string) => `「${name}」のこの誘発効果は、現在のフェイズでは発動できません。`,
     'empty-route': '手順を 1 つ以上入力してください。',
     'chain-open': 'チェーンを最後まで解決してください。',

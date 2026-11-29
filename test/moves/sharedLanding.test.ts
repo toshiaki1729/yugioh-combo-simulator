@@ -1,6 +1,8 @@
 import { expect, it } from 'vitest';
-import { getArchivedLanding, projectLanding, replayBranch, type Branch, type RouteArchive } from '../../src/core';
-import { commitBareProcedure, getRouteArchive, getRouteStatus, recordLanding, startWindowFork, undoPlayerAction } from '../../src/moves';
+import { branchKey, createRouteArchive, getArchivedLanding, projectLanding, replayBranch, type Branch, type RouteArchive } from '../../src/core';
+import { BASELINE_BRANCH_ID, commitBareProcedure, commitBookAction, commitPlayerAction, createRouteBook, getBookArchive, getBookRevision,
+  getRouteArchive, getRouteStatus, openBookBranch, recordBookLanding, recordLanding, startBookFork, startWindowFork,
+  undoBookAction, undoPlayerAction, viewBookRevision } from '../../src/moves';
 import { readSaved, valueOf } from '../core/helpers/branchRoute';
 import { catalog, db, monster, scene, spellTrap } from './scene';
 
@@ -10,6 +12,73 @@ const summoned = valueOf(commitBareProcedure(initial, { kind: 'normal',
 const point = { kind: 'window', nodeId: summoned.nodes[0].executable.id, windowId: summoned.state.window!.id } as const;
 const child = { id: 'branch:child', revision: '1' } as const;
 const set = { kind: 'spellTrapSet', card: initial.opening.hand[2].card.instanceId, destination: spellTrap(0) } as const;
+
+it('keeps a shared premise when one branch also writes it in its landing notes', () => {
+  const data = { ...catalog, evidence: [{ id: 'basis', kind: 'application' as const, url: 'urn:test:premise',
+    context: initial.deck.context, derivedFrom: [], premises: [], isUnconfirmed: true, sourceRevision: '1' }] };
+  const book = valueOf(createRouteBook(initial.deck, initial.opening, data));
+  const start = valueOf(openBookBranch(book, BASELINE_BRANCH_ID, data, db.getCard));
+  const first = valueOf(commitBookAction(start, session => commitPlayerAction(session, [({ nextId }) => {
+    const instanceId = nextId('instance');
+    return { summary: 'test', checked: 'test', lifecycle: { kind: 'procedure', opens: { kind: 'afterProcedure', id: nextId('window') } },
+      premises: [{ kind: 'introduce', cards: [{ instanceId, owner: 'opponent', identity: { kind: 'anonymous', attributes: {} },
+        location: { zone: 'hand', player: 'opponent' } }], assumptions: [], evidenceIds: [] },
+      { kind: 'assumeAttributes', instanceId, attributes: { kinds: ['trap'] }, assumptions: ['shared premise'], evidenceIds: ['basis'] }] };
+  }])));
+  const key = branchKey(first.ref);
+  const original = first.book.revisions[key];
+  const annotated = { ...first.book, revisions: { ...first.book.revisions, [key]: { ...original,
+    branch: { ...original.branch, notes: { interruptionDetails: [], unresolved: ['first only', 'shared premise'] } } } } };
+  const baseline = valueOf(recordBookLanding(valueOf(openBookBranch(annotated, first.ref.id, data, db.getCard))));
+  const fork = valueOf(startBookFork(baseline.book, baseline.ref.id, { kind: 'window',
+    nodeId: first.session.nodes[0].executable.id, windowId: first.session.state.window!.id }, data, db.getCard));
+  const child = valueOf(recordBookLanding(fork));
+  const archived = archivedViews(valueOf(getBookArchive(child.book)));
+  expect(archived.map(row => row?.unresolved)).toEqual([['first only', 'shared premise'], ['shared premise']]);
+});
+
+it('keeps shared-tip notes, viewers and landing membership through the book and archive interchange', () => {
+  const book = valueOf(createRouteBook(initial.deck, initial.opening, catalog));
+  const opened = valueOf(openBookBranch(book, BASELINE_BRANCH_ID, catalog, db.getCard));
+  const baseline = valueOf(recordBookLanding(valueOf(commitBookAction(opened, session => commitBareProcedure(session, {
+    kind: 'normal', card: initial.opening.hand[0].card.instanceId, destination: monster(0), materials: [],
+  })))));
+  const child = valueOf(startBookFork(baseline.book, baseline.ref.id, point, catalog, db.getCard));
+  const before = valueOf(viewBookRevision(child.book, baseline.ref)).landing;
+  const fork = valueOf(getBookRevision(child.book, child.ref));
+  const notes = { interruptionDetails: ['child\nonly'], unresolved: ['one condition'], stopReason: 'child only' };
+  const annotated = { ...child.book, revisions: { ...child.book.revisions, [branchKey(child.ref)]: {
+    ...fork, branch: { ...fork.branch, notes, landingViewer: 'opponent' as const },
+  } } };
+  const landed = valueOf(recordBookLanding(valueOf(openBookBranch(annotated, child.ref.id, catalog, db.getCard))));
+  const empty = valueOf(startBookFork(landed.book, baseline.ref.id, point, catalog, db.getCard));
+  const archive = valueOf(getBookArchive(empty.book));
+  const rebuilt = valueOf(createRouteArchive(archive.branches[0], archive, archive.branches.slice(1)));
+  for (const saved of [archive, rebuilt]) {
+    expect(archivedViews(saved)).toEqual([before, landed.session.nodes.at(-1)!.historical.landing, undefined]);
+    expect(archivedViews(saved)[1]).toMatchObject({ ...notes, viewer: 'opponent' });
+  }
+  const extended = valueOf(commitBookAction(valueOf(openBookBranch(empty.book, child.ref.id, catalog, db.getCard)),
+    session => commitBareProcedure(session, set)));
+  const undone = valueOf(undoBookAction(extended));
+  expect(archivedViews(valueOf(getBookArchive(undone.book)))).toEqual([before, undefined, undefined]);
+});
+
+it('keeps the recorded baseline comparison when later landings share the same node', () => {
+  const book = valueOf(createRouteBook(initial.deck, initial.opening, catalog));
+  const opened = valueOf(openBookBranch(book, BASELINE_BRANCH_ID, catalog, db.getCard));
+  const baseline = valueOf(recordBookLanding(valueOf(commitBookAction(opened, session => commitBareProcedure(session,
+    { kind: 'normal', card: initial.opening.hand[0].card.instanceId, destination: monster(0), materials: [] })))));
+  const first = valueOf(recordBookLanding(valueOf(startBookFork(baseline.book, baseline.ref.id, point, catalog, db.getCard))));
+  const continued = valueOf(commitBookAction(valueOf(openBookBranch(first.book, baseline.ref.id, catalog, db.getCard)),
+    session => commitBareProcedure(session, set)));
+  const second = valueOf(recordBookLanding(valueOf(startBookFork(continued.book, continued.ref.id, point, catalog, db.getCard))));
+  const old = valueOf(viewBookRevision(second.book, first.ref)).landing!;
+  const latest = valueOf(viewBookRevision(second.book, second.ref)).landing!;
+  expect(old.baseline).toEqual({ ...baseline.ref, tip: point.nodeId });
+  expect(latest.baseline).toEqual({ ...continued.ref, tip: continued.session.nodes.at(-1)!.executable.id });
+  expect(valueOf(viewBookRevision(second.book, old.baseline!)).landing).toEqual(baseline.session.nodes.at(-1)!.historical.landing);
+});
 
 function archivedViews(archive: RouteArchive) {
   const read = readSaved(archive);

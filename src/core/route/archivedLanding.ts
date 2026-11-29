@@ -33,11 +33,12 @@ export function getArchivedLanding(view: HistoricalView, branch: Branch): Landin
   const landing = selectLanding(view, branch.landingViewer);
   if (!landing || view.nodeId !== branch.tip) return;
   if (!landingBranches) return landing;
-  const hasLanding = landingBranches.some(ref => ref.id === branch.id
+  const owner = landingBranches.find(ref => ref.id === branch.id
     && ref.revision === branch.revision);
-  if (!hasLanding) return;
+  if (!owner) return;
   const notes = branch.notes;
   return { ...landing, criticalWindows: branch.criticalWindows,
+    ...(owner.baseline && { baseline: owner.baseline }),
     interruptionDetails: notes?.interruptionDetails ?? [],
     unresolved: [...new Set([...notes?.unresolved ?? [], ...landing.unresolved])],
     ...(notes?.stopReason !== undefined && { stopReason: notes.stopReason }),

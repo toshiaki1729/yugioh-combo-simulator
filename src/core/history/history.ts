@@ -97,7 +97,10 @@ export interface HistoricalView {
   /** 同じ先端をもう一方の視点でも保存した場合の盤面。 */
   alternateLanding?: Landing;
   /** 複数の枝が同じ先端を使うとき、盤面を共有し、注記はここに挙げた各版から読む。 */
-  landingBranches?: readonly Pick<Branch, 'id' | 'revision'>[];
+  landingBranches?: readonly (Pick<Branch, 'id' | 'revision'> & {
+    /** この版が着地点を記録した時点で、共有盤面の比較元と異なっていた場合。 */
+    baseline?: Landing['baseline'];
+  })[];
 }
 
 /** 実行用と閲覧用をそれぞれ単独で読み込める保存単位。 */

@@ -21,6 +21,8 @@ export interface RouteSession {
   readonly actions: readonly { nodeIds: readonly NodeId[]; before: GameState }[];
   readonly counter: bigint;
   readonly fork?: { archive: RouteArchive; branch: Branch };
+  readonly bookContext?: { ref: Pick<Branch, 'id' | 'revision'>;
+    archiveFor(session: RouteSession): DecodeResult<RouteArchive> };
 }
 
 /** 保存済みの ID と重ならないよう、元の記録全体から採番の開始位置を求める。 */

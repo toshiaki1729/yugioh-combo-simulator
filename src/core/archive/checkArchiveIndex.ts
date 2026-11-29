@@ -7,6 +7,53 @@ import { branchKey, deckKey } from './decodeIndex';
 import { selectLanding } from '../route/archivedLanding';
 import { failRoute } from '../route/routeMessages';
 
+function visitNodeEvidence({ executable, historical }: ReadArchive['nodes'][number],
+  at: RecordPath, visit: (id: string, path: RecordPath) => void) {
+  function check(references: readonly string[], position: RecordPath) {
+    references.forEach((id, i) => visit(id, [...position, i]));
+  }
+  function checkConditions(conditions: readonly Condition[], position: RecordPath) {
+    const pending = conditions.map((condition, i) => ({ condition, at: [...position, i] }));
+    while (pending.length) {
+      const { condition, at } = pending.pop()!;
+      if (condition.kind === 'unsupported') visit(condition.evidenceId, [...at, 'evidenceId']);
+      if (condition.kind === 'all' || condition.kind === 'any') {
+        condition.conditions.forEach((child, i) =>
+          pending.push({ condition: child, at: [...at, 'conditions', i] }));
+      }
+    }
+  }
+  if (historical.ok) {
+    check(historical.value.judgment.evidenceIds, [...at, 'historical', 'judgment', 'evidenceIds']);
+  }
+  if (!executable.ok) return;
+  const { premises, processing } = executable.value;
+  premises.forEach((premise, i) => {
+    const position = [...at, 'executable', 'premises', i];
+    check(premise.evidenceIds, [...position, 'evidenceIds']);
+    if (premise.requiredConditions) {
+      checkConditions(premise.requiredConditions, [...position, 'requiredConditions']);
+    }
+  });
+  if (processing.mode === 'manual') {
+    check(processing.evidenceIds, [...at, 'executable', 'processing', 'evidenceIds']);
+  }
+}
+
+/** 経路が引用する出典と、それらの判断のもとになった出典をたどる。 */
+export function getPathEvidenceIds(archive: ReadArchive, path: ReadonlySet<NodeId>) {
+  const ids = new Set<string>();
+  for (const entry of archive.nodes) {
+    if (entry.executable.ok && path.has(entry.executable.value.id)) {
+      visitNodeEvidence(entry, [], id => ids.add(id));
+    }
+  }
+  const sources = new Map(archive.evidence.flatMap(entry =>
+    entry.ok ? [[entry.value.id, entry.value.derivedFrom] as const] : []));
+  for (const id of ids) sources.get(id)?.forEach(source => ids.add(source));
+  return ids;
+}
+
 /** 根拠を参照している場所を知らせ、当時の説明は読める状態に保つ。 */
 export function checkEvidenceReferences(
   archive: ReadArchive, evidenceIds: ReadonlySet<string>, path: RecordPath,
@@ -16,41 +63,12 @@ export function checkEvidenceReferences(
       archive.diagnostics.push(fail('missing-entry', [...path, ...position], id).diagnostic);
     }
   }
-  function check(references: readonly string[], position: RecordPath) {
-    references.forEach((id, i) => checkId(id, [...position, i]));
-  }
-  function checkConditions(conditions: readonly Condition[], position: RecordPath) {
-    const pending = conditions.map((condition, i) => ({ condition, at: [...position, i] }));
-    while (pending.length) {
-      const { condition, at } = pending.pop()!;
-      if (condition.kind === 'unsupported') checkId(condition.evidenceId, [...at, 'evidenceId']);
-      if (condition.kind === 'all' || condition.kind === 'any') {
-        condition.conditions.forEach((child, i) =>
-          pending.push({ condition: child, at: [...at, 'conditions', i] }));
-      }
-    }
-  }
   archive.evidence.forEach((entry, i) => {
-    if (entry.ok) check(entry.value.derivedFrom, ['evidence', i, 'derivedFrom']);
-  });
-  archive.nodes.forEach(({ executable, historical }, i) => {
-    if (historical.ok) {
-      check(historical.value.judgment.evidenceIds,
-        ['nodes', i, 'historical', 'judgment', 'evidenceIds']);
-    }
-    if (!executable.ok) return;
-    const { premises, processing } = executable.value;
-    premises.forEach((premise, j) => {
-      const position = ['nodes', i, 'executable', 'premises', j];
-      check(premise.evidenceIds, [...position, 'evidenceIds']);
-      if (premise.requiredConditions) {
-        checkConditions(premise.requiredConditions, [...position, 'requiredConditions']);
-      }
+    if (entry.ok) entry.value.derivedFrom.forEach((id, j) => {
+      checkId(id, ['evidence', i, 'derivedFrom', j]);
     });
-    if (processing.mode === 'manual') {
-      check(processing.evidenceIds, ['nodes', i, 'executable', 'processing', 'evidenceIds']);
-    }
   });
+  archive.nodes.forEach((entry, i) => visitNodeEvidence(entry, ['nodes', i], checkId));
 }
 
 function checkParentCycles(archive: ReadArchive, path: RecordPath) {

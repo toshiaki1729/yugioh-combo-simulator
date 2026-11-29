@@ -100,7 +100,8 @@ function bindRootOpenings(nodes: ReadonlyMap<NodeId, HistoryNode>, branches: rea
 
 /** 比較元を明示し、共有する手順と初手を各枝に複製せずに索引を作る。 */
 export function createRouteArchive(
-  baseline: Branch, entries: Omit<RouteArchive, 'index' | 'branches'>,
+  baseline: Branch,
+  entries: Omit<RouteArchive, 'index' | 'branches'> & Partial<Pick<RouteArchive, 'index'>>,
   alternatives: readonly Branch[] = [],
 ): DecodeResult<RouteArchive> {
   const { id, revision, tip, context } = baseline;
@@ -122,7 +123,7 @@ export function createRouteArchive(
     const key = deckKey(opening.deck);
     if (!decks.has(key)) return fail('missing-entry', ['openings', position, 'deck'], key);
   }
-  const shared = archiveSharedLandings(collected.value, branches);
+  const shared = archiveSharedLandings(collected.value, branches, entries.index?.branches);
   if (!shared.ok) return shared;
   const archived = archiveManualLabels(collected.value);
   if (!archived.ok) return archived;

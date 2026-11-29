@@ -14,3 +14,10 @@ export { describeDraftOptions } from './draftOptions';
 export type { MoveDraft, DraftAnswer, ManualNotes, DraftRequest, DraftCompletion, DraftLegend,
   DraftCandidate,
   DraftQuestion, NameSearch, OptionPart, QuestionKind } from './draftTypes';
+export { BASELINE_BRANCH_ID, createRouteBook, getBookRevision, addBookRevision,
+  type RouteBook, type BookRevision, type BookEditor, type BookBranchRef } from './routeBook';
+export { getBookArchive, viewBookRevision, rejudgeBookRevision } from './bookArchive';
+export { openBookBranch, replayBookRevision, commitBookAction, commitBookDraft, recordBookLanding }
+  from './bookEditor';
+export { startBookFork, type BookForkRequest } from './bookFork';
+export { undoBookAction, previewBookDeletion, deleteBookBranch } from './bookRemoval';

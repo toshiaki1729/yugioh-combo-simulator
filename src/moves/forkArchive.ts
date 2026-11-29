@@ -1,5 +1,5 @@
 import {
-  collectPathConditions, createRouteArchive, getArchivedLanding, shareLandingBoard,
+  collectPathConditions, createRouteArchive, getArchivedLanding, matchesRecord, shareLandingBoard,
   type Branch, type HistoryNode, type RouteArchive,
 } from '../core';
 import type { RouteSession } from './routeSession';
@@ -12,12 +12,14 @@ function shareForkTip(session: RouteSession, original: HistoryNode, fork: Branch
   const landing = old.landing ?? current.landing;
   if (!landing) return original;
   const conditions = collectPathConditions(session.nodes.map(node => node.executable));
-  const members: Pick<Branch, 'id' | 'revision'>[] = [];
+  const members: NonNullable<typeof old.landingBranches>[number][] = [];
   for (const [index, branch] of branches.entries()) {
     if (branch.tip !== fork.tip) continue;
     const view = branch === fork ? current.landing : getArchivedLanding(old, branch);
     if (!view) continue;
-    members.push({ id: branch.id, revision: branch.revision });
+    const otherBaseline = view.baseline && !matchesRecord(view.baseline, landing.baseline);
+    members.push({ id: branch.id, revision: branch.revision,
+      ...(otherBaseline && { baseline: view.baseline }) });
     if (branch !== fork && old.landingBranches) continue;
     const notes = branch.notes ?? { interruptionDetails: view.interruptionDetails,
       unresolved: view.unresolved,
