@@ -1,3 +1,5 @@
+export { array, literals, nullable, object, optional, readPositive, readString, uniqueArray }
+  from './decoding/decoder';
 export type * from './archive/archive';
 export type * from './catalog/definitions';
 export type * from './catalog/evidence';
@@ -69,6 +71,7 @@ export { reviseNode } from './route/revisionPlan';
 export { replayBeforeChoice } from './route/recoverChoiceOrigins';
 export { collectCurrentNodes, collectEditScope } from './route/revisionScope';
 export { routeMessages } from './route/routeMessages';
+export { describeAttributePremise } from './route/routeMessages';
 export { createRouteArchive } from './archive/createRouteArchive';
 export { rejudgeBranch, type BranchRejudgment } from './archive/rejudgeBranch';
 export type { JudgedOutcome } from './judgment/compareNodeJudgments';
@@ -77,6 +80,7 @@ export { MAX_IDENTITY_LAYOUTS } from './state/layoutBounds';
 export { assumeDeckIdentity, listDeckIdentityCandidates } from './state/assumeDeckIdentity';
 export type * from './state/cards';
 export { matchCardAttributes, readCardProperties } from './state/cardProperties';
+export { extraDeckTypes } from './state/cardProperties';
 export { checkReservedInstance } from './operations/moveRules';
 export { getCandidates, matchInstances } from './state/instanceAssignments';
 export { confirmDeckSelection, confirmRecordedDeckChoices } from './state/confirmDeckSelection';

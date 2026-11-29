@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { applyNode, assumeDeckIdentity, decodeBranchPremise, decodeExecutableNode, decodeGameState, getLayouts,
   listDeckIdentityCandidates, MAX_IDENTITY_LAYOUTS, queryDeckPresence, readArchive, replayBranch, startOpening,
   type BranchPremise, type DeckVersion, type GameState } from '../../src/core';
-import { BASELINE_BRANCH_ID, commitBookDraft, commitMoveDraft, createRouteBook, getBookArchive, getRouteArchive,
+import { BASELINE_BRANCH_ID, commitBookDraft, commitMoveDraft, compareBookBranch, createRouteBook, getBookArchive, getRouteArchive,
   getBookRevision, listBookChoices, listBookIntroducedCardIds, openBookBranch, readMoveDraft, recordBookLanding,
   prepareActionEdit, publishActionEdit, restoreBookRevision, startActionEdit,
   startBookFork, startChoiceForkDraft, startRouteSession, viewBookRevision, type DraftAnswer, type RouteSession }
@@ -243,7 +243,8 @@ it('takes one of three anonymous copies, preserves the sibling and deck, and rep
   const archive = valueOf(readArchive(JSON.parse(JSON.stringify(valueOf(getBookArchive(book))))));
   expect(archive.diagnostics).toEqual([]);
   for (const ref of [child.ref, descendant.ref]) {
-    expect(valueOf(viewBookRevision(book, ref)).landing?.unresolved).toContain(label);
+      expect(valueOf(compareBookBranch(book, ref)).assumptions.after).toContain(label);
+      expect(valueOf(viewBookRevision(book, ref)).landing?.unresolved).toContain(label);
     expect(valueOf(replayBranch(archive, ref, result.session.catalog)).state.assumptions).toContain(label);
   }
   const sibling = valueOf(openBookBranch(book, siblingFork.ref.id, route.catalog, db.getCard)).session;

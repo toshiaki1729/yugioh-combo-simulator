@@ -1,7 +1,7 @@
 import { expect, it, vi } from 'vitest';
 import { branchKey, readArchive, type BranchId } from '../../src/core';
 import {
-  BASELINE_BRANCH_ID, commitBookAction, commitBookDraft, createRouteBook, deleteBookBranch, getBookArchive,
+  BASELINE_BRANCH_ID, commitBookAction, commitBookDraft, compareBookBranch, createRouteBook, deleteBookBranch, getBookArchive,
   getBookRevision, listBookResponsePoints, listBookRevisions, openBookBranch, prepareActionEdit,
   publishActionEdit, recordBookLanding, rejudgeBookRevision, replayBookRevision, restoreBookRevision,
   startActionEdit, startBookFork, undoBookAction, viewBookRevision, type BookEditor, type RouteBook,
@@ -120,6 +120,11 @@ it('lists creation times and T51 steps and restores archived annotations after a
 
 it('repairs a whole blocked action, lands, and round-trips all revisions through deletion', () => {
   const { old, blocked, sibling } = makeBlocked();
+  const compared = valueOf(compareBookBranch(blocked.book, blocked.ref));
+  expect(compared.after.status).toBe('blocked');
+  expect(compared.after.previousLanding).toMatchObject({ kind: 'previous-landing', ref: old.ref, landing: read(old).landing });
+  for (const unavailable of [compared.after.landing, compared.after.evaluation, compared.interruptions.after,
+    compared.opponentDrawCount.after, compared.followUps.after, compared.hand, compared.differences]) expect(unavailable).toBeUndefined();
   const saved = history(blocked);
   expect(blocked.repair).toMatchObject({ firstActionIndex: 2, label: '確かめ直しが必要',
     suffix: saved.actions.slice(2) });

@@ -7,6 +7,9 @@ import {
 import { startRouteSession, type RouteSession } from './routeSession';
 import { forkMessages } from './forkMessages';
 import type { ActionEditRecord } from './actionEdit';
+import type { BaselineReference } from '../core';
+import type { LandingFacts } from './landingRecord';
+import type { RouteGoals } from './routeGoals';
 
 /** 基準の枝は最初の操作を入力する前から選択できる。 */
 export const BASELINE_BRANCH_ID: BranchId = 'branch:baseline';
@@ -33,6 +36,9 @@ export interface BookRevision {
   readonly customName?: string;
   readonly actions: readonly (readonly NodeId[])[];
   readonly landing?: Landing;
+  readonly landingFacts?: LandingFacts;
+  readonly stopped?: { baseline?: BaselineReference };
+  readonly markedCard?: number;
   readonly edit?: ActionEditRecord;
   /** 実行部が読めなくても、共有盤面の未確認条件と各枝の注記を区別できるようにする。 */
   readonly pathConditions?: readonly string[];
@@ -49,7 +55,7 @@ export interface RouteBook {
   readonly heads: Readonly<Record<BranchId, string>>;
   readonly revisions: Readonly<Record<string, BookRevision>>;
   readonly nodes: Readonly<Record<NodeId, HistoryNode>>;
-  readonly goals: { head: string | null; history: readonly { revision: string }[] };
+  readonly goals: RouteGoals;
 }
 
 /** 読めない表示用記録を、操作とその中の手順に対応付ける。 */
@@ -114,6 +120,12 @@ export function getBookRevision(book: RouteBook, target: BranchId | BookBranchRe
   const key = branchKey(ref);
   const value = book.revisions[key];
   return value ? { ok: true, value } : refuseRecord('missing-entry', ['revisions'], key);
+}
+
+/** 先端と操作ごとのノード列が一致する版は、同じ経路の注記を参照できる。 */
+export function matchesBookPath(row: BookRevision, tip: NodeId | null,
+  actions: BookRevision['actions']) {
+  return row.branch.tip === tip && matchesRecord(row.actions, actions);
 }
 
 /** 復元元と分岐元の版をたどり、祖先から引き継いだ要確認の印も返す。 */

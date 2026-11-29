@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { answerMoveDraft, backMoveDraft, BASELINE_BRANCH_ID, cancelMoveDraft, commitBookDraft,
+import { annotateBookBranch, answerMoveDraft, backMoveDraft, BASELINE_BRANCH_ID, cancelMoveDraft, commitBookDraft,
   createRouteBook, deleteBookBranch, getBookBranchName, getBookRevision, listBookChoices,
   listBookIntroducedCardIds, openBookBranch, startBookFork, startChoiceForkDraft } from '../../src/moves';
 import { valueOf } from '../core/helpers/branchRoute';
@@ -91,6 +91,22 @@ it('forks Broadbull’s search to the third Ratpier, keeps its pass, and replays
   expect(pruned.nodes[id]).toEqual(baseline.book.nodes[id]);
   checkLanding(valueOf(openBookBranch(pruned, child.ref.id, catalog, baseline.session.getCard)));
   expect(JSON.stringify(baseline.book)).toBe(original);
+});
+
+it('lands a choice fork from a stopped branch and preserves the parent stop and reason', () => {
+  const baseline = checkLanding(openFixtureBook(fixture, catalog));
+  const book = valueOf(annotateBookBranch(baseline.book, baseline.ref.id, { kind: 'stop', reason: 'ここまで' }));
+  const parent = valueOf(openBookBranch(book, baseline.ref.id, catalog, baseline.session.getCard));
+  const [point] = valueOf(listBookChoices(parent, 'node:resolve-search'));
+  const fork = valueOf(startChoiceForkDraft(parent, point));
+  const replacement = instance(parent.session, rat, 3);
+  const completed = drive(fork.editor.session, answerMoveDraft(fork.draft, select(replacement)));
+  const child = checkLanding(commitDraft(fork.editor, completed.draft));
+  expect(valueOf(getBookRevision(child.book, child.ref))).toMatchObject({ parent: parent.ref, landing: expect.anything() });
+  const retained = valueOf(getBookRevision(child.book, parent.ref.id));
+  expect(retained).toEqual(valueOf(getBookRevision(book, parent.ref)));
+  expect(retained).toMatchObject({ stopped: expect.anything(), branch: { notes: { stopReason: 'ここまで' } } });
+  expect(retained.landing).toBeUndefined();
 });
 
 it('starts at the recorded activation cost, pays with the replacement and derives the clause name', () => {

@@ -202,7 +202,10 @@ it('retains the choice origin, annotations and old revision after deleting a sub
   const revised = valueOf(addBookRevision(annotated, choice.ref.id));
   const head = valueOf(openBookBranch(revised, choice.ref.id, catalog, getCard));
   expect(valueOf(getBookRevision(revised, head.ref)).branch.previousRevision).toBe(choice.ref.revision);
-  const nested = forkAtTip(valueOf(commitBookAction(head, set)));
+  const continued = valueOf(commitBookAction(head, set));
+  expect(valueOf(getBookRevision(continued.book, continued.ref)).branch.notes)
+    .toEqual({ interruptionDetails: [], unresolved: ['missing'] });
+  const nested = forkAtTip(continued);
   expect(valueOf(previewBookDeletion(nested.book, head.ref.id))).toEqual([head.ref.id, nested.ref.id]);
   expect(deleteBookBranch(nested.book, BASELINE_BRANCH_ID)).toMatchObject({ ok: false, diagnostic: { code: 'delete-baseline' } });
   const removed = valueOf(deleteBookBranch(nested.book, head.ref.id));
@@ -213,7 +216,8 @@ it('retains the choice origin, annotations and old revision after deleting a sub
   expect(removed.nodes[alternative.id]).toBeDefined();
   expect(removed.nodes[origin]).toBeDefined();
   expect(valueOf(replayBookRevision(removed, choice.ref, catalog, getCard)).state).toEqual(choice.session.state);
-  expect(getBookRevision(removed, head.ref).ok).toBe(false);
+  expect(valueOf(getBookRevision(removed, head.ref))).toEqual(valueOf(getBookRevision(revised, head.ref)));
+  expect(getBookRevision(removed, continued.ref).ok).toBe(false);
   const newChild = forkAtTip(valueOf(openBookBranch(removed, BASELINE_BRANCH_ID, catalog, getCard)));
   expect(BigInt(newChild.book.counter)).toBeGreaterThan(BigInt(nested.book.counter));
   expect(newChild.ref.id).not.toEqual(nested.ref.id);

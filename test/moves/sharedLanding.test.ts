@@ -61,7 +61,10 @@ it('keeps shared-tip notes, viewers and landing membership through the book and 
   const extended = valueOf(commitBookAction(valueOf(openBookBranch(empty.book, child.ref.id, catalog, db.getCard)),
     session => commitBareProcedure(session, set)));
   const undone = valueOf(undoBookAction(extended));
-  expect(archivedViews(valueOf(getBookArchive(undone.book)))).toEqual([before, undefined, undefined]);
+  const afterUndo = valueOf(getBookArchive(undone.book));
+  expect(archivedViews(afterUndo)).toEqual([...archivedViews(archive), undefined]);
+  expect(valueOf(viewBookRevision(undone.book, undone.ref)).landing).toBeUndefined();
+  expect(valueOf(viewBookRevision(undone.book, landed.ref)).landing).toMatchObject({ ...notes, viewer: 'opponent' });
 });
 
 it('keeps the recorded baseline comparison when later landings share the same node', () => {

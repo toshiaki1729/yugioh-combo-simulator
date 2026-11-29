@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { applyNode, compareLandings, decodeCatalog, getArchivedLanding, readArchive } from '../../src/core';
-import { BASELINE_BRANCH_ID, createRouteBook, getBookArchive, openBookBranch,
+import { BASELINE_BRANCH_ID, compareBookBranch, createRouteBook, getBookArchive, openBookBranch,
   type BookEditor, type DraftAnswer, type DraftRequest } from '../../src/moves';
 import { valueOf } from '../core/helpers/branchRoute';
 import { clause, definition, select } from './draftScene';
@@ -69,6 +69,7 @@ it('records a manual Maxx C response, draws after the author Special Summons, an
   const after = landed.session.nodes.at(-1)!.historical.landing!;
   expect(after.cards.find(card => card.instanceId === resultId)?.location)
     .toEqual({ zone: 'graveyard', player: 'opponent' });
+  expect(valueOf(compareBookBranch(landed.book, landed.ref)).opponentDrawCount).toEqual({ before: 0, after: 1 });
   expect(valueOf(compareLandings(before, after)).opponentDrawCount).toEqual({ before: 0, after: 1 });
   const archive = valueOf(getBookArchive(landed.book));
   const read = valueOf(readArchive(JSON.parse(JSON.stringify(archive))));

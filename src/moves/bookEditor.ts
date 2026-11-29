@@ -8,13 +8,15 @@ import { getWindowReplyName } from './responsePoints';
 import { getBookArchive, readBookActionViews, readBookArchive } from './bookArchive';
 import { findBlockedAction } from './bookHistory';
 import { actionEditMessages } from './actionEditMessages';
-import { getBookForkReview, getBookRevision, writeBookHead, type BookBranchRef, type BookEditor,
-  type BookRevision, type RouteBook } from './routeBook';
+import { getBookForkReview, getBookRevision, matchesBookPath, writeBookHead, type BookBranchRef,
+  type BookEditor, type BookRevision, type RouteBook } from './routeBook';
 import { startRouteSession, type RouteSession } from './routeSession';
 import { recordLanding } from './routeArchive';
-import { commitMoveDraft } from './moveDraft';
+import { commitMoveDraft, readMoveDraft } from './moveDraft';
 import type { MoveDraft, NameSearch } from './draftTypes';
 import { commitChoiceFork } from './bookChoices';
+import { checkBranchStop, hasLandingAnnotation, retainReplyMark } from './branchAnnotations';
+import { recordLandingFacts } from './landingRecord';
 
 /** 共有する実行手順から、特定の枝の先端にだけ属する着地点を分ける。 */
 export function stripBookLanding(record: HistoryNode): HistoryNode {
@@ -24,32 +26,46 @@ export function stripBookLanding(record: HistoryNode): HistoryNode {
   return { ...record, historical: { ...history, labels } };
 }
 
+function isRevisionReferenced(book: RouteBook, previous: BookRevision, isUndo: boolean) {
+  const { branch } = previous;
+  return Object.values(book.revisions).some(row => {
+    const baseline = row.landing?.baseline ?? row.stopped?.baseline;
+    if (row !== previous && baseline?.id === branch.id && baseline.revision === branch.revision
+      && baseline.tip === branch.tip) return true;
+    const isRetained = row.branch.revision !== book.heads[row.branch.id];
+    return isUndo && isRetained && row.parent?.id === branch.id
+      && row.parent.revision === branch.revision;
+  });
+}
+
 function storeSession(book: RouteBook, previous: BookRevision, session: RouteSession,
   derivedName = previous.derivedName, repair?: BookEditor['repair']) {
   const tip = session.nodes.at(-1);
   const branch = { ...previous.branch, tip: tip?.executable.id ?? null };
+  const actions = session.actions.map(action => action.nodeIds);
+  const shouldRetainAnnotation = hasLandingAnnotation(previous)
+    && !matchesBookPath(previous, branch.tip, actions);
+  const isUndo = actions.length < previous.actions.length;
   let counter = session.counter;
-  const isUndo = session.actions.length < previous.actions.length;
   if (branch.fork?.kind === 'window' && branch.tip === branch.fork.nodeId) derivedName = undefined;
-  // 取り消した後も旧版の分岐元をたどれ、着地点では当時の比較元を読めるようにする。
-  if (repair || (branch.tip !== previous.branch.tip && Object.values(book.revisions).some(row => {
-    const baseline = row.landing?.baseline;
-    if (row !== previous && baseline?.id === branch.id && baseline.revision === branch.revision
-      && baseline.tip === previous.branch.tip) return true;
-    const isRetained = row.branch.revision !== book.heads[row.branch.id];
-    return isUndo && isRetained && row.parent?.id === branch.id
-      && row.parent.revision === branch.revision;
-  }))) {
+  if (repair || shouldRetainAnnotation || (branch.tip !== previous.branch.tip
+    && isRevisionReferenced(book, previous, isUndo))) {
     branch.previousRevision = branch.revision;
     branch.revision = `revision-${++counter}`;
   }
-  const actions = session.actions.map(action => action.nodeIds);
+  if (shouldRetainAnnotation && branch.notes) {
+    branch.notes = { unresolved: branch.notes.unresolved, interruptionDetails: [] };
+  }
   const nodes = { ...book.nodes };
   for (const record of session.nodes) {
     if (!nodes[record.executable.id]) nodes[record.executable.id] = stripBookLanding(record);
   }
   const landing = tip?.historical.landing;
-  const pathConditions = collectPathConditions(session.nodes.map(row => row.executable));
+  const path = session.nodes.map(row => row.executable);
+  let landingFacts = previous.landingFacts;
+  if (landing && landing !== previous.landing) landingFacts = recordLandingFacts(book.goals,
+    landing, session.state, book.opening, session.catalog, path);
+  const pathConditions = collectPathConditions(path);
   const { customName } = previous;
   const edit = branch.revision === previous.branch.revision ? previous.edit : undefined;
   let { change } = previous;
@@ -62,11 +78,14 @@ function storeSession(book: RouteBook, previous: BookRevision, session: RouteSes
     branch.criticalWindows = branch.criticalWindows.filter(id => windows.has(id));
   }
   const value = { branch, actions, parent: previous.parent, change,
+    ...(previous.markedCard !== undefined && { markedCard: previous.markedCard }),
+    ...(!shouldRetainAnnotation && previous.stopped && { stopped: previous.stopped }),
+    ...(landing && landingFacts && { landingFacts }),
     ...(edit && { edit }), ...(derivedName && { derivedName }),
     ...(customName && { customName }), ...(landing && { landing }),
     ...(pathConditions?.length && { pathConditions }) };
-  const updated = writeBookHead({ ...book, evidence: session.catalog.evidence }, value,
-    counter, nodes);
+  const updated = writeBookHead({ ...book, evidence: session.catalog.evidence },
+    retainReplyMark({ nodes }, value), counter, nodes);
   return { book: updated, value: updated.revisions[branchKey(branch)] };
 }
 
@@ -166,6 +185,8 @@ export function openBookBranch(book: RouteBook, id: BranchId, catalog: Catalog,
 export function commitBookAction(editor: BookEditor,
   compose: (session: RouteSession) => DecodeResult<RouteSession>): DecodeResult<BookEditor> {
   if (editor.repair?.forkProblem) return { ok: false, diagnostic: editor.repair.forkProblem };
+  const stopped = checkBranchStop(editor.book, editor.ref);
+  if (stopped) return stopped;
   const result = compose(editor.session);
   if (!result.ok) return result;
   const session = result.value;
@@ -179,6 +200,9 @@ export function commitBookAction(editor: BookEditor,
 
 /** 通常の入力フォームの質問と拒否を返し、下書きが完成したときだけ正本を更新する。 */
 export function commitBookDraft(editor: BookEditor, draft: MoveDraft, searchCards?: NameSearch) {
+  const stopped = !draft.choiceFork && checkBranchStop(editor.book, editor.ref);
+  if (stopped) return { kind: 'refusal' as const, diagnostic: stopped.diagnostic, draft,
+    preview: readMoveDraft(editor.session, draft, searchCards).preview };
   const result = commitMoveDraft(editor.session, draft, searchCards);
   if (result.kind !== 'complete') return result;
   if (draft.choiceFork) {
@@ -209,6 +233,8 @@ export function updateBookSession(editor: BookEditor, session: RouteSession,
 /** 入力と同じ経路・視点で着地点を記録し、兄弟の着地点を保つ。 */
 export function recordBookLanding(editor: BookEditor): DecodeResult<BookEditor> {
   if (editor.repair?.forkProblem) return { ok: false, diagnostic: editor.repair.forkProblem };
+  const stopped = checkBranchStop(editor.book, editor.ref);
+  if (stopped) return stopped;
   const recorded = recordLanding(editor.session);
   if (!recorded.ok) return recorded;
   return { ok: true, value: updateBookSession(editor, recorded.value) };

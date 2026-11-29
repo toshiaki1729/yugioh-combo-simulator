@@ -33,3 +33,12 @@ export { startActionEdit, prepareActionEdit, previewActionEdit, publishActionEdi
   type ActionEdit, type ActionEditPreview, type ActionEditRecord,
   type RecordedRevisionStep } from './actionEdit';
 export { actionEditMessages } from './actionEditMessages';
+export * from './routeGoals';
+export { goalMessages } from './goalMessages';
+export { evaluateGoals, type GoalEvaluation, type GoalLanding, type GoalStatus }
+  from './evaluateGoals';
+export { projectGoalKnowledge, type GoalKnowledge } from './goalKnowledge';
+export { labelLandingUsage, type LandingFacts } from './landingRecord';
+export { annotateBookBranch, getBookReply, MAX_INTERRUPTION_LENGTH,
+  type BranchAnnotation } from './branchAnnotations';
+export { compareBookBranch, readBookOutcome } from './compareBookBranch';

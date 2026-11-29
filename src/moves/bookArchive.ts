@@ -8,6 +8,7 @@ import {
 import { BASELINE_BRANCH_ID, getBookRevision, type BookActionViewProblem, type BookBranchRef,
   type BookRevision, type RouteBook } from './routeBook';
 import { refuseMove } from './moveMessages';
+import { findBlockedAction } from './bookHistory';
 
 type TipMember = { branch: Branch; landing?: Landing; pathConditions?: readonly string[] };
 
@@ -120,7 +121,9 @@ export function viewBookRevision(book: RouteBook, target: BranchId | BookBranchR
   const tip = read.value.nodes[read.value.index.nodeIds.indexOf(branch.tip)]?.historical;
   if (!tip) return refuseRecord('missing-entry', ['nodes'], branch.tip);
   if (!tip.ok) return tip;
-  const landing = found.value.landing ?? getArchivedLanding(tip.value, saved.value);
+  const unavailable = found.value.stopped || findBlockedAction(book, found.value) >= 0;
+  const landing = unavailable ? undefined : found.value.landing
+    ?? getArchivedLanding(tip.value, saved.value);
   const { rows, problems } = readBookActionViews(book, read.value, found.value, 0, landing);
   if (problems.length) return { ok: false, diagnostic: problems[0].diagnostic } as const;
   return { ok: true, value: { branch, actions: rows, landing } } as const;

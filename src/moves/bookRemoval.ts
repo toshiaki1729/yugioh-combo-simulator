@@ -3,6 +3,7 @@ import { bindBookEditor, updateBookSession } from './bookEditor';
 import { BASELINE_BRANCH_ID, getBookRevision, type BookEditor, type RouteBook } from './routeBook';
 import { refuseMove } from './moveMessages';
 import { undoPlayerAction } from './routeSession';
+import { checkBranchStop } from './branchAnnotations';
 
 function keepReferencedNodes(book: RouteBook): RouteBook {
   const needed = new Set<NodeId>();
@@ -33,6 +34,8 @@ export function undoBookAction(editor: BookEditor): DecodeResult<BookEditor> {
   const { book, ref, session } = editor;
   const found = getBookRevision(book, ref);
   if (!found.ok) return found;
+  const stopped = checkBranchStop(book, ref);
+  if (stopped) return stopped;
   const last = session.actions.at(-1);
   if (editor.repair?.forkProblem) return refuseMove('undo-at-fork', ['actions']);
   if (!last) return refuseMove('empty-route', ['actions']);

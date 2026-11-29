@@ -4,6 +4,8 @@ import { branchKey, collectPathConditions, CURRENT_EVALUATOR_VERSION, getMoveLab
 } from '../core';
 import { matchActionSequence } from './actionCorrespondence';
 import { planActionEdit } from './actionEditPlan';
+import { recordLandingFacts } from './landingRecord';
+import { retainReplyMark } from './branchAnnotations';
 import { actionEditMessages } from './actionEditMessages';
 import { readBookArchive } from './bookArchive';
 import { getWindowReplyName } from './responsePoints';
@@ -85,6 +87,7 @@ function nameRevisedReply(value: BookRevision, book: RouteBook, session: RouteSe
 
 function checkRevisedPath(edit: ActionEdit, plan: EditPlan, value: BookRevision,
   archive: ReadArchive, submitted: Set<NodeId>): DecodeResult<BookRevision> {
+  value = retainReplyMark(plan.staged, value);
   const { branch } = value;
   if (!branch.tip) return refuseRecord('missing-entry', ['branches', 'tip']);
   const path = value.actions.flat().filter(id => plan.records.has(id));
@@ -126,7 +129,9 @@ function checkRevisedPath(edit: ActionEdit, plan: EditPlan, value: BookRevision,
     path: pathNodes.map(row => row.executable) };
   const landing = projectSessionLanding(edit.session, replay, archive.index.baseline,
     old.landing.viewer);
-  return { ok: true, value: { ...value, landing, edit: editRecord } };
+  const landingFacts = recordLandingFacts(edit.book.goals, landing, last.state, edit.book.opening,
+    edit.session.catalog, replay.path);
+  return { ok: true, value: { ...value, landing, landingFacts, edit: editRecord } };
 }
 
 function finishReview(edit: ActionEdit, plan: EditPlan, submitted: NodeId[]):

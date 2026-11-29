@@ -3,7 +3,7 @@ import type { InstanceId } from '../../src/core';
 import { applyNode, applyOperations, introduceHandCard, replayBranch } from '../../src/core';
 import { readSaved, valueOf } from '../core/helpers/branchRoute';
 import { answerMoveDraft, backMoveDraft, commitMoveDraft, isCardActivationLink, readMoveDraft,
-  BASELINE_BRANCH_ID, createRouteBook, getRouteArchive, openBookBranch, recordLanding, startMoveDraft,
+  BASELINE_BRANCH_ID, compareBookBranch, createRouteBook, getRouteArchive, openBookBranch, recordLanding, saveRouteGoals, startMoveDraft,
   undoPlayerAction, type RouteSession } from '../../src/moves';
 import { moveMessages } from '../../src/moves/moveMessages';
 import { catalog } from '../core/helpers/artmageScene';
@@ -178,6 +178,18 @@ it('reopens the S23 baseline and its opponent-negated sibling with separate land
   expect(forked.session.state.chain!.links.at(-1)!.link.actor).toBe('opponent');
   const after = playBook(playBook(forked, { kind: 'resolution' }), { kind: 'resolution' });
   const sibling = checkLanding(after);
+  const withGoal = valueOf(saveRouteGoals(sibling.book, [{ name: '理想', conditions: [{ alternatives: [
+    { konamiId: academy, cardName: '神芸学都アルトメギア', zone: 'fieldSpell', count: 1 }] }] }]));
+  const saved = structuredClone(withGoal);
+  const comparison = valueOf(compareBookBranch(withGoal, sibling.ref));
+  expect(comparison.goals.before?.highest?.name).toBe('理想');
+  expect(comparison.goals.after?.tiers[0].status).toBe('unreached');
+  expect(comparison.differences?.zones).toEqual(expect.arrayContaining([
+    expect.objectContaining({ zone: 'fieldSpell', removed: [expect.objectContaining({ instanceId: second })] }),
+    expect.objectContaining({ zone: 'graveyard', added: expect.arrayContaining([expect.objectContaining({ instanceId: second })]) }),
+  ]));
+  expect(comparison.baseline).toEqual({ ...baseline.ref, tip: baseline.session.nodes.at(-1)!.executable.id });
+  expect(withGoal).toEqual(saved);
   const read = readSaved(valueOf(getRouteArchive(sibling.session)));
   const original = valueOf(replayBranch(read, baseline.ref, start.catalog));
   expect(original.state).toEqual(baseline.session.state);

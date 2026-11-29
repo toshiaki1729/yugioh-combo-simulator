@@ -141,7 +141,7 @@ function rewriteActionGroups(book: RouteBook, old: BookRevision, index: number, 
 function reviseBranch(old: BookRevision, actions: BookRevision['actions'], revision: string,
   mapping: ActionCorrespondence, change: Extract<BookRevision['change'],
     { actionIndex: number }>): BookRevision {
-  const { landing, pathConditions, ...rest } = old;
+  const { landing, landingFacts, pathConditions, ...rest } = old;
   const branch = { ...old.branch, revision, previousRevision: old.branch.revision,
     tip: actions.at(-1)!.at(-1)!, criticalWindows: old.branch.criticalWindows.flatMap(window => {
       if (change.kind === 'replace' && mapping.originalWindows.has(window)
