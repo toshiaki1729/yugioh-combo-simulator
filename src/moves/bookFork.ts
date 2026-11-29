@@ -1,5 +1,5 @@
 import { forkBranch, refuseRecord, type BranchId, type Catalog, type DecodeResult,
-  type ForkPoint, type GameState, type HistoryNode, type NodeId } from '../core';
+  type ForkPoint, type HistoryNode, type NodeId } from '../core';
 import type { CardLookup } from '../deck';
 import { readBookArchive } from './bookArchive';
 import { openBookBranch, replayBookRevision, stripBookLanding } from './bookEditor';
@@ -16,20 +16,7 @@ export type BookForkRequest = Extract<ForkPoint, { kind: 'window' }>
 /** 選択したノードの直前までを再生し、同じ操作に含まれる先行パスも残す。 */
 export function openChoicePrefix(book: RouteBook, source: BranchId,
   origin: NodeId, catalog: Catalog, getCard: CardLookup): DecodeResult<RouteSession> {
-  let before: GameState | undefined;
-  const opened = replayBookRevision(book, source, catalog, getCard, (id, state) => {
-    if (origin === id) before = state;
-  });
-  if (!opened.ok) return opened;
-  if (!before) return refuseRecord('missing-entry', ['fork'], origin);
-  const session = opened.value;
-  const index = session.nodes.findIndex(node => node.executable.id === origin);
-  const nodes = session.nodes.slice(0, index);
-  const shared = new Set(nodes.map(row => row.executable.id));
-  const actions = session.actions.map(action => ({
-    ...action, nodeIds: action.nodeIds.filter(id => shared.has(id)),
-  })).filter(action => action.nodeIds.length);
-  return { ok: true, value: { ...session, state: before, nodes, actions } };
+  return replayBookRevision(book, source, catalog, getCard, undefined, origin);
 }
 
 /** 分岐案を別の正本に作る。呼び出し元は相手の発動を確定した時点で採用できる。 */

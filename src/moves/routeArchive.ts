@@ -3,6 +3,7 @@ import {
   projectLanding,
   readArchive, replayBranch,
   type Branch, type Catalog, type DecodeResult, type Diagnostic, type ForkPoint, type HistoryNode,
+  type BaselineReference, type Player, type ReplayedBranch,
   type ReadArchive, type RouteArchive,
 } from '../core';
 import type { CardLookup } from '../deck';
@@ -101,16 +102,22 @@ export function recordLanding(session: RouteSession): DecodeResult<RouteSession>
   if (invalid) return unreadable(invalid);
   const played = replayBranch(read.value, branch, session.catalog);
   if (!played.ok) return 'judgment' in played ? played : unreadable(played.diagnostic);
-  const { state } = played.value;
-  // 視点によって個体 ID が伏せられる前に、予約済みの個体を引いた結果にも使用指定を付ける。
-  const reserved = state.cards.filter(card => card.location.zone === 'hand'
-    && checkReservedInstance(state, card.instanceId, [], 'reserved-hand-choice'))
-    .map(card => card.instanceId);
-  const landing = projectLanding({ ...played.value, state: { ...state, reserved } },
-    baseline, session.catalog, undefined, konamiId => getBoardCardName(session,
-      { kind: 'known', konamiId }));
+  const landing = projectSessionLanding(session, played.value, baseline);
   const tip = session.nodes.at(-1)!;
   const labels = getProcessingLabels(tip.executable.processing, landing.manualNodeIds);
   const recorded: HistoryNode = { ...tip, historical: { ...tip.historical, labels, landing } };
   return { ok: true, value: { ...session, nodes: [...session.nodes.slice(0, -1), recorded] } };
+}
+
+/** 通常入力と訂正後の着地点で、同じ手札の使用指定とカード名を使う。 */
+export function projectSessionLanding(session: RouteSession, replay: ReplayedBranch,
+  baseline: BaselineReference, viewer?: Player) {
+  const { state } = replay;
+  // 視点によって個体 ID が伏せられる前に、予約済みの個体を引いた結果にも使用指定を付ける。
+  const reserved = state.cards.filter(card => card.location.zone === 'hand'
+    && checkReservedInstance(state, card.instanceId, [], 'reserved-hand-choice'))
+    .map(card => card.instanceId);
+  return projectLanding({ ...replay, state: { ...state, reserved } },
+    baseline, session.catalog, viewer, konamiId => getBoardCardName(session,
+      { kind: 'known', konamiId }));
 }

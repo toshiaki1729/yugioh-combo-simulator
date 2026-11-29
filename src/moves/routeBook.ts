@@ -1,10 +1,11 @@
 import {
-  branchKey, decodeExecutableNode, refuseRecord, type Branch, type BranchId, type Catalog,
-  type DeckVersion,
+  branchKey, decodeExecutableNode, matchesRecord, refuseRecord,
+  type Branch, type BranchId, type Catalog, type DeckVersion,
   type DecodeResult, type Evidence, type HistoryNode, type Landing, type NodeId, type Opening,
 } from '../core';
 import { startRouteSession, type RouteSession } from './routeSession';
 import { forkMessages } from './forkMessages';
+import type { ActionEditRecord } from './actionEdit';
 
 /** 基準の枝は最初の操作を入力する前から選択できる。 */
 export const BASELINE_BRANCH_ID: BranchId = 'branch:baseline';
@@ -23,6 +24,7 @@ export interface BookRevision {
   readonly customName?: string;
   readonly actions: readonly (readonly NodeId[])[];
   readonly landing?: Landing;
+  readonly edit?: ActionEditRecord;
   /** 実行部が読めなくても、共有盤面の未確認条件と各枝の注記を区別できるようにする。 */
   readonly pathConditions?: readonly string[];
 }
@@ -34,6 +36,7 @@ export interface RouteBook {
   readonly evidence: readonly Evidence[];
   readonly counter: string;
   readonly saveRevision: string;
+  readonly forkReviews?: Readonly<Record<string, BookBranchRef>>;
   readonly heads: Readonly<Record<BranchId, string>>;
   readonly revisions: Readonly<Record<string, BookRevision>>;
   readonly nodes: Readonly<Record<NodeId, HistoryNode>>;
@@ -84,6 +87,25 @@ export function getBookRevision(book: RouteBook, target: BranchId | BookBranchRe
   return value ? { ok: true, value } : refuseRecord('missing-entry', ['revisions'], key);
 }
 
+/** 分岐点と親の版を引き継いだ間は、確認が必要になった訂正元を現行版からもたどれる。 */
+export function getBookForkReview(book: RouteBook, target: BranchId | BookBranchRef) {
+  const found = getBookRevision(book, target);
+  if (!found.ok || !book.forkReviews) return;
+  let current = found.value;
+  const visited = new Set<string>();
+  while (!visited.has(current.branch.revision)) {
+    const mark = book.forkReviews[branchKey(current.branch)];
+    if (mark) return mark;
+    const { id, previousRevision } = current.branch;
+    if (!previousRevision) return;
+    visited.add(current.branch.revision);
+    const previous = book.revisions[branchKey({ id, revision: previousRevision })];
+    if (!previous || !matchesRecord(previous.parent, current.parent)
+      || !matchesRecord(previous.branch.fork, current.branch.fork)) return;
+    current = previous;
+  }
+}
+
 /** 手入力の枝名を優先し、未入力なら分岐時の名前を返す。 */
 export function getBookBranchName(value: BookRevision) {
   return value.customName ?? value.derivedName
@@ -114,7 +136,7 @@ export function addBookRevision(book: RouteBook, id: BranchId): DecodeResult<Rou
   const found = getBookRevision(book, id);
   if (!found.ok) return found;
   const counter = BigInt(book.counter) + 1n;
-  const { branch } = found.value;
+  const { branch, edit, ...previous } = found.value;
   const next = { ...branch, previousRevision: branch.revision, revision: `revision-${counter}` };
-  return { ok: true, value: writeBookHead(book, { ...found.value, branch: next }, counter) };
+  return { ok: true, value: writeBookHead(book, { ...previous, branch: next }, counter) };
 }

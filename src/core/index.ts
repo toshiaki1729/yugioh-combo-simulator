@@ -56,6 +56,9 @@ export { shareBoard as shareLandingBoard } from './archive/archiveSharedLandings
 export { correctSharedStep, type RouteCorrection } from './route/correctSharedStep';
 export type { StepCorrection } from './route/revisionPlan';
 export type { RevisionStep } from './route/recheckRevision';
+export { recheckRevision } from './route/recheckRevision';
+export { reviseNode } from './route/revisionPlan';
+export { collectCurrentNodes, collectEditScope } from './route/revisionScope';
 export { routeMessages } from './route/routeMessages';
 export { createRouteArchive } from './archive/createRouteArchive';
 export { rejudgeBranch, type BranchRejudgment } from './archive/rejudgeBranch';

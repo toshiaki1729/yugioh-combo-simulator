@@ -21,9 +21,14 @@ export { openBookBranch, replayBookRevision, commitBookAction, commitBookDraft, 
   from './bookEditor';
 export { startBookFork, type BookForkRequest } from './bookFork';
 export { listBookChoices, startChoiceForkDraft, type BookChoicePoint } from './bookChoices';
-export { getBookBranchName, renameBookBranch, listBookIntroducedCardIds } from './routeBook';
+export { getBookBranchName, getBookForkReview, renameBookBranch, listBookIntroducedCardIds }
+  from './routeBook';
 export { listBookResponsePoints, startWindowForkDraft, type BookResponsePoint }
   from './responsePoints';
 export { listWarnedResponsePoints, queryUnwarnedResponses,
   type WarnedResponsePoint, type CardResponseAnswer } from './responseWarnings';
 export { undoBookAction, previewBookDeletion, deleteBookBranch } from './bookRemoval';
+export { startActionEdit, prepareActionEdit, previewActionEdit, publishActionEdit,
+  type ActionEdit, type ActionEditPreview, type ActionEditRecord,
+  type RecordedRevisionStep } from './actionEdit';
+export { actionEditMessages } from './actionEditMessages';

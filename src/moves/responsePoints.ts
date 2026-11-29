@@ -45,6 +45,19 @@ export function describeResponsePoint(session: Pick<RouteSession, 'catalog' | 'g
   return { description: words.onAction(timing), branchTiming: words.onAction(timing) };
 }
 
+/** 窓を開いた手と、それに直接応えた相手の発動から、その版の枝名を作る。 */
+export function getWindowReplyName(session: RouteSession, opener: HistoryNode,
+  reply: HistoryNode | undefined, atWindow: GameState, afterReply: GameState) {
+  const point = opener.executable.lifecycle, response = reply?.executable.lifecycle;
+  if (!('opens' in point) || response?.kind !== 'activate' || response.link.actor !== 'opponent'
+    || response.respondsTo?.id !== point.opens.id) return;
+  const { source, effect } = response.link;
+  const card = afterReply.cards.find(row => row.instanceId === source.instanceId);
+  const name = getBoardCardName(session, card?.identity ?? { kind: 'known',
+    konamiId: effect.konamiId });
+  return words.branchName(name, describeResponsePoint(session, opener, atWindow).branchTiming);
+}
+
 /** 開いている枝だけを一度再生し、各窓で相手が応答できる盤面を順番に返す。 */
 export function listBookResponsePoints(editor: Pick<BookEditor, 'book' | 'ref'>
   & { session: Pick<RouteSession, 'catalog' | 'getCard'> },

@@ -14,7 +14,7 @@ import { checkCriticalWindows, findForkIndex, type BranchReplayResult,
 import { readBranchPath } from './readBranchPath';
 import type { DecodeResult } from '../decoding/decoder';
 
-type RecheckTarget = NodeId | {
+type RecheckTarget = NodeId | { commit: ReadonlySet<NodeId> } | {
   issues: ReadonlyMap<NodeId, Judgment>;
   manualCommitments: ReadonlySet<NodeId>;
 };
@@ -42,8 +42,9 @@ function evaluateRevisionNode(bound: DecodeResult<ExecutableNode>, state: GameSt
   if (!bound.ok) return { ...bound, judgment: { status: 'ルール上不可能', scope: 'invariant',
     origin: 'recomputed', evidenceIds: [], finding: bound.diagnostic } satisfies Judgment };
   const node = bound.value;
-  if (typeof target === 'string') {
-    return applyNode(state, node, catalog, target === node.id ? 'commit' : 'replay');
+  if (typeof target === 'string' || 'commit' in target) {
+    const commit = typeof target === 'string' ? target === node.id : target.commit.has(node.id);
+    return applyNode(state, node, catalog, commit ? 'commit' : 'replay');
   }
   const issue = target.issues.get(node.id);
   if (issue) return { ok: false as const, judgment: issue, diagnostic: issue.finding };
@@ -87,7 +88,7 @@ export function recheckRevision(archive: ReadArchive, branch: Branch, prefix: Ga
       continue;
     }
     const state = parent ? parent.state : prefix;
-    const intent = typeof target === 'string' ? 'replay' : 'rejudge';
+    const intent = typeof target === 'object' && 'issues' in target ? 'rejudge' : 'replay';
     const bound = bindRecordedChoice(archive, branch, node, state, catalog,
       ['branches', position], intent);
     const result = evaluateRevisionNode(bound, state, catalog, target);

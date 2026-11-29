@@ -3,9 +3,7 @@ import {
   type BranchId, type Catalog, type DecodeResult, type GameState, type HistoryNode, type NodeId,
 } from '../core';
 import type { CardLookup } from '../deck';
-import { getBoardCardName } from './board';
-import { describeResponsePoint } from './responsePoints';
-import { forkMessages } from './forkMessages';
+import { getWindowReplyName } from './responsePoints';
 import { getBookArchive, readBookArchive } from './bookArchive';
 import { getBookRevision, writeBookHead, type BookBranchRef, type BookEditor,
   type BookRevision, type RouteBook } from './routeBook';
@@ -50,7 +48,9 @@ function storeSession(book: RouteBook, previous: BookRevision, session: RouteSes
   const landing = tip?.historical.landing;
   const pathConditions = landing && collectPathConditions(session.nodes.map(row => row.executable));
   const { customName } = previous;
-  const value = { branch, actions, parent: previous.parent, ...(derivedName && { derivedName }),
+  const edit = branch.revision === previous.branch.revision ? previous.edit : undefined;
+  const value = { branch, actions, parent: previous.parent, ...(edit && { edit }),
+    ...(derivedName && { derivedName }),
     ...(customName && { customName }), ...(landing && { landing }),
     ...(pathConditions?.length && { pathConditions }) };
   return { book: writeBookHead({ ...book, evidence: session.catalog.evidence }, value,
@@ -70,10 +70,18 @@ export function bindBookEditor(book: RouteBook, value: BookRevision, session: Ro
 /** 操作の開始盤面は再生中に拾い、正本には保存しない。 */
 export function replayBookRevision(book: RouteBook, target: BranchId | BookBranchRef,
   catalog: Catalog, getCard: CardLookup,
-  beforeNode?: (id: NodeId, state: GameState) => void): DecodeResult<RouteSession> {
+  beforeNode?: (id: NodeId, state: GameState) => void,
+  stopBefore?: NodeId): DecodeResult<RouteSession> {
   const found = getBookRevision(book, target);
   if (!found.ok) return found;
-  const { branch, actions, landing } = found.value;
+  const { branch, landing } = found.value;
+  let { actions } = found.value;
+  if (stopBefore) {
+    const index = actions.findIndex(group => group.includes(stopBefore));
+    if (index < 0) return refuseRecord('missing-entry', ['actions'], stopBefore);
+    const final = actions[index].slice(0, actions[index].indexOf(stopBefore));
+    actions = [...actions.slice(0, index), ...(final.length ? [final] : [])];
+  }
   const evidence = new Map([...catalog.evidence, ...book.evidence].map(row => [row.id, row]));
   const combined = { ...catalog, evidence: [...evidence.values()] };
   const start = startRouteSession(book.deck, book.opening, combined, getCard);
@@ -87,14 +95,14 @@ export function replayBookRevision(book: RouteBook, target: BranchId | BookBranc
   const played = replayBranch(read.value, branch, combined, (node, state) => {
     if (starts.has(node.id)) snapshots.set(node.id, state);
     beforeNode?.(node.id, state);
-  });
+  }, stopBefore);
   if (!played.ok) return played;
   const path = played.value.path.map(node => node.id);
   if (actions.some(group => !group.length) || !matchesRecord(actions.flat(), path)) {
     return refuseRecord('node-id-mismatch', ['actions']);
   }
   const nodes = path.map(id => book.nodes[id]);
-  if (landing) {
+  if (!stopBefore && landing) {
     const tip = nodes.at(-1)!;
     const labels = getProcessingLabels(tip.executable.processing, landing.manualNodeIds);
     nodes[nodes.length - 1] = { ...tip, historical: { ...tip.historical, landing, labels } };
@@ -139,15 +147,8 @@ export function commitBookDraft(editor: BookEditor, draft: MoveDraft, searchCard
   }
   let derivedName: string | undefined;
   if (draft.request.kind === 'windowResponse') {
-    const original = editor.session.nodes.at(-1)!;
-    const source = result.session.nodes.at(-1)!.executable.lifecycle;
-    const card = source.kind === 'activate' && result.session.state.cards.find(row =>
-      row.instanceId === source.link.source.instanceId);
-    if (card) {
-      const name = getBoardCardName(editor.session, card.identity);
-      const timing = describeResponsePoint(editor.session, original, editor.session.state);
-      derivedName = forkMessages.branchName(name, timing.branchTiming);
-    }
+    derivedName = getWindowReplyName(editor.session, editor.session.nodes.at(-1)!,
+      result.session.nodes.at(-1), editor.session.state, result.session.state);
   }
   const updated = updateBookSession(editor, result.session, derivedName);
   return { ...result, session: updated.session, editor: updated };

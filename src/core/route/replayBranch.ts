@@ -15,6 +15,7 @@ import { failRoute } from './routeMessages';
 import { getSharedFieldPins, locateChoice, matchesChoicePrefix } from './choiceFork';
 import { bindRecordedChoice } from './checkChoiceBindings';
 import { findResolvingLink } from '../history/bindingReferences';
+import type { NodeId } from '../identifiers';
 
 type BranchReference = Pick<Branch, 'id' | 'revision'>;
 type WindowFork = Extract<ForkPoint, { kind: 'window' }>;
@@ -81,17 +82,22 @@ export function replayPath(opening: Opening, branch: Branch, path: readonly Exec
 
 /** 指定した版の先端まで、保存した初手と各手順の結果から盤面を再生する。 */
 export function replayBranch(archive: ReadArchive, ref: BranchReference, catalog: Catalog,
-  beforeNode?: (node: ExecutableNode, state: GameState) => void): BranchReplayResult {
-  const result = readBranchPath(archive, ref);
+  beforeNode?: (node: ExecutableNode, state: GameState) => void,
+  stopBefore?: NodeId): BranchReplayResult {
+  const result = readBranchPath(archive, ref, stopBefore);
   if (!result.ok) return result;
-  const { opening, branch, path, at } = result.value;
-  if (branch.fork && findForkIndex(path, branch.fork) < 0) {
-    return failRoute('fork-point-invalid', [...at, 'fork'], branch.fork.nodeId);
+  const { opening, branch, at } = result.value;
+  const path = stopBefore ? result.value.path.slice(0, -1) : result.value.path;
+  const fork = branch.fork;
+  const anchor = fork?.kind === 'choice' ? fork.alternativeNodeId ?? fork.nodeId : fork?.nodeId;
+  if (fork && (!stopBefore || path.some(node => node.id === anchor))
+    && findForkIndex(path, fork) < 0) {
+    return failRoute('fork-point-invalid', [...at, 'fork'], fork.nodeId);
   }
   const played = replayPath(opening, branch, path, includeArchiveEvidence(catalog, archive),
     at, archive, beforeNode);
   if (!played.ok) return played;
-  const missing = checkCriticalWindows(branch, played.value.state, at);
+  const missing = !stopBefore && checkCriticalWindows(branch, played.value.state, at);
   if (missing) return missing;
   return { ok: true, value: { branch, ...played.value } };
 }

@@ -10,6 +10,12 @@ function keepReferencedNodes(book: RouteBook): RouteBook {
     for (const group of revision.actions) group.forEach(id => needed.add(id));
     if (revision.branch.fork) needed.add(revision.branch.fork.nodeId);
     if (revision.landing?.baseline) needed.add(revision.landing.baseline.tip);
+    if (!revision.edit) continue;
+    for (const id of [...revision.edit.target, ...revision.edit.submitted]) needed.add(id);
+    for (const step of revision.edit.steps) {
+      needed.add(step.nodeId);
+      if (step.previousNodeId) needed.add(step.previousNodeId);
+    }
   }
   for (const id of needed) {
     const node = book.nodes[id]?.executable;
