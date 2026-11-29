@@ -151,7 +151,11 @@ export function* pickDeckCards(frame: SelectorFrame, selector: Selector,
     return hasBoardSlots || (!!selector.attributes && !needsName && selector.zones.length === 1);
   });
   const search = frame.searchCards;
-  const byName = (!!search || selector.zones.length > 1) && maximum === 1 && minimum === 1;
+  const fork = frame.choiceFork;
+  const replacesChoice = fork && frame.legend.clauseKey === fork.clause.clauseKey
+    && frame.legend.choiceKey === fork.choice.choiceKey;
+  const byName = !replacesChoice && (!!search || selector.zones.length > 1)
+    && maximum === 1 && minimum === 1;
   const candidates = byName ? [...names.values(), ...direct] : rows;
   const answer = yield { ...frame.legend, kind: byName && !direct.length ? 'searchName' : kind,
     minimum, maximum, candidates, names: [...names.values()],

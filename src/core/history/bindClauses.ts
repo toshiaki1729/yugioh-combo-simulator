@@ -4,7 +4,8 @@ import { findEffectDefinition } from '../operations/effectPlacement';
 import { failUnknownFact, type OperationFailure }
   from '../operations/operationMessages';
 import type { GameState } from '../state/gameState';
-import { checkBindingReferences } from './bindingReferences';
+import { checkBindingReferences, findResolvingLink, getBindingDefinitions }
+  from './bindingReferences';
 import { checkChoiceShape, checkQuantity } from './bindActions';
 import { materialRuleVersion } from './materialCleanup';
 import { usesResponseRules, type ClauseOutcome, type ExecutableNode } from './history';
@@ -39,20 +40,12 @@ function isLegacyReplay(node: ExecutableNode, intent: 'commit' | 'replay') {
 export function startBinding(state: GameState, node: ExecutableNode, catalog: Catalog,
   intent: 'commit' | 'replay' = 'replay', getName?: CardNameResolver) {
   const point = node.lifecycle;
-  const pending = point.kind === 'resolve'
-    ? state.chain?.links.find(entry => entry.link.id === point.linkId) : undefined;
+  const pending = findResolvingLink(state, node);
   const link = point.kind === 'activate' ? point.link : pending?.link;
   const auxiliary = pending?.auxiliaryEffects
     ?? pending?.activationChoices?.flatMap(entry => entry.effect ?? []) ?? [];
-  const grant = link?.handActivationPermission;
   const permissionLink = bindPermissionSource(state, link, pending?.permissionSource);
-  const refs = [...(grant ? [grant.effect] : []), ...auxiliary, ...node.versions.definitions,
-    ...node.clauses.flatMap(c => c.effect ?? [])];
-  const definitions = new Set(refs.map(ref => findEffectDefinition(catalog, ref)));
-  const procedures = [...definitions].filter(def => point.kind === 'procedure'
-    && def?.timing.opportunity === 'procedure');
-  const implicitProcedure = procedures.length === 1 ? procedures[0] : undefined;
-  const main = link ? findEffectDefinition(catalog, link.effect) : implicitProcedure;
+  const { definitions, procedures, main } = getBindingDefinitions(node, catalog, link, auxiliary);
   const groups = new Map<EffectDefinition, Progress>();
   for (const def of [main, ...definitions]) {
     if (!def || (def !== main && !procedures.includes(def)

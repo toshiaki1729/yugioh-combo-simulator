@@ -16,6 +16,7 @@ export { classifyLinkResolution } from './history/advanceLifecycle';
 export { describeNegation } from './history/historyMessages';
 export { checkActivationTargets } from './history/activationTargets';
 export { checkSelector } from './judgment/checkSelector';
+export { checkDeclaredName } from './history/declarationRules';
 export { checkActivationConditions, isCardActivation } from './history/activationConditions';
 export { nameDiagnosticCard } from './judgment/nameDiagnosticCard';
 export { getKnownCardName } from './state/cardProperties';
@@ -44,6 +45,7 @@ export {
   createFieldOccurrenceId, EXTRA_MONSTER_ZONE_COUNT, MAIN_MONSTER_ZONE_COUNT, SPELL_TRAP_ZONE_COUNT,
 } from './state/locations';
 export type * from './route/route';
+export { rebindChoiceClause } from './route/choiceFork';
 export { forkBranch, replayBranch, type ReplayedBranch, type BranchReplayResult }
   from './route/replayBranch';
 export { projectLanding } from './route/projectLanding';

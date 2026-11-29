@@ -17,6 +17,7 @@ import { orderWindowTriggers } from './triggerDraft';
 import { groupDeckCandidates } from './groupDeckCandidates';
 import { prepareWindowResponse } from './windowResponse';
 import { walkSpecialProcedure } from './procedureDraft';
+import { guideChoiceDraft } from './choiceDraft';
 
 type Activation = Extract<DraftRequest, { kind: 'activation' }>;
 type Resolution = Extract<DraftRequest, { kind: 'resolution' }>;
@@ -26,6 +27,13 @@ type Candidate = ReturnType<typeof listDraftEffects>[number];
 function* selectActivation(frame: DraftFrame, request: Activation,
   recording: ReturnType<typeof startActionRecording>, response?: Candidate) {
   const actor = request.actor ?? 'self';
+  const original = frame.choiceFork?.record.executable.lifecycle;
+  if (original?.kind === 'activate') {
+    const step = recording.nextStep();
+    const link = { ...original.link, committedAt: step.id, id: step.nextId('link'),
+      chainId: frame.state.chain?.id ?? step.nextId('chain') };
+    return { step, link, pending: undefined, passId: undefined };
+  }
   const cards = frame.state.cards.filter(card => hasController(card, actor));
   let source: LocatedCard;
   const pending = frame.state.pendingTriggers[0];
@@ -170,7 +178,9 @@ function evaluateDraft(session: RouteSession, draft: MoveDraft, commit: boolean,
   if ('source' in draft.request && draft.request.source) {
     frame.selectedInstances.add(draft.request.source);
   }
-  const walk = reviewMove(frame, draft.request, commit);
+  frame.choiceFork = draft.choiceFork;
+  const move = reviewMove(frame, draft.request, commit || !!draft.choiceFork);
+  const walk = draft.choiceFork ? guideChoiceDraft(frame, draft.choiceFork, move) : move;
   let step = walk.next();
   let index = 0;
   while (!step.done && 'kind' in step.value && index < draft.answers.length) {

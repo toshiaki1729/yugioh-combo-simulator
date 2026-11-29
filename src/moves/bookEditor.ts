@@ -13,6 +13,7 @@ import { startRouteSession, type RouteSession } from './routeSession';
 import { recordLanding } from './routeArchive';
 import { commitMoveDraft } from './moveDraft';
 import type { MoveDraft, NameSearch } from './draftTypes';
+import { commitChoiceFork } from './bookChoices';
 
 /** 共有する実行手順から、特定の枝の先端にだけ属する着地点を分ける。 */
 export function stripBookLanding(record: HistoryNode): HistoryNode {
@@ -130,6 +131,12 @@ export function commitBookAction(editor: BookEditor,
 export function commitBookDraft(editor: BookEditor, draft: MoveDraft, searchCards?: NameSearch) {
   const result = commitMoveDraft(editor.session, draft, searchCards);
   if (result.kind !== 'complete') return result;
+  if (draft.choiceFork) {
+    const fork = commitChoiceFork(editor, draft.choiceFork, result.session);
+    if (!fork.ok) return { kind: 'refusal' as const, diagnostic: fork.diagnostic, draft,
+      preview: result.preview };
+    return { ...result, session: fork.value.session, editor: fork.value };
+  }
   let derivedName: string | undefined;
   if (draft.request.kind === 'windowResponse') {
     const original = editor.session.nodes.at(-1)!;

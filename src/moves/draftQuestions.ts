@@ -104,7 +104,11 @@ export function* readSelection<T extends DraftCandidate>(frame: DraftFrame,
   for (const id of answer.ids) {
     const item = candidates.find(candidate => candidate.id === id);
     if (!item) return yield* stopDraft(draftProblem(frame, 'draft-answer-invalid'));
-    if (item.diagnostic) return yield* stopDraft(item.diagnostic);
+    const fork = frame.choiceFork;
+    const recheck = item.diagnostic?.status === '情報不足' && fork
+      && frame.legend.clauseKey === fork.clause.clauseKey
+      && frame.legend.choiceKey === fork.choice.choiceKey;
+    if (item.diagnostic && !recheck) return yield* stopDraft(item.diagnostic);
     selected.push(rememberCandidate(frame, item));
   }
   return selected;

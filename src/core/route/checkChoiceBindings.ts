@@ -11,6 +11,7 @@ import { checkRootOpening, readNodePath } from './readBranchPath';
 import type { Branch, ChoiceOrigin } from './route';
 import { failRoute } from './routeMessages';
 import { matchesRecord } from '../decoding/recordEquality';
+import { findResolvingLink } from '../history/bindingReferences';
 
 /** 選択を変えた手順を共有するすべての枝で、同じ元の手順を参照する。 */
 export function bindRecordedChoice(archive: ReadArchive, branch: Branch, node: ExecutableNode,
@@ -40,7 +41,8 @@ export function bindRecordedChoice(archive: ReadArchive, branch: Branch, node: E
     const local = shared && getSharedFieldPins(node, match.index, state);
     const changed = shared && [...shared].some(([id, pins]) =>
       !matchesRecord(pins, local?.get(id)));
-    if ((changed || !matchesChoicePrefix(source.value, node, origin))
+    const resolving = findResolvingLink(state, node);
+    if ((changed || !matchesChoicePrefix(source.value, node, origin, catalog, resolving?.link))
       && evaluateNode(state, source.value, catalog, intent).ok) return invalid();
   }
 

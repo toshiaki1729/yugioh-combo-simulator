@@ -20,6 +20,7 @@ export { getBookArchive, viewBookRevision, rejudgeBookRevision } from './bookArc
 export { openBookBranch, replayBookRevision, commitBookAction, commitBookDraft, recordBookLanding }
   from './bookEditor';
 export { startBookFork, type BookForkRequest } from './bookFork';
+export { listBookChoices, startChoiceForkDraft, type BookChoicePoint } from './bookChoices';
 export { getBookBranchName, renameBookBranch, listBookIntroducedCardIds } from './routeBook';
 export { listBookResponsePoints, startWindowForkDraft, type BookResponsePoint }
   from './responsePoints';

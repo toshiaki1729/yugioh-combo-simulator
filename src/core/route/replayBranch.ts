@@ -14,6 +14,7 @@ import type { Branch, ForkPoint } from './route';
 import { failRoute } from './routeMessages';
 import { getSharedFieldPins, locateChoice, matchesChoicePrefix } from './choiceFork';
 import { bindRecordedChoice } from './checkChoiceBindings';
+import { findResolvingLink } from '../history/bindingReferences';
 
 type BranchReference = Pick<Branch, 'id' | 'revision'>;
 type WindowFork = Extract<ForkPoint, { kind: 'window' }>;
@@ -125,7 +126,8 @@ export function forkBranch(archive: ReadArchive, source: BranchReference, next: 
     }
     const bound = bindRecordedChoice(archive, branch, path[index], state, catalog, result.value.at);
     if (!bound.ok) return bound;
-    if (!matchesChoicePrefix(path[index], alternative, point)) {
+    const resolving = findResolvingLink(state, path[index]);
+    if (!matchesChoicePrefix(path[index], alternative, point, catalog, resolving?.link)) {
       return failRoute('fork-point-invalid', [...at, 'alternative'], alternative.id);
     }
     const match = locateChoice(path[index], point)!;

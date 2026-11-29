@@ -1,11 +1,13 @@
 import { matchesRecord } from '../decoding/recordEquality';
-import type { ExecutableNode } from '../history/history';
+import { getBindingDefinitions, getClauseReferences } from '../history/bindingReferences';
+import type { ChainLink } from '../history/chain';
+import type { ClauseOutcome, ExecutableNode } from '../history/history';
 import type { ChoiceOrigin } from './route';
 import type { GameState } from '../state/gameState';
 import { isField } from '../state/locations';
-import type { InstanceId, OccurrenceId } from '../identifiers';
+import type { InstanceId, NodeId, OccurrenceId } from '../identifiers';
 import type { Location } from '../state/cards';
-import type { EffectReference } from '../catalog/definitions';
+import type { Catalog, EffectReference } from '../catalog/definitions';
 
 /** 選択より前の操作で表側になった個体に限り、登場時に調べた版を共有する。 */
 export function getSharedFieldPins(node: ExecutableNode, index: number, state: GameState) {
@@ -81,6 +83,29 @@ export function locateChoiceCounterparts(source: ExecutableNode, replacement: Ex
   }
 }
 
+/** 共通部分の版と、選択した後の処理が使う版を分ける。同じ版が両方に属することもある。 */
+export function getChoicePins(node: ExecutableNode, index: number, catalog: Catalog,
+  resolvingLink?: ChainLink) {
+  const { clauses, versions, lifecycle } = node;
+  const prefix = clauses.slice(0, index).flatMap(getClauseReferences).map(row => row.ref);
+  const current = clauses[index].effect;
+  if (current) prefix.push(current);
+  const link = lifecycle.kind === 'activate' ? lifecycle.link : resolvingLink;
+  const { mainPin: governing } = getBindingDefinitions(node, catalog, link);
+  if (governing) prefix.push(governing);
+  if (link?.handActivationPermission) prefix.push(link.handActivationPermission.effect);
+  const remaining = [{ ...clauses[index], effect: undefined }, ...clauses.slice(index + 1)];
+  const suffix = remaining.flatMap(getClauseReferences).map(row => row.ref);
+  if ('triggerOrder' in lifecycle && lifecycle.triggerOrder) {
+    suffix.push(...lifecycle.triggerOrder.map(row => row.effect));
+  }
+  const local = versions.definitions.filter(pin => suffix.some(ref => matchesRecord(ref, pin)));
+  // 節に明示されない本体の版や旧形式の版も共有する。
+  const shared = versions.definitions.filter(pin => !local.includes(pin)
+    || prefix.some(ref => matchesRecord(ref, pin)));
+  return { governing, shared, local };
+}
+
 // 応答の機会と新たなリンクの ID は、選択を確定した後で枝ごとに発行する。
 function readChoiceContext(node: ExecutableNode) {
   const { lifecycle, parentId, phase, actor, premises, versions } = node;
@@ -88,28 +113,49 @@ function readChoiceContext(node: ExecutableNode) {
   if (lifecycle.kind === 'activate') {
     const { id, committedAt, ...link } = lifecycle.link;
     const effect = link.effect.kind ? { ...link.effect, revision: null } : link.effect;
-    timing = { kind: lifecycle.kind, link: { ...link, effect }, respondsTo: lifecycle.respondsTo };
+    // 最初のリンクは分岐先でチェーンを作る。途中のリンクは元のチェーンに応答する。
+    const chainId = link.number === 1 ? null : link.chainId;
+    timing = { kind: lifecycle.kind, link: { ...link, chainId, effect },
+      respondsTo: lifecycle.respondsTo };
   } else {
     timing = lifecycle.kind === 'procedure' ? lifecycle.description ?? lifecycle.kind : lifecycle;
   }
-  return { parentId, phase, actor, premises, timing,
-    versions: { rules: versions.rules, definitions: versions.definitions } };
+  return { parentId, phase, actor, premises, timing, rules: versions.rules };
+}
+
+/** 分岐先でも同じ制約を共有し、その制約を開始する手順への自己参照だけを結び直す。 */
+export function rebindChoiceClause(clause: ClauseOutcome, from: NodeId, to: NodeId): ClauseOutcome {
+  if (from === to || !clause.operations.some(op => op.kind === 'applyRestriction')) return clause;
+  return { ...clause, operations: clause.operations.map(op =>
+    op.kind === 'applyRestriction' && op.restriction.startsAt === from
+      ? { ...op, restriction: { ...op.restriction, startsAt: to } } : op) };
 }
 
 /** 選択した値とその後の処理を除き、どの選択をする直前だったかを取り出す。 */
-export function readChoicePrefix(node: ExecutableNode, point: ChoiceOrigin) {
+function readChoicePrefix(node: ExecutableNode, point: ChoiceOrigin, comparePins: boolean,
+  catalog: Catalog, resolvingLink?: ChainLink) {
   const match = locateChoice(node, point);
   if (!match) return;
   const { clause, choice, index, position } = match;
-  return { context: readChoiceContext(node), clauses: node.clauses.slice(0, index),
+  const clauses = node.clauses.slice(0, index).map(row =>
+    rebindChoiceClause(row, node.id, point.nodeId));
+  const { governing, shared } = getChoicePins(node, index, catalog, resolvingLink);
+  // 本体と後続の節が同じ版を挙げた場合、版一覧に何回現れても本体は一つ。
+  const isGoverning = (pin: EffectReference) => matchesRecord(pin, governing);
+  const definitions = comparePins && { hasGoverningPin: shared.some(isGoverning),
+    otherPins: shared.filter(pin => !isGoverning(pin)) };
+  return { context: readChoiceContext(node), clauses, governing, definitions,
     clauseKey: clause.clauseKey, phase: clause.phase, effect: clause.effect, kind: choice.kind,
     choices: clause.choices.slice(0, position) };
 }
 
 /** 選択より前の節の結果と、同じ節で先に決めた選択をそのまま引き継ぐ。 */
 export function matchesChoicePrefix(original: ExecutableNode, alternative: ExecutableNode,
-  point: ChoiceOrigin) {
-  const before = readChoicePrefix(original, point);
-  return original.id !== alternative.id && !!before
-    && matchesRecord(before, readChoicePrefix(alternative, point));
+  point: ChoiceOrigin, catalog: Catalog, resolvingLink?: ChainLink) {
+  // 同じ版一覧を残した旧形式では、使わなくなった後続の版もそのまま許容する。
+  const comparePins = !matchesRecord(original.versions.definitions,
+    alternative.versions.definitions);
+  const before = readChoicePrefix(original, point, comparePins, catalog, resolvingLink);
+  return !!before && matchesRecord(before,
+    readChoicePrefix(alternative, point, comparePins, catalog, resolvingLink));
 }

@@ -1,13 +1,16 @@
 import { matchesRecord } from '../decoding/recordEquality';
 import type { ExecutableNode } from '../history/history';
 import type { NodeId } from '../identifiers';
-import { locateChoice, locateChoiceCounterparts, matchesChoicePrefix, readChoicePrefix }
-  from './choiceFork';
+import type { Catalog } from '../catalog/definitions';
+import type { ChainLink } from '../history/chain';
+import { getChoicePins, locateChoice, locateChoiceCounterparts, matchesChoicePrefix,
+  rebindChoiceClause } from './choiceFork';
 import type { StepCorrection } from './revisionPlan';
 import type { Branch, ChoiceOrigin } from './route';
 import { failRoute } from './routeMessages';
 
-function copyPrefix(edited: ExecutableNode, outcome: ExecutableNode, origin: ChoiceOrigin) {
+function copyPrefix(edited: ExecutableNode, outcome: ExecutableNode, origin: ChoiceOrigin,
+  catalog: Catalog, resolvingLink?: ChainLink) {
   const before = locateChoice(edited, origin), after = locateChoice(outcome, origin);
   const point = edited.lifecycle, local = outcome.lifecycle;
   if (!before || !after || before.choice.kind !== after.choice.kind || point.kind !== local.kind) {
@@ -18,7 +21,9 @@ function copyPrefix(edited: ExecutableNode, outcome: ExecutableNode, origin: Cho
     ...clause.choices.slice(after.position)];
   const boundClause = { ...clause, clauseKey: before.clause.clauseKey, phase: before.clause.phase,
     ...(before.clause.effect && { effect: before.clause.effect }), choices };
-  const clauses = [...edited.clauses.slice(0, before.index), boundClause,
+  const prefix = edited.clauses.slice(0, before.index)
+    .map(row => rebindChoiceClause(row, edited.id, outcome.id));
+  const clauses = [...prefix, boundClause,
     ...outcome.clauses.slice(after.index + 1)];
   // 発動の応答先は共有する。新しく開く機会とリンクの ID は各選択のものを保つ。
   let lifecycle = point;
@@ -29,12 +34,19 @@ function copyPrefix(edited: ExecutableNode, outcome: ExecutableNode, origin: Cho
   if (point.kind === 'activate' && local.kind === 'activate') {
     const effect = point.link.effect.kind
       ? { ...point.link.effect, revision: local.link.committedAt } : point.link.effect;
-    lifecycle = { ...point, link: { ...point.link, effect, id: local.link.id,
-      committedAt: local.link.committedAt }, opens: { ...point.opens, id: local.opens.id,
-      linkId: local.link.id } };
+    const chainId = point.link.number === 1 ? local.link.chainId : point.link.chainId;
+    lifecycle = { ...point, link: { ...point.link, effect, chainId, id: local.link.id,
+      committedAt: local.link.committedAt }, opens: { ...local.opens, chainId } };
+  }
+  let versions = edited.versions;
+  if (!matchesRecord(versions.definitions, outcome.versions.definitions)) {
+    const { shared } = getChoicePins(edited, before.index, catalog, resolvingLink);
+    const { local } = getChoicePins(outcome, after.index, catalog, resolvingLink);
+    versions = { ...versions, definitions: [...shared, ...local.filter(pin =>
+      !shared.some(ref => matchesRecord(ref, pin)))] };
   }
   return { ok: true, value: { ...outcome, actor: edited.actor, phase: edited.phase,
-    versions: edited.versions, premises: edited.premises, lifecycle, clauses } } as const;
+    versions, premises: edited.premises, lifecycle, clauses } } as const;
 }
 
 /** 現行の先端から親と選択元をたどり、過去の枝にしか残っていない手順を除く。 */
@@ -56,7 +68,22 @@ export function collectCurrentNodes(nodes: ReadonlyMap<NodeId, ExecutableNode>,
 
 type CurrentNodes = ReturnType<typeof collectCurrentNodes>;
 
-function collectDependencies(nodes: ReadonlyMap<NodeId, ExecutableNode>, current: CurrentNodes) {
+function findRecordedLink(nodes: ReadonlyMap<NodeId, ExecutableNode>, node: ExecutableNode) {
+  const point = node.lifecycle;
+  if (point.kind !== 'resolve') return;
+  const visited = new Set<NodeId>();
+  let parent = node.parentId && nodes.get(node.parentId);
+  while (parent && !visited.has(parent.id)) {
+    const at = parent.lifecycle;
+    if (at.kind === 'activate' && at.link.chainId === point.chainId
+      && at.link.id === point.linkId) return at.link;
+    visited.add(parent.id);
+    parent = parent.parentId && nodes.get(parent.parentId);
+  }
+}
+
+function collectDependencies(nodes: ReadonlyMap<NodeId, ExecutableNode>, current: CurrentNodes,
+  catalog: Catalog) {
   const children = new Map<NodeId, NodeId[]>();
   const choices = new Map<NodeId, { other: ExecutableNode; origin: ChoiceOrigin }[]>();
   const sources = new Map<NodeId, NodeId>();
@@ -79,8 +106,10 @@ function collectDependencies(nodes: ReadonlyMap<NodeId, ExecutableNode>, current
     if (current.onPath.has(source.id)) continue;
     // 選択元だけが改訂された場合も、元の参照で旧版を読めるまま現行の選択を探す。
     const lineage = source.revisionOf ?? source.id;
-    const counterparts = active.filter(other => (other.revisionOf ?? other.id) === lineage
-      && matchesChoicePrefix(other, node, choiceOrigin));
+    const link = findRecordedLink(nodes, node);
+    const counterparts = active.filter(other => other.id !== node.id
+      && (other.revisionOf ?? other.id) === lineage
+      && matchesChoicePrefix(other, node, choiceOrigin, catalog, link));
     for (const other of counterparts) {
       connect(node, other, choiceOrigin);
       connect(other, node, choiceOrigin);
@@ -92,8 +121,8 @@ function collectDependencies(nodes: ReadonlyMap<NodeId, ExecutableNode>, current
 
 /** 選択元との境界ごとに訂正の前後を照合し、変わった共通部分だけを隣の選択へ渡す。 */
 export function collectEditScope(nodes: ReadonlyMap<NodeId, ExecutableNode>, current: CurrentNodes,
-  target: ExecutableNode, edit: StepCorrection) {
-  const { choices, children, sources } = collectDependencies(nodes, current);
+  target: ExecutableNode, edit: StepCorrection, catalog: Catalog) {
+  const { choices, children, sources } = collectDependencies(nodes, current, catalog);
   const replacement = edit.kind === 'replace'
     ? { ...target, ...edit.node, revisionOf: target.revisionOf ?? target.id } : target;
   const updates = new Map([[target.id, replacement]]);
@@ -105,9 +134,9 @@ export function collectEditScope(nodes: ReadonlyMap<NodeId, ExecutableNode>, cur
         continue;
       }
       const original = nodes.get(id)!;
-      const prefix = readChoicePrefix(original, origin);
-      if (matchesRecord(prefix, readChoicePrefix(edited, origin))) continue;
-      const merged = copyPrefix(edited, other, origin);
+      const link = findRecordedLink(nodes, edited);
+      if (matchesChoicePrefix(original, edited, origin, catalog, link)) continue;
+      const merged = copyPrefix(edited, other, origin, catalog, link);
       if (!merged.ok) return merged;
       updates.set(other.id, merged.value);
     }

@@ -24,6 +24,16 @@ export type DraftRequest =
 export interface MoveDraft {
   request: DraftRequest;
   answers: readonly DraftAnswer[];
+  choiceFork?: ChoiceDraftOrigin;
+}
+
+/** 選択の下書きだけが参照する、分岐元の版と記録された回答。 */
+export interface ChoiceDraftOrigin {
+  branch: import('./routeBook').BookBranchRef;
+  record: HistoryNode;
+  clause: ClauseOutcome;
+  choice: import('../core').RecordedChoice;
+  cardName: string;
 }
 
 /** 手動で記録する一手の説明と、プレイヤーが選んだ出典。 */
@@ -131,6 +141,7 @@ export type NameSearch = (text: string) => readonly Pick<CardData, 'konamiId' | 
 /** 一つの入力を読み直す間だけ使う作業用の盤面。 */
 export interface DraftFrame {
   selectedInstances: Set<InstanceId>;
+  choiceFork?: ChoiceDraftOrigin;
   isFixedResponse?: boolean;
   automaticPlacement?: string;
   session: RouteSession;

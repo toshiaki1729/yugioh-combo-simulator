@@ -23,4 +23,14 @@ export const forkMessages = {
   baseline: '無誘発ルート',
   branch: '枝',
   branchName: (name: string, timing: string) => `${name}（${timing}）`,
+  searchBranch: (name: string) => `別のサーチ先: ${name}`,
+  choiceBranch: (description: string) => `別の選択: ${description}`,
+  choiceProblems: {
+    'choice-only-value': (name: string) => `「${name}」のこの処理では、ほかの選択肢がありません。`,
+    'choice-by-opponent': (name: string) => `「${name}」のこの処理では相手が選択したため、ここからは分岐できません。`,
+    'choice-unchanged': (name: string) => `「${name}」のこの処理では、元の手順とは別の選択肢を選んでください。`,
+    'choice-origin-unavailable': (name: string) => `「${name}」の記録から、選択した時点を再現できません。`,
+  },
+  choices: { cards: 'カードを選ぶ', targets: '対象を選ぶ', option: '処理を選ぶ',
+    declareName: 'カード名を宣言する' },
 } as const;
