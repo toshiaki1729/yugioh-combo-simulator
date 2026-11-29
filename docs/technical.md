@@ -255,9 +255,9 @@ T17 で《セイクリッド・シェラタン》を `data/catalog/constellar.js
 
 - 召喚をきっかけとする条件や、上記の応答条件・対象の選択条件で表せない効果の自動判定。
 - 候補手やサーチ先の列挙、手の提案。展開の入力の候補は広めに出し、合わない選択はコアの判定で止めます。
-- 相手の応答（手札誘発など）の入力、分岐、着地点の比較、到達目標、「マスカン候補」の印（設計課題 11〜14）。展開の入力で記録する応答の機会は、`forkBranch` で分岐できる形にしています。
+- 選択の分岐、着地点の比較、到達目標、「マスカン候補」の印（設計課題 11〜14）。応答の機会からの枝（相手の手札誘発の発動）と枝の一覧は、画面で作れます（「画面（`src/ui/route/`）」の節）。
 - 妨害の数の自動集計、妨害どうしの依存の分析、知らないルートの探索、貫通する確率。
-- 環境ごと・デッキごとに警戒する手札誘発の一覧（設計課題 12）。形式は、1 つのチェーンや 1 つのルートに相手の応答がいくつあっても表せます。
+- 環境ごと・デッキごとに警戒する手札誘発を設定する画面（設計課題 12）。形式は、1 つのチェーンや 1 つのルートに相手の応答がいくつあっても表せます。
 - 画面での途中の手の訂正と挿入（中核の `correctSharedStep` はあります）。
 - 保存先、サーバー、本人確認、スマートフォンでの閲覧、ニューロンのデッキの取り込み。
 - ターンの終了、相手のターン、バトルフェイズ、メインフェイズ 1 以外のフェイズ。
@@ -353,7 +353,7 @@ T17 で《セイクリッド・シェラタン》を `data/catalog/constellar.js
 
 ### 画面（`src/ui/route/`）
 
-`RouteSection` が、盤面（`RouteBoard`）、入力欄（`MoveForm`）、手順の一覧（`MoveList`）、着地点（`RouteLanding`）を並べます。状態は `DeckWorkspace` が持つ `RouteWorkspace` で、操作は `routeWorkspace.ts` の `reduceRoute` に振り分け、操作ごとのハンドラ関数で一度に更新します。入力欄の段は、`moveFormState.ts` の `MoveForm`（操作を選ぶ前・方法を選ぶ段・手動処理の種類を選ぶ段・下書きの段）です。下書きの段は、描くたびに `readMoveDraft` で読み直し、問いの種類に合う部品（候補の一覧、手動処理の操作の編集〔`ManualEditor`〕、説明の入力〔`TextAnswerSteps`〕、記録する内容〔`SummaryStep`〕）を出します。見出しと候補の文は、問いの種類・処理の種類・ゾーン・枚数から組み立て（`questionLegends.ts`・`actionWords.ts`・`candidateRows.ts`）、カードごとの文は持ちません。効果の候補のうち、下書きが `isCardActivation` を付けたものは「（カード名）を発動する」（印刷された番号があれば「（カード名）を発動する（①の効果）」）と表示し、カードの種類からは決めません。発動条件を満たさないと分かった候補は、下書きが付けた理由を行に出し、選んで「次へ」を押すと、下書きが返した `refusal` の理由を入力欄に出して効果の問いにとどまります（判定の決まりは「発動条件」の節）。カードの発動の候補のうち、発動元がすでに魔法＆罠ゾーンかフィールドゾーンに表側表示で存在するものには、下書き（`effectCandidates.ts`）が `card-activation-face-up`（`ルール上不可能`）の理由を付け、同じように効果の問いで止めます。判定に使うのは `isCardActivation` の印と発動元の今の所在だけです。チェーンの一覧（`chainRows.ts`）は、`isCardActivationLink` が真のリンクを「チェーン 1: （カード名）の発動」と表示し、解決するときは「…を処理します」と書きます。チェーンのリンクを選ぶ問いの候補も、`isCardActivation` が付いたものは同じ「チェーン 1: （カード名）の発動」と書きます。
+`RouteSection` が、盤面（`RouteBoard`）、入力欄（`MoveForm`）、手順の一覧（`MoveList`）、着地点（`RouteLanding`）を並べます。画面から作るルートは、`createRouteWorkspace` が始める枝の正本（`RouteBook`）を `bookWorkspace.ts` の `BookWorkspace` に持ち、枝の一覧（`BranchTree`。`book.heads` の今の版だけを、分岐元の枝の下に並べます）と、開いている枝の見出しを先に出します。枝を開くたびに、デッキの版のカード・`listBookIntroducedCardIds` の手札に仮定したカード・警戒する誘発の CID からカタログを組み立て直し、`openBookBranch` で再生します。再生できない枝は `viewBookRevision` の記録だけを表示します（`HistoricalBranchView`）。応答できる時点は、開いた枝ごとに `listWarnedResponsePoints` で 1 回だけ求め、その時点を開いたノードを含む操作の後ろに出します（`ResponsePointRow`。`can` の誘発だけ名前を出し、`undecidable` は折りたたみに理由を出し、`cannot` は出しません）。「ここから分岐する」は `startWindowForkDraft` の仮の正本と下書きを持ち、相手の発動を `commitBookDraft` で確定したときだけ、その正本を採用します。「やめる」は仮の正本を捨てます。相手が発動するカードの問い（`cardGroups` を持つ問い）は `ResponseCardOptions` が描き、名前で探す欄は `CardSearchPanel` を使います。記録・取り消し・着地点は `commitBookDraft`・`undoBookAction`・`recordBookLanding` を通します（`bookActions.ts`）。`book` を持たない `RouteWorkspace`（画面の部品のテスト）は、これまでどおり 1 本の `RouteSession` だけを入力します。警戒する誘発は、設定の画面ができるまで、`DeckWorkspace` の `warnedCardIds` で渡したときだけ使います。状態は `DeckWorkspace` が持つ `RouteWorkspace` で、操作は `routeWorkspace.ts` の `reduceRoute` に振り分け、操作ごとのハンドラ関数で一度に更新します。入力欄の段は、`moveFormState.ts` の `MoveForm`（操作を選ぶ前・方法を選ぶ段・手動処理の種類を選ぶ段・下書きの段）です。下書きの段は、描くたびに `readMoveDraft` で読み直し、問いの種類に合う部品（候補の一覧、手動処理の操作の編集〔`ManualEditor`〕、説明の入力〔`TextAnswerSteps`〕、記録する内容〔`SummaryStep`〕）を出します。見出しと候補の文は、問いの種類・処理の種類・ゾーン・枚数から組み立て（`questionLegends.ts`・`actionWords.ts`・`candidateRows.ts`）、カードごとの文は持ちません。効果の候補のうち、下書きが `isCardActivation` を付けたものは「（カード名）を発動する」（印刷された番号があれば「（カード名）を発動する（①の効果）」）と表示し、カードの種類からは決めません。発動条件を満たさないと分かった候補は、下書きが付けた理由を行に出し、選んで「次へ」を押すと、下書きが返した `refusal` の理由を入力欄に出して効果の問いにとどまります（判定の決まりは「発動条件」の節）。カードの発動の候補のうち、発動元がすでに魔法＆罠ゾーンかフィールドゾーンに表側表示で存在するものには、下書き（`effectCandidates.ts`）が `card-activation-face-up`（`ルール上不可能`）の理由を付け、同じように効果の問いで止めます。判定に使うのは `isCardActivation` の印と発動元の今の所在だけです。チェーンの一覧（`chainRows.ts`）は、`isCardActivationLink` が真のリンクを「チェーン 1: （カード名）の発動」と表示し、解決するときは「…を処理します」と書きます。チェーンのリンクを選ぶ問いの候補も、`isCardActivation` が付いたものは同じ「チェーン 1: （カード名）の発動」と書きます。
 
 画面の候補の一覧（`candidateRows.ts`・`candidateFilter.ts`・`QuestionOptions`）:
 
@@ -364,7 +364,7 @@ T17 で《セイクリッド・シェラタン》を `data/catalog/constellar.js
 - 下書きが置き場所を決めた（`preview.automaticPlacement`）ときはその文を、問いが見出しの文（`legendText`）を持つときはその文を、そのまま出します。
 - 段が変わった後のフォーカスは、選んであるラジオボタン、無ければ最初に操作できるもの（入力欄・閉じた折りたたみの見出し・ボタン）に移します（`focusTargets.ts`）。閉じた折りたたみの中の候補と、使えないボタンには移しません。
 
-着地点の「エクストラデッキ」は、表側のカードの後に、`Landing.faceDownExtraCount` の枚数を「裏側 {n} 枚」の 1 行で出します（`zoneRows.ts`）。枚数を持たない古い着地点では、表側のカードだけを出します。
+盤面と着地点は、自分の領域をすべて出した後に、相手のカードがある相手の領域だけを「相手の墓地」のような見出しで出します（`zoneRows.ts` の `isOpponentSide`。場のカードはコントロールする側、場の外のカードは領域の持ち主で分けます）。相手のカードが無い盤面の表示は変わりません。候補や操作の場所（`candidateRows.ts` の `describePlace`）も、相手の側の場所には「相手の」を付けます。着地点の「エクストラデッキ」は、表側のカードの後に、`Landing.faceDownExtraCount` の枚数を「裏側 {n} 枚」の 1 行で出します（`zoneRows.ts`）。枚数を持たない古い着地点では、表側のカードだけを出します。
 
 ### 共通の操作を足したとき
 

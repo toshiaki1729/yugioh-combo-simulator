@@ -1,0 +1,56 @@
+import { getBoardCardName, type CardResponseAnswer, type RouteSession, type WarnedResponsePoint }
+  from '../../moves';
+import { getPointKey } from './bookWorkspace';
+import { branchScreenMessages as words } from './branchScreenMessages';
+import type { RouteAction } from './routeWorkspace';
+
+/** 応答できる時点の行が受け取るもの。problem は分岐を始められなかった理由。 */
+export interface ResponsePointRowProps {
+  point: WarnedResponsePoint;
+  session: Pick<RouteSession, 'catalog' | 'getCard'>;
+  problem: string;
+  dispatch: (action: RouteAction) => void;
+}
+
+// 確かめられない理由は効果ごとに出る。同じ文は 1 回だけにする。
+function listReasons(card: CardResponseAnswer) {
+  const reasons = card.effects.filter(effect => effect.kind === 'undecidable')
+    .flatMap(effect => [effect.reason, ...effect.missingFacts.map(fact => fact.reason)]);
+  return [...new Set(reasons)];
+}
+
+/**
+ * 相手が応答できる時点。警戒する誘発のうち、コアが撃てると判定したものだけを名前で示す。撃てない
+ * と判定した誘発は出さない（撃てないとは書かない）。分岐はどの時点からでも始められる。
+ */
+export function ResponsePointRow({ point, session, problem, dispatch }: ResponsePointRowProps) {
+  const nameOf = (konamiId: number) => getBoardCardName(session, { kind: 'known', konamiId });
+  const able = point.cards.filter(card => card.kind === 'can').map(card => nameOf(card.konamiId));
+  const undecidable = point.cards.filter(card => card.kind === 'undecidable');
+  function handleFork() {
+    dispatch({ type: 'fork', nodeId: point.nodeId, windowId: point.windowId });
+  }
+  return (
+    <div className="ResponsePoint">
+      <p className="ResponsePoint-timing">{point.description}</p>
+      {able.length > 0 && <p className="ResponsePoint-able">{words.able(able)}</p>}
+      {undecidable.length > 0 && (
+        <details className="ResponsePoint-undecidable">
+          <summary>{words.undecidable}</summary>
+          <ul className="ResponsePoint-reasons">
+            {undecidable.map(card => (
+              <li key={card.konamiId}>
+                {words.undecidableCard(nameOf(card.konamiId), listReasons(card).join(''))}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+      <button type="button" data-focus-key={getPointKey(point)}
+        aria-label={words.forkLabel(point.description)} onClick={handleFork}>
+        {words.fork}
+      </button>
+      <p className="MoveForm-problem" aria-live="polite">{problem}</p>
+    </div>
+  );
+}

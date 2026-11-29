@@ -16,6 +16,8 @@ import { useDeckWorkspace } from './useDeckWorkspace';
 export interface DeckWorkspaceProps extends CardSearchProps {
   createDeckId?: () => string;
   random?: RandomSource;
+  /** 警戒する誘発の CID。警戒する誘発の設定の画面ができるまでは、渡したときだけ使う。 */
+  warnedCardIds?: readonly number[];
 }
 
 function createRandomDeckId(): string {
@@ -23,17 +25,20 @@ function createRandomDeckId(): string {
 }
 
 const findNoCard: CardLookup = () => undefined;
+const noWarnings: readonly number[] = [];
 const cryptoRandom = createCryptoRandomSource();
 
 /** カードデータと定義を一度だけ読み込み、デッキの下書き・初手・展開を持って各画面に渡す。 */
 export function DeckWorkspace({
   loadCards, loadAuthored, createDeckId = createRandomDeckId, random = cryptoRandom,
+  warnedCardIds = noWarnings,
 }: DeckWorkspaceProps) {
   const load = useCardDb(loadCards);
   const authored = useMemo(() => loadAuthored(), [loadAuthored]);
   const cardDb = load.status === 'ready' ? load.cardDb : undefined;
   const startRoute = useMemo(
-    () => (made: MadeOpening) => createRouteWorkspace(made, cardDb, authored), [cardDb, authored],
+    () => (made: MadeOpening) => createRouteWorkspace(made, cardDb, authored, warnedCardIds),
+    [cardDb, authored, warnedCardIds],
   );
   const { state, actions, updateOpening, updateRoute } = useDeckWorkspace(createDeckId, startRoute);
   const getCard = cardDb?.getCard ?? findNoCard;

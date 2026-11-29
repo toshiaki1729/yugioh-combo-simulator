@@ -1,0 +1,109 @@
+import type { BranchId, NodeId, WindowId } from '../../core';
+import { commitBookDraft } from '../../moves';
+import {
+  createBookWorkspace, deleteInBook, getPointKey, openBranchInBook, recordLandingInBook,
+  renameInBook, startForkInBook, undoInBook, type BookWorkspace,
+} from './bookWorkspace';
+import { branchScreenMessages as words } from './branchScreenMessages';
+import { describeDraftReason } from './candidateRows';
+import { continueResolution, idleForm, startDraftEntry, type MoveForm } from './moveFormState';
+import { routeScreenMessages as messages } from './routeScreenMessages';
+import type { RouteFocus, RouteWorkspace } from './routeWorkspace';
+
+/** 枝の一覧と応答できる時点から受け付ける操作。 */
+export type BookAction =
+  | { type: 'openBranch'; id: BranchId }
+  | { type: 'fork'; nodeId: NodeId; windowId: WindowId }
+  | { type: 'renameBranch'; id: BranchId; name: string }
+  | { type: 'deleteBranch'; id: BranchId };
+
+/** 結果を読み上げる文とフォーカスの移動先を、操作のたびに区別して渡す。 */
+export function announce(route: RouteWorkspace, changes: Partial<RouteWorkspace>,
+  focus: RouteFocus | undefined, notice = ''): RouteWorkspace {
+  return { ...route, landingProblem: '', ...changes, notice, focus, serial: route.serial + 1 };
+}
+
+// 開いた枝の盤面を、入力欄と盤面・手順の一覧が読む session にも渡す。
+function adopt(book: BookWorkspace): Pick<RouteWorkspace, 'book' | 'session'> {
+  return { book, session: book.editor.session };
+}
+
+/** 分岐の下書きをやめ、押した「ここから分岐する」へフォーカスを戻す。 */
+export function cancelFork(route: RouteWorkspace, book: BookWorkspace): RouteWorkspace {
+  const key = book.fork && getPointKey(book.fork.point);
+  return announce(route, { form: idleForm, book: { ...book, fork: undefined }, focusKey: key },
+    'element');
+}
+
+function handleFork(route: RouteWorkspace, book: BookWorkspace,
+  { nodeId, windowId }: Extract<BookAction, { type: 'fork' }>): RouteWorkspace {
+  const point = book.points.find(row => row.nodeId === nodeId && row.windowId === windowId);
+  if (!point) return route;
+  const started = startForkInBook(book, point);
+  const staged = started.workspace.fork;
+  if (!started.draft || !staged) return { ...route, form: idleForm, book: started.workspace };
+  const context = { session: staged.editor.session, searchCards: route.searchCards };
+  const form = startDraftEntry(context, 'activation', started.draft);
+  return announce(route, { book: started.workspace, form }, 'step');
+}
+
+// 枝を開き直すと、分岐の下書きは仮の正本ごと捨てる。ふつうの下書きは同じ盤面で続けられる。
+function keepForm(route: RouteWorkspace, book: BookWorkspace): MoveForm {
+  return book.fork ? idleForm : route.form;
+}
+
+/** 枝の一覧と応答できる時点の操作を振り分ける。 */
+export function reduceBookAction(route: RouteWorkspace, action: BookAction): RouteWorkspace {
+  const { book } = route;
+  if (!book) return route;
+  switch (action.type) {
+    case 'openBranch':
+      return announce(route, { ...adopt(openBranchInBook(book, action.id)), form: idleForm },
+        'branch');
+    case 'fork': return handleFork(route, book, action);
+    case 'renameBranch':
+      return announce(route, { ...adopt(renameInBook(book, action.id, action.name)),
+        form: keepForm(route, book) }, undefined, words.renamed);
+    case 'deleteBranch': {
+      const next = deleteInBook(book, action.id);
+      const isSameBranch = next.editor.ref.id === book.editor.ref.id;
+      return announce(route, { ...adopt(next),
+        form: isSameBranch ? keepForm(route, book) : idleForm }, 'tree', words.removed);
+    }
+  }
+}
+
+/** 開いている枝か、分岐の仮の正本に一手を記録する。分岐は相手の発動を確定した時点で作る。 */
+export function commitInBook(route: RouteWorkspace, book: BookWorkspace,
+  form: Extract<MoveForm, { stage: 'draft' }>): RouteWorkspace {
+  const isFork = book.fork !== undefined;
+  const result = commitBookDraft(book.fork?.editor ?? book.editor, form.draft, route.searchCards);
+  if (result.kind === 'refusal') {
+    return { ...route, form: { ...form, problem: describeDraftReason(result.diagnostic) } };
+  }
+  if (result.kind !== 'complete') return route;
+  const next = createBookWorkspace(result.editor, book.sources);
+  const context = { session: next.editor.session, searchCards: route.searchCards };
+  const nextForm = !isFork && form.entry === 'resolution' ? continueResolution(context) : idleForm;
+  return announce(route, { ...adopt(next), form: nextForm },
+    nextForm.stage === 'idle' ? 'actions' : 'step',
+    isFork ? words.branchCreated : messages.recorded);
+}
+
+/** ほかの枝が使う操作は取り消さず、その理由をボタンの隣に出す。 */
+export function undoInRoute(route: RouteWorkspace, book: BookWorkspace): RouteWorkspace {
+  if (!book.editor.session.actions.length) return route;
+  const undone = undoInBook({ ...book, fork: undefined });
+  if (!undone.ok) {
+    return { ...route, book: { ...book, undoProblem: undone.diagnostic.reason } };
+  }
+  return announce(route, { ...adopt(undone.value), form: idleForm }, 'moves', messages.undone);
+}
+
+/** 着地点を、開いている枝にだけ記録する。 */
+export function recordLandingInRoute(route: RouteWorkspace, book: BookWorkspace): RouteWorkspace {
+  const recorded = recordLandingInBook(book);
+  if (!recorded.ok) return { ...route, landingProblem: recorded.diagnostic.reason };
+  return announce(route, { ...adopt(recorded.value), form: keepForm(route, book) }, 'landing',
+    messages.landingRecorded);
+}

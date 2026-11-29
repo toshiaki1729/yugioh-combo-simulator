@@ -1,6 +1,7 @@
 import type { Diagnostic, InstanceId, JudgmentStatus, Location } from '../../core';
 import type { DraftCandidate, DraftQuestion, DraftRequest } from '../../moves';
 import { describeOptionParts } from './actionWords';
+import { isOpponentSide } from './zoneRows';
 import { questionMessages } from './questionMessages';
 import { routeScreenMessages as messages } from './routeScreenMessages';
 
@@ -43,7 +44,8 @@ export function describeDraftReason({ reason, status }: Pick<Diagnostic, 'code' 
 /** ゾーンと枠の番号（1 始まり）で、カードの今の場所を示す。 */
 export function describePlace(location: Location): string {
   if (location.zone === 'material') return messages.material;
-  const zone = messages.zones[location.zone];
+  const name = messages.zones[location.zone];
+  const zone = isOpponentSide(location) ? messages.opponentZone(name) : name;
   if ('slot' in location) return `${zone} ${location.slot + 1}`;
   if (location.zone === 'extra' || location.zone === 'banished') {
     return location.face === 'up' ? zone : `${zone}・${messages.faces.down}`;

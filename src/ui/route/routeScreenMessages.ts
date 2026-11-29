@@ -25,6 +25,8 @@ export const routeScreenMessages = {
   heading: '展開の入力',
   boardHeading: '盤面',
   zones,
+  /** 相手の領域・場所。盤面の見出しと、候補や操作の場所に使う。 */
+  opponentZone: (zone: string) => `相手の${zone}`,
   empty: 'なし',
   notUse: '使わない',
   public: '公開',

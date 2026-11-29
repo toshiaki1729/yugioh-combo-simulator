@@ -10,9 +10,10 @@ export interface ZoneRow {
   materials: readonly ZoneRow[];
 }
 
-/** 見出しを付けて並べる 1 つの領域。 */
+/** 見出しを付けて並べる 1 つの領域。side が opponent なら相手の領域。 */
 export interface ZoneView {
   zone: BoardZone;
+  side: 'self' | 'opponent';
   rows: readonly ZoneRow[];
 }
 
@@ -41,11 +42,24 @@ export function describeLocation(location: Location): string[] {
   }
 }
 
-// この段階で入力するのは自分の展開だけなので、自分の側のカードを並べる。
-function isOwnSide(location: Location) {
-  if ('controller' in location) return location.controller === 'self';
-  if ('player' in location) return location.player !== 'opponent';
-  return true;
+/** 場のカードはコントロールする側、場の外のカードはその領域の持ち主で、相手の側かを決める。 */
+export function isOpponentSide(location: Location) {
+  if ('controller' in location) return location.controller === 'opponent';
+  if ('player' in location) return location.player === 'opponent';
+  return false;
+}
+
+// 自分の領域はすべて出す。相手の領域は、分岐で相手が発動したカードなど、カードがある領域だけを
+// 自分の領域の後ろに出す（相手のカードが無い盤面は、これまでと同じ表示になる）。
+function listSides<T extends { location: Location }>(cards: readonly T[],
+  toRows: (zone: BoardZone, cards: T[], side: ZoneView['side']) => ZoneRow[]): ZoneView[] {
+  const views = (['self', 'opponent'] as const).flatMap(side => zoneOrder.map(zone => {
+    const inZone = cards.filter(card => card.location.zone === zone
+      && isOpponentSide(card.location) === (side === 'opponent'))
+      .sort((left, right) => readSlot(left) - readSlot(right));
+    return { zone, side, rows: toRows(zone, inZone, side) };
+  }));
+  return views.filter(view => view.side === 'self' || view.rows.length > 0);
 }
 
 function readSlot({ location }: { location: Location }) {
@@ -77,11 +91,9 @@ function toBoardRow(card: BoardCard): ZoneRow {
 
 /** projectBoard の各領域を、表示する順・枠の順に並べる。 */
 export function listBoardZones(zones: Record<Location['zone'], BoardCard[]>): ZoneView[] {
-  return zoneOrder.map(zone => {
-    const cards = zones[zone].filter(card => isOwnSide(card.location))
-      .sort((left, right) => readSlot(left) - readSlot(right));
+  return listSides(zoneOrder.flatMap(zone => zones[zone]), (zone, cards) => {
     const rows = cards.map(toBoardRow);
-    return { zone, rows: zone === 'extra' ? groupSame(rows) : rows };
+    return zone === 'extra' ? groupSame(rows) : rows;
   });
 }
 
@@ -115,11 +127,10 @@ function listFaceDownExtra({ faceDownExtraCount }: Landing): ZoneRow[] {
  */
 export function listLandingZones(names: CardNames, landing: Landing): ZoneView[] {
   const materials = landing.cards.filter(card => card.location.zone === 'material');
-  return zoneOrder.map(zone => {
-    const cards = landing.cards.filter(card => card.location.zone === zone
-      && isOwnSide(card.location)).sort((left, right) => readSlot(left) - readSlot(right));
+  return listSides(landing.cards, (zone, cards, side) => {
     const rows = cards.map(card => toLandingRow(names, card, materials));
-    if (zone !== 'extra') return { zone, rows };
-    return { zone, rows: [...groupSame(rows), ...listFaceDownExtra(landing)] };
+    if (zone !== 'extra') return rows;
+    // 裏側の枚数は自分のエクストラデッキのもの。
+    return [...groupSame(rows), ...(side === 'self' ? listFaceDownExtra(landing) : [])];
   });
 }

@@ -1,0 +1,180 @@
+import { assembleCatalog } from '../../catalog/assembleCatalog';
+import {
+  branchKey, type BranchId, type Catalog, type DecodeResult, type DeckVersion, type HistoricalView,
+} from '../../core';
+import {
+  BASELINE_BRANCH_ID, createRouteBook, deleteBookBranch, listBookIntroducedCardIds,
+  listWarnedResponsePoints, openBookBranch, previewBookDeletion, recordBookLanding,
+  renameBookBranch, startWindowForkDraft, undoBookAction, viewBookRevision, type BookEditor,
+  type MoveDraft, type RouteBook, type WarnedResponsePoint,
+} from '../../moves';
+import type { CardDb } from '../cards/useCardDb';
+import type { MadeOpening } from '../opening/openingWorkspace';
+import { branchScreenMessages as messages } from './branchScreenMessages';
+
+/** 枝を開くたびにカタログを組み立て直すための材料。warned は警戒する誘発の CID。 */
+export interface BookSources {
+  readonly cardDb: CardDb;
+  readonly authored: Catalog;
+  readonly warned: readonly number[];
+}
+
+/** 再生できなかった枝の、記録した表示用の手順。 */
+export interface HistoricalBranch {
+  readonly id: BranchId;
+  readonly reason: string;
+  /** 表示用の記録も読めなかったときは undefined。 */
+  readonly actions: readonly (readonly HistoricalView[])[] | undefined;
+}
+
+/** 分岐の下書きを入力している間だけ持つ、仮の正本と分岐する時点。 */
+export interface StagedFork {
+  readonly editor: BookEditor;
+  readonly point: WarnedResponsePoint;
+}
+
+/** 一つのルートのすべての枝と、いま開いている枝。 */
+export interface BookWorkspace {
+  readonly editor: BookEditor;
+  readonly sources: BookSources;
+  readonly points: readonly WarnedResponsePoint[];
+  /** 応答できる時点を調べられなかった理由。 */
+  readonly pointsProblem: string;
+  /** 再生できない枝を開いたとき、その記録。編集用の盤面（editor）は前に開いた枝のまま。 */
+  readonly view?: HistoricalBranch;
+  readonly fork?: StagedFork;
+  readonly undoProblem: string;
+  /** 分岐を始められなかった時点（focusKey）と理由。 */
+  readonly forkProblem?: { readonly key: string; readonly reason: string };
+}
+
+/** 応答できる時点の行のボタンを見分けるキー。フォーカスを戻す先にも使う。 */
+export function getPointKey(point: Pick<WarnedResponsePoint, 'nodeId' | 'windowId'>) {
+  return `point:${point.nodeId}:${point.windowId}`;
+}
+
+function listDeckCardIds(deck: DeckVersion) {
+  const { main, extra, side } = deck.entries;
+  return [...main, ...extra, ...side]
+    .flatMap(entry => ('konamiId' in entry ? [entry.konamiId] : []));
+}
+
+// 名前で探して手札に仮定したカードも、警戒する誘発も、枝を開き直せるようにカタログへ入れる。
+function buildCatalog(sources: BookSources, deck: DeckVersion, book?: RouteBook) {
+  const introduced = book ? listBookIntroducedCardIds(book) : [];
+  const konamiIds = [...listDeckCardIds(deck), ...introduced, ...sources.warned];
+  return assembleCatalog(konamiIds, sources.cardDb, sources.authored).catalog;
+}
+
+function findBaseDefinition(sources: BookSources) {
+  const empty: Catalog = { cards: [], evidence: [] };
+  return (konamiId: number) => assembleCatalog([konamiId], sources.cardDb, empty).catalog.cards
+    .find(card => card.konamiId === konamiId);
+}
+
+/** 開いた枝を一度だけ再生し、各時点で警戒する誘発を判定する。 */
+export function createBookWorkspace(editor: BookEditor, sources: BookSources): BookWorkspace {
+  const catalog = buildCatalog(sources, editor.book.deck, editor.book);
+  const read = listWarnedResponsePoints(editor.book, editor.ref, sources.warned, catalog,
+    sources.cardDb.getCard);
+  return { editor, sources, points: read.ok ? read.value : [],
+    pointsProblem: read.ok ? '' : messages.pointsProblem(read.diagnostic.reason),
+    undoProblem: '' };
+}
+
+/** 作った初手から、手順のない無誘発ルートだけの正本を始める。 */
+export function startBookWorkspace(made: MadeOpening, sources: BookSources):
+  DecodeResult<BookWorkspace> {
+  const catalog = buildCatalog(sources, made.deck);
+  const created = createRouteBook(made.deck, made.opening, catalog);
+  if (!created.ok) return created;
+  const opened = openBookBranch(created.value, BASELINE_BRANCH_ID, catalog,
+    sources.cardDb.getCard);
+  if (!opened.ok) return opened;
+  return { ok: true, value: createBookWorkspace(opened.value, sources) };
+}
+
+/** 無誘発ルートを含め、どれかの枝に手順があるか。「使わない」の切り替えを止める。 */
+export function hasBookActions(book: RouteBook) {
+  return Object.entries(book.heads).some(([id, revision]) =>
+    (book.revisions[branchKey({ id: id as BranchId, revision })]?.actions.length ?? 0) > 0);
+}
+
+function viewHistory(book: RouteBook, id: BranchId, reason: string): HistoricalBranch {
+  const viewed = viewBookRevision(book, id);
+  return { id, reason, actions: viewed.ok ? viewed.value.actions : undefined };
+}
+
+/** 枝を開く。再生できなければ、記録した手順だけを表示し、編集用の盤面は変えない。 */
+export function openBranchInBook(workspace: BookWorkspace, id: BranchId,
+  book = workspace.editor.book): BookWorkspace {
+  const { sources } = workspace;
+  const catalog = buildCatalog(sources, book.deck, book);
+  const opened = openBookBranch(book, id, catalog, sources.cardDb.getCard);
+  if (opened.ok) return createBookWorkspace(opened.value, sources);
+  const { editor } = workspace;
+  return { ...workspace, editor: { ...editor, book }, fork: undefined, undoProblem: '',
+    forkProblem: undefined, view: viewHistory(book, id, opened.diagnostic.reason) };
+}
+
+/** 枝の名前と削除の後も、開いていた枝を新しい正本で開き直す。 */
+function reopenCurrent(workspace: BookWorkspace, book: RouteBook) {
+  const { view, editor } = workspace;
+  const reopened = openBranchInBook(workspace, editor.ref.id, book);
+  if (!view || !book.heads[view.id]) return reopened;
+  return { ...reopened, view: viewHistory(book, view.id, view.reason) };
+}
+
+/** 空の名前は分岐したときの名前に戻す。 */
+export function renameInBook(workspace: BookWorkspace, id: BranchId, name: string) {
+  const renamed = renameBookBranch(workspace.editor.book, id, name);
+  return renamed.ok ? reopenCurrent(workspace, renamed.value) : workspace;
+}
+
+/** この枝から分かれて一緒に消える枝の数。無誘発ルートは削除できない。 */
+export function countForkedBranches(book: RouteBook, id: BranchId) {
+  const plan = previewBookDeletion(book, id);
+  return plan.ok ? plan.value.length - 1 : undefined;
+}
+
+/** 枝と、そこから分かれた枝を消す。開いていた枝が消えたら無誘発ルートを開く。 */
+export function deleteInBook(workspace: BookWorkspace, id: BranchId) {
+  const { book, ref } = workspace.editor;
+  const plan = previewBookDeletion(book, id);
+  const deleted = deleteBookBranch(book, id);
+  if (!plan.ok || !deleted.ok) return workspace;
+  const shown = workspace.view?.id ?? ref.id;
+  if (plan.value.includes(shown) || plan.value.includes(ref.id)) {
+    return openBranchInBook(workspace, BASELINE_BRANCH_ID, deleted.value);
+  }
+  return reopenCurrent(workspace, deleted.value);
+}
+
+/** 応答できる時点から、相手の発動を入力する仮の枝を用意する。確定するまで正本は変えない。 */
+export function startForkInBook(workspace: BookWorkspace, point: WarnedResponsePoint):
+  { workspace: BookWorkspace; draft?: MoveDraft } {
+  const { editor, sources } = workspace;
+  const started = startWindowForkDraft(editor, point, sources.warned,
+    findBaseDefinition(sources));
+  if (!started.ok) {
+    const forkProblem = { key: getPointKey(point), reason: started.diagnostic.reason };
+    return { workspace: { ...workspace, fork: undefined, forkProblem } };
+  }
+  const fork = { editor: started.value.editor, point };
+  return { workspace: { ...workspace, fork, forkProblem: undefined, undoProblem: '' },
+    draft: started.value.draft };
+}
+
+/** 最後の操作を取り消す。ほかの枝が使う操作は取り消さず、理由を返す。 */
+export function undoInBook(workspace: BookWorkspace): DecodeResult<BookWorkspace> {
+  const undone = undoBookAction(workspace.editor);
+  if (!undone.ok) return undone;
+  return { ok: true, value: createBookWorkspace(undone.value, workspace.sources) };
+}
+
+/** 開いている枝の今の盤面を着地点として記録する。 */
+export function recordLandingInBook(workspace: BookWorkspace): DecodeResult<BookWorkspace> {
+  const recorded = recordBookLanding(workspace.editor);
+  if (!recorded.ok) return recorded;
+  return { ok: true, value: createBookWorkspace(recorded.value, workspace.sources) };
+}

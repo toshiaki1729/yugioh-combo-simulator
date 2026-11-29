@@ -3,6 +3,7 @@ import {
   type DraftQuestion, type DraftRequest, type MoveDraft, type NameSearch, type ProcedureKind,
   type RouteSession,
 } from '../../moves';
+import type { CardSearchPanelProps } from '../cards/CardSearch';
 import { describeDraftReason } from './candidateRows';
 import {
   buildDraftAnswer, emptyInputs, restoreAnswer, type DraftInputs, type InputField,
@@ -32,6 +33,10 @@ export type MoveForm =
 export interface DraftContext {
   session: RouteSession;
   searchCards: NameSearch | undefined;
+  /** 相手の発動のカードを名前で探す欄。枝を持つ展開でだけある。 */
+  cardSearch?: CardSearchPanelProps;
+  /** 分岐の下書きのとき、分岐する時点の説明。 */
+  forkPoint?: string;
 }
 
 /** 方法を選ぶ段がある操作と、その選択肢。 */
@@ -76,6 +81,11 @@ function startDraft(context: DraftContext, entry: MoveEntry, draft: MoveDraft): 
     inputs: emptyInputs };
 }
 
+/** 呼び出し元が用意した下書き（分岐の相手の発動など）から、入力欄を始める。 */
+export function startDraftEntry(context: DraftContext, entry: MoveEntry, draft: MoveDraft) {
+  return startDraft(context, entry, draft);
+}
+
 /** 方法が一つに決まる操作と効果の入力は、すぐに下書きを始める。 */
 export function startEntry(context: DraftContext, entry: MoveEntry): MoveForm {
   if (entry === 'manual') return { stage: 'manualStart', selection: [], label: '', problem: '' };
@@ -99,6 +109,12 @@ export function selectInForm(form: MoveForm, ids: readonly string[]): MoveForm {
 export function searchInForm(form: MoveForm, text: string): MoveForm {
   if (form.stage !== 'draft') return form;
   return { ...form, searchText: text, problem: '' };
+}
+
+/** カード検索の結果から 1 枚を選ぶ。その名前で探した結果から選んだのと同じ答えにする。 */
+export function chooseNameInForm(form: MoveForm, konamiId: number, name: string): MoveForm {
+  if (form.stage !== 'draft') return form;
+  return { ...form, selection: [String(konamiId)], searchText: name, problem: '' };
 }
 
 /** 候補を絞り込む欄の文字を変える。選んである候補と、受け付けなかった理由はそのまま残す。 */

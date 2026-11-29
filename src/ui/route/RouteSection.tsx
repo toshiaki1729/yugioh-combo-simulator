@@ -1,11 +1,16 @@
-import { useId, useLayoutEffect, useRef } from 'react';
+import { useId, useLayoutEffect, useMemo, useRef } from 'react';
+import type { CardSearchPanelProps } from '../cards/CardSearch';
+import type { BookWorkspace } from './bookWorkspace';
+import { BranchTree } from './BranchTree';
+import { getBranchName } from './branchRows';
 import { findFirstControl } from './focusTargets';
+import { HistoricalBranchView } from './HistoricalBranchView';
 import { MoveForm } from './MoveForm';
 import { MoveList } from './MoveList';
 import { RouteBoard } from './RouteBoard';
 import { RouteLanding } from './RouteLanding';
 import { routeScreenMessages as messages } from './routeScreenMessages';
-import type { RouteAction, RouteWorkspace } from './routeWorkspace';
+import { getDraftSession, type RouteAction, type RouteWorkspace } from './routeWorkspace';
 import './RouteSection.css';
 
 /** 展開の入力が受け取るもの。dispatch は DeckWorkspace の状態を一度だけ更新する。 */
@@ -14,44 +19,91 @@ export interface RouteSectionProps {
   dispatch: (action: RouteAction) => void;
 }
 
-// 記録・取り消しの後に、次に操作する場所へフォーカスを移す。DOM との同期だけを行う。
-function useRouteFocus({ focus, serial }: RouteWorkspace) {
+// 記録・取り消し・枝の操作の後に、次に操作する場所へフォーカスを移す。DOM との同期だけを行う。
+function useRouteFocus({ focus, serial, focusKey }: RouteWorkspace) {
+  const sectionRef = useRef<HTMLElement>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
   const stepRef = useRef<HTMLDivElement>(null);
   const movesRef = useRef<HTMLHeadingElement>(null);
   const landingRef = useRef<HTMLHeadingElement>(null);
+  const branchRef = useRef<HTMLHeadingElement>(null);
+  const treeRef = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => {
     if (!focus || serial === 0) return;
-    const areas = { actions: actionsRef, step: stepRef, moves: movesRef, landing: landingRef };
+    if (focus === 'element') {
+      const selector = `[data-focus-key="${focusKey ?? ''}"]`;
+      sectionRef.current?.querySelector<HTMLElement>(selector)?.focus();
+      return;
+    }
+    const areas = { actions: actionsRef, step: stepRef, moves: movesRef, landing: landingRef,
+      branch: branchRef, tree: treeRef };
     const area = areas[focus].current;
     const control = focus === 'actions' || focus === 'step' ? findFirstControl(area) : area;
     control?.focus();
-  }, [focus, serial]);
-  return { actionsRef, stepRef, movesRef, landingRef };
+  }, [focus, serial, focusKey]);
+  return { sectionRef, actionsRef, stepRef, movesRef, landingRef, branchRef, treeRef };
 }
 
-/** 作った初手から、盤面を見ながら一手ずつ入力し、取り消し、着地点を記録する。 */
+type Refs = ReturnType<typeof useRouteFocus>;
+
+// 相手の発動のカードを名前で探す欄は、読み込み済みのカードデータを使う。
+function useCardSearch(book: BookWorkspace | undefined): CardSearchPanelProps | undefined {
+  return useMemo(() => book && {
+    load: { status: 'ready', cardDb: book.sources.cardDb },
+    authored: { ok: true, value: book.sources.authored },
+  }, [book?.sources]);
+}
+
+// 開いている枝の盤面・入力欄・手順・着地点。分岐の下書きの間は、盤面と入力欄が分岐の時点を示す。
+function OpenBranch({ route, dispatch, refs }: RouteSectionProps & { refs: Refs }) {
+  const cardSearch = useCardSearch(route.book);
+  const session = route.session!;
+  const draftSession = getDraftSession(route) ?? session;
+  const forkPoint = route.book?.fork?.point.description;
+  const context = { session: draftSession, searchCards: route.searchCards, cardSearch, forkPoint };
+  return (
+    <>
+      <RouteBoard session={draftSession} />
+      <MoveForm context={context} form={route.form} dispatch={dispatch}
+        actionsRef={refs.actionsRef} stepRef={refs.stepRef} />
+      <MoveList session={session} dispatch={dispatch} headingRef={refs.movesRef}
+        book={route.book} />
+      <RouteLanding session={session} problem={route.landingProblem} dispatch={dispatch}
+        headingRef={refs.landingRef} />
+    </>
+  );
+}
+
+function RouteBody({ route, dispatch, refs }: RouteSectionProps & { refs: Refs }) {
+  const { book } = route;
+  if (!book) return <OpenBranch route={route} dispatch={dispatch} refs={refs} />;
+  const shownId = book.view?.id ?? book.editor.ref.id;
+  return (
+    <>
+      <BranchTree book={book} dispatch={dispatch} headingRef={refs.treeRef} />
+      <h3 className="RouteSection-subheading RouteSection-branch" ref={refs.branchRef}
+        tabIndex={-1}>
+        {getBranchName(book.editor.book, shownId)}
+      </h3>
+      {book.view ? <HistoricalBranchView view={book.view} />
+        : <OpenBranch route={route} dispatch={dispatch} refs={refs} />}
+    </>
+  );
+}
+
+/** 作った初手から、盤面を見ながら一手ずつ入力し、枝を作り、取り消し、着地点を記録する。 */
 export function RouteSection({ route, dispatch }: RouteSectionProps) {
   const headingId = useId();
   const refs = useRouteFocus(route);
-  const { session } = route;
   return (
-    <section className="RouteSection" aria-labelledby={headingId}>
+    <section className="RouteSection" aria-labelledby={headingId} ref={refs.sectionRef}>
       <h2 id={headingId}>{messages.heading}</h2>
       {/* 同じ文でも、操作のたびに要素を入れ替えて読み上げさせる。 */}
       <p className="RouteSection-notice" role="status">
         {route.notice && <span key={route.serial}>{route.notice}</span>}
       </p>
-      {!session ? <p className="MoveForm-problem">{route.startProblem}</p> : (
-        <>
-          <RouteBoard session={session} />
-          <MoveForm context={{ session, searchCards: route.searchCards }} form={route.form}
-            dispatch={dispatch} actionsRef={refs.actionsRef} stepRef={refs.stepRef} />
-          <MoveList session={session} dispatch={dispatch} headingRef={refs.movesRef} />
-          <RouteLanding session={session} problem={route.landingProblem} dispatch={dispatch}
-            headingRef={refs.landingRef} />
-        </>
-      )}
+      {!route.session ? <p className="MoveForm-problem">{route.startProblem}</p>
+        : <RouteBody route={route} dispatch={dispatch} refs={refs} />}
     </section>
   );
 }

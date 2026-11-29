@@ -1,4 +1,4 @@
-import type { HistoryNode, JudgmentStatus } from '../../core';
+import type { HistoricalView, HistoryNode, JudgmentStatus } from '../../core';
 import { routeScreenMessages as messages } from './routeScreenMessages';
 
 const dangerStatuses: readonly JudgmentStatus[] = ['条件を満たさない', 'ルール上不可能'];
@@ -9,8 +9,8 @@ function isAddedNode({ executable }: HistoryNode) {
   return kind === 'pass' || kind === 'closeChain';
 }
 
-function MoveNode({ node }: { node: HistoryNode }) {
-  const { summary, judgment, labels } = node.historical;
+function MoveNode({ view }: { view: HistoricalView }) {
+  const { summary, judgment, labels } = view;
   const isDanger = dangerStatuses.includes(judgment.status);
   return (
     <div className="MoveNodes-node">
@@ -32,12 +32,21 @@ export function MoveNodes({ nodes }: { nodes: readonly HistoryNode[] }) {
   const compact = main.length > 0 ? added : [];
   return (
     <div className="MoveNodes">
-      {shown.map(node => <MoveNode key={node.executable.id} node={node} />)}
+      {shown.map(node => <MoveNode key={node.executable.id} view={node.historical} />)}
       {compact.length > 0 && (
         <ul className="MoveNodes-added">
           {compact.map(node => <li key={node.executable.id}>{node.historical.summary}</li>)}
         </ul>
       )}
+    </div>
+  );
+}
+
+/** 再生できない枝の 1 つの操作。実行用の記録を読まず、記録した表示文と判定だけを順に出す。 */
+export function HistoricalMoves({ views }: { views: readonly HistoricalView[] }) {
+  return (
+    <div className="MoveNodes">
+      {views.map(view => <MoveNode key={view.nodeId} view={view} />)}
     </div>
   );
 }

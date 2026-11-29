@@ -314,3 +314,105 @@
   padding-left: var(--space-5);
   overflow-wrap: anywhere;
 }
+
+.BranchTree {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.BranchTree-list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.BranchTree-list .BranchTree-list {
+  padding-left: var(--space-5);
+}
+
+.BranchTree-item {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.BranchTree-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+.BranchTree-name {
+  min-width: 0;
+  font-weight: var(--font-weight-heading);
+}
+
+.BranchTree-status,
+.BranchTree-hint {
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}
+
+.BranchTree-form,
+.BranchTree-confirm {
+  display: grid;
+  flex-basis: 100%;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.BranchTree-form input {
+  width: 100%;
+  max-width: 480px;
+}
+
+.BranchTree-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.MoveList-undoArea {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: start;
+}
+
+.ResponsePoint {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: start;
+  min-width: 0;
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+.ResponsePoint-timing {
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}
+
+.ResponsePoint-able {
+  color: var(--accent);
+  font-weight: var(--font-weight-heading);
+}
+
+.ResponsePoint-undecidable summary {
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.ResponsePoint-reasons {
+  margin: 0;
+  padding-left: var(--space-5);
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}
