@@ -267,13 +267,19 @@
   cursor: pointer;
 }
 
-.MoveForm-search {
+.MoveForm-search,
+.MoveForm-filter {
   display: grid;
   gap: var(--space-1);
   min-width: 0;
 }
 
-.MoveForm-search input {
+.MoveForm-filterStatus:empty {
+  display: none;
+}
+
+.MoveForm-search input,
+.MoveForm-filter input {
   width: 100%;
   max-width: 480px;
 }

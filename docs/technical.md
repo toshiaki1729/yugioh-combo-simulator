@@ -324,11 +324,22 @@ T17 で《セイクリッド・シェラタン》を `data/catalog/constellar.js
 - プレビュー（`manualPreview.ts`）: 操作を足すたびに、列全体を最初から盤面に当て直します。コアは、場に出たときの節がそろっているかを呼び出しごとに確かめるためです。移動元にないカードの移動、回数の超過、「使わない」の手札の使用などは、その操作を足した時点で拒否します。
 - 説明: 最後に「何をしたか」（`playerChoice`）と「根拠」（`evidenceNote`）を、空欄なら `manual-choice-empty`・`manual-basis-empty` で拒否して求めます。出典（`evidenceIds`、カタログの出典から選ぶ）と残った不明点（`remainingUnknowns`、1 行に 1 つ）は任意です。1 つの下書きでは、説明を 1 度だけ尋ねます（発動と解決は別の下書きです）。
 - 定義の未対応の節: `capability: 'unsupported'` の節に着くと、同じ `manualClause` の問いを `code: 'manual-required'` 付きで出します。その節の前後の選択と定義どおりの節は残し、手順全体をコアが照合します。解決の節がすべて定義どおりなら、発動に手動の節があっても、解決は自動の手順として記録します。
-- 要約は、記録した操作から作ります（`manualSummary.ts`。例「十二獣ラムを捨てました。」）。
+- 要約は、記録した操作から作ります（`manualSummary.ts`。例「十二獣ラムを捨てました。」）。発動の手は、コストではなく発動を要約します（例「上級の効果を発動しました。」）。
 
 ### 画面（`src/ui/route/`）
 
-`RouteSection` が、盤面（`RouteBoard`）、入力欄（`MoveForm`）、手順の一覧（`MoveList`）、着地点（`RouteLanding`）を並べます。状態は `DeckWorkspace` が持つ `RouteWorkspace` で、操作は `routeWorkspace.ts` の `reduceRoute` に振り分け、操作ごとのハンドラ関数で一度に更新します。入力欄の段は、`moveFormState.ts` の `MoveForm`（操作を選ぶ前・方法を選ぶ段・手動処理の種類を選ぶ段・下書きの段）です。下書きの段は、描くたびに `readMoveDraft` で読み直し、問いの種類に合う部品（候補の一覧、手動処理の操作の編集〔`ManualEditor`〕、説明の入力〔`TextAnswerSteps`〕、記録する内容〔`SummaryStep`〕）を出します。見出しと候補の文は、問いの種類・処理の種類・ゾーン・枚数から組み立て（`questionLegends.ts`・`actionWords.ts`・`candidateRows.ts`）、カードごとの文は持ちません。効果の候補のうち、下書きが `isCardActivation` を付けたものは「（カード名）を発動する」（印刷された番号があれば「（カード名）を発動する（①の効果）」）と表示し、カードの種類からは決めません。発動条件を満たさないと分かった候補は、下書きが付けた理由を行に出し、選んで「次へ」を押すと、下書きが返した `refusal` の理由を入力欄に出して効果の問いにとどまります（判定の決まりは「発動条件」の節）。カードの発動の候補のうち、発動元がすでに魔法＆罠ゾーンかフィールドゾーンに表側表示で存在するものには、下書き（`effectCandidates.ts`）が `card-activation-face-up`（`ルール上不可能`）の理由を付け、同じように効果の問いで止めます。判定に使うのは `isCardActivation` の印と発動元の今の所在だけです。チェーンの一覧（`chainRows.ts`）は、`isCardActivationLink` が真のリンクを「チェーン 1: （カード名）の発動」と表示し、解決するときは「…を処理します」と書きます。
+`RouteSection` が、盤面（`RouteBoard`）、入力欄（`MoveForm`）、手順の一覧（`MoveList`）、着地点（`RouteLanding`）を並べます。状態は `DeckWorkspace` が持つ `RouteWorkspace` で、操作は `routeWorkspace.ts` の `reduceRoute` に振り分け、操作ごとのハンドラ関数で一度に更新します。入力欄の段は、`moveFormState.ts` の `MoveForm`（操作を選ぶ前・方法を選ぶ段・手動処理の種類を選ぶ段・下書きの段）です。下書きの段は、描くたびに `readMoveDraft` で読み直し、問いの種類に合う部品（候補の一覧、手動処理の操作の編集〔`ManualEditor`〕、説明の入力〔`TextAnswerSteps`〕、記録する内容〔`SummaryStep`〕）を出します。見出しと候補の文は、問いの種類・処理の種類・ゾーン・枚数から組み立て（`questionLegends.ts`・`actionWords.ts`・`candidateRows.ts`）、カードごとの文は持ちません。効果の候補のうち、下書きが `isCardActivation` を付けたものは「（カード名）を発動する」（印刷された番号があれば「（カード名）を発動する（①の効果）」）と表示し、カードの種類からは決めません。発動条件を満たさないと分かった候補は、下書きが付けた理由を行に出し、選んで「次へ」を押すと、下書きが返した `refusal` の理由を入力欄に出して効果の問いにとどまります（判定の決まりは「発動条件」の節）。カードの発動の候補のうち、発動元がすでに魔法＆罠ゾーンかフィールドゾーンに表側表示で存在するものには、下書き（`effectCandidates.ts`）が `card-activation-face-up`（`ルール上不可能`）の理由を付け、同じように効果の問いで止めます。判定に使うのは `isCardActivation` の印と発動元の今の所在だけです。チェーンの一覧（`chainRows.ts`）は、`isCardActivationLink` が真のリンクを「チェーン 1: （カード名）の発動」と表示し、解決するときは「…を処理します」と書きます。チェーンのリンクを選ぶ問いの候補も、`isCardActivation` が付いたものは同じ「チェーン 1: （カード名）の発動」と書きます。
+
+画面の候補の一覧（`candidateRows.ts`・`candidateFilter.ts`・`QuestionOptions`）:
+
+- 1 つだけ選ぶ問いで、下書きが `groupedCandidates` を返したときは、それを描きます。まとめた行は代表の個体の ID で答え、名前を「不明なカード（34 枚）」の形にします（`questionMessages.copiesOf`）。下書きがまとめた問いでは、デッキの行を画面側でまとめ直しません。手札などを画面側でまとめた行も、同じ形にします。複数選ぶ問いでは、まとめない `candidates` を 1 枚ずつ出します。
+- 行の理由は、拒否の `diagnostic`、無ければ選べるが確かめられなかった `finding` の順に出します。
+- 一覧に実際に出る行（`listDisplayedRows`。ゾーンごとに分けるときは、出さないゾーンの行を除く）が `CANDIDATE_FILTER_THRESHOLD`（12）を超える問いには、「候補を絞り込む（カード名・ゾーン）」の欄を付けます。入力は下書きの段の `filterText` に持ち、問いが変わると空に戻します。行の名前・補足・ゾーンに、空白で区切った語をすべて含む行と、選んである行を残します（`filterCandidateRows`）。名前で探して見つけた行は絞り込みません。
+- 止めた理由の文（`describeDraftReason`）は、下書きの `status` が `情報不足` なら「情報不足: （理由）」にします。
+- 下書きが置き場所を決めた（`preview.automaticPlacement`）ときはその文を、問いが見出しの文（`legendText`）を持つときはその文を、そのまま出します。
+- 段が変わった後のフォーカスは、選んであるラジオボタン、無ければ最初に操作できるもの（入力欄・閉じた折りたたみの見出し・ボタン）に移します（`focusTargets.ts`）。閉じた折りたたみの中の候補と、使えないボタンには移しません。
+
+着地点の「エクストラデッキ」は、表側のカードの後に、`Landing.faceDownExtraCount` の枚数を「裏側 {n} 枚」の 1 行で出します（`zoneRows.ts`）。枚数を持たない古い着地点では、表側のカードだけを出します。
 
 ### 共通の操作を足したとき
 

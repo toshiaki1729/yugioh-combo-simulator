@@ -1,9 +1,10 @@
 import { useId, type ChangeEvent } from 'react';
 import type { DraftQuestion } from '../../moves';
 import type { QuestionContext } from './actionWords';
+import { canFilterRows, filterCandidateRows } from './candidateFilter';
 import { CandidateList } from './CandidateList';
 import {
-  listCandidateRows, listSearchRows, shouldGroupByZone, type RowContext,
+  listCandidateRows, listDisplayedRows, listSearchRows, shouldGroupByZone, type RowContext,
 } from './candidateRows';
 import { describeClauseLine, describeQuestion, isNoticeLegend } from './questionLegends';
 import { questionMessages } from './questionMessages';
@@ -15,6 +16,8 @@ export interface QuestionOptionsProps {
   context: QuestionContext & RowContext;
   selection: readonly string[];
   searchText: string;
+  /** 多い候補を絞り込む欄の文字。省くと空として扱う。 */
+  filterText?: string;
   dispatch: (action: RouteAction) => void;
 }
 
@@ -36,6 +39,27 @@ function NameSearchField({ text, hasResults, dispatch }: {
   );
 }
 
+// 候補が多い問いの上に置く絞り込みの欄。合う候補の数を、入力のたびに読み上げる。
+function CandidateFilterField({ text, shown, total, dispatch }: {
+  text: string; shown: number; total: number; dispatch: (action: RouteAction) => void;
+}) {
+  const id = useId();
+  function handleChange(event: ChangeEvent<HTMLInputElement>) {
+    dispatch({ type: 'filter', text: event.target.value });
+  }
+  const status = shown === 0 ? questionMessages.noFilterResult
+    : questionMessages.filterCount(shown, total);
+  return (
+    <div className="MoveForm-filter">
+      <label htmlFor={id}>{questionMessages.filterLabel}</label>
+      <input id={id} type="search" value={text} onChange={handleChange} />
+      <p className="MoveForm-notice MoveForm-filterStatus" aria-live="polite">
+        {text.trim() ? status : ''}
+      </p>
+    </div>
+  );
+}
+
 // 節の結果や手動処理を尋ねる問いでは、どの処理についての問いかを 1 行で添える。
 function readClauseLine(question: DraftQuestion, context: QuestionContext) {
   if (question.kind === 'clauseStatus') return describeClauseLine(question, context);
@@ -45,10 +69,15 @@ function readClauseLine(question: DraftQuestion, context: QuestionContext) {
 
 /** 問いの見出し・注記・名前の検索欄と、候補の一覧を出す。 */
 export function QuestionOptions({
-  question, context, selection, searchText, dispatch,
+  question, context, selection, searchText, filterText = '', dispatch,
 }: QuestionOptionsProps) {
   const searchRows = question.search ? listSearchRows(question, searchText) : [];
-  const rows = [...listCandidateRows(question, context), ...searchRows];
+  const candidateRows = listCandidateRows(question, context);
+  const isByZone = shouldGroupByZone(question, [...candidateRows, ...searchRows], context.phase);
+  // 絞り込むのは下書きの候補だけ。名前で探して見つけた行は、探した結果としてそのまま出す。
+  const displayed = listDisplayedRows(question, candidateRows, isByZone);
+  const isFilterable = canFilterRows(displayed);
+  const shown = isFilterable ? filterCandidateRows(displayed, filterText, selection) : displayed;
   const clauseLine = readClauseLine(question, context);
   return (
     <fieldset className="MoveForm-fieldset">
@@ -64,9 +93,12 @@ export function QuestionOptions({
         <NameSearchField text={searchText}
           hasResults={(question.search(searchText).length) > 0} dispatch={dispatch} />
       )}
-      <CandidateList question={question} rows={rows}
-        isByZone={shouldGroupByZone(question, rows, context.phase)} selection={selection}
-        dispatch={dispatch} />
+      {isFilterable && (
+        <CandidateFilterField text={filterText} shown={shown.length} total={displayed.length}
+          dispatch={dispatch} />
+      )}
+      <CandidateList question={question} rows={[...shown, ...searchRows]} isByZone={isByZone}
+        selection={selection} dispatch={dispatch} />
     </fieldset>
   );
 }

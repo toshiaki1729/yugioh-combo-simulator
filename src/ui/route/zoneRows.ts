@@ -102,13 +102,24 @@ function toLandingRow(names: CardNames, card: LandingCard, materials: readonly L
     materials: attached.map(material => toLandingRow(names, material, materials)) };
 }
 
-/** 着地点のカードを領域ごとに並べる。裏側のエクストラデッキとデッキは着地点に含まれない。 */
+// 裏側のエクストラデッキは着地点に枚数だけがある。枚数を記録していない古い着地点では何も足さない。
+function listFaceDownExtra({ faceDownExtraCount }: Landing): ZoneRow[] {
+  if (!faceDownExtraCount) return [];
+  return [{ key: 'face-down-extra', name: messages.faceDownCount(faceDownExtraCount), notes: [],
+    materials: [] }];
+}
+
+/**
+ * 着地点のカードを領域ごとに並べる。デッキは着地点に含まれない。エクストラデッキは表側のカードの
+ * 後ろに、裏側の枚数を 1 行で添える。
+ */
 export function listLandingZones(names: CardNames, landing: Landing): ZoneView[] {
   const materials = landing.cards.filter(card => card.location.zone === 'material');
   return zoneOrder.map(zone => {
     const cards = landing.cards.filter(card => card.location.zone === zone
       && isOwnSide(card.location)).sort((left, right) => readSlot(left) - readSlot(right));
     const rows = cards.map(card => toLandingRow(names, card, materials));
-    return { zone, rows: zone === 'extra' ? groupSame(rows) : rows };
+    if (zone !== 'extra') return { zone, rows };
+    return { zone, rows: [...groupSame(rows), ...listFaceDownExtra(landing)] };
   });
 }

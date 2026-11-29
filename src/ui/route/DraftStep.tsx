@@ -59,7 +59,8 @@ function QuestionStep({ context, form, question, preview, isBackable, dispatch }
   } else if (question.kind === 'amount') body = <AmountStep {...text} />;
   else {
     body = <QuestionOptions question={question} selection={form.selection}
-      searchText={form.searchText} context={questionContext} dispatch={dispatch} />;
+      searchText={form.searchText} filterText={form.filterText} context={questionContext}
+      dispatch={dispatch} />;
   }
   return (
     <>
@@ -76,7 +77,14 @@ export function DraftStep({ context, form, dispatch }: DraftStepProps) {
   const isBackable = canGoBack(form);
   const resolving = form.draft.request.kind === 'resolution'
     ? describeResolvingLink(context.session) : '';
-  const heading = resolving && <p className="MoveForm-context">{resolving}</p>;
+  // 置ける場所が 1 か所だけで下書きが置き場所を決めたときは、その文をこの後の段にも添える。
+  const placement = read.preview.automaticPlacement;
+  const heading = (
+    <>
+      {resolving && <p className="MoveForm-context">{resolving}</p>}
+      {placement && <p className="MoveForm-notice">{placement}</p>}
+    </>
+  );
   if (read.kind === 'refusal') {
     return (
       <>

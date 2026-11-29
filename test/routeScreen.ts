@@ -81,6 +81,16 @@ export async function writeNotes(user: UserEvent, playerChoice: string, evidence
   await user.keyboard('{Enter}');
 }
 
+// 名前で探す欄や絞り込みの欄の先にある、候補の一覧まで Tab で進む。
+export async function tabToCandidates(user: UserEvent) {
+  for (let step = 0; step < 10; step++) {
+    const focused = document.activeElement as HTMLInputElement | null;
+    if (focused?.type === 'radio' || focused?.type === 'checkbox') return;
+    await user.tab();
+  }
+  throw new Error('候補の一覧に Tab で届きません');
+}
+
 function readLabel(input: Element) {
   return input.closest('label')!.textContent!;
 }

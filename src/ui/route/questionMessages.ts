@@ -105,9 +105,14 @@ export const questionMessages = {
   none: '選ばない',
   byName: 'カード名で指定',
   copyOrdinal: (number: number) => `${number} 枚目`,
+  /** 区別できない複数枚をまとめた行の名前。 */
+  copiesOf: (name: string, count: number) => `${name}（${count} 枚）`,
   mismatched: (count: number) => `条件に合わない候補（${count} 件）`,
   searchLabel: 'カード名で探す',
   noSearchResult: '該当するカードはありません',
+  filterLabel: '候補を絞り込む（カード名・ゾーン）',
+  filterCount: (shown: number, total: number) => `${total} 件中 ${shown} 件を表示しています`,
+  noFilterResult: '絞り込みに合う候補はありません',
   countProblem: (minimum: number, maximum: number) => (maximum === 1
     ? 'どれか 1 つを選んでください。' : `${countRange(minimum, maximum, '個')}選んでください。`),
 };

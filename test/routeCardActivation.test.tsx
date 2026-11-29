@@ -9,7 +9,7 @@ import { loadAuthoredCatalog } from '../src/catalog/loadAuthoredCatalog';
 import { createSeededRandom } from './core/helpers/openingDecks';
 import {
   acceptWithKeyboard, answerWithKeyboard, button, chooseRadio, getChainRows, getLegend,
-  getMoveSummaries, getProblem, getRoute, getRouteStatus, getZoneRows, tabUntil,
+  getMoveSummaries, getProblem, getRoute, getRouteStatus, getZoneRows, tabToCandidates, tabUntil,
 } from './routeScreen';
 
 // アルトメギアの定義（data/catalog/artmage.json）と、名前と種類だけの小さなカードデータ。
@@ -129,6 +129,9 @@ it('labels card activations apart from effects and refuses an unmet condition be
   await tabUntil(user, '次へ');
   await user.keyboard('{Enter}');
   expect(getProblem()).toBe('');
+  // 置ける場所がフィールドゾーンだけなので、尋ねずに置き、そのことを記録する内容の上に示す。
+  expect(getRoute().getByText(`置ける場所が 1 か所しかないため、${academyName}を「フィールドゾーン」に置きます。`))
+    .toBeVisible();
   await commitWithKeyboard(user);
   expect(getMoveSummaries()).toEqual([`${academyName}を発動しました。`]);
   expect(getChainRows()).toHaveLength(1);
@@ -236,7 +239,7 @@ it('refuses Academy ② at commit when the declared name is on the field', async
   expect(getLegend()).toBe('宣言するカード名を選んでください');
   const board = getBoardText();
   const summaries = getMoveSummaries();
-  await user.tab();
+  await tabToCandidates(user);
   await answerWithKeyboard(user, '神芸学徒 リテラ');
   // 記録する内容の代わりに理由を出し、「この内容で記録する」は出さない。
   expect(getProblem()).toBe(declaredRefusal);
@@ -287,6 +290,7 @@ it('lists a card activation with its label beside an effect link in the chain', 
   await user.keyboard('{Enter}');
   await answerWithKeyboard(user, burnishName);
   await answerWithKeyboard(user, `${burnishName}を発動する（①の効果）`);
+  expect(getLegend()).toBe(`${burnishName}を置く場所を選んでください`);
   await answerWithKeyboard(user, '魔法＆罠ゾーン 1');
   await commitWithKeyboard(user);
   const burnishLink = `チェーン 1: ${burnishName}の発動（①の効果）`;

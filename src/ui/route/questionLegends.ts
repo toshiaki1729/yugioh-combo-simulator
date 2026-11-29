@@ -53,6 +53,8 @@ function describeProcedureQuestion(question: DraftQuestion, context: QuestionCon
 
 /** 問いの見出しを返す。カードの名前は context から、処理の語は下書きの語彙と定義の節から得る。 */
 export function describeQuestion(question: DraftQuestion, context: QuestionContext): string {
+  // 下書きが名前入りの見出し（置く場所など）を渡したときは、その文を使う。
+  if (question.legendText) return question.legendText;
   const { kind, minimum, maximum } = question;
   const procedure = describeProcedureQuestion(question, context);
   if (procedure) return procedure;

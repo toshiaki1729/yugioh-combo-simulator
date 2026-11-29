@@ -54,7 +54,8 @@ export function ManualEditor({
     <>
       <OperationList operations={preview.operations} names={names} />
       <QuestionOptions question={{ ...question, candidates: kinds }} selection={form.selection}
-        searchText={form.searchText} context={context} dispatch={dispatch} />
+        searchText={form.searchText} filterText={form.filterText} context={context}
+        dispatch={dispatch} />
       <StepProblem text={form.problem} />
       <StepButtons primary="next" canGoBack={canGoBack} dispatch={dispatch}>
         {endings.map(({ id, label }) => (

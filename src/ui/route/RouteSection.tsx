@@ -1,4 +1,5 @@
 import { useId, useLayoutEffect, useRef } from 'react';
+import { findFirstControl } from './focusTargets';
 import { MoveForm } from './MoveForm';
 import { MoveList } from './MoveList';
 import { RouteBoard } from './RouteBoard';
@@ -11,12 +12,6 @@ import './RouteSection.css';
 export interface RouteSectionProps {
   route: RouteWorkspace;
   dispatch: (action: RouteAction) => void;
-}
-
-// 選んであるラジオボタンがあればそこへ、無ければ最初の操作（入力欄を含む）へ移す。
-function findFirstControl(area: HTMLElement | null) {
-  return area?.querySelector<HTMLElement>('input[type="radio"]:checked')
-    ?? area?.querySelector<HTMLElement>('input, textarea, button');
 }
 
 // 記録・取り消しの後に、次に操作する場所へフォーカスを移す。DOM との同期だけを行う。

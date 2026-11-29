@@ -1,4 +1,4 @@
-import type { Diagnostic, InstanceId, Location } from '../../core';
+import type { Diagnostic, InstanceId, JudgmentStatus, Location } from '../../core';
 import type { DraftCandidate, DraftQuestion, DraftRequest } from '../../moves';
 import { describeOptionParts } from './actionWords';
 import { questionMessages } from './questionMessages';
@@ -31,9 +31,13 @@ const fixedLabels: Partial<Record<DraftQuestion['kind'], Record<string, string>>
   clauseStatus: questionMessages.clauseStatuses, recipient: questionMessages.players,
 };
 
-/** フォームと候補の行に、下書きが返した理由をそのまま表示する。 */
-export function describeDraftReason({ reason }: Pick<Diagnostic, 'code' | 'reason'>) {
-  return reason;
+/**
+ * フォームと候補の行に、下書きが返した理由を表示する。情報が足りずに止めた理由には、
+ * 判定の語「情報不足」を先に付ける。
+ */
+export function describeDraftReason({ reason, status }: Pick<Diagnostic, 'code' | 'reason'>
+  & { status?: JudgmentStatus }) {
+  return status === '情報不足' ? messages.informationMissing(reason) : reason;
 }
 
 /** ゾーンと枠の番号（1 始まり）で、カードの今の場所を示す。 */
@@ -54,8 +58,11 @@ function joinNotes(...notes: string[]) {
 function describeEffect(candidate: DraftCandidate, context: RowContext) {
   const effect = candidate.effect!;
   if (candidate.number !== undefined) {
+    // チェーンのリンクは、チェーンの表示と同じ書き方にする（カードの発動は「…の発動」）。
     const name = context.getName(candidate.card?.instanceId) ?? candidate.label ?? '';
-    return messages.chainLink(candidate.number, messages.effectOf(name, effect.printedLabel));
+    const link = candidate.isCardActivation ? messages.cardActivationLink(name, effect.printedLabel)
+      : messages.effectOf(name, effect.printedLabel);
+    return messages.chainLink(candidate.number, link);
   }
   if (candidate.grantSource) {
     return messages.grantedFrom(candidate.label ?? '', effect.printedLabel);
@@ -119,32 +126,51 @@ function numberCopies(rows: CandidateRow[]) {
   });
 }
 
+// 1 つだけ選ぶ問いでは、下書きがまとめたデッキの行を使う。複数選ぶ問いでは 1 枚ずつ選べるよう、
+// まとめない候補のまま出す。
+function readListedCandidates(question: DraftQuestion) {
+  return question.maximum === 1 && question.groupedCandidates ? question.groupedCandidates
+    : question.candidates;
+}
+
+// 下書きがデッキの候補をまとめた問いでは、デッキの行を画面側でまとめ直さない。
+function canGroupHere(question: DraftQuestion, candidate: DraftCandidate, context: RowContext) {
+  if (question.maximum !== 1 || !candidate.card) return false;
+  if (question.groupedCandidates && candidate.card.location.zone === 'deck') return false;
+  return context.canGroup || context.isAnonymous?.(candidate.card.instanceId) === true;
+}
+
+// 拒否の理由を先に、選べるが確かめられなかった理由を次に出す。
+function readCandidateReason({ diagnostic, finding }: DraftCandidate) {
+  const reason = diagnostic ?? finding;
+  return reason ? describeDraftReason(reason) : '';
+}
+
 /**
  * 判定が合う候補を先にし、まとめられる問いでは区別できない候補を枚数付きの 1 行にする。
  * 1 つだけ選ぶ問いでは、名前の分からない枠も、名前・場所・判定が同じなら 1 行にまとめる。
  */
 export function listCandidateRows(question: DraftQuestion, context: RowContext): CandidateRow[] {
   const canGroup = context.canGroup && question.maximum === 1;
-  const ranked = question.candidates.map((candidate, index) => ({ candidate, index }))
+  const ranked = readListedCandidates(question).map((candidate, index) => ({ candidate, index }))
     .sort((left, right) => matchRanks[left.candidate.match ?? 'matches']
       - matchRanks[right.candidate.match ?? 'matches'] || left.index - right.index);
   const rows: (CandidateRow & { count: number; key?: string })[] = [];
   for (const { candidate, index } of ranked) {
     const { text, note } = describeCandidate(candidate, index, question.kind, context);
-    const isAnonymous = question.maximum === 1 && candidate.card !== undefined
-      && context.isAnonymous?.(candidate.card.instanceId) === true;
-    const key = canGroup || isAnonymous ? getGroupKey(candidate, text, note) : undefined;
+    const count = candidate.count ?? 1;
+    const key = canGroupHere(question, candidate, context) ? getGroupKey(candidate, text, note)
+      : undefined;
     const same = key === undefined ? undefined : rows.find(row => row.key === key);
     if (same) {
-      same.count++;
+      same.count += count;
       continue;
     }
-    const reason = candidate.diagnostic ? describeDraftReason(candidate.diagnostic) : '';
-    rows.push({ id: candidate.id, text, note, reason, key, count: 1,
+    rows.push({ id: candidate.id, text, note, reason: readCandidateReason(candidate), key, count,
       zone: candidate.card?.location.zone, isMismatch: candidate.match === 'doesNotMatch' });
   }
   const listed = rows.map(({ count, key, ...row }) => ({ ...row,
-    note: count > 1 ? `${row.note}・${messages.copies(count)}` : row.note }));
+    text: count > 1 ? questionMessages.copiesOf(row.text, count) : row.text }));
   return canGroup ? listed : numberCopies(listed);
 }
 
@@ -154,6 +180,28 @@ export function listSearchRows(question: DraftQuestion, text: string): Candidate
   return (question.search?.(text) ?? []).filter(candidate => !listed.has(candidate.id))
     .map(candidate => ({ id: candidate.id, text: candidate.label ?? '', note: '', reason: '',
       isMismatch: false }));
+}
+
+// 発動するカードを探すゾーンの順。デッキとサイドデッキのカードは候補に出さない。
+const sourceZones: readonly Location['zone'][] = ['hand', 'monster', 'extraMonster', 'spellTrap',
+  'fieldSpell', 'material', 'graveyard', 'banished', 'extra'];
+// ほかのカードを選ぶ問いでは、デッキとサイドデッキを最後に出す。
+const cardZones: readonly Location['zone'][] = [...sourceZones, 'deck', 'side'];
+
+/** ゾーンごとに分けて出すときの、ゾーンの順。ここに無いゾーンの候補は出さない。 */
+export function listZoneOrder(question: DraftQuestion) {
+  return question.kind === 'source' ? sourceZones : cardZones;
+}
+
+/**
+ * 一覧に実際に出る行。ゾーンごとに分けるときは、条件に合う行のうち出すゾーンの行（名前の行は
+ * デッキとして数える）と、条件に合わない行のすべて。
+ */
+export function listDisplayedRows(question: DraftQuestion, rows: readonly CandidateRow[],
+  isByZone: boolean) {
+  if (!isByZone) return rows;
+  const zones = listZoneOrder(question);
+  return rows.filter(row => row.isMismatch || zones.includes(row.zone ?? 'deck'));
 }
 
 // カードを選ぶ問いのうち、候補がいくつものゾーンにまたがるものはゾーンごとに分けて出す。

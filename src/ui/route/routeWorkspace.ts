@@ -9,8 +9,8 @@ import type { MadeOpening } from '../opening/openingWorkspace';
 import { describeDraftReason } from './candidateRows';
 import type { InputField } from './draftAnswers';
 import {
-  advanceForm, backForm, continueResolution, idleForm, inputInForm, searchInForm, selectInForm,
-  startEntry, type DraftContext, type MoveEntry, type MoveForm,
+  advanceForm, backForm, continueResolution, filterInForm, idleForm, inputInForm, searchInForm,
+  selectInForm, startEntry, type DraftContext, type MoveEntry, type MoveForm,
 } from './moveFormState';
 import { routeScreenMessages as messages } from './routeScreenMessages';
 
@@ -38,6 +38,7 @@ export interface RouteWorkspace {
 export type RouteAction =
   | { type: 'start'; entry: MoveEntry }
   | { type: 'select'; ids: readonly string[] } | { type: 'search'; text: string }
+  | { type: 'filter'; text: string }
   | { type: 'input'; field: InputField; value: string }
   /** 1 つの答えを選んで、そのまま次へ進む（「操作の入力を終える」など）。 */
   | { type: 'choose'; id: string }
@@ -123,6 +124,7 @@ export function reduceRoute(route: RouteWorkspace, action: RouteAction): RouteWo
     case 'start': return announce(route, { form: startEntry(context, action.entry) }, 'step');
     case 'select': return { ...route, form: selectInForm(route.form, action.ids) };
     case 'search': return { ...route, form: searchInForm(route.form, action.text) };
+    case 'filter': return { ...route, form: filterInForm(route.form, action.text) };
     case 'input':
       return { ...route, form: inputInForm(route.form, action.field, action.value) };
     case 'choose': return handleAdvance(route, context, selectInForm(route.form, [action.id]));

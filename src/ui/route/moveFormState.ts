@@ -24,7 +24,9 @@ export type MoveForm =
   | { stage: 'manualStart'; selection: readonly string[]; label: string; problem: string }
   | { stage: 'draft'; entry: MoveEntry; draft: MoveDraft; selection: readonly string[];
       /** 名前で探す欄に入力した文字。 */
-      searchText: string; problem: string; inputs: DraftInputs };
+      searchText: string;
+      /** 多い候補を絞り込む欄に入力した文字。問いが変わると空に戻す。 */
+      filterText: string; problem: string; inputs: DraftInputs };
 
 /** 下書きを読み直すのに使うもの。searchCards はカードデータの名前検索。 */
 export interface DraftContext {
@@ -70,7 +72,7 @@ function prepareSelection(question: DraftQuestion | undefined): readonly string[
 
 function startDraft(context: DraftContext, entry: MoveEntry, draft: MoveDraft): MoveForm {
   const selection = prepareSelection(readOpenQuestion(readDraft(context, draft)));
-  return { stage: 'draft', entry, draft, selection, searchText: '', problem: '',
+  return { stage: 'draft', entry, draft, selection, searchText: '', filterText: '', problem: '',
     inputs: emptyInputs };
 }
 
@@ -99,6 +101,12 @@ export function searchInForm(form: MoveForm, text: string): MoveForm {
   return { ...form, searchText: text, problem: '' };
 }
 
+/** 候補を絞り込む欄の文字を変える。選んである候補と、受け付けなかった理由はそのまま残す。 */
+export function filterInForm(form: MoveForm, text: string): MoveForm {
+  if (form.stage !== 'draft') return form;
+  return { ...form, filterText: text };
+}
+
 /** 文字の入力欄を変える。効果の名前は手動処理を始める段にだけある。 */
 export function inputInForm(form: MoveForm, field: InputField, value: string): MoveForm {
   if (form.stage === 'manualStart' && field === 'label') return { ...form, label: value };
@@ -116,7 +124,7 @@ function answerQuestion(context: DraftContext, form: Extract<MoveForm, { stage: 
   const next = readDraft(context, draft);
   if (next.kind === 'refusal') return { ...form, problem: describeDraftReason(next.diagnostic) };
   const selection = prepareSelection(readOpenQuestion(next));
-  return { ...form, draft, selection, searchText: '', problem: '',
+  return { ...form, draft, selection, searchText: '', filterText: '', problem: '',
     inputs: { ...form.inputs, amount: '' } };
 }
 
@@ -152,7 +160,8 @@ export function backForm(context: DraftContext, form: MoveForm): MoveForm {
   if (last) {
     const draft = backMoveDraft(form.draft);
     const searchText = last.kind === 'name' ? restoreSearch(context, draft, last.konamiId) : '';
-    return { ...form, draft, ...restoreAnswer(last, form.inputs), searchText, problem: '' };
+    return { ...form, draft, ...restoreAnswer(last, form.inputs), searchText, filterText: '',
+      problem: '' };
   }
   const { request } = form.draft;
   const manual = readManualRequest(request);
