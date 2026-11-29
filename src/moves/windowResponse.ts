@@ -1,19 +1,13 @@
-import { checkResponseWindow, matchActivationTiming, type EffectDefinition } from '../core';
+import { checkResponseWindow, matchActivationTiming } from '../core';
 import { findDraftCardName, locate, pick, stopDraft, draftProblem } from './draftQuestions';
 import type { DraftAnswer, DraftFrame, DraftRequest, Walk } from './draftTypes';
-import { listDraftEffects } from './effectCandidates';
+import { hasResponseTiming, listDraftEffects } from './effectCandidates';
 import { forkMessages as words } from './forkMessages';
 import { refuseMove } from './moveMessages';
 import { startActionRecording } from './routeSession';
 
 type Request = Extract<DraftRequest, { kind: 'windowResponse' }>;
 type Manual = Extract<DraftRequest, { kind: 'manualActivation' }>;
-
-function hasResponseTiming(effect: EffectDefinition) {
-  const timing = effect.timing.opportunity;
-  const timings = typeof timing === 'string' ? [timing] : timing;
-  return timings.some(value => value === 'linkResponse' || value === 'response');
-}
 
 function* pickOpponentCard(frame: DraftFrame, warned: readonly number[]):
   Walk<Extract<DraftAnswer, { kind: 'name' }>> {

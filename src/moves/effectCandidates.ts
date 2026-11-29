@@ -8,6 +8,13 @@ import { moveMessages, refuseMove } from './moveMessages';
 import type { DraftCandidate, DraftDiagnostic, DraftFrame } from './draftTypes';
 import type { RouteSession, StepContext } from './routeSession';
 
+/** 分岐の候補と警戒する誘発の判定で同じ応答タイミングを使う。 */
+export function hasResponseTiming(effect: EffectDefinition) {
+  const timing = effect.timing.opportunity;
+  const timings = typeof timing === 'string' ? [timing] : timing;
+  return timings.some(value => value === 'linkResponse' || value === 'response');
+}
+
 /** リンクに記録する項目だけを定義から取り出す。 */
 export function pinEffect(reference: EffectReference) {
   const { konamiId, effectKey, revision, printedLabel, domain } = reference;

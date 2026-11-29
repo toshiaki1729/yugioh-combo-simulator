@@ -18,7 +18,8 @@ export interface BookResponsePoint {
 }
 
 /** 表示文と枝名を同じ発動元・印刷番号から作る。 */
-export function describeResponsePoint(session: RouteSession, node: HistoryNode, state: GameState) {
+export function describeResponsePoint(session: Pick<RouteSession, 'catalog' | 'getCard'>,
+  node: HistoryNode, state: GameState) {
   const { lifecycle, clauses } = node.executable;
   let timing: string = words.afterChain;
   if (lifecycle.kind === 'activate') {
@@ -45,7 +46,8 @@ export function describeResponsePoint(session: RouteSession, node: HistoryNode, 
 }
 
 /** 開いている枝だけを一度再生し、各窓で相手が応答できる盤面を順番に返す。 */
-export function listBookResponsePoints(editor: BookEditor,
+export function listBookResponsePoints(editor: Pick<BookEditor, 'book' | 'ref'>
+  & { session: Pick<RouteSession, 'catalog' | 'getCard'> },
   visit?: (point: BookResponsePoint, state: GameState) => void): DecodeResult<BookResponsePoint[]> {
   const { book, ref, session } = editor;
   const points: BookResponsePoint[] = [];

@@ -23,4 +23,6 @@ export { startBookFork, type BookForkRequest } from './bookFork';
 export { getBookBranchName, renameBookBranch, listBookIntroducedCardIds } from './routeBook';
 export { listBookResponsePoints, startWindowForkDraft, type BookResponsePoint }
   from './responsePoints';
+export { listWarnedResponsePoints, queryUnwarnedResponses,
+  type WarnedResponsePoint, type CardResponseAnswer } from './responseWarnings';
 export { undoBookAction, previewBookDeletion, deleteBookBranch } from './bookRemoval';
