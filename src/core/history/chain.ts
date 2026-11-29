@@ -12,10 +12,20 @@ export function getChoiceDeckPlayer(origin: ChoiceDeckOrigin | undefined, index:
 
 /** 選択した時点の節にだけ保存し、未解決のサーチ先を先に決めない。 */
 export type RecordedChoice = { choiceKey: string } & (
-  | { kind: 'cards' | 'targets'; cards: readonly InstanceId[]; fromDeck?: ChoiceDeckOrigin }
+  | { kind: 'cards' | 'targets'; cards: readonly InstanceId[]; fromDeck?: ChoiceDeckOrigin;
+    /** 旧判定の選択を訂正したとき、現行判定にだけ渡す当時の選択元。 */
+    rejudgmentFromDeck?: ChoiceDeckOrigin }
   | { kind: 'option'; optionKey: string }
   | { kind: 'declareName'; konamiId: number }
 );
+
+/** 旧判定で対象の所在を再現するため、復元した選択元は現行判定にだけ渡す。 */
+export function getChoiceForEvaluation(choice: RecordedChoice, intent: 'replay' | 'rejudge') {
+  if (!('cards' in choice) || !choice.rejudgmentFromDeck) return choice;
+  const { rejudgmentFromDeck, ...recorded } = choice;
+  return intent === 'rejudge' ? { ...recorded, fromDeck: recorded.fromDeck ?? rejudgmentFromDeck }
+    : recorded;
+}
 
 /** プレイヤーが記録した効果は、発動元の個体とその手順で識別する。 */
 export type PlayerDescribedEffect = {

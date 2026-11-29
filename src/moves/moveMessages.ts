@@ -51,7 +51,6 @@ export const moveMessages = {
   },
   closeChain: 'チェーンの処理が終わりました。',
   deckSlotUnknown: (name: string) => `デッキに「${name}」の枠が残っているか分かりません。`,
-  deckAbsent: (name: string) => `デッキに「${name}」は残っていません。`,
   assumeDeckIdentity: '「その他」の 1 枚がこのカードだったと仮定して続ける',
   finishDeckSelection: '選んだ枚数で続ける',
   deckRegistrationHint: 'このカードをデッキに登録すると、サーチできます。',

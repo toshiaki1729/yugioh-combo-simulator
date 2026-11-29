@@ -140,8 +140,8 @@ function reduceOperation(state: GameState, operation: RecordedOperation, catalog
 export function applyOperation(state: GameState, operation: RecordedOperation, catalog: Catalog,
   link?: ChainLink, context?: OperationFrame, before = state.cards,
   checksFieldEntry = true, entries?: FieldEntryContext) {
-  const apply = (draft: GameState) => reduceOperation(draft, operation, catalog, link, context,
-    before);
+  const apply = (draft: GameState) => reduceOperation(draft, operation, catalog, link,
+    context, before);
   const movesCard = ['summon', 'move', 'attach', 'detach', 'draw', 'banishTop'];
   if (context && checksFieldEntry && movesCard.includes(operation.kind)) {
     return applyWithFieldEntries(state, before, catalog, context.nodeId, apply, entries);
@@ -197,6 +197,7 @@ function getPreviewEffectLink(state: GameState, context: OperationContext, pendi
 /** 手順内の全操作を適用できた場合だけ、新しい盤面を返す。 */
 export function applyOperations(
   state: GameState, operations: readonly RecordedOperation[], context: OperationContext,
+  prepare?: (draft: GameState, index: number) => OperationFailure | undefined,
 ): OperationResult {
   const draft = { ...state, players: { ...state.players } };
   const operationPath = context.path ?? ['operations'];
@@ -215,7 +216,7 @@ export function applyOperations(
   const entries: FieldEntryContext = { records: [], phase: context.phase };
   let judgment;
   for (const [index, operation] of operations.entries()) {
-    const failure = checkReservedCost(draft, operation, effectLink)
+    const failure = prepare?.(draft, index) ?? checkReservedCost(draft, operation, effectLink)
       ?? applyOperation(draft, operation, context.catalog, link, context, state.cards,
         true, entries);
     const path = [...operationPath, index];

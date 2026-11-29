@@ -6,6 +6,7 @@ export { DEFAULT_COPY_LIMIT } from './deck/deck';
 export type * from './deck/openingRequest';
 export type { OpeningDiagnosticCode } from './deck/openingMessages';
 export type * from './history/chain';
+export { getChoiceDeckPlayer } from './history/chain';
 export { applyNode, type NodeResult } from './history/applyNode';
 export type * from './history/history';
 export { CURRENT_EVALUATOR_VERSION } from './history/history';
@@ -63,6 +64,7 @@ export type { StepCorrection } from './route/revisionPlan';
 export type { RevisionStep } from './route/recheckRevision';
 export { recheckRevision } from './route/recheckRevision';
 export { reviseNode } from './route/revisionPlan';
+export { replayBeforeChoice } from './route/recoverChoiceOrigins';
 export { collectCurrentNodes, collectEditScope } from './route/revisionScope';
 export { routeMessages } from './route/routeMessages';
 export { createRouteArchive } from './archive/createRouteArchive';
@@ -117,3 +119,10 @@ export { decodeGameState, decodePlayerState } from './state/decodeGameState';
 export {
   createInitialState, FIRST_TURN, NORMAL_SUMMONS_PER_TURN, STARTING_LIFE_POINTS, startOpening,
 } from './state/initialState';
+export { getSelectionSlots } from './state/confirmDeckSelection';
+export { collectReferencedInstances } from './state/deckCopyExchange';
+export { prepareRecordedOperands } from './history/applyPremises';
+export { confirmOperationOperands } from './history/deckSelectionOrigins';
+export { getDeckOperands } from './operations/operations';
+export { failAbsentDeckCard } from './state/queryDeckPresence';
+export { bindChoiceInstances } from './state/deckCopyExchange';

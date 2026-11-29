@@ -1,3 +1,4 @@
+import type { ChainLink } from './chain';
 import type { Catalog, EffectClause, EffectDefinition, EffectReference }
   from '../catalog/definitions';
 import { findEffectDefinition } from '../operations/effectPlacement';
@@ -84,4 +85,19 @@ export function finishFieldEntries(state: GameState, before: GameState['cards'],
     return failNode('definition-pin-mismatch', node.id, ['fieldEntryOccurrences']);
   }
   return { ok: true, node } as const;
+}
+
+/** 場に出た個体が、記録された制約の発動元と一致するかを確かめる。 */
+export function checkRestrictionSource(state: GameState,
+  operation: ClauseOutcome['operations'][number],
+  clause: ClauseOutcome, link: ChainLink | undefined, node: ExecutableNode,
+  path: (string | number)[]) {
+  if (operation.kind !== 'applyRestriction'
+    || operation.restriction.definition.starts !== 'fieldEntry') return;
+  const source = operation.restriction.source;
+  const identity = state.cards.find(card => card.instanceId === source.instanceId)?.identity;
+  const ref = clause.effect ?? link?.effect;
+  if (ref && identity?.kind === 'known' && ref.konamiId !== identity.konamiId) {
+    return failNode('source-mismatch', node.id, path, source.instanceId, clause.clauseKey);
+  }
 }

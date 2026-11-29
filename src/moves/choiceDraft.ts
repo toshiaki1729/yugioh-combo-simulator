@@ -79,7 +79,8 @@ function getAlternativeQuestion(frame: DraftFrame, origin: ChoiceDraftOrigin, q:
     && (!row.diagnostic || row.diagnostic.status === '情報不足')
     && !(cost && row.card?.location.zone === 'hand' && checkReservedInstance(frame.state,
       row.card.instanceId, [], 'reserved-hand-cost'))).map(row =>
-    row.diagnostic ? { ...row, finding: row.diagnostic, diagnostic: undefined } : row);
+    row.diagnostic && !['deck-selection-unknown', 'deck-presence-unknown'].includes(
+      row.diagnostic.code) ? { ...row, finding: row.diagnostic, diagnostic: undefined } : row);
   const count = candidates.length;
   const hasNewMember = q.maximum > 0 && candidates.some(candidate => !old.includes(candidate.id));
   const canResize = q.minimum < old.length || Math.min(count, q.maximum) > old.length;

@@ -1,6 +1,7 @@
 import type { Catalog, EffectReference } from '../catalog/definitions';
 import type { RecordPath } from '../decoding/decoder';
 import type { ClauseOutcome, ExecutableNode, LifecyclePoint } from '../history/history';
+import { getChoiceForEvaluation } from '../history/chain';
 import { CURRENT_EVALUATOR_VERSION } from '../history/history';
 import { failNode } from '../history/historyMessages';
 import type { Judgment } from '../judgment/judgment';
@@ -83,6 +84,7 @@ export function rebindDefinitions(node: ExecutableNode, catalog: Catalog,
     usageTransitions: node.usageTransitions.map((row, i) => ({ ...row,
       effect: resolve(row.effect, ['usageTransitions', i, 'effect']) })),
     clauses: node.clauses.map((row, i) => ({ ...row,
+      choices: row.choices.map(choice => getChoiceForEvaluation(choice, 'rejudge')),
       ...(row.effect && { effect: resolve(row.effect, ['clauses', i, 'effect']) }),
       operations: row.operations.map((op, j) =>
         rebindOperation(op, ['clauses', i, 'operations', j], resolve)) })),

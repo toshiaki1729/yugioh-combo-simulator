@@ -1,4 +1,6 @@
-import type { Catalog } from '../catalog/definitions';
+import { bindChoiceInstances } from '../state/deckCopyExchange';
+import { confirmOperationOperands, resolveChoiceDeckOrigin } from './deckSelectionOrigins';
+import type { Catalog, EffectClause } from '../catalog/definitions';
 import { matchCardAttributes } from '../state/cardProperties';
 import type { CardAttributes, CardIdentity } from '../state/cards';
 import { getCandidates } from '../state/instanceAssignments';
@@ -98,10 +100,11 @@ export function applyPremises(state: GameState, node: ExecutableNode, catalog: C
       if (!usesResponseRules(node.versions.evaluator)) {
         return failNode('premise-unsupported', node.id, path);
       }
-      if (premise.selection && !locateDeckIdentitySelection(node, premise)) {
+      const use = locateDeckIdentitySelection(node, premise);
+      if (premise.selection && !use) {
         return failNode('deck-identity-invalid', node.id, path, premise.instanceId);
       }
-      if (premise.selection?.choiceKey !== undefined) continue;
+      if (premise.selection?.choiceKey !== undefined || use?.offset !== undefined) continue;
       const next = assumeDeckIdentity(state, premise, catalog);
       if (!next) return failNode('deck-identity-invalid', node.id, path, premise.instanceId);
       Object.assign(state, next);
@@ -130,9 +133,19 @@ export function applyPremises(state: GameState, node: ExecutableNode, catalog: C
 
 /** 入力時と同じく、登録済みの個体を先に確かめ、不足分にはその選択の仮定を適用する。 */
 export function applyRecordedDeckChoice(state: GameState, node: ExecutableNode, index: number,
-  position: number, catalog: Catalog, alreadyApplied: readonly BranchPremise[] = []) {
+  position: number, catalog: Catalog, alreadyApplied: readonly BranchPremise[] = [],
+  definition?: EffectClause, allowInference = !node.revisionOf, recordOrigin = false) {
   const clause = node.clauses[index];
-  const choice = clause.choices[position];
+  const recorded = clause.choices[position];
+  const path = ['clauses', index, 'choices', position];
+  if (recordOrigin && !definition && 'cards' in recorded) {
+    const missing = recorded.cards.find(id => !hasRecordedInstance(state, id));
+    if (missing) return failNode('history-card-missing', node.id, path, missing, clause.clauseKey);
+  }
+  const origin = resolveChoiceDeckOrigin(state, recorded, clause, node.actor,
+    definition, allowInference, recordOrigin);
+  if (!origin.ok) return locateFailure(origin, node, clause, path);
+  const { choice } = origin;
   const premises = node.premises.flatMap(premise => {
     if (premise.kind !== 'assumeDeckIdentity' || premise.selection?.choiceKey !== choice.choiceKey
       || premise.selection.clauseKey !== clause.clauseKey) return [];
@@ -147,7 +160,7 @@ export function applyRecordedDeckChoice(state: GameState, node: ExecutableNode, 
   }
   const confirmed = confirmRecordedDeckChoices(state, [registered], catalog, node.actor);
   if (!confirmed.ok) {
-    return locateFailure(confirmed, node, clause, ['clauses', index, 'choices', position]);
+    return locateFailure(confirmed, node, clause, path);
   }
   state = confirmed.value;
   for (const premise of premises) {
@@ -159,5 +172,33 @@ export function applyRecordedDeckChoice(state: GameState, node: ExecutableNode, 
     }
     state = next;
   }
-  return { ok: true, value: state, premises } as const;
+  if (premises.length) {
+    const selected = confirmRecordedDeckChoices(state, [choice], catalog, node.actor);
+    if (!selected.ok) return locateFailure(selected, node, clause, path);
+    state = selected.value;
+  }
+  if ('cards' in choice) state = bindChoiceInstances(state, choice.cards);
+  return { ok: true, value: state, premises, resolvedChoice: choice,
+    choice: origin.needsOrigin ? choice : clause.choices[position] } as const;
+}
+
+/** 元個体を指定する操作に結び付いた仮定は、それより前の抽選や選択に使わない。 */
+export function prepareRecordedOperands(state: GameState, node: ExecutableNode, index: number,
+  offset: number, catalog: Catalog) {
+  const premises = [];
+  for (const [i, premise] of node.premises.entries()) {
+    if (premise.kind !== 'assumeDeckIdentity'
+      || premise.selection?.choiceKey !== undefined) continue;
+    const use = locateDeckIdentitySelection(node, premise);
+    if (use?.index !== index || use.offset !== offset) continue;
+    const next = assumeDeckIdentity(state, premise, catalog);
+    if (!next) {
+      return failNode('deck-identity-invalid', node.id, ['premises', i], premise.instanceId);
+    }
+    state = next;
+    premises.push(premise);
+  }
+  const result = confirmOperationOperands(state, node.clauses[index].operations[offset],
+    catalog, node.actor);
+  return result.ok ? { ...result, premises } : result;
 }

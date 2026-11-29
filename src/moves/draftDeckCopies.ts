@@ -1,4 +1,4 @@
-import { confirmDeckSelection, listDeckIdentityCandidates, queryDeckPresence,
+import { confirmDeckSelection, failAbsentDeckCard, listDeckIdentityCandidates, queryDeckPresence,
   type ChoiceDeckOrigin, type InstanceId, type Player } from '../core';
 import { draftProblem, findDraftCardName, pick, stopDraft } from './draftQuestions';
 import type { DraftDiagnostic, DraftFrame, Walk } from './draftTypes';
@@ -20,8 +20,8 @@ export function getDeckPresenceProblem(frame: DraftFrame & { actor: Player }, ko
     return { ...result.diagnostic, status: result.status,
       reason: result.diagnostic.reason + (registered ? '' : moveMessages.deckRegistrationHint) };
   }
-  return { code: 'deck-card-absent', status: '条件を満たさない',
-    detail: String(konamiId), path: ['players', player], reason: moveMessages.deckAbsent(name) };
+  const absent = failAbsentDeckCard(player, konamiId, name);
+  return { ...absent.diagnostic, status: absent.status };
 }
 
 type OriginKind = 'cards' | 'operand' | 'targets';
@@ -37,12 +37,12 @@ export function* pickRegisteredCopies(frame: SelectorFrame, kind: OriginKind, ro
   let remaining = rows;
   while (remaining.length && cards.length < maximum) {
     let allCertain = true;
-    const candidates = remaining.filter(row => {
+    const candidates = remaining.map(row => {
       const result = confirmDeckSelection(frame.state, player, [row.id], catalog, frame.actor);
-      if (result.ok && result.value !== frame.state) allCertain = false;
-      return result.ok;
+      if (!result.ok || result.value !== frame.state) allCertain = false;
+      return result.ok ? row : { ...row, diagnostic: { ...result.diagnostic,
+        status: result.status } };
     });
-    if (!candidates.length) break;
     const pickTogether = allCertain || player !== 'self'
       || !listDeckIdentityCandidates(frame.state, konamiId, frame.session.catalog).length;
     const limit = pickTogether ? Math.min(maximum - cards.length, candidates.length) : 1;
@@ -66,7 +66,7 @@ export function* pickRegisteredCopies(frame: SelectorFrame, kind: OriginKind, ro
   if (!cards.length && minimum > 0) {
     return yield* stopDraft(draftProblem(frame, 'draft-no-candidate'));
   }
-  return { cards, ...(frame.state !== initial && { fromDeck: player }) };
+  return { cards, fromDeck: player };
 }
 
 /** デッキの元個体を選んだ入力と、記録に残す所在。 */

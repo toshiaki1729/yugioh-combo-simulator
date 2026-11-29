@@ -46,6 +46,8 @@ export interface GameState {
   identitySources?: readonly CardInstance[];
   /** 場を離れた個体の古い参照が、再登場した個体を指さないようにする。 */
   retiredOccurrences?: readonly OccurrenceId[];
+  /** 手順の処理中だけ保持する選択。手順を確定した盤面には残さない。 */
+  boundChoiceInstances?: readonly InstanceId[];
   reserved: readonly InstanceId[];
   chain: ChainState | null;
   window: ResponseWindow | null;

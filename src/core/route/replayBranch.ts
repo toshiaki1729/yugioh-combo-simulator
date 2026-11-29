@@ -133,7 +133,7 @@ export function forkBranch(archive: ReadArchive, source: BranchReference, next: 
     const bound = bindRecordedChoice(archive, branch, path[index], state, catalog, result.value.at);
     if (!bound.ok) return bound;
     const resolving = findResolvingLink(state, path[index]);
-    if (!matchesChoicePrefix(path[index], alternative, point, catalog, resolving?.link)) {
+    if (!matchesChoicePrefix(path[index], alternative, point, catalog, resolving?.link, state)) {
       return failRoute('fork-point-invalid', [...at, 'alternative'], alternative.id);
     }
     const match = locateChoice(path[index], point)!;

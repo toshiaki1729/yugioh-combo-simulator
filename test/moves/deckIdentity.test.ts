@@ -147,6 +147,32 @@ it('rechecks an earlier choice before using a later choice’s explicit premise 
   expect(opened.session.state.assumptions).toEqual([]);
 });
 
+it('refuses a named deck target whose identity is established only by the next choice', () => {
+  const namedDeck = { ...deck, konamiIds: [target] };
+  const choices = [{ ...selectorChoice('first', namedDeck), kind: 'targets' as const },
+    selectorChoice('second', namedDeck)];
+  const route = withEffects(partial(), definition([clause('pick', { kind: 'choose' }, { choices })]));
+  const draft = activating(route);
+  const answers = [select(question(route, draft).candidates[0].id), named(target), accept, named(target)];
+  const result = commitMoveDraft(route, { ...draft, answers }, db.search);
+  if (result.kind !== 'complete') throw Error(JSON.stringify(result.kind === 'refusal' ? result.diagnostic : result.question));
+  const original = result.session.nodes[0].executable;
+  const premise = original.premises[0];
+  if (premise.kind !== 'assumeDeckIdentity') throw Error('Expected the first choice to name an unknown copy');
+  const row = original.clauses[0];
+  const wrongDeck = { ...original, clauses: [{ ...row, choices: row.choices.map((choice, i) =>
+    i === 0 ? { ...choice, fromDeck: 'opponent' as const } : choice) }] };
+  expect(applyNode(route.state, wrongDeck, result.session.catalog, 'commit')).toMatchObject({
+    ok: false, diagnostic: { code: 'instance-not-in-origin' },
+  });
+  const delayed = { ...original, premises: [{ ...premise, selection: { clauseKey: 'pick', choiceKey: 'second' } }] };
+  for (const intent of ['commit', 'replay'] as const) {
+    expect(applyNode(route.state, delayed, result.session.catalog, intent)).toMatchObject({
+      ok: false, status: '情報不足', diagnostic: { path: ['clauses', 0, 'choices', 0, 'cards', 0] },
+    });
+  }
+});
+
 it('records only the deck original in a direct choice targeting both the hand and the deck', () => {
   const selector = { side: 'actor', zones: ['hand', 'deck'], konamiIds: [target, 90002] } as const;
   const choice = { ...selectorChoice('pair', selector, 2), kind: 'targets' as const, minimum: 2 };
@@ -727,4 +753,36 @@ it('preserves recorded premise order across a fork with choice-bound and entry p
   expect(child.session.nodes[0].executable.premises).toEqual(node.premises);
   const archive = valueOf(readArchive(valueOf(getBookArchive(child.editor.book))));
   expect(valueOf(replayBranch(archive, child.editor.ref, parent.session.catalog)).state).toEqual(child.session.state);
+});
+
+it('applies a reveal operand’s explicit identity premise at the reveal and replays it', () => {
+  const session = withEffects(partial(), definition([clause('show',
+    { kind: 'reveal', selector: { ...deck, konamiIds: [target] }, recipient: 'other' })]));
+  const draft = activating(session);
+  const effect = select(question(session, draft).candidates[0].id);
+  expect(readMoveDraft(session, { ...draft, answers: [effect, named(target)] }, db.search)).toMatchObject({
+    kind: 'refusal', continuation: { candidates: [{ id: 'assumeDeckIdentity' }] } });
+  const result = commitMoveDraft(session, { ...draft, answers: [effect, named(target), accept] }, db.search);
+  if (result.kind !== 'complete') throw Error(JSON.stringify(result));
+  const node = result.session.nodes.at(-1)!.executable;
+  expect(node.premises).toMatchObject([{ kind: 'assumeDeckIdentity', selection: { clauseKey: 'show' } }]);
+  expect(node.clauses[0].operations).toMatchObject([{ kind: 'reveal', toPlayer: 'opponent' }]);
+  expect(valueOf(applyNode(session.state, node, result.session.catalog, 'replay'))).toEqual(result.session.state);
+});
+
+it('offers the anonymous opening slot for an unrestricted deck choice', () => {
+  const session = withEffects(partial(1), definition([clause('pick', { kind: 'choose' },
+    { choices: [selectorChoice('any', deck)] })]));
+  const slot = session.opening.remaining.main[0].instanceId;
+  const initial = activating(session);
+  const answers = [select(question(session, initial).candidates[0].id)];
+  expect(question(session, { ...initial, answers }, db.search).candidates.map(row => row.id)).toContain(slot);
+  const result = commitMoveDraft(session, { ...initial, answers: [...answers, select(slot)] }, db.search);
+  if (result.kind !== 'complete') throw Error(result.kind);
+  expect(result.session.nodes.at(-1)!.historical.judgment.status).toBe('合法');
+  expect(result.session.nodes.at(-1)!.executable.premises).toEqual([]);
+  expect(result.session.state.cards.find(card => card.instanceId === slot)?.identity).toEqual({ kind: 'anonymous', attributes: {} });
+  expect(result.session.state.layouts).toEqual(session.state.layouts);
+  const archive = valueOf(readArchive(valueOf(getRouteArchive(result.session))));
+  expect(valueOf(replayBranch(archive, archive.index.branches[0], session.catalog)).state).toEqual(result.session.state);
 });

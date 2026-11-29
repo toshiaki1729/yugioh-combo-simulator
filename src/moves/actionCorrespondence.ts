@@ -1,7 +1,6 @@
-import { collectCurrentNodes, collectEditScope, matchesRecord, refuseRecord, reviseNode,
-  type Diagnostic, type ExecutableNode, type HistoryNode, type InstanceId, type NodeId,
-  type OccurrenceId,
-  type ResponseWindow,
+import { collectCurrentNodes, collectEditScope, matchesRecord, refuseRecord, replayBeforeChoice,
+  reviseNode, type Diagnostic, type ExecutableNode, type HistoryNode, type InstanceId, type NodeId,
+  type OccurrenceId, type ResponseWindow,
 } from '../core';
 import { readBookArchive } from './bookArchive';
 import type { ActionEdit } from './actionEdit';
@@ -98,6 +97,7 @@ export function matchActionSequence(edit: ActionEdit, records: readonly HistoryN
   const branches = read.value.branches.flatMap(row =>
     row.ok && book.heads[row.value.id] === row.value.revision ? [row.value] : []);
   const current = collectCurrentNodes(nodes, branches);
+  const readState = (id: NodeId) => replayBeforeChoice(read.value, id, session.catalog);
   const counterparts = new Map<NodeId, NodeId>();
   const sources = new Map<NodeId, NodeId>();
   const merged = new Map<NodeId, ExecutableNode>();
@@ -115,7 +115,7 @@ export function matchActionSequence(edit: ActionEdit, records: readonly HistoryN
   for (const id of changed) {
     const original = nodes.get(id)!;
     const related = collectEditScope(nodes, current, original, { kind: 'insertBefore',
-      target: id, node: original }, session.catalog);
+      target: id, node: original }, session.catalog, readState);
     if (!related.ok) return related;
     related.value.sources.forEach((source, other) => sources.set(other, source));
     for (const other of related.value.updates.keys()) counterparts.set(other, id);
@@ -137,7 +137,7 @@ export function matchActionSequence(edit: ActionEdit, records: readonly HistoryN
     });
     const local = reviseNode(next, new Map([[next.id, id]]), original.parentId, undefined);
     const update = collectEditScope(nodes, current, original, { kind: 'replace', node: local },
-      session.catalog);
+      session.catalog, readState);
     if (!update.ok) related.value.updates.forEach((_, other) => unavailable.add(other));
     else update.value.updates.forEach((node, other) => {
       if (id !== other) merged.set(other, node);

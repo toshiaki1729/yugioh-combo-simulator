@@ -1,6 +1,5 @@
-import { confirmDeckSelection, getCandidates, getLayouts, matchCardAttributes, matchInstances,
+import { confirmDeckSelection, getCandidates,
   type GameState, type InstanceId, type Player, type Selector } from '../core';
-import { getBoardCardName } from './board';
 import { readSide } from './draftPlacement';
 import { draftProblem, pick, readSelection, stopDraft } from './draftQuestions';
 import type { DraftCandidate, DraftFrame, Walk } from './draftTypes';
@@ -8,7 +7,6 @@ import { checkDraftSelector, listSelectorCandidates, type SelectorFrame } from '
 import { getDeckPresenceProblem, pickRegisteredCopies, type DeckSelection, type OriginKind,
   type Row } from './draftDeckCopies';
 import { getDeckSearchCatalog, offerDeckIdentity } from './draftDeckIdentity';
-import { moveMessages } from './moveMessages';
 
 function isNameSearch(frame: SelectorFrame, selector: Selector) {
   return frame.legend.destination === 'hand' || !!selector.konamiIds?.length
@@ -20,42 +18,13 @@ function isCurrentSlot(state: GameState, id: InstanceId) {
     row.instanceId === id);
 }
 
-/** 名前で選んだ後も、移動直前にデッキから失われていないかを確かめる。 */
-export function* checkDeckPresence(frame: DraftFrame & { actor: Player }, konamiId: number,
-  player: Player, instanceId?: InstanceId): Walk<void> {
-  const assumed = frame.identityPremises.some(premise => premise.instanceId === instanceId);
-  const viewer = assumed ? { ...frame, actor: 'self' as const } : frame;
-  const problem = getDeckPresenceProblem(viewer, konamiId, player);
-  if (problem) return yield* stopDraft(problem);
-}
-
-/** 名前のない登録枠は、同じ既知属性の枠がすべてデッキ外にあり得るかで確かめる。 */
+/** 名前を決めない枠も元個体も、記録時と同じ所在の照合を使う。 */
 export function* checkSearchOrigin(frame: DraftFrame & { actor: Player },
   card: Pick<Origin, 'instanceId' | 'location' | 'identity'>): Walk<void> {
-  const { identity, location } = card;
-  if (location.zone !== 'deck' || isCurrentSlot(frame.state, card.instanceId)) return;
-  if (identity.kind === 'known') {
-    yield* checkDeckPresence(frame, identity.konamiId, location.player, card.instanceId);
-    return;
-  }
-  if (identity.kind !== 'anonymous') return yield* stopDraft(draftProblem(frame,
-    'draft-answer-invalid'));
-  const { state, actor, session } = frame;
-  const copies = (state.identitySources ?? state.cards).filter(row => row.identity.kind
-    === 'anonymous' && matchCardAttributes(row.identity, identity.attributes, session.catalog)
-    && matchCardAttributes(identity, row.identity.attributes, session.catalog));
-  const ids = new Set(copies.map(row => row.instanceId));
-  const layouts = state.limitedViews?.includes(actor)
-    ? [state.cards.map(slot => getCandidates(slot, actor))]
-    : getLayouts(state, actor).map(layout => layout.domains);
-  const mayBeAbsent = layouts.some(domains => matchInstances(domains.map((candidates, i) => {
-    const slot = state.cards[i].location;
-    return slot.zone === 'deck' && slot.player === location.player
-      ? candidates.filter(id => !ids.has(id)) : candidates;
-  })));
-  if (mayBeAbsent) return yield* stopDraft({ code: 'deck-presence-unknown', status: '情報不足',
-    path: ['players', location.player], detail: card.instanceId,
-    reason: moveMessages.deckSlotUnknown(getBoardCardName(session, identity)) });
+  if (card.location.zone !== 'deck') return;
+  const result = confirmDeckSelection(frame.state, card.location.player, [card.instanceId],
+    frame.session.catalog, frame.actor);
+  if (!result.ok) return yield* stopDraft({ ...result.diagnostic, status: result.status });
 }
 
 /** 不明のドロー後も、デッキにあり得る元の個体を名前と所在の組で指定できる。 */
@@ -69,7 +38,8 @@ export function listSearchOrigins(frame: SelectorFrame, selector: Selector) {
     const { location } = slot;
     if (location.zone !== 'deck' || (selector.side !== 'either'
       && (location.player === actor) !== (selector.side === 'actor'))) continue;
-    if (canSelectSlot && (frame.legend.byHand || !origins.has(slot.instanceId))
+    const isAnonymousSlot = slot.identity.kind === 'anonymous' || !origins.has(slot.instanceId);
+    if (canSelectSlot && (frame.legend.byHand || isAnonymousSlot)
       && !checkDraftSelector(frame, selector, slot)) {
       copies.set(slot.instanceId, slot);
     }
@@ -110,6 +80,10 @@ function* chooseNamedCopies(frame: SelectorFrame, selector: Selector, kind: Orig
       && location.zone === 'deck' && location.player === player
       && !isCurrentSlot(frame.state, row.id);
   });
+  if (kind === 'operand' && frame.legend.action === 'reveal' && copies.length) {
+    const selected = copies.length === 1 ? copies : yield* pick(frame, kind, copies);
+    return { cards: selected.map(row => row.id) };
+  }
   let result: DeckSelection = { cards: [] };
   if (!problem) {
     result = yield* pickRegisteredCopies(frame, kind, copies, player, konamiId, minimum, maximum);
@@ -128,23 +102,18 @@ function* chooseNamedCopies(frame: SelectorFrame, selector: Selector, kind: Orig
   }
   if (!selected.length && problem) return yield* stopDraft(problem);
   if (selected.length < minimum) return yield* stopDraft(draftProblem(frame, 'draft-no-candidate'));
-  return result;
+  return { cards: selected, fromDeck: player };
 }
 
 function* confirmDirectSelection(frame: SelectorFrame,
   selected: readonly Origin[]): Walk<DeckSelection> {
   const cards = selected.map(card => card.instanceId);
-  for (const card of selected) yield* checkSearchOrigin(frame, card);
-  const players = selected.map(({ instanceId, location, identity }) =>
-    location.zone === 'deck' && identity.kind === 'known' && !isCurrentSlot(frame.state, instanceId)
-      ? location.player : null);
-  if (!players.some(player => player !== null)) return { cards };
+  const players = selected.map(({ location }) => location.zone === 'deck' ? location.player : null);
   const first = players[0];
   const fromDeck = first && players.every(player => player === first) ? first : players;
   const result = confirmDeckSelection(frame.state, fromDeck, cards, frame.session.catalog,
     frame.actor);
   if (!result.ok) return yield* stopDraft({ ...result.diagnostic, status: result.status });
-  if (result.value === frame.state) return { cards };
   frame.state = result.value;
   return { cards, fromDeck };
 }
@@ -159,8 +128,9 @@ export function* pickDeckCards(frame: SelectorFrame, selector: Selector,
   const rows = listSelectorCandidates(frame, selector, [...origins.values()]).filter(row => {
     const card = origins.get(row.id)!;
     if (hasBoardSlots) return true;
-    if (card.location.zone === 'deck' && isCurrentSlot(frame.state, row.id)) {
-      if (!selector.attributes && !subjectSelector?.attributes) return false;
+    const isUnnamedSlot = card.identity.kind === 'anonymous' && !needsName;
+    if (card.location.zone === 'deck' && (isUnnamedSlot || isCurrentSlot(frame.state, row.id))) {
+      if (needsName || row.diagnostic) return false;
       return !subjectSelector || (!isNameSearch(frame, subjectSelector)
         && !checkDraftSelector(frame, subjectSelector, card));
     }
@@ -185,7 +155,14 @@ export function* pickDeckCards(frame: SelectorFrame, selector: Selector,
     && frame.legend.choiceKey === fork.choice.choiceKey;
   const byName = !replacesChoice && (!!search || selector.zones.length > 1)
     && maximum === 1 && minimum === 1;
-  const candidates = byName ? [...names.values(), ...direct] : rows;
+  const candidates = byName ? [...names.values(), ...direct] : rows.map(row => {
+    const { location } = origins.get(row.id)!;
+    if (!replacesChoice || row.diagnostic || location.zone !== 'deck') return row;
+    const checked = confirmDeckSelection(frame.state, location.player, [row.id],
+      frame.session.catalog, frame.actor);
+    return checked.ok ? row : { ...row, diagnostic: { ...checked.diagnostic,
+      status: checked.status } };
+  });
   const answer = yield { ...frame.legend, kind: byName && !direct.length ? 'searchName' : kind,
     minimum, maximum, candidates, names: [...names.values()],
     ...(search && { search: (text: string) => search(text).map(named) }) };
@@ -194,5 +171,8 @@ export function* pickDeckCards(frame: SelectorFrame, selector: Selector,
       minimum, maximum, subjectSelector);
   }
   const selected = yield* readSelection(frame, answer, byName ? direct : rows, minimum, maximum);
+  if (kind === 'operand' && frame.legend.action === 'reveal') {
+    return { cards: selected.map(row => row.id) };
+  }
   return yield* confirmDirectSelection(frame, selected.map(row => origins.get(row.id)!));
 }

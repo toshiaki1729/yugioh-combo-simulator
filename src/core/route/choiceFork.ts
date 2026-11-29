@@ -1,7 +1,8 @@
+import { evaluateNode } from '../history/applyNode';
 import { matchesRecord } from '../decoding/recordEquality';
 import { getSharedChoicePremises } from './deckIdentitySelection';
 import { getBindingDefinitions, getClauseReferences } from '../history/bindingReferences';
-import type { ChainLink } from '../history/chain';
+import { getChoiceForEvaluation, type ChainLink } from '../history/chain';
 import type { ClauseOutcome, ExecutableNode } from '../history/history';
 import type { ChoiceOrigin } from './route';
 import type { GameState } from '../state/gameState';
@@ -139,8 +140,10 @@ function readChoicePrefix(node: ExecutableNode, point: ChoiceOrigin, comparePins
   const match = locateChoice(node, point);
   if (!match) return;
   const { clause, choice, index, position } = match;
-  const clauses = node.clauses.slice(0, index).map(row =>
-    rebindChoiceClause(row, node.id, point.nodeId));
+  const sharedChoices = (choices: ClauseOutcome['choices']) =>
+    choices.map(choice => getChoiceForEvaluation(choice, 'rejudge'));
+  const clauses = node.clauses.slice(0, index).map(row => ({
+    ...rebindChoiceClause(row, node.id, point.nodeId), choices: sharedChoices(row.choices) }));
   const { governing, shared } = getChoicePins(node, index, catalog, resolvingLink);
   // 本体と後続の節が同じ版を挙げた場合、版一覧に何回現れても本体は一つ。
   const isGoverning = (pin: EffectReference) => matchesRecord(pin, governing);
@@ -148,16 +151,47 @@ function readChoicePrefix(node: ExecutableNode, point: ChoiceOrigin, comparePins
     otherPins: shared.filter(pin => !isGoverning(pin)) };
   return { context: readChoiceContext(node, index, position), clauses, governing, definitions,
     clauseKey: clause.clauseKey, phase: clause.phase, effect: clause.effect, kind: choice.kind,
-    choices: clause.choices.slice(0, position) };
+    choices: sharedChoices(clause.choices.slice(0, position)) };
 }
+
+// 旧記録との表現差だけを取り除く。選択元を復元できないカードはそのまま照合する。
+function recoverPrefixOrigins(state: GameState, node: ExecutableNode, point: ChoiceOrigin,
+  catalog: Catalog) {
+  const boundary = locateChoice(node, point);
+  if (!boundary) return node;
+  const clauses = [...node.clauses];
+  evaluateNode(state, node, catalog, 'replay', undefined, undefined, (index, position, choice) => {
+    if (index > boundary.index || (index === boundary.index && position >= boundary.position)
+      || !choice || !('cards' in choice) || !choice.fromDeck) return;
+    const clause = clauses[index];
+    const choices = [...clause.choices];
+    choices[position] = choice;
+    clauses[index] = { ...clause, choices };
+  });
+  return { ...node, clauses };
+}
+
+/** 訂正の範囲を調べるときは、選択元の表記が異なる場合だけ盤面を再生する。 */
+export type ChoiceStateReader = (id: NodeId) => GameState | undefined;
 
 /** 選択より前の節の結果と、同じ節で先に決めた選択をそのまま引き継ぐ。 */
 export function matchesChoicePrefix(original: ExecutableNode, alternative: ExecutableNode,
-  point: ChoiceOrigin, catalog: Catalog, resolvingLink?: ChainLink) {
+  point: ChoiceOrigin, catalog: Catalog, resolvingLink?: ChainLink,
+  originalState?: GameState | ChoiceStateReader) {
   // 同じ版一覧を残した旧形式では、使わなくなった後続の版もそのまま許容する。
   const comparePins = !matchesRecord(original.versions.definitions,
     alternative.versions.definitions);
-  const before = readChoicePrefix(original, point, comparePins, catalog, resolvingLink);
-  return !!before && matchesRecord(before,
-    readChoicePrefix(alternative, point, comparePins, catalog, resolvingLink));
+  const prefix = (node: ExecutableNode) =>
+    readChoicePrefix(node, point, comparePins, catalog, resolvingLink);
+  const before = prefix(original);
+  const after = prefix(alternative);
+  if (!before || !after) return false;
+  if (matchesRecord(before, after)) return true;
+  const hasOrigin = [before, after].some(row => [...row.choices,
+    ...row.clauses.flatMap(clause => clause.choices)].some(choice =>
+    'cards' in choice && choice.fromDeck));
+  if (!hasOrigin) return false;
+  const state = typeof originalState === 'function' ? originalState(original.id) : originalState;
+  return !!state && matchesRecord(prefix(recoverPrefixOrigins(state, original, point, catalog)),
+    prefix(recoverPrefixOrigins(state, alternative, point, catalog)));
 }

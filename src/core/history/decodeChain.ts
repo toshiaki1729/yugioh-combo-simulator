@@ -16,7 +16,8 @@ import { decodeFieldOccurrence, decodeFieldPlacement, decodeLocatedCard }
 const deckPlayers = array(nullable(player));
 const deckOrigin: Decoder<ChoiceDeckOrigin> = (input, path) =>
   Array.isArray(input) ? deckPlayers(input, path) : player(input, path);
-const selected = { cards: array(instanceId), fromDeck: optional(deckOrigin) };
+const selected = { cards: array(instanceId), fromDeck: optional(deckOrigin),
+  rejudgmentFromDeck: optional(deckOrigin) };
 /** カード・対象・選択肢・宣言の記録を区別する。 */
 const readRecordedChoice: Decoder<RecordedChoice> = variants('kind', { choiceKey: readString }, {
   cards: selected, targets: selected, option: { optionKey: readString },
@@ -25,13 +26,14 @@ const readRecordedChoice: Decoder<RecordedChoice> = variants('kind', { choiceKey
 const decodeRecordedChoice: Decoder<RecordedChoice> = (input, path = []) => {
   const result = readRecordedChoice(input, path);
   if (!result.ok || !('cards' in result.value)) return result;
-  const { cards, fromDeck } = result.value;
-  if (!fromDeck || typeof fromDeck === 'string') return result;
-  if (fromDeck.length < cards.length) {
-    return fail('missing-entry', [...path, 'fromDeck', fromDeck.length], cards[fromDeck.length]);
-  }
-  if (fromDeck.length > cards.length) {
-    return fail('unexpected-field', [...path, 'fromDeck', cards.length]);
+  const { cards } = result.value;
+  for (const key of ['fromDeck', 'rejudgmentFromDeck'] as const) {
+    const origin = result.value[key];
+    if (!origin || typeof origin === 'string') continue;
+    if (origin.length < cards.length) {
+      return fail('missing-entry', [...path, key, origin.length], cards[origin.length]);
+    }
+    if (origin.length > cards.length) return fail('unexpected-field', [...path, key, cards.length]);
   }
   return result;
 };

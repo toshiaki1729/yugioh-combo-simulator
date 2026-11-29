@@ -4,7 +4,7 @@ import type { NodeId } from '../identifiers';
 import type { Catalog } from '../catalog/definitions';
 import type { ChainLink } from '../history/chain';
 import { getChoicePins, locateChoice, locateChoiceCounterparts, matchesChoicePrefix,
-  rebindChoiceClause } from './choiceFork';
+  rebindChoiceClause, type ChoiceStateReader } from './choiceFork';
 import type { StepCorrection } from './revisionPlan';
 import type { Branch, ChoiceOrigin } from './route';
 import { getSharedChoicePremises } from './deckIdentitySelection';
@@ -87,7 +87,7 @@ function findRecordedLink(nodes: ReadonlyMap<NodeId, ExecutableNode>, node: Exec
 }
 
 function collectDependencies(nodes: ReadonlyMap<NodeId, ExecutableNode>, current: CurrentNodes,
-  catalog: Catalog) {
+  catalog: Catalog, readState?: ChoiceStateReader) {
   const children = new Map<NodeId, NodeId[]>();
   const choices = new Map<NodeId, { other: ExecutableNode; origin: ChoiceOrigin }[]>();
   const sources = new Map<NodeId, NodeId>();
@@ -113,7 +113,7 @@ function collectDependencies(nodes: ReadonlyMap<NodeId, ExecutableNode>, current
     const link = findRecordedLink(nodes, node);
     const counterparts = active.filter(other => other.id !== node.id
       && (other.revisionOf ?? other.id) === lineage
-      && matchesChoicePrefix(other, node, choiceOrigin, catalog, link));
+      && matchesChoicePrefix(other, node, choiceOrigin, catalog, link, readState));
     for (const other of counterparts) {
       connect(node, other, choiceOrigin);
       connect(other, node, choiceOrigin);
@@ -125,8 +125,8 @@ function collectDependencies(nodes: ReadonlyMap<NodeId, ExecutableNode>, current
 
 /** 選択元との境界ごとに訂正の前後を照合し、変わった共通部分だけを隣の選択へ渡す。 */
 export function collectEditScope(nodes: ReadonlyMap<NodeId, ExecutableNode>, current: CurrentNodes,
-  target: ExecutableNode, edit: StepCorrection, catalog: Catalog) {
-  const { choices, children, sources } = collectDependencies(nodes, current, catalog);
+  target: ExecutableNode, edit: StepCorrection, catalog: Catalog, readState?: ChoiceStateReader) {
+  const { choices, children, sources } = collectDependencies(nodes, current, catalog, readState);
   const replacement = edit.kind === 'replace'
     ? { ...target, ...edit.node, revisionOf: target.revisionOf ?? target.id } : target;
   const updates = new Map([[target.id, replacement]]);
@@ -139,7 +139,7 @@ export function collectEditScope(nodes: ReadonlyMap<NodeId, ExecutableNode>, cur
       }
       const original = nodes.get(id)!;
       const link = findRecordedLink(nodes, edited);
-      if (matchesChoicePrefix(original, edited, origin, catalog, link)) continue;
+      if (matchesChoicePrefix(original, edited, origin, catalog, link, readState)) continue;
       const merged = copyPrefix(edited, other, origin, catalog, link);
       if (!merged.ok) return merged;
       updates.set(other.id, merged.value);

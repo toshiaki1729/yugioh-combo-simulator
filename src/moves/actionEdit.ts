@@ -142,7 +142,13 @@ function finishReview(edit: ActionEdit, plan: EditPlan, submitted: NodeId[]):
     if (!checked.ok) return checked;
     plan.staged = { ...plan.staged, revisions: { ...plan.staged.revisions,
       [key]: checked.value } };
-    const judged = rejudgeBranch(read.value, branch, edit.session.catalog);
+    // 訂正時に復元した選択元を使い、判定文は訂正前の記録と比べる。
+    const nodes = read.value.nodes.map(row => {
+      if (!row.executable.ok) return row;
+      const record = plan.staged.nodes[row.executable.value.id];
+      return { ...row, executable: { ok: true as const, value: record.executable } };
+    });
+    const judged = rejudgeBranch({ ...read.value, nodes }, branch, edit.session.catalog);
     if (!judged.ok) return judged;
     const ref = { id: branch.id, revision: branch.revision };
     rejudgments.push({ branch: ref, result: judged.value });

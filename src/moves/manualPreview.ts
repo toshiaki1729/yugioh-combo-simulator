@@ -1,8 +1,8 @@
-import { assumeDeckIdentity, applyOperation, applyOperations, checkRemainingMaterials,
-  getCandidates, getLayouts,
-  type ClauseOutcome, type EffectClause, type InstanceId, type LocatedCard } from '../core';
+import { assumeDeckIdentity, confirmOperationOperands, getDeckOperands, applyOperation,
+  applyOperations, checkRemainingMaterials,
+  type GameState,
+  type ClauseOutcome, type EffectClause } from '../core';
 import { draftProblem, findDraftCardName, stopDraft } from './draftQuestions';
-import { checkDeckPresence, checkSearchOrigin } from './draftSearch';
 import type { DraftDiagnostic, Walk } from './draftTypes';
 import type { EffectFrame } from './effectCandidates';
 import type { ManualFrame } from './manualOperations';
@@ -11,53 +11,14 @@ import { previewOperation } from './previewOperation';
 type Operations = ClauseOutcome['operations'];
 type Authored = { frame: EffectFrame; entry: EffectClause };
 
-function findSearchKonamiId({ state, actor }: ManualFrame, instanceId: InstanceId) {
-  const sources = state.identitySources ?? state.cards;
-  const original = sources.find(row => row.instanceId === instanceId);
-  if (original) return original.identity.kind === 'known' ? original.identity.konamiId : undefined;
-
-  // 再ドローで結果 ID が枠から外れても、各割り当てには元の個体との対応が残る。
-  const slot = state.cards.findIndex(row => row.instanceId === instanceId
-    && row.location.zone === 'deck');
-  const candidates = new Set<InstanceId>();
-  const layouts = getLayouts(state, actor);
-  for (const layout of layouts) {
-    const bound = layout.bindings.findIndex(ids => ids.includes(instanceId));
-    const index = bound >= 0 ? bound : slot;
-    if (index < 0) return;
-    for (const id of layout.domains[index]) candidates.add(id);
-  }
-  if (!layouts.length && slot >= 0) {
-    for (const id of getCandidates(state.cards[slot], actor)) candidates.add(id);
-  }
-  const names = new Set(sources.filter(row => candidates.has(row.instanceId)).map(({ identity }) =>
-    identity.kind === 'known' ? identity.konamiId : undefined));
-  if (names.size === 1) return names.values().next().value;
-}
-
 function* checkManualInputs(frame: ManualFrame, operation: Operations[number]) {
   if (operation.kind === 'declareName'
     && findDraftCardName(frame.session, operation.konamiId) === undefined) {
     return yield* stopDraft(draftProblem(frame, 'draft-answer-invalid'));
   }
-  const cards: LocatedCard[] = 'card' in operation ? [operation.card] : [];
-  if (operation.kind === 'summon') cards.push(...operation.materials.map(row => row.card));
-  for (const { instanceId, location } of cards) {
-    if (location.zone !== 'deck') continue;
-    if (operation.kind === 'move' && operation.reason === 'addToHand') {
-      const konamiId = findSearchKonamiId(frame, instanceId);
-      if (konamiId === undefined) {
-        return yield* stopDraft(draftProblem(frame, 'draft-answer-invalid'));
-      }
-      yield* checkDeckPresence(frame, konamiId, location.player, instanceId);
-      continue;
-    }
-    const state = frame.state;
-    const card = state.identitySources?.find(row => row.instanceId === instanceId)
-      ?? state.cards.find(row => row.instanceId === instanceId && row.location.zone === 'deck');
-    if (!card) continue;
-    yield* checkSearchOrigin(frame, { instanceId, location, identity: card.identity });
-  }
+  const confirmed = confirmOperationOperands(frame.state, operation, frame.session.catalog,
+    frame.actor);
+  if (!confirmed.ok) return yield* stopDraft({ ...confirmed.diagnostic, status: confirmed.status });
 }
 
 /** 手動の操作列を発動前から検証し、手の末尾だけで判定する未完の移動は編集用に残す。 */
@@ -65,13 +26,24 @@ function* appendDescribed(frame: ManualFrame, operation: Operations[number]):
   Walk<DraftDiagnostic | undefined> {
   const { step, actor, phase, activationPoint: activation } = frame;
   const context = { nodeId: step.id, phase, actor, catalog: frame.session.catalog, activation };
-  let initial = step.state;
-  for (const premise of frame.identityPremises) {
-    const assumed = assumeDeckIdentity(initial, premise, context.catalog);
-    if (!assumed) return yield* stopDraft(draftProblem(frame, 'draft-answer-invalid'));
-    initial = assumed;
+  const operations = [...frame.operations, operation];
+  const pendingPremises = new Set(frame.identityPremises);
+  function prepare(state: GameState, index: number) {
+    const op = operations[index];
+    const operands = getDeckOperands(op, true);
+    for (const premise of pendingPremises) {
+      if (!operands.some(card => card.instanceId === premise.instanceId)) continue;
+      const next = assumeDeckIdentity(state, premise, context.catalog);
+      if (!next) return { ok: false as const, status: '情報不足' as const,
+        diagnostic: draftProblem(frame, 'draft-answer-invalid') };
+      Object.assign(state, next);
+      pendingPremises.delete(premise);
+    }
+    const confirmed = confirmOperationOperands(state, op, context.catalog, actor);
+    if (!confirmed.ok) return confirmed;
+    Object.assign(state, confirmed.value);
   }
-  const result = applyOperations(initial, [...frame.operations, operation], context);
+  const result = applyOperations(step.state, operations, context, prepare);
   if (result.ok) {
     frame.state = result.value;
     frame.operations.push(operation);

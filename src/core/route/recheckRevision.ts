@@ -5,17 +5,20 @@ import { failNode } from '../history/historyMessages';
 import type { ExecutableNode, HistoryNode } from '../history/history';
 import type { NodeId } from '../identifiers';
 import type { Diagnostic, Judgment } from '../judgment/judgment';
+import type { ObserveChoice } from '../history/activationTargets';
 import type { GameState } from '../state/gameState';
 import { bindRecordedChoice } from './checkChoiceBindings';
 import { failRoute, routeMessages } from './routeMessages';
 import type { Branch } from './route';
 import { checkCriticalWindows, findForkIndex, type BranchReplayResult,
   type ReplayedBranch } from './replayBranch';
+import { recoverChoiceOrigins } from './recoverChoiceOrigins';
 import { readBranchPath } from './readBranchPath';
 import type { DecodeResult } from '../decoding/decoder';
 
 type RecheckTarget = NodeId | { commit: ReadonlySet<NodeId> } | {
   issues: ReadonlyMap<NodeId, Judgment>;
+  originChecks: ReadonlyMap<NodeId, ObserveChoice>;
   manualCommitments: ReadonlySet<NodeId>;
 };
 
@@ -48,7 +51,8 @@ function evaluateRevisionNode(bound: DecodeResult<ExecutableNode>, state: GameSt
   }
   const issue = target.issues.get(node.id);
   if (issue) return { ok: false as const, judgment: issue, diagnostic: issue.finding };
-  const result = evaluateNode(state, node, catalog, 'rejudge');
+  const result = evaluateNode(state, node, catalog, 'rejudge', undefined, undefined,
+    target.originChecks.get(node.id));
   if (!result.ok && result.missingChoiceKey !== undefined) {
     const { path, clauseKey } = result.diagnostic;
     const failure = failNode('choice-not-recorded', node.id, [...path, 'choices'],
@@ -68,13 +72,20 @@ function evaluateRevisionNode(bound: DecodeResult<ExecutableNode>, state: GameSt
 /** 手順の訂正では指定した一手、定義の再確認では全手順を現行版で評価する。 */
 export function recheckRevision(archive: ReadArchive, branch: Branch, prefix: GameState,
   records: readonly HistoryNode[], previous: ReadonlyMap<NodeId, NodeId>,
-  target: RecheckTarget, catalog: Catalog) {
+  target: RecheckTarget, catalog: Catalog, original = archive) {
   const steps = new Map<NodeId, RevisionStep>();
   const checked = new Map<NodeId, HistoryNode>();
   const failures = new Map<NodeId, Extract<BranchReplayResult, { ok: false }>>();
   const position = archive.branches.findIndex(entry => entry.ok && entry.value.id === branch.id
     && entry.value.revision === branch.revision);
-  for (const { executable: node } of records) {
+  for (const { executable } of records) {
+    // revisionOf は系譜の先頭で、同じ選択を行った版を示すとは限らない。
+    const source = previous.get(executable.id) ?? executable.id;
+    const isSubmitted = typeof target === 'string' ? target === executable.id
+      : 'commit' in target && target.commit.has(executable.id);
+    const isRejudging = typeof target === 'object' && 'issues' in target;
+    const node = isSubmitted || isRejudging ? executable
+      : recoverChoiceOrigins(original, branch, executable, source, catalog).executable;
     const parent = node.parentId && steps.get(node.parentId);
     const identity = { nodeId: node.id, previousNodeId: previous.get(node.id) ?? null };
     if (parent && parent.status !== 'replayed') {
@@ -88,7 +99,7 @@ export function recheckRevision(archive: ReadArchive, branch: Branch, prefix: Ga
       continue;
     }
     const state = parent ? parent.state : prefix;
-    const intent = typeof target === 'object' && 'issues' in target ? 'rejudge' : 'replay';
+    const intent = isRejudging ? 'rejudge' : 'replay';
     const bound = bindRecordedChoice(archive, branch, node, state, catalog,
       ['branches', position], intent);
     const result = evaluateRevisionNode(bound, state, catalog, target);

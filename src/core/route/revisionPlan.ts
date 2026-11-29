@@ -1,3 +1,5 @@
+import { readArchive } from '../archive/readArchive';
+import { replayBeforeChoice } from './recoverChoiceOrigins';
 import type { RouteArchive } from '../archive/archive';
 import { branchKey } from '../archive/decodeIndex';
 import { collectRouteNodes } from '../archive/createRouteArchive';
@@ -60,7 +62,11 @@ export function planRevision(archive: RouteArchive, edit: StepCorrection, revisi
     return fail('duplicate-id', ['edit', 'node', 'id'], edit.node.id);
   }
   occupied.add(edit.node.id);
-  const scope = collectEditScope(nodes, current, original, edit, catalog);
+  let read: ReturnType<typeof readArchive>;
+  const scope = collectEditScope(nodes, current, original, edit, catalog, id => {
+    read ??= readArchive(archive);
+    return read.ok ? replayBeforeChoice(read.value, id, catalog) : undefined;
+  });
   if (!scope.ok) return scope;
   const { updates, subtree, sources } = scope.value;
   const affected = branches.filter(branch => subtree.has(branch.tip));

@@ -15,7 +15,8 @@ import { checkDraftSelector, findDraftCard, isCardActivationLink, listSelectorCa
   from './effectCandidates';
 import { moveMessages } from './moveMessages';
 import { previewOperation } from './previewOperation';
-import { getReleasedMaterialDestination, listAttachedMaterials, releaseAttachedMaterials }
+import { findSummonMaterial, getReleasedMaterialDestination, listAttachedMaterials,
+  releaseAttachedMaterials }
   from './summonMaterials';
 
 type Card = GameState['cards'][number];
@@ -44,8 +45,8 @@ function* buildSummon(frame: EffectFrame, entry: Entry, card: Card,
   const attached = listAttachedMaterials(frame.state, ids);
   const inherited = action.method === 'xyz' && requirement?.to === 'material'
     ? attached.map(row => row.instanceId) : [];
-  for (const id of [...ids, ...inherited]) {
-    const material = findDraftCard(frame.state, id);
+  for (const [i, id] of [...ids, ...inherited].entries()) {
+    const material = findSummonMaterial(frame, id, selection, i);
     if (!material) return yield* stopDraft(draftProblem(frame, 'draft-no-candidate'));
     let target: Location;
     if (requirement!.to === 'material') {
@@ -231,7 +232,7 @@ export function* applyDraftAction(frame: EffectFrame, entry: Entry,
       : selectedOrigins;
     const card = origins ? origins.get(id) : findDraftCard(frame.state, id);
     const requested = selectedOrigins && (card ?? selectedOrigins.get(id));
-    if (requested) yield* checkSearchOrigin(frame, requested);
+    if (requested && action.kind !== 'reveal') yield* checkSearchOrigin(frame, requested);
     if (!card) return yield* stopDraft(draftProblem(frame, 'draft-no-candidate'));
     const issue = checkDraftSelector(frame, action.selector, card);
     if (issue) return yield* stopDraft(issue.diagnostic);

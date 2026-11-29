@@ -1,4 +1,5 @@
-import { bindFieldEntries, finishFieldEntries, type SharedFieldPins }
+import { prepareRecordedOperands } from './applyPremises';
+import { bindFieldEntries, checkRestrictionSource, finishFieldEntries, type SharedFieldPins }
   from './bindFieldEntries';
 import type { Catalog, EffectClause, EffectDefinition } from '../catalog/definitions';
 import { judgeFieldEntries, type FieldEntryContext }
@@ -14,16 +15,16 @@ import { checkPlayerDescription } from '../manual/playerDescribed';
 import { recordManualProcessing } from '../manual/recordManualProcessing';
 import { applyUsageRules } from './usageRules';
 import { checkOpeningReservations, checkReservedCost } from '../operations/moveRules';
-import { checkChoiceSelectors } from './selectedCard';
+import { checkChoiceInstances, checkChoiceSelectors } from './selectedCard';
 import { checkActionSelector } from './bindActions';
-import { checkBoundOperations, prepareClauseChoices } from './activationTargets';
+import { checkBoundOperations, prepareClauseChoices, type ObserveChoice }
+  from './activationTargets';
 import { applyOperation, checkRemainingMaterials, describeReplacement }
   from '../operations/applyOperations';
 import { findEffectDefinition } from '../operations/effectPlacement';
 import type { GameState } from '../state/gameState';
-import type { ActivationChoices, ChainLink, LinkResolution } from './chain';
+import type { ActivationChoices, ChainLink, LinkResolution, RecordedChoice } from './chain';
 import { usesResponseRules, type ClauseOutcome, type ExecutableNode } from './history';
-import { hasRecordedInstance } from './applyPremises';
 import { describeAppliedClause, failNode, matchesNegationReason } from './historyMessages';
 import { getActivationSource, matchesPresence } from './responseBinding';
 import { getConfirmedSetViewer } from './searchResults';
@@ -66,25 +67,11 @@ function checkClause(node: ExecutableNode, index: number,
   }
 }
 
-function checkChoiceInstances(state: GameState, clause: ClauseOutcome, node: ExecutableNode,
-  index: number) {
-  const { clauseKey } = clause;
-  const path = ['clauses', index];
-  for (const [choiceIndex, choice] of clause.choices.entries()) {
-    if (!('cards' in choice)) continue;
-    const missing = choice.cards.find(id => !hasRecordedInstance(state, id));
-    if (missing) {
-      return failNode('history-card-missing', node.id, [...path, 'choices', choiceIndex],
-        missing, clauseKey);
-    }
-  }
-}
-
 function applyClauseOperations(state: GameState, node: ExecutableNode, index: number,
   catalog: Catalog, entry: EffectClause | undefined, before: GameState['cards'],
   entries: FieldEntryContext | undefined, moves: ClauseOutcome['operations'],
   binding: ReturnType<typeof startBinding>, cleanup: ReturnType<typeof getMaterialCleanup>,
-  link?: ChainLink, declaredName?: number) {
+  origins?: readonly RecordedChoice[], link?: ChainLink, declaredName?: number) {
   const clause = node.clauses[index];
   const respondedLink = link && binding.respondedLink;
   const missing = checkChoiceInstances(state, clause, node, index);
@@ -95,27 +82,25 @@ function applyClauseOperations(state: GameState, node: ExecutableNode, index: nu
   }
   const triggerSource = getActivationSource(state, respondedLink) ?? null;
   const selected = entry && checkChoiceSelectors(state, entry, node, index, catalog,
-    link?.source, declaredName, triggerSource);
+    link?.source, declaredName, triggerSource, undefined, origins);
   if (selected?.failure) return selected.failure;
   let judgment = selected?.judgment;
   for (const [offset, operation] of clause.operations.entries()) {
     const path = ['clauses', index, 'operations', offset];
+    if (usesResponseRules(node.versions.evaluator)) {
+      const confirmed = prepareRecordedOperands(state, node, index, offset, catalog);
+      if (!confirmed.ok) return locateFailure(confirmed, node, clause, path);
+      Object.assign(state, confirmed.value);
+    }
     const reserved = checkReservedCost(state, operation, binding.link, node.versions.evaluator);
     if (reserved) return locateFailure(reserved, node, clause, path);
     if (entry?.capability === 'supported' && !cleanup.has(operation)) {
       const issue = checkActionSelector(state, entry.action, operation, catalog, node.actor, link,
-        declaredName, triggerSource);
+        declaredName, triggerSource, usesResponseRules(node.versions.evaluator));
       if (issue) return locateFailure(issue, node, clause, path);
     }
-    if (operation.kind === 'applyRestriction'
-      && operation.restriction.definition.starts === 'fieldEntry') {
-      const source = operation.restriction.source;
-      const identity = state.cards.find(card => card.instanceId === source.instanceId)?.identity;
-      const ref = clause.effect ?? link?.effect;
-      if (ref && identity?.kind === 'known' && ref.konamiId !== identity.konamiId) {
-        return failNode('source-mismatch', node.id, path, source.instanceId, clause.clauseKey);
-      }
-    }
+    const mismatch = checkRestrictionSource(state, operation, clause, link, node, path);
+    if (mismatch) return mismatch;
     const action = entry?.capability === 'supported' ? entry.action : undefined;
     const grantsSetTurnActivation = action?.kind === 'move' && action.reason === 'place'
       && action.cause === 'effect' && action.grantsSetTurnActivation;
@@ -187,10 +172,20 @@ function prepareClauses(state: GameState, node: ExecutableNode, catalog: Catalog
   return { ok: true, prepared, binding, unverified, permission: issue } as const;
 }
 
+function checkOpenActivation(state: GameState, node: ExecutableNode, catalog: Catalog) {
+  if (node.lifecycle.kind === 'activate' && (!node.lifecycle.respondsTo
+    || !usesResponseRules(node.versions.evaluator))) {
+    const blocked = checkRestrictions(state, catalog, node.actor, node.lifecycle.link.source,
+      'activate');
+    if (blocked) return { ...blocked, diagnostic: { ...blocked.diagnostic, nodeId: node.id,
+      path: ['lifecycle', 'link', 'source', ...blocked.diagnostic.path] } };
+  }
+}
+
 /** 各節の選択と操作は直前の盤面で照合し、素材の移動は一手全体で確認する。 */
 export function applyClauses(state: GameState, node: ExecutableNode, catalog: Catalog,
   resolution: LinkResolution | undefined, evaluation: 'commit' | 'replay' | 'rejudge' = 'replay',
-  shared?: SharedFieldPins, getName?: CardNameResolver) {
+  shared?: SharedFieldPins, getName?: CardNameResolver, observe?: ObserveChoice) {
   const intent = evaluation === 'rejudge' ? 'commit' : evaluation;
   const plan = prepareClauses(state, node, catalog, resolution, intent, getName);
   if (!plan.ok) return plan;
@@ -204,25 +199,25 @@ export function applyClauses(state: GameState, node: ExecutableNode, catalog: Ca
   const before = state.cards;
   const entries = bindFieldEntries(node, catalog, binding, prepared, intent, shared);
   if (entries && 'ok' in entries) return entries;
-  if (node.lifecycle.kind === 'activate' && (!node.lifecycle.respondsTo
-    || !usesResponseRules(node.versions.evaluator))) {
-    const blocked = checkRestrictions(state, catalog, node.actor, node.lifecycle.link.source,
-      'activate');
-    if (blocked) return { ...blocked, diagnostic: { ...blocked.diagnostic, nodeId: node.id,
-      path: ['lifecycle', 'link', 'source', ...blocked.diagnostic.path] } };
-  }
+  const restricted = checkOpenActivation(state, node, catalog);
+  if (restricted) return restricted;
+  const recorded = [...node.clauses];
+  node = { ...node, clauses: recorded };
   const activationChoices: ActivationChoices[] = [];
   let judgment: Judgment | undefined;
   for (const row of prepared) {
     const { index, entry, link, suppliesPrerequisite, declaredName, moves } = row;
-    const invalid = prepareClauseChoices(state, node, index, catalog, suppliesPrerequisite,
-      activationChoices);
-    if (invalid) return invalid;
+    const choices = prepareClauseChoices(state, node, index, catalog, entry, suppliesPrerequisite,
+      activationChoices, recorded, link?.source, declaredName,
+      getActivationSource(state, link && binding.respondedLink) ?? null,
+      evaluation, observe);
+    if (!choices.ok) return choices;
     const applied = applyClauseOperations(state, node, index, catalog, entry, before,
-      entries, moves, binding, row.cleanup, link, declaredName);
+      entries, moves, binding, row.cleanup, choices.origins, link, declaredName);
     if (!applied.ok) return applied;
     judgment ??= applied.judgment;
   }
+  delete state.boundChoiceInstances;
   const saved = finishFieldEntries(state, before, catalog, node, intent, entries);
   if (!saved.ok) return saved;
   const invalid = checkRemainingMaterials(state, [], node.id) ?? declarations;

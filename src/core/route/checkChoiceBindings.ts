@@ -42,7 +42,9 @@ export function bindRecordedChoice(archive: ReadArchive, branch: Branch, node: E
     const changed = shared && [...shared].some(([id, pins]) =>
       !matchesRecord(pins, local?.get(id)));
     const resolving = findResolvingLink(state, node);
-    if ((changed || !matchesChoicePrefix(source.value, node, origin, catalog, resolving?.link))
+    const matches = matchesChoicePrefix(source.value, node, origin, catalog,
+      resolving?.link, state);
+    if ((changed || !matches)
       && evaluateNode(state, source.value, catalog, intent).ok) return invalid();
   }
 

@@ -1,5 +1,5 @@
 import { expect, expectTypeOf, it } from 'vitest';
-import { nameDiagnosticCard, routeMessages } from '../../src/core';
+import { failAbsentDeckCard, nameDiagnosticCard, routeMessages } from '../../src/core';
 import { failNode } from '../../src/core/history/historyMessages';
 import { failDeckOperation, failOperation, failPlacement, failUnknownFact }
   from '../../src/core/operations/operationMessages';
@@ -30,6 +30,7 @@ const historyCodes = [
   'link-activation-negated', 'link-effect-negated', 'instance-effects-negated',
 ] as const;
 const operationCodes = [
+  'deck-selection-unknown', 'deck-choice-origin-unknown',
   'field-entry-unsupported', 'field-entry-record-mismatch', 'field-entry-missing',
   'restriction-violated', 'restriction-record-invalid', 'selector-fact-unknown',
   'selector-mismatch', 'reserved-summon-material', 'reserved-hand-cost', 'reserved-hand-choice',
@@ -108,7 +109,7 @@ it('checks every route, composer, manual input and landing reason', () => {
   for (const [code, reason] of Object.entries({ ...moveMessages.clauseReasons, ...moveMessages.checked })) {
     checkReason({ code, reason });
   }
-  for (const reason of [moveMessages.deckSlotUnknown('その他'), moveMessages.deckAbsent('下級'),
+  for (const reason of [moveMessages.deckSlotUnknown('その他'), failAbsentDeckCard('self', 90001, '下級').diagnostic.reason,
     moveMessages.deckRegistrationHint, moveMessages.manualClause, moveMessages.landingRecordInvalid]) {
     checkReason({ code: 'move', reason });
   }

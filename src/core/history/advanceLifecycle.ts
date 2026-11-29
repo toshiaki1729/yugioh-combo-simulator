@@ -1,3 +1,5 @@
+import type { InstanceId } from '../identifiers';
+import { addLinkReferences } from '../state/deckCopyExchange';
 import type { GameState } from '../state/gameState';
 import { isField } from '../state/locations';
 import type { OperationFailure } from '../operations/operationMessages';
@@ -79,6 +81,11 @@ function resolveLink(state: GameState, node: LifecycleNode,
   if (state.window || !chain || point.chainId !== chain.id || !next
     || point.linkId !== next.link.id || node.actor !== next.link.actor) {
     return failNode('resolution-order-invalid', node.id, ['lifecycle'], point.linkId);
+  }
+  if (usesResponseRules(node.versions.evaluator)) {
+    const bound = new Set<InstanceId>();
+    addLinkReferences(bound, next);
+    state.boundChoiceInstances = [...bound];
   }
   const resolution = classifyLinkResolution(state, next);
   state.chain = { ...chain, links: chain.links.map(entry => entry === next

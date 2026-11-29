@@ -25,7 +25,7 @@ it('transfers inherited Xyz materials without counting them as selected material
   const materials = second.state.cards.filter(card => card.location.zone === 'material');
   expect(materials.map(card => card.instanceId).sort()).toEqual([source, lower.instanceId].sort());
   for (const card of materials) expect(card.location).toMatchObject({ host: { instanceId: upper.instanceId } });
-  expect(node.clauses[0].choices).toEqual([{ kind: 'cards', choiceKey: 'selected', cards: [lower.instanceId] }]);
+  expect(node.clauses[0].choices).toEqual([{ kind: 'cards', choiceKey: 'selected', cards: [lower.instanceId], fromDeck: [null] }]);
   const before = first.state;
   const passed = applyNode(before, second.nodes.at(-2)!.executable, second.catalog, 'replay');
   if (!passed.ok) throw Error(passed.diagnostic.code);
@@ -63,7 +63,7 @@ it('releases the attachments of a Pendulum Xyz material before an authored Link 
   const done = play(xyz, { kind: 'procedure', procedure: 'link' }, { source: link, slot: 0, cards: { summon: host } });
   const node = done.nodes.at(-1)!.executable;
   const [clause] = node.clauses;
-  expect(clause.choices).toEqual([{ kind: 'cards', choiceKey: 'selected', cards: [host] }]);
+  expect(clause.choices).toEqual([{ kind: 'cards', choiceKey: 'selected', cards: [host], fromDeck: [null] }]);
   expect(clause.operations).toMatchObject([
     { kind: 'move', cause: 'rule', reason: 'send', card: { instanceId: attached, location: { host: { instanceId: host } } },
       to: { zone: 'graveyard', player: 'self' } },

@@ -8,6 +8,7 @@ import type { LinkResolution } from './chain';
 import type { ClauseOutcome, ExecutableNode } from './history';
 import { advanceLifecycle } from './advanceLifecycle';
 import { finishLifecycle } from './finishLifecycle';
+import type { ObserveChoice } from './activationTargets';
 import { applyClauses } from './applyClauses';
 import type { SharedFieldPins } from './bindFieldEntries';
 import { applyPremises, hasRecordedInstance } from './applyPremises';
@@ -36,7 +37,8 @@ export type NodeResult = (OperationFailure & { judgment: Judgment }) | AppliedNo
  * 前提・選択・操作・応答の機会は、一手のすべてが整合した場合だけ確定する。
  */
 function reduceNode(state: GameState, node: ExecutableNode, catalog: Catalog,
-  intent: 'commit' | 'replay' | 'rejudge', shared?: SharedFieldPins, getName?: CardNameResolver):
+  intent: 'commit' | 'replay' | 'rejudge', shared?: SharedFieldPins, getName?: CardNameResolver,
+  observe?: ObserveChoice):
   OperationFailure | AppliedNode {
   const history = state.history ?? [];
   if (node.parentId !== (history.at(-1)?.nodeId ?? null)
@@ -55,7 +57,7 @@ function reduceNode(state: GameState, node: ExecutableNode, catalog: Catalog,
   if (premiseFailure) return premiseFailure;
   const resolution = advanceLifecycle(draft, node, catalog);
   if (typeof resolution === 'object') return resolution;
-  const reduced = applyClauses(draft, node, catalog, resolution, intent, shared, getName);
+  const reduced = applyClauses(draft, node, catalog, resolution, intent, shared, getName, observe);
   const placement = checkRecordedHandPlacement(draft, node, catalog);
   if (placement && !reduced.ok && reduced.status === '条件を満たさない') {
     const diagnostic = nameDiagnosticCard(reduced.diagnostic, draft, catalog, getName);
@@ -103,11 +105,11 @@ export function applyNode(state: GameState, node: ExecutableNode, catalog: Catal
 /** 選択の共通部分を確定し直すときは、その時点で参照した登場時の効果を使う。 */
 export function evaluateNode(state: GameState, node: ExecutableNode, catalog: Catalog,
   intent: 'commit' | 'replay' | 'rejudge', shared?: SharedFieldPins,
-  getName?: CardNameResolver): NodeResult {
+  getName?: CardNameResolver, observe?: ObserveChoice): NodeResult {
   if (intent !== 'replay') {
     node = { ...node, versions: { ...node.versions, evaluator: CURRENT_EVALUATOR_VERSION } };
   }
-  const result = reduceNode(state, node, catalog, intent, shared, getName);
+  const result = reduceNode(state, node, catalog, intent, shared, getName, observe);
   if (result.ok) {
     if (!result.judgment) return result;
     const finding = nameDiagnosticCard(result.judgment.finding, result.value, catalog, getName);

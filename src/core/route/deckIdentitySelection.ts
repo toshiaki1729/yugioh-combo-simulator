@@ -1,3 +1,4 @@
+import { getDeckOperands } from '../operations/operations';
 import type { ExecutableNode } from '../history/history';
 import type { BranchPremise } from './route';
 
@@ -13,9 +14,9 @@ export function locateDeckIdentitySelection(node: ExecutableNode, premise: DeckI
       && (!selection || selection.choiceKey === choice.choiceKey));
     if (position >= 0) return { index, position };
     if (selection?.choiceKey !== undefined) continue;
-    const uses = clause.operations.some(op => ('card' in op && op.card.instanceId === instanceId)
-      || (op.kind === 'summon' && op.materials.some(row => row.card.instanceId === instanceId)));
-    if (uses) return { index, position: clause.choices.length };
+    const offset = clause.operations.findIndex(op =>
+      getDeckOperands(op, true).some(card => card.instanceId === instanceId));
+    if (offset >= 0) return { index, position: clause.choices.length, offset };
   }
 }
 

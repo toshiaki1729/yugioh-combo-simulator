@@ -1,3 +1,4 @@
+import { bindChoiceInstances } from '../core';
 import type { ChoiceDeckOrigin, Diagnostic, GameState, InstanceId, LocatedCard, RecordedChoice }
   from '../core';
 import { getBoardCardName } from './board';
@@ -84,6 +85,7 @@ export function recordCardChoice(frame: DraftFrame,
   choice: { kind: 'cards' | 'targets'; key: string },
   cards: readonly InstanceId[], fromDeck?: ChoiceDeckOrigin): RecordedChoice {
   cards.forEach(id => frame.selectedInstances.add(id));
+  frame.state = bindChoiceInstances(frame.state, cards);
   return { kind: choice.kind, choiceKey: choice.key, cards, ...(fromDeck && { fromDeck }) };
 }
 

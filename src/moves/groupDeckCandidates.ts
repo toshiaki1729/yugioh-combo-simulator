@@ -1,49 +1,7 @@
-import { checkReservedInstance, getLayouts, type CardInstance, type GameState, type IdentityLayout,
+import { collectReferencedInstances, checkReservedInstance, getLayouts, type CardInstance,
+  type GameState, type IdentityLayout,
   type InstanceId, type LocatedCard, type Location, type RecordedOperation } from '../core';
 import type { DraftCandidate, DraftFrame } from './draftTypes';
-
-// 枠の属性が同じでも、発動や回数制限が名指しした個体は置き換えられない。
-function collectReferencedInstances(state: GameState) {
-  const ids = new Set(state.reserved);
-  function addLocated(card?: LocatedCard) {
-    if (!card) return;
-    ids.add(card.instanceId);
-    if (card.location.zone === 'material') ids.add(card.location.host.instanceId);
-  }
-  for (const row of state.chain?.links ?? []) {
-    addLocated(row.link.source);
-    addLocated(row.link.grantSource);
-    addLocated(row.permissionSource);
-    if (row.cleanupSource) ids.add(row.cleanupSource.instanceId);
-    const permission = row.link.handActivationPermission;
-    if (permission) ids.add(permission.source.instanceId);
-    for (const selected of row.activationChoices ?? []) {
-      selected.targetLocations?.forEach(addLocated);
-      const cards = selected.choices.flatMap(choice => 'cards' in choice ? choice.cards : []);
-      cards.forEach(id => ids.add(id));
-    }
-  }
-  for (const trigger of state.pendingTriggers) addLocated(trigger.source);
-  for (const restriction of state.restrictions) addLocated(restriction.source);
-  for (const row of state.negatedEffects) ids.add(row.occurrence.instanceId);
-  for (const row of state.resultOwners ?? []) ids.add(row.resultId);
-  for (const { location } of state.cards) {
-    if (location.zone === 'material') ids.add(location.host.instanceId);
-  }
-  const transitions = state.history?.flatMap(node => node.usageTransitions) ?? [];
-  for (const { subject } of [...state.usages, ...transitions]) {
-    if (subject.scope === 'instance') ids.add(subject.instanceId);
-    if (subject.scope === 'occurrence') ids.add(subject.occurrence.instanceId);
-  }
-  for (const player of Object.values(state.players)) {
-    const orders = [player.recordedDeckOrder, ...Object.values(player.deckKnowledgeByViewer)];
-    for (const order of orders) {
-      order?.knownTop.forEach(id => ids.add(id));
-      order?.knownBottom.forEach(id => ids.add(id));
-    }
-  }
-  return ids;
-}
 
 // 不明のドローの候補や順不同の部分は、個体を指定した記録とは区別する。
 function collectOperationReferences(operations: readonly RecordedOperation[],

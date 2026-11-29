@@ -9,9 +9,18 @@ import { getKnownCardName, matchCardAttributes } from './cardProperties';
 import { hasReachedCopyLimit } from './assumeDeckIdentity';
 
 const messages = {
+  'deck-card-absent': (name?: string) => name ? `デッキに「${name}」は残っていません。`
+    : '指定したカードはデッキに残っていません。',
   'deck-presence-unknown': (name?: string) => name ? `「${name}」がデッキに何枚残っているか分かりません。`
     : '指定したカードがデッキに何枚残っているか分かりません。',
 };
+
+/** 入力と再生で、名前の判明したカードの不在を同じ理由で伝える。 */
+export function failAbsentDeckCard(player: Player, konamiId: number, name?: string) {
+  const code = 'deck-card-absent';
+  return { ok: false, status: '条件を満たさない', diagnostic: { code, detail: String(konamiId),
+    path: ['players', player], reason: messages[code](name) } } as const;
+}
 
 /** 指定したプレイヤーから見て、メインデッキにその名前が残っているか。 */
 export type DeckPresence = { presence: 'present' | 'absent' }

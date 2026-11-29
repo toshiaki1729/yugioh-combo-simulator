@@ -1,5 +1,7 @@
-import { applyRecordedDeckChoice, assumeDeckIdentity, findEffectDefinition, getDeckRemoval,
-  getSharedChoicePremises, rebindChoiceClause, type BranchPremise, type ChainState,
+import { prepareRecordedOperands, applyRecordedDeckChoice, assumeDeckIdentity, findEffectDefinition,
+  getDeckRemoval,
+  getSharedChoicePremises, locateDeckIdentitySelection, rebindChoiceClause,
+  type BranchPremise, type ChainState, type EffectClause,
   type ClauseOutcome, type RecordedChoice } from '../core';
 import type { EffectFrame } from './effectCandidates';
 import { draftProblem, stopDraft } from './draftQuestions';
@@ -37,17 +39,27 @@ export function* prepareClauseWalk(frame: EffectFrame, pending?: ChainState['lin
     if (later < 0) frame.identityPremises.push(premise);
     else frame.identityPremises.splice(later, 0, premise);
   }
-  function* confirmChoices(index: number, count: number) {
+  function* confirmChoices(index: number, count: number, entry?: EffectClause) {
     for (let i = 0; i < count; i++) {
       const result = applyRecordedDeckChoice(frame.state, node, index, i, frame.session.catalog,
-        frame.identityPremises);
+        frame.identityPremises, entry);
       if (!result.ok) return yield* stopDraft({ ...result.diagnostic, status: result.status });
       result.premises.forEach(rememberPremise);
       frame.state = result.value;
     }
   }
+  function* applyPrefixOperations(index: number, row: ClauseOutcome, entry?: EffectClause) {
+    for (const [offset, op] of row.operations.entries()) {
+      const result = prepareRecordedOperands(frame.state, node, index, offset, catalog);
+      if (!result.ok) return yield* stopDraft({ ...result.diagnostic, status: result.status });
+      result.premises.forEach(rememberPremise);
+      frame.state = result.value;
+      yield* applyPreviewOperation(frame, op, entry);
+    }
+  }
   for (const premise of shared) {
     if (premise.kind !== 'assumeDeckIdentity' || premise.selection?.choiceKey !== undefined
+      || locateDeckIdentitySelection(node, premise)?.offset !== undefined
       || frame.identityPremises.includes(premise)) continue;
     const state = assumeDeckIdentity(frame.state, premise, frame.session.catalog);
     if (!state) return yield* stopDraft(draftProblem(frame, 'draft-answer-invalid'));
@@ -65,11 +77,11 @@ export function* prepareClauseWalk(frame: EffectFrame, pending?: ChainState['lin
     const row = rebindChoiceClause(original, fork.record.executable.id, frame.step.id);
     const definition = row.effect && findEffectDefinition(catalog, row.effect);
     if (fork.clause.effect && definition !== frame.effect) continue;
-    yield* confirmChoices(index, row.choices.length);
     const isOwn = !definition || definition === frame.effect;
     const entry = (definition ?? frame.effect).clauses.find(item => item.key === row.clauseKey);
+    yield* confirmChoices(index, row.choices.length, entry);
     frame.preceding = dependencies.get(entry?.requiresApplied ?? '') ?? [];
-    for (const op of row.operations) yield* applyPreviewOperation(frame, op, entry);
+    yield* applyPrefixOperations(index, row, entry);
     outcomes.push(row);
     if (isOwn) {
       remember(row);
@@ -88,6 +100,6 @@ export function* prepareClauseWalk(frame: EffectFrame, pending?: ChainState['lin
     earlierChoices.push(choice);
     if ('cards' in choice) choice.cards.forEach(id => frame.selectedInstances.add(id));
   }
-  yield* confirmChoices(forkIndex, earlierChoices.length);
+  yield* confirmChoices(forkIndex, earlierChoices.length, entries[position]);
   return { ...context, entries: entries.slice(position) };
 }

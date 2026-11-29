@@ -19,6 +19,17 @@ export function findResolvingLink(state: GameState, node: ExecutableNode) {
     ? state.chain?.links.find(entry => entry.link.id === point.linkId) : undefined;
 }
 
+/** 記録上の解決には、同じ経路でそのリンクを発動した時点の版を使う。 */
+export function findRecordedActivation(node: ExecutableNode, path: readonly ExecutableNode[]) {
+  const point = node.lifecycle;
+  if (point.kind === 'activate') return point.link;
+  if (point.kind !== 'resolve') return;
+  for (const { lifecycle } of path) {
+    if (lifecycle.kind === 'activate' && lifecycle.link.chainId === point.chainId
+      && lifecycle.link.id === point.linkId) return lifecycle.link;
+  }
+}
+
 /** 節に明記されない召喚手順も含め、本体と補助定義を同じ版の一覧から選ぶ。 */
 export function getBindingDefinitions(node: ExecutableNode, catalog: Catalog,
   link?: ChainLink, auxiliary: readonly EffectReference[] = []) {
