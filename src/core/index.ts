@@ -128,3 +128,4 @@ export { confirmOperationOperands } from './history/deckSelectionOrigins';
 export { getDeckOperands } from './operations/operations';
 export { failAbsentDeckCard } from './state/queryDeckPresence';
 export { bindChoiceInstances } from './state/deckCopyExchange';
+export { findPendingDisposal } from './operations/negatedCardActivation';

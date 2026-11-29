@@ -5,6 +5,7 @@ import type { CardIdentity, LocatedCard } from '../state/cards';
 import { matchCardAttributes, readCardProperties } from '../state/cardProperties';
 import { isField, matchesLocation } from '../state/locations';
 import { failUnknownFact, failOperation } from '../operations/operationMessages';
+import { findPendingDisposal } from '../operations/negatedCardActivation';
 
 function canTargetMonsterForNegation(identity: CardIdentity, catalog: Catalog) {
   const { hasType, isMonster } = readCardProperties(identity, catalog);
@@ -14,6 +15,13 @@ function canTargetMonsterForNegation(identity: CardIdentity, catalog: Catalog) {
   if (hasType('gemini')) return true;
   if (hasType('normal')) return hasType('gemini');
   if (hasType('effect') || (isMonster && hasType('normal', 'token') === false)) return true;
+}
+
+function getSelectorSide(state: GameState, { location }: LocatedCard) {
+  if ('controller' in location) return location.controller;
+  if ('player' in location) return location.player;
+  const host = state.cards.find(entry => entry.instanceId === location.host.instanceId)?.location;
+  if (host && isField(host)) return host.controller;
 }
 
 function checkIdentity(selector: Selector, identity: CardIdentity, state: GameState,
@@ -66,6 +74,9 @@ export function checkSelector(state: GameState, selector: Selector,
   catalog: Catalog, actor?: Player, source?: LocatedCard, declaredName?: number,
   triggerSource?: LocatedCard | null, missingSourceFact?: 'zone' | 'face') {
   const { location, identity, instanceId } = card;
+  if (selector.relation !== 'triggerSource' && findPendingDisposal(state, card)) {
+    return failOperation('selector-mismatch', instanceId, ['zone']);
+  }
   const checks: [string, boolean | undefined][] = [];
   const isSource = instanceId === source?.instanceId;
   const isZoneUnknown = isSource && missingSourceFact === 'zone';
@@ -76,14 +87,8 @@ export function checkSelector(state: GameState, selector: Selector,
       ({ occurrence }) => occurrence.instanceId === instanceId
         && occurrence.occurrenceId === location.occurrenceId)]);
   }
-  let side: Player | null | undefined;
-  if (isField(location)) side = location.controller;
-  else if ('player' in location) side = location.player;
-  else if (location.zone === 'material') {
-    const host = state.cards.find(entry => entry.instanceId === location.host.instanceId)?.location;
-    if (host && isField(host)) side = host.controller;
-  }
   if (selector.side !== 'either') {
+    const side = getSelectorSide(state, card);
     checks.push(['side', side && actor ? (side === actor) === (selector.side === 'actor')
       : undefined]);
   }

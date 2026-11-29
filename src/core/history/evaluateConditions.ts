@@ -9,6 +9,7 @@ import type { GameState } from '../state/gameState';
 import { isField } from '../state/locations';
 import { queryDeckPresence } from '../state/queryDeckPresence';
 import { usesResponseRules } from './history';
+import { findPendingDisposal } from '../operations/negatedCardActivation';
 import { responseMessages } from './responseMessages';
 import { evaluateRespondedEffect } from './respondedEffect';
 
@@ -140,8 +141,8 @@ export function evaluateConditions(state: GameState, catalog: Catalog,
         return evaluateRespondedEffect(state, catalog, condition);
       }
       if (condition.kind === 'controlsNoCards') {
-        const occupied = state.cards.some(({ location }) =>
-          isField(location) && location.controller === actor);
+        const occupied = state.cards.some(card => isField(card.location)
+          && card.location.controller === actor && !findPendingDisposal(state, card));
         return { kind: occupied ? 'disproved' : 'satisfied' };
       }
       if (condition.kind === 'targetAvailable') {

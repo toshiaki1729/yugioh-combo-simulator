@@ -1,5 +1,5 @@
 import { classifyLinkResolution, findEffectDefinition, getExpectedUsageTransitions,
-  findFieldSpellReplacement, isCardActivation,
+  findFieldSpellReplacement, findPendingDisposal, isCardActivation,
   type Catalog, type ChainLink, type ClauseOutcome, type ExecutableNode, type GameState,
   type EffectDefinition, type LifecyclePoint, type NodeId,
   type UsageTransition } from '../core';
@@ -134,12 +134,16 @@ export function* closeChain(frame: DraftFrame, recording: ActionRecording): Walk
   const step = recording.nextStep();
   const chainId = chain!.id;
   const clauses: ClauseOutcome[] = [];
+  let summary = moveMessages.closeChain;
   const sources = new Map(chain!.links.flatMap(({ cleanupSource }) =>
     cleanupSource ? [[cleanupSource.occurrenceId, cleanupSource] as const] : []));
   for (const cleanupSource of sources.values()) {
     const card = cards.find(row => row.instanceId === cleanupSource.instanceId);
     if (!card || !('occurrenceId' in card.location)
       || card.location.occurrenceId !== cleanupSource.occurrenceId) continue;
+    if (findPendingDisposal(recording.state, card)) {
+      summary += moveMessages.negatedCardSent(getBoardCardName(frame.session, card.identity));
+    }
     clauses.push({ clauseKey: 'cleanup', phase: 'chainClose', status: 'applied', choices: [],
       operations: [{ kind: 'move', card: locate(card), cause: 'rule', reason: 'send',
         to: { zone: 'graveyard', player: card.owner! } }] });
@@ -147,7 +151,7 @@ export function* closeChain(frame: DraftFrame, recording: ActionRecording): Walk
   const lifecycle = { kind: 'closeChain', chainId, opens: { kind: 'afterChain', chainId,
     id: step.nextId('window') } } as const;
   const failure = recording.record(step.id, { lifecycle, clauses, actor: turnPlayer,
-    summary: moveMessages.closeChain, checked: moveMessages.checked.closeChain });
+    summary, checked: moveMessages.checked.closeChain });
   if (failure) return yield* stopDraft({ ...failure.diagnostic, status: failure.status });
   frame.state = recording.state;
   frame.operations.push(...clauses.flatMap(clause => clause.operations));

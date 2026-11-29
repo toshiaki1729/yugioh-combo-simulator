@@ -1,9 +1,10 @@
 import { expect, it } from 'vitest';
 import type { InstanceId } from '../../src/core';
-import { applyNode, applyOperations, introduceHandCard } from '../../src/core';
-import { valueOf } from '../core/helpers/branchRoute';
+import { applyNode, applyOperations, introduceHandCard, replayBranch } from '../../src/core';
+import { readSaved, valueOf } from '../core/helpers/branchRoute';
 import { answerMoveDraft, backMoveDraft, commitMoveDraft, isCardActivationLink, readMoveDraft,
-  startMoveDraft, type RouteSession } from '../../src/moves';
+  BASELINE_BRANCH_ID, createRouteBook, getRouteArchive, openBookBranch, recordLanding, startMoveDraft,
+  undoPlayerAction, type RouteSession } from '../../src/moves';
 import { moveMessages } from '../../src/moves/moveMessages';
 import { catalog } from '../core/helpers/artmageScene';
 import { academy, burnish, medius } from '../fixtures/routes/artmageScenario';
@@ -11,6 +12,7 @@ import { clause, definition, question, select, withEffects } from './draftScene'
 import { instance, play } from './routeChoices';
 import { scene } from './scene';
 import { confirm } from './chainScene';
+import { activateResponse, checkLanding, playBook } from './windowForkScene';
 
 const academyFaceUp = { code: 'card-activation-face-up', status: 'ルール上不可能',
   reason: '「神芸学都アルトメギア」はすでに場に表側表示で存在するため、発動できません。' };
@@ -73,13 +75,17 @@ it('refuses the card activation of Academy face-up in the Field Zone before any 
     .toBeUndefined();
 });
 
-it('replaces a face-up Academy with the second copy from hand', () => {
+function academyCounterRoute() {
   const base = artmageRoute();
   const negation = definition([clause('negate', { kind: 'negateActivation', link: 'respondedLink' },
     { phase: 'resolution', evidenceId: catalog.evidence[0].id })],
     { timing: { opportunity: 'linkResponse', phases: ['main1'] } });
-  const start = { ...base, catalog: { ...catalog, cards: [...catalog.cards,
+  return { ...base, catalog: { ...catalog, cards: [...catalog.cards,
     { ...scene().catalog.cards.find(card => card.konamiId === 90001)!, effects: [negation] }] } };
+}
+
+it('replaces a face-up Academy with the second copy from hand', () => {
+  const start = academyCounterRoute();
   const { ready } = activateAcademy(start, instance(start, academy, 1));
   const other = instance(ready, academy, 2);
   const { candidate, draft } = chooseEffect(ready, other, 'activate-field-spell');
@@ -112,12 +118,73 @@ it('replaces a face-up Academy with the second copy from hand', () => {
   expect(applyNode(before, { ...node, versions: { ...node.versions, evaluator: '5' } }, catalog,
     'replay').ok).toBe(false);
   const response = play(active, { kind: 'activation', source: instance(active, 90001) },
-    { effect: negation.effectKey });
+    { effect: 'ability' });
   const negated = play(response, { kind: 'resolution' });
   expect(negated.state.chain!.links[0].status).toBe('activationNegated');
   const resolved = play(negated, { kind: 'resolution' });
+  expect(resolved.state.cards.find(card => card.instanceId === other)?.location)
+    .toEqual({ zone: 'graveyard', player: 'self' });
   expect(resolved.state.cards.find(card => card.instanceId === instance(ready, academy, 1))?.location)
     .toEqual({ zone: 'graveyard', player: 'self' });
+  const close = resolved.nodes.at(-1)!;
+  const placed = negated.state.cards.find(card => card.instanceId === other)!;
+  expect(placed.location).toEqual(place.to);
+  const cleanup = { kind: 'move', cause: 'rule', reason: 'send',
+    card: { instanceId: other, location: placed.location }, to: { zone: 'graveyard', player: 'self' } } as const;
+  expect(close.executable.clauses.flatMap(row => row.operations)).toEqual([cleanup]);
+  expect(close.historical.summary).toBe('チェーンの処理が終わりました。発動が無効になった神芸学都アルトメギアをルールで墓地へ送りました。');
+  const beforeClose = valueOf(applyNode(negated.state, resolved.nodes.at(-2)!.executable, start.catalog));
+  const original = structuredClone(beforeClose);
+  for (const [operations, code] of [
+    [[], 'chain-cleanup-missing'], [[cleanup, cleanup], 'chain-cleanup-unbound'],
+    [[{ ...cleanup, card: { instanceId: other, location: send.card.location } }], 'chain-cleanup-unbound'],
+    [[{ ...cleanup, reason: 'destroy' }], 'chain-cleanup-unbound'],
+    [[{ ...cleanup, reason: 'banish', to: { zone: 'banished', player: 'self', face: 'up' } }], 'chain-cleanup-unbound'],
+    [[{ ...cleanup, to: { zone: 'graveyard', player: 'opponent' } }], 'destination-owner-mismatch'],
+  ] as const) {
+    const clauses = [{ ...close.executable.clauses[0], operations }];
+    expect(applyNode(beforeClose, { ...close.executable, clauses }, start.catalog))
+      .toMatchObject({ ok: false, diagnostic: { code } });
+    expect(beforeClose).toEqual(original);
+  }
+  for (const owner of ['opponent', null] as const) {
+    const state = { ...beforeClose, cards: beforeClose.cards.map(row =>
+      row.instanceId === other ? { ...row, owner } : row) };
+    const operations = [{ ...cleanup, to: { zone: 'graveyard' as const, player: 'opponent' as const } }];
+    const result = applyNode(state, { ...close.executable, clauses: [{ ...close.executable.clauses[0], operations }] }, start.catalog);
+    if (owner) expect(valueOf(result).cards.find(row => row.instanceId === other)?.location).toEqual(operations[0].to);
+    else expect(result).toMatchObject({ ok: false, status: '情報不足', diagnostic: { code: 'card-owner-unknown' } });
+  }
+  expect(undoPlayerAction(resolved).state).toEqual(negated.state);
+  const archive = readSaved(valueOf(getRouteArchive(valueOf(recordLanding(resolved)))));
+  expect(valueOf(replayBranch(archive, archive.index.baseline, start.catalog)).state).toEqual(resolved.state);
+  expect(valueOf(archive.nodes.at(-1)!.historical).summary).toBe(close.historical.summary);
+});
+
+it('reopens the S23 baseline and its opponent-negated sibling with separate landings', () => {
+  const start = academyCounterRoute();
+  const first = instance(start, academy), second = instance(start, academy, 2);
+  const book = valueOf(createRouteBook(start.deck, start.opening, start.catalog));
+  let editor = valueOf(openBookBranch(book, BASELINE_BRANCH_ID, start.catalog, start.getCard));
+  let opener;
+  for (const source of [first, second]) {
+    editor = playBook(editor, { kind: 'activation', source }, { effect: 'activate-field-spell',
+      cards: { 'check-face-up-activation': source } });
+    opener = editor.session.nodes.at(-1)!.executable.id;
+    editor = playBook(editor, { kind: 'resolution' });
+  }
+  const baseline = checkLanding(editor);
+  const forked = activateResponse(baseline, opener!, 90001);
+  expect(forked.session.state.chain!.links.at(-1)!.link.actor).toBe('opponent');
+  const after = playBook(playBook(forked, { kind: 'resolution' }), { kind: 'resolution' });
+  const sibling = checkLanding(after);
+  const read = readSaved(valueOf(getRouteArchive(sibling.session)));
+  const original = valueOf(replayBranch(read, baseline.ref, start.catalog));
+  expect(original.state).toEqual(baseline.session.state);
+  for (const [state, expected] of [[original.state, ['graveyard', 'fieldSpell']],
+    [sibling.session.state, ['graveyard', 'graveyard']]] as const) {
+    expect([first, second].map(id => state.cards.find(row => row.instanceId === id)?.location.zone)).toEqual(expected);
+  }
 });
 
 it.each(['up', 'down'] as const)('replaces a %s Academy in a player-described activation and preserves the opposing Field Zone', face => {

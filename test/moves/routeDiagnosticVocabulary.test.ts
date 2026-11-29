@@ -36,7 +36,7 @@ const operationCodes = [
   'selector-mismatch', 'reserved-summon-material', 'reserved-hand-cost', 'reserved-hand-choice',
   'replacement-mismatch', 'replacement-not-evaluated', 'layout-history-unknown',
   'placement-selector-unknown', 'card-owner-unknown', 'pending-link-missing',
-  'negation-source-missing', 'deck-size-unknown', 'deck-count-invalid', 'shuffle-order-invalid',
+  'negated-card-disposal', 'negation-source-missing', 'deck-size-unknown', 'deck-count-invalid', 'shuffle-order-invalid',
   'deck-outcome-invalid', 'result-id-used', 'observation-invalid', 'observation-missing',
   'instance-not-in-origin', 'field-slot-invalid', 'field-slot-occupied',
   'field-occurrence-invalid', 'destination-owner-mismatch', 'location-unchanged',

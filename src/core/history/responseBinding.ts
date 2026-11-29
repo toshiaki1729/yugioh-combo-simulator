@@ -3,6 +3,7 @@ import type { NodeId } from '../identifiers';
 import type { LocatedCard } from '../state/cards';
 import type { GameState } from '../state/gameState';
 import { isField, sharesSlot } from '../state/locations';
+import { findPendingDisposal } from '../operations/negatedCardActivation';
 import type { ChainLink } from './chain';
 import type { ClauseOutcome } from './history';
 import { failNode } from './historyMessages';
@@ -74,7 +75,7 @@ export function checkActivationTiming(state: GameState, definition: EffectDefini
 
 /** 前提の成否は、その節に入った時点の盤面で確かめる。無効のリンクは解決側で扱う。 */
 export function matchesPresence(state: GameState, clause: ClauseOutcome, entry?: EffectClause,
-  link?: ChainLink, respondedLink?: ChainLink) {
+  link?: ChainLink, respondedLink?: ChainLink, nodeId?: NodeId) {
   if (entry?.capability !== 'supported' || entry.action.kind !== 'checkPresence'
     || clause.status === 'skipped') return true;
   const action = entry.action;
@@ -82,7 +83,9 @@ export function matchesPresence(state: GameState, clause: ClauseOutcome, entry?:
   if (action.subject === 'triggerSource') {
     const source = getActivationSource(state, respondedLink);
     if (!source || !isField(source.location)) return false;
-    present = !!findCurrentOccurrence(state, source);
+    const pending = findPendingDisposal(state, source);
+    present = !!findCurrentOccurrence(state, source) && (!pending
+      || (pending.disposalNode === nodeId && pending.link.id === respondedLink?.id));
   } else if (action.subject === 'faceUpSourceInZone') {
     const source = getActivationSource(state, link);
     if (!source || !isField(source.location)) return false;
@@ -90,7 +93,8 @@ export function matchesPresence(state: GameState, clause: ClauseOutcome, entry?:
     const current = findCurrentOccurrence(state, source);
     const field = action.requiredField;
     const zones = field?.zones ?? [origin.zone];
-    present = !!current && current.face === 'up' && zones.includes(current.zone)
+    present = !!current && !findPendingDisposal(state, source)
+      && current.face === 'up' && zones.includes(current.zone)
       && (!field?.requiresSameController || current.controller === origin.controller)
       && (!field?.requiresSameSlot || sharesSlot(current, origin));
   }

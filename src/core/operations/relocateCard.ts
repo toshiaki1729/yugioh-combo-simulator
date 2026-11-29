@@ -11,6 +11,7 @@ import { getKnownCardName, readCardProperties } from '../state/cardProperties';
 import { observeInstances, selectLocatedInstance } from './deckObservations';
 import { checkExtraPlacement } from './effectPlacement';
 import { checkMoveRules } from './moveRules';
+import { findPendingDisposal } from './negatedCardActivation';
 import { checkRestrictions } from './restrictions';
 import { failOperation, failPlacement } from './operationMessages';
 
@@ -99,6 +100,14 @@ function getViewers(card: StateCard, to: Location, confirmedViewer?: Player): re
 }
 
 function commitLocation(state: GameState, card: StateCard, to: Location, options: MoveOptions) {
+  if (isField(to) && to.face === 'down') {
+    const pending = findPendingDisposal(state, card);
+    if (pending && state.chain) {
+      const { disposalNode, cleanupSource, ...reset } = pending;
+      state.chain = { ...state.chain, links: state.chain.links.map(row =>
+        row === pending ? reset : row) };
+    }
+  }
   if (isField(card.location) && (!isField(to) || to.face === 'down')) {
     const occurrence = card.location.occurrenceId;
     state.restrictions = state.restrictions.filter(({ source, definition }) => {
@@ -197,7 +206,8 @@ export function relocateCard(
     if (!isTransfer) return failOperation('destination-owner-mismatch', card.instanceId);
   }
   if (reason !== 'summon') {
-    const failure = checkMoveRules(card, to, reason, catalog, options.cause, options.replacedBy);
+    const failure = checkMoveRules(card, to, reason, catalog, options.cause, options.replacedBy,
+      state);
     if (failure) return failure;
   }
   return commitLocation(state, card, to, options);

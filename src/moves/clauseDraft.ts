@@ -95,7 +95,7 @@ function makeLegend(frame: EffectFrame, entry: EffectClause) {
 
 function matchesDraftPresence(frame: EffectFrame, entry: EffectClause, outcome: ClauseOutcome) {
   return matchesPresence(frame.state, outcome, entry, frame.link,
-    getRespondedLink(frame.state, frame.link));
+    getRespondedLink(frame.state, frame.link), frame.step.id);
 }
 
 function* chooseStatus(frame: EffectFrame, entry: EffectClause, initial: ClauseOutcome,

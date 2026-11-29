@@ -180,13 +180,13 @@ export function finishLifecycle(state: GameState, node: ExecutableNode, catalog:
 export function checkChainCleanup(state: GameState, node: ExecutableNode) {
   const outstanding = new Map<OccurrenceId, InstanceId>();
   const toGraveyard = new Set<OccurrenceId>();
-  for (const { link, cleanupSource } of state.chain!.links) {
+  for (const { link, cleanupSource, disposalNode } of state.chain!.links) {
     if (!cleanupSource) continue;
     const { instanceId, occurrenceId } = cleanupSource;
     const location = state.cards.find(card => card.instanceId === instanceId)?.location;
     if (location && isField(location) && location.occurrenceId === occurrenceId) {
       outstanding.set(occurrenceId, instanceId);
-      if (link.effect.kind) toGraveyard.add(occurrenceId);
+      if (link.effect.kind || disposalNode !== undefined) toGraveyard.add(occurrenceId);
     }
   }
   for (const [index, clause] of node.clauses.entries()) {

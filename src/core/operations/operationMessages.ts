@@ -45,6 +45,7 @@ export function describeUnknownFact(card: string, fact: string) {
 
 /** カードを指定した操作の診断。所在不明のときも識別子を本文に出さない。 */
 export const operationCardMessages = {
+  'negated-card-disposal': (card: string) => `発動が無効になった${card}には、この操作はできません。`,
   'field-entry-record-mismatch': (card: string) => `${card}が場に出たときに記録された永続効果が、当時の定義と一致しません。`,
   'field-entry-missing': (card: string) => `場に出た${card}の永続効果による制約を記録してください。`,
   'restriction-violated': (card: string) => `${card}には現在の制約が適用されています。この操作はできません。`,

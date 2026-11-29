@@ -51,6 +51,7 @@ export const moveMessages = {
     link: (name: string) => `${name}をリンク召喚しました。`,
   },
   closeChain: 'チェーンの処理が終わりました。',
+  negatedCardSent: (name: string) => `発動が無効になった${name}をルールで墓地へ送りました。`,
   deckSlotUnknown: (name: string) => `デッキに「${name}」の枠が残っているか分かりません。`,
   assumeDeckIdentity: '「その他」の 1 枚がこのカードだったと仮定して続ける',
   finishDeckSelection: '選んだ枚数で続ける',

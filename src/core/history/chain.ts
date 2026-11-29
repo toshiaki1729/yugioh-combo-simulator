@@ -82,6 +82,8 @@ export interface ChainState {
     activationPlacement?: FieldPlacement;
     permissionSource?: LocatedCard;
     cleanupSource?: FieldOccurrence;
+    /** この登場を場のカードとして扱わず、無効にした手順での処分だけを許す。 */
+    disposalNode?: NodeId | null;
     respondsTo?: ResponseWindow;
     auxiliaryEffects?: readonly EffectReference[];
     appliedActivationClauses?: readonly string[];

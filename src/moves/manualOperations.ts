@@ -1,4 +1,5 @@
-import type { ClauseOutcome, GameState, Location, Player, Selector } from '../core';
+import { findPendingDisposal, type ClauseOutcome, type GameState, type Location,
+  type Player, type Selector } from '../core';
 import { buildReveal, pickPlayer } from './draftActions';
 import { pickDeckResult } from './draftDeckTop';
 import { pickDestination, pickFace, pickHost, pickPlacement } from './draftPlacement';
@@ -53,6 +54,11 @@ function* moveCard(frame: ManualFrame): Walk<Operation> {
   frame.legend = { ...frame.legend, reason, cause };
   if (reason === 'addToHand') frame.legend.destination = 'hand';
   const card = yield* chooseCard(frame);
+  if (reason === 'place' && findPendingDisposal(frame.state, card)?.disposalNode === frame.step.id
+    && (card.location.zone === 'spellTrap' || card.location.zone === 'fieldSpell')) {
+    return { kind: 'move', card: locate(card), cause, reason, to: { ...card.location,
+      face: 'down', position: 'spellTrap' } };
+  }
   const destinations = { addToHand: ['hand'], discard: ['graveyard'], banish: ['banished'],
     return: ['deck', 'extra'], place: ['spellTrap', 'fieldSpell'], send: ['graveyard', 'extra'],
     release: ['graveyard', 'extra'], destroy: ['graveyard', 'extra'] } as const;

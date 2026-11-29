@@ -77,6 +77,7 @@ const readChainEntry = variants('status', {
   activationPlacement: optional(decodeFieldPlacement),
   permissionSource: optional(decodeLocatedCard),
   cleanupSource: optional(decodeFieldOccurrence),
+  disposalNode: optional(nullable(nodeId)),
   respondsTo: optional(decodeResponseWindow),
   activationChoices: optional(array(object({ clauseKey: readString,
     effect: optional(decodeEffectReference), choices: array(decodeRecordedChoice),

@@ -1,5 +1,5 @@
 import { checkActivationConditions, checkSelector, findEffectDefinition, isCardActivation,
-  getActivationSource, getRespondedLink, type ChainLink,
+  findPendingDisposal, getActivationSource, getRespondedLink, type ChainLink,
   type EffectDefinition, type EffectReference, type GameState, type LocatedCard, type Player,
   type Selector } from '../core';
 import { describeRouteDiagnostic, getBoardCardName } from './board';
@@ -122,6 +122,13 @@ export function checkDraftSelector(frame: SelectorFrame, selector: Selector,
   card: GameState['cards'][number]) {
   const names = frame.choices.filter(choice => choice.kind === 'declareName');
   const declared = names.length === 1 ? names[0].konamiId : undefined;
+  const { byHand, action, reason } = frame.legend;
+  if (byHand && action === 'move' && (reason === 'destroy' || reason === 'banish'
+    || reason === 'place') && findPendingDisposal(frame.state, card)?.disposalNode
+      === frame.step.id) {
+    return checkSelector(frame.state, { ...selector, relation: 'triggerSource' }, card,
+      frame.session.catalog, frame.actor, frame.source, declared, card);
+  }
   const trigger = getActivationSource(frame.state, getRespondedLink(frame.state, frame.link));
   return checkSelector(frame.state, selector, card, frame.session.catalog, frame.actor,
     frame.source, declared, trigger ?? null);

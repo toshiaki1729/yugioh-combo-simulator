@@ -76,7 +76,7 @@ function applyClauseOperations(state: GameState, node: ExecutableNode, index: nu
   const respondedLink = link && binding.respondedLink;
   const missing = checkChoiceInstances(state, clause, node, index);
   if (missing) return missing;
-  if (!matchesPresence(state, clause, entry, link, respondedLink)) {
+  if (!matchesPresence(state, clause, entry, link, respondedLink, node.id)) {
     return failNode('clause-outcome-invalid', node.id, ['clauses', index],
       clause.clauseKey, clause.clauseKey);
   }
