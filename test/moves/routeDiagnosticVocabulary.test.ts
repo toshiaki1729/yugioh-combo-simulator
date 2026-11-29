@@ -10,7 +10,7 @@ import { scene } from './scene';
 import { checkReadableReason as checkReason } from './readableReason';
 
 const historyCodes = [
-  'hand-activation-placement', 'trap-hand-method-excluded', 'trap-hand-method-unknown',
+  'deck-identity-invalid', 'hand-activation-placement', 'trap-hand-method-excluded', 'trap-hand-method-unknown',
   'description-needs-manual', 'description-processed', 'description-restriction',
   'description-placement', 'permission-condition-unmet', 'permission-condition-manual',
   'permission-zone-unknown', 'future-set-turn', 'set-slot-invalid', 'set-turn-invalid',
@@ -92,6 +92,8 @@ it('checks every route, composer, manual input and landing reason', () => {
   for (const [code, message] of Object.entries(routeMessages)) {
     if (code === 'attribute-premise') {
       checkReason({ code, reason: routeMessages[code](card.instanceId, '種類が魔法である', 'evidence:12749') });
+    } else if (code === 'deck-identity-premise') {
+      expect(routeMessages[code]('下級')).toBe('仮定:「その他」の 1 枚が下級');
     } else if (typeof message === 'function') {
       checkReason(failRoute(code as Parameters<typeof failRoute>[0], path, nodeId, 'window:12749').diagnostic);
     } else if (code === 'landing-viewer-mismatch') checkReason({ code, reason: message });

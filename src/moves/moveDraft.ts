@@ -173,7 +173,10 @@ function* reviewMove(frame: DraftFrame, request: DraftRequest, commit: boolean) 
 
 function evaluateDraft(session: RouteSession, draft: MoveDraft, commit: boolean,
   searchCards?: NameSearch) {
-  const frame: DraftFrame = { session, state: session.state, operations: [], legend: {},
+  // 名前から補った定義は、この入力が確定した経路にだけ引き継ぐ。
+  const frame: DraftFrame = { session: { ...session, catalog: { ...session.catalog } },
+    state: session.state,
+    identityPremises: [], operations: [], legend: {},
     selectedInstances: new Set(), searchCards, manual: {} };
   if ('source' in draft.request && draft.request.source) {
     frame.selectedInstances.add(draft.request.source);
@@ -199,6 +202,11 @@ function evaluateDraft(session: RouteSession, draft: MoveDraft, commit: boolean,
       return { kind: 'refusal', diagnostic, draft, preview } as const;
     }
     const question = describeQuestion(frame, step.value);
+    if (step.value.continuationFor) {
+      const diagnostic = describeRouteDiagnostic(frame.session, frame.state,
+        step.value.continuationFor);
+      return { kind: 'refusal', diagnostic, continuation: question, draft, preview } as const;
+    }
     return { kind: 'question', question, draft, preview } as const;
   }
   if (index !== draft.answers.length) {
@@ -210,7 +218,7 @@ function evaluateDraft(session: RouteSession, draft: MoveDraft, commit: boolean,
 }
 
 function describeQuestion(frame: DraftFrame, pending: PendingDraftQuestion): DraftQuestion {
-  const { listCardGroups, ...question } = pending;
+  const { listCardGroups, continuationFor, ...question } = pending;
   if (listCardGroups) {
     const cardGroups = listCardGroups();
     return { ...question, cardGroups, candidates: cardGroups.flatMap(group => group.candidates) };

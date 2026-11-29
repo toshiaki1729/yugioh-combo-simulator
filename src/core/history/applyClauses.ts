@@ -16,7 +16,7 @@ import { applyUsageRules } from './usageRules';
 import { checkOpeningReservations, checkReservedCost } from '../operations/moveRules';
 import { checkChoiceSelectors } from './selectedCard';
 import { checkActionSelector } from './bindActions';
-import { checkBoundOperations, recordActivationChoices } from './activationTargets';
+import { checkBoundOperations, prepareClauseChoices } from './activationTargets';
 import { applyOperation, checkRemainingMaterials, describeReplacement }
   from '../operations/applyOperations';
 import { findEffectDefinition } from '../operations/effectPlacement';
@@ -214,11 +214,10 @@ export function applyClauses(state: GameState, node: ExecutableNode, catalog: Ca
   const activationChoices: ActivationChoices[] = [];
   let judgment: Judgment | undefined;
   for (const row of prepared) {
-    const { index, clause, entry, link, suppliesPrerequisite, declaredName, moves } = row;
-    if (node.lifecycle.kind === 'activate' && clause.status === 'applied'
-      && (clause.choices.length || suppliesPrerequisite)) {
-      activationChoices.push(recordActivationChoices(state, clause));
-    }
+    const { index, entry, link, suppliesPrerequisite, declaredName, moves } = row;
+    const invalid = prepareClauseChoices(state, node, index, catalog, suppliesPrerequisite,
+      activationChoices);
+    if (invalid) return invalid;
     const applied = applyClauseOperations(state, node, index, catalog, entry, before,
       entries, moves, binding, row.cleanup, link, declaredName);
     if (!applied.ok) return applied;

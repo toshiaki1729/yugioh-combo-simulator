@@ -1,5 +1,5 @@
 import {
-  branchKey, collectPathConditions, getProcessingLabels, matchesRecord, refuseRecord, replayBranch,
+  branchKey, collectPathConditions, getMoveLabels, matchesRecord, refuseRecord, replayBranch,
   type BranchId, type Catalog, type DecodeResult, type GameState, type HistoryNode, type NodeId,
   type ReadArchive,
 } from '../core';
@@ -20,7 +20,7 @@ import { commitChoiceFork } from './bookChoices';
 export function stripBookLanding(record: HistoryNode): HistoryNode {
   if (!record.historical.landing) return record;
   const { landing, alternateLanding, landingBranches, ...history } = record.historical;
-  const labels = getProcessingLabels(record.executable.processing, []);
+  const labels = getMoveLabels(record.executable);
   return { ...record, historical: { ...history, labels } };
 }
 
@@ -49,7 +49,7 @@ function storeSession(book: RouteBook, previous: BookRevision, session: RouteSes
     if (!nodes[record.executable.id]) nodes[record.executable.id] = stripBookLanding(record);
   }
   const landing = tip?.historical.landing;
-  const pathConditions = landing && collectPathConditions(session.nodes.map(row => row.executable));
+  const pathConditions = collectPathConditions(session.nodes.map(row => row.executable));
   const { customName } = previous;
   const edit = branch.revision === previous.branch.revision ? previous.edit : undefined;
   let { change } = previous;
@@ -120,7 +120,7 @@ function replayBookPath(book: RouteBook, revision: BookRevision,
   const nodes = path.map(id => book.nodes[id]);
   if (!stopBefore && landing) {
     const tip = nodes.at(-1)!;
-    const labels = getProcessingLabels(tip.executable.processing, landing.manualNodeIds);
+    const labels = getMoveLabels(tip.executable, landing.manualNodeIds);
     nodes[nodes.length - 1] = { ...tip, historical: { ...tip.historical, landing, labels } };
   }
   const session = { ...initial, nodes, state: played.value.state,

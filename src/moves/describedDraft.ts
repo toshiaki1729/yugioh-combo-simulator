@@ -36,7 +36,7 @@ function* recordDescribed(frame: ManualFrame, lifecycle: Point, recording: Actio
   const summary = lifecycle.kind === 'activate' ? fallback
     : summarizeManual(frame, clauses, fallback);
   const failure = recording.record(step.id, { actor, lifecycle, processing, clauses, summary,
-    checked: fallback });
+    premises: frame.identityPremises, checked: fallback });
   if (failure) return yield* stopDraft({ ...failure.diagnostic, status: failure.status });
   frame.state = recording.state;
   if (phase === 'resolution' && frame.state.chain?.links.every(row => row.status === 'resolved')) {

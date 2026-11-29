@@ -77,8 +77,8 @@ export function* recordDefinedStep(frame: EffectFrame, recording: ActionRecordin
     summary = isCardActivation(effect) ? summary + summarizeManual(frame, clauses, '')
       : summarizeManual(frame, clauses, summary);
   }
-  const fields = { actor, lifecycle, clauses, ...usage, ...(processing && { processing }),
-    summary, checked: moveMessages.checked.effect };
+  const fields = { actor, lifecycle, clauses, premises: frame.identityPremises, ...usage,
+    ...(processing && { processing }), summary, checked: moveMessages.checked.effect };
   if (passId && lifecycle.kind === 'activate') {
     fields.lifecycle = yield* chooseActivationWindow(frame, recording, step.id, passId,
       { ...fields, lifecycle });

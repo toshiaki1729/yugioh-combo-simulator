@@ -75,12 +75,15 @@ export interface BookEditor {
   };
 }
 
-/** 保存した全版の手札の前提から、再生用のカタログに足すカードを重複なく集める。 */
+/** 保存した全版の前提から、再生用のカタログに足すカードを重複なく集める。 */
 export function listBookIntroducedCardIds(book: RouteBook): number[] {
   const ids = new Set<number>();
   for (const record of Object.values(book.nodes)) {
     const decoded = decodeExecutableNode(record?.executable);
     if (!decoded.ok) continue;
+    for (const premise of decoded.value.premises) {
+      if (premise.kind === 'assumeDeckIdentity') ids.add(premise.konamiId);
+    }
     const cards = decoded.value.premises.flatMap(row => row.kind === 'introduce' ? row.cards : []);
     for (const { identity } of cards) {
       if (identity.kind === 'known') ids.add(identity.konamiId);

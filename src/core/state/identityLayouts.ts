@@ -1,4 +1,4 @@
-import type { Player } from '../identifiers';
+import type { InstanceId, Player } from '../identifiers';
 import type { DeckKnowledge } from '../operations/operations';
 import type { GameState, IdentityLayout } from './gameState';
 import { collectLayouts, projectCandidates, widenCandidates, type LayoutObservation }
@@ -108,6 +108,16 @@ export function changeLayouts(
     projectOrders(state, player, state.cards, observations);
   }
   return true;
+}
+
+/** 元個体が指定した枠に残ると分かったとき、そのプレイヤーが見た割り当てを絞る。 */
+export function restrictOriginalToSlots(state: GameState, player: Player, id: InstanceId,
+  slots: ReadonlySet<number>) {
+  return changeLayouts(state, (layout, view) => view !== player && view !== 'actual' ? [layout]
+    : [{ ...layout, domains: layout.domains.map((row, i) =>
+      slots.has(i) ? row : row.filter(candidate => candidate !== id)) }],
+  view => view === 'actual' || view === player ? { revealed: { id, slots: [...slots] } }
+    : undefined);
 }
 
 function projectCards(state: GameState, candidates: Record<View, IdentityLayout['domains']>) {

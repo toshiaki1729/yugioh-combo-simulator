@@ -144,7 +144,8 @@ function* recordBareDraft(frame: DraftFrame, answer: BareProcedure): Walk<DraftC
   }
   const usage = buildDefinitionUsage(step.state, frame.session.catalog,
     { id: step.id, actor: scope.actor, lifecycle: fields.lifecycle }, clauses);
-  const failure = recording.record(step.id, { ...fields, clauses, ...usage });
+  const failure = recording.record(step.id, { ...fields, clauses, ...usage,
+    premises: frame.identityPremises });
   if (failure) return yield* stopDraft({ ...failure.diagnostic, status: failure.status });
   const session = recording.finish();
   frame.state = session.state;

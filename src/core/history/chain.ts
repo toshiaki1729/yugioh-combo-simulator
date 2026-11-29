@@ -2,9 +2,17 @@ import type { EffectReference } from '../catalog/definitions';
 import type { ChainId, InstanceId, LinkId, NodeId, Player, WindowId } from '../identifiers';
 import type { FieldOccurrence, FieldPlacement, LocatedCard } from '../state/cards';
 
+/** 全個体が同じデッキなら所有者だけを、領域が混在する選択では個体順に記録する。 */
+export type ChoiceDeckOrigin = Player | readonly (Player | null)[];
+
+/** 選択した個体に対応するデッキだけを返す。 */
+export function getChoiceDeckPlayer(origin: ChoiceDeckOrigin | undefined, index: number) {
+  return typeof origin === 'string' ? origin : origin?.[index];
+}
+
 /** 選択した時点の節にだけ保存し、未解決のサーチ先を先に決めない。 */
 export type RecordedChoice = { choiceKey: string } & (
-  | { kind: 'cards' | 'targets'; cards: readonly InstanceId[] }
+  | { kind: 'cards' | 'targets'; cards: readonly InstanceId[]; fromDeck?: ChoiceDeckOrigin }
   | { kind: 'option'; optionKey: string }
   | { kind: 'declareName'; konamiId: number }
 );

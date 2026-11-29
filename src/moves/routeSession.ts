@@ -1,6 +1,6 @@
 import {
   applyNode, createFieldOccurrenceId, createInitialState, CURRENT_EVALUATOR_VERSION,
-  getProcessingLabels, introduceHandCard, type Branch, type BranchPremise, type CardDefinition,
+  getMoveLabels, introduceHandCard, type Branch, type BranchPremise, type CardDefinition,
   type Catalog,
   type DeckVersion, type DecodeResult,
   type ExecutableNode, type GameState, type HistoryNode, type InstanceId, type Judgment,
@@ -98,7 +98,7 @@ export function clearTipLanding(nodes: readonly HistoryNode[]): readonly History
   const tip = nodes.at(-1);
   if (!tip?.historical.landing) return nodes;
   const { landing, alternateLanding, landingBranches, ...historical } = tip.historical;
-  const labels = getProcessingLabels(tip.executable.processing, []);
+  const labels = getMoveLabels(tip.executable);
   return [...nodes.slice(0, -1), { ...tip, historical: { ...historical, labels } }];
 }
 
@@ -132,16 +132,16 @@ export function startActionRecording(session: RouteSession) {
   }
   function record(id: NodeId, fields: ReturnType<ActionStep>) {
     const { summary, checked } = fields;
-    const result = introduction
-      ? preview(id, { ...fields, premises: [introduction] }, session.state) : preview(id, fields);
+    const withCard = introduction && { ...fields,
+      premises: [introduction, ...fields.premises ?? []] };
+    const result = withCard ? preview(id, withCard, session.state) : preview(id, fields);
     if (!result.ok) return result;
     const { executable } = result;
     const judgment: Judgment = result.judgment ?? { scope: 'move', origin: 'recorded',
       status: moveMessages.unjudged, evidenceIds: [], finding: { code: 'move-not-evaluated',
         path: ['nodes', id], nodeId: id, reason: checked } };
     records.push({ executable, historical: { nodeId: id, versions: executable.versions,
-      summary, judgment, operationsApplied: true, labels: getProcessingLabels(
-        executable.processing, []) } });
+      summary, judgment, operationsApplied: true, labels: getMoveLabels(executable) } });
     introduction = undefined;
     state = result.value;
   }

@@ -39,8 +39,10 @@ function checkAuthoredFacts(card: CardDefinition, data: CardData | undefined): C
   return diagnostics;
 }
 
-function createBaseDefinition(
-  data: CardData, cardDb: ReturnType<typeof createCardDb>,
+/** デッキ外で名前を選んだカードにも、登録時と同じ基礎情報を使う。 */
+export function createBaseDefinition(
+  data: CardData,
+  cardDb: Pick<ReturnType<typeof createCardDb>, 'generatedAt' | 'specialSummonList'>,
 ): CardDefinition {
   const attributes: CardAttributes = { kinds: data.kinds };
   if (data.kinds[0] === 'monster') {

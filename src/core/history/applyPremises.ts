@@ -8,6 +8,12 @@ import type { BranchPremise } from '../route/route';
 import type { GameState } from '../state/gameState';
 import type { ExecutableNode } from './history';
 import { failNode } from './historyMessages';
+import { usesResponseRules } from './history';
+import { assumeDeckIdentity } from '../state/assumeDeckIdentity';
+import { locateDeckIdentitySelection } from '../route/deckIdentitySelection';
+import { confirmRecordedDeckChoices } from '../state/confirmDeckSelection';
+import { locateFailure } from './bindClauses';
+import { getChoiceDeckPlayer } from './chain';
 
 /** 表示中の枠名のほか、抽選前の個体と以前の結果 ID も同じ経路に属する。 */
 export function hasRecordedInstance(state: GameState, id: InstanceId) {
@@ -84,10 +90,23 @@ function assumeAttributes(state: GameState, premise: AttributePremise,
   }
 }
 
-/** 応答を仮定した経路にだけ相手の手札を加える。既存の抽選結果の候補は変えない。 */
+/** 手順に記録した前提を順番に、その経路の盤面だけに反映する。 */
 export function applyPremises(state: GameState, node: ExecutableNode, catalog: Catalog) {
   for (const [index, premise] of node.premises.entries()) {
     const path = ['premises', index];
+    if (premise.kind === 'assumeDeckIdentity') {
+      if (!usesResponseRules(node.versions.evaluator)) {
+        return failNode('premise-unsupported', node.id, path);
+      }
+      if (premise.selection && !locateDeckIdentitySelection(node, premise)) {
+        return failNode('deck-identity-invalid', node.id, path, premise.instanceId);
+      }
+      if (premise.selection?.choiceKey !== undefined) continue;
+      const next = assumeDeckIdentity(state, premise, catalog);
+      if (!next) return failNode('deck-identity-invalid', node.id, path, premise.instanceId);
+      Object.assign(state, next);
+      continue;
+    }
     if (premise.kind === 'assumeAttributes') {
       const failure = assumeAttributes(state, premise, catalog, node, index);
       if (failure) return failure;
@@ -107,4 +126,38 @@ export function applyPremises(state: GameState, node: ExecutableNode, catalog: C
     }
     state.assumptions = [...state.assumptions, ...premise.assumptions];
   }
+}
+
+/** 入力時と同じく、登録済みの個体を先に確かめ、不足分にはその選択の仮定を適用する。 */
+export function applyRecordedDeckChoice(state: GameState, node: ExecutableNode, index: number,
+  position: number, catalog: Catalog, alreadyApplied: readonly BranchPremise[] = []) {
+  const clause = node.clauses[index];
+  const choice = clause.choices[position];
+  const premises = node.premises.flatMap(premise => {
+    if (premise.kind !== 'assumeDeckIdentity' || premise.selection?.choiceKey !== choice.choiceKey
+      || premise.selection.clauseKey !== clause.clauseKey) return [];
+    const use = locateDeckIdentitySelection(node, premise);
+    return use?.index === index && use.position === position ? [premise] : [];
+  });
+  let registered = choice;
+  if ('cards' in choice && choice.fromDeck && premises.length) {
+    const assumed = new Set(premises.map(premise => premise.instanceId));
+    registered = { ...choice, fromDeck: choice.cards.map((id, i) => assumed.has(id)
+      ? null : getChoiceDeckPlayer(choice.fromDeck, i) ?? null) };
+  }
+  const confirmed = confirmRecordedDeckChoices(state, [registered], catalog, node.actor);
+  if (!confirmed.ok) {
+    return locateFailure(confirmed, node, clause, ['clauses', index, 'choices', position]);
+  }
+  state = confirmed.value;
+  for (const premise of premises) {
+    if (alreadyApplied.includes(premise)) continue;
+    const next = assumeDeckIdentity(state, premise, catalog);
+    if (!next) {
+      const path = ['premises', node.premises.indexOf(premise)];
+      return failNode('deck-identity-invalid', node.id, path, premise.instanceId);
+    }
+    state = next;
+  }
+  return { ok: true, value: state, premises } as const;
 }

@@ -1,6 +1,8 @@
-import { findEffectDefinition, getDeckRemoval, rebindChoiceClause, type ChainState,
+import { applyRecordedDeckChoice, assumeDeckIdentity, findEffectDefinition, getDeckRemoval,
+  getSharedChoicePremises, rebindChoiceClause, type BranchPremise, type ChainState,
   type ClauseOutcome, type RecordedChoice } from '../core';
 import type { EffectFrame } from './effectCandidates';
+import { draftProblem, stopDraft } from './draftQuestions';
 import { applyPreviewOperation } from './previewOperation';
 
 /** 分岐する節より前の結果をそのまま使い、所在・選択・依存条件を元の時点に戻す。 */
@@ -21,19 +23,49 @@ export function* prepareClauseWalk(frame: EffectFrame, pending?: ChainState['lin
   const earlierChoices: RecordedChoice[] = [];
   const context = { entries, outcomes, applied, previous, dependencies, remember, earlierChoices };
   if (!fork) return context;
+  const node = fork.record.executable;
+  const forkIndex = node.clauses.findIndex(row => row.clauseKey === fork.clause.clauseKey
+    && row.choices.some(value => value.choiceKey === fork.choice.choiceKey));
+  const forkPosition = fork.clause.choices.findIndex(row =>
+    row.choiceKey === fork.choice.choiceKey);
+  const shared = getSharedChoicePremises(node, forkIndex, forkPosition);
+  function rememberPremise(premise: Extract<BranchPremise, { kind: 'assumeDeckIdentity' }>) {
+    if (frame.identityPremises.includes(premise)) return;
+    // 適用は選択の時点でも、子の記録には親と同じ順番で残す。
+    const order = shared.indexOf(premise);
+    const later = frame.identityPremises.findIndex(saved => shared.indexOf(saved) > order);
+    if (later < 0) frame.identityPremises.push(premise);
+    else frame.identityPremises.splice(later, 0, premise);
+  }
+  function* confirmChoices(index: number, count: number) {
+    for (let i = 0; i < count; i++) {
+      const result = applyRecordedDeckChoice(frame.state, node, index, i, frame.session.catalog,
+        frame.identityPremises);
+      if (!result.ok) return yield* stopDraft({ ...result.diagnostic, status: result.status });
+      result.premises.forEach(rememberPremise);
+      frame.state = result.value;
+    }
+  }
+  for (const premise of shared) {
+    if (premise.kind !== 'assumeDeckIdentity' || premise.selection?.choiceKey !== undefined
+      || frame.identityPremises.includes(premise)) continue;
+    const state = assumeDeckIdentity(frame.state, premise, frame.session.catalog);
+    if (!state) return yield* stopDraft(draftProblem(frame, 'draft-answer-invalid'));
+    rememberPremise(premise);
+    frame.state = state;
+  }
   const position = entries.findIndex(entry => entry.key === fork.clause.clauseKey
     && entry.choices.some(row => row.key === fork.choice.choiceKey));
   const catalog = frame.session.catalog;
   if (position < 0 || (fork.clause.effect
     && findEffectDefinition(catalog, fork.clause.effect) !== frame.effect)) return context;
-  const clauses = fork.record.executable.clauses;
-  const prefix = clauses.slice(0, clauses.findIndex(row => row.clauseKey === fork.clause.clauseKey
-    && row.choices.some(value => value.choiceKey === fork.choice.choiceKey)));
+  const prefix = node.clauses.slice(0, forkIndex);
   // 補助定義の外の処理は、呼び出し元の入力ですでに適用している。
-  for (const original of prefix) {
+  for (const [index, original] of prefix.entries()) {
     const row = rebindChoiceClause(original, fork.record.executable.id, frame.step.id);
     const definition = row.effect && findEffectDefinition(catalog, row.effect);
     if (fork.clause.effect && definition !== frame.effect) continue;
+    yield* confirmChoices(index, row.choices.length);
     const isOwn = !definition || definition === frame.effect;
     const entry = (definition ?? frame.effect).clauses.find(item => item.key === row.clauseKey);
     frame.preceding = dependencies.get(entry?.requiresApplied ?? '') ?? [];
@@ -56,5 +88,6 @@ export function* prepareClauseWalk(frame: EffectFrame, pending?: ChainState['lin
     earlierChoices.push(choice);
     if ('cards' in choice) choice.cards.forEach(id => frame.selectedInstances.add(id));
   }
+  yield* confirmChoices(forkIndex, earlierChoices.length);
   return { ...context, entries: entries.slice(position) };
 }

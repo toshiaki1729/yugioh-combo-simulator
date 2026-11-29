@@ -1,5 +1,5 @@
 import {
-  checkReservedInstance, createRouteArchive, forkBranch, getPathEvidenceIds, getProcessingLabels,
+  checkReservedInstance, createRouteArchive, forkBranch, getPathEvidenceIds, getMoveLabels,
   projectLanding,
   readArchive, replayBranch,
   type Branch, type Catalog, type DecodeResult, type Diagnostic, type ForkPoint, type HistoryNode,
@@ -105,7 +105,7 @@ export function recordLanding(session: RouteSession): DecodeResult<RouteSession>
   if (!played.ok) return 'judgment' in played ? played : unreadable(played.diagnostic);
   const landing = projectSessionLanding(session, played.value, baseline);
   const tip = session.nodes.at(-1)!;
-  const labels = getProcessingLabels(tip.executable.processing, landing.manualNodeIds);
+  const labels = getMoveLabels(tip.executable, landing.manualNodeIds);
   const recorded: HistoryNode = { ...tip, historical: { ...tip.historical, labels, landing } };
   return { ok: true, value: { ...session, nodes: [...session.nodes.slice(0, -1), recorded] } };
 }

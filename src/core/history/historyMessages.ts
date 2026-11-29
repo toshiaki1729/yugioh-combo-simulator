@@ -92,6 +92,7 @@ const messages = {
   'chain-close-invalid': () => 'この手順ではチェーンを終了できません。処理中のチェーンと、未解決の効果を確認してください。',
   'trigger-order-invalid': () => 'この手順は、同時に発動する効果の記録順と合いません。',
   'premise-unsupported': () => 'この手順に記録された前提の再生にはまだ対応していません。',
+  'deck-identity-invalid': () => '自分のデッキの指定した「その他」の枠は、このカードと仮定できません。',
   'clause-phase-invalid': () => 'このタイミングでは、効果の該当する部分を処理できません。',
   'clause-outcome-invalid': () => '効果の処理結果と、記録した理由・選択・操作が合いません。',
   'activation-not-evaluated': activationConditionMessages.unsupported,

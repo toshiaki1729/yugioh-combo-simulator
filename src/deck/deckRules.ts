@@ -1,9 +1,9 @@
 import type { CardData } from '../carddb';
-import type { DeckVersion, RulesContext } from '../core';
+import { DEFAULT_COPY_LIMIT, type DeckVersion, type RulesContext } from '../core';
 
 /** 登録画面と検証で共用する構築の制限。 */
 export const deckLimits = {
-  minimumMain: 40, maximumMain: 60, maximumExtraOrSide: 15, maximumSameName: 3,
+  minimumMain: 40, maximumMain: 60, maximumExtraOrSide: 15, maximumSameName: DEFAULT_COPY_LIMIT,
 } as const;
 
 /** 版に記録する登録区分。 */

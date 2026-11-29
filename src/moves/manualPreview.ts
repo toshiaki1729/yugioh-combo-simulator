@@ -1,4 +1,5 @@
-import { applyOperation, applyOperations, checkRemainingMaterials, getCandidates, getLayouts,
+import { assumeDeckIdentity, applyOperation, applyOperations, checkRemainingMaterials,
+  getCandidates, getLayouts,
   type ClauseOutcome, type EffectClause, type InstanceId, type LocatedCard } from '../core';
 import { draftProblem, findDraftCardName, stopDraft } from './draftQuestions';
 import { checkDeckPresence, checkSearchOrigin } from './draftSearch';
@@ -48,7 +49,7 @@ function* checkManualInputs(frame: ManualFrame, operation: Operations[number]) {
       if (konamiId === undefined) {
         return yield* stopDraft(draftProblem(frame, 'draft-answer-invalid'));
       }
-      yield* checkDeckPresence(frame, konamiId, location.player);
+      yield* checkDeckPresence(frame, konamiId, location.player, instanceId);
       continue;
     }
     const state = frame.state;
@@ -64,7 +65,13 @@ function* appendDescribed(frame: ManualFrame, operation: Operations[number]):
   Walk<DraftDiagnostic | undefined> {
   const { step, actor, phase, activationPoint: activation } = frame;
   const context = { nodeId: step.id, phase, actor, catalog: frame.session.catalog, activation };
-  const result = applyOperations(step.state, [...frame.operations, operation], context);
+  let initial = step.state;
+  for (const premise of frame.identityPremises) {
+    const assumed = assumeDeckIdentity(initial, premise, context.catalog);
+    if (!assumed) return yield* stopDraft(draftProblem(frame, 'draft-answer-invalid'));
+    initial = assumed;
+  }
+  const result = applyOperations(initial, [...frame.operations, operation], context);
   if (result.ok) {
     frame.state = result.value;
     frame.operations.push(operation);
@@ -89,8 +96,9 @@ export function startManualPreview(frame: ManualFrame, authored?: Authored) {
   const clause = authored?.frame.clause;
   let incomplete: DraftDiagnostic | undefined;
   function checkpoint() {
-    return { state: frame.state, incomplete, count: frame.operations.length,
-      length: operations.length,
+    return { state: frame.state, selected: [...frame.selectedInstances],
+      premiseCount: frame.identityPremises.length, incomplete,
+      count: frame.operations.length, length: operations.length,
       own: clause?.operations.length ?? 0, after: clause?.after.length ?? 0,
       before: clause?.before.length ?? 0 };
   }
@@ -99,6 +107,9 @@ export function startManualPreview(frame: ManualFrame, authored?: Authored) {
     const saved = history[index];
     history.splice(index + 1);
     frame.state = saved.state;
+    frame.selectedInstances.clear();
+    saved.selected.forEach(id => frame.selectedInstances.add(id));
+    frame.identityPremises.length = saved.premiseCount;
     incomplete = saved.incomplete;
     operations.length = saved.length;
     frame.operations.length = saved.count;

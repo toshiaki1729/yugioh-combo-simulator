@@ -1,5 +1,5 @@
-import { forkBranch, refuseRecord, type BranchId, type Catalog, type DecodeResult,
-  type ForkPoint, type HistoryNode, type NodeId } from '../core';
+import { collectPathConditions, forkBranch, refuseRecord, type BranchId, type Catalog,
+  type DecodeResult, type ForkPoint, type HistoryNode, type NodeId } from '../core';
 import type { CardLookup } from '../deck';
 import { readBookArchive } from './bookArchive';
 import { openBookBranch, replayBookRevision, stripBookLanding } from './bookEditor';
@@ -67,8 +67,9 @@ export function publishBookFork(book: RouteBook, source: BranchId,
   }
   const { id, revision } = parent.value.branch;
   const tip = records.at(-1)?.executable.id ?? branch.tip;
+  const pathConditions = collectPathConditions(actions.flat().map(id => nodes[id].executable));
   const staged = writeBookHead(book, { branch: { ...branch, tip }, parent: { id, revision },
-    actions, change: { kind: 'fork' },
+    actions, change: { kind: 'fork' }, ...(pathConditions.length && { pathConditions }),
     ...(derivedName && { derivedName }) }, counter, nodes);
   return openBookBranch(staged, next.id, catalog, getCard);
 }

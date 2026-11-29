@@ -67,7 +67,7 @@ export interface FieldEntryRecord {
   capability: 'restriction' | 'unsupported';
 }
 
-/** 一手を再生するための入力。前提はこの手の処理に先立って導入する。 */
+/** 一手を再生するための入力。選択に結び付いた正体の仮定は、その選択の時点で導入する。 */
 export interface ExecutableNode {
   id: NodeId;
   /** 訂正を重ねても変わらない元の手順の ID。別の選択結果を試す枝には引き継がない。 */

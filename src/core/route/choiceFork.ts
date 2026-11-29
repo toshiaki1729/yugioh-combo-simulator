@@ -1,4 +1,5 @@
 import { matchesRecord } from '../decoding/recordEquality';
+import { getSharedChoicePremises } from './deckIdentitySelection';
 import { getBindingDefinitions, getClauseReferences } from '../history/bindingReferences';
 import type { ChainLink } from '../history/chain';
 import type { ClauseOutcome, ExecutableNode } from '../history/history';
@@ -107,8 +108,9 @@ export function getChoicePins(node: ExecutableNode, index: number, catalog: Cata
 }
 
 // 応答の機会と新たなリンクの ID は、選択を確定した後で枝ごとに発行する。
-function readChoiceContext(node: ExecutableNode) {
-  const { lifecycle, parentId, phase, actor, premises, versions } = node;
+function readChoiceContext(node: ExecutableNode, index: number, position: number) {
+  const { lifecycle, parentId, phase, actor, versions } = node;
+  const premises = getSharedChoicePremises(node, index, position);
   let timing;
   if (lifecycle.kind === 'activate') {
     const { id, committedAt, ...link } = lifecycle.link;
@@ -144,7 +146,7 @@ function readChoicePrefix(node: ExecutableNode, point: ChoiceOrigin, comparePins
   const isGoverning = (pin: EffectReference) => matchesRecord(pin, governing);
   const definitions = comparePins && { hasGoverningPin: shared.some(isGoverning),
     otherPins: shared.filter(pin => !isGoverning(pin)) };
-  return { context: readChoiceContext(node), clauses, governing, definitions,
+  return { context: readChoiceContext(node, index, position), clauses, governing, definitions,
     clauseKey: clause.clauseKey, phase: clause.phase, effect: clause.effect, kind: choice.kind,
     choices: clause.choices.slice(0, position) };
 }

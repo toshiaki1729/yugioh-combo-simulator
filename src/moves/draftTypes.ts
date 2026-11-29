@@ -140,6 +140,7 @@ export type NameSearch = (text: string) => readonly Pick<CardData, 'konamiId' | 
 
 /** 一つの入力を読み直す間だけ使う作業用の盤面。 */
 export interface DraftFrame {
+  identityPremises: Extract<BranchPremise, { kind: 'assumeDeckIdentity' }>[];
   selectedInstances: Set<InstanceId>;
   choiceFork?: ChoiceDraftOrigin;
   isFixedResponse?: boolean;
@@ -158,6 +159,7 @@ export type DraftDiagnostic = Diagnostic & { status?: JudgmentStatus };
 
 /** 回答済みの質問を通過するときは、表示用の誘発候補を調べ直さない。 */
 export interface PendingDraftQuestion extends DraftQuestion {
+  continuationFor?: DraftDiagnostic;
   listCardGroups?: () => NonNullable<DraftQuestion['cardGroups']>;
 }
 

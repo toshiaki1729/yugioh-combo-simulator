@@ -7,6 +7,7 @@ import { getChoicePins, locateChoice, locateChoiceCounterparts, matchesChoicePre
   rebindChoiceClause } from './choiceFork';
 import type { StepCorrection } from './revisionPlan';
 import type { Branch, ChoiceOrigin } from './route';
+import { getSharedChoicePremises } from './deckIdentitySelection';
 import { failRoute } from './routeMessages';
 
 function copyPrefix(edited: ExecutableNode, outcome: ExecutableNode, origin: ChoiceOrigin,
@@ -25,6 +26,9 @@ function copyPrefix(edited: ExecutableNode, outcome: ExecutableNode, origin: Cho
     .map(row => rebindChoiceClause(row, edited.id, outcome.id));
   const clauses = [...prefix, boundClause,
     ...outcome.clauses.slice(after.index + 1)];
+  const replaced = getSharedChoicePremises(outcome, after.index, after.position);
+  const premises = [...getSharedChoicePremises(edited, before.index, before.position),
+    ...outcome.premises.filter(premise => !replaced.includes(premise))];
   // 発動の応答先は共有する。新しく開く機会とリンクの ID は各選択のものを保つ。
   let lifecycle = point;
   if (point.kind === 'procedure' && local.kind === 'procedure') {
@@ -46,7 +50,7 @@ function copyPrefix(edited: ExecutableNode, outcome: ExecutableNode, origin: Cho
       !shared.some(ref => matchesRecord(ref, pin)))] };
   }
   return { ok: true, value: { ...outcome, actor: edited.actor, phase: edited.phase,
-    versions, premises: edited.premises, lifecycle, clauses } } as const;
+    versions, premises, lifecycle, clauses } } as const;
 }
 
 /** 現行の先端から親と選択元をたどり、過去の枝にしか残っていない手順を除く。 */

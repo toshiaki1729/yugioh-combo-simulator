@@ -65,6 +65,9 @@ export function collectPathConditions(path: readonly ExecutableNode[]) {
   const unresolved = new Set<string>();
   for (const { processing, premises } of path) {
     for (const premise of premises) {
+      if (premise.kind === 'assumeDeckIdentity') {
+        unresolved.add(routeMessages['deck-identity-premise'](premise.cardName));
+      }
       if (premise.kind === 'assumeAttributes') {
         describeAttributePremise(premise).forEach(note => unresolved.add(note));
       }

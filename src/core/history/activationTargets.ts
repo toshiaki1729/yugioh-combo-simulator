@@ -4,20 +4,55 @@ import type { GameState } from '../state/gameState';
 import type { Location } from '../state/cards';
 import { isField, matchesLocation } from '../state/locations';
 import { getOperationSubject, matchesRecordedAction } from './bindActions';
-import type { ActivationChoices, ChainLink } from './chain';
+import { getChoiceDeckPlayer, type ActivationChoices, type ChainLink } from './chain';
 import type { ClauseOutcome, ExecutableNode } from './history';
+import { getCertainDeckOrigin } from '../state/assumeDeckIdentity';
 import { failNode } from './historyMessages';
+import { applyRecordedDeckChoice } from './applyPremises';
+import { usesResponseRules } from './history';
 import type { Diagnostic } from '../judgment/judgment';
 
 /** 同じ発動でも、前の節のコストとこの節の操作の間に対象を選ぶ。 */
-export function recordActivationChoices(state: GameState, clause: ClauseOutcome):
-  ActivationChoices {
+export function recordActivationChoices(state: GameState, clause: ClauseOutcome,
+  premises: ExecutableNode['premises']): ActivationChoices {
   const { clauseKey, choices, effect } = clause;
   const targets = new Set(choices.flatMap(choice => choice.kind === 'targets' ? choice.cards : []));
-  const targetLocations = state.cards.filter(card => targets.has(card.instanceId))
-    .map(({ instanceId, location }) => ({ instanceId, location }));
+  const locations = new Map(state.cards.filter(card => targets.has(card.instanceId))
+    .map(card => [card.instanceId, card.location]));
+  for (const choice of choices) {
+    if (choice.kind !== 'targets') continue;
+    for (const [i, id] of choice.cards.entries()) {
+      const player = getChoiceDeckPlayer(choice.fromDeck, i);
+      if (player) locations.set(id, { zone: 'deck', player });
+    }
+  }
+  const targetLocations = [...locations].map(([instanceId, location]) =>
+    ({ instanceId, location }));
+  for (const premise of premises) {
+    if (premise.kind !== 'assumeDeckIdentity' || !targets.has(premise.instanceId)
+      || targetLocations.some(card => card.instanceId === premise.instanceId)) continue;
+    const origin = getCertainDeckOrigin(state, premise.instanceId);
+    if (origin) targetLocations.push(origin);
+  }
   return { clauseKey, choices, ...(effect && { effect }),
     ...(targets.size && { targetLocations }) };
+}
+
+/** 選んだ時点の仮定を使い、解決時にも参照する発動時の選択を記録する。 */
+export function prepareClauseChoices(state: GameState, node: ExecutableNode, index: number,
+  catalog: Catalog, suppliesPrerequisite: boolean | undefined, activation: ActivationChoices[]) {
+  const clause = node.clauses[index];
+  if (usesResponseRules(node.versions.evaluator)) {
+    for (const position of clause.choices.keys()) {
+      const confirmed = applyRecordedDeckChoice(state, node, index, position, catalog);
+      if (!confirmed.ok) return confirmed;
+      if (state !== confirmed.value) Object.assign(state, confirmed.value);
+    }
+  }
+  if (node.lifecycle.kind === 'activate' && clause.status === 'applied'
+    && (clause.choices.length || suppliesPrerequisite)) {
+    activation.push(recordActivationChoices(state, clause, node.premises));
+  }
 }
 
 type Operation = ClauseOutcome['operations'][number];

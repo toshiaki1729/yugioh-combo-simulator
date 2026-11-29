@@ -1,4 +1,4 @@
-import { branchKey, collectPathConditions, CURRENT_EVALUATOR_VERSION, getProcessingLabels,
+import { branchKey, collectPathConditions, CURRENT_EVALUATOR_VERSION, getMoveLabels,
   matchesRecord, recheckRevision, refuseRecord, rejudgeBranch, type BranchRejudgment,
   type DecodeResult, type NodeId, type ReadArchive, type ResponseWindow, type RevisionStep,
 } from '../core';
@@ -102,7 +102,7 @@ function checkRevisedPath(edit: ActionEdit, plan: EditPlan, value: BookRevision,
     const replayed = step.status === 'replayed';
     const judgment = replayed ? step.judgment ?? saved.judgment : row.historical.judgment;
     nodes[step.nodeId] = { executable: row.executable, historical: { ...saved, judgment,
-      operationsApplied: replayed, labels: getProcessingLabels(row.executable.processing, []) } };
+      operationsApplied: replayed, labels: getMoveLabels(row.executable) } };
     if (!replayed) steps.push(step);
     else steps.push({ status: step.status, nodeId: step.nodeId, previousNodeId:
       step.previousNodeId });
@@ -113,17 +113,20 @@ function checkRevisedPath(edit: ActionEdit, plan: EditPlan, value: BookRevision,
     submitted: [...submitted], steps };
   const previous = { id: branch.id, revision: branch.previousRevision! };
   const old = edit.book.revisions[branchKey(previous)];
+  const pathNodes = value.actions.flat().map(id => nodes[id]);
+  const pathConditions = collectPathConditions(pathNodes.filter(row =>
+    row.historical.operationsApplied !== false).map(row => row.executable));
+  if (pathConditions.length) value = { ...value, pathConditions };
   const last = check.steps.get(branch.tip);
   if (!old.landing || last?.status !== 'replayed' || last.state.chain
     || last.state.pendingTriggers.length) {
     return { ok: true, value: { ...value, edit: editRecord } };
   }
   const replay = { state: last.state, branch: { ...branch, tip: branch.tip },
-    path: value.actions.flat().map(id => nodes[id].executable) };
+    path: pathNodes.map(row => row.executable) };
   const landing = projectSessionLanding(edit.session, replay, archive.index.baseline,
     old.landing.viewer);
-  return { ok: true, value: { ...value, landing, edit: editRecord,
-    pathConditions: collectPathConditions(replay.path) } };
+  return { ok: true, value: { ...value, landing, edit: editRecord } };
 }
 
 function finishReview(edit: ActionEdit, plan: EditPlan, submitted: NodeId[]):
@@ -178,7 +181,8 @@ export function prepareActionEdit(edit: ActionEdit, session: RouteSession):
   }
   const plan = planActionEdit(edit, added, session, { ...matched.value, originalWindows });
   if (!plan.ok) return plan;
-  return finishReview(edit, plan.value, submitted);
+  return finishReview({ ...edit, session: { ...prefix, catalog: session.catalog } },
+    plan.value, submitted);
 }
 
 /** 通常フォームの未回答・拒否はそのまま返し、全回答が通ったら訂正の確認に進む。 */

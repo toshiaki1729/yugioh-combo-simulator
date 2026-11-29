@@ -2,6 +2,7 @@ export type * from './archive/archive';
 export type * from './catalog/definitions';
 export type * from './catalog/evidence';
 export type * from './deck/deck';
+export { DEFAULT_COPY_LIMIT } from './deck/deck';
 export type * from './deck/openingRequest';
 export type { OpeningDiagnosticCode } from './deck/openingMessages';
 export type * from './history/chain';
@@ -11,6 +12,7 @@ export { CURRENT_EVALUATOR_VERSION } from './history/history';
 export { getExpectedUsageTransitions } from './history/usageRules';
 export { checkResponseWindow } from './history/checkResponseWindow';
 export { introduceHandCard } from './history/applyPremises';
+export { applyRecordedDeckChoice } from './history/applyPremises';
 export { queryResponseEligibility } from './history/queryResponseEligibility';
 export { classifyLinkResolution } from './history/advanceLifecycle';
 export { describeNegation } from './history/historyMessages';
@@ -37,6 +39,7 @@ export type * from './judgment/judgment';
 export type * from './manual/manual';
 export { describePlayerEffect } from './manual/playerDescribed';
 export { recheckManualCommitment, recheckManualNode } from './manual/recheckManualNode';
+export { getMoveLabels } from './manual/manualLabels';
 export { getProcessingLabels } from './manual/manualLabels';
 export type * from './operations/operations';
 export { applyOperations, type OperationContext, type OperationResult }
@@ -46,6 +49,8 @@ export {
 } from './state/locations';
 export type * from './route/route';
 export { rebindChoiceClause } from './route/choiceFork';
+export { getSharedChoicePremises, locateDeckIdentitySelection }
+  from './route/deckIdentitySelection';
 export { forkBranch, replayBranch, type ReplayedBranch, type BranchReplayResult }
   from './route/replayBranch';
 export { projectLanding } from './route/projectLanding';
@@ -65,10 +70,12 @@ export { rejudgeBranch, type BranchRejudgment } from './archive/rejudgeBranch';
 export type { JudgedOutcome } from './judgment/compareNodeJudgments';
 export { queryDeckPresence, type DeckPresence } from './state/queryDeckPresence';
 export { MAX_IDENTITY_LAYOUTS } from './state/layoutBounds';
+export { assumeDeckIdentity, listDeckIdentityCandidates } from './state/assumeDeckIdentity';
 export type * from './state/cards';
 export { matchCardAttributes, readCardProperties } from './state/cardProperties';
 export { checkReservedInstance } from './operations/moveRules';
 export { getCandidates, matchInstances } from './state/instanceAssignments';
+export { confirmDeckSelection, confirmRecordedDeckChoices } from './state/confirmDeckSelection';
 export { sharesSlot } from './state/locations';
 export type * from './state/gameState';
 export { decodeArchiveIndex } from './archive/decodeIndex';

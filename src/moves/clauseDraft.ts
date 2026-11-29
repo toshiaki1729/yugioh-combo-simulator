@@ -37,9 +37,9 @@ function* readChoice(frame: EffectFrame, choice: ChoiceDefinition,
     : choice.selector;
   frame.legend = { ...frame.legend, zones: selector.zones };
   if (!revealCards && selector.zones.includes('deck')) {
-    const cards = yield* pickDeckCards(frame, selector, kind, choice.minimum,
+    const selection = yield* pickDeckCards(frame, selector, kind, choice.minimum,
       choice.maximum, subjectSelector);
-    return recordCardChoice(frame, choice, cards);
+    return recordCardChoice(frame, choice, selection.cards, selection.fromDeck);
   }
   const cards = isMoveCost && subjectSelector
     ? frame.state.cards.filter(card => selector.zones.includes(card.location.zone)) : undefined;

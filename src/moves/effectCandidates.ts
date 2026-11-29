@@ -114,7 +114,8 @@ export interface EffectFrame extends DraftFrame {
 }
 
 /** 手動の操作でも選択条件を照合するための所在と選択履歴。 */
-export type SelectorFrame = DraftFrame & Pick<EffectFrame, 'actor' | 'source' | 'choices' | 'link'>;
+export type SelectorFrame = DraftFrame
+  & Pick<EffectFrame, 'actor' | 'source' | 'choices' | 'link' | 'step'>;
 
 /** 選択時・操作直前の両方で、その時点の宣言名と誘発元を使って照合する。 */
 export function checkDraftSelector(frame: SelectorFrame, selector: Selector,

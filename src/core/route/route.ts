@@ -17,6 +17,8 @@ export type BranchPremise = {
 } & (
   | { kind: 'introduce'; cards: readonly (CardInstance & { location: Location })[] }
   | { kind: 'assumeAttributes'; instanceId: InstanceId; attributes: CardAttributes }
+  | { kind: 'assumeDeckIdentity'; instanceId: InstanceId; konamiId: number; cardName: string;
+      selection?: { clauseKey: string; choiceKey?: string } }
 );
 
 type HandLocation = Extract<Location, { zone: 'hand' }>;

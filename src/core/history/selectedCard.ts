@@ -3,10 +3,12 @@ import { usesResponseRules, type ExecutableNode } from './history';
 import type { Judgment } from '../judgment/judgment';
 import type { InstanceId, Player } from '../identifiers';
 import { checkSelector } from '../judgment/checkSelector';
+import { getChoiceDeckPlayer } from './chain';
 import { selectLocatedInstance } from '../operations/deckObservations';
 import { failOperation } from '../operations/operationMessages';
 import type { LocatedCard } from '../state/cards';
 import type { GameState } from '../state/gameState';
+import { getCertainDeckOrigin } from '../state/assumeDeckIdentity';
 import { matchesLocation } from '../state/locations';
 
 /** 今の盤面で選んだ個体を照合する。素材の側は重ね先のコントローラーで決まる。 */
@@ -41,7 +43,17 @@ export function checkChoiceSelectors(state: GameState, definition: EffectClause,
       ? { ...expected.selector, forEffectNegation: false } : expected.selector;
     for (const [position, id] of choice.cards.entries()) {
       const selected = clause.operations.find(op => 'card' in op && op.card.instanceId === id);
-      const origin = selected && 'card' in selected ? selected.card : undefined;
+      let origin = selected && 'card' in selected ? selected.card : undefined;
+      const player = getChoiceDeckPlayer(choice.fromDeck, position);
+      if (!origin && responseRules && player) {
+        origin = { instanceId: id, location: { zone: 'deck', player } };
+      }
+      const assumed = node.premises.some(premise => premise.kind === 'assumeDeckIdentity'
+        && premise.instanceId === id);
+      if (!origin && responseRules && selector.zones.includes('deck')
+        && (assumed || !state.cards.some(card => card.instanceId === id))) {
+        origin = getCertainDeckOrigin(state, id);
+      }
       const issue = checkSelectedCard(state, selector, id, catalog, node.actor, source,
         origin, declaredName, triggerSource);
       if (!issue) continue;

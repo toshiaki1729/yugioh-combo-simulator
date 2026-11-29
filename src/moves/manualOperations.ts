@@ -28,9 +28,10 @@ function* pickZone(frame: ManualFrame, zones: readonly Location['zone'][]) {
 
 function* chooseCard(frame: ManualFrame, cards?: readonly Card[]) {
   if (!cards) {
-    const search = { ...frame, choices: [] };
+    const search = { ...frame, choices: [],
+      get state() { return frame.state; }, set state(value) { frame.state = value; } };
     const selector = manualSelector(frame);
-    const [id] = yield* pickDeckCards(search, selector, 'operand', 1, 1);
+    const { cards: [id] } = yield* pickDeckCards(search, selector, 'operand', 1, 1);
     return listSearchOrigins(search, selector).get(id)!;
   }
   const rows = cards.map(value => ({ ...cardCandidate(frame, value), value }));

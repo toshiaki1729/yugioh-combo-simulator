@@ -1,4 +1,5 @@
-import type { Diagnostic, GameState, InstanceId, LocatedCard, RecordedChoice } from '../core';
+import type { ChoiceDeckOrigin, Diagnostic, GameState, InstanceId, LocatedCard, RecordedChoice }
+  from '../core';
 import { getBoardCardName } from './board';
 import { groupDeckCandidates } from './groupDeckCandidates';
 import { moveMessages } from './moveMessages';
@@ -81,9 +82,9 @@ export function* pick<T extends DraftCandidate>(frame: DraftFrame, kind: Questio
 /** 自動で一意に決まった個体も、後の質問で別の枠とまとめないように記録する。 */
 export function recordCardChoice(frame: DraftFrame,
   choice: { kind: 'cards' | 'targets'; key: string },
-  cards: readonly InstanceId[]): RecordedChoice {
+  cards: readonly InstanceId[], fromDeck?: ChoiceDeckOrigin): RecordedChoice {
   cards.forEach(id => frame.selectedInstances.add(id));
-  return { kind: choice.kind, choiceKey: choice.key, cards };
+  return { kind: choice.kind, choiceKey: choice.key, cards, ...(fromDeck && { fromDeck }) };
 }
 
 function rememberCandidate<T extends DraftCandidate>(frame: DraftFrame, item: T) {

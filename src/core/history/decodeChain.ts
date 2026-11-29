@@ -1,5 +1,6 @@
 import type { LifecyclePoint } from './history';
-import type { ChainLink, ChainState, RecordedChoice, ResponseWindow } from './chain';
+import type { ChainLink, ChainState, ChoiceDeckOrigin, RecordedChoice, ResponseWindow }
+  from './chain';
 import type { Decoder } from '../decoding/decoder';
 import { fail } from '../decoding/messages';
 import { isField } from '../state/locations';
@@ -12,12 +13,28 @@ import { chainId, instanceId, linkId, nodeId, player, windowId } from '../decodi
 import { decodeFieldOccurrence, decodeFieldPlacement, decodeLocatedCard }
   from '../state/decodeCards';
 
-const selected = { cards: array(instanceId) };
+const deckPlayers = array(nullable(player));
+const deckOrigin: Decoder<ChoiceDeckOrigin> = (input, path) =>
+  Array.isArray(input) ? deckPlayers(input, path) : player(input, path);
+const selected = { cards: array(instanceId), fromDeck: optional(deckOrigin) };
 /** カード・対象・選択肢・宣言の記録を区別する。 */
-const decodeRecordedChoice: Decoder<RecordedChoice> = variants('kind', { choiceKey: readString }, {
+const readRecordedChoice: Decoder<RecordedChoice> = variants('kind', { choiceKey: readString }, {
   cards: selected, targets: selected, option: { optionKey: readString },
   declareName: { konamiId: readPositive },
 });
+const decodeRecordedChoice: Decoder<RecordedChoice> = (input, path = []) => {
+  const result = readRecordedChoice(input, path);
+  if (!result.ok || !('cards' in result.value)) return result;
+  const { cards, fromDeck } = result.value;
+  if (!fromDeck || typeof fromDeck === 'string') return result;
+  if (fromDeck.length < cards.length) {
+    return fail('missing-entry', [...path, 'fromDeck', fromDeck.length], cards[fromDeck.length]);
+  }
+  if (fromDeck.length > cards.length) {
+    return fail('unexpected-field', [...path, 'fromDeck', cards.length]);
+  }
+  return result;
+};
 const described = literals('playerDescribed');
 const describedEffect = variants('domain', { kind: described, effectKey: instanceId,
   revision: nodeId, printedLabel: nullable(readString), konamiId: readCount }, {
