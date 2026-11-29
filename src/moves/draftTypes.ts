@@ -156,8 +156,13 @@ export interface DraftFrame {
 /** 入力を止めたコアの判定を、理由とともに返す。 */
 export type DraftDiagnostic = Diagnostic & { status?: JudgmentStatus };
 
+/** 回答済みの質問を通過するときは、表示用の誘発候補を調べ直さない。 */
+export interface PendingDraftQuestion extends DraftQuestion {
+  listCardGroups?: () => NonNullable<DraftQuestion['cardGroups']>;
+}
+
 /** 質問または診断で中断できる入力処理。 */
-export type Walk<T> = Generator<DraftQuestion | DraftDiagnostic, T, DraftAnswer>;
+export type Walk<T> = Generator<PendingDraftQuestion | DraftDiagnostic, T, DraftAnswer>;
 
 /** 手順は確定可能な経路を、効果は次のタスクでリンクに束ねる節を返す。 */
 export type DraftCompletion =

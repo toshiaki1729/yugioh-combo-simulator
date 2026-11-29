@@ -6,6 +6,7 @@ export const forkMessages = {
   card: '相手が発動するカードを選んでください',
   warned: '警戒している誘発',
   defined: '定義のある誘発',
+  undecidable: '確かめられない誘発',
   search: '名前で探す',
   manual: '手動処理で記録する',
   manualMonster: 'モンスターの効果を発動する',

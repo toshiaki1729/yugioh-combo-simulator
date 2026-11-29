@@ -13,6 +13,7 @@ import { describeActivation, describeBinding, failNode } from './historyMessages
 import type { ActivationChoices, LinkResolution, RecordedChoice } from './chain';
 import { canRecordFailure, getDeckRemoval, readClausePrerequisite } from './searchResults';
 import { checkSetActivation } from './finishLifecycle';
+import { checkTrapHandMethod } from './trapHandMethod';
 import { judgeActivationConditions, type CardNameResolver } from './activationConditions';
 import { checkPermissionConditions } from './permissionConditions';
 import { bindPermissionSource, checkGrantSource } from './checkSource';
@@ -63,6 +64,10 @@ export function startBinding(state: GameState, node: ExecutableNode, catalog: Ca
   const references = checkBindingReferences(node, catalog, link, auxiliary);
   const respondedLink = getRespondedLink(state, link);
   return { link, permissionLink, respondedLink, main, groups, references, phase: phases[point.kind],
+    // 記述した発動には、再生時に照合できる定義の版がない。
+    handMethod: point.kind === 'activate' && usesResponseRules(node.versions.evaluator)
+      && (intent !== 'replay' || !point.link.effect.kind)
+      ? checkTrapHandMethod(state, point.link, catalog, node.clauses) : undefined,
     conditions: judgeActivationConditions(state, catalog, node, main, respondedLink, getName),
     isLegacyReplay: isLegacyReplay(node, intent),
     activationTiming: matchActivationTiming(state, main),
@@ -95,6 +100,7 @@ export function checkTiming(state: GameState, node: ExecutableNode, binding: Bin
   }
   const eligibility = !isLegacy || link?.handActivationPermission
     ? checkSetActivation(state, node, catalog) : undefined;
+  if (binding.handMethod && binding.handMethod.status !== '情報不足') return binding.handMethod;
   if (eligibility && (!link?.handActivationPermission || eligibility.status !== '情報不足')) {
     return eligibility;
   }
@@ -200,6 +206,9 @@ export function judgeBinding(node: ExecutableNode, binding: Binding, catalog: Ca
   operationJudgment?: Judgment): Judgment | undefined {
   const { main, link } = binding;
   if (binding.references.missing) return binding.references.missing;
+  if (binding.handMethod) return { status: binding.handMethod.status, origin: 'recomputed',
+    scope: 'condition', finding: binding.handMethod.diagnostic,
+    evidenceIds: main?.evidenceIds ?? [] };
   if (operationJudgment) return operationJudgment;
   const definitions = [...binding.groups.keys()];
   const grant = link?.handActivationPermission;

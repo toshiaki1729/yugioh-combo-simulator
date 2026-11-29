@@ -22,6 +22,7 @@ import { responseMessages } from './responseMessages';
 import { checkActivationTiming, getActivationSource, getRespondedLink } from './responseBinding';
 import { getExpectedUsageTransitions } from './usageRules';
 import { checkFixedHandPlacement } from './handActivationPlacement';
+import { checkTrapHandMethod } from './trapHandMethod';
 
 function createQueryLink(state: GameState, source: LocatedCard, actor: Player,
   effect: EffectReference): ChainLink {
@@ -77,6 +78,7 @@ function isDefiniteRefusal(code: string, stage: RefusalStage, link: ChainLink,
     case 'invalid-link-window':
     case 'duel-ended': return stage === 'window';
     case 'effect-timing-invalid':
+    case 'trap-hand-method-excluded':
     case 'hand-activation-placement':
     case 'response-source-invalid': return stage === 'timing';
     case 'usage-limit-reached': return stage === 'commit';
@@ -133,7 +135,8 @@ function checkResponseTiming(state: GameState, link: ChainLink, definition: Effe
   const timing = checkActivationTiming(state, definition, getRespondedLink(state, link),
     link.committedAt);
   if (timing) return timing;
-  const placement = checkFixedHandPlacement(rows, link, catalog);
+  const placement = checkFixedHandPlacement(rows, link, catalog)
+    ?? checkTrapHandMethod(state, link, catalog);
   if (placement) return placement;
   if (definition.domain !== 'spellTrap' || link.source.location.zone !== 'hand'
     || state.turnPlayer === link.actor) return;

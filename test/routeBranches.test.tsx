@@ -6,7 +6,7 @@ import {
   acceptWithKeyboard, answerWithKeyboard, button, getChainRows, getLegend, getMoveSummaries,
   getBoard, getRoute, getRouteStatus, getZoneRows, tabToField, tabUntil, writeNotes,
 } from './routeScreen';
-import { getTreeRows, renderBookRoute } from './routeBranchScene';
+import { createBookRoute, getTreeRows, openZoodiacBook, renderBookRoute } from './routeBranchScene';
 
 // S17・S18 を、絢嵐十二獣の無誘発ルートからキーボードだけで通す。警戒する誘発は、設定の画面（T57）
 // の代わりにうらら・泡影・ヴェーラーを渡す。
@@ -131,6 +131,8 @@ it('forks with Ash at the marked Ratpier point, resolves, continues and records 
   await tabUntil(user, ratPoint);
   await user.keyboard('{Enter}');
   expect(getGroupHeadings()).toEqual(['警戒している誘発', '定義のある誘発', '名前で探す']);
+  const definedGroup = getRoute().getByText('定義のある誘発').parentElement!;
+  expect(within(definedGroup).getAllByRole('radio')).toEqual([within(definedGroup).getByRole('radio', { name: '幽鬼うさぎ' })]);
   expect(getRoute().getByText('分岐する時点: 十二獣モルモラットの①の効果の発動に')).toBeVisible();
   expect(getRoute().getByRole('searchbox', { name: 'カード名で検索' })).toBeVisible();
   await tabUntil(user, 'やめる');
@@ -165,6 +167,42 @@ it('forks with Ash at the marked Ratpier point, resolves, continues and records 
   const book = route.current.book!.editor.book;
   expect(Object.keys(book.heads)).toHaveLength(2);
   expect(getBookArchive(book).ok).toBe(true);
+}, KEYBOARD_TEST_TIMEOUT);
+
+it('selects an undecidable card from the third group by keyboard', async () => {
+  const user = userEvent.setup();
+  const editor = openZoodiacBook();
+  const catalog = editor.session.catalog;
+  const cards = catalog.cards.map(card => card.konamiId === 21486
+    ? { ...card, effects: [{ ...card.effects[0], clauses: [] }] } : card);
+  renderBookRoute(createBookRoute({ ...editor, session: { ...editor.session, catalog: { ...catalog, cards } } }));
+  await tabUntil(user, ratPoint);
+  await user.keyboard('{Enter}');
+  expect(getGroupHeadings()).toEqual(['警戒している誘発', '定義のある誘発', '確かめられない誘発', '名前で探す']);
+  const group = getRoute().getByText('確かめられない誘発').parentElement!;
+  const name = 'アルトメギア・メセナ－覚醒－';
+  expect(within(group).getByRole('radio', { name })).not.toBeChecked();
+  await answerWithKeyboard(user, name);
+  expect(getLegend()).toBe('発動する効果を選んでください');
+  expect(getRoute().getByRole('radio', { name: '手動処理で記録する' })).toBeEnabled();
+}, KEYBOARD_TEST_TIMEOUT);
+
+it('opens search alone by keyboard and records the selected card manually', async () => {
+  const user = userEvent.setup();
+  const editor = openZoodiacBook();
+  const catalog = editor.session.catalog;
+  const cards = catalog.cards.filter(row => ![12950, 13631, 11708].includes(row.konamiId));
+  renderBookRoute(createBookRoute({ ...editor, session: { ...editor.session, catalog: { ...catalog, cards } } }, []));
+  await tabUntil(user, ratPoint);
+  await user.keyboard('{Enter}');
+  expect(getGroupHeadings()).toEqual(['名前で探す']);
+  await tabToField(user, 'カード名で検索');
+  await user.keyboard('増殖');
+  await tabUntil(user, '選ぶ（増殖するＧ）');
+  await user.keyboard('{Enter}');
+  await recordManualActivation(user, '相手が手札から発動しました。');
+  expect(getTreeRows().at(-1)).toContain('増殖するＧ');
+  expect(button('チェーンを解決する')).toHaveFocus();
 }, KEYBOARD_TEST_TIMEOUT);
 
 it('keeps a second reply, a branch from a branch and manual Veiler and Maxx C branches, and deletes one', async () => {

@@ -62,4 +62,6 @@ export interface GameState {
   departedNegatedOccurrences?: readonly OccurrenceId[];
   assumptions: readonly string[];
   manualNodeIds: readonly NodeId[];
+  /** 解決した効果の詳細が不明なら、発動元が場を離れても外部の許可を排除できない。 */
+  unverifiedResolution?: NodeId;
 }

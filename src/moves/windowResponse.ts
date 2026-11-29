@@ -5,31 +5,36 @@ import { hasResponseTiming, listDraftEffects } from './effectCandidates';
 import { forkMessages as words } from './forkMessages';
 import { refuseMove } from './moveMessages';
 import { startActionRecording } from './routeSession';
+import { queryUnwarnedResponses } from './responseWarnings';
 
 type Request = Extract<DraftRequest, { kind: 'windowResponse' }>;
 type Manual = Extract<DraftRequest, { kind: 'manualActivation' }>;
 
-function* pickOpponentCard(frame: DraftFrame, warned: readonly number[]):
-  Walk<Extract<DraftAnswer, { kind: 'name' }>> {
-  const seen = new Set<number>();
+function listOpponentCardGroups(frame: DraftFrame, warned: readonly number[]) {
   function collect(cids: readonly number[]) {
-    return cids.flatMap(konamiId => {
+    return [...new Set(cids)].flatMap(konamiId => {
       const label = findDraftCardName(frame.session, konamiId);
-      if (!label || seen.has(konamiId)) return [];
-      seen.add(konamiId);
-      return [{ id: String(konamiId), konamiId, label }];
+      return label ? [{ id: String(konamiId), konamiId, label }] : [];
     });
   }
-  const warnings = collect(warned);
-  const defined = collect(frame.session.catalog.cards.filter(card =>
-    card.effects.some(hasResponseTiming)).map(card => card.konamiId));
-  const cardGroups = [{ label: words.warned, candidates: warnings },
-    { label: words.defined, candidates: defined }, { label: words.search, candidates: [] }];
+  const responses = queryUnwarnedResponses(frame.state, frame.state.window!,
+    frame.session.catalog, warned);
+  const byOutcome = (kind: 'can' | 'undecidable') =>
+    collect(responses.filter(row => row.kind === kind).map(row => row.konamiId));
+  const listed = [{ label: words.warned, candidates: collect(warned) },
+    { label: words.defined, candidates: byOutcome('can') },
+    { label: words.undecidable, candidates: byOutcome('undecidable') }]
+    .filter(group => group.candidates.length);
+  return [...listed, { label: words.search, candidates: [] }];
+}
+
+function* pickOpponentCard(frame: DraftFrame, warned: readonly number[]):
+  Walk<Extract<DraftAnswer, { kind: 'name' }>> {
   const lookup = frame.searchCards;
   const search = lookup && ((query: string) => lookup(query).map(({ konamiId, name }) =>
     ({ id: String(konamiId), konamiId, label: name })));
   const answer = yield { kind: 'declareName', legendText: words.card, minimum: 1, maximum: 1,
-    candidates: [...warnings, ...defined], cardGroups, search };
+    candidates: [], listCardGroups: () => listOpponentCardGroups(frame, warned), search };
   if (answer.kind !== 'name' || !findDraftCardName(frame.session, answer.konamiId)) {
     return yield* stopDraft(draftProblem(frame, 'draft-answer-invalid'));
   }

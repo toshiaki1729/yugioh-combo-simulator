@@ -14,6 +14,7 @@ import { applyPremises, hasRecordedInstance } from './applyPremises';
 import { describeNegation, failNode } from './historyMessages';
 import { nameDiagnosticCard } from '../judgment/nameDiagnosticCard';
 import { checkRecordedHandPlacement } from './handActivationPlacement';
+import { hasUnverifiedResolution } from './trapHandMethod';
 
 /** 当時の判定に上書きせず、解決結果と再判定を呼び出し元へ返す。 */
 type AppliedNode = {
@@ -84,7 +85,9 @@ function reduceNode(state: GameState, node: ExecutableNode, catalog: Catalog,
     ...(point.kind === 'activate' && { linkId: point.link.id }),
     ...(point.kind === 'activate' && { chainId: point.link.chainId }),
     ...(point.kind === 'closeChain' && { chainId: point.chainId }) };
-  return { ...applied, value: { ...reduced.value, history: [...history, step] },
+  const unverified = hasUnverifiedResolution(state, node, catalog, resolution, reduced.judgment);
+  return { ...applied, value: { ...reduced.value, history: [...history, step],
+    ...(unverified && { unverifiedResolution: node.id }) },
     ...(resolution && { resolution }),
     ...(point.kind === 'resolve' && resolution && resolution !== 'normal'
       && { negation: describeNegation(resolution, node.id, point.linkId) }) };
@@ -114,7 +117,8 @@ export function evaluateNode(state: GameState, node: ExecutableNode, catalog: Ca
   const diagnostic = nameDiagnosticCard(result.diagnostic, state, catalog, getName);
   let scope: Judgment['scope'] = diagnostic.clauseKey || diagnostic.code === 'definition-missing'
     ? 'clause' : 'invariant';
-  if (['activation-condition-unmet', 'activation-source-face-down', 'hand-activation-placement']
+  if (['activation-condition-unmet', 'activation-source-face-down', 'hand-activation-placement',
+    'trap-hand-method-excluded', 'trap-hand-method-unknown']
     .includes(diagnostic.code)) scope = 'condition';
   return { ...result, diagnostic, judgment: { origin: 'recomputed', status, scope,
     finding: diagnostic, evidenceIds: [] } };

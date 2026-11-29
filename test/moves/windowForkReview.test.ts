@@ -1,9 +1,9 @@
 import { expect, it } from 'vitest';
 import { createCardDb } from '../../src/carddb';
 import { assembleCatalog } from '../../src/catalog/assembleCatalog';
-import type { CardDefinition, SummonMethod } from '../../src/core';
+import { applyNode, type CardDefinition, type EffectDefinition, type SummonMethod } from '../../src/core';
 import { answerMoveDraft, commitBookDraft, getBookBranchName, getBookRevision, listBookIntroducedCardIds,
-  listBookResponsePoints, openBookBranch, recordBookLanding, renameBookBranch, startWindowForkDraft,
+  listBookResponsePoints, openBookBranch, queryUnwarnedResponses, recordBookLanding, rejudgeBookRevision, renameBookBranch, startWindowForkDraft,
   undoBookAction, type BookEditor } from '../../src/moves';
 import { valueOf } from '../core/helpers/branchRoute';
 import { describeResponsePoint } from '../../src/moves/responsePoints';
@@ -15,17 +15,18 @@ import { instance } from './routeChoices';
 import { activateResponse, checkLanding, openFixtureBook, playBook, question } from './windowForkScene';
 
 const fixture = buildZoodiacSuenRoute();
-const trap = 99778, spell = 99777;
+const trap = 99778, spell = 99777, mesena = 21486;
 const cardDb = createCardDb({ version: 1, generatedAt: 'test', cards: [
   { konamiId: trap, name: '検証用の罠', kinds: ['trap'], property: 'normal' },
   { konamiId: spell, name: '検証用の魔法', kinds: ['spell'], property: 'normal' },
+  { konamiId: mesena, name: 'アルトメギア・メセナ－覚醒－', kinds: ['trap'], property: 'normal' },
 ] });
 const empty = { cards: [], evidence: [] };
 const getBaseDefinition = (cid: number) => assembleCatalog([cid], cardDb, empty).catalog.cards[0];
 
 function manualCardActivation(cid: number, initial = openFixtureBook(fixture, catalog, cardDb.getCard),
-  resolveBase = getBaseDefinition) {
-  const point = valueOf(listBookResponsePoints(initial)).find(row => row.nodeId === 'node:wildbow')!;
+  resolveBase = getBaseDefinition, windowId = 'window:wildbow') {
+  const point = valueOf(listBookResponsePoints(initial)).find(row => row.windowId === windowId)!;
   const fork = valueOf(startWindowForkDraft(initial, point, [], resolveBase));
   const selection = question(fork.editor, fork.draft, cardDb.search).search!(cardDb.getCard(cid)!.name)[0];
   const action = inspectAction(fork.editor.session, fork.draft.request, q => {
@@ -45,6 +46,10 @@ function manualCardActivation(cid: number, initial = openFixtureBook(fixture, ca
 it('resolves a searched Trap, cleans it up, and reopens the landed branch from the book CIDs', () => {
   const { result } = manualCardActivation(trap);
   if (result.kind !== 'complete') throw Error(JSON.stringify(result));
+  expect(result.editor.session.nodes.at(-1)).toMatchObject({
+    executable: { processing: { mode: 'manual', evidenceNote: '本文を確認しました。' } },
+    historical: { judgment: { status: '自動判定未対応' } },
+  });
   const ended = checkLanding(playBook(result.editor, { kind: 'resolution' }));
   const card = ended.session.state.cards.find(c => c.identity.kind === 'known' && c.identity.konamiId === trap)!;
   expect(card.location).toEqual({ zone: 'graveyard', player: 'opponent' });
@@ -55,6 +60,98 @@ it('resolves a searched Trap, cleans it up, and reopens the landed branch from t
   const reopened = valueOf(openBookBranch(book, ended.ref.id, assembled, cardDb.getCard));
   expect(reopened.session.state).toEqual(ended.session.state);
   expect(reopened.session.nodes.at(-1)?.historical.landing).toEqual(ended.session.nodes.at(-1)?.historical.landing);
+});
+
+it('refuses a searched Set-only Trap without publishing and preserves the prior replay judgment', () => {
+  const editor = openFixtureBook(fixture, catalog, cardDb.getCard);
+  const original = JSON.stringify(editor.book);
+  expect(manualCardActivation(mesena, editor).result).toMatchObject({
+    kind: 'refusal', diagnostic: { code: 'trap-hand-method-excluded' },
+  });
+  expect(JSON.stringify(editor.book)).toBe(original);
+  const partial = { ...catalog, cards: catalog.cards.filter(row => row.konamiId !== mesena) };
+  const recorded = manualCardActivation(mesena, openFixtureBook(fixture, partial, cardDb.getCard)).result;
+  if (recorded.kind !== 'complete') throw Error(JSON.stringify(recorded));
+  const session = recorded.editor.session;
+  const before = session.actions.at(-1)!.before;
+  const node = session.nodes.at(-1)!.executable;
+  for (const evaluator of ['3', '4', '5']) {
+    const legacy = { ...node, versions: { ...node.versions, evaluator } };
+    expect(applyNode(before, legacy, catalog, 'replay')).toMatchObject({
+      ok: true, judgment: { status: '自動判定未対応', finding: { code: 'description-processed' } },
+    });
+    expect(applyNode(before, legacy, catalog)).toMatchObject({
+      ok: false, diagnostic: { code: 'trap-hand-method-excluded' },
+    });
+  }
+});
+
+it('reopens a landed evaluator-6 manual Trap after the base card gains a Set-only definition', () => {
+  const partial = { ...catalog, cards: catalog.cards.filter(card => card.konamiId !== mesena) };
+  const recorded = manualCardActivation(mesena, openFixtureBook(fixture, partial, cardDb.getCard)).result;
+  if (recorded.kind !== 'complete') throw Error(JSON.stringify(recorded));
+  const session = recorded.editor.session;
+  const { executable, historical } = session.nodes.at(-1)!;
+  expect(executable.versions).toMatchObject({ evaluator: '6', definitions: [] });
+  expect(historical.judgment.status).toBe('自動判定未対応');
+  const landed = checkLanding(playBook(recorded.editor, { kind: 'resolution' }));
+  const book = JSON.parse(JSON.stringify(landed.book));
+  const reopened = valueOf(openBookBranch(book, landed.ref.id, catalog, cardDb.getCard));
+  expect(reopened.session.nodes).toEqual(landed.session.nodes);
+  expect(reopened.session.state).toEqual(landed.session.state);
+  const before = session.actions.at(-1)!.before;
+  expect(applyNode(before, executable, catalog, 'replay')).toMatchObject({
+    ok: true, judgment: { status: historical.judgment.status, finding: { code: 'description-processed' } },
+  });
+  expect(applyNode(before, executable, catalog)).toMatchObject({
+    ok: false, diagnostic: { code: 'trap-hand-method-excluded' },
+  });
+  expect(valueOf(rejudgeBookRevision(book, landed.ref, catalog)).manual).toContainEqual({
+    nodeId: executable.id, status: 'not-verifiable',
+  });
+});
+
+it('accepts manual evidence only while an off-field continuous permission remains possible', () => {
+  for (const zone of ['graveyard', 'monster'] as const) {
+    const provider: EffectDefinition = { konamiId: ram, effectKey: 'permission', domain: 'monster',
+      revision: '1', printedLabel: null, usage: [], evidenceIds: [], clauses: [],
+      timing: { phases: ['main1'], opportunity: 'continuous' },
+      conditions: [{ kind: 'present', minimum: 1, selector: { side: 'actor', zones: [zone], relation: 'effectSource' } }] };
+    const cards = catalog.cards.map(card => card.konamiId === ram ? { ...card, effects: [...card.effects, provider] } : card);
+    const configured = { ...catalog, cards };
+    const editor = openFixtureBook(fixture, configured, cardDb.getCard);
+    const point = valueOf(listBookResponsePoints(editor)).find(point => point.windowId === 'window:wildbow')!;
+    const { state } = valueOf(startWindowForkDraft(editor, point, [])).editor.session;
+    expect(state.cards.find(card => card.identity.kind === 'known' && card.identity.konamiId === ram)?.location.zone).toBe('graveyard');
+    const answer = queryUnwarnedResponses(state, state.window!, configured, []).find(card => card.konamiId === mesena);
+    const { result } = manualCardActivation(mesena, editor);
+    if (zone === 'graveyard') {
+      expect(answer?.kind).toBe('undecidable');
+      if (result.kind !== 'complete') throw Error(result.kind === 'refusal' ? result.diagnostic.code : result.kind);
+      expect(result.editor.session.nodes.at(-1)).toMatchObject({
+        executable: { processing: { mode: 'manual', evidenceNote: '本文を確認しました。' } },
+        historical: { judgment: { status: '自動判定未対応' } },
+      });
+    } else {
+      expect(answer?.kind).toBe('cannot');
+      expect(result).toMatchObject({ kind: 'refusal', diagnostic: { code: 'trap-hand-method-excluded' } });
+    }
+  }
+});
+
+it('keeps an external permission undecidable after a manually resolved source has left the field', () => {
+  const prior = manualCardActivation(trap).result;
+  if (prior.kind !== 'complete') throw Error(JSON.stringify(prior));
+  const resolved = playBook(prior.editor, { kind: 'resolution' });
+  const state = resolved.session.state;
+  expect(state.cards.filter(card => card.owner === 'opponent').map(card => card.location.zone)).toEqual(['graveyard']);
+  expect(queryUnwarnedResponses(state, state.window!, catalog, []).find(row => row.konamiId === mesena))
+    .toMatchObject({ kind: 'undecidable', effects: [
+      { kind: 'undecidable', code: 'trap-hand-method-unknown' }, { kind: 'cannot' },
+    ] });
+  const manual = manualCardActivation(mesena, resolved, getBaseDefinition, state.window!.id).result;
+  if (manual.kind !== 'complete') throw Error(JSON.stringify(manual));
+  expect(manual.editor.session.nodes.at(-1)?.historical.judgment.status).toBe('自動判定未対応');
 });
 
 it('refuses the searched Normal Spell at preview and commit both before and after reopening', () => {

@@ -31,6 +31,8 @@ export const activationConditionMessages = {
 
 /** カード名が分かる場合は、その名前を理由に使う。 */
 export const historyCardMessages = {
+  'trap-hand-method-excluded': (card: string) => `${card}はこの時点では手札から発動できません。`,
+  'trap-hand-method-unknown': (card: string) => `${card}を手札から発動できるか、カードの定義とこれまでの手順からは確かめられません。`,
   'hand-activation-placement': (card: string) => `手札から${card}を発動するときは、自分の手札から自分の魔法＆罠ゾーンかフィールドゾーンに表側表示で置いてください。`,
   'description-needs-manual': (card: string) => `${card}についてプレイヤーが記述した効果や手順は、手動処理で記録してください。`,
   'description-restriction': (card: string) => `${card}の手動処理では新しい制約を追加できません。`,
@@ -131,11 +133,13 @@ export function failNode(
     || code === 'permission-condition-manual') status = '自動判定未対応';
   if (code === 'definition-missing' || code === 'definition-ambiguous'
     || code === 'choice-not-recorded' || code === 'target-occurrence-unknown'
+    || code === 'trap-hand-method-unknown'
     || code === 'set-turn-unknown' || code === 'permission-zone-unknown') status = '情報不足';
   if (code === 'effect-timing-invalid' || code === 'target-occurrence-mismatch'
     || code === 'usage-limit-reached' || code === 'declaration-repeated'
     || code === 'permission-condition-unmet' || code === 'set-turn-invalid'
-    || code === 'response-source-invalid' || code === 'hand-activation-placement') {
+    || code === 'response-source-invalid' || code === 'hand-activation-placement'
+    || code === 'trap-hand-method-excluded') {
     status = '条件を満たさない';
   }
   const reason = messages[code](code in historyCardMessages ? cardSubject : detail, clauseKey);

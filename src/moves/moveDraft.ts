@@ -9,7 +9,7 @@ import { walkClauses } from './clauseDraft';
 import { cardCandidate, draftProblem, locate, pick, pickOperand, stopDraft }
   from './draftQuestions';
 import type { DraftAnswer, DraftCompletion, DraftFrame, DraftQuestion, DraftRequest, MoveDraft,
-  NameSearch, Walk } from './draftTypes';
+  NameSearch, PendingDraftQuestion, Walk } from './draftTypes';
 import { hasController, listDraftEffects, pinEffect, type EffectFrame } from './effectCandidates';
 import { walkProcedure } from './procedureDraft';
 import { startActionRecording, type RouteSession } from './routeSession';
@@ -209,7 +209,12 @@ function evaluateDraft(session: RouteSession, draft: MoveDraft, commit: boolean,
     ...(optionalQuestion && { optionalQuestion }) } as const;
 }
 
-function describeQuestion(frame: DraftFrame, question: DraftQuestion): DraftQuestion {
+function describeQuestion(frame: DraftFrame, pending: PendingDraftQuestion): DraftQuestion {
+  const { listCardGroups, ...question } = pending;
+  if (listCardGroups) {
+    const cardGroups = listCardGroups();
+    return { ...question, cardGroups, candidates: cardGroups.flatMap(group => group.candidates) };
+  }
   const { session, state } = frame;
   const diagnostic = question.diagnostic && describeRouteDiagnostic(session, state,
     question.diagnostic);

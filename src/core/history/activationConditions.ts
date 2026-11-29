@@ -1,4 +1,4 @@
-import type { Catalog, EffectDefinition } from '../catalog/definitions';
+import type { Catalog, ClauseAction, EffectClause, EffectDefinition } from '../catalog/definitions';
 import type { Player } from '../identifiers';
 import type { Diagnostic } from '../judgment/judgment';
 import { nameDiagnosticCard } from '../judgment/nameDiagnosticCard';
@@ -14,13 +14,20 @@ import { getActivationSource } from './responseBinding';
 
 const activationConditionsVersion = 5;
 
-/** 発動時にルールで発動元を表側で魔法＆罠ゾーンかフィールドゾーンに置く定義を識別する。 */
-export function isCardActivation(effect: EffectDefinition) {
-  return effect.clauses.some(clause => clause.phase === 'activation'
+/** カードの発動のために発動元を場に置く節を選ぶ。 */
+export function isActivationPlacement(clause: EffectClause): clause is EffectClause & {
+  capability: 'supported'; action: Extract<ClauseAction, { kind: 'move' }>;
+} {
+  return clause.phase === 'activation'
     && clause.capability === 'supported' && clause.action.kind === 'move'
     && clause.action.selector.relation === 'effectSource' && clause.action.reason === 'place'
     && clause.action.cause === 'rule' && clause.action.destinationFace !== 'down'
-    && (clause.action.to === 'spellTrap' || clause.action.to === 'fieldSpell'));
+    && (clause.action.to === 'spellTrap' || clause.action.to === 'fieldSpell');
+}
+
+/** 発動時にルールで発動元を表側で魔法＆罠ゾーンかフィールドゾーンに置く定義を識別する。 */
+export function isCardActivation(effect: EffectDefinition) {
+  return effect.clauses.some(isActivationPlacement);
 }
 
 /** ルートに取り込んだカード情報を含む表示名の照会。 */

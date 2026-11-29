@@ -10,7 +10,7 @@ import { scene } from './scene';
 import { checkReadableReason as checkReason } from './readableReason';
 
 const historyCodes = [
-  'hand-activation-placement',
+  'hand-activation-placement', 'trap-hand-method-excluded', 'trap-hand-method-unknown',
   'description-needs-manual', 'description-processed', 'description-restriction',
   'description-placement', 'permission-condition-unmet', 'permission-condition-manual',
   'permission-zone-unknown', 'future-set-turn', 'set-slot-invalid', 'set-turn-invalid',
