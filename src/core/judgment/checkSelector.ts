@@ -2,9 +2,19 @@ import type { Catalog, Selector } from '../catalog/definitions';
 import type { Player } from '../identifiers';
 import type { GameState } from '../state/gameState';
 import type { CardIdentity, LocatedCard } from '../state/cards';
-import { matchCardAttributes } from '../state/cardProperties';
+import { matchCardAttributes, readCardProperties } from '../state/cardProperties';
 import { isField, matchesLocation } from '../state/locations';
 import { failUnknownFact, failOperation } from '../operations/operationMessages';
+
+function canTargetMonsterForNegation(identity: CardIdentity, catalog: Catalog) {
+  const { hasType, isMonster } = readCardProperties(identity, catalog);
+  // 元が魔法・罠なら、モンスターゾーンで通常・効果のどちらとして扱うかは元の種類からは決まらない。
+  if (isMonster === false) return undefined;
+  if (hasType('token')) return false;
+  if (hasType('gemini')) return true;
+  if (hasType('normal')) return hasType('gemini');
+  if (hasType('effect') || (isMonster && hasType('normal', 'token') === false)) return true;
+}
 
 function checkIdentity(selector: Selector, identity: CardIdentity, state: GameState,
   catalog: Catalog): [string, boolean | undefined][] {
@@ -14,9 +24,13 @@ function checkIdentity(selector: Selector, identity: CardIdentity, state: GameSt
     : [identity];
   const required = selector.attributes ?? {};
   const keys = Object.keys(required) as (keyof typeof required)[];
-  if (!selector.konamiIds && !selector.excludedKonamiIds && !keys.length) return checks;
+  if (!selector.konamiIds && !selector.excludedKonamiIds && !keys.length
+    && !selector.forEffectNegation) return checks;
   const candidates = identities.map(card => {
     const facts: [string, boolean | undefined][] = [];
+    if (selector.forEffectNegation) {
+      facts.push(['monsterTypes', card && canTargetMonsterForNegation(card, catalog)]);
+    }
     if (selector.konamiIds) {
       facts.push(['konamiIds', card?.kind === 'known'
         ? selector.konamiIds.includes(card.konamiId) : undefined]);
@@ -54,6 +68,11 @@ export function checkSelector(state: GameState, selector: Selector,
   const { location, identity, instanceId } = card;
   const checks: [string, boolean | undefined][] = [];
   checks.push(['zone', selector.zones.includes(location.zone)]);
+  if (selector.forEffectNegation) {
+    const monsterZone = location.zone === 'monster' || location.zone === 'extraMonster';
+    checks.push(['negation', monsterZone && !state.negatedEffects.some(({ occurrence }) =>
+      occurrence.instanceId === instanceId && occurrence.occurrenceId === location.occurrenceId)]);
+  }
   let side: Player | null | undefined;
   if (isField(location)) side = location.controller;
   else if ('player' in location) side = location.player;

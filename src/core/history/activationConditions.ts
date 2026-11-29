@@ -37,7 +37,7 @@ export function checkActivationConditions(state: GameState, catalog: Catalog,
   triggerSource: LocatedCard | null | undefined,
   options: { evaluator?: string; declaredName?: number; getName?: CardNameResolver } = {},
 ): ActivationConditionResult {
-  const result = evaluateConditions(state, catalog, effect.conditions, actor, source,
+  const result = evaluateConditions(state, catalog, effect, actor, source,
     options.evaluator ?? CURRENT_EVALUATOR_VERSION,
     { triggerSource, declaredName: options.declaredName });
   if (result.kind === 'satisfied') return result;
@@ -57,9 +57,11 @@ export function checkActivationConditions(state: GameState, catalog: Catalog,
   }
   const finding = result.cause === 'hidden' ? { code: 'activation-zone-unknown',
     detail: result.zone, reason: activationConditionMessages.hidden(result.zone), path }
-    : { ...result.finding, path: [...path, ...result.finding.path] };
+    : result.finding;
+  const location = finding.path[0] === 'chain' || result.cause === 'hidden'
+    ? finding.path : [...path, ...finding.path];
   return { kind: 'undecidable', status: '情報不足',
-    finding: nameDiagnosticCard(finding, state, catalog, options.getName) };
+    finding: nameDiagnosticCard({ ...finding, path: location }, state, catalog, options.getName) };
 }
 
 /** 旧版の再生と定義のない発動は対象外。照合できた条件には追加の指摘がない。 */

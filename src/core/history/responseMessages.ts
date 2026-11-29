@@ -2,6 +2,8 @@
 export const responseMessages = {
   'clause-not-selected': 'この処理は選びませんでした。',
   'battle-step-unknown': 'バトルフェイズのどのステップか分かりません。',
+  'responded-resolution-unknown': '直前の効果の定義または発動時の選択から、解決時の処理を確認できません。',
+  'trap-subtype-unknown': '直前に発動したカードがカウンター罠かどうか分かりません。',
   'response-available': (card: string) => `${card}はこの時点で発動できます。`,
   'response-detail': (card: string, reason: string) => `${card}の発動について、${reason}`,
   'activation-cost-unverified': '発動時の選択またはコストを確認できません。',

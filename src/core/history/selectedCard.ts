@@ -30,17 +30,19 @@ export function checkChoiceSelectors(state: GameState, definition: EffectClause,
   node: ExecutableNode, clauseIndex: number, catalog: Catalog, source?: LocatedCard,
   declaredName?: number, triggerSource?: LocatedCard | null) {
   const clause = node.clauses[clauseIndex];
-  const checkTargets = node.lifecycle.kind === 'activate'
-    && usesResponseRules(node.versions.evaluator);
+  const responseRules = usesResponseRules(node.versions.evaluator);
+  const checkTargets = node.lifecycle.kind === 'activate' && responseRules;
   let judgment: Judgment | undefined;
   for (const [index, choice] of clause.choices.entries()) {
     if (!('cards' in choice)) continue;
     const expected = definition.choices.find(entry => entry.key === choice.choiceKey);
     if (!expected || !('minimum' in expected)) continue;
+    const selector = expected.selector.forEffectNegation && !responseRules
+      ? { ...expected.selector, forEffectNegation: false } : expected.selector;
     for (const [position, id] of choice.cards.entries()) {
       const selected = clause.operations.find(op => 'card' in op && op.card.instanceId === id);
       const origin = selected && 'card' in selected ? selected.card : undefined;
-      const issue = checkSelectedCard(state, expected.selector, id, catalog, node.actor, source,
+      const issue = checkSelectedCard(state, selector, id, catalog, node.actor, source,
         origin, declaredName, triggerSource);
       if (!issue) continue;
       const path = ['clauses', clauseIndex, 'choices', index, 'cards', position];

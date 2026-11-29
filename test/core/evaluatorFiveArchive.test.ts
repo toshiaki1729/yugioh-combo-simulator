@@ -15,7 +15,7 @@ it('retains the three hand-trap definitions pinned by evaluator 5', () => {
   expect(oldEffects).toHaveLength(3);
   for (const old of oldEffects) {
     const card = catalog.cards.find(row => row.konamiId === old.konamiId)!;
-    const saved = valueOf(decodeCatalog({ cards: [{ ...card, effects: [old] }], evidence: catalog.evidence }));
+    const saved = valueOf(decodeCatalog({ cards: [{ ...card, effects: [old], previousEffects: [] }], evidence: catalog.evidence }));
     expect(findEffectDefinition(catalog, saved.cards[0].effects[0])).toEqual(saved.cards[0].effects[0]);
   }
 });

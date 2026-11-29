@@ -53,11 +53,23 @@ it('adds one base per CID with only the available facts', () => {
     { ...definition, konamiId: 12, name: '魔法', attributes: { kinds: ['spell'] } },
     { ...definition, konamiId: 13, attributes: { ...definition.attributes, rank: 4 } },
     { ...definition, konamiId: 14, attributes: { ...definition.attributes, level: 0 } },
-    { ...definition, konamiId: 15, name: '罠', attributes: { kinds: ['trap'] } },
+    { ...definition, konamiId: 15, name: '罠', attributes: { kinds: ['trap'] }, isCounterTrap: false },
   ]);
   expect(requested.size).toBe(6);
   expect([...requested.values()]).toEqual(Array(6).fill({ source: 'base', hasEffectDefinitions: false }));
   expect(diagnostics).toEqual([]);
+});
+
+it('carries known Trap subtypes into base and authored definitions and preserves unknown subtypes', () => {
+  const data = { ...base, kinds: ['trap'] as const };
+  const source = createIndex([{ ...data, property: 'counter' }, { ...data, konamiId: 11 },
+    { ...data, konamiId: 12, property: 'counter' }, { ...data, konamiId: 13, property: 'counter' }]);
+  const authoredTrap = { konamiId: 12, name: data.name, aliases: [], revision: '1', effects: [],
+    evidenceIds: [], attributes: { kinds: data.kinds } };
+  const explicit = { ...authoredTrap, konamiId: 13, isCounterTrap: false };
+  const { catalog } = assembleCatalog([10, 11], source, { cards: [authoredTrap, explicit], evidence: [] });
+  expect(catalog.cards.map(card => card.isCounterTrap)).toEqual([true, false, true, undefined]);
+  expect(catalog.cards[1]).toBe(explicit);
 });
 
 it('distinguishes missing requests from authored cards absent from card data', () => {

@@ -13,7 +13,7 @@ export function checkPermissionConditions(state: GameState, node: ExecutableNode
   const definition = findEffectDefinition(catalog, provider.effect);
   if (!definition?.conditions.length) return;
   const path = ['lifecycle', 'link', 'handActivationPermission', 'effect'];
-  const result = evaluateConditions(state, catalog, definition.conditions, provider.actor,
+  const result = evaluateConditions(state, catalog, definition, provider.actor,
     provider.source, node.versions.evaluator);
   if (result.kind === 'satisfied') return;
   if (result.kind === 'disproved') return failNode('permission-condition-unmet', node.id, path);

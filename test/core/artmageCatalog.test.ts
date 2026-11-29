@@ -84,7 +84,8 @@ it('resolves every evidence reference and distinguishes official OCG sources fro
   const evidence = new Map(catalog.evidence.map(entry => [entry.id, entry]));
   for (const entry of catalog.evidence) {
     const url = new URL(entry.url);
-    expect(url.origin).toBe('https://www.db.yugioh-card.com');
+    expect(url.origin).toBe(entry.id === 'chain-speed-rule'
+      ? 'https://img.yugioh-card.com' : 'https://www.db.yugioh-card.com');
     for (const id of entry.derivedFrom) expect(evidence.has(id)).toBe(true);
   }
   for (const card of catalog.cards) {
@@ -741,8 +742,9 @@ it('replays a two-node T13 archive pinned to negate-monster-open after the Norma
   const archive = readSaved(writeArchive(branch, { decks: [deck], openings: [opening], nodes: [saveNode(first), saveNode(second)],
     evidence: catalog.evidence }));
   const originalData = { ...data, evidence: data.evidence.filter(entry =>
-    !['supplement-16516', 'confirm-before-set'].includes(entry.id)), cards: data.cards.map(card => {
-    const { previousEffects, ...current } = card;
+    !['supplement-16516', 'confirm-before-set', 'qa-23996', 'qa-24163', 'qa-20585', 'qa-24162', 'qa-15063',
+      'qa-22086', 'qa-20586', 'qa-24226', 'chain-speed-rule'].includes(entry.id)), cards: data.cards.map(card => {
+    const { previousEffects, isCounterTrap: _subtype, ...current } = card;
     const [, pins] = originalPins.find(([id]) => id === card.konamiId)!;
     return { ...current, effects: (pins as string[][]).map(([key, version]) =>
       [...card.effects, ...previousEffects ?? []].find(effect => effect.effectKey === key && effect.revision === version)) };

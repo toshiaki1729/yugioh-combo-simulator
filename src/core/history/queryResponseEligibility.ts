@@ -9,17 +9,17 @@ import { getKnownCardName } from '../state/cardProperties';
 import type { LocatedCard } from '../state/cards';
 import type { GameState } from '../state/gameState';
 import { isField } from '../state/locations';
-import { isCardActivation } from './activationConditions';
+import { checkActivationConditions, isCardActivation } from './activationConditions';
 import { applyNode } from './applyNode';
 import { getHypotheticalHandCard, introduceHandCard } from './applyPremises';
 import type { ChainLink, ResponseWindow } from './chain';
 import { checkResponseWindow } from './checkResponseWindow';
-import { checkGrantSource, checkHandActivationPermission } from './checkSource';
+import { checkHandActivationPermission, findUnboundSource } from './checkSource';
 import { CURRENT_EVALUATOR_VERSION, type ClauseOutcome, type ExecutableNode } from './history';
 import { failNode } from './historyMessages';
 import { prepareResponses, failResponse, type ResponseTrialChoices } from './responseClauses';
 import { responseMessages } from './responseMessages';
-import { checkActivationTiming, getRespondedLink } from './responseBinding';
+import { checkActivationTiming, getActivationSource, getRespondedLink } from './responseBinding';
 import { getExpectedUsageTransitions } from './usageRules';
 
 function createQueryLink(state: GameState, source: LocatedCard, actor: Player,
@@ -32,43 +32,6 @@ function createQueryLink(state: GameState, source: LocatedCard, actor: Player,
   return { id: `link:query-${index}`, committedAt: `node:query-${index}`, actor, source, effect,
     number: (state.chain?.links.length ?? 0) + 1,
     chainId: state.chain?.id ?? `chain:query-${index}` };
-}
-
-function findUnboundSource(state: GameState, link: ChainLink, definition: EffectDefinition,
-  catalog: Catalog): Diagnostic | undefined {
-  if (definition.domain === 'granted') {
-    const possible = state.cards.some(card => {
-      if (card.identity.kind === 'known' && card.identity.konamiId !== definition.konamiId) {
-        return false;
-      }
-      const issue = checkGrantSource(state, { ...link, grantSource: card }, catalog, definition);
-      return !issue || issue.status === '情報不足';
-    });
-    if (possible) return failNode('grant-source-missing', link.committedAt,
-      ['lifecycle', 'link', 'grantSource'], link.source.instanceId).diagnostic;
-    return;
-  }
-  if (definition.domain !== 'spellTrap' || link.source.location.zone !== 'hand'
-    || state.turnPlayer === link.actor) return;
-  const spell = catalog.cards.find(card => card.konamiId === definition.konamiId);
-  if (!spell?.isQuickPlaySpell) return;
-  for (const { identity, location, instanceId } of state.cards) {
-    if (!isField(location) || location.face !== 'up' || location.controller !== link.actor
-      || identity.kind !== 'known') continue;
-    const card = catalog.cards.find(row => row.konamiId === identity.konamiId);
-    if (!card) continue;
-    for (const effect of [...card.effects, ...(card.previousEffects ?? [])]) {
-      if (!effect.permitsQuickPlayFromHand) continue;
-      const source = { instanceId, occurrenceId: location.occurrenceId };
-      const pinned = { ...link, handActivationPermission: { source, effect } };
-      const failure = checkHandActivationPermission(state, pinned, catalog);
-      if (failure?.status === '情報不足') return failure.diagnostic;
-      if (!failure) return {
-        code: 'hand-permission-unverified', reason: responseMessages['hand-permission-unverified'],
-        nodeId: link.committedAt, path: ['lifecycle', 'link', 'handActivationPermission'],
-        detail: instanceId };
-    }
-  }
 }
 
 function tryResponse(state: GameState, window: ResponseWindow, link: ChainLink,
@@ -94,7 +57,7 @@ function tryResponse(state: GameState, window: ResponseWindow, link: ChainLink,
     diagnostic: result.judgment.finding } as const;
 }
 
-type RefusalStage = 'window' | 'timing' | 'source' | 'cost' | 'commit';
+type RefusalStage = 'window' | 'timing' | 'source' | 'conditions' | 'cost' | 'commit';
 type TrialFailure = { ok: false; kind: 'cannot' | 'undecidable'; diagnostic: Diagnostic;
   missingFacts: Diagnostic[] };
 type TrialResult = TrialFailure | { ok: true; clauses: ClauseOutcome[] };
@@ -114,8 +77,8 @@ function isDefiniteRefusal(code: string, stage: RefusalStage, link: ChainLink,
     case 'duel-ended': return stage === 'window';
     case 'effect-timing-invalid':
     case 'response-source-invalid': return stage === 'timing';
-    case 'usage-limit-reached':
-    case 'activation-condition-unmet': return stage === 'commit';
+    case 'usage-limit-reached': return stage === 'commit';
+    case 'activation-condition-unmet': return stage === 'conditions' || stage === 'commit';
     case 'set-turn-invalid':
     case 'future-set-turn': return stage === 'commit' && isField(link.source.location);
     case 'life-point-payment-invalid':
@@ -185,6 +148,13 @@ function findResponse(state: GameState, window: ResponseWindow, link: ChainLink,
   const rows = definition.clauses.filter(entry => entry.phase === 'activation');
   const timing = checkResponseTiming(state, link, definition, catalog, rows);
   if (timing) return judgeRefusal(timing, 'timing', link, unbound);
+  const responded = getActivationSource(state, getRespondedLink(state, link)) ?? null;
+  const conditions = checkActivationConditions(state, catalog, definition, link.actor, link.source,
+    responded);
+  if (conditions.kind === 'disproved') {
+    return judgeRefusal({ ok: false, diagnostic: conditions.finding, status: conditions.status },
+      'conditions', link, unbound);
+  }
   let refusal: TrialFailure | undefined, unknown: TrialFailure | undefined;
   for (const { trial, prepared } of prepareResponses(state, link, rows, catalog)) {
     const result = prepared.ok
@@ -194,8 +164,19 @@ function findResponse(state: GameState, window: ResponseWindow, link: ChainLink,
     if (issue.kind === 'undecidable') unknown ??= issue;
     else refusal ??= issue;
   }
-  return unknown ?? refusal ?? judgeRefusal(failResponse('activation-cost-unverified', 'option'),
-    'cost', link, unbound);
+  const failure = unknown ?? refusal
+    ?? judgeRefusal(failResponse('activation-cost-unverified', 'option'), 'cost', link, unbound);
+  if (failure.kind === 'undecidable' && conditions.kind === 'undecidable') {
+    const { finding } = conditions;
+    if (!failure.missingFacts.some(fact => fact.code === finding.code
+      && fact.detail === finding.detail && fact.factKey === finding.factKey)) {
+      failure.missingFacts.push(finding);
+    }
+    if (conditions.status === '情報不足' && failure.diagnostic.code === 'activation-cost-unverified') {
+      failure.diagnostic = finding;
+    }
+  }
+  return failure;
 }
 
 /** 仮定した手札（または指定した手札・セット済みの個体）で、元の窓に応答できるか調べる。 */
@@ -211,10 +192,11 @@ export function queryResponseEligibility(state: GameState, window: ResponseWindo
   const link = createQueryLink(board, source, actor, { konamiId, effectKey, revision, domain,
     printedLabel });
   const definition = findEffectDefinition(catalog, effect);
+  const responded = window.kind === 'link' ? state.chain?.links.at(-1) : undefined;
   const facts = { player: actor, window, phase: state.phase, effect: link.effect,
     source: source.location, assumedInHand: !premise.source, conditions: definition?.conditions,
     usage: definition?.usage, uses: state.usages.filter(row => row.subject.player === actor),
-    respondedLink: window.kind === 'link' ? state.chain?.links.at(-1)?.link : undefined };
+    respondedLink: responded?.link, respondedActivationChoices: responded?.activationChoices };
   const name = getKnownCardName(catalog, konamiId);
   const card = name ? `「${name}」` : 'このカード';
   const issue = checkResponseWindow(board, window, actor, catalog, source);

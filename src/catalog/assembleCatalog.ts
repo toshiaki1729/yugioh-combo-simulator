@@ -56,15 +56,25 @@ function createBaseDefinition(
   return {
     konamiId: data.konamiId, name: data.name, aliases: [], revision: cardDb.generatedAt, attributes,
     ...(isQuickPlaySpell ? { isQuickPlaySpell } : {}),
+    ...readTrapSubtype(data),
     effects: [], evidenceIds: [],
   };
+}
+
+function readTrapSubtype(data?: CardData): Pick<CardDefinition, 'isCounterTrap'> {
+  return data?.kinds[0] === 'trap' && data.property !== undefined
+    ? { isCounterTrap: data.property === 'counter' } : {};
 }
 
 /** デッキ外を参照する効果も使えるよう、登録済みの全定義に必要なカードの基礎情報を足す。 */
 export function assembleCatalog(
   konamiIds: readonly number[], cardDb: ReturnType<typeof createCardDb>, authored: Catalog,
 ) {
-  const cards = [...authored.cards];
+  const cards = authored.cards.map(card => {
+    if (!card.attributes.kinds?.includes('trap') || card.isCounterTrap !== undefined) return card;
+    const subtype = readTrapSubtype(cardDb.getCard(card.konamiId));
+    return subtype.isCounterTrap === undefined ? card : { ...card, ...subtype };
+  });
   const definitions = new Map(authored.cards.map(card => [card.konamiId, card]));
   const diagnostics = authored.cards.flatMap(card =>
     checkAuthoredFacts(card, cardDb.getCard(card.konamiId)));

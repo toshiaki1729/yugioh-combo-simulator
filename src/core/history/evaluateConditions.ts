@@ -1,14 +1,17 @@
-import type { Catalog, Condition, Selector } from '../catalog/definitions';
+import type { Catalog, Condition, EffectDefinition, Selector } from '../catalog/definitions';
 import type { Player } from '../identifiers';
 import { checkSelector } from '../judgment/checkSelector';
 import type { Diagnostic } from '../judgment/judgment';
 import { failUnknownFact } from '../operations/operationMessages';
 import type { LocatedCard, Location } from '../state/cards';
 import type { GameState } from '../state/gameState';
+import { isField } from '../state/locations';
 import { queryDeckPresence } from '../state/queryDeckPresence';
 import { usesResponseRules } from './history';
 import { responseMessages } from './responseMessages';
+import { evaluateRespondedEffect } from './respondedEffect';
 
+type PresenceCondition = Extract<Condition, { kind: 'present' | 'absent' }>;
 type Verdict =
   | { kind: 'satisfied' }
   | { kind: 'disproved'; selector?: Selector }
@@ -40,10 +43,11 @@ export function findHiddenZone(state: GameState, selector: Selector, actor: Play
 }
 
 function evaluateDeck(state: GameState, catalog: Catalog, actor: Player,
-  condition: Extract<Condition, { kind: 'present' | 'absent' }>): Verdict {
+  condition: PresenceCondition): Verdict {
   const { selector } = condition;
   if (selector.zones.length !== 1 || selector.side === 'either' || selector.konamiIds?.length !== 1
-    || selector.relation || selector.face || selector.attributes || selector.excludedKonamiIds) {
+    || selector.relation || selector.face || selector.attributes || selector.excludedKonamiIds
+    || selector.forEffectNegation) {
     return { kind: 'undecidable', cause: 'unsupported' };
   }
   if (condition.kind === 'present' && condition.minimum !== 1) {
@@ -61,12 +65,30 @@ function evaluateDeck(state: GameState, catalog: Catalog, actor: Player,
 
 /** 発動前の盤面で条件を照合する。許可元には応答リンクの情報を渡さない。 */
 export function evaluateConditions(state: GameState, catalog: Catalog,
-  conditions: readonly Condition[], actor: Player, source: LocatedCard,
+  definition: EffectDefinition, actor: Player, source: LocatedCard,
   evaluator: string, activation?: { triggerSource?: LocatedCard | null; declaredName?: number },
 ): Verdict {
   function evaluate(condition: Condition): Verdict {
     if (condition.kind === 'all' || condition.kind === 'any') {
       return combine(condition.kind, condition.conditions.map(evaluate));
+    }
+    if (usesResponseRules(evaluator)) {
+      if (condition.kind === 'respondedResolution' || condition.kind === 'respondedFieldEffect'
+        || condition.kind === 'outsideCounterTrapResponse') {
+        return evaluateRespondedEffect(state, catalog, condition);
+      }
+      if (condition.kind === 'controlsNoCards') {
+        const occupied = state.cards.some(({ location }) =>
+          isField(location) && location.controller === actor);
+        return { kind: occupied ? 'disproved' : 'satisfied' };
+      }
+      if (condition.kind === 'targetAvailable') {
+        const clause = definition.clauses.find(entry => entry.phase === 'activation'
+          && entry.key === condition.clauseKey);
+        const choice = clause?.choices.find(entry => entry.key === condition.choiceKey);
+        if (choice?.kind !== 'targets') return { kind: 'undecidable', cause: 'unsupported' };
+        return evaluate({ kind: 'present', selector: choice.selector, minimum: choice.minimum });
+      }
     }
     if (condition.kind === 'outsideDamageStep' && usesResponseRules(evaluator)) {
       if (state.phase !== 'battle') return { kind: 'satisfied' };
@@ -76,6 +98,9 @@ export function evaluateConditions(state: GameState, catalog: Catalog,
     if (condition.kind !== 'present' && condition.kind !== 'absent') {
       return { kind: 'undecidable', cause: 'unsupported' };
     }
+    return evaluatePresence(condition);
+  }
+  function evaluatePresence(condition: PresenceCondition): Verdict {
     const { selector } = condition;
     if (usesResponseRules(evaluator) && selector.zones.includes('deck')) {
       return evaluateDeck(state, catalog, actor, condition);
@@ -103,5 +128,5 @@ export function evaluateConditions(state: GameState, catalog: Catalog,
     }
     return condition.kind === 'absent' ? { kind: 'satisfied' } : { kind: 'disproved', selector };
   }
-  return combine('all', conditions.map(evaluate));
+  return combine('all', definition.conditions.map(evaluate));
 }
