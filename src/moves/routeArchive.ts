@@ -39,7 +39,8 @@ export function startWindowFork(archive: RouteArchive, source: BranchRef, next: 
 }
 
 /** 分岐元の全経路と出典を保ち、現在の先端までの記録をアーカイブにする。 */
-export function getRouteArchive(session: RouteSession): DecodeResult<RouteArchive> {
+export function getRouteArchive(session: RouteSession):
+  DecodeResult<RouteArchive> & { branch?: BranchRef } {
   if (session.bookContext) return session.bookContext.archiveFor(session);
   const tip = session.nodes.at(-1)?.executable.id;
   if (!tip) return refuseMove('empty-route', ['nodes']);
@@ -96,7 +97,7 @@ export function recordLanding(session: RouteSession): DecodeResult<RouteSession>
   const read = readArchive(JSON.parse(JSON.stringify(archive.value)));
   if (!read.ok) return unreadable(read.diagnostic);
   const baseline = archive.value.index.baseline;
-  const ref = session.bookContext?.ref ?? session.fork?.branch;
+  const ref = archive.branch ?? session.bookContext?.ref ?? session.fork?.branch;
   const branch = session.bookContext && ref?.id === baseline.id ? baseline : ref ?? baseline;
   const invalid = findLandingDiagnostic(session, archive.value, read.value, branch);
   if (invalid) return unreadable(invalid);

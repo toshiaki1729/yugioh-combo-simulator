@@ -3,13 +3,14 @@ import { branchKey, type HistoryNode, type NodeId } from '../../src/core';
 import { BASELINE_BRANCH_ID, addBookRevision, answerMoveDraft, commitBookAction, commitMoveDraft, commitPlayerAction, createRouteBook,
   getBookForkReview, getBookRevision, openBookBranch, prepareActionEdit, previewActionEdit, publishActionEdit,
   startActionEdit, startBookFork, startChoiceForkDraft, startMoveDraft,
-  listBookChoices, undoBookAction, viewBookRevision, type ActionStep, type BookEditor,
+  listBookChoices, listBookRevisions, replayBookRevision, undoBookAction, viewBookRevision, type ActionStep, type BookEditor,
   type DraftAnswer, type DraftQuestion, type DraftRequest, type RouteBook } from '../../src/moves';
 import { valueOf } from '../core/helpers/branchRoute';
 import { scene } from './scene';
 import { clause, definition, select, withEffects } from './draftScene';
 import { activateResponse, commitDraft, playBook } from './windowForkScene';
 import { play } from './routeChoices';
+import { inspectAction } from './chainScene';
 
 function begin(session = scene()) {
   const { deck, opening, catalog, getCard } = session;
@@ -105,6 +106,19 @@ it('keeps an answer at a disappearing interior window and its descendants, with 
     expect(next.revisions[branchKey(old.ref)]).toBe(editor.book.revisions[branchKey(old.ref)]);
     expect(open(next, old).session.state).toEqual(old.session.state);
   }
+  const replyEdit = valueOf(startActionEdit(open(next, child), 1, 'replace'));
+  const replyDraft = inspectAction(replyEdit.session, { kind: 'windowResponse', branch: replyEdit.ref,
+    windowId: replyEdit.session.state.window!.id, warned: [] }, question =>
+    question.kind === 'declareName' ? { kind: 'name', konamiId: 90001 } : manualResponse(question));
+  const reviewed = previewActionEdit(replyEdit, replyDraft.draft);
+  if (reviewed.kind !== 'preview') throw Error(JSON.stringify(reviewed));
+  const republished = valueOf(publishActionEdit(next, reviewed.preview));
+  const descendant = open(republished, grandchild);
+  expect(descendant.ref.revision).not.toBe(grandchild.ref.revision);
+  expect(republished.forkReviews?.[branchKey(descendant.ref)]).toBeUndefined();
+  expect(descendant.forkReview).toEqual(original.ref);
+  expect(valueOf(getBookRevision(republished, descendant.ref)).parent?.revision).not.toBe(child.ref.revision);
+  expect(valueOf(listBookRevisions(republished, descendant.ref.id))[0].forkReview).toEqual(original.ref);
   const lost = valueOf(startActionEdit(open(next, child), 0, 'replace'));
   const replacement = play(lost.session, { kind: 'procedure', procedure: 'spellTrapSet' },
     { source: lost.session.opening.hand[2].card.instanceId, slot: 0 });
@@ -184,7 +198,10 @@ it('marks the first impossible later node and all descendants while retaining th
   for (const row of steps.slice(3)) expect(row).toMatchObject({ blockedBy: steps[2].nodeId });
   expect(valueOf(viewBookRevision(book, editor.ref.id)).actions.flat().slice(2)
     .map(row => row.operationsApplied)).toEqual([false, false, false]);
-  expect(openBookBranch(book, editor.ref.id, editor.session.catalog, editor.session.getCard).ok).toBe(false);
+  expect(replayBookRevision(book, editor.ref.id, editor.session.catalog, editor.session.getCard).ok).toBe(false);
+  const opened = open(book, editor);
+  expect(opened.session.actions).toHaveLength(1);
+  expect(opened.repair?.suffix).toEqual(valueOf(viewBookRevision(book, opened.ref)).actions.slice(1));
 });
 
 it.each(['source', 'alternative'])('corrects the shared prefix from the %s and preserves both choices and closed chains', side => {
@@ -229,6 +246,8 @@ it('inserts before the first action, generating the newly needed pass in the ori
     { source: spell, slot: 0 })));
   const changed = open(valueOf(publishActionEdit(editor.book, preview)), editor);
   expect(changed.session.actions.map(row => row.nodeIds.length)).toEqual([1, 2]);
+  expect(valueOf(listBookRevisions(changed.book, changed.ref.id))[0]).toMatchObject({
+    description: '1 番目の操作の前に挿入', change: { kind: 'insertBefore', actionIndex: 0 } });
   expect(changed.session.nodes.map(row => row.executable.lifecycle.kind)).toEqual(['procedure', 'pass', 'procedure']);
 });
 

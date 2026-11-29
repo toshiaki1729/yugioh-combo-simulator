@@ -191,10 +191,15 @@ export function previewActionEdit(edit: ActionEdit, draft: MoveDraft, searchCard
 }
 
 /** 確認した版に対してだけ、履歴・再確認状態・全枝の先端を同時に公開する。 */
-export function publishActionEdit(book: RouteBook, preview: ActionEditPreview):
-  DecodeResult<RouteBook> {
+export function publishActionEdit(book: RouteBook, preview: ActionEditPreview,
+  createdAt = Date.now()): DecodeResult<RouteBook> {
   if (preview.base !== book) return { ok: false, diagnostic: { code: 'edit-preview-stale',
     path: ['heads'], reason: actionEditMessages['edit-preview-stale'] } };
-  return { ok: true, value: preview.result };
+  const revisions = { ...preview.result.revisions };
+  for (const ref of preview.revised) {
+    const key = branchKey(ref);
+    revisions[key] = { ...revisions[key], createdAt };
+  }
+  return { ok: true, value: { ...preview.result, revisions } };
 }
 

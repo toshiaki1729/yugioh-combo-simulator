@@ -2,8 +2,9 @@ import { checkResponseWindow, isCardActivation, findEffectDefinition, refuseReco
   type DecodeResult, type GameState, type HistoryNode, type NodeId, type WindowId } from '../core';
 import { getBoardCardName } from './board';
 import { replayBookRevision } from './bookEditor';
+import { findBlockedAction } from './bookHistory';
 import { startBookFork } from './bookFork';
-import type { BookBranchRef, BookEditor } from './routeBook';
+import { getBookRevision, type BookBranchRef, type BookEditor } from './routeBook';
 import type { RouteSession } from './routeSession';
 import type { MoveDraft } from './draftTypes';
 import { forkMessages as words } from './forkMessages';
@@ -75,8 +76,11 @@ export function listBookResponsePoints(editor: Pick<BookEditor, 'book' | 'ref'>
     points.push(point);
     visit?.(point, state);
   }
+  const revision = getBookRevision(book, ref);
+  if (!revision.ok) return revision;
+  const blocked = findBlockedAction(book, revision.value);
   const replay = replayBookRevision(book, ref, session.catalog, session.getCard,
-    (_id, state) => inspect(state));
+    (_id, state) => inspect(state), revision.value.actions[blocked]?.[0]);
   if (!replay.ok) return replay;
   inspect(replay.value.state);
   return { ok: true, value: points };

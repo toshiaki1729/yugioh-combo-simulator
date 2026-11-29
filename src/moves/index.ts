@@ -17,6 +17,7 @@ export type { MoveDraft, DraftAnswer, ManualNotes, DraftRequest, DraftCompletion
 export { BASELINE_BRANCH_ID, createRouteBook, getBookRevision, addBookRevision,
   type RouteBook, type BookRevision, type BookEditor, type BookBranchRef } from './routeBook';
 export { getBookArchive, viewBookRevision, rejudgeBookRevision } from './bookArchive';
+export { listBookRevisions, restoreBookRevision, type BookHistoryEntry } from './bookHistory';
 export { openBookBranch, replayBookRevision, commitBookAction, commitBookDraft, recordBookLanding }
   from './bookEditor';
 export { startBookFork, type BookForkRequest } from './bookFork';

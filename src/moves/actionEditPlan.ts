@@ -139,11 +139,12 @@ function rewriteActionGroups(book: RouteBook, old: BookRevision, index: number, 
 }
 
 function reviseBranch(old: BookRevision, actions: BookRevision['actions'], revision: string,
-  mapping: ActionCorrespondence, kind: ActionEdit['kind']): BookRevision {
+  mapping: ActionCorrespondence, change: Extract<BookRevision['change'],
+    { actionIndex: number }>): BookRevision {
   const { landing, pathConditions, ...rest } = old;
   const branch = { ...old.branch, revision, previousRevision: old.branch.revision,
     tip: actions.at(-1)!.at(-1)!, criticalWindows: old.branch.criticalWindows.flatMap(window => {
-      if (kind === 'replace' && mapping.originalWindows.has(window)
+      if (change.kind === 'replace' && mapping.originalWindows.has(window)
         && !mapping.windows.has(window)) return [];
       return [mapping.windows.get(window)?.id ?? window];
     }) };
@@ -151,7 +152,7 @@ function reviseBranch(old: BookRevision, actions: BookRevision['actions'], revis
     unresolved: landing.unresolved.filter(note => !pathConditions?.includes(note)),
     ...(landing.stopReason !== undefined && { stopReason: landing.stopReason }) };
   if (branch.goal) branch.goal = { ...branch.goal, result: 'unassessed' };
-  return { ...rest, branch, actions };
+  return { ...rest, branch, actions, change };
 }
 
 /** 全枝の新しい操作境界を作ってから親の版と選択元を結ぶ。旧版のノードは変更しない。 */
@@ -189,7 +190,8 @@ export function planActionEdit(edit: ActionEdit, added: readonly HistoryNode[],
     const issue = checkEditPath(book, old, mapping.issues);
     if (issue) return { ok: false, diagnostic: issue } as const;
     const actions = rewriteActionGroups(book, old, index, plan, copy, records, pass?.nodes.at(-1));
-    revisions.set(id, reviseBranch(old, actions, next.nextId('revision'), mapping, edit.kind));
+    revisions.set(id, reviseBranch(old, actions, next.nextId('revision'), mapping,
+      { kind: edit.kind, actionIndex: index }));
   }
   for (const [id, match] of mapping.matches) {
     const original = book.nodes[id].executable;

@@ -68,6 +68,7 @@ export function publishBookFork(book: RouteBook, source: BranchId,
   const { id, revision } = parent.value.branch;
   const tip = records.at(-1)?.executable.id ?? branch.tip;
   const staged = writeBookHead(book, { branch: { ...branch, tip }, parent: { id, revision },
-    actions, ...(derivedName && { derivedName }) }, counter, nodes);
+    actions, change: { kind: 'fork' },
+    ...(derivedName && { derivedName }) }, counter, nodes);
   return openBookBranch(staged, next.id, catalog, getCard);
 }

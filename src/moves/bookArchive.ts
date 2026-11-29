@@ -2,11 +2,11 @@ import {
   branchKey, getArchivedLanding, getProcessingLabels, matchesRecord, readArchive, refuseRecord,
   rejudgeBranch,
   SAVE_FORMAT_VERSION, shareLandingBoard, type Branch, type BranchId, type BranchRejudgment,
-  type Catalog, type DecodeResult, type HistoricalView, type HistoryNode, type Landing, type NodeId,
-  type RouteArchive,
+  type Catalog, type DecodeResult, type HistoricalView, type HistoryNode,
+  type Landing, type NodeId, type ReadArchive, type RouteArchive,
 } from '../core';
-import { BASELINE_BRANCH_ID, getBookRevision, type BookBranchRef, type RouteBook }
-  from './routeBook';
+import { BASELINE_BRANCH_ID, getBookRevision, type BookActionViewProblem, type BookBranchRef,
+  type BookRevision, type RouteBook } from './routeBook';
 import { refuseMove } from './moveMessages';
 
 type TipMember = { branch: Branch; landing?: Landing; pathConditions?: readonly string[] };
@@ -83,37 +83,46 @@ export function readBookArchive(book: RouteBook) {
   return archive.ok ? readArchive(archive.value) : archive;
 }
 
+/** 指定位置からの操作だけを取り出し、読めない手順の位置と診断を残す。 */
+export function readBookActionViews(book: RouteBook, archive: ReadArchive, revision: BookRevision,
+  firstActionIndex: number, landing?: Landing) {
+  const records = new Map(archive.index.nodeIds.map((id, i) => [id, archive.nodes[i]]));
+  const problems: BookActionViewProblem[] = [];
+  const rows = revision.actions.slice(firstActionIndex).map((group, offset) =>
+    group.flatMap((id, nodeIndex) => {
+      const view = records.get(id)?.historical ?? refuseRecord('missing-entry', ['nodes'], id);
+      if (!view.ok) {
+        problems.push({ actionIndex: firstActionIndex + offset, nodeIndex, nodeId: id,
+          diagnostic: view.diagnostic });
+        return [];
+      }
+      const { landing: shared, landingBranches, alternateLanding, ...history } = view.value;
+      return [id === revision.branch.tip && landing ? { ...history, landing }
+        : { ...history, labels: book.nodes[id].historical.labels }];
+    }));
+  return { rows, problems };
+}
+
 /** 当時の操作ごとに閲覧用記録を返す。実行部や現在の定義は必要としない。 */
 export function viewBookRevision(book: RouteBook, target: BranchId | BookBranchRef) {
   const found = getBookRevision(book, target);
   if (!found.ok) return found;
-  const { branch, actions } = found.value;
-  const rows: HistoricalView[][] = [];
+  const { branch } = found.value;
   if (!branch.tip) {
-    return { ok: true, value: { branch, actions: rows, landing: undefined } } as const;
+    return { ok: true, value: { branch, actions: [] as HistoricalView[][],
+      landing: undefined } } as const;
   }
   const read = readBookArchive(book);
   if (!read.ok) return read;
-  const records = new Map(read.value.nodes.map((row, i) => [read.value.index.nodeIds[i], row]));
   const key = branchKey(branch);
   const saved = read.value.branches.find(row => row.ok && branchKey(row.value) === key);
   if (!saved?.ok) return refuseRecord('missing-entry', ['branches'], branchKey(branch));
-  const tip = records.get(branch.tip)?.historical;
+  const tip = read.value.nodes[read.value.index.nodeIds.indexOf(branch.tip)]?.historical;
   if (!tip) return refuseRecord('missing-entry', ['nodes'], branch.tip);
   if (!tip.ok) return tip;
-  const landing = getArchivedLanding(tip.value, saved.value);
-  for (const group of actions) {
-    const row = [];
-    for (const id of group) {
-      const view = records.get(id)?.historical;
-      if (!view) return refuseRecord('missing-entry', ['nodes'], id);
-      if (!view.ok) return view;
-      const { landing: shared, landingBranches, alternateLanding, ...history } = view.value;
-      row.push(id === branch.tip && landing ? { ...history, landing }
-        : { ...history, labels: book.nodes[id].historical.labels });
-    }
-    rows.push(row);
-  }
+  const landing = found.value.landing ?? getArchivedLanding(tip.value, saved.value);
+  const { rows, problems } = readBookActionViews(book, read.value, found.value, 0, landing);
+  if (problems.length) return { ok: false, diagnostic: problems[0].diagnostic } as const;
   return { ok: true, value: { branch, actions: rows, landing } } as const;
 }
 

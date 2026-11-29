@@ -40,6 +40,23 @@ function forkAtTip(editor: BookEditor) {
     windowId: session.state.window!.id }, catalog, getCard));
 }
 
+it.each(['parent', 'previousRevision', 'landing.baseline'])('C8 refuses deletion with a missing retained %s revision', field => {
+  const baseline = valueOf(commitBookAction(begin(), summon));
+  const child = forkAtTip(baseline);
+  const sibling = forkAtTip(valueOf(openBookBranch(child.book, baseline.ref.id, catalog, getCard)));
+  const landed = valueOf(recordBookLanding(sibling));
+  const revision = valueOf(getBookRevision(landed.book, sibling.ref));
+  const missing = { id: baseline.ref.id, revision: 'missing' };
+  const damaged = { ...revision };
+  if (field === 'parent') damaged.parent = missing;
+  else if (field === 'previousRevision') damaged.branch = { ...revision.branch, previousRevision: 'missing' };
+  else damaged.landing = { ...revision.landing!, baseline: { ...missing, tip: revision.branch.tip! } };
+  const book = { ...landed.book, revisions: { ...landed.book.revisions, [branchKey(sibling.ref)]: damaged } };
+  const before = JSON.stringify(book);
+  expect(deleteBookBranch(book, child.ref.id)).toMatchObject({ ok: false, diagnostic: { code: 'missing-entry' } });
+  expect(JSON.stringify(book)).toBe(before);
+});
+
 it('starts and undoes the slice-3 baseline, reserves consumed IDs and commits all or nothing', () => {
   expect(createRouteBook({ ...deck, revision: 'missing' }, opening, catalog)).toMatchObject({ ok: false });
   const start = begin();

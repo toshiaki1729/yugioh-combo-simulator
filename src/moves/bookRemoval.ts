@@ -1,4 +1,4 @@
-import { branchKey, type BranchId, type DecodeResult, type NodeId } from '../core';
+import { branchKey, refuseRecord, type BranchId, type DecodeResult, type NodeId } from '../core';
 import { bindBookEditor, updateBookSession } from './bookEditor';
 import { BASELINE_BRANCH_ID, getBookRevision, type BookEditor, type RouteBook } from './routeBook';
 import { refuseMove } from './moveMessages';
@@ -34,6 +34,7 @@ export function undoBookAction(editor: BookEditor): DecodeResult<BookEditor> {
   const found = getBookRevision(book, ref);
   if (!found.ok) return found;
   const last = session.actions.at(-1);
+  if (editor.repair?.forkProblem) return refuseMove('undo-at-fork', ['actions']);
   if (!last) return refuseMove('empty-route', ['actions']);
   const ids = new Set(last.nodeIds);
   const { fork } = found.value.branch;
@@ -78,12 +79,18 @@ export function deleteBookBranch(book: RouteBook, id: BranchId): DecodeResult<Ro
   }
   const kept = new Set(Object.keys(book.revisions).filter(key => !removed.has(key)));
   for (const key of kept) {
-    const { parent, branch, landing } = book.revisions[key];
+    const revision = book.revisions[key];
+    if (!revision) return refuseRecord('missing-entry', ['revisions'], key);
+    const { parent, branch, landing } = revision;
     if (parent) kept.add(branchKey(parent));
     if (branch.previousRevision) {
       kept.add(branchKey({ id: branch.id, revision: branch.previousRevision }));
     }
     if (landing?.baseline) kept.add(branchKey(landing.baseline));
+    if (revision.edit) kept.add(branchKey(revision.edit.source));
+    if (revision.change.kind === 'restore') kept.add(branchKey(revision.change.source));
+    const review = book.forkReviews?.[key];
+    if (review) kept.add(branchKey(review));
   }
   const revisions = Object.fromEntries(Object.entries(book.revisions)
     .filter(([key]) => kept.has(key)));

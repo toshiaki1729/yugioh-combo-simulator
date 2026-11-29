@@ -1,11 +1,14 @@
 import {
   branchKey, collectPathConditions, getProcessingLabels, matchesRecord, refuseRecord, replayBranch,
   type BranchId, type Catalog, type DecodeResult, type GameState, type HistoryNode, type NodeId,
+  type ReadArchive,
 } from '../core';
 import type { CardLookup } from '../deck';
 import { getWindowReplyName } from './responsePoints';
-import { getBookArchive, readBookArchive } from './bookArchive';
-import { getBookRevision, writeBookHead, type BookBranchRef, type BookEditor,
+import { getBookArchive, readBookActionViews, readBookArchive } from './bookArchive';
+import { findBlockedAction } from './bookHistory';
+import { actionEditMessages } from './actionEditMessages';
+import { getBookForkReview, getBookRevision, writeBookHead, type BookBranchRef, type BookEditor,
   type BookRevision, type RouteBook } from './routeBook';
 import { startRouteSession, type RouteSession } from './routeSession';
 import { recordLanding } from './routeArchive';
@@ -22,21 +25,21 @@ export function stripBookLanding(record: HistoryNode): HistoryNode {
 }
 
 function storeSession(book: RouteBook, previous: BookRevision, session: RouteSession,
-  derivedName = previous.derivedName) {
+  derivedName = previous.derivedName, repair?: BookEditor['repair']) {
   const tip = session.nodes.at(-1);
   const branch = { ...previous.branch, tip: tip?.executable.id ?? null };
   let counter = session.counter;
   const isUndo = session.actions.length < previous.actions.length;
   if (branch.fork?.kind === 'window' && branch.tip === branch.fork.nodeId) derivedName = undefined;
   // 取り消した後も旧版の分岐元をたどれ、着地点では当時の比較元を読めるようにする。
-  if (branch.tip !== previous.branch.tip && Object.values(book.revisions).some(row => {
+  if (repair || (branch.tip !== previous.branch.tip && Object.values(book.revisions).some(row => {
     const baseline = row.landing?.baseline;
     if (row !== previous && baseline?.id === branch.id && baseline.revision === branch.revision
       && baseline.tip === previous.branch.tip) return true;
     const isRetained = row.branch.revision !== book.heads[row.branch.id];
     return isUndo && isRetained && row.parent?.id === branch.id
       && row.parent.revision === branch.revision;
-  })) {
+  }))) {
     branch.previousRevision = branch.revision;
     branch.revision = `revision-${++counter}`;
   }
@@ -49,33 +52,46 @@ function storeSession(book: RouteBook, previous: BookRevision, session: RouteSes
   const pathConditions = landing && collectPathConditions(session.nodes.map(row => row.executable));
   const { customName } = previous;
   const edit = branch.revision === previous.branch.revision ? previous.edit : undefined;
-  const value = { branch, actions, parent: previous.parent, ...(edit && { edit }),
-    ...(derivedName && { derivedName }),
+  let { change } = previous;
+  if (branch.revision !== previous.branch.revision) {
+    change = { kind: isUndo ? 'undo' : 'continue' };
+    if (repair) change = { kind: 'repair' };
+  }
+  if (repair || isUndo) {
+    const windows = new Set(session.state.history?.map(step => step.windowId));
+    branch.criticalWindows = branch.criticalWindows.filter(id => windows.has(id));
+  }
+  const value = { branch, actions, parent: previous.parent, change,
+    ...(edit && { edit }), ...(derivedName && { derivedName }),
     ...(customName && { customName }), ...(landing && { landing }),
     ...(pathConditions?.length && { pathConditions }) };
-  return { book: writeBookHead({ ...book, evidence: session.catalog.evidence }, value,
-    counter, nodes), value };
+  const updated = writeBookHead({ ...book, evidence: session.catalog.evidence }, value,
+    counter, nodes);
+  return { book: updated, value: updated.revisions[branchKey(branch)] };
 }
 
 /** 通常の入力用 API からも、この枝と親の無誘発ルートを参照できるようにする。 */
-export function bindBookEditor(book: RouteBook, value: BookRevision, session: RouteSession):
-  BookEditor {
+export function bindBookEditor(book: RouteBook, value: BookRevision, session: RouteSession,
+  repair?: BookEditor['repair']): BookEditor {
   const { id, revision } = value.branch;
   const ref = { id, revision };
-  const bookContext = { ref, archiveFor: (working: RouteSession) =>
-    getBookArchive(storeSession(book, value, working).book) };
-  return { book, ref, session: { ...session, counter: BigInt(book.counter), bookContext } };
+  const forkReview = getBookForkReview(book, ref);
+  const bookContext = { ref, archiveFor: (working: RouteSession) => {
+    if (repair?.forkProblem) return { ok: false as const, diagnostic: repair.forkProblem };
+    const stored = storeSession(book, value, working, undefined, repair);
+    const archive = getBookArchive(stored.book);
+    return archive.ok ? { ...archive, branch: stored.value.branch } : archive;
+  } };
+  return { book, ref, session: { ...session, counter: BigInt(book.counter), bookContext },
+    ...(forkReview && { forkReview }), ...(repair && { repair }) };
 }
 
-/** 操作の開始盤面は再生中に拾い、正本には保存しない。 */
-export function replayBookRevision(book: RouteBook, target: BranchId | BookBranchRef,
+function replayBookPath(book: RouteBook, revision: BookRevision,
   catalog: Catalog, getCard: CardLookup,
   beforeNode?: (id: NodeId, state: GameState) => void,
-  stopBefore?: NodeId): DecodeResult<RouteSession> {
-  const found = getBookRevision(book, target);
-  if (!found.ok) return found;
-  const { branch, landing } = found.value;
-  let { actions } = found.value;
+  stopBefore?: NodeId): DecodeResult<{ editor: BookEditor; archive?: ReadArchive }> {
+  const { branch, landing } = revision;
+  let { actions } = revision;
   if (stopBefore) {
     const index = actions.findIndex(group => group.includes(stopBefore));
     if (index < 0) return refuseRecord('missing-entry', ['actions'], stopBefore);
@@ -87,7 +103,7 @@ export function replayBookRevision(book: RouteBook, target: BranchId | BookBranc
   const start = startRouteSession(book.deck, book.opening, combined, getCard);
   if (!start.ok) return start;
   const initial = { ...start.value, counter: BigInt(book.counter) };
-  if (!branch.tip) return { ok: true, value: bindBookEditor(book, found.value, initial).session };
+  if (!branch.tip) return { ok: true, value: { editor: bindBookEditor(book, revision, initial) } };
   const read = readBookArchive(book);
   if (!read.ok) return read;
   const starts = new Set(actions.map(group => group[0]));
@@ -109,21 +125,47 @@ export function replayBookRevision(book: RouteBook, target: BranchId | BookBranc
   }
   const session = { ...initial, nodes, state: played.value.state,
     actions: actions.map(nodeIds => ({ nodeIds, before: snapshots.get(nodeIds[0])! })) };
-  return { ok: true, value: bindBookEditor(book, found.value, session).session };
+  return { ok: true, value: { editor: bindBookEditor(book, revision, session),
+    archive: read.value } };
+}
+
+/** 操作の開始盤面は再生中に拾い、正本には保存しない。 */
+export function replayBookRevision(book: RouteBook, target: BranchId | BookBranchRef,
+  catalog: Catalog, getCard: CardLookup, beforeNode?: (id: NodeId, state: GameState) => void,
+  stopBefore?: NodeId): DecodeResult<RouteSession> {
+  const found = getBookRevision(book, target);
+  if (!found.ok) return found;
+  const replay = replayBookPath(book, found.value, catalog, getCard, beforeNode, stopBefore);
+  return replay.ok ? { ok: true, value: replay.value.editor.session } : replay;
 }
 
 /** 現行版だけを編集対象として開き、保持した過去の版への上書きを防ぐ。 */
 export function openBookBranch(book: RouteBook, id: BranchId, catalog: Catalog,
   getCard: CardLookup): DecodeResult<BookEditor> {
-  const session = replayBookRevision(book, id, catalog, getCard);
-  if (!session.ok) return session;
-  const ref = { id, revision: book.heads[id] };
-  return { ok: true, value: { book, ref, session: session.value } };
+  const found = getBookRevision(book, id);
+  if (!found.ok) return found;
+  const { actions, branch } = found.value;
+  const firstActionIndex = findBlockedAction(book, found.value);
+  const replay = replayBookPath(book, found.value, catalog, getCard, undefined,
+    actions[firstActionIndex]?.[0]);
+  if (!replay.ok) return replay;
+  const { editor, archive } = replay.value;
+  if (firstActionIndex < 0 || !archive) return { ok: true, value: editor };
+  const { rows, problems } = readBookActionViews(book, archive, found.value, firstActionIndex);
+  const fork = branch.fork;
+  const anchor = fork?.kind === 'choice' ? fork.alternativeNodeId ?? fork.nodeId : fork?.nodeId;
+  const missingFork = anchor && !editor.session.nodes.some(row => row.executable.id === anchor);
+  const repair = { firstActionIndex, suffix: rows, suffixProblems: problems,
+    label: actionEditMessages.review, ...(missingFork && { forkProblem: {
+      code: 'repair-before-fork', reason: actionEditMessages['repair-before-fork'], path: ['fork'],
+    } }) };
+  return { ok: true, value: bindBookEditor(book, found.value, editor.session, repair) };
 }
 
 /** 一操作が確定したときだけ、そのノードと操作境界を含む新しい正本を返す。 */
 export function commitBookAction(editor: BookEditor,
   compose: (session: RouteSession) => DecodeResult<RouteSession>): DecodeResult<BookEditor> {
+  if (editor.repair?.forkProblem) return { ok: false, diagnostic: editor.repair.forkProblem };
   const result = compose(editor.session);
   if (!result.ok) return result;
   const session = result.value;
@@ -145,6 +187,8 @@ export function commitBookDraft(editor: BookEditor, draft: MoveDraft, searchCard
       preview: result.preview };
     return { ...result, session: fork.value.session, editor: fork.value };
   }
+  if (editor.repair?.forkProblem) return { kind: 'refusal' as const,
+    diagnostic: editor.repair.forkProblem, draft, preview: result.preview };
   let derivedName: string | undefined;
   if (draft.request.kind === 'windowResponse') {
     derivedName = getWindowReplyName(editor.session, editor.session.nodes.at(-1)!,
@@ -158,12 +202,13 @@ export function commitBookDraft(editor: BookEditor, draft: MoveDraft, searchCard
 export function updateBookSession(editor: BookEditor, session: RouteSession,
   derivedName?: string): BookEditor {
   const previous = editor.book.revisions[branchKey(editor.ref)];
-  const { book, value } = storeSession(editor.book, previous, session, derivedName);
+  const { book, value } = storeSession(editor.book, previous, session, derivedName, editor.repair);
   return bindBookEditor(book, value, session);
 }
 
 /** 入力と同じ経路・視点で着地点を記録し、兄弟の着地点を保つ。 */
 export function recordBookLanding(editor: BookEditor): DecodeResult<BookEditor> {
+  if (editor.repair?.forkProblem) return { ok: false, diagnostic: editor.repair.forkProblem };
   const recorded = recordLanding(editor.session);
   if (!recorded.ok) return recorded;
   return { ok: true, value: updateBookSession(editor, recorded.value) };

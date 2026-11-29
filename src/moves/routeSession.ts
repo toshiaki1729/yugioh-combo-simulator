@@ -25,7 +25,8 @@ export interface RouteSession {
   readonly counter: bigint;
   readonly fork?: { archive: RouteArchive; branch: Branch };
   readonly bookContext?: { ref: Pick<Branch, 'id' | 'revision'>;
-    archiveFor(session: RouteSession): DecodeResult<RouteArchive> };
+    archiveFor(session: RouteSession): DecodeResult<RouteArchive> & {
+      branch?: Pick<Branch, 'id' | 'revision'> } };
 }
 
 /** 保存済みの ID と重ならないよう、元の記録全体から採番の開始位置を求める。 */
