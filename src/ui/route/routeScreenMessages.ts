@@ -95,6 +95,8 @@ export const routeScreenMessages = {
   cardActivation: (name: string, label: string | null | undefined) =>
     (label ? `${name}を発動する（${label}の効果）` : `${name}を発動する`),
   usage: (label: string, consumed: number) => `${label}: ${consumed} 回`,
+  /** 相手が使った回数に、使った側を添える。 */
+  usageOwner: (label: string, player: string) => `${label}（${player}）`,
   restriction: (label: string, action: 'summon' | 'activate' | 'move') =>
     `${label}による${restrictionActions[action]}`,
   recorded: '手順を記録しました',

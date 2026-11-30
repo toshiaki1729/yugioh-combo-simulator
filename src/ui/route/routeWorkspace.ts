@@ -1,18 +1,20 @@
-import type { Catalog, DecodeResult } from '../../core';
+import type { BranchId, Catalog, DecodeResult } from '../../core';
 import { commitMoveDraft, recordLanding, undoPlayerAction, type NameSearch, type RouteSession }
   from '../../moves';
 import type { CardDb } from '../cards/useCardDb';
+import { reduceGoalAction, type GoalAction } from '../goals/goalActions';
 import type { MadeOpening } from '../opening/openingWorkspace';
 import {
   announce, cancelFork, commitInBook, recordLandingInRoute, reduceBookAction, undoInRoute,
   type BookAction,
 } from './bookActions';
 import {
-  hasBookActions, hasEarlierRevisionActions, startBookWorkspace, type BookWorkspace,
+  startBookWorkspace, type BookWorkspace,
 } from './bookWorkspace';
 import { describeDraftReason } from './candidateRows';
 import type { InputField } from './draftAnswers';
 import { continuationKey, continueInForm } from './draftContinuation';
+import { hasBookActions, hasEarlierRevisionActions } from './moveLock';
 import { cancelEdit, commitEdit, reduceEditAction, type EditAction } from './editActions';
 import {
   advanceForm, backForm, chooseNameInForm, continueResolution, filterInForm, idleForm,
@@ -47,6 +49,8 @@ export interface RouteWorkspace {
   readonly book?: BookWorkspace;
   /** focus が element のとき、移す先の data-focus-key。 */
   readonly focusKey?: string;
+  /** まだ記録していない妨害の内訳。枝ごとに持ち、ほかの枝を開いても消さない。 */
+  readonly noteDrafts?: Readonly<Partial<Record<BranchId, string>>>;
 }
 
 /** 展開の入力欄から受け付ける操作。 */
@@ -63,7 +67,7 @@ export type RouteAction =
   | { type: 'undo' } | { type: 'recordLanding' }
   /** 止めた下書きを、下書きが返した続け方（「その他」の 1 枚の仮定など）で続ける。 */
   | { type: 'continueDraft'; id: string }
-  | BookAction | EditAction;
+  | BookAction | EditAction | GoalAction;
 
 const emptyCatalog: Catalog = { cards: [], evidence: [] };
 
@@ -89,8 +93,9 @@ export function hasRouteMoves(route: RouteWorkspace | undefined) {
 }
 
 /**
- * 保持した前の版に手順があるか。あれば今の版の手順をすべて取り消しても「使わない」を切り替えられない
- * ため、その説明に使う。
+ * 訂正・挿入・戻す・修復で置き換えた前の版に手順が残っているか。あれば今の版の手順をすべて取り消しても
+ * 「使わない」を切り替えられないため、その説明に使う。妨害の内訳・印・停止だけを足した版は数えないため、
+ * そのときはふつうの説明（すべての手順を取り消すと切り替えられる）になる。
  */
 export function hasEarlierRevisionMoves(route: RouteWorkspace | undefined) {
   const book = route?.book?.editor.book;
@@ -191,6 +196,8 @@ export function reduceRoute(route: RouteWorkspace, action: RouteAction): RouteWo
     case 'editAction': case 'showHistory': case 'hideHistory': case 'viewRevision':
     case 'restoreRevision':
       return reduceEditAction(route, action);
+    case 'editGoals': case 'renameTier': case 'annotate': case 'draftBreakdown':
+      return reduceGoalAction(route, action);
     default: return reduceBookAction(route, action);
   }
 }

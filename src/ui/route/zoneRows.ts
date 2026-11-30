@@ -111,6 +111,13 @@ function nameLandingCard(names: CardNames, card: LandingCard) {
   return card.identity.kind === 'known' ? card.displayName : nameRouteCard(names, card);
 }
 
+/** 比較などで領域の見出しの外に並べる着地点のカード。名前の後ろに場所と「使わない」を添える。 */
+export function describeLandingCard(names: CardNames, card: LandingCard,
+  place: (location: Location) => string) {
+  const notes = [place(card.location), ...(card.use === 'reserved' ? [messages.notUse] : [])];
+  return `${nameLandingCard(names, card)}（${notes.join('・')}）`;
+}
+
 function toLandingRow(names: CardNames, card: LandingCard, materials: readonly LandingCard[]):
   ZoneRow {
   const notes = [...describeLocation(card.location),

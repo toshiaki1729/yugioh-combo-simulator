@@ -2,6 +2,8 @@ import { useId, useLayoutEffect, useMemo, useRef } from 'react';
 import type { CardSearchPanelProps } from '../cards/CardSearch';
 import type { BookWorkspace } from './bookWorkspace';
 import { editResultKey } from './actionEditWorkspace';
+import { readHeadOutcome } from '../goals/goalRows';
+import { BranchNotes } from './BranchNotes';
 import { BranchTree } from './BranchTree';
 import { ChainView } from './ChainView';
 import { historyKeys } from './editActions';
@@ -61,18 +63,29 @@ function useCardSearch(book: BookWorkspace | undefined): CardSearchPanelProps | 
   }, [book?.sources]);
 }
 
-// 開いている枝の盤面・入力欄・手順・着地点。分岐と訂正の下書きの間は、盤面と入力欄がその時点を示す。
-// 分岐点までの手に確かめ直しが必要な枝は、新しい操作を受け付けないため、入力欄を出さない。分岐と
-// 訂正の下書きは別の盤面で入力するため、その間は入力欄を出す。
+// 開いている枝の今の版の状態（着地点・目標の結果・停止・印）。枝の正本が無ければ undefined。
+function useOpenOutcome(book: BookWorkspace | undefined) {
+  const routeBook = book?.editor.book;
+  const openId = book?.editor.ref.id;
+  return useMemo(() => (routeBook && openId ? readHeadOutcome(routeBook, openId) : undefined),
+    [routeBook, openId]);
+}
+
+// 開いている枝の盤面・入力欄・手順・着地点・メモ。分岐と訂正の下書きの間は、盤面と入力欄がその
+// 時点を示す。分岐点までの手に確かめ直しが必要な枝と止めた枝は、新しい操作を受け付けないため、
+// 入力欄を出さない。分岐と訂正の下書きは別の盤面で入力するため、その間は入力欄を出す。
 function OpenBranch({ route, dispatch, refs }: RouteSectionProps & { refs: Refs }) {
   const { book } = route;
   const cardSearch = useCardSearch(book);
+  const outcome = useOpenOutcome(book);
   const session = route.session!;
   const draftSession = getDraftSession(route) ?? session;
   const edit = book?.edit && { staged: book.edit, openId: book.editor.ref.id };
   const context = { session: draftSession, searchCards: route.searchCards, cardSearch,
     forkHeading: book?.fork?.heading, edit };
-  const isLocked = book?.editor.repair?.forkProblem !== undefined && !edit && !book.fork;
+  const isBlocked = book?.editor.repair?.forkProblem !== undefined
+    || outcome?.status === 'stopped';
+  const isLocked = isBlocked && !edit && !book?.fork;
   return (
     <>
       <RouteBoard session={draftSession} />
@@ -83,7 +96,10 @@ function OpenBranch({ route, dispatch, refs }: RouteSectionProps & { refs: Refs 
       <MoveList session={session} dispatch={dispatch} headingRef={refs.movesRef}
         book={route.book} />
       <RouteLanding session={session} problem={route.landingProblem} dispatch={dispatch}
-        headingRef={refs.landingRef} />
+        headingRef={refs.landingRef} evaluation={outcome?.evaluation} />
+      {outcome && <BranchNotes outcome={outcome} problem={book?.noteProblem}
+        draft={route.noteDrafts?.[outcome.ref.id]}
+        dispatch={dispatch} />}
     </>
   );
 }

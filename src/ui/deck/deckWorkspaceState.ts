@@ -1,6 +1,7 @@
 import type { CardData } from '../../carddb';
 import { addCard, createDeckDraft, type DeckDraft, type DeckSection } from '../../deck';
 import type { CardDb } from '../cards/useCardDb';
+import { carryRouteGoals } from '../goals/goalActions';
 import {
   followDeckChange, getDraftReference, initialOpeningWorkspace, type MadeOpening,
   type OpeningWorkspace,
@@ -35,13 +36,18 @@ export function changeDraft(state: DeckWorkspaceState, draft: DeckDraft): DeckWo
   return { ...state, draft, announcement: '', opening };
 }
 
-/** 作った初手が変わったら（作り直し・「使わない」の切り替え）、その初手から展開を始め直す。 */
+/**
+ * 作った初手が変わったら（作り直し・引き直し・「使わない」の切り替え）、その初手から展開を始め直す。
+ * 目標は同じデッキのカードで決めたものなので、新しい初手の展開にも引き継ぐ（確認なしに作り直せる、
+ * 手順の無いときにも、目標を黙って失わないため）。
+ */
 export function followOpening(
   state: DeckWorkspaceState, opening: OpeningWorkspace, startRoute: RouteStarter,
 ): DeckWorkspaceState {
   if (opening === state.opening) return state;
   if (opening.made === state.opening.made) return { ...state, opening };
-  return { ...state, opening, route: opening.made && startRoute(opening.made) };
+  const route = opening.made && startRoute(opening.made);
+  return { ...state, opening, route: carryRouteGoals(state.route, route) };
 }
 
 /** 展開の入力の操作を、作った初手の展開にだけ適用する。 */

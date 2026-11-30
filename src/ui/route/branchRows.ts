@@ -1,10 +1,9 @@
 import {
   branchKey, decodeExecutableNode, getMoveLabels, getProcessingLabels, type BranchId,
-  type Landing,
 } from '../../core';
 import {
-  BASELINE_BRANCH_ID, getBookBranchName, getBookForkReview, type BookBranchRef, type BookRevision,
-  type RouteBook,
+  BASELINE_BRANCH_ID, getBookBranchName, getBookForkReview, readBookOutcome, type BookBranchRef,
+  type BookRevision, type RouteBook,
 } from '../../moves';
 import type { BranchStatus } from './branchScreenMessages';
 import { editScreenMessages } from './editScreenMessages';
@@ -21,6 +20,10 @@ export interface BranchTreeNode {
   readonly needsReview: boolean;
   /** この枝の経路の手が置いた仮定（「仮定:「その他」の 1 枚が…」）。 */
   readonly assumptions: readonly string[];
+  /** 着地点が届いた目標の段階の文。目標が無いか、着地点が無ければ undefined。 */
+  readonly goal?: string;
+  /** 「マスカン候補」の印を付けた枝か。 */
+  readonly isMarked: boolean;
   readonly children: readonly BranchTreeNode[];
 }
 
@@ -92,9 +95,12 @@ export function listBranchAssumptions(book: RouteBook, revision: BookRevision) {
   return [...labels];
 }
 
-function readStatus(landing: Landing | undefined): BranchStatus {
-  if (!landing) return 'editing';
-  return landing.stopReason !== undefined ? 'stopped' : 'landing';
+// 止めた枝は着地点の有無によらず「停止」（停止の理由を着地点に持つ取り込んだ記録も同じ）。
+// 確かめ直しが必要な枝は、着地点を出さずに「入力中」。
+function readStatus(outcome: ReturnType<typeof readBookOutcome> | undefined): BranchStatus {
+  const isStopped = outcome?.status === 'stopped' || outcome?.landing?.stopReason !== undefined;
+  if (isStopped) return 'stopped';
+  return outcome?.status === 'landed' ? 'landing' : 'editing';
 }
 
 /**
@@ -117,9 +123,11 @@ export function listBranchTree(book: RouteBook): BranchTreeNode[] {
       .map(build);
     const needsReview = (revision !== undefined && isBlockedRevision(book, revision))
       || hasInheritedForkReview(book, id);
+    const outcome = revision && readBookOutcome(book, revision);
     return { id, name: names.get(id) ?? '', ownName: revision ? getBookBranchName(revision) : '',
-      status: readStatus(revision?.landing), needsReview, children,
-      assumptions: revision ? listBranchAssumptions(book, revision) : [] };
+      status: readStatus(outcome), needsReview, children,
+      assumptions: revision ? listBranchAssumptions(book, revision) : [],
+      goal: outcome?.evaluation?.summary, isMarked: outcome?.reply?.marked === true };
   }
   const roots = [BASELINE_BRANCH_ID, ...ids.filter(id => id !== BASELINE_BRANCH_ID
     && parents.get(id) === undefined)].filter(id => book.heads[id]);

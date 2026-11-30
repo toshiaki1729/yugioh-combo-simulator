@@ -1,0 +1,170 @@
+.GoalSection,
+.GoalEditor,
+.GoalSection-comparison,
+.Comparison,
+.Comparison-block,
+.Comparison-row,
+.GoalNotes,
+.GoalResult,
+.GoalPicker,
+.GoalPicker-panel {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.GoalSection {
+  gap: var(--space-4);
+}
+
+.GoalEditor-tiers,
+.GoalEditor-conditions,
+.GoalEditor-alternatives,
+.GoalSection-branches,
+.Comparison-lines,
+.GoalResult-tiers,
+.GoalResult-conditions {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.GoalResult-conditions {
+  padding-left: var(--space-4);
+  gap: var(--space-1);
+}
+
+.GoalEditor-tier {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.GoalEditor-condition {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  padding-left: var(--space-3);
+  border-left: 1px solid var(--border);
+}
+
+.GoalEditor-conditionName,
+.Comparison-label {
+  margin: 0;
+  font-weight: var(--font-weight-heading);
+}
+
+.GoalEditor-name,
+.GoalPicker-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.GoalEditor-name input {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.GoalPicker-fields input {
+  width: 5em;
+}
+
+.GoalPicker-panel {
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.GoalEditor-alternative,
+.GoalSection-branch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.GoalResult-summary,
+.GoalNotes-stopLabel,
+.GoalNotes-marked,
+.BranchTree-mark,
+.ResponsePoint-mark {
+  margin: 0;
+  color: var(--accent);
+  font-weight: var(--font-weight-heading);
+}
+
+.BranchTree-goal,
+.Comparison-sideName,
+.Comparison-unknown,
+.Comparison-note {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.Comparison-sideName {
+  font-size: var(--font-size-small);
+}
+
+.GoalNotes-text {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.GoalNotes-breakdown textarea {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* PC では無誘発ルートと枝を左右に、幅の狭い画面では上下に並べる。 */
+.Comparison-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--space-2) var(--space-4);
+  min-width: 0;
+}
+
+.Comparison-side {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow-wrap: anywhere;
+}
+
+.Comparison-previous summary,
+.GoalResult-unmet summary {
+  color: var(--text-muted);
+}
+
+/* 開くボタンは文字の幅にとどめ、開いた欄だけを横いっぱいにする。 */
+.GoalPicker {
+  justify-items: start;
+}
+
+.GoalPicker-panel {
+  justify-self: stretch;
+}
+
+/* 比較の見出しは、その下の小見出し（「残ったカード」など）より目立たせ、欄ごとに区切る。 */
+.Comparison-block {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+.Comparison-block > .ZoneList-heading {
+  font-size: var(--font-size-heading);
+}

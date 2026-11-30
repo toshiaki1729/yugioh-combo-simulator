@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { branchKey, type BranchId } from '../src/core';
 import {
-  getBookRevision, openBookBranch, prepareActionEdit, publishActionEdit, renameBookBranch,
+  getBookRevision, undoBookAction, openBookBranch, prepareActionEdit, publishActionEdit, renameBookBranch,
   startActionEdit, type BookEditor, type RouteBook,
 } from '../src/moves';
 import { createBookWorkspace } from '../src/ui/route/bookWorkspace';
@@ -85,4 +85,15 @@ it('treats a branch as needing review when an ancestor lost its fork point', () 
   expect(hasInheritedForkReview(marked, branch.ref.id)).toBe(true);
   const tree = listBranchTree(marked)[0].children[0];
   expect([tree.needsReview, tree.children[0]?.needsReview]).toEqual([true, true]);
+});
+
+it('keeps the count of moves changed after a restore in the revision row', () => {
+  const corrected = correct(makeSetBranch());
+  const oldRevision = valueOf(listRevisionRows(corrected.book, corrected.ref.id))[1].revision;
+  const restored = valueOf(restoreInBook(workspaceWithHistory(corrected), oldRevision));
+  const undone = valueOf(undoBookAction(restored.editor));
+  const rows = valueOf(listRevisionRows(undone.book, undone.ref.id));
+  // 復元した版を一覧の呼び名で示し、復元した後に変えた操作の数も添える。
+  expect(rows.map(row => row.description)).toEqual(['版 1 を復元、操作を 1 件取り消し',
+    '2 番目の操作を訂正', '枝を作成、操作を 2 件追加']);
 });

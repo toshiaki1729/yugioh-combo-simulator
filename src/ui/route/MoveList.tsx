@@ -1,6 +1,10 @@
-import type { RefObject } from 'react';
+import { useMemo, type RefObject } from 'react';
+import { branchKey } from '../../core';
 import type { RouteSession, WarnedResponsePoint } from '../../moves';
 import type { BookWorkspace } from './bookWorkspace';
+import { listBranchNames } from './branchRows';
+import { listMarkedPoints } from '../goals/goalRows';
+import { goalScreenMessages as goalWords } from '../goals/goalScreenMessages';
 import { MoveActionRow } from './MoveActionRow';
 import { RepairSuffix } from './RepairSuffix';
 import { routeScreenMessages as messages } from './routeScreenMessages';
@@ -45,19 +49,29 @@ export function MoveList({ session, dispatch, headingRef, book }: MoveListProps)
   const { actions } = session;
   const points = groupPoints(session, book?.points ?? []);
   const problemOf = (key: string) => readForkProblem(book, key);
+  const routeBook = book?.editor.book;
+  const marks = useMemo(() => (routeBook
+    ? listMarkedPoints(routeBook, listBranchNames(routeBook)) : new Map<string, string[]>()),
+  [routeBook]);
+  const marksOf = (point: WarnedResponsePoint) => marks.get(`${point.nodeId}:${point.windowId}`)
+    ?? [];
+  // 止めた枝は、停止を解除するまで手順を変えず、そこから分岐もしない。手順は読めるまま残す。
+  const isStopped = !!routeBook?.revisions[branchKey(book!.editor.ref)]?.stopped;
   return (
     <div className="MoveList">
       <h3 className="RouteSection-subheading" ref={headingRef} tabIndex={-1}>
         {messages.movesHeading}
       </h3>
       <p className="MoveForm-problem" aria-live="polite">{book?.pointsProblem}</p>
+      {isStopped && <p className="MoveForm-note">{goalWords.stoppedMoves}</p>}
       {actions.length === 0 ? <p className="MoveList-empty">{messages.noMoves}</p> : (
         <ol className="MoveList-actions">
           {actions.map((action, index) => (
             <MoveActionRow key={action.nodeIds[0]} session={session} index={index}
               nodes={action.nodeIds.flatMap(id => nodes.get(id) ?? [])}
               isLast={index === actions.length - 1} points={points.get(index) ?? []} book={book}
-              problemOf={problemOf} dispatch={dispatch} />
+              problemOf={problemOf} marksOf={marksOf} isStopped={isStopped}
+              dispatch={dispatch} />
           ))}
         </ol>
       )}

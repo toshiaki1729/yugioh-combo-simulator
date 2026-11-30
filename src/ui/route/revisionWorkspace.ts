@@ -1,7 +1,7 @@
 import { branchKey, type BranchId, type DecodeResult } from '../../core';
 import {
-  getBookRevision, listBookRevisions, renameBookBranch, restoreBookRevision, type BookHistoryEntry,
-  type RouteBook,
+  actionEditMessages, getBookRevision, listBookRevisions, renameBookBranch, restoreBookRevision,
+  type BookHistoryEntry, type RouteBook,
 } from '../../moves';
 import { openBranchInBook, type BookWorkspace } from './bookWorkspace';
 import { editScreenMessages as words } from './editScreenMessages';
@@ -28,12 +28,15 @@ export function describeRevisionRow(row: RevisionRow) {
   return words.revisionRow(row.name, row.description, formatRevisionTime(row.createdAt));
 }
 
-// 復元した版の説明は、正本の版の識別子ではなく、一覧の呼び名で元の版を示す。
+// 復元した版の説明は、正本の版の識別子ではなく、一覧の呼び名で元の版を示す。復元した後に足した・
+// 取り消した操作の数（「、操作を 1 件追加」）は、src/moves の説明のまま残す。
 function describeEntry(entry: BookHistoryEntry, numbers: ReadonlyMap<string, number>) {
   const { change } = entry;
   if (change.kind !== 'restore') return entry.description;
   const source = numbers.get(change.source.revision);
-  return source ? words.restoredFrom(source) : entry.description;
+  if (!source) return entry.description;
+  const original = actionEditMessages.changes.restore(change.source.revision);
+  return entry.description.replace(original, words.restoredFrom(source));
 }
 
 /** 枝の版を新しい順に並べる。版の呼び名は古い版から「版 1」「版 2」と数える。 */

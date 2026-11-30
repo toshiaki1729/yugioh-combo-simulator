@@ -107,6 +107,11 @@ export const questionMessages = {
   none: '選ばない',
   byName: 'カード名で指定',
   copyOrdinal: (number: number) => `${number} 枚目`,
+  /**
+   * 不明なドローの後で、どの履歴でも手札にあると分かる同名カードの代表の補足。デッキの同名の個体が
+   * 代表として並ぶため、手札に何枚もあるようには読ませない。
+   */
+  drawnCard: '引いたカードのうちの 1 枚',
   /** 区別できない複数枚をまとめた行の名前。 */
   copiesOf: (name: string, count: number) => `${name}（${count} 枚）`,
   mismatched: (count: number) => `条件に合わない候補（${count} 件）`,

@@ -62,6 +62,11 @@ export interface BookWorkspace {
   readonly editResult?: EditBranchNames;
   /** 「前の版を見る」で開いた版の一覧。開いている間は、編集の欄の代わりに出す。 */
   readonly history?: RevisionPanel;
+  /** 目標と比較の欄で読み上げる、直前の目標の変更の結果（serial は読み上げ直す区別）と、変えられなかった理由。 */
+  readonly goalNotice?: { readonly text: string; readonly serial: number };
+  readonly goalProblem?: string;
+  /** 枝のメモ（妨害の内訳・停止・マスカン候補）を記録できなかった理由。 */
+  readonly noteProblem?: string;
 }
 
 /** 版の一覧の状態。viewed は読むだけで表示している版、problem は戻せなかった理由。 */
@@ -118,20 +123,6 @@ export function startBookWorkspace(made: MadeOpening, sources: BookSources):
   return { ok: true, value: createBookWorkspace(opened.value, sources) };
 }
 
-/**
- * 今の版か、保持した前の版のどれかに手順があるか。「使わない」の切り替えと初手の作り直しを止める。
- * 訂正や直した後に今の版の手順をすべて取り消しても、前の版の手順は残っているため数える。
- */
-export function hasBookActions(book: RouteBook) {
-  return Object.values(book.revisions).some(revision => revision.actions.length > 0);
-}
-
-/** 今の版ではない（保持した前の）版のどれかに手順があるか。今の版に手順があるかは問わない。 */
-export function hasEarlierRevisionActions(book: RouteBook) {
-  return Object.values(book.revisions).some(revision =>
-    book.heads[revision.branch.id] !== revision.branch.revision && revision.actions.length > 0);
-}
-
 function viewHistory(book: RouteBook, id: BranchId, reason: string): HistoricalBranch {
   const viewed = viewBookRevision(book, id);
   return { id, reason, actions: viewed.ok ? viewed.value.actions : undefined };
@@ -150,8 +141,8 @@ export function openBranchInBook(workspace: BookWorkspace, id: BranchId,
     history: undefined, view: viewHistory(book, id, opened.diagnostic.reason) };
 }
 
-/** 枝の名前と削除の後も、開いていた枝を新しい正本で開き直す。 */
-function reopenCurrent(workspace: BookWorkspace, book: RouteBook) {
+/** 枝の名前・削除・注記の後も、開いていた枝を新しい正本で開き直す。 */
+export function reopenCurrent(workspace: BookWorkspace, book: RouteBook) {
   const { view, editor } = workspace;
   const reopened = openBranchInBook(workspace, editor.ref.id, book);
   if (!view || !book.heads[view.id]) return reopened;

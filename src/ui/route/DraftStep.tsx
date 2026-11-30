@@ -46,7 +46,12 @@ function buildQuestionContext({ session }: DraftContext, form: DraftForm, questi
     const card = findCard(instanceId);
     return card !== undefined && isUnknownOpponentCard(card);
   }
-  return { phase, clause, getName, isAnonymous, isUnknownOpponent,
+  // 下書きが手札の候補として並べた個体が、途中の盤面では手札にないなら、同名カードの代表。
+  const isHandRepresentative = (instanceId: InstanceId) => {
+    const card = findCard(instanceId);
+    return card !== undefined && card.location.zone !== 'hand';
+  };
+  return { phase, clause, getName, isAnonymous, isUnknownOpponent, isHandRepresentative,
     canGroup: phase === 'procedure' };
 }
 

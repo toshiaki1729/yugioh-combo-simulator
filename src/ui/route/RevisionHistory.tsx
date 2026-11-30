@@ -1,6 +1,6 @@
 import { useId } from 'react';
-import type { HistoricalView } from '../../core';
-import { viewBookRevision } from '../../moves';
+import { branchKey, type HistoricalView } from '../../core';
+import { readBookOutcome, viewBookRevision } from '../../moves';
 import type { BookWorkspace, RevisionPanel } from './bookWorkspace';
 import { getBranchName } from './branchRows';
 import { historyKeys } from './editActions';
@@ -37,7 +37,10 @@ function ViewedMoves({ actions }: { actions: readonly (readonly HistoricalView[]
 /** 読むだけで表示する 1 つの版。今の版でなければ「この版に戻す」を置く。 */
 function ViewedRevision({ book, history, row, dispatch }: PanelProps & { row: RevisionRow }) {
   const headingId = useId();
-  const viewed = viewBookRevision(book.editor.book, { id: history.id, revision: row.revision });
+  const ref = { id: history.id, revision: row.revision };
+  const viewed = viewBookRevision(book.editor.book, ref);
+  const saved = book.editor.book.revisions[branchKey(ref)];
+  const outcome = saved && readBookOutcome(book.editor.book, saved);
   const text = describeRevisionRow(row);
   function handleRestore() {
     dispatch({ type: 'restoreRevision', revision: row.revision });
@@ -62,7 +65,7 @@ function ViewedRevision({ book, history, row, dispatch }: PanelProps & { row: Re
           <ViewedMoves actions={viewed.value.actions} />
           {viewed.value.landing && (
             <LandingView session={book.editor.session} landing={viewed.value.landing}
-              level={4} />
+              level={4} evaluation={outcome?.evaluation} breakdown={outcome?.breakdown} />
           )}
         </>
       ) : <p className="MoveForm-problem">{words.unviewable(viewed.diagnostic.reason)}</p>}

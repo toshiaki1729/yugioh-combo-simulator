@@ -7,6 +7,7 @@ import { useCardDb } from '../cards/useCardDb';
 import { OpeningSection } from '../opening/OpeningSection';
 import type { MadeOpening } from '../opening/openingWorkspace';
 import { useOpeningActions } from '../opening/useOpeningActions';
+import { GoalSection } from '../goals/GoalSection';
 import { RouteSection } from '../route/RouteSection';
 import {
   createRouteWorkspace, hasEarlierRevisionMoves, hasRouteMoves,
@@ -68,6 +69,7 @@ export function DeckWorkspace({
         isLockedByEarlierRevisions={hasEarlierRevisionMoves(state.route)}
         actions={openingActions} />
       {state.route && <RouteSection route={state.route} dispatch={updateRoute} />}
+      {state.route?.book && <GoalSection route={state.route} dispatch={updateRoute} />}
     </>
   );
 }

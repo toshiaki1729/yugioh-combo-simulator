@@ -18,6 +18,10 @@ export interface MoveActionRowProps {
   points: readonly WarnedResponsePoint[];
   book?: BookWorkspace;
   problemOf: (key: string) => string;
+  /** 応答できる時点から分かれた枝のうち、「マスカン候補」の印を付けた枝の名前。 */
+  marksOf?: (point: WarnedResponsePoint) => readonly string[];
+  /** 止めた枝か。止めた枝では、手順を変える操作と、そこから分岐する操作を出さない。 */
+  isStopped?: boolean;
   dispatch: (action: RouteAction) => void;
 }
 
@@ -50,16 +54,21 @@ function EditButtons({ session, index, book, dispatch }: Pick<MoveActionRowProps
  * 取り消し、その後に相手が応答できる時点。訂正・挿入を入力している操作には、その印を添える。
  */
 export function MoveActionRow(props: MoveActionRowProps) {
-  const { session, index, nodes, isLast, points, book, problemOf, dispatch } = props;
+  const { session, index, nodes, isLast, points, book, problemOf, marksOf, isStopped, dispatch }
+    = props;
   const editing = book?.edit?.index === index ? words.editing[book.edit.kind] : '';
   return (
     <li className="MoveList-action">
       {editing && <p className="MoveList-editing">{editing}</p>}
       <MoveNodes nodes={nodes} />
-      <ChoiceForkRows points={nodes.flatMap(node => book?.choices.get(node.executable.id) ?? [])}
-        position={index + 1} problemOf={problemOf} dispatch={dispatch} />
-      {book && <EditButtons session={session} index={index} book={book} dispatch={dispatch} />}
-      {isLast && (
+      {!isStopped && (
+        <ChoiceForkRows points={nodes.flatMap(node => book?.choices.get(node.executable.id) ?? [])}
+          position={index + 1} problemOf={problemOf} dispatch={dispatch} />
+      )}
+      {book && !isStopped && (
+        <EditButtons session={session} index={index} book={book} dispatch={dispatch} />
+      )}
+      {isLast && !isStopped && (
         <div className="MoveList-undoArea">
           <button type="button" className="MoveList-undo"
             onClick={() => dispatch({ type: 'undo' })}>
@@ -70,7 +79,8 @@ export function MoveActionRow(props: MoveActionRowProps) {
       )}
       {points.map(point => (
         <ResponsePointRow key={getPointKey(point)} point={point} session={session}
-          problem={problemOf(getPointKey(point))} dispatch={dispatch} />
+          problem={problemOf(getPointKey(point))} marks={marksOf?.(point)}
+          canFork={!isStopped} dispatch={dispatch} />
       ))}
     </li>
   );

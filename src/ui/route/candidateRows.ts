@@ -27,6 +27,11 @@ export interface RowContext {
   isAnonymous?: (instanceId: InstanceId) => boolean;
   /** 中身の分からない相手のカード（相手が引いたカード）か。「その他」ではなく「不明なカード」と呼ぶ。 */
   isUnknownOpponent?: (instanceId: InstanceId) => boolean;
+  /**
+   * 手札の候補のうち、盤面では手札にない個体（不明なドローの後に、手札にあると分かる同名カードの
+   * 代表として下書きが並べたデッキの個体）か。
+   */
+  isHandRepresentative?: (instanceId: InstanceId) => boolean;
 }
 
 const matchRanks = { matches: 0, informationMissing: 1, doesNotMatch: 2 } as const;
@@ -92,7 +97,7 @@ function describePlacement({ slot, position, face }: DraftCandidate) {
 }
 
 function describeCandidate(candidate: DraftCandidate, index: number, kind: DraftQuestion['kind'],
-  context: RowContext) {
+  context: RowContext): { text: string; note: string; isRepresentative?: boolean } {
   const { card, label, description } = candidate;
   const details = description?.length ? describeOptionParts(description) : '';
   if (candidate.effect) {
@@ -102,7 +107,11 @@ function describeCandidate(candidate: DraftCandidate, index: number, kind: Draft
   if (card) {
     const text = context.isUnknownOpponent?.(card.instanceId) ? editScreenMessages.unknownCard
       : label ?? questionMessages.unnamed;
-    return { text, note: describePlace(card.location) };
+    const place = describePlace(card.location);
+    if (card.location.zone === 'hand' && context.isHandRepresentative?.(card.instanceId)) {
+      return { text, note: joinNotes(place, questionMessages.drawnCard), isRepresentative: true };
+    }
+    return { text, note: place };
   }
   const placement = describePlacement(candidate);
   if (placement) return { text: placement, note: '' };
@@ -142,9 +151,12 @@ function readListedCandidates(question: DraftQuestion) {
     : question.candidates;
 }
 
-// 下書きがデッキの候補をまとめた問いでは、デッキの行を画面側でまとめ直さない。
-function canGroupHere(question: DraftQuestion, candidate: DraftCandidate, context: RowContext) {
+// 下書きがデッキの候補をまとめた問いでは、デッキの行を画面側でまとめ直さない。手札の同名の代表は、
+// どれを選んでも同じ記録になるため、1 つだけ選ぶ問いでは 1 行にする。
+function canGroupHere(question: DraftQuestion, candidate: DraftCandidate, context: RowContext,
+  isRepresentative = false) {
   if (question.maximum !== 1 || !candidate.card) return false;
+  if (isRepresentative) return true;
   if (question.groupedCandidates && candidate.card.location.zone === 'deck') return false;
   return context.canGroup || context.isAnonymous?.(candidate.card.instanceId) === true;
 }
@@ -166,10 +178,12 @@ export function listCandidateRows(question: DraftQuestion, context: RowContext):
       - matchRanks[right.candidate.match ?? 'matches'] || left.index - right.index);
   const rows: (CandidateRow & { count: number; key?: string })[] = [];
   for (const { candidate, index } of ranked) {
-    const { text, note } = describeCandidate(candidate, index, question.kind, context);
-    const count = candidate.count ?? 1;
-    const key = canGroupHere(question, candidate, context) ? getGroupKey(candidate, text, note)
-      : undefined;
+    const { text, note, isRepresentative } = describeCandidate(candidate, index, question.kind,
+      context);
+    // 代表をまとめた行には枚数を付けない（手札に何枚あるかは代表の数では決まらない）。
+    const count = isRepresentative ? 0 : candidate.count ?? 1;
+    const key = canGroupHere(question, candidate, context, isRepresentative)
+      ? getGroupKey(candidate, text, note) : undefined;
     const same = key === undefined ? undefined : rows.find(row => row.key === key);
     if (same) {
       same.count += count;

@@ -66,8 +66,8 @@ function handleChoiceFork(route: RouteWorkspace, book: BookWorkspace,
     route.searchCards));
 }
 
-// 枝を開き直すと、分岐と訂正の下書きは訂正位置の盤面ごと捨てる。ふつうの下書きは同じ盤面で続けられる。
-function keepForm(route: RouteWorkspace, book: BookWorkspace): MoveForm {
+/** 枝を開き直すと、分岐と訂正の下書きは訂正位置の盤面ごと捨てる。ふつうの下書きは同じ盤面で続けられる。 */
+export function keepForm(route: RouteWorkspace, book: BookWorkspace): MoveForm {
   return book.fork || book.edit ? idleForm : route.form;
 }
 
