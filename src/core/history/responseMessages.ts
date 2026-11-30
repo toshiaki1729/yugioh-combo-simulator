@@ -1,3 +1,5 @@
+import type { OperationFailure } from '../operations/operationMessages';
+
 /** 応答の可否と、確認できなかった条件をカード名とともに示す。 */
 export const responseMessages = {
   'clause-not-selected': 'この処理は選びませんでした。',
@@ -12,3 +14,13 @@ export const responseMessages = {
   'activation-target-unknown': '発動時に必要な枚数のカードを選べるか分かりません。',
   'activation-slot-missing': '発動するカードを置くゾーンが空いていません。',
 };
+
+type QueryCode = 'activation-cost-unverified' | 'activation-target-missing'
+  | 'activation-target-unknown' | 'activation-slot-missing';
+
+/** 応答の試算で不足した情報と、確かめた不成立を区別する。 */
+export function failResponse(code: QueryCode, detail?: string): OperationFailure {
+  const unknown = code === 'activation-cost-unverified' || code === 'activation-target-unknown';
+  return { ok: false, status: unknown ? '情報不足' : '条件を満たさない',
+    diagnostic: { code, path: ['clauses'], detail, reason: responseMessages[code] } };
+}

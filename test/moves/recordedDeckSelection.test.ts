@@ -1,43 +1,19 @@
 import { expect, it } from 'vitest';
 import { applyNode, applyOperations, decodeExecutableNode, forkBranch, getCandidates, readArchive, rejudgeBranch,
-  replayBranch, type ExecutableNode, type InstanceId, type RecordedChoice, type RecordedOperation } from '../../src/core';
-import { BASELINE_BRANCH_ID, commitBookAction, commitBookDraft, commitPlayerAction, createRouteBook, getBookArchive, getBookRevision,
+  replayBranch, type ExecutableNode, type InstanceId } from '../../src/core';
+import { BASELINE_BRANCH_ID, commitBookDraft, getBookArchive, getBookRevision,
   listBookChoices, listBookResponsePoints, openBookBranch, prepareActionEdit, publishActionEdit,
   recordBookLanding, viewBookRevision, startActionEdit, startChoiceForkDraft, startWindowForkDraft, type BookEditor,
-  type DraftAnswer, type MoveDraft, type RouteSession, commitMoveDraft } from '../../src/moves';
+  type DraftAnswer, type MoveDraft, commitMoveDraft } from '../../src/moves';
 import { valueOf } from '../core/helpers/branchRoute';
 import { activating, clause, deck, definition, drive, question, resolving, select, selectorChoice, withEffects } from './draftScene';
 import { db, scene } from './scene';
 import { activateResponse } from './windowForkScene';
 
-const name = { kind: 'name', konamiId: 90006 } as const;
-const notes = { playerChoice: 'test', evidenceNote: 'test' };
-const hand = { zone: 'hand', player: 'self' } as const;
-const main = { zone: 'deck', player: 'self' } as const;
-const grave = { zone: 'graveyard', player: 'self' } as const;
-const pay = { kind: 'payLifePoints', player: 'self', amount: 100 } as const;
-const drawId = 'instance:hidden';
-type Operations = readonly Exclude<RecordedOperation, { kind: 'usage' }>[];
+import { complete, commitManualChoice, draw, drawId, fromSession, grave, hand, main, makeLinkPinnedResolution,
+  manual, notes, pay, send, type Operations } from './selectionScene';
 
-function manual(session: RouteSession, operations: Operations): MoveDraft {
-  return { request: { kind: 'manualProcedure', source: session.opening.hand[1].card.instanceId },
-    answers: [{ kind: 'manual', status: 'applied', notes, operations }] };
-}
-function complete(editor: BookEditor, draft: MoveDraft) {
-  const result = commitBookDraft(editor, draft, db.search);
-  if (result.kind !== 'complete') throw Error(JSON.stringify(result.kind === 'refusal' ? result.diagnostic : result.question));
-  return result.editor;
-}
-function fromSession(session: RouteSession) {
-  return valueOf(openBookBranch(valueOf(createRouteBook(session.deck, session.opening, session.catalog)),
-    BASELINE_BRANCH_ID, session.catalog, db.getCard));
-}
-function draw(session: RouteSession, specified?: InstanceId): Operations[number] {
-  return { kind: 'draw', player: 'self', results: [specified ? { kind: 'specified', instanceId: specified }
-    : { kind: 'unknown', resultId: drawId, candidates: session.opening.remaining.main.map(card => card.instanceId) }] };
-}
-const send = (instanceId: InstanceId): Operations[number] => ({ kind: 'move', cause: 'effect', reason: 'send',
-  card: { instanceId, location: main }, to: grave });
+const name = { kind: 'name', konamiId: 90006 } as const;
 const givenHand = [90006, 90001, 90002, 90003, 90004];
 
 it.each(['cards', 'targets', 'operand'] as const)('keeps A2 and refuses A1 at a defined %s selection, in drafts and core replay', kind => {
@@ -81,19 +57,6 @@ it.each(['cards', 'targets', 'operand'] as const)('keeps A2 and refuses A1 at a 
     .toMatchObject({ kind: 'refusal', diagnostic: { code: 'deck-selection-unknown' } });
   expect(Object.keys(parent.book.heads)).toEqual([BASELINE_BRANCH_ID]);
 });
-
-function commitManualChoice(editor: BookEditor, choice: RecordedChoice, operations: Operations) {
-  return commitBookAction(editor, current => commitPlayerAction(current, [
-    ({ state }) => ({ actor: 'opponent', lifecycle: { kind: 'pass', window: state.window! }, summary: 'pass', checked: 'pass' }),
-    ({ id, nextId }) => ({ lifecycle: { kind: 'procedure', opens: { kind: 'afterProcedure', id: nextId('window') },
-      description: { kind: 'playerDescribed', domain: 'procedure', source: {
-        instanceId: current.opening.hand[0].card.instanceId, location: hand } } },
-      processing: { mode: 'manual', committedAt: id, ...notes, evidenceIds: [], remainingUnknowns: [] },
-      clauses: [{ clauseKey: 'manual', phase: 'procedure', status: 'applied',
-        choices: [choice],
-        operations }], summary: 'pick', checked: 'pick' }),
-  ]));
-}
 
 it.each(['cards', 'targets'] as const)('checks a manual %s selection before a draw and checks the send after it', kind => {
   const session = scene(undefined, [90006, 90008]);
@@ -617,36 +580,6 @@ it.each([false, true])('keeps a pinned deck target after a draw correction and a
   expect(valueOf(replayBranch(archive, parent.ref, catalog)).state).toEqual(parent.session.state);
   expect(JSON.stringify(archive)).toBe(before);
 });
-
-function makeLinkPinnedResolution(kind: 'cards' | 'targets', zone: 'deck' | 'hand') {
-  const effect = (zones: ('deck' | 'hand')[], revision: string) => definition([
-    clause('pick', { kind: 'choose' }, { phase: 'resolution', choices: [
-      { ...selectorChoice('chosen', { ...deck, zones }), kind }] }),
-  ], { revision });
-  const session = withEffects(scene(undefined, [90006, 90008]), effect([zone], '1'));
-  const [a, b] = session.opening.remaining.main.map(row => row.instanceId);
-  const drawn = complete(fromSession(session), manual(session, [draw(session, b)]));
-  const initial = activating(session);
-  const active = complete(drawn, { ...initial, answers: [select(question(drawn.session, initial).candidates[0].id)] });
-  const link = active.session.state.chain!.links[0].link;
-  const selected = zone === 'deck' ? a : b;
-  const chosen = { kind, choiceKey: 'chosen', cards: [selected] };
-  const resolved = valueOf(commitBookAction(active, current => commitPlayerAction(current, [
-    ({ state }) => ({ lifecycle: { kind: 'pass', window: state.window! }, summary: 'pass', checked: 'pass' }),
-    () => ({ lifecycle: { kind: 'resolve', chainId: link.chainId, linkId: link.id }, summary: 'pick', checked: 'pick',
-      clauses: [{ clauseKey: 'pick', phase: 'resolution', choices: [chosen], operations: [], status: 'applied' }] }),
-    ({ nextId }) => ({ lifecycle: { kind: 'closeChain', chainId: link.chainId,
-      opens: { kind: 'afterChain', id: nextId('window'), chainId: link.chainId } }, summary: 'close', checked: 'close' }),
-  ])));
-  const editor = complete(resolved, manual(resolved.session, [pay]));
-  const record = resolved.session.nodes.at(-2)!;
-  expect(record.executable.versions.definitions).toEqual([]);
-  const catalogWith = (zones: ('deck' | 'hand')[]) => ({ ...session.catalog, cards: session.catalog.cards.map(card =>
-    card.effects.length ? { ...card, previousEffects: card.effects, effects: [effect(zones, '2')] } : card) });
-  const legacy = { ...editor.book, nodes: { ...editor.book.nodes, [record.executable.id]: { ...record, executable: {
-    ...record.executable, clauses: [{ ...record.executable.clauses[0], choices: [chosen] }] } } } };
-  return { session, a, editor, record, legacy, catalogWith };
-}
 
 it.each(['cards', 'targets'] as const)('records a new %s deck origin when only the activation link pins the resolution', kind => {
   const { record } = makeLinkPinnedResolution(kind, 'deck');

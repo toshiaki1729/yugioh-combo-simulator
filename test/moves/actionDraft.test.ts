@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type EffectDefinition, type Selector } from '../../src/core';
+import { introduceHandCard, type EffectDefinition, type Selector } from '../../src/core';
 import { commitBareProcedure, listDraftEffects, startMoveDraft } from '../../src/moves';
 import { valueOf } from '../core/helpers/branchRoute';
 import { at, clause, commitPhase, deck, definition, drive, effectResult, hand,
@@ -176,9 +176,10 @@ describe('operation operands', () => {
 
   it('uses the opponent as actor for an activation cost and preserves the original board', () => {
     const base = scene();
-    const source = base.state.cards[0];
-    const state = { ...base.state, cards:base.state.cards.map(card=>card===source ? {...card,
-      owner:'opponent' as const,location:{zone:'hand' as const,player:'opponent' as const}} : card) };
+    const state = { ...base.state };
+    const source = { ...base.state.cards[0], instanceId: 'instance:opponent-source',
+      owner: 'opponent', location: { zone: 'hand', player: 'opponent' } } as const;
+    introduceHandCard(state, source);
     const effect = definition([clause('pay',{kind:'payLifePoints',amount:500})]);
     const route = withEffects({...base,state},effect);
     const result = drive(route,startMoveDraft({kind:'activation',actor:'opponent'}),q=>{

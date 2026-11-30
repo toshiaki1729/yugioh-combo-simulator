@@ -1,4 +1,5 @@
-import { checkDeclaredName, checkReservedInstance, findEffectDefinition, matchesRecord, sharesSlot,
+import { checkDeclaredName, checkReservedInstance, findEffectDefinition, getChoiceDeckPlayer,
+  matchesRecord, sharesSlot,
   type ClauseOutcome, type EffectDefinition, type RecordedChoice } from '../core';
 import { draftProblem, findDraftCardName, stopDraft } from './draftQuestions';
 import type { ChoiceDraftOrigin, DraftAnswer, DraftFrame, DraftQuestion, Walk } from './draftTypes';
@@ -29,8 +30,20 @@ export function choiceProblem(code: keyof typeof forkMessages.choiceProblems,
       'choices', origin.choice.choiceKey] };
 }
 
-function selectedIds(choice: RecordedChoice): readonly string[] {
-  if ('cards' in choice) return choice.cards;
+function selectedIds(choice: RecordedChoice, question: DraftQuestion): readonly string[] {
+  if ('cards' in choice) return choice.cards.map((id, i) => {
+    const deck = getChoiceDeckPlayer(choice.fromDeck, i);
+    if (deck === undefined) return id;
+    const hand = choice.fromHand?.[i];
+    const row = question.candidates.find(({ card }) => {
+      if (card?.instanceId !== id) return false;
+      const { location } = card;
+      if (deck) return location.zone === 'deck' && location.player === deck;
+      if (hand) return location.zone === 'hand' && location.player === hand;
+      return location.zone !== 'deck';
+    });
+    return row?.id ?? id;
+  });
   return [choice.kind === 'option' ? choice.optionKey : String(choice.konamiId)];
 }
 
@@ -47,7 +60,7 @@ export function* acceptFixedChoice(frame: DraftFrame, choice: RecordedChoice):
 
 function getAlternativeQuestion(frame: DraftFrame, origin: ChoiceDraftOrigin, q: DraftQuestion) {
   const { choice } = origin;
-  const old = selectedIds(choice);
+  const old = selectedIds(choice, q);
   const accept = (id: string) => q.maximum > 1 || old.length !== 1 || id !== old[0];
   const entry = q.effect && findEffectDefinition(frame.session.catalog, q.effect)
     ?.clauses.find(row => row.key === q.clauseKey);
@@ -79,8 +92,9 @@ function getAlternativeQuestion(frame: DraftFrame, origin: ChoiceDraftOrigin, q:
     && (!row.diagnostic || row.diagnostic.status === '情報不足')
     && !(cost && row.card?.location.zone === 'hand' && checkReservedInstance(frame.state,
       row.card.instanceId, [], 'reserved-hand-cost'))).map(row =>
-    row.diagnostic && !['deck-selection-unknown', 'deck-presence-unknown'].includes(
-      row.diagnostic.code) ? { ...row, finding: row.diagnostic, diagnostic: undefined } : row);
+    row.diagnostic && row.card?.location.zone !== 'hand'
+      && !['deck-selection-unknown', 'deck-presence-unknown'].includes(row.diagnostic.code)
+      ? { ...row, finding: row.diagnostic, diagnostic: undefined } : row);
   const count = candidates.length;
   const hasNewMember = q.maximum > 0 && candidates.some(candidate => !old.includes(candidate.id));
   const canResize = q.minimum < old.length || Math.min(count, q.maximum) > old.length;
@@ -101,7 +115,7 @@ function answerEarlierQuestion(frame: DraftFrame, origin: ChoiceDraftOrigin,
   const choice = outcome?.choices.find(row => row.choiceKey === q.choiceKey);
   if (choice && (q.kind === choice.kind || q.kind === 'searchName')) {
     if (choice.kind === 'declareName') return { kind: 'name', konamiId: choice.konamiId };
-    const ids = selectedIds(choice);
+    const ids = selectedIds(choice, q);
     if (ids.every(id => q.candidates.some(row => row.id === id))) return { kind: 'select', ids };
     const originals = frame.state.identitySources ?? frame.state.cards;
     const identity = originals.find(row => row.instanceId === ids[0])?.identity;
@@ -170,14 +184,16 @@ export function* guideChoiceDraft<T>(frame: DraftFrame, origin: ChoiceDraftOrigi
       if (!next) return yield* stopDraft(choiceProblem('choice-only-value', origin));
       const answer = yield next;
       const ids = answer.kind === 'select' ? answer.ids : [];
-      const old = selectedIds(origin.choice);
+      const old = selectedIds(origin.choice, question);
       const same = answer.kind === 'name' ? old.includes(String(answer.konamiId))
         : ids.length === old.length && ids.every(id => old.includes(id));
       if (same) return yield* stopDraft(choiceProblem('choice-unchanged', origin));
-      if (answer.kind === 'select' && answer.ids.some(id =>
-        !next.candidates.some(row => row.id === id))) {
+      const selected = ids.map(id => next.candidates.find(row => row.id === id));
+      if (selected.includes(undefined)) {
         return yield* stopDraft(draftProblem(frame, 'draft-answer-invalid'));
       }
+      const blocked = selected.find(row => row?.diagnostic);
+      if (blocked?.diagnostic) return yield* stopDraft(blocked.diagnostic);
       if (answer.kind === 'name' && origin.choice.kind !== 'declareName') {
         return yield* stopDraft(draftProblem(frame, 'draft-answer-invalid'));
       }

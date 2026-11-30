@@ -152,7 +152,7 @@ function reviseBranch(old: BookRevision, actions: BookRevision['actions'], revis
     unresolved: landing.unresolved.filter(note => !pathConditions?.includes(note)),
     ...(landing.stopReason !== undefined && { stopReason: landing.stopReason }) };
   if (branch.goal) branch.goal = { ...branch.goal, result: 'unassessed' };
-  return { ...rest, branch, actions, change };
+  return { ...rest, branch, actions, change, baseActionCount: actions.length };
 }
 
 /** 全枝の新しい操作境界を作ってから親の版と選択元を結ぶ。旧版のノードは変更しない。 */

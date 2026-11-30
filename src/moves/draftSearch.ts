@@ -1,9 +1,10 @@
-import { confirmDeckSelection, getCandidates,
-  type GameState, type InstanceId, type Player, type Selector } from '../core';
+import { confirmDeckSelection, confirmHiddenSelection, getCandidates, getHiddenOrigin,
+  type GameState, type InstanceId, type LocatedCard, type Player, type Selector } from '../core';
 import { readSide } from './draftPlacement';
 import { draftProblem, pick, readSelection, stopDraft } from './draftQuestions';
 import type { DraftCandidate, DraftFrame, Walk } from './draftTypes';
-import { checkDraftSelector, listSelectorCandidates, type SelectorFrame } from './effectCandidates';
+import { checkDraftSelector, listDraftCards, listSelectorCandidates,
+  type SelectorFrame } from './effectCandidates';
 import { getDeckPresenceProblem, pickRegisteredCopies, type DeckSelection, type OriginKind,
   type Row } from './draftDeckCopies';
 import { getDeckSearchCatalog, offerDeckIdentity } from './draftDeckIdentity';
@@ -28,7 +29,8 @@ export function* checkSearchOrigin(frame: DraftFrame & { actor: Player },
 }
 
 /** 不明のドロー後も、デッキにあり得る元の個体を名前と所在の組で指定できる。 */
-export function listSearchOrigins(frame: SelectorFrame, selector: Selector) {
+export function listSearchOrigins(frame: SelectorFrame, selector: Selector,
+  available = listDraftCards(frame, selector.zones.includes('hand') ? ['hand'] : [])) {
   const { state, actor } = frame;
   const origins = new Map((state.identitySources ?? state.cards).map(card =>
     [card.instanceId, card]));
@@ -56,7 +58,27 @@ export function listSearchOrigins(frame: SelectorFrame, selector: Selector) {
       copies.set(card.instanceId, card);
     }
   }
+  for (const card of available) {
+    if (card.location.zone === 'hand' && selector.zones.includes('hand')
+      && !copies.has(card.instanceId)) copies.set(card.instanceId, card);
+  }
   return copies;
+}
+
+/** 同じ元個体を手札とデッキの両方で選べるときは、回答ごとに所在を保つ。 */
+export function listSearchOptions(frame: SelectorFrame, selector: Selector) {
+  const hasHand = selector.zones.includes('hand');
+  const available = listDraftCards(frame, hasHand ? ['hand'] : []);
+  const origins = listSearchOrigins(frame, selector, available);
+  const byAnswer = new Map<string, Origin>(origins);
+  const otherHands = hasHand ? available.filter(card => card.location.zone === 'hand'
+    && origins.get(card.instanceId)?.location.zone === 'deck') : [];
+  const handRows = listSelectorCandidates(frame, selector, otherHands).map((row, i) => {
+    const id = JSON.stringify(['hand', row.id]);
+    byAnswer.set(id, otherHands[i]);
+    return { ...row, id };
+  });
+  return { origins, byAnswer, handRows };
 }
 
 type Origin = GameState['cards'][number];
@@ -105,24 +127,27 @@ function* chooseNamedCopies(frame: SelectorFrame, selector: Selector, kind: Orig
   return { cards: selected, fromDeck: player };
 }
 
-function* confirmDirectSelection(frame: SelectorFrame,
-  selected: readonly Origin[]): Walk<DeckSelection> {
+/** 選んだ時点の所在を確かめてから、後の節が使う代表を固定する。 */
+export function* confirmDirectSelection<T extends LocatedCard>(frame: SelectorFrame,
+  selected: readonly T[]): Walk<DeckSelection & { selected: readonly T[] }> {
   const cards = selected.map(card => card.instanceId);
   const players = selected.map(({ location }) => location.zone === 'deck' ? location.player : null);
   const first = players[0];
   const fromDeck = first && players.every(player => player === first) ? first : players;
-  const result = confirmDeckSelection(frame.state, fromDeck, cards, frame.session.catalog,
+  const origins = selected.map(card => getHiddenOrigin(card.location));
+  const result = confirmHiddenSelection(frame.state, origins, cards, frame.session.catalog,
     frame.actor);
   if (!result.ok) return yield* stopDraft({ ...result.diagnostic, status: result.status });
   frame.state = result.value;
-  return { cards, fromDeck };
+  return { cards, fromDeck, selected };
 }
 
 /** デッキは名前から個体を選べる。種類の判明した無名枠と他の領域は個体を直接指定する。 */
 export function* pickDeckCards(frame: SelectorFrame, selector: Selector,
   kind: OriginKind, minimum: number, maximum: number,
-  subjectSelector?: Selector): Walk<DeckSelection> {
-  const origins = listSearchOrigins(frame, selector);
+  subjectSelector?: Selector): Walk<DeckSelection & { selected: readonly Origin[] }> {
+  const initial = frame.state;
+  const { origins, byAnswer, handRows } = listSearchOptions(frame, selector);
   const needsName = isNameSearch(frame, selector);
   const hasBoardSlots = frame.legend.byHand && !needsName;
   const rows = listSelectorCandidates(frame, selector, [...origins.values()]).filter(row => {
@@ -163,16 +188,22 @@ export function* pickDeckCards(frame: SelectorFrame, selector: Selector,
     return checked.ok ? row : { ...row, diagnostic: { ...checked.diagnostic,
       status: checked.status } };
   });
-  const answer = yield { ...frame.legend, kind: byName && !direct.length ? 'searchName' : kind,
-    minimum, maximum, candidates, names: [...names.values()],
+  const offered = [...candidates, ...handRows];
+  const questionKind = byName && !direct.length && !handRows.length ? 'searchName' : kind;
+  const answer = yield { ...frame.legend, kind: questionKind,
+    minimum, maximum, candidates: offered, names: [...names.values()],
     ...(search && { search: (text: string) => search(text).map(named) }) };
   if (answer.kind === 'name') {
-    return yield* chooseNamedCopies(frame, selector, kind, rows, origins, answer.konamiId,
+    const result = yield* chooseNamedCopies(frame, selector, kind, rows, origins, answer.konamiId,
       minimum, maximum, subjectSelector);
+    const current = frame.state === initial ? origins : listSearchOrigins(frame, selector);
+    return { ...result, selected: result.cards.map(id => current.get(id)!) };
   }
-  const selected = yield* readSelection(frame, answer, byName ? direct : rows, minimum, maximum);
+  const picked = yield* readSelection(frame, answer, [...(byName ? direct : rows), ...handRows],
+    minimum, maximum);
+  const selected = picked.map(row => byAnswer.get(row.id)!);
   if (kind === 'operand' && frame.legend.action === 'reveal') {
-    return { cards: selected.map(row => row.id) };
+    return { cards: selected.map(card => card.instanceId), selected };
   }
-  return yield* confirmDirectSelection(frame, selected.map(row => origins.get(row.id)!));
+  return yield* confirmDirectSelection(frame, selected);
 }

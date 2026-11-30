@@ -15,6 +15,7 @@ export const manualMessages = {
     material: '素材', side: 'サイドデッキ' },
   finish: '操作の入力を終える', failed: '一部を処理できなかった', remove: '最後の操作を外す',
   procedure: '手動の手順を記録しました。',
+  unknownOpponentCard: '相手の不明なカード',
   moved: { addToHand: 'を手札に加えました。', discard: 'を捨てました。', banish: 'を除外しました。',
     release: 'をリリースしました。', destroy: 'を破壊しました。' },
   send: (name: string, zone: string) => `${name}を${zone}へ送りました。`,

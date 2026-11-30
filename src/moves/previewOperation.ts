@@ -1,4 +1,5 @@
-import { applyOperation, checkActivationTargets, checkReservedCost, CURRENT_EVALUATOR_VERSION,
+import { applyOperation, confirmOperationOperands, checkActivationTargets,
+  checkReservedCost, CURRENT_EVALUATOR_VERSION,
   getConfirmedSetViewer, type ClauseOutcome, type EffectClause } from '../core';
 import { stopDraft } from './draftQuestions';
 import type { EffectFrame } from './effectCandidates';
@@ -12,7 +13,10 @@ export function* applyPreviewOperation(frame: EffectFrame,
       frame.step.id, ['clauses', entry.key, 'operations'], frame.preceding);
     if (issue && issue.status !== '情報不足') return yield* stopDraft(issue.diagnostic);
   }
-  const state = { ...frame.state, players: { ...frame.state.players } };
+  const prepared = confirmOperationOperands(frame.state, operation, frame.session.catalog,
+    frame.actor);
+  if (!prepared.ok) return yield* stopDraft({ ...prepared.diagnostic, status: prepared.status });
+  const state = { ...prepared.value, players: { ...prepared.value.players } };
   const action = entry?.capability === 'supported' && entry.action;
   const context = { nodeId: frame.step.id, actor: frame.actor, phase: frame.phase,
     grantsSetTurnActivation: !!action && action.kind === 'move' && action.grantsSetTurnActivation,

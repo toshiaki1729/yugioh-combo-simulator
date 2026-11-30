@@ -3,11 +3,11 @@ import { canRecordFailure, classifyLinkResolution, describeNegation, getDeckRemo
   type ChoiceDefinition, type ClauseOutcome, type EffectClause, type InstanceId,
   type RecordedChoice, type Selector } from '../core';
 import { applyDraftAction } from './draftActions';
-import { describeDraftOptions } from './draftOptions';
-import { pickDeckCards } from './draftSearch';
+import { describeDraftOptions, getPlacementOption } from './draftOptions';
+import { confirmDirectSelection, pickDeckCards } from './draftSearch';
 import { draftProblem, pick, pickCardName, recordCardChoice, stopDraft } from './draftQuestions';
 import type { Walk } from './draftTypes';
-import { checkDraftSelector, listSelectorCandidates, pinEffect, type EffectFrame }
+import { listSelectorCandidates, pinEffect, type EffectFrame }
   from './effectCandidates';
 import { moveMessages } from './moveMessages';
 import { walkManualList } from './manualDraft';
@@ -39,11 +39,12 @@ function* readChoice(frame: EffectFrame, choice: ChoiceDefinition,
   if (!revealCards && selector.zones.includes('deck')) {
     const selection = yield* pickDeckCards(frame, selector, kind, choice.minimum,
       choice.maximum, subjectSelector);
-    return recordCardChoice(frame, choice, selection.cards, selection.fromDeck);
+    return recordCardChoice(frame, choice, selection.cards, selection.fromDeck, selection.selected);
   }
-  const cards = isMoveCost && subjectSelector
-    ? frame.state.cards.filter(card => selector.zones.includes(card.location.zone)) : undefined;
-  let candidates = listSelectorCandidates(frame, selector, cards);
+  let candidates = listSelectorCandidates(frame, selector);
+  if (isMoveCost && subjectSelector) {
+    candidates = candidates.filter(row => selector.zones.includes(row.card.location.zone));
+  }
   let { minimum, maximum } = choice;
   if (frame.phase === 'activation' && selector.relation === 'effectSource'
     && minimum === 1 && maximum === 1 && frame.operations.some(op => op.kind === 'move'
@@ -61,27 +62,8 @@ function* readChoice(frame: EffectFrame, choice: ChoiceDefinition,
     maximum = Math.min(maximum, revealCards.length);
   }
   const selected = yield* pick(frame, kind, candidates, minimum, maximum);
-  return recordCardChoice(frame, choice, selected.map(row => row.id));
-}
-
-function getPlacementOption(frame: EffectFrame,
-  choice: Extract<ChoiceDefinition, { kind: 'option' }>) {
-  if (frame.phase !== 'activation') return;
-  const source = frame.state.cards.find(row => row.instanceId === frame.source.instanceId)!;
-  const options = new Map<string, boolean>();
-  for (const entry of frame.effect.clauses) {
-    if (entry.phase !== 'activation' || !entry.isMandatory || entry.capability !== 'supported'
-      || entry.whenOption?.choiceKey !== choice.key) continue;
-    const { action } = entry;
-    if (action.kind !== 'move' || action.reason !== 'place' || action.cause !== 'rule'
-      || action.selector.relation !== 'effectSource') continue;
-    const issue = checkDraftSelector(frame, action.selector, source);
-    if (issue?.status === '情報不足') return;
-    options.set(entry.whenOption.optionKey, !issue);
-  }
-  if (choice.optionKeys.some(key => !options.has(key))) return;
-  const matches = choice.optionKeys.filter(key => options.get(key));
-  if (matches.length === 1) return matches[0];
+  const confirmed = yield* confirmDirectSelection(frame, selected.map(row => row.card));
+  return recordCardChoice(frame, choice, confirmed.cards, undefined, confirmed.selected);
 }
 
 function makeLegend(frame: EffectFrame, entry: EffectClause) {

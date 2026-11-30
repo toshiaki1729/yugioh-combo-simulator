@@ -5,7 +5,7 @@ import { pickDeckResult } from './draftDeckTop';
 import { pickDestination, pickFace, pickHost, pickPlacement } from './draftPlacement';
 import { cardCandidate, draftProblem, locate, pick, pickCardName, pickOperand, stopDraft }
   from './draftQuestions';
-import { listSearchOrigins, pickDeckCards } from './draftSearch';
+import { listSearchOptions, pickDeckCards } from './draftSearch';
 import type { DraftFrame, Walk } from './draftTypes';
 import type { EffectFrame } from './effectCandidates';
 import { manualMessages as messages } from './manualMessages';
@@ -32,8 +32,8 @@ function* chooseCard(frame: ManualFrame, cards?: readonly Card[]) {
     const search = { ...frame, choices: [],
       get state() { return frame.state; }, set state(value) { frame.state = value; } };
     const selector = manualSelector(frame);
-    const { cards: [id] } = yield* pickDeckCards(search, selector, 'operand', 1, 1);
-    return listSearchOrigins(search, selector).get(id)!;
+    const { selected } = yield* pickDeckCards(search, selector, 'operand', 1, 1);
+    return selected[0];
   }
   const rows = cards.map(value => ({ ...cardCandidate(frame, value), value }));
   return (yield* pickOperand(frame, 'operand', rows)).value;
@@ -76,16 +76,16 @@ function* summonCard(frame: ManualFrame): Walk<Operation> {
   frame.legend = { ...frame.legend, method };
   const card = yield* chooseCard(frame);
   frame.legend = { ...frame.legend, operand: locate(card) };
-  const origins = listSearchOrigins({ ...frame, choices: [] }, manualSelector(frame));
-  const candidates = [...origins.values()].filter(row => row.instanceId !== card.instanceId)
-    .map(value => ({ ...cardCandidate(frame, value), value }));
+  const { byAnswer } = listSearchOptions({ ...frame, choices: [] }, manualSelector(frame));
+  const candidates = [...byAnswer].filter(([, value]) => value.instanceId !== card.instanceId)
+    .map(([id, value]) => ({ ...cardCandidate(frame, value), id, value }));
   const selected = yield* pick(frame, 'materials', candidates, 0, candidates.length);
   const zones = card.location.zone === 'extra' ? ['monster', 'extraMonster'] as const
     : ['monster'] as const;
   const face = method === 'special' || method === 'normal' ? undefined : 'up';
   const position = method === 'normal' ? 'attack' : undefined;
   const to = yield* pickPlacement(frame, card, zones, frame.actor, face,
-    selected.map(row => row.id), false, position);
+    selected.map(row => row.card.instanceId), false, position);
   const materials = [];
   for (const row of selected) {
     let destination: Location;

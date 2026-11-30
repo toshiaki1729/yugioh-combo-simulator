@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { applyNode, applyOperations, decodeCatalog, decodeExecutableNode, getExpectedUsageTransitions,
+import { applyNode, applyOperations, introduceHandCard, decodeCatalog, decodeExecutableNode, getExpectedUsageTransitions,
   queryResponseEligibility, startOpening, type ClauseOutcome, type Condition, type EffectClause,
   type EffectDefinition, type GameState, type InstanceId, type Location } from '../../src/core';
 import { deck, valueOf } from './helpers/branchRoute';
@@ -21,8 +21,11 @@ const field = { zone: 'spellTrap', player: 'opponent', controller: 'opponent', s
 
 function example(definition: EffectDefinition, location: Location, board = summonStarter().state) {
   const source = { ...board.cards[1], owner: 'opponent' as const, location,
+    ...(location.zone === 'hand' && { instanceId: `instance:opponent-${board.cards.length}` as InstanceId }),
     identity: { kind: 'known' as const, konamiId: definition.konamiId } };
-  const state: GameState = { ...board, cards: board.cards.map((row, i) => i === 1 ? source : row) };
+  const state: GameState = { ...board };
+  if (location.zone === 'hand') introduceHandCard(state, { ...source, location });
+  else state.cards = board.cards.map((row, i) => i === 1 ? source : row);
   const catalog = valueOf(decodeCatalog({ ...context.catalog, cards: [...context.catalog.cards, {
     ...context.catalog.cards[0], konamiId: definition.konamiId, name: '検証カード', effects: [definition],
     attributes: { kinds: [definition.domain === 'spellTrap' ? 'spell' : 'monster'] },
@@ -122,13 +125,13 @@ it('checks the recorded hand placement, including a transfer before placement', 
   }
   expect(test.query().kind).toBe('cannot');
   const ownTurn = example(spell, opponentHand, { ...test.state, turnPlayer: 'opponent' });
-  expect(ownTurn.commit([clause('place', 'activation', move(source, field, 'place', 'rule'))]))
+  expect(ownTurn.commit([clause('place', 'activation', move(ownTurn.source, field, 'place', 'rule'))]))
     .toMatchObject({ ok: true, judgment: { status: '合法' } });
   expect(ownTurn.query().kind).toBe('can');
   const toField = { ...field, zone: 'fieldSpell' } as const;
   const fieldSpell = example({ ...spell, clauses: [section('place', { ...place, to: 'fieldSpell' },
     { phase: 'activation' })] }, opponentHand, ownTurn.state);
-  expect(fieldSpell.commit([clause('place', 'activation', move(source, toField, 'place', 'rule'))]))
+  expect(fieldSpell.commit([clause('place', 'activation', move(fieldSpell.source, toField, 'place', 'rule'))]))
     .toMatchObject({ ok: true, judgment: { status: '合法' } });
   expect(fieldSpell.query().kind).toBe('can');
 });

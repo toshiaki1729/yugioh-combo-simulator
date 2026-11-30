@@ -1,15 +1,16 @@
 import { buildActivationPlacement, classifyLinkResolution, describeNegation, describePlayerEffect,
-  type ChainLink,
+  listSelectionCards, type ChainLink,
   type ChainState, type ClauseOutcome, type LifecyclePoint } from '../core';
 import { getBoardCardName } from './board';
 import { pickPlacement } from './draftPlacement';
-import { cardCandidate, draftProblem, locate, pick, stopDraft } from './draftQuestions';
+import { activationSourceCandidate, cardCandidate, draftProblem, locate, pick, stopDraft }
+  from './draftQuestions';
 import type { DraftCompletion, DraftFrame, DraftRequest, Walk } from './draftTypes';
 import { startManualPreview } from './manualPreview';
 import { readManualProcessing, walkManualList } from './manualDraft';
 import { manualMessages } from './manualMessages';
 import { listVocabulary, type ManualFrame } from './manualOperations';
-import { summarizeManual } from './manualSummary';
+import { getManualCardName, summarizeManual } from './manualSummary';
 import { moveMessages } from './moveMessages';
 import { getSetZone } from './procedureChoices';
 import { closeChain, openLink, passWindow, summarizeCardActivation, type ActionRecording }
@@ -51,10 +52,17 @@ function* recordDescribed(frame: ManualFrame, lifecycle: Point, recording: Actio
 export function* walkDescribedStart(frame: DraftFrame, request: Request,
   recording: ActionRecording): Walk<DraftCompletion> {
   const actor = request.actor ?? 'self';
-  const cards = frame.state.cards.filter(card => card.owner === actor
+  const available = request.kind === 'manualActivation'
+    ? listSelectionCards(frame.state, frame.session.catalog, actor, ['hand']) : frame.state.cards;
+  const cards = available.filter(card => card.owner === actor
     && !['side', 'deck', 'material'].includes(card.location.zone));
-  const id = request.source ?? (yield* pick(frame, 'source',
-    cards.map(card => cardCandidate(frame, card))))[0].id;
+  const candidates = cards.map(card => request.kind === 'manualActivation'
+    ? activationSourceCandidate(frame, card, actor, card.identity.kind === 'known')
+    : { ...cardCandidate(frame, card), diagnostic: undefined });
+  const selected = request.source ? candidates.find(row => row.id === request.source)
+    : (yield* pick(frame, 'source', candidates))[0];
+  if (selected?.diagnostic) return yield* stopDraft(selected.diagnostic);
+  const id = selected?.id;
   const card = cards.find(row => row.instanceId === id);
   if (!card) return yield* stopDraft(draftProblem(frame, 'draft-answer-invalid'));
   const source = locate(card);
@@ -66,7 +74,7 @@ export function* walkDescribedStart(frame: DraftFrame, request: Request,
     if (shouldPass) yield* passWindow(frame, recording);
   }
   const step = recording.nextStep();
-  const name = getBoardCardName(frame.session, card.identity);
+  const name = getManualCardName(frame, card);
   if (request.kind === 'manualProcedure') {
     const scope = Object.assign(frame, { actor, step, source, phase: 'procedure' as const });
     const description = { kind: 'playerDescribed', domain: 'procedure', source,
@@ -105,8 +113,8 @@ export function* walkDescribedResolution(frame: DraftFrame, pending: ChainState[
   const negation = resolution === 'normal' ? undefined : describeNegation(resolution, step.id,
     linkId);
   const card = frame.state.cards.find(row => row.instanceId === source.instanceId);
-  const name = getBoardCardName(frame.session, card?.identity
-    ?? { kind: 'known', konamiId: effect.konamiId });
+  const name = card ? getManualCardName(frame, card)
+    : getBoardCardName(frame.session, { kind: 'known', konamiId: effect.konamiId });
   return yield* recordDescribed(scope, { kind: 'resolve', chainId, linkId,
     description: 'playerDescribed' }, recording, moveMessages.resolve(name, effect.printedLabel),
     negation);

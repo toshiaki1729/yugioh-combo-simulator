@@ -1,7 +1,7 @@
 import { getSelectionSlots, getChoiceDeckPlayer, readCardProperties, type Catalog, type GameState,
   type InstanceId, type RecordedChoice } from '../core';
 import { listSearchOrigins } from './draftSearch';
-import { findDraftCard, type EffectFrame } from './effectCandidates';
+import { listDraftCards, type EffectFrame } from './effectCandidates';
 import { locate } from './draftQuestions';
 
 type Card = GameState['cards'][number];
@@ -18,7 +18,7 @@ export function findSummonMaterial(frame: EffectFrame, id: InstanceId,
     return listSearchOrigins(frame, { zones: ['deck'], side: origin === frame.actor
       ? 'actor' : 'other' }).get(id);
   }
-  const known = findDraftCard(frame.state, id);
+  const known = listDraftCards(frame, ['hand']).find(row => row.instanceId === id);
   if (!selection || !('cards' in selection) || index >= selection.cards.length) return known;
   const choice = frame.effect.clauses.flatMap(row => row.choices)
     .find(choice => choice.key === selection.choiceKey);

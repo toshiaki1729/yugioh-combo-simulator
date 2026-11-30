@@ -147,7 +147,8 @@ function readChoicePrefix(node: ExecutableNode, point: ChoiceOrigin, comparePins
   const { governing, shared } = getChoicePins(node, index, catalog, resolvingLink);
   // 本体と後続の節が同じ版を挙げた場合、版一覧に何回現れても本体は一つ。
   const isGoverning = (pin: EffectReference) => matchesRecord(pin, governing);
-  const definitions = comparePins && { hasGoverningPin: shared.some(isGoverning),
+  const definitions = comparePins && { hasGoverningPin: shared.some(isGoverning)
+    || (node.lifecycle.kind === 'resolve' && !!governing),
     otherPins: shared.filter(pin => !isGoverning(pin)) };
   return { context: readChoiceContext(node, index, position), clauses, governing, definitions,
     clauseKey: clause.clauseKey, phase: clause.phase, effect: clause.effect, kind: choice.kind,

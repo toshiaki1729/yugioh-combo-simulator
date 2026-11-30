@@ -1,9 +1,18 @@
-import type { ClauseOutcome, InstanceId } from '../core';
+import type { GameState, ClauseOutcome, InstanceId } from '../core';
 import { getBoardCardName } from './board';
 import { moveMessages } from './moveMessages';
 import { findDraftCardName } from './draftQuestions';
 import type { DraftFrame } from './draftTypes';
 import { manualMessages as messages } from './manualMessages';
+
+/** 操作・発動・解決の記録では、不明な相手のカードと自分の無名枠を区別する。 */
+export function getManualCardName(frame: DraftFrame,
+  card: Pick<GameState['cards'][number], 'identity' | 'owner'>) {
+  if (card.owner === 'opponent' && card.identity.kind !== 'known') {
+    return messages.unknownOpponentCard;
+  }
+  return getBoardCardName(frame.session, card.identity);
+}
 
 /** 実際の個体・処理順で履歴を作り、プレイヤーの説明は記録の別項目に保つ。 */
 export function summarizeManual(frame: DraftFrame, clauses: ClauseOutcome[], fallback: string) {
@@ -11,7 +20,7 @@ export function summarizeManual(frame: DraftFrame, clauses: ClauseOutcome[], fal
     ...(frame.state.identitySources ?? [])];
   const name = (id: InstanceId) => {
     const card = cards.find(row => row.instanceId === id);
-    return card ? getBoardCardName(frame.session, card.identity) : moveMessages.unknown;
+    return card ? getManualCardName(frame, card) : moveMessages.unknown;
   };
   const summaries = clauses.flatMap(row => row.operations).map(op => {
     switch (op.kind) {

@@ -1,16 +1,17 @@
-import { checkReservedInstance, findEffectDefinition, matchActivationTiming, type ChainLink,
-  type LocatedCard, type NodeId } from '../core';
+import { findEffectDefinition, listSelectionCards, matchActivationTiming, type ChainLink,
+  type NodeId } from '../core';
 import { walkDescribedStart, walkDescribedResolution } from './describedDraft';
 import { closeChain, openLink, passWindow, recordDefinedStep, summarizeDefinedEffect }
   from './recordEffect';
 import { describeRouteDiagnostic, getBoardCardName } from './board';
 import { refuseMove } from './moveMessages';
 import { walkClauses } from './clauseDraft';
-import { cardCandidate, draftProblem, locate, pick, pickOperand, stopDraft }
+import { activationSourceCandidate, draftProblem, pick, pickOperand, stopDraft }
   from './draftQuestions';
 import type { DraftAnswer, DraftCompletion, DraftFrame, DraftQuestion, DraftRequest, MoveDraft,
   NameSearch, PendingDraftQuestion, Walk } from './draftTypes';
-import { hasController, listDraftEffects, pinEffect, type EffectFrame } from './effectCandidates';
+import { hasController, listDraftEffects, pinEffect, projectActivationSources,
+  type EffectFrame } from './effectCandidates';
 import { walkProcedure } from './procedureDraft';
 import { startActionRecording, type RouteSession } from './routeSession';
 import { orderWindowTriggers } from './triggerDraft';
@@ -34,26 +35,26 @@ function* selectActivation(frame: DraftFrame, request: Activation,
       chainId: frame.state.chain?.id ?? step.nextId('chain') };
     return { step, link, pending: undefined, passId: undefined };
   }
-  const cards = frame.state.cards.filter(card => hasController(card, actor));
-  let source: LocatedCard;
+  const available = listSelectionCards(frame.state, frame.session.catalog, actor, ['hand']);
+  const cards = available.filter(card => hasController(card, actor));
   const pending = frame.state.pendingTriggers[0];
   const requested = request.source ?? pending?.source.instanceId;
   if (pending && requested !== pending.source.instanceId) {
     return yield* stopDraft(refuseMove('trigger-pending', ['pendingTriggers']).diagnostic);
   }
-  if (requested) {
-    const card = cards.find(item => item.instanceId === requested);
-    if (!card) return yield* stopDraft(draftProblem(frame, 'draft-answer-invalid'));
-    source = locate(card);
-  } else {
-    const [chosen] = yield* pick(frame, 'source', cards.map(card => cardCandidate(frame, card)));
-    source = chosen.card;
-  }
+  const candidates = cards.map(card => {
+    const row = activationSourceCandidate(frame, card, actor, true);
+    if (row.diagnostic?.code === 'selector-fact-unknown'
+      && listDraftEffects(frame.session, row.card, actor).some(item =>
+        item.grantSource && !item.diagnostic)) return { ...row, diagnostic: undefined };
+    return row;
+  });
+  const chosenSource = requested ? candidates.find(row => row.id === requested)
+    : (yield* pick(frame, 'source', candidates))[0];
+  if (!chosenSource) return yield* stopDraft(draftProblem(frame, 'draft-answer-invalid'));
+  if (chosenSource.diagnostic) return yield* stopDraft(chosenSource.diagnostic);
+  const source = chosenSource.card;
   frame.legend = { source };
-  if (source.location.zone === 'hand') {
-    const issue = checkReservedInstance(frame.state, source.instanceId, [], 'reserved-hand-choice');
-    if (issue) return yield* stopDraft(issue.diagnostic);
-  }
   let chosen = response;
   if (!chosen) {
     const effects = listDraftEffects(frame.session, source, actor);
@@ -110,6 +111,7 @@ function* walkMove(frame: DraftFrame, request: Exclude<DraftRequest, { kind: 'wi
     || findEffectDefinition(frame.session.catalog, row.effect) === effect) ?? [];
   const effectFrame: EffectFrame = Object.assign(frame, { effect, link, phase, source, actor, step,
     activation, choices: activation.flatMap(row => row.choices), preceding: [] });
+  if (phase === 'activation') projectActivationSources(effectFrame, link);
   const clauses = yield* walkClauses(effectFrame, pending);
   const shouldRecord = commit || phase === 'resolution' || !!frame.manual.notes
     || !!frame.manual.needsNotes;

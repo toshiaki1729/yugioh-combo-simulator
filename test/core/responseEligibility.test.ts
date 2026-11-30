@@ -1,7 +1,9 @@
-import { expect, it } from 'vitest';
-import { applyNode, checkResponseWindow, decodeCatalog, queryResponseEligibility, type Condition,
+import { expect, it, vi } from 'vitest';
+import * as selections from '../../src/core/state/confirmDeckSelection';
+import { applyNode, applyOperations, checkResponseWindow, decodeCatalog, queryResponseEligibility, type Condition,
   type EffectDefinition, type GameState, type Selector } from '../../src/core';
-import { activation, clause, close, commit, effect, pass, resolve, summonStarter } from './helpers/historyNodes';
+import { scene } from '../moves/scene';
+import { activation, clause, close, commit, effect, pass, resolve, step, summonStarter } from './helpers/historyNodes';
 import { context, monster } from './helpers/reducerBoards';
 import { valueOf } from './helpers/branchRoute';
 
@@ -390,4 +392,58 @@ it('uses the same target test for existence and the actual choice, retaining und
     .toMatchObject({ ok: false, status: '条件を満たさない', diagnostic: { code: 'selector-mismatch' } });
   expect(applyNode(board, makeTarget(board.cards[0].instanceId), catalog))
     .toMatchObject({ ok: true, judgment: { status: '情報不足', finding: { code: 'selector-fact-unknown' } } });
+});
+
+it.each([0, 1])('selects the proven hand target when copy %i is revealed to the opponent', index => {
+  const { state: opening } = scene([90001, 90002, 90002, 90003, 90004], [90002, 90006, 90008]);
+  const state = commit(opening, step(opening, 'node:window', { kind: 'procedure',
+    opens: { kind: 'afterProcedure', id: 'window:target' } })).value;
+  const inHand = state.cards.filter(card => card.location.zone === 'hand' && card.owner === 'self');
+  const copies = inHand.filter(card => card.identity.kind === 'known' && card.identity.konamiId === 90002);
+  const revealed = copies[index];
+  if (revealed?.identity.kind !== 'known') throw Error('Expected a pair in hand');
+  const selector = { side: 'other', zones: ['hand'], konamiIds: [revealed.identity.konamiId] } as const;
+  const def = definition(99102, 'target', { clauses: [{ ...clauseBase, key: 'pick', action: { kind: 'choose' },
+    choices: [{ kind: 'targets', key: 'which', minimum: 1, maximum: 1, selector }] }] });
+  const { query, catalog } = setup(def);
+  expect(query(state).kind).toBe('undecidable');
+  const seen = valueOf(applyOperations(state, [{ kind: 'reveal', card: revealed,
+    observedInstanceId: revealed.instanceId, toPlayer: 'opponent' }], { nodeId: 'node:observation', catalog }));
+  expect(query(seen)).toMatchObject({ kind: 'can', facts: { clauses: [{ choices: [{ cards: [revealed.instanceId] }] }] } });
+  const pair = setup(definition(99102, 'target', { clauses: [{ ...clauseBase, key: 'pick', action: { kind: 'choose' },
+    choices: [{ kind: 'targets', key: 'which', minimum: 2, maximum: 2, selector }] }] }));
+  expect(pair.query(seen).kind).toBe('undecidable');
+  const other = copies[1 - index];
+  const both = valueOf(applyOperations(seen, [{ kind: 'reveal', card: other, observedInstanceId: other.instanceId,
+    toPlayer: 'opponent' }], { nodeId: 'node:next-observation', catalog }));
+  expect(pair.query(both).kind).toBe('can');
+});
+
+it.each([9, 12])('checks each candidate before combining %i mixed targets on a 40-card deck', count => {
+  const names = Array.from({ length: 40 }, (_, i) => 91000 + i);
+  const session = scene(names.slice(0, 5), names.slice(5));
+  const state = commit(session.state, step(session.state, 'node:window', { kind: 'procedure',
+    opens: { kind: 'afterProcedure', id: 'window:target' } })).value;
+  const selector = { side: 'other', zones: ['hand', 'deck'], konamiIds: names } as const;
+  const { query, catalog } = setup(definition(99102, 'pick', { clauses: [{ ...clauseBase, key: 'pick',
+    action: { kind: 'choose' }, choices: [{ kind: 'targets', key: 'which', minimum: count, maximum: count, selector }] }] }));
+  const extra = session.opening.remaining.main.slice(0, count - 5);
+  const drawn = valueOf(applyOperations(state, [{ kind: 'draw', player: 'self',
+    results: extra.map(card => ({ kind: 'specified', instanceId: card.instanceId })) }], { catalog, nodeId: 'node:draw' }));
+  const seen = valueOf(applyOperations(drawn, drawn.cards.filter(card => card.location.zone === 'hand').slice(1)
+    .map(card => ({ kind: 'reveal', card, toPlayer: 'opponent', observedInstanceId: card.instanceId })),
+    { catalog, nodeId: 'node:reveals' }));
+  const confirm = selections.confirmHiddenSelection;
+  const bound = 2 * names.length;
+  const spy = vi.spyOn(selections, 'confirmHiddenSelection').mockImplementation((...args) => {
+    if (spy.mock.calls.length > bound) throw Error('Exceeded candidate proof bound: ' + bound);
+    return confirm(...args);
+  });
+  try {
+    expect(query(seen).kind).toBe('undecidable');
+    expect(spy.mock.calls.length).toBeGreaterThan(0);
+    expect(spy.mock.calls.length).toBeLessThanOrEqual(bound);
+  } finally {
+    spy.mockRestore();
+  }
 });

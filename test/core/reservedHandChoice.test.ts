@@ -102,8 +102,11 @@ it.each(['rule', 'effect'] as const)('refuses a Set with cause %s and an opposin
 });
 
 it('allows an opposing link to place the owner’s reserved hand card by effect', () => {
-  const { state } = openingScene();
-  const reserved = state.cards[4];
+  const original = openingScene().state;
+  const reserved = original.cards[4];
+  const state = valueOf(applyOperations(original, [
+    { kind: 'reveal', card: reserved, toPlayer: 'opponent' },
+  ], context));
   const ghost = { instanceId: 'instance:opponent', owner: 'opponent', identity: state.cards[0].identity,
     location: { zone: 'hand', player: 'opponent' } } as const;
   const board = { ...state, reserved: [reserved.instanceId] };
@@ -134,8 +137,11 @@ it('allows an opposing link to place the owner’s reserved hand card by effect'
 });
 
 it('previews an opposing effect at activation only with its matching link and source', () => {
-  const { state } = openingScene();
-  const reserved = state.cards[4];
+  const original = openingScene().state;
+  const reserved = original.cards[4];
+  const state = valueOf(applyOperations(original, [
+    { kind: 'reveal', card: reserved, toPlayer: 'opponent' },
+  ], context));
   const ghost = { instanceId: 'instance:opponent', owner: 'opponent', identity: state.cards[0].identity,
     location: { zone: 'hand', player: 'opponent' } } as const;
   const introduce = plainStep(state, 'node:introduce', { kind: 'procedure',

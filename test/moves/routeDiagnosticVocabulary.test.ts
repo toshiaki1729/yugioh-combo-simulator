@@ -30,7 +30,7 @@ const historyCodes = [
   'link-activation-negated', 'link-effect-negated', 'instance-effects-negated',
 ] as const;
 const operationCodes = [
-  'deck-selection-unknown', 'deck-choice-origin-unknown',
+  'deck-selection-unknown', 'deck-choice-origin-unknown', 'hand-selection-unknown', 'hand-choice-origin-unknown',
   'field-entry-unsupported', 'field-entry-record-mismatch', 'field-entry-missing',
   'restriction-violated', 'restriction-record-invalid', 'selector-fact-unknown',
   'selector-mismatch', 'reserved-summon-material', 'reserved-hand-cost', 'reserved-hand-choice',

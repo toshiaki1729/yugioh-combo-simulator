@@ -10,6 +10,7 @@ import { checkResponseWindow, matchesWindow, matchesTrigger } from './checkRespo
 import { usesResponseRules } from './history';
 import type { ExecutableNode, LifecyclePoint } from './history';
 import { failNode } from './historyMessages';
+import { confirmHandSource } from '../state/confirmDeckSelection';
 import { checkSource } from './checkSource';
 import { checkReservedHandChoice } from '../operations/moveRules';
 import { hasValidLinkWindow } from './checkLinkWindow';
@@ -19,11 +20,23 @@ export { matchesWindow } from './checkResponseWindow';
 type LifecycleNode = Pick<ExecutableNode, 'id' | 'actor' | 'lifecycle'> & {
   versions: Pick<ExecutableNode['versions'], 'evaluator'> };
 
-function checkSources(state: GameState, node: LifecycleNode, link: ChainLink) {
+function checkSources(state: GameState, node: LifecycleNode, link: ChainLink, catalog: Catalog) {
   for (const field of ['source', 'grantSource'] as const) {
     const source = link[field];
     if (!source) continue;
     const path = ['lifecycle', 'link', field];
+    if (source.location.zone === 'hand' && usesResponseRules(node.versions.evaluator)) {
+      if (field === 'source' && source.location.player !== link.actor) {
+        return failNode('source-mismatch', node.id, path, source.instanceId);
+      }
+      const named = (field === 'grantSource' || link.effect.domain !== 'granted')
+        && Boolean(link.effect.konamiId);
+      const result = confirmHandSource(state, source, catalog, link.actor, named);
+      if (!result.ok) {
+        return { ...result, diagnostic: { ...result.diagnostic, nodeId: node.id, path } };
+      }
+      Object.assign(state, result.value);
+    }
     const failure = checkSource(state, source, node.id, path, [link.actor],
       field === 'source' ? link.actor : undefined);
     if (failure) return failure;
@@ -52,7 +65,7 @@ function checkActivation(state: GameState, node: LifecycleNode,
   const reserved = checkReservedHandChoice(state, link.source, node.versions.evaluator,
     ['lifecycle', 'link', 'source']);
   if (reserved) return { ...reserved, diagnostic: { ...reserved.diagnostic, nodeId: node.id } };
-  const sourceIssue = checkSources(state, node, link);
+  const sourceIssue = checkSources(state, node, link, catalog);
   if (sourceIssue || !response) return sourceIssue;
   const issue = checkResponseWindow(state, response, node.actor, catalog, link.source,
     node.id, link);

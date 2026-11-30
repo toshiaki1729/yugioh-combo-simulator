@@ -125,6 +125,9 @@ export { decodeGameState, decodePlayerState } from './state/decodeGameState';
 export {
   createInitialState, FIRST_TURN, NORMAL_SUMMONS_PER_TURN, STARTING_LIFE_POINTS, startOpening,
 } from './state/initialState';
+export { listSelectionCards, projectHandSource } from './state/hiddenSelectionCandidates';
+export { confirmHandSource, confirmHiddenSelection, getDeckSelectionIdentity, getHiddenOrigin }
+  from './state/confirmDeckSelection';
 export { getSelectionSlots } from './state/confirmDeckSelection';
 export { collectReferencedInstances } from './state/deckCopyExchange';
 export { prepareRecordedOperands } from './history/applyPremises';

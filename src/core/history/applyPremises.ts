@@ -126,7 +126,7 @@ export function applyRecordedDeckChoice(state: GameState, node: ExecutableNode, 
     if (missing) return failNode('history-card-missing', node.id, path, missing, clause.clauseKey);
   }
   const origin = resolveChoiceDeckOrigin(state, recorded, clause, node.actor,
-    definition, allowInference, recordOrigin);
+    definition, allowInference, recordOrigin, catalog);
   if (!origin.ok) return locateFailure(origin, node, clause, path);
   const { choice } = origin;
   const premises = node.premises.flatMap(premise => {
@@ -161,8 +161,9 @@ export function applyRecordedDeckChoice(state: GameState, node: ExecutableNode, 
     state = selected.value;
   }
   if ('cards' in choice) state = bindChoiceInstances(state, choice.cards);
+  const stored = 'storedChoice' in origin ? origin.storedChoice : choice;
   return { ok: true, value: state, premises, resolvedChoice: choice,
-    choice: origin.needsOrigin ? choice : clause.choices[position] } as const;
+    choice: origin.needsOrigin ? stored : recorded } as const;
 }
 
 /** 元個体を指定する操作に結び付いた仮定は、それより前の抽選や選択に使わない。 */

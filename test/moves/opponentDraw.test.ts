@@ -63,8 +63,14 @@ it('records a manual Maxx C response, draws after the author Special Summons, an
   const { resultId } = draw.results[0];
   expect(resolved.historical.summary).toContain('相手が 1 枚ドローしました。');
   expect(checkLanding(drawn).session.nodes.at(-1)!.historical.landing!.opponentDrawCount).toBe(1);
+  const response = playBook(drawn, { kind: 'manualActivation', actor: 'opponent', source: resultId,
+    description: { domain: 'monster' } });
+  expect(response.session.nodes.at(-1)!.historical.summary).toBe('相手の不明なカードの効果を発動しました。');
+  const closed = playBook(response, resolution);
+  expect(closed.session.nodes.at(-2)!.historical.summary).toBe('相手の不明なカードの効果を解決しました。');
   const discarded = answerAction(drawn, { kind: 'manualProcedure', source },
     [select('move'), select('discard'), select('effect'), select(resultId), ...finish]);
+  expect(discarded.session.nodes.at(-1)!.historical.summary).toBe('相手の不明なカードを捨てました。');
   const landed = checkLanding(discarded);
   const after = landed.session.nodes.at(-1)!.historical.landing!;
   expect(after.cards.find(card => card.instanceId === resultId)?.location)

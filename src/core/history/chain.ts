@@ -14,17 +14,23 @@ export function getChoiceDeckPlayer(origin: ChoiceDeckOrigin | undefined, index:
 export type RecordedChoice = { choiceKey: string } & (
   | { kind: 'cards' | 'targets'; cards: readonly InstanceId[]; fromDeck?: ChoiceDeckOrigin;
     /** 旧判定の選択を訂正したとき、現行判定にだけ渡す当時の選択元。 */
-    rejudgmentFromDeck?: ChoiceDeckOrigin }
+    rejudgmentFromDeck?: ChoiceDeckOrigin;
+    fromHand?: readonly (Player | null)[];
+    rejudgmentFromHand?: readonly (Player | null)[] }
   | { kind: 'option'; optionKey: string }
   | { kind: 'declareName'; konamiId: number }
 );
 
 /** 旧判定で対象の所在を再現するため、復元した選択元は現行判定にだけ渡す。 */
 export function getChoiceForEvaluation(choice: RecordedChoice, intent: 'replay' | 'rejudge') {
-  if (!('cards' in choice) || !choice.rejudgmentFromDeck) return choice;
-  const { rejudgmentFromDeck, ...recorded } = choice;
-  return intent === 'rejudge' ? { ...recorded, fromDeck: recorded.fromDeck ?? rejudgmentFromDeck }
-    : recorded;
+  if (!('cards' in choice) || (!choice.rejudgmentFromDeck && !choice.rejudgmentFromHand)) {
+    return choice;
+  }
+  const { rejudgmentFromDeck, rejudgmentFromHand, ...recorded } = choice;
+  if (intent === 'replay') return recorded;
+  return { ...recorded,
+    ...(rejudgmentFromDeck && !recorded.fromDeck && { fromDeck: rejudgmentFromDeck }),
+    ...(rejudgmentFromHand && !recorded.fromHand && { fromHand: rejudgmentFromHand }) };
 }
 
 /** プレイヤーが記録した効果は、発動元の個体とその手順で識別する。 */

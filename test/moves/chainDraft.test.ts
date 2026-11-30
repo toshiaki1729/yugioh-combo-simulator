@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { forkBranch, replayBranch } from '../../src/core';
+import { applyOperations, forkBranch, replayBranch } from '../../src/core';
 import { answerMoveDraft, commitMoveDraft, getRouteArchive, recordLanding, startMoveDraft, undoPlayerAction }
   from '../../src/moves';
 import { readSaved, valueOf } from '../core/helpers/branchRoute';
@@ -213,9 +213,13 @@ it('uses the responding actor for the pass, resolution and payment', () => {
   const own = definition([]);
   const response = definition([clause('pay', { kind: 'payLifePoints', amount: 250 }, { phase: 'resolution' })],
     { effectKey: 'answer', timing: { phases: ['main1'], opportunity: 'linkResponse' } });
-  const start = withEffects({ ...base, state: { ...base.state, cards: base.state.cards.map(card =>
-    card.instanceId === other ? { ...card, owner: 'opponent', location: { zone: 'hand', player: 'opponent' } } : card) } },
-    own, response);
+  const location = { zone: 'hand', player: 'opponent' } as const;
+  const board = { ...base.state, cards: base.state.cards.map(card => card.instanceId === other
+    ? { ...card, owner: 'opponent' as const, location } : card) };
+  const state = valueOf(applyOperations(board, [
+    { kind: 'reveal', card: { instanceId: other, location }, toPlayer: 'opponent' },
+  ], { nodeId: 'node:known-response', catalog: base.catalog }));
+  const start = withEffects({ ...base, state }, own, response);
   const first = confirm(start, inspectAction(start, { ...activate, source }).draft);
   const second = confirm(first, inspectAction(first, { ...activate, actor: 'opponent', source: other },
     q => select(q.candidates.find(row => row.effect?.effectKey === 'answer')!.id)).draft);

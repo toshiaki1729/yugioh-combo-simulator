@@ -85,7 +85,8 @@ function storeSession(book: RouteBook, previous: BookRevision, session: RouteSes
     ...(customName && { customName }), ...(landing && { landing }),
     ...(pathConditions?.length && { pathConditions }) };
   const updated = writeBookHead({ ...book, evidence: session.catalog.evidence },
-    retainReplyMark({ nodes }, value), counter, nodes);
+    retainReplyMark({ nodes }, value), counter, nodes,
+    repair?.firstActionIndex ?? previous.actions.length);
   return { book: updated, value: updated.revisions[branchKey(branch)] };
 }
 

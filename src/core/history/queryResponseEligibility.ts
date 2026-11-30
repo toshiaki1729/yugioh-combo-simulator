@@ -5,6 +5,7 @@ import type { Diagnostic } from '../judgment/judgment';
 import { nameDiagnosticCard } from '../judgment/nameDiagnosticCard';
 import { findEffectDefinition } from '../operations/effectPlacement';
 import type { OperationFailure } from '../operations/operationMessages';
+import { projectHandSource } from '../state/hiddenSelectionCandidates';
 import { getKnownCardName } from '../state/cardProperties';
 import type { LocatedCard } from '../state/cards';
 import type { GameState } from '../state/gameState';
@@ -17,8 +18,8 @@ import { checkResponseWindow } from './checkResponseWindow';
 import { checkHandActivationPermission, findUnboundSource } from './checkSource';
 import { CURRENT_EVALUATOR_VERSION, type ClauseOutcome, type ExecutableNode } from './history';
 import { failNode } from './historyMessages';
-import { prepareResponses, failResponse, type ResponseTrialChoices } from './responseClauses';
-import { responseMessages } from './responseMessages';
+import { prepareResponses, type ResponseTrialChoices } from './responseClauses';
+import { failResponse, responseMessages } from './responseMessages';
 import { checkActivationTiming, getActivationSource, getRespondedLink } from './responseBinding';
 import { getExpectedUsageTransitions } from './usageRules';
 import { checkFixedHandPlacement } from './handActivationPlacement';
@@ -191,7 +192,8 @@ function findResponse(state: GameState, window: ResponseWindow, link: ChainLink,
 export function queryResponseEligibility(state: GameState, window: ResponseWindow,
   effect: EffectReference, catalog: Catalog, premise: { player: Player; source?: LocatedCard }) {
   const actor = premise.player;
-  const board = { ...state };
+  const board = { ...(premise.source ? projectHandSource(state, premise.source, catalog, actor)
+    : state) };
   const handCard = getHypotheticalHandCard(board, actor,
     { kind: 'known', konamiId: effect.konamiId });
   const source = premise.source ?? handCard;

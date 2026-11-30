@@ -29,6 +29,7 @@ export type BookRevisionChange =
 /** 手順のない初手だけの版も含む。親は分岐元を選んだときの版を指す。 */
 export interface BookRevision {
   readonly createdAt: number;
+  readonly baseActionCount?: number;
   readonly change: BookRevisionChange;
   readonly branch: Omit<Branch, 'tip'> & { tip: NodeId | null };
   readonly parent: BookBranchRef | null;
@@ -169,14 +170,17 @@ export function renameBookBranch(book: RouteBook, id: BranchId, name: string) {
 
 /** ノード、現行版の参照、採番位置を一緒に差し替える。 */
 export function writeBookHead(book: RouteBook, value: Omit<BookRevision, 'createdAt'>,
-  counter: bigint, nodes = book.nodes): RouteBook {
+  counter: bigint, nodes = book.nodes, initialActionCount = value.actions.length): RouteBook {
   const { id, revision } = value.branch;
   const key = branchKey(value.branch);
-  const createdAt = book.revisions[key]?.createdAt ?? Date.now();
+  const prior = book.revisions[key];
+  const createdAt = prior?.createdAt ?? Date.now();
+  const baseActionCount = prior?.baseActionCount
+    ?? (value.change.kind === 'create' ? 0 : initialActionCount);
   return { ...book, counter: counter.toString(), nodes,
     saveRevision: (BigInt(book.saveRevision) + 1n).toString(),
     heads: { ...book.heads, [id]: revision },
-    revisions: { ...book.revisions, [key]: { ...value, createdAt } } };
+    revisions: { ...book.revisions, [key]: { ...value, createdAt, baseActionCount } } };
 }
 
 /** 訂正の前に現行版を固定し、同じ経路を指す新しい版を編集対象にする。 */

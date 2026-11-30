@@ -215,7 +215,7 @@ export function applyClauses(state: GameState, node: ExecutableNode, catalog: Ca
     const applied = applyClauseOperations(state, node, index, catalog, entry, before,
       entries, moves, binding, row.cleanup, choices.origins, link, declaredName);
     if (!applied.ok) return applied;
-    judgment ??= applied.judgment;
+    judgment ??= choices.judgment ?? applied.judgment;
   }
   delete state.boundChoiceInstances;
   const saved = finishFieldEntries(state, before, catalog, node, intent, entries);

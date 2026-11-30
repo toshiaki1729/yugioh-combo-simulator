@@ -7,6 +7,7 @@ import { catalog as artmage } from '../core/helpers/artmageScene';
 import { valueOf } from '../core/helpers/branchRoute';
 import { buildMediusBaselineRoute } from '../fixtures/routes/mediusBaseline';
 import { clause, definition, drive, hand, select, selectorChoice, withEffects } from './draftScene';
+import { complete, manual } from './selectionScene';
 import { scene } from './scene';
 import { checkLanding, commitDraft, openFixtureBook, playBook, question } from './windowForkScene';
 
@@ -147,9 +148,9 @@ it('restores the selected deck instance after a name and deck-owner question whe
     node.clauses[0].choices[0], { kind: 'option', choiceKey: 'mode', optionKey: 'two' }]);
 });
 
-it('replays a grandchild that keeps the child’s undecidable target and changes the later option', () => {
+it('replays a grandchild that keeps the child’s undecidable graveyard target and changes the later option', () => {
   const effect = definition([clause('selection', { kind: 'choose' }, { choices: [
-    { kind: 'targets', key: 'which', selector: { ...hand, konamiIds: [90001] }, minimum: 1, maximum: 1 },
+    { kind: 'targets', key: 'which', selector: { ...hand, zones: ['hand', 'graveyard'], konamiIds: [90001] }, minimum: 1, maximum: 1 },
     option('mode')] })]);
   const base = scene();
   const deck: DeckVersion = { ...base.deck, registration: 'partial', mainTotal: 8, entries: {
@@ -158,24 +159,26 @@ it('replays a grandchild that keeps the child’s undecidable target and changes
     hand: [{ card: { kind: 'card', konamiId: 90001 }, use: 'available' },
       { card: { kind: 'unregistered' }, use: 'available' },
       ...[90002, 90003, 90004].map(konamiId => ({ card: { kind: 'card' as const, konamiId }, use: 'available' as const }))] }));
-  const initial = openScene(effect, { ...base, deck, opening, state });
+  const empty = openScene(effect, { ...base, deck, opening, state });
   const [source, unknown] = opening.hand.map(row => row.card.instanceId);
+  const initial = complete(empty, manual(empty.session, [{ kind: 'move', reason: 'send', cause: 'effect',
+    card: { instanceId: unknown, location: { zone: 'hand', player: 'self' } }, to: { zone: 'graveyard', player: 'self' } }]));
   const draft = drive(initial.session, startMoveDraft({ kind: 'activation', source }), q => {
     if (q.kind === 'targets') return select(source);
     if (q.kind === 'option') return select('one');
   });
   const parent = commitDraft(initial, draft.draft);
-  const [target] = valueOf(listBookChoices(parent, parent.session.nodes[0].executable.id));
+  const [target] = valueOf(listBookChoices(parent, parent.session.nodes.at(-1)!.executable.id));
   const first = valueOf(startChoiceForkDraft(parent, target));
   const child = commitDraft(first.editor, answerMoveDraft(answerMoveDraft(first.draft, select(unknown)), select('one')));
-  const node = child.session.nodes[0].executable;
-  expect(child.session.nodes[0].historical.judgment.status).toBe('情報不足');
+  const node = child.session.nodes.at(-1)!.executable;
+  expect(child.session.nodes.at(-1)!.historical.judgment.status).toBe('情報不足');
   const [, later] = valueOf(listBookChoices(child, node.id));
   expect(later.diagnostic).toBeUndefined();
   const next = valueOf(startChoiceForkDraft(child, later));
   const grandchild = commitDraft(next.editor, answerMoveDraft(next.draft, select('two')));
   const reopened = valueOf(openBookBranch(grandchild.book, grandchild.ref.id, initial.session.catalog, base.getCard));
-  expect(reopened.session.nodes[0]).toMatchObject({ historical: { judgment: { status: '情報不足' } },
+  expect(reopened.session.nodes.at(-1)!).toMatchObject({ historical: { judgment: { status: '情報不足' } },
     executable: { choiceOrigin: { nodeId: node.id }, clauses: [{ choices: [
       { kind: 'targets', cards: [unknown] }, { kind: 'option', optionKey: 'two' }] }] } });
 });

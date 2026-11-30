@@ -25,10 +25,19 @@ export function listBookRevisions(book: RouteBook, target: BranchId | BookBranch
     if (visited.has(revision)) return refuseRecord('parent-cycle', ['revisions'], revision);
     visited.add(revision);
     const words = actionEditMessages.changes;
+    const base = found.value.baseActionCount
+      ?? (change.kind === 'create' ? 0 : found.value.actions.length);
+    const delta = found.value.actions.length - base;
+    const count = delta < 0 ? words.removed(-delta) : words.added(delta);
     let description: string;
-    if ('actionIndex' in change) description = words[change.kind](change.actionIndex + 1);
-    else if (change.kind === 'restore') description = words.restore(change.source.revision);
-    else description = words[change.kind];
+    if (change.kind === 'continue' || change.kind === 'undo') {
+      description = delta ? count : words.sameCount;
+    } else {
+      if ('actionIndex' in change) description = words[change.kind](change.actionIndex + 1);
+      else if (change.kind === 'restore') description = words.restore(change.source.revision);
+      else description = words[change.kind];
+      if (delta) description = words.withCount(description, count);
+    }
     const forkReview = getBookForkReview(book, branch);
     entries.push({ id, revision, createdAt, isCurrent: book.heads[id] === revision,
       change, description, ...(edit && { edit }), ...(forkReview && { forkReview }) });

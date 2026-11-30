@@ -1,4 +1,6 @@
-import { checkActivationConditions, checkSelector, findEffectDefinition, isCardActivation,
+import { confirmHandSource, confirmHiddenSelection, getDeckSelectionIdentity, listSelectionCards,
+  projectHandSource,
+  checkActivationConditions, checkSelector, findEffectDefinition, isCardActivation,
   findPendingDisposal, getActivationSource, getRespondedLink, type ChainLink,
   type EffectDefinition, type EffectReference, type GameState, type LocatedCard, type Player,
   type Selector } from '../core';
@@ -41,13 +43,14 @@ function checkFaceUpActivation(session: RouteSession, card: GameState['cards'][n
 /** 発動元と付与元を区別し、個体ごとの現行の発動効果を列挙する。 */
 export function listDraftEffects(session: RouteSession, source: LocatedCard, actor: Player,
   isOrderingTriggers = false) {
+  session = { ...session, state: projectHandSource(session.state, source, session.catalog, actor) };
   const effects = new Map(session.catalog.cards.map(card => [card.konamiId, card.effects]));
   const window = session.state.window;
   const previous = window?.kind === 'link' && session.state.chain?.links.find(
     item => item.link.id === window.linkId);
   const trigger = getActivationSource(session.state, previous ? previous.link : undefined);
   const candidates = [];
-  for (const card of session.state.cards) {
+  for (const card of listSelectionCards(session.state, session.catalog, actor, ['hand'])) {
     if (card.identity.kind !== 'known') continue;
     for (const effect of effects.get(card.identity.konamiId) ?? []) {
       const granted = effect.domain === 'granted';
@@ -66,6 +69,10 @@ export function listDraftEffects(session: RouteSession, source: LocatedCard, act
         diagnostic = issue && describeRouteDiagnostic(session, session.state, issue.diagnostic);
       }
       if (!canGrant) continue;
+      if (card.location.zone === 'hand') {
+        const checked = confirmHandSource(session.state, card, session.catalog, actor, true);
+        diagnostic = checked.ok ? diagnostic : { ...checked.diagnostic, status: checked.status };
+      }
       diagnostic ??= checkFaceUpActivation(session, card, effect);
       const condition = checkActivationConditions(session.state, session.catalog, effect,
         actor, source, isOrderingTriggers ? undefined : trigger ?? null,
@@ -113,6 +120,13 @@ export interface EffectFrame extends DraftFrame {
   auxiliary?: Set<EffectDefinition>;
 }
 
+/** 代表を発動元にした場合も、節の入力からその個体を参照できるようにする。 */
+export function projectActivationSources(frame: EffectFrame, link: ChainLink) {
+  for (const card of [link.source, link.grantSource]) {
+    if (card) frame.state = projectHandSource(frame.state, card, frame.session.catalog, link.actor);
+  }
+}
+
 /** 手動の操作でも選択条件を照合するための所在と選択履歴。 */
 export type SelectorFrame = DraftFrame
   & Pick<EffectFrame, 'actor' | 'source' | 'choices' | 'link' | 'step'>;
@@ -123,6 +137,13 @@ export function checkDraftSelector(frame: SelectorFrame, selector: Selector,
   const names = frame.choices.filter(choice => choice.kind === 'declareName');
   const declared = names.length === 1 ? names[0].konamiId : undefined;
   const { byHand, action, reason } = frame.legend;
+  if (card.location.zone === 'hand' && selector.zones.includes('hand') && action !== 'reveal') {
+    const result = confirmHiddenSelection(frame.state, [card.location], [card.instanceId],
+      frame.session.catalog, frame.actor);
+    if (!result.ok) return result;
+    const identity = getDeckSelectionIdentity(result.value, card.instanceId, frame.actor);
+    card = { ...card, identity };
+  }
   if (byHand && action === 'move' && (reason === 'destroy' || reason === 'banish'
     || reason === 'place') && findPendingDisposal(frame.state, card)?.disposalNode
       === frame.step.id) {
@@ -134,9 +155,14 @@ export function checkDraftSelector(frame: SelectorFrame, selector: Selector,
     frame.source, declared, trigger ?? null);
 }
 
+/** 盤面の枠と、指定領域にあると分かる個体を入力の候補にする。 */
+export function listDraftCards(frame: DraftFrame & { actor: Player }, zones: Selector['zones']) {
+  return listSelectionCards(frame.state, frame.session.catalog, frame.actor, zones);
+}
+
 /** 所在・属性が不一致または不明な個体も、コアの診断とともに返す。 */
 export function listSelectorCandidates(frame: SelectorFrame, selector: Selector,
-  cards: GameState['cards'] = frame.state.cards) {
+  cards = listDraftCards(frame, selector.zones)) {
   return cards.map(card => {
     const issue = checkDraftSelector(frame, selector, card);
     let match: DraftCandidate['match'] = 'matches';

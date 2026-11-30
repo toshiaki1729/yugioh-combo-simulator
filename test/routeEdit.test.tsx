@@ -89,7 +89,7 @@ it('corrects Ratpier’s resolution across two branches, then views and restores
     expect(screen.getByRole('heading', { name: '無誘発ルートの版一覧' })).toHaveFocus();
     expect(getRevisionRows()).toEqual([
       expect.stringMatching(/^版 2: 3 番目の操作を訂正（.+）現在の版見る$/u),
-      expect.stringMatching(/^版 1: ルートを作成（.+）見る$/u)]);
+      expect.stringMatching(/^版 1: ルートを作成、操作を 9 件追加（.+）見る$/u)]);
     // 版を読んでいる間は、編集の欄（盤面・入力欄・手順）を出さない。
     expect(getRoute().queryByRole('heading', { name: '盤面' })).toBeNull();
     await tabUntil(user, findViewButton('版 1'));

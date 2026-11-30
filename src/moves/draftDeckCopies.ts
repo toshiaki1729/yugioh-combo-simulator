@@ -1,5 +1,5 @@
 import { confirmDeckSelection, failAbsentDeckCard, listDeckIdentityCandidates, queryDeckPresence,
-  type ChoiceDeckOrigin, type InstanceId, type Player } from '../core';
+  type ChoiceDeckOrigin, type InstanceId, type LocatedCard, type Player } from '../core';
 import { draftProblem, findDraftCardName, pick, stopDraft } from './draftQuestions';
 import type { DraftDiagnostic, DraftFrame, Walk } from './draftTypes';
 import type { listSelectorCandidates, SelectorFrame } from './effectCandidates';
@@ -26,7 +26,11 @@ export function getDeckPresenceProblem(frame: DraftFrame & { actor: Player }, ko
 
 type OriginKind = 'cards' | 'operand' | 'targets';
 type Row = ReturnType<typeof listSelectorCandidates>[number];
-type DeckSelection = { cards: InstanceId[]; fromDeck?: ChoiceDeckOrigin };
+type DeckSelection = {
+  cards: InstanceId[];
+  fromDeck?: ChoiceDeckOrigin;
+  selected?: readonly LocatedCard[];
+};
 
 /** 所在の定まらない同名個体は、必要な枚数が確認できた範囲で選ぶ。 */
 export function* pickRegisteredCopies(frame: SelectorFrame, kind: OriginKind, rows: readonly Row[],

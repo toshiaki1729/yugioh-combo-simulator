@@ -1,7 +1,9 @@
 import type { InstanceId, Player } from '../identifiers';
 import type { Catalog } from '../catalog/definitions';
 import type { ChoiceDeckOrigin, RecordedChoice } from '../history/chain';
-import { failOperation, type OperationFailure } from '../operations/operationMessages';
+import type { LocatedCard, Location } from './cards';
+import { failOperation, failUnknownFact, type OperationFailure }
+  from '../operations/operationMessages';
 import type { GameState } from './gameState';
 import { getLayouts, restrictOriginalToSlots, type View } from './identityLayouts';
 import { getCandidates, matchInstances } from './instanceAssignments';
@@ -58,50 +60,64 @@ export function getDeckSelectionIdentity(state: GameState, id: InstanceId, actor
   return { kind: 'unresolved' as const, candidates: [...ids] };
 }
 
-function couldSelectSameCard(state: GameState, id: InstanceId, other: InstanceId, view: View) {
+/** 同じ割り当てで二つの参照が同じ個体を指し得るかを調べる。 */
+export function couldSelectSameCard(state: GameState, id: InstanceId, other: InstanceId,
+  view: View) {
   const sources = state.identitySources ?? state.cards;
   const original = sources.some(row => row.instanceId === id);
   const otherOriginal = sources.some(row => row.instanceId === other);
   if (original && otherOriginal) return id === other;
   if (state.limitedViews?.includes(view)) {
     const slots = getSelectionSlots(state, other, view);
-    return getSelectionSlots(state, id, view).some(i => slots.includes(i));
+    const selected = getSelectionSlots(state, id, view);
+    return !slots.length || !selected.length || selected.some(i => slots.includes(i));
   }
   const index = (key: InstanceId, layout: ReturnType<typeof getLayouts>[number]) => {
     const bound = layout.bindings.findIndex(row => row.includes(key));
     return bound >= 0 ? bound : state.cards.findIndex(card => card.instanceId === key);
   };
   return getLayouts(state, view).some(layout => {
-    if (original) return layout.domains[index(other, layout)]?.includes(id);
-    if (otherOriginal) return layout.domains[index(id, layout)]?.includes(other);
-    return index(id, layout) === index(other, layout);
+    const left = index(id, layout), right = index(other, layout);
+    if ((!original && left < 0) || (!otherOriginal && right < 0)) return true;
+    if (original) return layout.domains[right].includes(id);
+    if (otherOriginal) return layout.domains[left].includes(other);
+    return left === right;
   });
 }
 
-function confirmCopy(state: GameState, player: Player, id: InstanceId, catalog: Catalog,
-  viewer: Player, previous: ReadonlySet<InstanceId>): Confirmation {
-  const deck = new Set(state.cards.flatMap(({ location }, i) =>
-    location.zone === 'deck' && location.player === player ? [i] : []));
+type HiddenOrigin = { player: Player; zone: 'deck' | 'hand' };
+
+/** 手札とデッキで選んだ個体は、その領域のプレイヤーまで確かめる。 */
+export function getHiddenOrigin(location: Location): HiddenOrigin | null {
+  return location.zone === 'hand' || location.zone === 'deck'
+    ? { zone: location.zone, player: location.player } : null;
+}
+
+function confirmCopy(state: GameState, { player, zone }: HiddenOrigin, id: InstanceId,
+  catalog: Catalog, viewer: Player, previous: ReadonlySet<InstanceId>): Confirmation {
+  const slots = new Set(state.cards.flatMap(({ location }, i) =>
+    location.zone === zone && location.player === player ? [i] : []));
   const actual = getSelectionSlots(state, id, 'actual');
   const seen = getSelectionSlots(state, id, viewer);
 
-  if (seen.length && actual.length && seen.every(i => deck.has(i))
-    && actual.every(i => deck.has(i))) {
+  if (seen.length && actual.length && seen.every(i => slots.has(i))
+    && actual.every(i => slots.has(i))) {
     return { ok: true, value: state };
   }
   const original = (state.identitySources ?? state.cards).find(card => card.instanceId === id);
   const identity = original?.identity ?? getDeckSelectionIdentity(state, id, viewer);
   const name = identity?.kind === 'known'
     && catalog.cards.find(card => card.konamiId === identity.konamiId)?.name;
-  if (!seen.some(i => deck.has(i))) {
-    const presence = seen.length && identity.kind === 'known'
+  if (!seen.some(i => slots.has(i))) {
+    const presence = zone === 'deck' && seen.length && identity.kind === 'known'
       && queryDeckPresence(state, identity.konamiId, catalog, player, viewer).presence;
     if (presence === 'absent' && identity.kind === 'known') {
       return failAbsentDeckCard(player, identity.konamiId, name || undefined);
     }
     return failOperation('instance-not-in-origin', id);
   }
-  const unknown = failOperation('deck-selection-unknown', id, [], name ? `「${name}」` : undefined);
+  const code = zone === 'deck' ? 'deck-selection-unknown' : 'hand-selection-unknown';
+  const unknown = failOperation(code, id, [], name ? `「${name}」` : undefined);
   const copies = getExchangeableCopies(state, id);
   for (const used of previous) copies.delete(used);
   const canBeAbsent = ([viewer, 'actual'] as const).some(view => {
@@ -109,46 +125,63 @@ function confirmCopy(state: GameState, player: Player, id: InstanceId, catalog: 
       ? [state.cards.map(card => getCandidates(card, view))]
       : getLayouts(state, view).map(layout => layout.domains);
     return !layouts.length || layouts.some(domains => matchInstances(domains.map((row, i) =>
-      deck.has(i) ? row.filter(candidate => !copies.has(candidate)) : row)));
+      slots.has(i) ? row.filter(candidate => !copies.has(candidate)) : row)));
   });
   if (canBeAbsent || copies.size < 2) {
-    if (identity.kind === 'known') {
+    if (zone === 'deck' && identity.kind === 'known') {
       const presence = queryDeckPresence(state, identity.konamiId, catalog, player,
         viewer, undefined, [...previous]);
       if (presence.presence === 'undetermined') {
         return { ok: false, status: presence.status, diagnostic: presence.diagnostic };
       }
     }
-    if (identity.kind === 'anonymous' && canBeAbsent) {
+    if (zone === 'deck' && identity.kind === 'anonymous' && canBeAbsent) {
       return { ...unknown, diagnostic: { ...unknown.diagnostic, code: 'deck-presence-unknown' } };
     }
     return unknown;
   }
   const next = { ...state, players: { ...state.players } };
-  if (!restrictOriginalToSlots(next, viewer, id, deck)) return unknown;
+  if (!restrictOriginalToSlots(next, viewer, id, slots)) return unknown;
   return { ok: true, value: next };
 }
 
 /** 先に選んだ代表を固定してから次の 1 枚を証明し、同じ残り枚数を二重に使わない。 */
-export function confirmDeckSelection(state: GameState, origin: ChoiceDeckOrigin,
+export function confirmHiddenSelection(state: GameState, origins: readonly (HiddenOrigin | null)[],
   ids: readonly InstanceId[], catalog: Catalog, viewer: Player): Confirmation {
   const previous = new Set<InstanceId>();
   for (const [i, id] of ids.entries()) {
-    const player = getChoiceDeckPlayer(origin, i);
-    if (!player) continue;
+    const origin = origins[i];
+    if (!origin) continue;
     if (previous.has(id)) return failOperation('instance-not-in-origin', id);
-    for (const other of previous) {
-      if (couldSelectSameCard(state, id, other, viewer)
-        || couldSelectSameCard(state, id, other, 'actual')) {
-        return failOperation('deck-selection-unknown', id);
-      }
-    }
-    const result = confirmCopy(state, player, id, catalog, viewer, previous);
+    const result = confirmCopy(state, origin, id, catalog, viewer, previous);
     if (!result.ok) return result;
     previous.add(id);
     state = result.value;
   }
+  // 手札とデッキの代表を決めた後の配置で、結果の別名との重複を調べる。
+  previous.clear();
+  for (const [i, id] of ids.entries()) {
+    const origin = origins[i];
+    if (!origin) continue;
+    for (const other of previous) {
+      if (couldSelectSameCard(state, id, other, viewer)
+        || couldSelectSameCard(state, id, other, 'actual')) {
+        const code = origin.zone === 'deck' ? 'deck-selection-unknown' : 'hand-selection-unknown';
+        return failOperation(code, id);
+      }
+    }
+    previous.add(id);
+  }
   return { ok: true, value: state };
+}
+
+/** デッキを選んだ従来の記録も共通の所在判定に通す。 */
+export function confirmDeckSelection(state: GameState, origin: ChoiceDeckOrigin,
+  ids: readonly InstanceId[], catalog: Catalog, viewer: Player): Confirmation {
+  return confirmHiddenSelection(state, ids.map((_, i) => {
+    const player = getChoiceDeckPlayer(origin, i);
+    return player ? { zone: 'deck', player } : null;
+  }), ids, catalog, viewer);
 }
 
 /** 選択時に所在が確定した個体だけ、記録したデッキで再確認する。 */
@@ -156,9 +189,25 @@ export function confirmRecordedDeckChoices(state: GameState, choices: readonly R
   catalog: Catalog, viewer: Player): Confirmation {
   for (const choice of choices) {
     if (!('cards' in choice) || !choice.fromDeck) continue;
-    const next = confirmDeckSelection(state, choice.fromDeck, choice.cards, catalog, viewer);
+    const next = confirmHiddenSelection(state, choice.cards.map((_, i) => {
+      const player = getChoiceDeckPlayer(choice.fromDeck, i);
+      if (player) return { zone: 'deck', player };
+      const hand = choice.fromHand?.[i];
+      return hand ? { zone: 'hand', player: hand } : null;
+    }), choice.cards, catalog, viewer);
     if (!next.ok) return next;
     state = next.value;
   }
   return { ok: true, value: state };
+}
+
+/** 手札から発動するときは、効果がカード名を指定する場合だけ、その名前も確かめる。 */
+export function confirmHandSource(state: GameState, source: LocatedCard, catalog: Catalog,
+  actor: Player, requiresName: boolean): Confirmation {
+  if (source.location.zone !== 'hand') return { ok: true, value: state };
+  const { instanceId, location } = source;
+  const result = confirmHiddenSelection(state, [location], [instanceId], catalog, actor);
+  if (result.ok && requiresName && getDeckSelectionIdentity(result.value, instanceId, actor)
+    .kind !== 'known') return failUnknownFact(instanceId, 'konamiIds', []);
+  return result;
 }

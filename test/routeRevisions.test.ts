@@ -40,7 +40,7 @@ it('keeps a name the user gave after the restored revision, and the derived name
   const corrected = correct(branch);
   const rows = valueOf(listRevisionRows(corrected.book, corrected.ref.id));
   expect(rows.map(row => [row.name, row.description, row.isCurrent])).toEqual([
-    ['版 2', '2 番目の操作を訂正', true], ['版 1', '枝を作成', false]]);
+    ['版 2', '2 番目の操作を訂正', true], ['版 1', '枝を作成、操作を 2 件追加', false]]);
   const oldRevision = rows[1].revision;
   const renamed = open(valueOf(renameBookBranch(corrected.book, corrected.ref.id, '罠を先に置く')),
     corrected.ref.id);

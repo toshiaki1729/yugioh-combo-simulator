@@ -13,7 +13,7 @@ import { resolveChoiceDeckOrigin } from './deckSelectionOrigins';
 import { applyRecordedDeckChoice } from './applyPremises';
 import { usesResponseRules } from './history';
 import { checkChoiceSelectors } from './selectedCard';
-import type { Diagnostic } from '../judgment/judgment';
+import type { Diagnostic, Judgment } from '../judgment/judgment';
 import type { OperationFailure } from '../operations/operationMessages';
 
 /** 同じ発動でも、前の節のコストとこの節の操作の間に対象を選ぶ。 */
@@ -28,6 +28,8 @@ export function recordActivationChoices(state: GameState, clause: ClauseOutcome,
     if (choice.kind !== 'targets') continue;
     for (const [i, id] of choice.cards.entries()) {
       const player = getChoiceDeckPlayer(choice.fromDeck, i);
+      const hand = choice.fromHand?.[i];
+      if (hand) locations.set(id, { zone: 'hand', player: hand });
       if (player) locations.set(id, { zone: 'deck', player });
     }
   }
@@ -57,10 +59,11 @@ export function prepareClauseChoices(state: GameState, node: ExecutableNode, ind
   const allowInference = evaluation !== 'rejudge' && !node.revisionOf;
   const origins: RecordedChoice[] = [];
   let clause = node.clauses[index];
+  let judgment: Judgment | undefined;
   for (const [position, choice] of clause.choices.entries()) {
     if (observe) {
       const origin = resolveChoiceDeckOrigin(state, choice, clause, node.actor,
-        definition, allowInference);
+        definition, allowInference, false, catalog);
       const issue = observe(index, position, origin.ok ? origin.choice : undefined, definition);
       if (issue) return issue;
     }
@@ -73,6 +76,7 @@ export function prepareClauseChoices(state: GameState, node: ExecutableNode, ind
       index, catalog, source, declaredName, triggerSource,
       { index: position, choice: confirmed.resolvedChoice });
     if (selected?.failure) return selected.failure;
+    judgment ??= selected?.judgment;
     if (confirmed.choice !== choice) {
       const choices = [...clause.choices];
       choices[position] = confirmed.choice;
@@ -86,7 +90,7 @@ export function prepareClauseChoices(state: GameState, node: ExecutableNode, ind
     activation.push(recordActivationChoices(state, clause, node.premises,
       origins.length ? origins : clause.choices));
   }
-  return { ok: true as const, origins: origins.length ? origins : undefined };
+  return { ok: true as const, judgment, origins: origins.length ? origins : undefined };
 }
 
 type Operation = ClauseOutcome['operations'][number];

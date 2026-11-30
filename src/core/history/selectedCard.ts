@@ -19,7 +19,7 @@ import { matchesLocation } from '../state/locations';
 export function checkSelectedCard(state: GameState, selector: Selector, id: InstanceId,
   catalog: Catalog, actor: Player, source?: LocatedCard, origin?: LocatedCard,
   declaredName?: number, triggerSource?: LocatedCard | null, useDeckKnowledge = false) {
-  if (useDeckKnowledge && origin?.location.zone === 'deck') {
+  if (useDeckKnowledge && (origin?.location.zone === 'deck' || origin?.location.zone === 'hand')) {
     const card = { ...origin, identity: getDeckSelectionIdentity(state, id, actor) };
     return checkSelector(state, selector, card, catalog, actor, source,
       declaredName, triggerSource);
@@ -54,11 +54,14 @@ export function checkChoiceSelectors(state: GameState, definition: EffectClause,
       ? { ...expected.selector, forEffectNegation: false } : expected.selector;
     for (const [position, id] of choice.cards.entries()) {
       const player = getChoiceDeckPlayer(choice.fromDeck, position);
-      if ((selection && !player) || (remaining && player)) continue;
+      const hand = choice.fromHand?.[position];
+      if ((selection && !player && !hand) || (remaining && (player || hand))) continue;
       let origin: LocatedCard | undefined;
       if (responseRules && player) origin = { instanceId: id, location: { zone: 'deck', player } };
-      else if (responseRules && selector.zones.includes('deck')) {
-        origin = findChoiceTimeOperand(clause.operations, id, state);
+      else if (responseRules && hand) {
+        origin = { instanceId: id, location: { zone: 'hand', player: hand } };
+      } else if (responseRules && selector.zones.includes('deck')) {
+        origin = findChoiceTimeOperand(clause.operations, id, state, node.actor);
       } else {
         const selected = clause.operations.find(op => 'card' in op && op.card.instanceId === id);
         origin = selected && 'card' in selected ? selected.card : undefined;
@@ -75,7 +78,8 @@ export function checkChoiceSelectors(state: GameState, definition: EffectClause,
       const path = ['clauses', clauseIndex, 'choices', index, 'cards', position];
       const diagnostic = { ...issue.diagnostic, path, nodeId: node.id,
         clauseKey: clause.clauseKey };
-      if (checkTargets && !player && expected.kind === 'targets' && issue.status === '情報不足') {
+      if (checkTargets && !player && !hand && expected.kind === 'targets'
+        && issue.status === '情報不足') {
         judgment ??= { status: issue.status, origin: 'recomputed', scope: 'condition',
           finding: diagnostic, evidenceIds: [definition.evidenceId] };
       } else return { failure: { ...issue, diagnostic } };

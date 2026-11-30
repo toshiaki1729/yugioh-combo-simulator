@@ -189,7 +189,7 @@ it.each(['alpha', 'beta'])('keeps earlier clauses and choices and asks for a fre
     .toEqual([prefix + 'first', prefix + 'second']);
 });
 
-it('offers an undecidable target on the recorded board and keeps the core’s judgment', () => {
+it('refuses to publish a choice fork targeting an unproved card in hand', () => {
   const effect = definition([clause('choose-target', { kind: 'choose' }, { choices: [{
     kind: 'targets', key: 'which', selector: { ...hand, konamiIds: [90001] }, minimum: 1, maximum: 1,
   }] })]);
@@ -211,8 +211,10 @@ it('offers an undecidable target on the recorded board and keeps the core’s ju
   const fork = valueOf(startChoiceForkDraft(baseline, point));
   const q = question(fork.editor, fork.draft);
   expect(q.candidates).toMatchObject([{ id: unknown, match: 'informationMissing' }]);
-  const child = commitDraft(fork.editor, answerMoveDraft(fork.draft, select(unknown)));
-  expect(child.session.nodes[0].historical.judgment.status).toBe('情報不足');
+  expect(q.candidates[0].diagnostic?.code).toBe('selector-fact-unknown');
+  const result = commitBookDraft(fork.editor, answerMoveDraft(fork.draft, select(unknown)));
+  expect(result).toMatchObject({ kind: 'refusal', diagnostic: { code: 'selector-fact-unknown' } });
+  expect(Object.keys(baseline.book.heads)).toEqual([baseline.ref.id]);
 });
 
 it('uses the pinned name selector for both the catalog and external name search', () => {

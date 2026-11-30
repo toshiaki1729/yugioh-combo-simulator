@@ -1,7 +1,7 @@
 import { expect, it, vi } from 'vitest';
 import { branchKey, readArchive, type BranchId } from '../../src/core';
 import {
-  BASELINE_BRANCH_ID, commitBookAction, commitBookDraft, compareBookBranch, createRouteBook, deleteBookBranch, getBookArchive,
+  BASELINE_BRANCH_ID, annotateBookBranch, commitBookAction, commitMoveDraft, commitBookDraft, compareBookBranch, createRouteBook, deleteBookBranch, getBookArchive,
   getBookRevision, listBookResponsePoints, listBookRevisions, openBookBranch, prepareActionEdit,
   publishActionEdit, recordBookLanding, rejudgeBookRevision, replayBookRevision, restoreBookRevision,
   startActionEdit, startBookFork, undoBookAction, viewBookRevision, type BookEditor, type RouteBook,
@@ -11,6 +11,7 @@ import { scene } from './scene';
 import { play } from './routeChoices';
 import { playBook } from './windowForkScene';
 import { inspectAction } from './chainScene';
+import { complete, manual, pay } from './selectionScene';
 import { select } from './draftScene';
 
 const { deck, opening, catalog, getCard } = scene();
@@ -195,4 +196,80 @@ it('can land directly on the valid prefix or undo to the fork while retaining th
   const continued = valueOf(commitBookAction(blocked, session => ({ ok: true,
     value: play(session, set, { source: spell, slot: 2 }) })));
   expect(read(continued).branch.previousRevision).toBe(blocked.ref.revision);
+});
+
+it('counts additions made in place without counting inherited or undone actions', () => {
+  const initial = open(valueOf(createRouteBook(deck, opening, catalog)));
+  const describe = (editor: BookEditor) => valueOf(listBookRevisions(editor.book, editor.ref))[0].description;
+  expect(describe(initial)).toBe('ルートを作成');
+  const first = playBook(initial, set, { source: spell, slot: 0 });
+  const second = playBook(first, set, { source: trap, slot: 1 });
+  expect(describe(second)).toBe('ルートを作成、操作を 2 件追加');
+  expect(describe(valueOf(undoBookAction(second)))).toBe('ルートを作成、操作を 1 件追加');
+  expect(describe(fork(second))).toBe('枝を作成');
+});
+
+const description = (editor: BookEditor) => valueOf(listBookRevisions(editor.book, editor.ref))[0].description;
+const append = (editor: BookEditor) => complete(editor, manual(editor.session, [pay]));
+const undo = (editor: BookEditor) => valueOf(undoBookAction(editor));
+
+it('counts the first action of continue and undo revisions and follows the net count through zero', () => {
+  const initial = open(valueOf(createRouteBook(deck, opening, catalog)));
+  const landed = valueOf(recordBookLanding(append(append(initial))));
+  const saved = open(valueOf(annotateBookBranch(landed.book, landed.ref.id, { kind: 'breakdown', text: 'note' })));
+  const continued = append(saved);
+  expect(read(continued).change.kind).toBe('continue');
+  expect(continued.ref).not.toEqual(saved.ref);
+  expect(description(continued)).toBe('操作を 1 件追加');
+  const two = append(continued);
+  expect(description(two)).toBe('操作を 2 件追加');
+  const equal = undo(undo(two));
+  expect(equal.ref).toEqual(continued.ref);
+  expect(description(equal)).toBe('前の版と同じ操作数');
+  expect(description(undo(equal))).toBe('操作を 1 件取り消し');
+  const undone = undo(saved);
+  expect(read(undone).change.kind).toBe('undo');
+  expect(description(undone)).toBe('操作を 1 件取り消し');
+  const sameLength = append(undone);
+  expect(description(sameLength)).toBe('前の版と同じ操作数');
+  expect(description(append(sameLength))).toBe('操作を 1 件追加');
+  expect(description(undo(sameLength))).toBe('操作を 1 件取り消し');
+  expect(description(open(saved.book))).toBe('版を追加');
+});
+
+it('counts later input independently of the creation, fork, replacement, insertion or restoration itself', () => {
+  const initial = open(valueOf(createRouteBook(deck, opening, catalog)));
+  const first = append(initial);
+  const child = fork(first);
+  function edit(editor: BookEditor, kind: 'replace' | 'insertBefore') {
+    const pending = valueOf(startActionEdit(editor, 0, kind));
+    const replacement = commitMoveDraft(pending.session, manual(pending.session, [{ ...pay, amount: 200 }]));
+    if (replacement.kind !== 'complete') throw Error(replacement.kind);
+    return open(valueOf(publishActionEdit(editor.book, valueOf(prepareActionEdit(pending, replacement.session)))));
+  }
+  const corrected = edit(first, 'replace');
+  const inserted = edit(corrected, 'insertBefore');
+  const restored = open(valueOf(restoreBookRevision(inserted.book, first.ref)));
+  for (const [editor, text] of [[initial, 'ルートを作成'], [child, '枝を作成'],
+    [corrected, '1 番目の操作を訂正'], [inserted, '1 番目の操作の前に挿入'],
+    [restored, '版「1」を復元']] as const) {
+    expect(description(editor)).toBe(text);
+    const added = append(editor);
+    expect(added.ref).toEqual(editor.ref);
+    expect(description(added)).toBe(text + '、操作を 1 件追加');
+    expect(description(undo(added))).toBe(text);
+  }
+});
+
+it('counts only the new actions recorded after the repair prefix, including the first one', () => {
+  const { blocked } = makeBlocked();
+  const repaired = append(blocked);
+  expect(read(repaired).change.kind).toBe('repair');
+  const text = '確かめ直しが必要な操作の前から再開';
+  expect(description(repaired)).toBe(text + '、操作を 1 件追加');
+  const two = append(repaired);
+  expect(description(two)).toBe(text + '、操作を 2 件追加');
+  const prefix = undo(undo(two));
+  expect(prefix.ref).toEqual(repaired.ref);
+  expect(description(prefix)).toBe(text);
 });

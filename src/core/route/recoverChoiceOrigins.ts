@@ -14,12 +14,18 @@ import { readNodePath, checkRootOpening, readBranchPath } from './readBranchPath
 import { includeArchiveEvidence, replayPath } from './replayBranch';
 import { bindRecordedChoice } from './checkChoiceBindings';
 
+function needsChoiceOrigins(choice: RecordedChoice) {
+  if (!('cards' in choice)) return false;
+  const deck = choice.fromDeck ?? choice.rejudgmentFromDeck;
+  return !deck || (Array.isArray(deck) && deck.includes(null)
+    && !choice.fromHand && !choice.rejudgmentFromHand);
+}
+
 /** 複数領域の旧記録は、当時の定義と経路で選んだ時点の所在を引き継ぐ。 */
 export function recoverChoiceOrigins(archive: ReadArchive, branch: Branch, node: ExecutableNode,
   sourceId: NodeId, catalog: Catalog, rejudging = false):
   { executable: ExecutableNode; checkOrigin?: ObserveChoice } {
-  if (!node.clauses.some(clause => clause.choices.some(choice =>
-    'cards' in choice && !choice.fromDeck && !choice.rejudgmentFromDeck))) {
+  if (!node.clauses.some(clause => clause.choices.some(needsChoiceOrigins))) {
     return { executable: node };
   }
   const path = readNodePath(archive, sourceId, []);
@@ -58,11 +64,20 @@ function recoverAtChoicePoint(archive: ReadArchive, branch: Branch, node: Execut
       const choice = clause?.choices[position];
       if (!choice || !uncertain.has(choice)) return;
       const choices = [...clause.choices];
-      const key = usesResponseRules(node.versions.evaluator) ? 'fromDeck' : 'rejudgmentFromDeck';
-      choices[position] = { ...choice, [key]: resolved.fromDeck };
+      choices[position] = retainOrigins(node, choice, resolved);
       clauses[index] = { ...clause, choices };
     });
   return { ...node, clauses };
+}
+
+function retainOrigins(node: ExecutableNode, choice: RecordedChoice,
+  resolved: Extract<RecordedChoice, { cards: readonly unknown[] }>) {
+  const current = usesResponseRules(node.versions.evaluator);
+  const deck = current ? 'fromDeck' : 'rejudgmentFromDeck';
+  const hand = current ? 'fromHand' : 'rejudgmentFromHand';
+  const hasNonDeck = Array.isArray(resolved.fromDeck) && resolved.fromDeck.includes(null);
+  return { ...choice, [deck]: resolved.fromDeck,
+    ...(hasNonDeck && resolved.fromHand && { [hand]: resolved.fromHand }) };
 }
 
 /** 解決手順の版一覧が空でも、選択元は発動したリンクの版と節の補助定義で決める。 */
@@ -78,7 +93,7 @@ function preparePinnedOrigins(node: ExecutableNode, pinned: ExecutableNode,
     const entry = before?.clauses.find(row => row.key === original.clauseKey);
     const current = after?.clauses.find(row => row.key === original.clauseKey);
     const choices = clause.choices.map((choice, position) => {
-      if (!('cards' in choice) || choice.fromDeck || choice.rejudgmentFromDeck) return choice;
+      if (!('cards' in choice) || !needsChoiceOrigins(choice)) return choice;
       const source = original.choices[position];
       if (source?.kind !== choice.kind || source.choiceKey !== choice.choiceKey
         || source.cards.length !== choice.cards.length
@@ -86,15 +101,14 @@ function preparePinnedOrigins(node: ExecutableNode, pinned: ExecutableNode,
       const prior = entry?.choices.find(row => row.key === choice.choiceKey);
       const selector = prior && 'minimum' in prior ? prior.selector : undefined;
       const next = current?.choices.find(row => row.key === choice.choiceKey);
-      const mixed = selector?.zones.includes('deck')
+      const mixed = selector && (selector.zones.includes('deck') || selector.zones.includes('hand'))
         && (selector.zones.length > 1 || selector.side === 'either');
       if (selector && !mixed && before === after) return choice;
-      if (selector && !selector.zones.includes('deck') && next && 'minimum' in next
-        && !next.selector.zones.includes('deck')) return choice;
+      if (selector && next && 'minimum' in next && ![...selector.zones, ...next.selector.zones]
+        .some(zone => zone === 'deck' || zone === 'hand')) return choice;
       const origin = resolveChoiceDeckOrigin(undefined, source, original, pinned.actor, entry);
       if (origin.ok) {
-        const key = usesResponseRules(node.versions.evaluator) ? 'fromDeck' : 'rejudgmentFromDeck';
-        return 'fromDeck' in origin.choice ? { ...choice, [key]: origin.choice.fromDeck } : choice;
+        return 'cards' in origin.choice ? retainOrigins(node, choice, origin.choice) : choice;
       }
       uncertain.set(choice, { ...origin, diagnostic: { ...origin.diagnostic, nodeId: node.id,
         clauseKey: clause.clauseKey, path: ['clauses', index, 'choices', position] } });
