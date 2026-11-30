@@ -8,11 +8,14 @@ import type { LinkResolution } from './chain';
 import type { ClauseOutcome, ExecutableNode } from './history';
 import { advanceLifecycle } from './advanceLifecycle';
 import { finishLifecycle } from './finishLifecycle';
+import type { ObserveChoice } from './activationTargets';
 import { applyClauses } from './applyClauses';
 import type { SharedFieldPins } from './bindFieldEntries';
 import { applyPremises, hasRecordedInstance } from './applyPremises';
 import { describeNegation, failNode } from './historyMessages';
 import { nameDiagnosticCard } from '../judgment/nameDiagnosticCard';
+import { checkRecordedHandPlacement } from './handActivationPlacement';
+import { hasUnverifiedResolution } from './trapHandMethod';
 
 /** 当時の判定に上書きせず、解決結果と再判定を呼び出し元へ返す。 */
 type AppliedNode = {
@@ -34,7 +37,8 @@ export type NodeResult = (OperationFailure & { judgment: Judgment }) | AppliedNo
  * 前提・選択・操作・応答の機会は、一手のすべてが整合した場合だけ確定する。
  */
 function reduceNode(state: GameState, node: ExecutableNode, catalog: Catalog,
-  intent: 'commit' | 'replay' | 'rejudge', shared?: SharedFieldPins, getName?: CardNameResolver):
+  intent: 'commit' | 'replay' | 'rejudge', shared?: SharedFieldPins, getName?: CardNameResolver,
+  observe?: ObserveChoice):
   OperationFailure | AppliedNode {
   const history = state.history ?? [];
   if (node.parentId !== (history.at(-1)?.nodeId ?? null)
@@ -51,10 +55,20 @@ function reduceNode(state: GameState, node: ExecutableNode, catalog: Catalog,
       || entry.turn === undefined || entry.turn === state.turn) };
   const premiseFailure = applyPremises(draft, node, catalog);
   if (premiseFailure) return premiseFailure;
-  const resolution = advanceLifecycle(draft, node);
+  const resolution = advanceLifecycle(draft, node, catalog);
   if (typeof resolution === 'object') return resolution;
-  const reduced = applyClauses(draft, node, catalog, resolution, intent, shared, getName);
+  const reduced = applyClauses(draft, node, catalog, resolution, intent, shared, getName, observe);
+  const placement = checkRecordedHandPlacement(draft, node, catalog);
+  if (placement && !reduced.ok && reduced.status === '条件を満たさない') {
+    const diagnostic = nameDiagnosticCard(reduced.diagnostic, draft, catalog, getName);
+    return { ...reduced, diagnostic };
+  }
+  if (placement && placement.status !== '情報不足') return placement;
   if (!reduced.ok) return reduced;
+  if (placement && (!reduced.judgment || reduced.judgment.status === '合法')) {
+    reduced.judgment = { origin: 'recomputed', scope: 'condition', status: placement.status,
+      finding: { ...placement.diagnostic, nodeId: node.id }, evidenceIds: [] };
+  }
   const point = node.lifecycle;
   const { activationChoices, permissionSource, ...applied } = reduced;
   const finishFailure = finishLifecycle(reduced.value, node, catalog, activationChoices,
@@ -73,7 +87,9 @@ function reduceNode(state: GameState, node: ExecutableNode, catalog: Catalog,
     ...(point.kind === 'activate' && { linkId: point.link.id }),
     ...(point.kind === 'activate' && { chainId: point.link.chainId }),
     ...(point.kind === 'closeChain' && { chainId: point.chainId }) };
-  return { ...applied, value: { ...reduced.value, history: [...history, step] },
+  const unverified = hasUnverifiedResolution(state, node, catalog, resolution, reduced.judgment);
+  return { ...applied, value: { ...reduced.value, history: [...history, step],
+    ...(unverified && { unverifiedResolution: node.id }) },
     ...(resolution && { resolution }),
     ...(point.kind === 'resolve' && resolution && resolution !== 'normal'
       && { negation: describeNegation(resolution, node.id, point.linkId) }) };
@@ -89,11 +105,11 @@ export function applyNode(state: GameState, node: ExecutableNode, catalog: Catal
 /** 選択の共通部分を確定し直すときは、その時点で参照した登場時の効果を使う。 */
 export function evaluateNode(state: GameState, node: ExecutableNode, catalog: Catalog,
   intent: 'commit' | 'replay' | 'rejudge', shared?: SharedFieldPins,
-  getName?: CardNameResolver): NodeResult {
+  getName?: CardNameResolver, observe?: ObserveChoice): NodeResult {
   if (intent !== 'replay') {
     node = { ...node, versions: { ...node.versions, evaluator: CURRENT_EVALUATOR_VERSION } };
   }
-  const result = reduceNode(state, node, catalog, intent, shared, getName);
+  const result = reduceNode(state, node, catalog, intent, shared, getName, observe);
   if (result.ok) {
     if (!result.judgment) return result;
     const finding = nameDiagnosticCard(result.judgment.finding, result.value, catalog, getName);
@@ -103,7 +119,9 @@ export function evaluateNode(state: GameState, node: ExecutableNode, catalog: Ca
   const diagnostic = nameDiagnosticCard(result.diagnostic, state, catalog, getName);
   let scope: Judgment['scope'] = diagnostic.clauseKey || diagnostic.code === 'definition-missing'
     ? 'clause' : 'invariant';
-  if (diagnostic.code === 'activation-condition-unmet') scope = 'condition';
+  if (['activation-condition-unmet', 'activation-source-face-down', 'hand-activation-placement',
+    'trap-hand-method-excluded', 'trap-hand-method-unknown']
+    .includes(diagnostic.code)) scope = 'condition';
   return { ...result, diagnostic, judgment: { origin: 'recomputed', status, scope,
     finding: diagnostic, evidenceIds: [] } };
 }

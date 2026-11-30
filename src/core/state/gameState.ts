@@ -46,6 +46,8 @@ export interface GameState {
   identitySources?: readonly CardInstance[];
   /** 場を離れた個体の古い参照が、再登場した個体を指さないようにする。 */
   retiredOccurrences?: readonly OccurrenceId[];
+  /** 手順の処理中だけ保持する選択。手順を確定した盤面には残さない。 */
+  boundChoiceInstances?: readonly InstanceId[];
   reserved: readonly InstanceId[];
   chain: ChainState | null;
   window: ResponseWindow | null;
@@ -62,4 +64,6 @@ export interface GameState {
   departedNegatedOccurrences?: readonly OccurrenceId[];
   assumptions: readonly string[];
   manualNodeIds: readonly NodeId[];
+  /** 解決した効果の詳細が不明なら、発動元が場を離れても外部の許可を排除できない。 */
+  unverifiedResolution?: NodeId;
 }

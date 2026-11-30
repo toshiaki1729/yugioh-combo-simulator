@@ -12,8 +12,8 @@ import { valueOf } from './core/helpers/branchRoute';
 import { catalog, db, scene } from './moves/scene';
 import {
   acceptWithKeyboard, answerWithKeyboard, button, chooseRadio, getBoard, getChainRows, getLegend,
-  getMoveSummaries, getProblem, getRoute, getRouteStatus, getZoneRows, tabToField, tabUntil,
-  writeNotes,
+  getMoveSummaries, getProblem, getRoute, getRouteStatus, getZoneRows, tabToCandidates, tabToField,
+  tabUntil, writeNotes,
 } from './routeScreen';
 
 // 作った展開から、展開の入力だけを描く。名前の検索には小さなカードデータを使う。
@@ -53,6 +53,11 @@ function getPreviewRows(heading: string) {
   return [...zone.querySelectorAll(':scope > ul > li')].map(row => row.textContent);
 }
 
+function getOptionTexts() {
+  return [...document.querySelectorAll('.MoveForm-step .MoveForm-option')]
+    .map(row => row.textContent);
+}
+
 function getMoveLabels() {
   return [...document.querySelectorAll('.MoveList .MoveNodes-labels')].map(row => row.textContent);
 }
@@ -76,10 +81,11 @@ async function startManual(user: UserEvent, kind: string, source: string, label 
   await answerWithKeyboard(user, source);
 }
 
-// 名前で探す欄にフォーカスがある問いでは、Tab で候補の一覧に移ってから選ぶ。
+// 名前で探す欄にフォーカスがある問いでは、Tab で候補の一覧に移ってから選ぶ。候補が多い問いでは、
+// 間にある絞り込みの欄も Tab で越える。
 async function answerAfterSearch(user: UserEvent, label: string) {
   expect(getRoute().getByRole('searchbox', { name: 'カード名で探す' })).toHaveFocus();
-  await user.tab();
+  await tabToCandidates(user);
   await answerWithKeyboard(user, label);
 }
 
@@ -115,7 +121,7 @@ async function activateBaseCard(user: UserEvent) {
   expect(getRoute().getByText('出典を選ぶ（任意・1 件）')).toBeVisible();
   await writeNotes(user, '上級を捨てて発動しました。', 'カードの本文を確認しました。');
   await commitWithKeyboard(user);
-  expect(getMoveSummaries()).toEqual(['上級を捨てました。']);
+  expect(getMoveSummaries()).toEqual(['上級の効果を発動しました。']);
   expect(getMoveLabels()).toEqual(['手動処理']);
   expect(getChainRows()).toEqual(['チェーン 1: 上級の①の効果']);
   expect(getZoneRows('墓地')).toEqual(['上級']);
@@ -137,7 +143,6 @@ async function resolveBaseCard(user: UserEvent) {
   expect(getRoute().getByText('チェーン 1: 上級の①の効果を解決します')).toBeVisible();
   await answerWithKeyboard(user, 'カードを移動する');
   await answerWithKeyboard(user, '手札に加える');
-  await answerWithKeyboard(user, '効果');
   expect(getLegend()).toBe('手札に加えるカードを選んでください');
   await answerAfterSearch(user, '振り子カード名で指定');
   expect(getOperations()).toEqual(['手札に加える: 振り子（デッキ → 手札）']);
@@ -175,20 +180,22 @@ it('records a base card’s effect by manual processing, then continues with a d
     await user.keyboard('{Enter}');
     const landing = within(getRoute().getByRole('heading', { name: '着地点' }).parentElement!);
     expect(landing.getByText('手動処理を含む')).toBeVisible();
+    // エクストラデッキの 6 枚は裏側のまま。着地点には枚数だけを出し、「なし」とは出さない。
+    expect(getZoneRows('エクストラデッキ', landing)).toEqual(['裏側 6 枚']);
   }, KEYBOARD_TEST_TIMEOUT);
 
 it('records a specified and an unknown draw by manual processing (S14)', async () => {
   const user = userEvent.setup();
   render(<Harness session={scene(undefined, [90008, 90001, 90002])} />);
   await startManual(user, 'チェーンを作らない手順として記録する', '下級手札・1 枚目');
-  await answerWithKeyboard(user, 'ドローする');
+  await answerWithKeyboard(user, '自分がドローする');
   expect(getLegend()).toBe('引いたカードの記録方法を選んでください');
   await answerWithKeyboard(user, '引いたカードを指定する');
   expect(getLegend()).toBe('引いたカードを選んでください');
   await answerWithKeyboard(user, '振り子');
-  await answerWithKeyboard(user, 'ドローする');
+  await answerWithKeyboard(user, '自分がドローする');
   await answerWithKeyboard(user, '不明のままにする');
-  expect(getOperations()).toEqual(['1 枚ドローする: 振り子', '1 枚ドローする: 不明なカード']);
+  expect(getOperations()).toEqual(['自分が 1 枚ドローする: 振り子', '自分が 1 枚ドローする: 不明なカード']);
   await finishOperations(user);
   await writeNotes(user, '2 枚ドローしました。', '本文のとおりです。');
   await commitWithKeyboard(user);
@@ -196,6 +203,24 @@ it('records a specified and an unknown draw by manual processing (S14)', async (
   expect(getMoveLabels()).toEqual(['手動処理']);
   expect(getZoneRows('手札')).toEqual(expect.arrayContaining(['振り子', '不明なカード']));
   expect(getDeckCount()).toMatch(/^残り 1 枚/u);
+});
+
+it('chooses the opponent as the drawing player by keyboard and announces the recorded move', async () => {
+  const user = userEvent.setup();
+  render(<Harness session={scene()} />);
+  await startManual(user, 'チェーンを作らない手順として記録する', '下級手札・1 枚目');
+  const option = getRoute().getByRole('radio', { name: '相手がドローする' });
+  expect(option).not.toBeChecked();
+  await chooseRadio(user, '相手がドローする');
+  expect(option).toBeChecked();
+  expect(option).toHaveFocus();
+  await tabUntil(user, '次へ');
+  await user.keyboard('{Enter}');
+  expect(getOperations()).toHaveLength(1);
+  await finishOperations(user);
+  await writeNotes(user, '相手が 1 枚引きました。', '本文のとおりです。');
+  await commitWithKeyboard(user);
+  expect(getMoveSummaries()).toEqual(['相手が 1 枚ドローしました。']);
 });
 
 it('refuses a 「使わない」 card and a second Normal Summon, and removes the last operation',
@@ -223,9 +248,9 @@ it('refuses a 「使わない」 card and a second Normal Summon, and removes th
     await answerAfterSearch(user, '下級手札');
     await acceptWithKeyboard(user);
     await answerWithKeyboard(user, 'モンスターゾーン 2');
-    await answerWithKeyboard(user, '表側');
+    await answerWithKeyboard(user, '表側攻撃表示');
     expect(getProblem()).not.toBe('');
-    expect(getLegend()).toBe('表側か裏側かを選んでください');
+    expect(getLegend()).toBe('表示形式を選んでください');
     expect(getZoneRows('モンスターゾーン')).toEqual([]);
     await tabUntil(user, 'やめる', true);
     await user.keyboard('{Enter}');
@@ -245,8 +270,8 @@ async function summonByHand(user: UserEvent, card: string, slot: string) {
   expect(getLegend()).toMatch(/^リリースするモンスターを 0〜\d+ 体選んでください$/u);
   await acceptWithKeyboard(user);
   await answerWithKeyboard(user, slot);
-  expect(getLegend()).toBe('表側か裏側かを選んでください');
-  await answerWithKeyboard(user, '表側');
+  expect(getLegend()).toBe('表示形式を選んでください');
+  await answerWithKeyboard(user, '表側攻撃表示');
 }
 
 // メイン 40 枚のうち、下級 3 枚と魔法 1 枚だけを登録した部分登録のデッキ。初手は下級 1 枚と「その他」4 枚。
@@ -272,11 +297,11 @@ it('groups the manual operand candidates by zone and collapses the 「その他�
     group.querySelector('.MoveForm-groupHeading')!.textContent,
     [...group.querySelectorAll('label')].map(label => label.textContent)]);
   expect(groups).toEqual([
-    ['手札', ['下級手札', 'その他手札・4 枚']],
+    ['手札', ['下級手札', 'その他（4 枚）手札']],
     ['デッキ', ['下級カード名で指定', '魔法カード名で指定', '下級デッキ・1 枚目', '下級デッキ・2 枚目',
-      '魔法デッキ', 'その他デッキ・32 枚']],
+      '魔法デッキ', 'その他（32 枚）デッキ']],
   ]);
-  await answerAfterSearch(user, 'その他手札');
+  await answerAfterSearch(user, 'その他（4 枚）手札');
   expect(getOperations()).toEqual(['コスト 捨てる: その他（手札 → 墓地）']);
   await finishOperations(user);
   await writeNotes(user, '手札を 1 枚捨てました。', '本文のとおりです。');
@@ -284,3 +309,51 @@ it('groups the manual operand candidates by zone and collapses the 「その他�
   expect(getZoneRows('墓地')).toEqual(['その他']);
   expect(getZoneRows('手札')).toEqual(['下級', 'その他', 'その他', 'その他']);
 });
+
+// 不明のドローの後は、区別できないデッキのカードを枚数付きの 1 行にまとめる（1 つだけ選ぶ問い）。
+// 候補の多い問いには絞り込みの欄が付き、キーボードだけで「その他」を 2 枚選んで進められる。
+it('groups the unknown deck cards after an unknown draw and filters a long list by keyboard',
+  async () => {
+    const user = userEvent.setup();
+    render(<Harness session={partialScene()} />);
+    await startManual(user, 'チェーンを作らない手順として記録する', '下級手札');
+    await answerWithKeyboard(user, '自分がドローする');
+    await answerWithKeyboard(user, '不明のままにする');
+    await answerWithKeyboard(user, 'カードを移動する');
+    await answerWithKeyboard(user, '墓地へ送る');
+    await answerWithKeyboard(user, '効果');
+    expect(getLegend()).toBe('墓地へ送るカードを選んでください');
+    const unknownRows = getOptionTexts().filter(text => text.startsWith('不明なカード'));
+    expect(unknownRows).toEqual(['不明なカード手札', '不明なカード（34 枚）デッキ']);
+    await answerAfterSearch(user, '不明なカード（34 枚）デッキ');
+    await answerWithKeyboard(user, '墓地');
+    expect(getOperations()).toEqual(['自分が 1 枚ドローする: 不明なカード',
+      '墓地へ送る: 不明なカード（デッキ → 墓地）']);
+    await answerWithKeyboard(user, '召喚する');
+    await answerWithKeyboard(user, '通常召喚');
+    await answerAfterSearch(user, '下級手札');
+    expect(getLegend()).toMatch(/^リリースするモンスターを 0〜\d+ 体選んでください$/u);
+    // 段の始めは絞り込みの欄にフォーカスがある。
+    const filter = getRoute().getByRole('searchbox', { name: '候補を絞り込む（カード名・ゾーン）' });
+    expect(filter).toHaveFocus();
+    await user.keyboard('その他');
+    expect(getRoute().getByText(/^\d+ 件中 4 件を表示しています$/u)).toBeVisible();
+    expect(getOptionTexts()).toEqual(['その他手札・1 枚目', 'その他手札・2 枚目', 'その他手札・3 枚目',
+      'その他手札・4 枚目']);
+    await tabToCandidates(user);
+    await user.keyboard(' ');
+    await user.tab();
+    await user.keyboard(' ');
+    expect(getRoute().getAllByRole('checkbox', { checked: true })).toHaveLength(2);
+    await tabUntil(user, '次へ');
+    await user.keyboard('{Enter}');
+    expect(getProblem()).toBe('');
+    expect(getLegend()).toBe('下級を置くゾーンを選んでください');
+    // 戻ると、選んだ 2 枚が残り、絞り込みの欄は空に戻る。
+    await tabUntil(user, '戻る');
+    await user.keyboard('{Enter}');
+    expect(getRoute().getAllByRole('checkbox', { checked: true }).map(box =>
+      box.closest('label')!.textContent)).toEqual(['その他手札・1 枚目', 'その他手札・2 枚目']);
+    expect(getRoute().getByRole('searchbox', { name: '候補を絞り込む（カード名・ゾーン）' }))
+      .toHaveValue('');
+  }, KEYBOARD_TEST_TIMEOUT);

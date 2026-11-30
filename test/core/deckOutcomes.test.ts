@@ -809,3 +809,33 @@ it('rejects impossible candidate sets, reused result IDs and malformed shuffle i
   expect(applyOperations(state, [{ kind: 'negateEffect', linkId: 'link:missing' }], context))
     .toMatchObject({ ok: false, diagnostic: { code: 'pending-link-missing' } });
 });
+
+it('draws two fresh opponent hand cards from an unregistered deck and rejects duplicate results', () => {
+  const state = open([nameA, nameB]);
+  const first = unknown('instance:opponent-first', []);
+  const second = unknown('instance:opponent-second', []);
+  const operation = { kind: 'draw', player: 'opponent', results: [first, second] } as const;
+  const next = apply(state, operation);
+  expect(next.players.opponent.remainingDeckCount).toBeNull();
+  expect(next.cards.slice(-2).map(card => [card.instanceId, card.owner, card.identity, card.location]))
+    .toEqual(['instance:opponent-first', 'instance:opponent-second'].map(id => [id, 'opponent',
+      { kind: 'anonymous', attributes: {} }, { zone: 'hand', player: 'opponent' }]));
+  expectFailure(next, [operation], 'result-id-used');
+  expectFailure(state, [{ ...operation, results: [first, first] }], 'result-id-used');
+  expectFailure(state, [{ ...operation, player: 'self' }], 'deck-outcome-invalid');
+});
+
+it('keeps a returned card possible in an unknown-size deck after an opponent draw', () => {
+  const state = open([nameA, nameB]);
+  const returned = state.cards.find(card => card.location.zone === 'hand')!;
+  const moved = apply(state, { kind: 'move', card: returned, reason: 'place', cause: 'effect',
+    to: { zone: 'deck', player: 'opponent' } });
+  const observed = apply(moved, { kind: 'draw', player: 'opponent',
+    results: [unknown('instance:opponent-draw', [])] });
+  const card = observed.cards.find(card => card.instanceId === 'instance:opponent-draw')!;
+  expect(card.location).toEqual({ zone: 'hand', player: 'opponent' });
+  expect(card.possibleInstances!.actual).toContain(returned.instanceId);
+  expect(card.possibleInstances!.actual).toHaveLength(2);
+  expect(queryDeckPresence(observed, filler, catalog, 'opponent', 'self').presence).toBe('undetermined');
+  expect(observed.players.opponent.remainingDeckCount).toBeNull();
+});

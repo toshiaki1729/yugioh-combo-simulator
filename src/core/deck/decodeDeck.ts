@@ -8,7 +8,7 @@ import { handUse } from '../decoding/vocabulary';
 import { decodeCardAttributes, decodeCardInstance } from '../state/decodeCards';
 import type { DeckReference, DeckRegistration, DeckVersion, Opening } from './deck';
 
-const DEFAULT_COPY_LIMIT = 3;
+import { DEFAULT_COPY_LIMIT } from './deck';
 const sections = ['main', 'extra', 'side'] as const;
 
 function deckSections<T>(decode: Decoder<T>) {

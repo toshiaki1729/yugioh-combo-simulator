@@ -1,5 +1,6 @@
 import type { ChainLink, LocatedCard } from '../../core';
-import { getBoardCardName, isCardActivationLink, type RouteSession } from '../../moves';
+import { isCardActivationLink, type RouteSession } from '../../moves';
+import { nameRouteCard } from './cardNames';
 import { routeScreenMessages as messages } from './routeScreenMessages';
 
 /** チェーンの 1 行。status は解決済みなどの状態で、まだ解決していなければ空。 */
@@ -11,7 +12,7 @@ export interface ChainRow {
 
 function getSourceName(session: RouteSession, source: LocatedCard) {
   const card = session.state.cards.find(row => row.instanceId === source.instanceId);
-  return card ? getBoardCardName(session, card.identity) : '';
+  return card ? nameRouteCard(session, card) : '';
 }
 
 /**

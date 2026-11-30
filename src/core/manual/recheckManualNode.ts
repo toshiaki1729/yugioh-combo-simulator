@@ -1,6 +1,7 @@
 import type { Catalog, Condition } from '../catalog/definitions';
 import { findCurrentDefinitions } from '../operations/effectPlacement';
 import type { ExecutableNode } from '../history/history';
+import { findRecordedActivation } from '../history/bindingReferences';
 import type { NodeId } from '../identifiers';
 import type { ManualClause } from './manual';
 import { isPlayerDescribed } from './playerDescribed';
@@ -12,12 +13,7 @@ function readLegacyClause(node: ExecutableNode, path: readonly ExecutableNode[])
   if (phase === 'turnEnd' || phase === 'chainClose') return [];
   const pinned = node.versions.definitions;
   const point = node.lifecycle;
-  let main = point.kind === 'activate' ? point.link.effect : undefined;
-  if (point.kind === 'resolve' && !effect) {
-    const activation = path.find(({ lifecycle }) => lifecycle.kind === 'activate'
-      && lifecycle.link.chainId === point.chainId && lifecycle.link.id === point.linkId)?.lifecycle;
-    if (activation?.kind === 'activate') main = activation.link.effect;
-  }
+  const main = findRecordedActivation(node, path)?.effect;
   const procedure = point.kind === 'procedure' && pinned.length === 1
     && pinned[0].domain === 'procedure' ? pinned[0] : undefined;
   const reference = effect ?? main ?? procedure;
@@ -45,7 +41,8 @@ export function recheckManualNode(node: ExecutableNode, catalog: Catalog,
     if (condition.kind === 'all' || condition.kind === 'any') {
       return condition.conditions.every(canCheck);
     }
-    return condition.kind === 'present' || condition.kind === 'absent';
+    return condition.kind === 'present' || condition.kind === 'absent'
+      || condition.kind === 'outsideDamageStep';
   }
   const revisions = permission ? findCurrentDefinitions(catalog, permission) : [];
   const grant = revisions.length === 1 ? revisions[0] : undefined;

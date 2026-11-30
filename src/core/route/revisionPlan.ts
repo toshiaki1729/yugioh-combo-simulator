@@ -1,9 +1,12 @@
+import { readArchive } from '../archive/readArchive';
+import { replayBeforeChoice } from './recoverChoiceOrigins';
 import type { RouteArchive } from '../archive/archive';
 import { branchKey } from '../archive/decodeIndex';
 import { collectRouteNodes } from '../archive/createRouteArchive';
 import { fail } from '../decoding/messages';
 import type { ExecutableNode } from '../history/history';
 import type { NodeId } from '../identifiers';
+import type { Catalog } from '../catalog/definitions';
 import type { Branch, ForkPoint } from './route';
 import { failRoute } from './routeMessages';
 import { restoreBranchNotes } from './readBranchPath';
@@ -36,7 +39,8 @@ function reviseFork(fork: ForkPoint | null, { ids, sources }: RevisionReferences
 }
 
 /** 現行の枝と選択の照合元から必要な子孫を集める。旧版だけが使う手順は再確認しない。 */
-export function planRevision(archive: RouteArchive, edit: StepCorrection, revision: string) {
+export function planRevision(archive: RouteArchive, edit: StepCorrection, revision: string,
+  catalog: Catalog) {
   const collected = collectRouteNodes(archive.nodes, archive.branches);
   if (!collected.ok) return collected;
   const nodes = new Map([...collected.value].map(([id, record]) => [id, record.executable]));
@@ -58,7 +62,11 @@ export function planRevision(archive: RouteArchive, edit: StepCorrection, revisi
     return fail('duplicate-id', ['edit', 'node', 'id'], edit.node.id);
   }
   occupied.add(edit.node.id);
-  const scope = collectEditScope(nodes, current, original, edit);
+  let read: ReturnType<typeof readArchive>;
+  const scope = collectEditScope(nodes, current, original, edit, catalog, id => {
+    read ??= readArchive(archive);
+    return read.ok ? replayBeforeChoice(read.value, id, catalog) : undefined;
+  });
   if (!scope.ok) return scope;
   const { updates, subtree, sources } = scope.value;
   const affected = branches.filter(branch => subtree.has(branch.tip));

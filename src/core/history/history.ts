@@ -38,7 +38,14 @@ export type LifecyclePoint =
       triggerOrder?: readonly OrderedTrigger[] };
 
 /** 新しい手順に記録する判定器の版。 */
-export const CURRENT_EVALUATOR_VERSION = '5';
+export const CURRENT_EVALUATOR_VERSION = '6';
+
+const responseRuleVersion = 6;
+
+/** 応答の機会とデッキの残りを照合する版。 */
+export function usesResponseRules(version: string) {
+  return Number(version) >= responseRuleVersion;
+}
 
 /** 旧版で記録した魔法の手札発動とセット時の公開範囲を再生する。 */
 export function usesLegacySpellRules(version: string) {
@@ -60,7 +67,7 @@ export interface FieldEntryRecord {
   capability: 'restriction' | 'unsupported';
 }
 
-/** 一手を再生するための入力。前提はこの手の処理に先立って導入する。 */
+/** 一手を再生するための入力。選択に結び付いた正体の仮定は、その選択の時点で導入する。 */
 export interface ExecutableNode {
   id: NodeId;
   /** 訂正を重ねても変わらない元の手順の ID。別の選択結果を試す枝には引き継がない。 */
@@ -97,7 +104,10 @@ export interface HistoricalView {
   /** 同じ先端をもう一方の視点でも保存した場合の盤面。 */
   alternateLanding?: Landing;
   /** 複数の枝が同じ先端を使うとき、盤面を共有し、注記はここに挙げた各版から読む。 */
-  landingBranches?: readonly Pick<Branch, 'id' | 'revision'>[];
+  landingBranches?: readonly (Pick<Branch, 'id' | 'revision'> & {
+    /** この版が着地点を記録した時点で、共有盤面の比較元と異なっていた場合。 */
+    baseline?: Landing['baseline'];
+  })[];
 }
 
 /** 実行用と閲覧用をそれぞれ単独で読み込める保存単位。 */

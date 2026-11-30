@@ -1,6 +1,7 @@
 import type { ExecutableNode, HistoryNode } from '../history/history';
 import type { NodeId } from '../identifiers';
 import type { ProcessingMode } from './manual';
+import { routeMessages } from '../route/routeMessages';
 import { fail } from '../decoding/messages';
 
 const labels = { 'manual-step': '手動処理', 'manual-landing': '手動処理を含む' } as const;
@@ -17,6 +18,13 @@ export function getProcessingLabels(processing: ProcessingMode, manualNodeIds: r
   if (processing.mode === 'manual') result.push(labels['manual-step']);
   if (manualNodeIds.length) result.push(labels['manual-landing']);
   return result;
+}
+
+/** 手順自身の仮定は、先端の着地点を付け外ししても手順の表示に残す。 */
+export function getMoveLabels(node: ExecutableNode, manualNodeIds: readonly NodeId[] = []) {
+  const assumptions = node.premises.flatMap(premise => premise.kind === 'assumeDeckIdentity'
+    ? [routeMessages['deck-identity-premise'](premise.cardName)] : []);
+  return [...new Set([...getProcessingLabels(node.processing, manualNodeIds), ...assumptions])];
 }
 
 /** 保存する先端の親をたどり、その経路で確定した手順を初手側から返す。 */
@@ -50,8 +58,9 @@ export function archiveManualLabels(nodes: ReadonlyMap<NodeId, HistoryNode>) {
     }
     const other = historical.labels.filter(label =>
       label !== labels['manual-step'] && label !== labels['manual-landing']);
-    const derived = getProcessingLabels(executable.processing, landing?.manualNodeIds ?? []);
-    records.push({ executable, historical: { ...historical, labels: [...other, ...derived],
+    const derived = getMoveLabels(executable, landing?.manualNodeIds);
+    records.push({ executable, historical: { ...historical,
+      labels: [...other, ...derived.filter(label => !other.includes(label))],
       ...(historical.alternateLanding && landing && { alternateLanding: {
         ...historical.alternateLanding, manualNodeIds: landing.manualNodeIds } }),
       ...(landing && { landing }) } });

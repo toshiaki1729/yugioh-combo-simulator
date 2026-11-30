@@ -365,6 +365,15 @@ function handPermissionScene(fields = {}) {
   return { catalog, board, record, permitted, provider, field, ref, occurrence, grant };
 }
 
+it('replays a deck condition on a hand-activation permission with its recorded evaluator', () => {
+  const conditions = [{ kind: 'present', selector: { side: 'actor', zones: ['deck'], konamiIds: [90003] }, minimum: 2 }];
+  const { board, permitted, catalog } = handPermissionScene({ conditions });
+  const old = { ...permitted, versions: { ...permitted.versions, evaluator: '5' } };
+  expect(applyNode(board, old, catalog, 'replay')).toMatchObject({ ok: true, judgment: { status: '合法' } });
+  expect(applyNode(board, old, catalog)).toMatchObject({ ok: false, status: '情報不足',
+    diagnostic: { code: 'permission-zone-unknown' } });
+});
+
 it('charges the permission occurrence once per duel and requires its 500 LP cost', () => {
   const policy = { key: 'allow', scope: 'occurrence', period: 'duel', limit: 1, reserveAt: 'activation', consumeOn: 'use' };
   const toll = { ...cost, key: 'toll', action: { kind: 'payLifePoints', amount: 500 } };
@@ -434,7 +443,7 @@ it('replays the same evaluator-2 Quick-Play activation bytes but requires a live
   const denied = { ok: false, diagnostic: { code: 'effect-timing-invalid' } };
   expect(applyNode(board, read(), catalog, 'commit')).toMatchObject(denied);
   const committed = applyNode(board, permitted, catalog);
-  expect(committed).toMatchObject({ ok: true, executable: { versions: { evaluator: '5' } },
+  expect(committed).toMatchObject({ ok: true, executable: { versions: { evaluator: '6' } },
     judgment: { status: '合法', evidenceIds: expect.arrayContaining(['fountain-precedent']) } });
   if (!committed.ok) throw new Error(committed.diagnostic.reason);
   const saved = valueOf(decodeExecutableNode(JSON.parse(JSON.stringify(committed.executable))));

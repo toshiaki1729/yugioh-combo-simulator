@@ -33,7 +33,9 @@ function restoreAnnotations(view: HistoricalView, landing: Landing, members: Bra
 }
 
 /** 着地点の盤面は先端と視点ごと、注記は枝の版ごとに保存する。 */
-export function archiveSharedLandings(nodes: Map<NodeId, HistoryNode>, branches: Branch[]) {
+export function archiveSharedLandings(nodes: Map<NodeId, HistoryNode>, branches: Branch[],
+  indexed?: readonly Pick<Branch, 'id' | 'revision'>[]) {
+  const existing = new Set(indexed?.map(branchKey));
   const tips = new Map<NodeId, Branch[]>();
   for (const branch of branches) {
     const members = tips.get(branch.tip) ?? [];
@@ -49,7 +51,10 @@ export function archiveSharedLandings(nodes: Map<NodeId, HistoryNode>, branches:
     if (!path.ok) return path;
     const windows = new Set(path.value.flatMap(node =>
       'opens' in node.lifecycle ? [node.lifecycle.opens.id] : []));
+    // 完成した索引を作り直す場合、記録済みの枝の着地点を別の枝にも配らない。
+    const owners = landingBranches && new Map(landingBranches.map(ref => [branchKey(ref), ref]));
     const eligible = members.filter(branch =>
+      (!owners || !existing.has(branchKey(branch)) || owners.has(branchKey(branch))) &&
       (!branch.fork || findForkIndex(path.value, branch.fork) >= 0)
       && branch.criticalWindows.every(key => windows.has(key)));
     // 旧版に元から欠けていた視点は復元できない。読み取り時の診断を残して訂正を続ける。
@@ -70,7 +75,8 @@ export function archiveSharedLandings(nodes: Map<NodeId, HistoryNode>, branches:
     }
     nodes.set(id, { ...record, historical: { ...record.historical, landing: shared,
       ...(alternateLanding && { alternateLanding: shareBoard(alternateLanding, conditions) }),
-      landingBranches: eligible.map(({ id, revision }) => ({ id, revision })) } });
+      landingBranches: eligible.map(ref =>
+        owners?.get(branchKey(ref)) ?? { id: ref.id, revision: ref.revision }) } });
   }
   const value = branches.map(branch => annotations.get(branchKey(branch)) ?? branch);
   return { ok: true, value } as const;

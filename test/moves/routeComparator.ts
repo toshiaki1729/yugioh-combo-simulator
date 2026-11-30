@@ -1,6 +1,6 @@
 /**
  * Opening instances keep the core's section/entry/copy IDs, taken from the opening before either
- * route is read. Generated node, window, chain, link, occurrence, result and restriction IDs get
+ * route is read. Generated node, window, chain, link, occurrence, introduced card, result and restriction IDs get
  * separate ordinal namespaces at their introduction. Every later reference uses the same ordinal.
  * A player-described effect identifies its activation by node ID in revision. An authored revision
  * is catalog data and compares literally, even when its text looks like a generated node ID.
@@ -23,17 +23,24 @@ import { valueOf } from '../core/helpers/branchRoute';
 function canonicalIds(opening: Opening) {
   const anchors = new Set<string>([...opening.hand.map(row => row.card), ...opening.remaining.main,
     ...opening.remaining.extra, ...opening.remaining.side].map(row => row.instanceId));
-  const kinds = ['node', 'window', 'chain', 'link', 'occurrence', 'result', 'restriction'] as const;
+  const kinds = ['node', 'window', 'chain', 'link', 'occurrence', 'introduced', 'result', 'restriction'] as const;
   type Kind = typeof kinds[number];
   const ids = new Map(kinds.map(kind => [kind, new Map<string, string>()]));
   const declarationNodes: (string | undefined)[] = [];
   function introduce(kind: Kind, id: string) {
     const map = ids.get(kind)!;
-    if (kind === 'result' && anchors.has(id)) throw Error('Result reused an opening ID: ' + id);
+    if ((kind === 'result' || kind === 'introduced') && anchors.has(id)) {
+      throw Error('Generated instance reused an opening ID: ' + id);
+    }
     if (!map.has(id)) map.set(id, kind + '#' + map.size);
   }
   function register(node: ExecutableNode) {
     introduce('node', node.id);
+    for (const premise of node.premises) {
+      if (premise.kind === 'introduce') {
+        for (const card of premise.cards) introduce('introduced', card.instanceId);
+      }
+    }
     const point = node.lifecycle;
     if ('opens' in point) introduce('window', point.opens.id);
     if (point.kind === 'activate') {
@@ -62,7 +69,7 @@ function canonicalIds(opening: Opening) {
     }
     if (parent?.kind === 'playerDescribed') {
       if (key === 'revision') return ids.get('node')!.get(value) ?? value;
-      if (key === 'effectKey') return ids.get('result')!.get(value) ?? value;
+      if (key === 'effectKey') return ids.get('introduced')!.get(value) ?? ids.get('result')!.get(value) ?? value;
     }
     if (/Key$|^revision$|^printedLabel$/.test(key) || anchors.has(value)) return value;
     if (value.startsWith('instance:slot:')) {
@@ -70,6 +77,7 @@ function canonicalIds(opening: Opening) {
       return ['slot', normalize(resultId), index, value.match(/:+$/)?.[0] ?? ''];
     }
     const prefix = value.split(':', 1)[0];
+    if (prefix === 'instance' && ids.get('introduced')!.has(value)) return ids.get('introduced')!.get(value);
     const map = ids.get(prefix === 'instance' ? 'result' : prefix as Kind);
     return map?.get(value) ?? value;
   }

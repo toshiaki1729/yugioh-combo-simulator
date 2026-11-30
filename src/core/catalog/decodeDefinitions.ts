@@ -11,7 +11,8 @@ import {
 import { decodeCardAttributes, zone } from '../state/decodeCards';
 import { decodeEvidence } from './decodeEvidence';
 import { decodeOptionLabels } from './decodeOptionLabels';
-import { decodeTiming, fieldZones } from './decodeTiming';
+import { checkTargetReferences, decodeTiming, domain, fieldZones, responseConditions }
+  from './decodeTiming';
 import type {
   CardDefinition, Catalog, ChoiceDefinition, ClauseAction, Condition, EffectClause,
   EffectDefinition, EffectReference, RestrictionDefinition, Selector, UsagePolicy,
@@ -19,8 +20,7 @@ import type {
 
 const effectFields = {
   konamiId: readPositive, effectKey: readString, revision: readString,
-  printedLabel: nullable(readString), domain: literals('monster', 'pendulum', 'spellTrap',
-    'procedure', 'granted'),
+  printedLabel: nullable(readString), domain,
 };
 /** 効果の識別子と参照する版を読む。 */
 const decodeEffectReference: Decoder<EffectReference> = object(effectFields);
@@ -30,7 +30,7 @@ const decodeSelector: Decoder<Selector> = object({
   attributes: optional(decodeCardAttributes), konamiIds: optional(array(readPositive)),
   excludedKonamiIds: optional(array(readPositive)),
   relation: optional(literals('effectSource', 'itsMaterial', 'triggerSource', 'declaredName')),
-  face: optional(face),
+  face: optional(face), forEffectNegation: optional(readBoolean),
 });
 /** 禁止する行為と例外・有効期間を読む。 */
 const decodeRestrictionDefinition: Decoder<RestrictionDefinition> = variants('action', {
@@ -52,7 +52,7 @@ const actions = {
   summon: { ...summonFields, method: summonMethod },
   attach: selected, detach: selected,
   reveal: { ...selected, recipient: relativeSide },
-  draw: { count: readPositive }, banishTop: { count: readPositive },
+  draw: { count: readPositive, recipient: relativeSide }, banishTop: { count: readPositive },
   choose: {}, shuffle: { ruleDeck: relativeSide }, declareName: {},
   negateActivation: { link: optional(literals('respondedLink')) },
   negateEffect: { link: optional(literals('respondedLink')) },
@@ -117,7 +117,9 @@ const childInputs: Decoder<unknown[]> = (input, path = []) =>
 const group = { conditions: childInputs };
 const condition = variants('kind', {}, {
   present: { ...selected, minimum: readCount },
-  absent: selected,
+  absent: selected, outsideDamageStep: {},
+  controlsNoCards: {}, targetAvailable: { clauseKey: readString, choiceKey: readString },
+  ...responseConditions,
   summoned: { ...selected, methods: array(summonMethod) },
   respondsTo: { operations: array(actionKind) }, all: group, any: group,
   unsupported: { sourceText: readString, evidenceId: readString },
@@ -202,7 +204,7 @@ const decodeEffectDefinition: Decoder<EffectDefinition> = (input, path = []) => 
       }
     }
   }
-  return result;
+  return checkTargetReferences(result.value, path) ?? result;
 };
 
 const effectIdentity = ({ konamiId, effectKey, domain, printedLabel, revision }: EffectReference) =>
@@ -210,8 +212,8 @@ const effectIdentity = ({ konamiId, effectKey, domain, printedLabel, revision }:
 const effects = uniqueArray(decodeEffectDefinition, effectIdentity, ['effectKey']);
 const card = object({
   konamiId: readPositive, name: readString, aliases: strings, attributes: decodeCardAttributes,
-  isQuickPlaySpell: optional(readBoolean), revision: readString, effects,
-  previousEffects: optional(effects),
+  isQuickPlaySpell: optional(readBoolean), isCounterTrap: optional(readBoolean),
+  revision: readString, effects, previousEffects: optional(effects),
   evidenceIds: strings,
 });
 

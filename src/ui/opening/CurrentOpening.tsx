@@ -15,6 +15,8 @@ export interface CurrentOpeningProps {
   reasonId: string | undefined;
   /** 展開の手順を入力済みなら真。「使わない」の切り替えを止め、理由を出す。 */
   isUseLocked: boolean;
+  /** 保持した前の版に手順があり、今の版の手順を取り消しても切り替えられないとき真。 */
+  isLockedByEarlierRevisions?: boolean;
   actions: OpeningActions;
 }
 
@@ -29,7 +31,8 @@ function useFocusOnNewOpening(openingId: string) {
 
 /** 記録した初手を、記録だけから表示する。今のデッキとは版の比較にだけ使う。 */
 export function CurrentOpening({
-  made, draft, getCard, canRedraw, reasonId, isUseLocked, actions,
+  made, draft, getCard, canRedraw, reasonId, isUseLocked, isLockedByEarlierRevisions = false,
+  actions,
 }: CurrentOpeningProps) {
   const lockId = useId();
   const { opening } = made;
@@ -45,7 +48,11 @@ export function CurrentOpening({
         <p className="CurrentOpening-earlier">{messages.earlierVersion}</p>
       )}
       <p>{messages.method(summary.method)}</p>
-      {isUseLocked && <p className="CurrentOpening-locked" id={lockId}>{messages.useLocked}</p>}
+      {isUseLocked && (
+        <p className="CurrentOpening-locked" id={lockId}>
+          {isLockedByEarlierRevisions ? messages.useLockedByEarlierRevisions : messages.useLocked}
+        </p>
+      )}
       <ol className="OpeningSection-rows">
         {summary.hand.map(({ label, use }, position) => (
           <li className="OpeningRow" key={position}>

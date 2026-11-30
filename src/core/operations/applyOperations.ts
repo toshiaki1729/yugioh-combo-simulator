@@ -1,5 +1,7 @@
 import type { Catalog } from '../catalog/definitions';
-import type { LinkId, NodeId, Player } from '../identifiers';
+import type { NodeId, Player } from '../identifiers';
+import { applyLinkNegation, checkDisposalOperation, findPendingDisposal }
+  from './negatedCardActivation';
 import { CURRENT_EVALUATOR_VERSION, type ClauseOutcome, type LifecyclePoint }
   from '../history/history';
 import { advanceLifecycle } from '../history/advanceLifecycle';
@@ -33,6 +35,7 @@ export interface OperationContext {
   nodeId: NodeId;
   path?: Diagnostic['path'];
   actor?: Player;
+  evaluator?: string;
   phase?: ClauseOutcome['phase'];
   activation?: Extract<LifecyclePoint, { kind: 'activate' }>;
 }
@@ -60,18 +63,6 @@ function applyDetach(state: GameState, operation: Operation<'detach'>, catalog: 
   return relocateCard(state, card, to, 'material', catalog, { actor });
 }
 
-function applyLinkNegation(
-  state: GameState, linkId: LinkId, status: 'effectNegated' | 'activationNegated',
-) {
-  const chain = state.chain;
-  const target = chain?.links.find(entry => entry.link.id === linkId);
-  if (!chain || target?.status !== 'pending') {
-    return failOperation('pending-link-missing', linkId, ['linkId']);
-  }
-  state.chain = { ...chain, links: chain.links.map(entry =>
-    entry === target ? { ...entry, status } : entry) };
-}
-
 function applyInstanceNegation(state: GameState, operation: Operation<'negateInstance'>) {
   const { kind, ...negation } = operation;
   const { occurrence, duration } = negation;
@@ -79,6 +70,9 @@ function applyInstanceNegation(state: GameState, operation: Operation<'negateIns
   if (!location || !isField(location) || location.face !== 'up'
     || location.occurrenceId !== occurrence.occurrenceId) {
     return failOperation('negation-source-missing', occurrence.instanceId, ['occurrence']);
+  }
+  if (findPendingDisposal(state, { instanceId: occurrence.instanceId, location })) {
+    return failOperation('negated-card-disposal', occurrence.instanceId, ['occurrence']);
   }
   const period = duration === 'endOfTurn' ? { turn: state.turn } : {};
   state.negatedEffects = [...state.negatedEffects, { ...negation, ...period }];
@@ -109,9 +103,11 @@ function reduceOperation(state: GameState, operation: RecordedOperation, catalog
     return failOperation('duel-ended', operation.kind);
   }
   const actor = context?.actor ?? link?.actor;
+  const disposal = checkDisposalOperation(state, operation, context?.nodeId, context?.phase);
+  if (disposal) return disposal;
   switch (operation.kind) {
     case 'shuffle': return applyShuffle(state, operation);
-    case 'draw': return applyDraw(state, operation, catalog, actor);
+    case 'draw': return applyDraw(state, operation, catalog, actor, context?.evaluator);
     case 'banishTop': return applyBanishTop(state, operation, catalog, actor);
     case 'move': return relocateCard(state, operation.card, operation.to, operation.reason, catalog,
       { ...operation, link, actor: actor ?? state.turnPlayer,
@@ -122,7 +118,8 @@ function reduceOperation(state: GameState, operation: RecordedOperation, catalog
     case 'detach': return applyDetach(state, operation, catalog, actor ?? state.turnPlayer);
     case 'reveal': return applyReveal(state, operation);
     case 'negateEffect': return applyLinkNegation(state, operation.linkId, 'effectNegated');
-    case 'negateActivation': return applyLinkNegation(state, operation.linkId, 'activationNegated');
+    case 'negateActivation': return applyLinkNegation(state, operation.linkId, 'activationNegated',
+      context?.nodeId, context?.evaluator);
     case 'negateInstance': return applyInstanceNegation(state, operation);
     case 'declareName': return applyDeclaration(state, operation, actor, context?.phase);
     case 'applyRestriction':
@@ -140,8 +137,8 @@ function reduceOperation(state: GameState, operation: RecordedOperation, catalog
 export function applyOperation(state: GameState, operation: RecordedOperation, catalog: Catalog,
   link?: ChainLink, context?: OperationFrame, before = state.cards,
   checksFieldEntry = true, entries?: FieldEntryContext) {
-  const apply = (draft: GameState) => reduceOperation(draft, operation, catalog, link, context,
-    before);
+  const apply = (draft: GameState) => reduceOperation(draft, operation, catalog, link,
+    context, before);
   const movesCard = ['summon', 'move', 'attach', 'detach', 'draw', 'banishTop'];
   if (context && checksFieldEntry && movesCard.includes(operation.kind)) {
     return applyWithFieldEntries(state, before, catalog, context.nodeId, apply, entries);
@@ -181,7 +178,7 @@ function getPreviewEffectLink(state: GameState, context: OperationContext, pendi
   const node = { id: context.nodeId, actor: context.actor ?? link.actor, lifecycle,
     versions: { evaluator: CURRENT_EVALUATOR_VERSION } };
   // 操作だけを試算した盤面では、リンクを解決済みにしない。
-  const result = advanceLifecycle(activation ? state : { ...state }, node);
+  const result = advanceLifecycle(activation ? state : { ...state }, node, context.catalog);
   if (activation) {
     if (typeof result === 'object') return result;
     if (link.effect.kind === 'playerDescribed') {
@@ -197,6 +194,7 @@ function getPreviewEffectLink(state: GameState, context: OperationContext, pendi
 /** 手順内の全操作を適用できた場合だけ、新しい盤面を返す。 */
 export function applyOperations(
   state: GameState, operations: readonly RecordedOperation[], context: OperationContext,
+  prepare?: (draft: GameState, index: number) => OperationFailure | undefined,
 ): OperationResult {
   const draft = { ...state, players: { ...state.players } };
   const operationPath = context.path ?? ['operations'];
@@ -215,7 +213,7 @@ export function applyOperations(
   const entries: FieldEntryContext = { records: [], phase: context.phase };
   let judgment;
   for (const [index, operation] of operations.entries()) {
-    const failure = checkReservedCost(draft, operation, effectLink)
+    const failure = prepare?.(draft, index) ?? checkReservedCost(draft, operation, effectLink)
       ?? applyOperation(draft, operation, context.catalog, link, context, state.cards,
         true, entries);
     const path = [...operationPath, index];

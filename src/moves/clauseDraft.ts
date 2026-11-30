@@ -3,15 +3,17 @@ import { canRecordFailure, classifyLinkResolution, describeNegation, getDeckRemo
   type ChoiceDefinition, type ClauseOutcome, type EffectClause, type InstanceId,
   type RecordedChoice, type Selector } from '../core';
 import { applyDraftAction } from './draftActions';
-import { describeDraftOptions } from './draftOptions';
-import { pickDeckCards } from './draftSearch';
-import { draftProblem, pick, pickCardName, stopDraft } from './draftQuestions';
+import { describeDraftOptions, getPlacementOption } from './draftOptions';
+import { confirmDirectSelection, pickDeckCards } from './draftSearch';
+import { draftProblem, pick, pickCardName, recordCardChoice, stopDraft } from './draftQuestions';
 import type { Walk } from './draftTypes';
-import { checkDraftSelector, listSelectorCandidates, pinEffect, type EffectFrame }
+import { listSelectorCandidates, pinEffect, type EffectFrame }
   from './effectCandidates';
 import { moveMessages } from './moveMessages';
 import { walkManualList } from './manualDraft';
 import { appendFieldEntries } from './fieldEntryDraft';
+import { prepareClauseWalk } from './choicePrefix';
+import { acceptFixedChoice } from './choiceDraft';
 
 type Outcome = 'apply' | 'skip' | 'fail' | 'partial';
 
@@ -22,7 +24,7 @@ function* readChoice(frame: EffectFrame, choice: ChoiceDefinition,
   frame.legend = { ...frame.legend, choiceKey };
   if (kind === 'option') {
     const origin = getPlacementOption(frame, choice);
-    if (origin) return { kind, choiceKey, optionKey: origin };
+    if (origin) return yield* acceptFixedChoice(frame, { kind, choiceKey, optionKey: origin });
     const rows = describeDraftOptions(frame.effect, choice);
     if (!rows.ok) return yield* stopDraft(rows.diagnostic);
     return { kind, choiceKey, optionKey: (yield* pick(frame, kind, rows.value))[0].id };
@@ -35,14 +37,24 @@ function* readChoice(frame: EffectFrame, choice: ChoiceDefinition,
     : choice.selector;
   frame.legend = { ...frame.legend, zones: selector.zones };
   if (!revealCards && selector.zones.includes('deck')) {
-    const cards = yield* pickDeckCards(frame, selector, kind, choice.minimum,
+    const selection = yield* pickDeckCards(frame, selector, kind, choice.minimum,
       choice.maximum, subjectSelector);
-    return { kind, choiceKey, cards };
+    return recordCardChoice(frame, choice, selection.cards, selection.fromDeck, selection.selected);
   }
-  const cards = isMoveCost && subjectSelector
-    ? frame.state.cards.filter(card => selector.zones.includes(card.location.zone)) : undefined;
-  let candidates = listSelectorCandidates(frame, selector, cards);
+  let candidates = listSelectorCandidates(frame, selector);
+  if (isMoveCost && subjectSelector) {
+    candidates = candidates.filter(row => selector.zones.includes(row.card.location.zone));
+  }
   let { minimum, maximum } = choice;
+  if (frame.phase === 'activation' && selector.relation === 'effectSource'
+    && minimum === 1 && maximum === 1 && frame.operations.some(op => op.kind === 'move'
+      && op.card.instanceId === frame.source.instanceId && op.reason === 'place'
+      && op.cause === 'rule' && (op.to.zone === 'spellTrap' || op.to.zone === 'fieldSpell'))) {
+    const source = candidates.find(row => row.id === frame.source.instanceId);
+    if (source && !source.diagnostic) {
+      return yield* acceptFixedChoice(frame, recordCardChoice(frame, choice, [source.id]));
+    }
+  }
   if (revealCards) {
     candidates = candidates.filter(row => revealCards.includes(row.id));
     if (status === 'apply') minimum = Math.max(minimum, revealCards.length);
@@ -50,27 +62,8 @@ function* readChoice(frame: EffectFrame, choice: ChoiceDefinition,
     maximum = Math.min(maximum, revealCards.length);
   }
   const selected = yield* pick(frame, kind, candidates, minimum, maximum);
-  return { kind, choiceKey, cards: selected.map(row => row.id) };
-}
-
-function getPlacementOption(frame: EffectFrame,
-  choice: Extract<ChoiceDefinition, { kind: 'option' }>) {
-  if (frame.phase !== 'activation') return;
-  const source = frame.state.cards.find(row => row.instanceId === frame.source.instanceId)!;
-  const options = new Map<string, boolean>();
-  for (const entry of frame.effect.clauses) {
-    if (entry.phase !== 'activation' || !entry.isMandatory || entry.capability !== 'supported'
-      || entry.whenOption?.choiceKey !== choice.key) continue;
-    const { action } = entry;
-    if (action.kind !== 'move' || action.reason !== 'place' || action.cause !== 'rule'
-      || action.selector.relation !== 'effectSource') continue;
-    const issue = checkDraftSelector(frame, action.selector, source);
-    if (issue?.status === '情報不足') return;
-    options.set(entry.whenOption.optionKey, !issue);
-  }
-  if (choice.optionKeys.some(key => !options.has(key))) return;
-  const matches = choice.optionKeys.filter(key => options.get(key));
-  if (matches.length === 1) return matches[0];
+  const confirmed = yield* confirmDirectSelection(frame, selected.map(row => row.card));
+  return recordCardChoice(frame, choice, confirmed.cards, undefined, confirmed.selected);
 }
 
 function makeLegend(frame: EffectFrame, entry: EffectClause) {
@@ -84,7 +77,7 @@ function makeLegend(frame: EffectFrame, entry: EffectClause) {
 
 function matchesDraftPresence(frame: EffectFrame, entry: EffectClause, outcome: ClauseOutcome) {
   return matchesPresence(frame.state, outcome, entry, frame.link,
-    getRespondedLink(frame.state, frame.link));
+    getRespondedLink(frame.state, frame.link), frame.step.id);
 }
 
 function* chooseStatus(frame: EffectFrame, entry: EffectClause, initial: ClauseOutcome,
@@ -161,8 +154,7 @@ function* collectClauseChoices(frame: EffectFrame, entry: EffectClause, choices:
 }
 
 function* walkClause(frame: EffectFrame, entry: EffectClause, applied: Set<string>,
-  previous: Map<string, ClauseOutcome>): Walk<ClauseOutcome> {
-  const choices: RecordedChoice[] = [];
+  previous: Map<string, ClauseOutcome>, choices: RecordedChoice[] = []): Walk<ClauseOutcome> {
   const initial = { clauseKey: entry.key, phase: frame.phase, status: 'applied', operations: [],
     choices } as const;
   const reasons = moveMessages.clauseReasons;
@@ -175,7 +167,9 @@ function* walkClause(frame: EffectFrame, entry: EffectClause, applied: Set<strin
   const gate = entry.whenOption;
   if (gate) {
     const local = entry.choices.find(choice => choice.key === gate.choiceKey);
-    if (local) choices.push(yield* readChoice(frame, local));
+    if (local && !choices.some(row => row.choiceKey === local.key)) {
+      choices.push(yield* readChoice(frame, local));
+    }
     const selected = [...frame.choices, ...choices].find(row => row.choiceKey === gate.choiceKey);
     if (selected?.kind !== 'option') {
       return yield* stopDraft(draftProblem(frame, 'draft-answer-invalid'));
@@ -212,30 +206,25 @@ function* walkClause(frame: EffectFrame, entry: EffectClause, applied: Set<strin
 /** 発動時の選択を引き継ぎ、指定の段階だけを定義順にたどる。 */
 export function* walkClauses(frame: EffectFrame, pending?: ChainState['links'][number]):
   Walk<ClauseOutcome[]> {
-  const entries = frame.effect.clauses.filter(entry => entry.phase === frame.phase);
   const resolution = pending && classifyLinkResolution(frame.state, pending);
   if (resolution && resolution !== 'normal') {
+    const entries = frame.effect.clauses.filter(entry => entry.phase === frame.phase);
     const { code, reason } = describeNegation(resolution, frame.step.id, pending!.link.id);
     return entries.map(({ key, phase }) => ({ clauseKey: key, phase, status: 'skipped',
       code, reason, choices: [], operations: [] }));
   }
-  const applied = new Set(pending?.appliedActivationClauses);
-  const previous = new Map<string, ClauseOutcome>();
-  const dependencies = new Map<string, ClauseOutcome['operations']>();
-  const outcomes: ClauseOutcome[] = [];
   const start = frame.operations.length;
+  const { entries, outcomes, applied, previous, dependencies, remember, earlierChoices } =
+    yield* prepareClauseWalk(frame, pending);
   for (const entry of entries) {
     frame.clause = { before: [], after: [], operations: [] };
     frame.legend = makeLegend(frame, entry);
     frame.preceding = dependencies.get(entry.requiresApplied ?? '') ?? [];
-    const result = yield* walkClause(frame, entry, applied, previous);
+    const result = yield* walkClause(frame, entry, applied, previous,
+      entry === entries[0] ? earlierChoices : undefined);
     outcomes.push(...frame.clause.before, result);
     appendFieldEntries(outcomes, frame.clause.after);
-    previous.set(entry.key, result);
-    if (result.status === 'applied') {
-      applied.add(entry.key);
-      dependencies.set(entry.key, [...frame.preceding, ...result.operations]);
-    }
+    remember(result);
   }
   frame.operations.splice(start, frame.operations.length - start,
     ...outcomes.flatMap(outcome => outcome.operations));

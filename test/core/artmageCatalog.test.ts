@@ -84,7 +84,8 @@ it('resolves every evidence reference and distinguishes official OCG sources fro
   const evidence = new Map(catalog.evidence.map(entry => [entry.id, entry]));
   for (const entry of catalog.evidence) {
     const url = new URL(entry.url);
-    expect(url.origin).toBe('https://www.db.yugioh-card.com');
+    expect(url.origin).toBe(entry.id === 'chain-speed-rule'
+      ? 'https://img.yugioh-card.com' : 'https://www.db.yugioh-card.com');
     for (const id of entry.derivedFrom) expect(evidence.has(id)).toBe(true);
   }
   for (const card of catalog.cards) {
@@ -565,12 +566,14 @@ it.each([
   const ref = reference(sourceId, zone === 'monster' ? 'on-summon' : 'declare-and-search');
   // 発動元の比較だけを試すため、先行リンクには発動コストのないテスト用の効果を使う。
   const flip = field.zone === 'fieldSpell' && face === 'down';
+  const conditions = zone === 'monster' && face === 'down' ? [{ kind: 'present', minimum: 1,
+    selector: { side: 'actor', zones: ['monster'], face: 'down', relation: 'effectSource' } }] : [];
   const flipClause = { key: 'flip', phase: 'activation', isMandatory: true, choices: [], evidenceId: 'qa-191',
     capability: 'supported', action: { kind: 'move', reason: 'place', cause: 'rule', to: 'fieldSpell',
       selector: { side: 'actor', zones: ['fieldSpell'], relation: 'effectSource' } } };
   const definitions = valueOf(decodeCatalog({ ...catalog, cards: catalog.cards.map(card => card.konamiId !== sourceId ? card
     : { ...card, effects: card.effects.map(effect => effect.effectKey !== ref.effectKey ? effect : {
-      ...effect, usage: [], conditions: [], clauses: flip ? [flipClause] : [], timing: { phases: ['main1'], opportunity: 'open' } }) }) }));
+      ...effect, usage: [], conditions, clauses: flip ? [flipClause] : [], timing: { phases: ['main1'], opportunity: 'open' } }) }) }));
   const first = activateEffect(placed, placed.cards[0], ref, 'field-source', flip ? [
     clause('flip', 'activation', move(placed.cards[0], { ...field, face: 'up' }, 'place', 'rule'))] : []);
   const pending = valueOf(applyNode(placed, { ...first, usageTransitions: [] }, definitions));
@@ -741,8 +744,9 @@ it('replays a two-node T13 archive pinned to negate-monster-open after the Norma
   const archive = readSaved(writeArchive(branch, { decks: [deck], openings: [opening], nodes: [saveNode(first), saveNode(second)],
     evidence: catalog.evidence }));
   const originalData = { ...data, evidence: data.evidence.filter(entry =>
-    !['supplement-16516', 'confirm-before-set'].includes(entry.id)), cards: data.cards.map(card => {
-    const { previousEffects, ...current } = card;
+    !['supplement-16516', 'confirm-before-set', 'qa-23996', 'qa-24163', 'qa-20585', 'qa-24162', 'qa-15063',
+      'qa-22086', 'qa-20586', 'qa-24226', 'chain-speed-rule'].includes(entry.id)), cards: data.cards.map(card => {
+    const { previousEffects, isCounterTrap: _subtype, ...current } = card;
     const [, pins] = originalPins.find(([id]) => id === card.konamiId)!;
     return { ...current, effects: (pins as string[][]).map(([key, version]) =>
       [...card.effects, ...previousEffects ?? []].find(effect => effect.effectKey === key && effect.revision === version)) };

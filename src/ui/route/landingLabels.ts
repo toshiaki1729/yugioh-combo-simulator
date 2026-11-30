@@ -1,12 +1,14 @@
-import type { ActiveRestriction, InstanceId, Landing } from '../../core';
-import { getBoardCardName, type RouteSession } from '../../moves';
+import { matchesRecord, type ActiveRestriction, type InstanceId, type Landing }
+  from '../../core';
+import { getBoardCardName, labelLandingUsage, type RouteSession } from '../../moves';
+import { nameRouteCard } from './cardNames';
 import { routeScreenMessages as messages } from './routeScreenMessages';
 
 type Usage = Landing['usages'][number];
 
 function nameInstance(session: RouteSession, instanceId: InstanceId) {
   const card = session.state.cards.find(entry => entry.instanceId === instanceId);
-  return card ? getBoardCardName(session, card.identity) : undefined;
+  return card ? nameRouteCard(session, card) : undefined;
 }
 
 function nameSubject(session: RouteSession, subject: Usage['subject']) {
@@ -17,11 +19,14 @@ function nameSubject(session: RouteSession, subject: Usage['subject']) {
   if (subject.scope === 'occurrence') return nameInstance(session, subject.occurrence.instanceId);
 }
 
-/** 回数を使った効果を、その回数を変えた記録の効果から名前付きで示す。 */
+/**
+ * 回数を使った効果を、その回数を変えた記録の効果から名前付きで示す。相手が使った回数（枝で相手が
+ * 発動した誘発など）には、着地点の記録が持つ使った側（labelLandingUsage）を添える。
+ */
 export function describeUsage(session: RouteSession, usage: Usage) {
-  const key = JSON.stringify(usage.subject);
+  // 記録した手順と着地点とで、主体のキーの並び順が違うことがあるため、値で照合する。
   const transition = session.nodes.flatMap(node => node.executable.usageTransitions)
-    .find(entry => JSON.stringify(entry.subject) === key);
+    .find(entry => matchesRecord(entry.subject, usage.subject));
   let label: string;
   if (transition) {
     const { konamiId, printedLabel } = transition.effect;
@@ -29,6 +34,8 @@ export function describeUsage(session: RouteSession, usage: Usage) {
   } else {
     label = messages.effectOf(nameSubject(session, usage.subject) ?? '', undefined);
   }
+  const { player, playerLabel } = labelLandingUsage(usage);
+  if (player === 'opponent') label = messages.usageOwner(label, playerLabel);
   return messages.usage(label, usage.consumed);
 }
 

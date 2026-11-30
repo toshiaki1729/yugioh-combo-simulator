@@ -1,34 +1,15 @@
-import type { Catalog, ClauseAction, EffectClause, EffectDefinition, Selector }
+import type { Catalog, ClauseAction, EffectClause, EffectDefinition }
   from '../catalog/definitions';
 import { findEffectDefinition } from '../operations/effectPlacement';
 import { matchesRecord } from '../decoding/recordEquality';
 import type { InstanceId, Player } from '../identifiers';
-import { checkSelector } from '../judgment/checkSelector';
+import { checkSelectedCard } from './selectedCard';
 import type { GameState } from '../state/gameState';
-import { matchesLocation } from '../state/locations';
-import { selectLocatedInstance } from '../operations/deckObservations';
 import type { LocatedCard } from '../state/cards';
 import type { ClauseOutcome } from './history';
 import type { ChainLink, RecordedChoice } from './chain';
-import { failOperation } from '../operations/operationMessages';
 
 type Operation = ClauseOutcome['operations'][number];
-
-/** 今の盤面で選んだ個体を照合する。素材の側は重ね先のコントローラーで決まる。 */
-function checkSelectedCard(state: GameState, selector: Selector, id: InstanceId,
-  catalog: Catalog, actor: Player, source?: LocatedCard, origin?: LocatedCard,
-  declaredName?: number, triggerSource?: LocatedCard | null) {
-  let card = state.cards.find(entry => entry.instanceId === id);
-  if (origin && (!card || !matchesLocation(card.location, origin.location)
-    || card.identity.kind === 'unresolved')) {
-    const draft = { ...state, players: { ...state.players } };
-    const issue = selectLocatedInstance(draft, origin, []);
-    if (issue) return issue;
-    card = draft.cards.find(entry => entry.instanceId === id);
-  }
-  if (!card) return failOperation('instance-not-in-origin', id);
-  return checkSelector(state, selector, card, catalog, actor, source, declaredName, triggerSource);
-}
 
 /** 宣言した選択肢、対象の個体、枚数の範囲を記録と照合する。 */
 export function checkChoiceShape(definition: EffectClause, clause: ClauseOutcome) {
@@ -48,25 +29,6 @@ export function checkChoiceShape(definition: EffectClause, clause: ClauseOutcome
   if (clause.status === 'applied' || clause.operations.length > 0) {
     const missing = definition.choices.find(choice => !seen.has(choice.key));
     if (missing) return { missingChoiceKey: missing.key };
-  }
-}
-
-/** 各節の選択時点で、その個体が指定された条件に合うか調べる。 */
-export function checkChoiceSelectors(state: GameState, definition: EffectClause,
-  clause: ClauseOutcome, catalog: Catalog, actor: Player, source?: LocatedCard,
-  declaredName?: number, triggerSource?: LocatedCard | null) {
-  for (const [index, choice] of clause.choices.entries()) {
-    if (!('cards' in choice)) continue;
-    const expected = definition.choices.find(entry => entry.key === choice.choiceKey);
-    if (!expected || !('minimum' in expected)) continue;
-    for (const [position, id] of choice.cards.entries()) {
-      const selected = clause.operations.find(op => 'card' in op && op.card.instanceId === id);
-      const origin = selected && 'card' in selected ? selected.card : undefined;
-      const issue = checkSelectedCard(state, expected.selector, id, catalog, actor, source, origin,
-        declaredName, triggerSource);
-      if (issue) return { ...issue, diagnostic: { ...issue.diagnostic,
-        path: [index, 'cards', position] } };
-    }
   }
 }
 
@@ -222,12 +184,12 @@ export function matchesRecordedAction(action: ClauseAction, operation: Operation
 /** 操作の直前の盤面で、処理する個体と発動元を照合する。 */
 export function checkActionSelector(state: GameState, action: ClauseAction, operation: Operation,
   catalog: Catalog, actor: Player, link?: ChainLink, declaredName?: number,
-  triggerSource?: LocatedCard | null) {
+  triggerSource?: LocatedCard | null, useDeckKnowledge = false) {
   const id = getOperationSubject(operation);
   if (id && 'selector' in action) {
     const origin = 'card' in operation ? operation.card : undefined;
     const failure = checkSelectedCard(state, action.selector, id, catalog, actor, link?.source,
-      origin, declaredName, triggerSource);
+      origin, declaredName, triggerSource, useDeckKnowledge && operation.kind !== 'reveal');
     if (failure) {
       let field = 'card';
       if (operation.kind === 'detach') field = 'material';

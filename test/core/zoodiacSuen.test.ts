@@ -1,6 +1,6 @@
 import { beforeAll, expect, it } from 'vitest';
 import {
-  applyNode, checkCatalogReferences, createInitialState, getArchivedLanding, projectLanding, readArchive, replayBranch,
+  applyNode, checkCatalogReferences, createInitialState, findEffectDefinition, getArchivedLanding, projectLanding, readArchive, replayBranch,
   type Branch, type ReplayedBranch, type RouteArchive,
 } from '../../src/core';
 import { unconfirmed } from '../fixtures/routes/evidence';
@@ -40,8 +40,7 @@ it('binds both catalog files and the saved route to cited card and effect defini
   }
   const unsupported = [];
   for (const ref of Object.values(effects)) {
-    const definition = catalog.cards.find(card => card.konamiId === ref.konamiId)!.effects
-      .find(effect => effect.effectKey === ref.effectKey && effect.revision === ref.revision)!;
+    const definition = findEffectDefinition(catalog, ref)!;
     expect(definition).toMatchObject(ref);
     expect(definition.evidenceIds).toContain(`card-${ref.konamiId}`);
     for (const clause of definition.clauses) {

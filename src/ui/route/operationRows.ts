@@ -53,8 +53,8 @@ function describeCardOperation(operation: Operation, names: OperationNames) {
 /** 下書きが組み立てた操作を、「捨てる: 下級（手札 → 墓地）」のような 1 行で示す。 */
 export function describeOperation(operation: Operation, names: OperationNames): string {
   switch (operation.kind) {
-    case 'draw': return messages.operation(words.draw(operation.results.length),
-      nameResults(names, operation.results), '');
+    case 'draw': return messages.operation(words.drawBy(words.players[operation.player],
+      operation.results.length), nameResults(names, operation.results), '');
     case 'banishTop': return messages.operation(words.banishTop(operation.results.length),
       nameResults(names, operation.results), '');
     case 'shuffle': case 'negateActivation': case 'negateEffect':

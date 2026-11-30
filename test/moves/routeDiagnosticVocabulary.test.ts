@@ -1,5 +1,5 @@
 import { expect, expectTypeOf, it } from 'vitest';
-import { nameDiagnosticCard, routeMessages } from '../../src/core';
+import { failAbsentDeckCard, nameDiagnosticCard, routeMessages } from '../../src/core';
 import { failNode } from '../../src/core/history/historyMessages';
 import { failDeckOperation, failOperation, failPlacement, failUnknownFact }
   from '../../src/core/operations/operationMessages';
@@ -10,6 +10,7 @@ import { scene } from './scene';
 import { checkReadableReason as checkReason } from './readableReason';
 
 const historyCodes = [
+  'deck-identity-invalid', 'hand-activation-placement', 'trap-hand-method-excluded', 'trap-hand-method-unknown',
   'description-needs-manual', 'description-processed', 'description-restriction',
   'description-placement', 'permission-condition-unmet', 'permission-condition-manual',
   'permission-zone-unknown', 'future-set-turn', 'set-slot-invalid', 'set-turn-invalid',
@@ -29,12 +30,13 @@ const historyCodes = [
   'link-activation-negated', 'link-effect-negated', 'instance-effects-negated',
 ] as const;
 const operationCodes = [
+  'deck-selection-unknown', 'deck-choice-origin-unknown', 'hand-selection-unknown', 'hand-choice-origin-unknown',
   'field-entry-unsupported', 'field-entry-record-mismatch', 'field-entry-missing',
   'restriction-violated', 'restriction-record-invalid', 'selector-fact-unknown',
   'selector-mismatch', 'reserved-summon-material', 'reserved-hand-cost', 'reserved-hand-choice',
   'replacement-mismatch', 'replacement-not-evaluated', 'layout-history-unknown',
   'placement-selector-unknown', 'card-owner-unknown', 'pending-link-missing',
-  'negation-source-missing', 'deck-size-unknown', 'deck-count-invalid', 'shuffle-order-invalid',
+  'negated-card-disposal', 'negation-source-missing', 'deck-size-unknown', 'deck-count-invalid', 'shuffle-order-invalid',
   'deck-outcome-invalid', 'result-id-used', 'observation-invalid', 'observation-missing',
   'instance-not-in-origin', 'field-slot-invalid', 'field-slot-occupied',
   'field-occurrence-invalid', 'destination-owner-mismatch', 'location-unchanged',
@@ -91,6 +93,8 @@ it('checks every route, composer, manual input and landing reason', () => {
   for (const [code, message] of Object.entries(routeMessages)) {
     if (code === 'attribute-premise') {
       checkReason({ code, reason: routeMessages[code](card.instanceId, '種類が魔法である', 'evidence:12749') });
+    } else if (code === 'deck-identity-premise') {
+      expect(routeMessages[code]('下級')).toBe('仮定:「その他」の 1 枚が下級');
     } else if (typeof message === 'function') {
       checkReason(failRoute(code as Parameters<typeof failRoute>[0], path, nodeId, 'window:12749').diagnostic);
     } else if (code === 'landing-viewer-mismatch') checkReason({ code, reason: message });
@@ -105,7 +109,7 @@ it('checks every route, composer, manual input and landing reason', () => {
   for (const [code, reason] of Object.entries({ ...moveMessages.clauseReasons, ...moveMessages.checked })) {
     checkReason({ code, reason });
   }
-  for (const reason of [moveMessages.deckSlotUnknown('その他'), moveMessages.deckAbsent('下級'),
+  for (const reason of [moveMessages.deckSlotUnknown('その他'), failAbsentDeckCard('self', 90001, '下級').diagnostic.reason,
     moveMessages.deckRegistrationHint, moveMessages.manualClause, moveMessages.landingRecordInvalid]) {
     checkReason({ code: 'move', reason });
   }

@@ -1,0 +1,540 @@
+[
+  {
+    "konamiId": 12950,
+    "effectKey": "quick-response",
+    "printedLabel": "①",
+    "domain": "monster",
+    "revision": "3",
+    "timing": {
+      "phases": [
+        "draw",
+        "standby",
+        "main1",
+        "battle",
+        "main2",
+        "end"
+      ],
+      "opportunity": "linkResponse"
+    },
+    "conditions": [
+      {
+        "kind": "unsupported",
+        "sourceText": "以下のいずれかの効果を含む魔法・罠・モンスターの効果が発動した時、このカードを手札から捨てて発動できる。その効果を無効にする。\n●デッキからカードを手札に加える効果\n●デッキからモンスターを特殊召喚する効果\n●デッキからカードを墓地へ送る効果",
+        "evidenceId": "card-12950"
+      },
+      {
+        "kind": "unsupported",
+        "sourceText": "ダメージステップには発動できません。",
+        "evidenceId": "supplement-12950"
+      }
+    ],
+    "clauses": [
+      {
+        "key": "hand-cost",
+        "phase": "activation",
+        "isMandatory": true,
+        "choices": [],
+        "capability": "supported",
+        "evidenceId": "card-12950",
+        "action": {
+          "kind": "move",
+          "selector": {
+            "side": "actor",
+            "zones": [
+              "hand"
+            ],
+            "relation": "effectSource"
+          },
+          "to": "graveyard",
+          "reason": "discard",
+          "cause": "cost"
+        }
+      },
+      {
+        "key": "identify-response-link",
+        "phase": "resolution",
+        "isMandatory": true,
+        "choices": [],
+        "evidenceId": "supplement-12950",
+        "capability": "supported",
+        "action": {
+          "kind": "checkPresence",
+          "subject": "respondedLink"
+        },
+        "sourceText": "直前のチェーンブロック1つ分の効果処理が無効化されます。"
+      },
+      {
+        "key": "response",
+        "phase": "resolution",
+        "isMandatory": true,
+        "choices": [],
+        "capability": "supported",
+        "evidenceId": "card-12950",
+        "action": {
+          "kind": "negateEffect",
+          "link": "respondedLink"
+        },
+        "requiresApplied": "identify-response-link"
+      }
+    ],
+    "usage": [
+      {
+        "key": "quick-response",
+        "scope": "cardName",
+        "period": "turn",
+        "limit": 1,
+        "reserveAt": "activation",
+        "consumeOn": "use"
+      }
+    ],
+    "evidenceIds": [
+      "card-12950",
+      "supplement-12950",
+      "md-application-12950"
+    ]
+  },
+  {
+    "konamiId": 13631,
+    "effectKey": "negate-monster",
+    "printedLabel": "①",
+    "domain": "spellTrap",
+    "revision": "3",
+    "timing": {
+      "phases": [
+        "draw",
+        "standby",
+        "main1",
+        "battle",
+        "main2",
+        "end"
+      ],
+      "opportunity": [
+        "open",
+        "response"
+      ]
+    },
+    "conditions": [
+      {
+        "kind": "any",
+        "conditions": [
+          {
+            "kind": "all",
+            "conditions": [
+              {
+                "kind": "present",
+                "selector": {
+                  "side": "actor",
+                  "zones": [
+                    "hand"
+                  ],
+                  "relation": "effectSource"
+                },
+                "minimum": 1
+              },
+              {
+                "kind": "absent",
+                "selector": {
+                  "side": "actor",
+                  "zones": [
+                    "monster",
+                    "extraMonster",
+                    "spellTrap",
+                    "fieldSpell"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "kind": "present",
+            "selector": {
+              "side": "actor",
+              "zones": [
+                "spellTrap"
+              ],
+              "relation": "effectSource",
+              "face": "down"
+            },
+            "minimum": 1
+          }
+        ]
+      },
+      {
+        "kind": "unsupported",
+        "sourceText": "この効果を発動する際に、対象として相手のモンスターゾーンの表側表示のモンスター1体を選択します。ただし、デュアルモンスター以外の通常モンスター(モンスタートークンを含む)や、すでに効果が無効化されているモンスターを対象として発動することはできません。",
+        "evidenceId": "supplement-13631"
+      },
+      {
+        "kind": "unsupported",
+        "sourceText": "ダメージステップ中には発動できません。",
+        "evidenceId": "supplement-13631"
+      }
+    ],
+    "clauses": [
+      {
+        "key": "activation-origin",
+        "phase": "activation",
+        "isMandatory": true,
+        "choices": [
+          {
+            "key": "origin",
+            "kind": "option",
+            "optionKeys": [
+              "hand",
+              "set"
+            ]
+          }
+        ],
+        "capability": "supported",
+        "evidenceId": "card-13631",
+        "action": {
+          "kind": "choose"
+        }
+      },
+      {
+        "key": "activate-from-hand",
+        "phase": "activation",
+        "isMandatory": true,
+        "choices": [],
+        "capability": "supported",
+        "evidenceId": "card-13631",
+        "action": {
+          "kind": "move",
+          "selector": {
+            "side": "actor",
+            "zones": [
+              "hand"
+            ],
+            "relation": "effectSource"
+          },
+          "to": "spellTrap",
+          "reason": "place",
+          "cause": "rule"
+        },
+        "whenOption": {
+          "choiceKey": "origin",
+          "optionKey": "hand"
+        }
+      },
+      {
+        "key": "activate-from-set",
+        "phase": "activation",
+        "isMandatory": true,
+        "choices": [],
+        "capability": "supported",
+        "evidenceId": "card-13631",
+        "action": {
+          "kind": "move",
+          "selector": {
+            "side": "actor",
+            "zones": [
+              "spellTrap"
+            ],
+            "relation": "effectSource",
+            "face": "down"
+          },
+          "to": "spellTrap",
+          "reason": "place",
+          "cause": "rule"
+        },
+        "whenOption": {
+          "choiceKey": "origin",
+          "optionKey": "set"
+        }
+      },
+      {
+        "key": "check-face-up-activation",
+        "phase": "activation",
+        "isMandatory": true,
+        "choices": [
+          {
+            "key": "check-face-up-activation-card",
+            "kind": "cards",
+            "minimum": 1,
+            "maximum": 1,
+            "selector": {
+              "zones": [
+                "spellTrap"
+              ],
+              "side": "actor",
+              "face": "up",
+              "relation": "effectSource"
+            }
+          }
+        ],
+        "evidenceId": "supplement-13631",
+        "capability": "supported",
+        "action": {
+          "kind": "choose"
+        }
+      },
+      {
+        "key": "target",
+        "phase": "activation",
+        "isMandatory": true,
+        "choices": [
+          {
+            "key": "monster",
+            "kind": "targets",
+            "selector": {
+              "side": "other",
+              "zones": [
+                "monster",
+                "extraMonster"
+              ],
+              "face": "up",
+              "attributes": {
+                "kinds": [
+                  "monster"
+                ]
+              }
+            },
+            "minimum": 1,
+            "maximum": 1
+          }
+        ],
+        "capability": "supported",
+        "evidenceId": "card-13631",
+        "action": {
+          "kind": "choose"
+        }
+      },
+      {
+        "key": "negate",
+        "phase": "resolution",
+        "isMandatory": true,
+        "choices": [],
+        "capability": "supported",
+        "evidenceId": "card-13631",
+        "action": {
+          "kind": "negateInstance",
+          "selector": {
+            "side": "other",
+            "zones": [
+              "monster",
+              "extraMonster"
+            ],
+            "face": "up",
+            "attributes": {
+              "kinds": [
+                "monster"
+              ]
+            }
+          },
+          "duration": "endOfTurn",
+          "resetsWhenFaceDown": true,
+          "negatesPendingAfterDeparture": true
+        },
+        "subjectChoice": "monster"
+      },
+      {
+        "key": "negate-column",
+        "phase": "resolution",
+        "isMandatory": true,
+        "choices": [],
+        "capability": "unsupported",
+        "sourceText": "処理時に、『そのモンスターの効果をターン終了時まで無効にする』処理を行います。対象のモンスターの効果を無効にすることに成功し、このカードが魔法&罠ゾーンに存在し、かつセットされているこのカードを発動していた場合、さらに『このターン、このカードと同じ縦列の他の魔法・罠カードの効果は無効化される』効果を適用します。(この効果を受けなかったなどの理由で対象のモンスターの効果を無効化できなかった場合、それ以降の処理は行われません。)",
+        "evidenceId": "supplement-13631",
+        "whenOption": {
+          "choiceKey": "origin",
+          "optionKey": "set"
+        },
+        "requiresApplied": "negate"
+      }
+    ],
+    "usage": [],
+    "evidenceIds": [
+      "card-13631",
+      "supplement-13631",
+      "md-application-13631",
+      "qa-191",
+      "qa-14253"
+    ],
+    "requiresSourceCleanup": true
+  },
+  {
+    "konamiId": 11708,
+    "effectKey": "quick-response",
+    "printedLabel": "①",
+    "domain": "monster",
+    "revision": "3",
+    "timing": {
+      "phases": [
+        "draw",
+        "standby",
+        "main1",
+        "battle",
+        "main2",
+        "end"
+      ],
+      "opportunity": "linkResponse",
+      "responseFieldSource": {
+        "anyOf": [
+          {
+            "zones": [
+              "monster",
+              "extraMonster"
+            ]
+          },
+          {
+            "zones": [
+              "spellTrap",
+              "fieldSpell"
+            ],
+            "face": "up"
+          }
+        ]
+      }
+    },
+    "conditions": [
+      {
+        "kind": "unsupported",
+        "sourceText": "フィールドのモンスターの効果が発動した時、または、既にフィールドに表側表示で存在している魔法・罠カードの効果が発動した時に、直接チェーンして発動できる効果です。(魔法・罠カードの、カードの発動にチェーンして発動することはできません。)",
+        "evidenceId": "supplement-11708"
+      },
+      {
+        "kind": "unsupported",
+        "sourceText": "ダメージステップには発動できません。",
+        "evidenceId": "supplement-11708"
+      }
+    ],
+    "clauses": [
+      {
+        "key": "hand-cost",
+        "phase": "activation",
+        "isMandatory": true,
+        "choices": [],
+        "capability": "supported",
+        "evidenceId": "card-11708",
+        "action": {
+          "kind": "move",
+          "selector": {
+            "side": "actor",
+            "zones": [
+              "hand",
+              "monster",
+              "extraMonster"
+            ],
+            "relation": "effectSource"
+          },
+          "to": "graveyard",
+          "reason": "send",
+          "cause": "cost"
+        }
+      },
+      {
+        "key": "identify-source",
+        "phase": "resolution",
+        "isMandatory": true,
+        "choices": [
+          {
+            "key": "activated-card",
+            "kind": "cards",
+            "selector": {
+              "side": "either",
+              "zones": [
+                "monster",
+                "extraMonster",
+                "spellTrap",
+                "fieldSpell"
+              ],
+              "relation": "triggerSource"
+            },
+            "minimum": 1,
+            "maximum": 1
+          },
+          {
+            "key": "destination",
+            "kind": "option",
+            "optionKeys": [
+              "graveyard",
+              "extra"
+            ]
+          }
+        ],
+        "capability": "supported",
+        "action": {
+          "kind": "checkPresence",
+          "subject": "triggerSource"
+        },
+        "sourceText": "処理時に、この効果の発動のきっかけとなったカードがフィールドから離れている場合、処理は何も行われません。",
+        "evidenceId": "supplement-11708"
+      },
+      {
+        "key": "response",
+        "phase": "resolution",
+        "isMandatory": true,
+        "choices": [],
+        "capability": "supported",
+        "evidenceId": "card-11708",
+        "action": {
+          "kind": "move",
+          "selector": {
+            "side": "either",
+            "zones": [
+              "monster",
+              "extraMonster",
+              "spellTrap",
+              "fieldSpell"
+            ],
+            "relation": "triggerSource"
+          },
+          "to": "graveyard",
+          "reason": "destroy",
+          "cause": "effect"
+        },
+        "subjectChoice": "activated-card",
+        "requiresApplied": "identify-source",
+        "whenOption": {
+          "choiceKey": "destination",
+          "optionKey": "graveyard"
+        }
+      },
+      {
+        "key": "destroy-to-extra",
+        "phase": "resolution",
+        "isMandatory": true,
+        "choices": [],
+        "capability": "supported",
+        "evidenceId": "card-11708",
+        "action": {
+          "kind": "move",
+          "selector": {
+            "side": "either",
+            "zones": [
+              "monster",
+              "extraMonster",
+              "spellTrap",
+              "fieldSpell"
+            ],
+            "relation": "triggerSource"
+          },
+          "to": "extra",
+          "reason": "destroy",
+          "cause": "effect"
+        },
+        "subjectChoice": "activated-card",
+        "requiresApplied": "identify-source",
+        "whenOption": {
+          "choiceKey": "destination",
+          "optionKey": "extra"
+        }
+      }
+    ],
+    "usage": [
+      {
+        "key": "quick-response",
+        "scope": "cardName",
+        "period": "turn",
+        "limit": 1,
+        "reserveAt": "activation",
+        "consumeOn": "use"
+      }
+    ],
+    "evidenceIds": [
+      "card-11708",
+      "supplement-11708",
+      "md-application-11708"
+    ]
+  }
+]

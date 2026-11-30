@@ -214,6 +214,8 @@ async function activateGrantedByHand(user: UserEvent) {
   expect(getPreviewLabels()).toEqual(['手動処理']);
   await commitWithKeyboard(user);
   expect(getMoveLabels()).toEqual(['手動処理']);
+  // 一部を手動処理した発動も、手順の一覧ではコストではなく発動として要約する。
+  expect(getMoveSummaries().at(-1)).toBe('十二獣ワイルドボウの効果を発動しました。');
   expect(getChainRows()).toEqual(['チェーン 1: 十二獣ワイルドボウに付与された効果']);
   expect(button('チェーンを解決する')).toHaveFocus();
 }
@@ -230,7 +232,6 @@ async function resolveGranted(user: UserEvent) {
   await answerWithKeyboard(user, label => label === '十二獣モルモラットカード名で指定');
   await answerWithKeyboard(user, '十二獣モルモラットデッキ・1 枚目');
   await answerWithKeyboard(user, 'モンスターゾーン 2');
-  await answerWithKeyboard(user, '表側');
   await answerWithKeyboard(user, '表側攻撃表示');
   await skipTriggers(user);
   expect(getPreviewLabels()).toEqual([]);
@@ -291,4 +292,34 @@ it('enters the S12 route by keyboard through the granted effect’s manual part 
   expect([...getZoneRows('墓地', landing)].sort()).toEqual(['十二獣モルモラット', '十二獣モルモラット',
     '十二獣ラム']);
   expect(getZoneRows('手札', landing)).toContain('絢嵐たるスエン');
+  // エクストラデッキの 2 枚はどちらも召喚したので、裏側のカードは残っていない。
+  expect(getZoneRows('エクストラデッキ', landing)).toEqual([]);
+}, KEYBOARD_TEST_TIMEOUT);
+
+// 発動時の手動の操作で素材を先に取り除くと、定義のコストに選べる素材が残らない。そのときも
+// フォーカスは段の中（条件に合わない候補の見出し）に置き、<body> へ落とさない。
+it('keeps the focus in a step whose candidates all fail the condition', async () => {
+  const user = await prepareOpening();
+  await summonAndActivate(user);
+  await resolveSend(user);
+  await summonWildbow(user);
+  await tabUntil(user, '効果を発動する');
+  await user.keyboard('{Enter}');
+  await answerWithKeyboard(user, '十二獣ワイルドボウ');
+  await answerWithKeyboard(user, '十二獣モルモラットから付与された効果');
+  await answerWithKeyboard(user, '素材を取り除く');
+  await answerWithKeyboard(user, '墓地');
+  await tabUntil(user, '操作の入力を終える');
+  await user.keyboard('{Enter}');
+  expect(getLegend()).toBe('コストとして取り除く素材を選んでください');
+  // 候補はすべて、閉じた「条件に合わない候補」の中にある。
+  const summary = getRoute().getByText(/^条件に合わない候補（\d+ 件）$/u);
+  const folded = summary.closest('details')!;
+  expect(folded).not.toHaveAttribute('open');
+  expect(getRoute().getAllByRole('radio', { hidden: true }).every(radio => folded.contains(radio)))
+    .toBe(true);
+  expect(summary).toHaveFocus();
+  await tabUntil(user, '戻る');
+  await user.keyboard('{Enter}');
+  expect(getLegend()).toBe('追加する操作を選んでください');
 }, KEYBOARD_TEST_TIMEOUT);

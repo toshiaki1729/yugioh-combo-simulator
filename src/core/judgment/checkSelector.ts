@@ -2,9 +2,27 @@ import type { Catalog, Selector } from '../catalog/definitions';
 import type { Player } from '../identifiers';
 import type { GameState } from '../state/gameState';
 import type { CardIdentity, LocatedCard } from '../state/cards';
-import { matchCardAttributes } from '../state/cardProperties';
+import { matchCardAttributes, readCardProperties } from '../state/cardProperties';
 import { isField, matchesLocation } from '../state/locations';
 import { failUnknownFact, failOperation } from '../operations/operationMessages';
+import { findPendingDisposal } from '../operations/negatedCardActivation';
+
+function canTargetMonsterForNegation(identity: CardIdentity, catalog: Catalog) {
+  const { hasType, isMonster } = readCardProperties(identity, catalog);
+  // 元が魔法・罠なら、モンスターゾーンで通常・効果のどちらとして扱うかは元の種類からは決まらない。
+  if (isMonster === false) return undefined;
+  if (hasType('token')) return false;
+  if (hasType('gemini')) return true;
+  if (hasType('normal')) return hasType('gemini');
+  if (hasType('effect') || (isMonster && hasType('normal', 'token') === false)) return true;
+}
+
+function getSelectorSide(state: GameState, { location }: LocatedCard) {
+  if ('controller' in location) return location.controller;
+  if ('player' in location) return location.player;
+  const host = state.cards.find(entry => entry.instanceId === location.host.instanceId)?.location;
+  if (host && isField(host)) return host.controller;
+}
 
 function checkIdentity(selector: Selector, identity: CardIdentity, state: GameState,
   catalog: Catalog): [string, boolean | undefined][] {
@@ -14,9 +32,13 @@ function checkIdentity(selector: Selector, identity: CardIdentity, state: GameSt
     : [identity];
   const required = selector.attributes ?? {};
   const keys = Object.keys(required) as (keyof typeof required)[];
-  if (!selector.konamiIds && !selector.excludedKonamiIds && !keys.length) return checks;
+  if (!selector.konamiIds && !selector.excludedKonamiIds && !keys.length
+    && !selector.forEffectNegation) return checks;
   const candidates = identities.map(card => {
     const facts: [string, boolean | undefined][] = [];
+    if (selector.forEffectNegation) {
+      facts.push(['monsterTypes', card && canTargetMonsterForNegation(card, catalog)]);
+    }
     if (selector.konamiIds) {
       facts.push(['konamiIds', card?.kind === 'known'
         ? selector.konamiIds.includes(card.konamiId) : undefined]);
@@ -50,23 +72,29 @@ function checkIdentity(selector: Selector, identity: CardIdentity, state: GameSt
 export function checkSelector(state: GameState, selector: Selector,
   card: LocatedCard & { identity: CardIdentity },
   catalog: Catalog, actor?: Player, source?: LocatedCard, declaredName?: number,
-  triggerSource?: LocatedCard | null) {
+  triggerSource?: LocatedCard | null, missingSourceFact?: 'zone' | 'face') {
   const { location, identity, instanceId } = card;
+  if (selector.relation !== 'triggerSource' && findPendingDisposal(state, card)) {
+    return failOperation('selector-mismatch', instanceId, ['zone']);
+  }
   const checks: [string, boolean | undefined][] = [];
-  checks.push(['zone', selector.zones.includes(location.zone)]);
-  let side: Player | null | undefined;
-  if (isField(location)) side = location.controller;
-  else if ('player' in location) side = location.player;
-  else if (location.zone === 'material') {
-    const host = state.cards.find(entry => entry.instanceId === location.host.instanceId)?.location;
-    if (host && isField(host)) side = host.controller;
+  const isSource = instanceId === source?.instanceId;
+  const isZoneUnknown = isSource && missingSourceFact === 'zone';
+  checks.push(['zone', isZoneUnknown ? undefined : selector.zones.includes(location.zone)]);
+  if (selector.forEffectNegation) {
+    const monsterZone = location.zone === 'monster' || location.zone === 'extraMonster';
+    checks.push(['negation', isZoneUnknown ? undefined : monsterZone && !state.negatedEffects.some(
+      ({ occurrence }) => occurrence.instanceId === instanceId
+        && occurrence.occurrenceId === location.occurrenceId)]);
   }
   if (selector.side !== 'either') {
+    const side = getSelectorSide(state, card);
     checks.push(['side', side && actor ? (side === actor) === (selector.side === 'actor')
       : undefined]);
   }
   if (selector.face) {
-    checks.push(['face', 'face' in location ? location.face === selector.face : undefined]);
+    const hasFace = !(isSource && missingSourceFact === 'face') && 'face' in location;
+    checks.push(['face', hasFace ? location.face === selector.face : undefined]);
   }
   let identitySelector = selector;
   if (selector.relation === 'declaredName' && declaredName !== undefined) {
@@ -79,9 +107,10 @@ export function checkSelector(state: GameState, selector: Selector,
       && (!isField(source.location) || (isField(location)
         && location.occurrenceId === source.location.occurrenceId))]);
   } else if (selector.relation === 'itsMaterial') {
-    checks.push(['effectSource', source && isField(source.location) && location.zone === 'material'
-      && location.host.instanceId === source.instanceId
-      && location.host.occurrenceId === source.location.occurrenceId]);
+    const matchesHost = source && location.zone === 'material'
+      && location.host.instanceId === source.instanceId;
+    checks.push(['effectSource', matchesHost && (missingSourceFact === 'zone' ? undefined
+      : isField(source.location) && location.host.occurrenceId === source.location.occurrenceId)]);
   } else if (selector.relation === 'triggerSource') {
     const matches = triggerSource === undefined ? undefined : !!triggerSource
       && instanceId === triggerSource.instanceId && (isField(triggerSource.location)

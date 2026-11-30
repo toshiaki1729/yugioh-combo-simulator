@@ -1,5 +1,6 @@
 import type { LifecyclePoint } from './history';
-import type { ChainLink, ChainState, RecordedChoice, ResponseWindow } from './chain';
+import type { ChainLink, ChainState, ChoiceDeckOrigin, RecordedChoice, ResponseWindow }
+  from './chain';
 import type { Decoder } from '../decoding/decoder';
 import { fail } from '../decoding/messages';
 import { isField } from '../state/locations';
@@ -12,12 +13,31 @@ import { chainId, instanceId, linkId, nodeId, player, windowId } from '../decodi
 import { decodeFieldOccurrence, decodeFieldPlacement, decodeLocatedCard }
   from '../state/decodeCards';
 
-const selected = { cards: array(instanceId) };
+const deckPlayers = array(nullable(player));
+const deckOrigin: Decoder<ChoiceDeckOrigin> = (input, path) =>
+  Array.isArray(input) ? deckPlayers(input, path) : player(input, path);
+const selected = { cards: array(instanceId), fromDeck: optional(deckOrigin),
+  rejudgmentFromDeck: optional(deckOrigin), fromHand: optional(deckPlayers),
+  rejudgmentFromHand: optional(deckPlayers) };
 /** カード・対象・選択肢・宣言の記録を区別する。 */
-const decodeRecordedChoice: Decoder<RecordedChoice> = variants('kind', { choiceKey: readString }, {
+const readRecordedChoice: Decoder<RecordedChoice> = variants('kind', { choiceKey: readString }, {
   cards: selected, targets: selected, option: { optionKey: readString },
   declareName: { konamiId: readPositive },
 });
+const decodeRecordedChoice: Decoder<RecordedChoice> = (input, path = []) => {
+  const result = readRecordedChoice(input, path);
+  if (!result.ok || !('cards' in result.value)) return result;
+  const { cards } = result.value;
+  for (const key of ['fromDeck', 'rejudgmentFromDeck', 'fromHand', 'rejudgmentFromHand'] as const) {
+    const origin = result.value[key];
+    if (!origin || typeof origin === 'string') continue;
+    if (origin.length < cards.length) {
+      return fail('missing-entry', [...path, key, origin.length], cards[origin.length]);
+    }
+    if (origin.length > cards.length) return fail('unexpected-field', [...path, key, cards.length]);
+  }
+  return result;
+};
 const described = literals('playerDescribed');
 const describedEffect = variants('domain', { kind: described, effectKey: instanceId,
   revision: nodeId, printedLabel: nullable(readString), konamiId: readCount }, {
@@ -58,6 +78,7 @@ const readChainEntry = variants('status', {
   activationPlacement: optional(decodeFieldPlacement),
   permissionSource: optional(decodeLocatedCard),
   cleanupSource: optional(decodeFieldOccurrence),
+  disposalNode: optional(nullable(nodeId)),
   respondsTo: optional(decodeResponseWindow),
   activationChoices: optional(array(object({ clauseKey: readString,
     effect: optional(decodeEffectReference), choices: array(decodeRecordedChoice),

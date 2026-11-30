@@ -10,7 +10,8 @@ import { failOperation, failUnknownFact } from '../operations/operationMessages'
 type NameChoice = Extract<ChoiceDefinition, { kind: 'declareName' }>;
 type Declaration = Extract<RecordedOperation, { kind: 'declareName' }>;
 
-function checkDeclaredName(choice: NameChoice, record: Declaration, catalog: Catalog,
+/** 宣言済みの履歴と、定義の範囲を候補の表示・確定で同じように照合する。 */
+export function checkDeclaredName(choice: NameChoice, record: Declaration, catalog: Catalog,
   node: ExecutableNode, index: number, history: GameState['declarations'], state: GameState,
   link?: ChainLink) {
   const { konamiId, historyKey, player } = record;

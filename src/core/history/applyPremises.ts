@@ -1,37 +1,37 @@
-import type { Catalog } from '../catalog/definitions';
+import { bindChoiceInstances } from '../state/deckCopyExchange';
+import { confirmOperationOperands, resolveChoiceDeckOrigin } from './deckSelectionOrigins';
+import type { Catalog, EffectClause } from '../catalog/definitions';
 import { matchCardAttributes } from '../state/cardProperties';
-import type { CardAttributes } from '../state/cards';
+import type { CardAttributes, CardIdentity } from '../state/cards';
 import { getCandidates } from '../state/instanceAssignments';
-import type { InstanceId } from '../identifiers';
+import type { InstanceId, Player } from '../identifiers';
 import { describeAttributePremise } from '../route/routeMessages';
 import type { BranchPremise } from '../route/route';
 import type { GameState } from '../state/gameState';
 import type { ExecutableNode } from './history';
 import { failNode } from './historyMessages';
+import { usesResponseRules } from './history';
+import { assumeDeckIdentity } from '../state/assumeDeckIdentity';
+import { locateDeckIdentitySelection } from '../route/deckIdentitySelection';
+import { confirmRecordedDeckChoices } from '../state/confirmDeckSelection';
+import { locateFailure } from './bindClauses';
+import { getChoiceDeckPlayer } from './chain';
+import { introduceCard, hasRecordedInstance } from '../state/introduceCard';
 
-/** 表示中の枠名のほか、抽選前の個体と以前の結果 ID も同じ経路に属する。 */
-export function hasRecordedInstance(state: GameState, id: InstanceId) {
-  return state.cards.some(card => card.instanceId === id)
-    || state.identitySources?.some(card => card.instanceId === id)
-    || state.layouts?.actual[0]?.bindings.some(row => row.includes(id));
+export { hasRecordedInstance };
+
+/** 手札の個体を各視点の割り当てにも加える。 */
+export function introduceHandCard(state: GameState,
+  card: Extract<BranchPremise, { kind: 'introduce' }>['cards'][number]) {
+  introduceCard(state, card, [card.owner]);
 }
 
-function introduceHandCard(state: GameState,
-  card: Extract<BranchPremise, { kind: 'introduce' }>['cards'][number]) {
-  const { instanceId, owner, identity } = card;
-  const possibleInstances = { actual: [instanceId], self: [instanceId], opponent: [instanceId] };
-  state.cards = [...state.cards, { ...card, knownTo: [owner], possibleInstances }];
-  if (state.identitySources) {
-    state.identitySources = [...state.identitySources, { instanceId, owner, identity }];
-  }
-  if (state.layouts) {
-    const layouts = { ...state.layouts };
-    for (const view of ['actual', 'self', 'opponent'] as const) {
-      layouts[view] = layouts[view].map(layout => ({ ...layout,
-        domains: [...layout.domains, [instanceId]], bindings: [...layout.bindings, []] }));
-    }
-    state.layouts = layouts;
-  }
+/** 照会専用の個体は履歴中の個体と区別し、元の盤面には書き込まない。 */
+export function getHypotheticalHandCard(state: GameState, owner: Player, identity: CardIdentity) {
+  let suffix = 0;
+  let instanceId: InstanceId = 'instance:response-query';
+  while (hasRecordedInstance(state, instanceId)) instanceId = `instance:response-query-${++suffix}`;
+  return { instanceId, owner, identity, location: { zone: 'hand', player: owner } } as const;
 }
 
 type AttributePremise = Extract<BranchPremise, { kind: 'assumeAttributes' }>;
@@ -75,10 +75,24 @@ function assumeAttributes(state: GameState, premise: AttributePremise,
   }
 }
 
-/** 応答を仮定した経路にだけ相手の手札を加える。既存の抽選結果の候補は変えない。 */
+/** 手順に記録した前提を順番に、その経路の盤面だけに反映する。 */
 export function applyPremises(state: GameState, node: ExecutableNode, catalog: Catalog) {
   for (const [index, premise] of node.premises.entries()) {
     const path = ['premises', index];
+    if (premise.kind === 'assumeDeckIdentity') {
+      if (!usesResponseRules(node.versions.evaluator)) {
+        return failNode('premise-unsupported', node.id, path);
+      }
+      const use = locateDeckIdentitySelection(node, premise);
+      if (premise.selection && !use) {
+        return failNode('deck-identity-invalid', node.id, path, premise.instanceId);
+      }
+      if (premise.selection?.choiceKey !== undefined || use?.offset !== undefined) continue;
+      const next = assumeDeckIdentity(state, premise, catalog);
+      if (!next) return failNode('deck-identity-invalid', node.id, path, premise.instanceId);
+      Object.assign(state, next);
+      continue;
+    }
     if (premise.kind === 'assumeAttributes') {
       const failure = assumeAttributes(state, premise, catalog, node, index);
       if (failure) return failure;
@@ -98,4 +112,77 @@ export function applyPremises(state: GameState, node: ExecutableNode, catalog: C
     }
     state.assumptions = [...state.assumptions, ...premise.assumptions];
   }
+}
+
+/** 入力時と同じく、登録済みの個体を先に確かめ、不足分にはその選択の仮定を適用する。 */
+export function applyRecordedDeckChoice(state: GameState, node: ExecutableNode, index: number,
+  position: number, catalog: Catalog, alreadyApplied: readonly BranchPremise[] = [],
+  definition?: EffectClause, allowInference = !node.revisionOf, recordOrigin = false) {
+  const clause = node.clauses[index];
+  const recorded = clause.choices[position];
+  const path = ['clauses', index, 'choices', position];
+  if (recordOrigin && !definition && 'cards' in recorded) {
+    const missing = recorded.cards.find(id => !hasRecordedInstance(state, id));
+    if (missing) return failNode('history-card-missing', node.id, path, missing, clause.clauseKey);
+  }
+  const origin = resolveChoiceDeckOrigin(state, recorded, clause, node.actor,
+    definition, allowInference, recordOrigin, catalog);
+  if (!origin.ok) return locateFailure(origin, node, clause, path);
+  const { choice } = origin;
+  const premises = node.premises.flatMap(premise => {
+    if (premise.kind !== 'assumeDeckIdentity' || premise.selection?.choiceKey !== choice.choiceKey
+      || premise.selection.clauseKey !== clause.clauseKey) return [];
+    const use = locateDeckIdentitySelection(node, premise);
+    return use?.index === index && use.position === position ? [premise] : [];
+  });
+  let registered = choice;
+  if ('cards' in choice && choice.fromDeck && premises.length) {
+    const assumed = new Set(premises.map(premise => premise.instanceId));
+    registered = { ...choice, fromDeck: choice.cards.map((id, i) => assumed.has(id)
+      ? null : getChoiceDeckPlayer(choice.fromDeck, i) ?? null) };
+  }
+  const confirmed = confirmRecordedDeckChoices(state, [registered], catalog, node.actor);
+  if (!confirmed.ok) {
+    return locateFailure(confirmed, node, clause, path);
+  }
+  state = confirmed.value;
+  for (const premise of premises) {
+    if (alreadyApplied.includes(premise)) continue;
+    const next = assumeDeckIdentity(state, premise, catalog);
+    if (!next) {
+      const path = ['premises', node.premises.indexOf(premise)];
+      return failNode('deck-identity-invalid', node.id, path, premise.instanceId);
+    }
+    state = next;
+  }
+  if (premises.length) {
+    const selected = confirmRecordedDeckChoices(state, [choice], catalog, node.actor);
+    if (!selected.ok) return locateFailure(selected, node, clause, path);
+    state = selected.value;
+  }
+  if ('cards' in choice) state = bindChoiceInstances(state, choice.cards);
+  const stored = 'storedChoice' in origin ? origin.storedChoice : choice;
+  return { ok: true, value: state, premises, resolvedChoice: choice,
+    choice: origin.needsOrigin ? stored : recorded } as const;
+}
+
+/** 元個体を指定する操作に結び付いた仮定は、それより前の抽選や選択に使わない。 */
+export function prepareRecordedOperands(state: GameState, node: ExecutableNode, index: number,
+  offset: number, catalog: Catalog) {
+  const premises = [];
+  for (const [i, premise] of node.premises.entries()) {
+    if (premise.kind !== 'assumeDeckIdentity'
+      || premise.selection?.choiceKey !== undefined) continue;
+    const use = locateDeckIdentitySelection(node, premise);
+    if (use?.index !== index || use.offset !== offset) continue;
+    const next = assumeDeckIdentity(state, premise, catalog);
+    if (!next) {
+      return failNode('deck-identity-invalid', node.id, ['premises', i], premise.instanceId);
+    }
+    state = next;
+    premises.push(premise);
+  }
+  const result = confirmOperationOperands(state, node.clauses[index].operations[offset],
+    catalog, node.actor);
+  return result.ok ? { ...result, premises } : result;
 }

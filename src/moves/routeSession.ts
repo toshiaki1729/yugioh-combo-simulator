@@ -1,6 +1,8 @@
 import {
   applyNode, createFieldOccurrenceId, createInitialState, CURRENT_EVALUATOR_VERSION,
-  getProcessingLabels, type Branch, type Catalog, type DeckVersion, type DecodeResult,
+  getMoveLabels, introduceHandCard, type Branch, type BranchPremise, type CardDefinition,
+  type Catalog,
+  type DeckVersion, type DecodeResult,
   type ExecutableNode, type GameState, type HistoryNode, type InstanceId, type Judgment,
   type NodeId, type OccurrenceId, type Opening, type RouteArchive,
 } from '../core';
@@ -16,11 +18,15 @@ export interface RouteSession {
   readonly opening: Opening;
   readonly catalog: Catalog;
   readonly getCard: CardLookup;
+  readonly getBaseDefinition?: (konamiId: number) => CardDefinition | undefined;
   readonly state: GameState;
   readonly nodes: readonly HistoryNode[];
   readonly actions: readonly { nodeIds: readonly NodeId[]; before: GameState }[];
   readonly counter: bigint;
   readonly fork?: { archive: RouteArchive; branch: Branch };
+  readonly bookContext?: { ref: Pick<Branch, 'id' | 'revision'>;
+    archiveFor(session: RouteSession): DecodeResult<RouteArchive> & {
+      branch?: Pick<Branch, 'id' | 'revision'> } };
 }
 
 /** 保存済みの ID と重ならないよう、元の記録全体から採番の開始位置を求める。 */
@@ -66,6 +72,7 @@ export function createStepSequence(counter: bigint) {
   }
   return {
     get counter() { return counter; },
+    nextId,
     nextStep(state: GameState): StepContext {
       const id = nextId('node');
       let entryIndex = 0;
@@ -91,7 +98,7 @@ export function clearTipLanding(nodes: readonly HistoryNode[]): readonly History
   const tip = nodes.at(-1);
   if (!tip?.historical.landing) return nodes;
   const { landing, alternateLanding, landingBranches, ...historical } = tip.historical;
-  const labels = getProcessingLabels(tip.executable.processing, []);
+  const labels = getMoveLabels(tip.executable);
   return [...nodes.slice(0, -1), { ...tip, historical: { ...historical, labels } }];
 }
 
@@ -100,6 +107,19 @@ export function startActionRecording(session: RouteSession) {
   let state = session.state;
   const sequence = createStepSequence(session.counter);
   const records: HistoryNode[] = [];
+  let introduction: Extract<BranchPremise, { kind: 'introduce' }> | undefined;
+  function stageResponseCard(konamiId: number,
+    notes: Pick<BranchPremise, 'assumptions' | 'requiredConditions' | 'evidenceIds'>) {
+    const instanceId = sequence.nextId('instance');
+    const card = { instanceId, owner: 'opponent', location: { zone: 'hand', player: 'opponent' },
+      identity: { kind: 'known', konamiId } } as const;
+    const { assumptions, evidenceIds, requiredConditions } = notes;
+    introduction = { kind: 'introduce', cards: [card], assumptions, evidenceIds,
+      ...(requiredConditions && { requiredConditions }) };
+    state = { ...state };
+    introduceHandCard(state, card);
+    return card;
+  }
   function preview(id: NodeId, fieldsToRecord: ReturnType<ActionStep>, before = state) {
     const { lifecycle, definitions = [], summary, checked, ...fields } = fieldsToRecord;
     const parentId = before.history?.at(-1)?.nodeId ?? null;
@@ -112,20 +132,23 @@ export function startActionRecording(session: RouteSession) {
   }
   function record(id: NodeId, fields: ReturnType<ActionStep>) {
     const { summary, checked } = fields;
-    const result = preview(id, fields);
+    const withCard = introduction && { ...fields,
+      premises: [introduction, ...fields.premises ?? []] };
+    const result = withCard ? preview(id, withCard, session.state) : preview(id, fields);
     if (!result.ok) return result;
     const { executable } = result;
     const judgment: Judgment = result.judgment ?? { scope: 'move', origin: 'recorded',
       status: moveMessages.unjudged, evidenceIds: [], finding: { code: 'move-not-evaluated',
         path: ['nodes', id], nodeId: id, reason: checked } };
     records.push({ executable, historical: { nodeId: id, versions: executable.versions,
-      summary, judgment, operationsApplied: true, labels: getProcessingLabels(
-        executable.processing, []) } });
+      summary, judgment, operationsApplied: true, labels: getMoveLabels(executable) } });
+    introduction = undefined;
     state = result.value;
   }
   return {
     get state() { return state; },
     get counter() { return sequence.counter; },
+    stageResponseCard,
     nextStep: () => sequence.nextStep(state),
     preview,
     record,

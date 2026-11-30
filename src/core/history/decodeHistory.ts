@@ -14,7 +14,7 @@ import { decodeJudgment } from '../judgment/decodeJudgment';
 import { decodeProcessingMode } from '../manual/decodeProcessingMode';
 import { decodeClauseOperation, decodeUsageTransition } from '../operations/decodeOperations';
 import {
-  decodeBranchPremise, decodeChoiceOrigin, decodeLanding, decodeMemoReference,
+  decodeBaseline, decodeBranchPremise, decodeChoiceOrigin, decodeLanding, decodeMemoReference,
 } from '../route/decodeRoute';
 import { decodeLifecyclePoint, decodeRecordedChoice } from './decodeChain';
 import type {
@@ -66,7 +66,8 @@ const decodeHistoricalView: Decoder<HistoricalView> = object({
   labels: strings, landing: optional(decodeLanding),
   alternateLanding: optional(decodeLanding),
   operationsApplied: optional(readBoolean),
-  landingBranches: optional(uniqueArray(object({ id: branchId, revision: readString }), branchKey)),
+  landingBranches: optional(uniqueArray(object({ id: branchId, revision: readString,
+    baseline: optional(decodeBaseline) }), branchKey)),
 });
 /** 片方が欠けていても、もう片方の読み取り結果を残す。 */
 export function readNodeParts(input: unknown, path: RecordPath) {

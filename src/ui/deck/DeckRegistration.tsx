@@ -10,6 +10,7 @@ import { DeckList } from './DeckList';
 import { DeckProblems } from './DeckProblems';
 import { deckScreenMessages as messages } from './deckScreenMessages';
 import { DeckSettings } from './DeckSettings';
+import { DeckWarnings, type DeckWarningsProps } from './DeckWarnings';
 import type { DeckWorkspaceState } from './deckWorkspaceState';
 import { getCardLabel } from './deckWorkspaceState';
 import type { DeckActions } from './useDeckWorkspace';
@@ -22,6 +23,8 @@ export interface DeckRegistrationProps {
   state: DeckWorkspaceState;
   actions: DeckActions;
   problems: readonly DeckProblem[];
+  /** 警戒する誘発の設定。ページの持ち主が設定を持つときだけ出す。 */
+  warnings?: Omit<DeckWarningsProps, 'load' | 'authored'>;
 }
 
 // 定義を読み込めなかったときは、定義の有無を表示しない。
@@ -36,7 +39,7 @@ function findDefinitionStatuses(
 
 /** 形式と登録方法を選び、検索したカードを追加し、デッキの内容と問題を表示する。 */
 export function DeckRegistration({
-  load, authored, state, actions, problems,
+  load, authored, state, actions, problems, warnings,
 }: DeckRegistrationProps) {
   const headingId = useId();
   const { draft } = state;
@@ -60,6 +63,7 @@ export function DeckRegistration({
       <p className="DeckWorkspace-status" role="status">{state.announcement}</p>
       <DeckList draft={draft} cardDb={cardDb} definitions={definitions} actions={actions} />
       <DeckProblems problems={problems} />
+      {warnings && <DeckWarnings load={load} authored={authored} {...warnings} />}
     </section>
   );
 }

@@ -1,7 +1,7 @@
 import type { Catalog } from '../catalog/definitions';
 import type { InstanceId, Player } from '../identifiers';
 import type { GameState } from '../state/gameState';
-import { getLayouts } from '../state/identityLayouts';
+import { getLayouts, projectOrders, updateLayoutDeck } from '../state/identityLayouts';
 import { mayOccupySlot } from '../state/layoutBounds';
 import { getTopCandidates, readKnownOrder } from '../state/retainDeckOrder';
 import { getRecordedCandidates } from '../state/resultOwners';
@@ -11,6 +11,8 @@ import { chooseInstance } from './chooseInstance';
 import { nameSelectedSlot } from './deckOrder';
 import { failDeckOperation, failOperation } from './operationMessages';
 import { relocateCard } from './relocateCard';
+import { hasRecordedInstance, introduceCard } from '../state/introduceCard';
+import { CURRENT_EVALUATOR_VERSION, usesResponseRules } from '../history/history';
 
 type Take = Extract<RecordedOperation, { kind: 'draw' | 'banishTop' }>;
 
@@ -81,15 +83,42 @@ function takeOne(state: GameState, op: Take, outcome: CardOutcome, catalog: Cata
     { cause: 'effect', isDeckTop: true, actor });
 }
 
-function takeResults(state: GameState, operation: Take, catalog: Catalog, actor: Player) {
+function takeUnregisteredDraw(state: GameState, operation: Take, result: CardOutcome,
+  catalog: Catalog, actor: Player) {
+  const { player } = operation;
+  if (result.kind !== 'unknown' || result.candidates.length
+    || (result.owner && result.owner !== player)) {
+    return failDeckOperation('deck-size-unknown', player);
+  }
+  if (hasRecordedInstance(state, result.resultId)) {
+    return failOperation('result-id-used', result.resultId);
+  }
+  // 戻した既知のカードも抽選に残す。先頭が確定済みなら無名の候補は足さない。
+  if (!readKnownOrder(state, player, 'actual').knownTop.length) {
+    let instanceId: InstanceId = `instance:unregistered:${result.resultId}`;
+    while (hasRecordedInstance(state, instanceId)) instanceId = `${instanceId}:`;
+    introduceCard(state, { instanceId, owner: player, identity: { kind: 'anonymous',
+      attributes: {} }, location: { zone: 'deck', player } }, []);
+    updateLayoutDeck(state, player, state.cards.length - 1, true);
+    projectOrders(state, player);
+  }
+  const candidates = state.cards.filter(card => card.location.zone === 'deck'
+    && card.location.player === player).map(card => card.instanceId);
+  return takeOne(state, operation, { ...result, candidates }, catalog, actor);
+}
+
+function takeResults(state: GameState, operation: Take, catalog: Catalog, actor: Player,
+  evaluator = CURRENT_EVALUATOR_VERSION) {
   const { results, player } = operation;
   const count = state.players[player].remainingDeckCount;
-  if (count === null) return failDeckOperation('deck-size-unknown', player);
-  if (!results.length || results.length > count) {
+  if (count === null && (player !== 'opponent' || operation.kind !== 'draw'
+    || !usesResponseRules(evaluator))) return failDeckOperation('deck-size-unknown', player);
+  if (!results.length || (count !== null && results.length > count)) {
     return failOperation('deck-count-invalid', String(count), ['results']);
   }
   for (const [index, outcome] of results.entries()) {
-    const failure = takeOne(state, operation, outcome, catalog, actor);
+    const failure = count === null ? takeUnregisteredDraw(state, operation, outcome, catalog, actor)
+      : takeOne(state, operation, outcome, catalog, actor);
     if (failure) {
       const path = ['results', index, ...failure.diagnostic.path];
       return { ...failure, diagnostic: { ...failure.diagnostic, path } };
@@ -100,9 +129,9 @@ function takeResults(state: GameState, operation: Take, catalog: Catalog, actor:
 /** 記録した結果を順に手札へ移す。 */
 export function applyDraw(
   state: GameState, operation: Extract<Take, { kind: 'draw' }>, catalog: Catalog,
-  actor: Player = operation.player,
+  actor: Player = operation.player, evaluator = CURRENT_EVALUATOR_VERSION,
 ) {
-  return takeResults(state, operation, catalog, actor);
+  return takeResults(state, operation, catalog, actor, evaluator);
 }
 
 /** 裏側除外も、その手順でデッキを離れた個体として残す。 */

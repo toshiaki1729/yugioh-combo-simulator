@@ -4,18 +4,20 @@ import { findEffectDefinition } from '../operations/effectPlacement';
 import { failUnknownFact, type OperationFailure }
   from '../operations/operationMessages';
 import type { GameState } from '../state/gameState';
-import { checkBindingReferences } from './bindingReferences';
+import { checkBindingReferences, findResolvingLink, getBindingDefinitions }
+  from './bindingReferences';
 import { checkChoiceShape, checkQuantity } from './bindActions';
 import { materialRuleVersion } from './materialCleanup';
-import type { ClauseOutcome, ExecutableNode } from './history';
+import { usesResponseRules, type ClauseOutcome, type ExecutableNode } from './history';
 import { describeActivation, describeBinding, failNode } from './historyMessages';
 import type { ActivationChoices, LinkResolution, RecordedChoice } from './chain';
 import { canRecordFailure, getDeckRemoval, readClausePrerequisite } from './searchResults';
 import { checkSetActivation } from './finishLifecycle';
+import { checkTrapHandMethod } from './trapHandMethod';
 import { judgeActivationConditions, type CardNameResolver } from './activationConditions';
 import { checkPermissionConditions } from './permissionConditions';
 import { bindPermissionSource, checkGrantSource } from './checkSource';
-import { getRespondedLink, matchActivationTiming, matchesResponseFieldSource }
+import { checkActivationTiming, getRespondedLink, matchActivationTiming }
   from './responseBinding';
 
 const phases = { activate: 'activation', resolve: 'resolution', procedure: 'procedure',
@@ -39,20 +41,12 @@ function isLegacyReplay(node: ExecutableNode, intent: 'commit' | 'replay') {
 export function startBinding(state: GameState, node: ExecutableNode, catalog: Catalog,
   intent: 'commit' | 'replay' = 'replay', getName?: CardNameResolver) {
   const point = node.lifecycle;
-  const pending = point.kind === 'resolve'
-    ? state.chain?.links.find(entry => entry.link.id === point.linkId) : undefined;
+  const pending = findResolvingLink(state, node);
   const link = point.kind === 'activate' ? point.link : pending?.link;
   const auxiliary = pending?.auxiliaryEffects
     ?? pending?.activationChoices?.flatMap(entry => entry.effect ?? []) ?? [];
-  const grant = link?.handActivationPermission;
   const permissionLink = bindPermissionSource(state, link, pending?.permissionSource);
-  const refs = [...(grant ? [grant.effect] : []), ...auxiliary, ...node.versions.definitions,
-    ...node.clauses.flatMap(c => c.effect ?? [])];
-  const definitions = new Set(refs.map(ref => findEffectDefinition(catalog, ref)));
-  const procedures = [...definitions].filter(def => point.kind === 'procedure'
-    && def?.timing.opportunity === 'procedure');
-  const implicitProcedure = procedures.length === 1 ? procedures[0] : undefined;
-  const main = link ? findEffectDefinition(catalog, link.effect) : implicitProcedure;
+  const { definitions, procedures, main } = getBindingDefinitions(node, catalog, link, auxiliary);
   const groups = new Map<EffectDefinition, Progress>();
   for (const def of [main, ...definitions]) {
     if (!def || (def !== main && !procedures.includes(def)
@@ -70,6 +64,10 @@ export function startBinding(state: GameState, node: ExecutableNode, catalog: Ca
   const references = checkBindingReferences(node, catalog, link, auxiliary);
   const respondedLink = getRespondedLink(state, link);
   return { link, permissionLink, respondedLink, main, groups, references, phase: phases[point.kind],
+    // 記述した発動には、再生時に照合できる定義の版がない。
+    handMethod: point.kind === 'activate' && usesResponseRules(node.versions.evaluator)
+      && (intent !== 'replay' || !point.link.effect.kind)
+      ? checkTrapHandMethod(state, point.link, catalog, node.clauses) : undefined,
     conditions: judgeActivationConditions(state, catalog, node, main, respondedLink, getName),
     isLegacyReplay: isLegacyReplay(node, intent),
     activationTiming: matchActivationTiming(state, main),
@@ -102,6 +100,7 @@ export function checkTiming(state: GameState, node: ExecutableNode, binding: Bin
   }
   const eligibility = !isLegacy || link?.handActivationPermission
     ? checkSetActivation(state, node, catalog) : undefined;
+  if (binding.handMethod && binding.handMethod.status !== '情報不足') return binding.handMethod;
   if (eligibility && (!link?.handActivationPermission || eligibility.status !== '情報不足')) {
     return eligibility;
   }
@@ -112,13 +111,9 @@ export function checkTiming(state: GameState, node: ExecutableNode, binding: Bin
   // 旧版の open は、リンクのない応答の機会も含んでいた。
   const isLegacyOpen = isLegacy && main.timing.opportunity === 'open'
     && !!state.window && state.window.kind !== 'link' && !state.chain;
-  const invalid = !main.timing.phases.includes(node.phase)
-    || (binding.activationTiming === 'unavailable' && !isLegacyOpen);
-  if (invalid) return failNode('effect-timing-invalid', node.id, ['lifecycle']);
-  const requiredSource = main.timing.responseFieldSource;
-  if (requiredSource && !matchesResponseFieldSource(state, requiredSource, binding.respondedLink)) {
-    return failNode('response-source-invalid', node.id, ['lifecycle', 'respondsTo']);
-  }
+  const timing = checkActivationTiming(state, main, binding.respondedLink, node.id,
+    isLegacyOpen ? 'verified' : binding.activationTiming);
+  if (timing) return timing;
   if (source && identity?.kind !== 'known') {
     const issue = failUnknownFact(source.instanceId, 'konamiIds', ['lifecycle', 'link']);
     return { ...issue, diagnostic: { ...issue.diagnostic, nodeId: node.id } };
@@ -211,6 +206,9 @@ export function judgeBinding(node: ExecutableNode, binding: Binding, catalog: Ca
   operationJudgment?: Judgment): Judgment | undefined {
   const { main, link } = binding;
   if (binding.references.missing) return binding.references.missing;
+  if (binding.handMethod) return { status: binding.handMethod.status, origin: 'recomputed',
+    scope: 'condition', finding: binding.handMethod.diagnostic,
+    evidenceIds: main?.evidenceIds ?? [] };
   if (operationJudgment) return operationJudgment;
   const definitions = [...binding.groups.keys()];
   const grant = link?.handActivationPermission;
@@ -221,10 +219,10 @@ export function judgeBinding(node: ExecutableNode, binding: Binding, catalog: Ca
     || node.premises.some(premise => premise.requiredConditions?.length);
   const isProcedure = node.lifecycle.kind === 'procedure';
   const isActivation = node.lifecycle.kind === 'activate';
-  const hasUnverifiedTiming = binding.activationTiming === 'unconfirmed';
-  const hasTargets = node.clauses.some(clause => clause.choices.some(c => c.kind === 'targets'));
+  const hasTargets = !usesResponseRules(node.versions.evaluator)
+    && node.clauses.some(clause => clause.choices.some(c => c.kind === 'targets'));
   if (((isProcedure || isActivation) && hasUnverifiedCondition)
-    || (isActivation && (!main || hasUnverifiedTiming || hasTargets))) {
+    || (isActivation && (!main || binding.activationTiming === 'unconfirmed' || hasTargets))) {
     const evidenceIds = [...new Set(definitions.flatMap(def => def.evidenceIds))];
     return { ...describeActivation(node.id, isProcedure), evidenceIds };
   }

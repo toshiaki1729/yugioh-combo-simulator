@@ -16,6 +16,11 @@ it('replays both frozen evaluator-3 Zoodiac branches to their recorded landings'
     expect(stored.cards.filter(card => card.displayName === 'カード名不明')).toHaveLength(4);
     const cards = stored.cards.map(card => card.displayName === 'カード名不明'
       ? { ...card, displayName: '不明なカード' } : card);
-    expect(projectLanding(replay, archive.index.baseline, catalog)).toEqual({ ...stored, cards });
+    expect(stored).not.toHaveProperty('faceDownExtraCount');
+    const { faceDownExtraCount, ...projection } = projectLanding(replay, archive.index.baseline, catalog);
+    const faceDown = replay.state.cards.filter(({ location }) => location.zone === 'extra' && location.face === 'down');
+    expect(faceDownExtraCount).toBe(faceDown.length);
+    expect(faceDownExtraCount).toBe(branch.id === 'branch:ogre' ? 2 : 0);
+    expect(projection).toEqual({ ...stored, cards });
   }
 });

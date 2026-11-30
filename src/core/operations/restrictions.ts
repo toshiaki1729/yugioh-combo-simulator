@@ -2,6 +2,7 @@ import type { Catalog, RestrictionDefinition, SummonMethod } from '../catalog/de
 import type { NodeId, Player } from '../identifiers';
 import { matchesRecord } from '../decoding/recordEquality';
 import { checkSelector } from '../judgment/checkSelector';
+import { findPendingDisposal } from './negatedCardActivation';
 import type { GameState } from '../state/gameState';
 import { isField, matchesLocation } from '../state/locations';
 import type { ActiveRestriction } from './operations';
@@ -10,12 +11,12 @@ import { failOperation } from './operationMessages';
 import type { ClauseOutcome } from '../history/history';
 import type { LocatedCard } from '../state/cards';
 
-/** 発動時の制約はそのまま残し、場の継続効果だけ現在の発生元から適用先を求める。 */
+/** 場に残る間の制約は発生元の登場を確かめ、場の継続効果の適用先は現在の支配者から求める。 */
 export function getActiveRestrictions(state: GameState) {
   const active: ActiveRestriction[] = [];
   for (const rule of state.restrictions) {
     const { starts, duration, affectedSide } = rule.definition;
-    if (starts !== 'fieldEntry' || (duration !== 'whileFaceUp' && duration !== 'whileOnField')) {
+    if (duration !== 'whileFaceUp' && duration !== 'whileOnField') {
       active.push(rule);
       continue;
     }
@@ -23,11 +24,15 @@ export function getActiveRestrictions(state: GameState) {
     const { occurrenceId } = rule.source.location;
     const source = state.cards.find(card => isField(card.location)
       && card.location.occurrenceId === occurrenceId);
-    if (!source || !isField(source.location)) continue;
+    if (!source || !isField(source.location) || findPendingDisposal(state, source)) continue;
     const { location, instanceId } = source;
+    if (duration === 'whileFaceUp' && location.face !== 'up') continue;
+    if (starts !== 'fieldEntry') {
+      active.push(rule);
+      continue;
+    }
     const zones = rule.definition.sourceZones;
     if (zones && !zones.includes(location.zone)) continue;
-    if (duration === 'whileFaceUp' && location.face !== 'up') continue;
     if (state.negatedEffects.some(({ occurrence }) => occurrence.occurrenceId === occurrenceId)) {
       continue;
     }

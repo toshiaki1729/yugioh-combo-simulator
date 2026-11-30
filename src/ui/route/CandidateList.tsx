@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import type { Location } from '../../core';
 import type { DraftQuestion } from '../../moves';
-import type { CandidateRow } from './candidateRows';
+import { listZoneOrder, type CandidateRow } from './candidateRows';
 import { questionMessages } from './questionMessages';
 import { routeScreenMessages as messages } from './routeScreenMessages';
 import type { RouteAction } from './routeWorkspace';
@@ -15,11 +15,6 @@ export interface CandidateListProps {
   dispatch: (action: RouteAction) => void;
 }
 
-// 発動するカードを探すゾーンの順。デッキとサイドデッキのカードは候補に出さない。
-const sourceZones: readonly Location['zone'][] = ['hand', 'monster', 'extraMonster', 'spellTrap',
-  'fieldSpell', 'material', 'graveyard', 'banished', 'extra'];
-// ほかのカードを選ぶ問いでは、デッキとサイドデッキを最後に出す。
-const cardZones: readonly Location['zone'][] = [...sourceZones, 'deck', 'side'];
 // 「選ばない」の行の値。下書きには何も選ばない答えとして渡す。
 const noneId = '';
 
@@ -79,7 +74,7 @@ export function CandidateList({
   const matched = rows.filter(row => !row.isMismatch);
   const mismatched = rows.filter(row => row.isMismatch);
   const isMismatchSelected = mismatched.some(row => selection.includes(row.id));
-  const zones = question.kind === 'source' ? sourceZones : cardZones;
+  const zones = listZoneOrder(question);
   return (
     <>
       {isByZone ? zones.map(zone => {

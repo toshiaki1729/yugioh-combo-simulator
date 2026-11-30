@@ -1,10 +1,11 @@
-import type { ClauseOutcome, GameState, Location, Selector } from '../core';
+import { findPendingDisposal, type ClauseOutcome, type GameState, type Location,
+  type Player, type Selector } from '../core';
 import { buildReveal, pickPlayer } from './draftActions';
 import { pickDeckResult } from './draftDeckTop';
 import { pickDestination, pickFace, pickHost, pickPlacement } from './draftPlacement';
 import { cardCandidate, draftProblem, locate, pick, pickCardName, pickOperand, stopDraft }
   from './draftQuestions';
-import { listSearchOrigins, pickDeckCards } from './draftSearch';
+import { listSearchOptions, pickDeckCards } from './draftSearch';
 import type { DraftFrame, Walk } from './draftTypes';
 import type { EffectFrame } from './effectCandidates';
 import { manualMessages as messages } from './manualMessages';
@@ -28,10 +29,11 @@ function* pickZone(frame: ManualFrame, zones: readonly Location['zone'][]) {
 
 function* chooseCard(frame: ManualFrame, cards?: readonly Card[]) {
   if (!cards) {
-    const search = { ...frame, choices: [] };
+    const search = { ...frame, choices: [],
+      get state() { return frame.state; }, set state(value) { frame.state = value; } };
     const selector = manualSelector(frame);
-    const [id] = yield* pickDeckCards(search, selector, 'operand', 1, 1);
-    return listSearchOrigins(search, selector).get(id)!;
+    const { selected } = yield* pickDeckCards(search, selector, 'operand', 1, 1);
+    return selected[0];
   }
   const rows = cards.map(value => ({ ...cardCandidate(frame, value), value }));
   return (yield* pickOperand(frame, 'operand', rows)).value;
@@ -47,10 +49,16 @@ function manualSelector(frame: ManualFrame): Selector {
 
 function* moveCard(frame: ManualFrame): Walk<Operation> {
   const [{ id: reason }] = yield* pick(frame, 'moveReason', listVocabulary(messages.reasons));
-  const [{ id: cause }] = yield* pick(frame, 'moveCause', listVocabulary(messages.causes));
+  const cause = frame.phase === 'resolution' ? 'effect'
+    : (yield* pick(frame, 'moveCause', listVocabulary(messages.causes)))[0].id;
   frame.legend = { ...frame.legend, reason, cause };
   if (reason === 'addToHand') frame.legend.destination = 'hand';
   const card = yield* chooseCard(frame);
+  if (reason === 'place' && findPendingDisposal(frame.state, card)?.disposalNode === frame.step.id
+    && (card.location.zone === 'spellTrap' || card.location.zone === 'fieldSpell')) {
+    return { kind: 'move', card: locate(card), cause, reason, to: { ...card.location,
+      face: 'down', position: 'spellTrap' } };
+  }
   const destinations = { addToHand: ['hand'], discard: ['graveyard'], banish: ['banished'],
     return: ['deck', 'extra'], place: ['spellTrap', 'fieldSpell'], send: ['graveyard', 'extra'],
     release: ['graveyard', 'extra'], destroy: ['graveyard', 'extra'] } as const;
@@ -68,16 +76,16 @@ function* summonCard(frame: ManualFrame): Walk<Operation> {
   frame.legend = { ...frame.legend, method };
   const card = yield* chooseCard(frame);
   frame.legend = { ...frame.legend, operand: locate(card) };
-  const origins = listSearchOrigins({ ...frame, choices: [] }, manualSelector(frame));
-  const candidates = [...origins.values()].filter(row => row.instanceId !== card.instanceId)
-    .map(value => ({ ...cardCandidate(frame, value), value }));
+  const { byAnswer } = listSearchOptions({ ...frame, choices: [] }, manualSelector(frame));
+  const candidates = [...byAnswer].filter(([, value]) => value.instanceId !== card.instanceId)
+    .map(([id, value]) => ({ ...cardCandidate(frame, value), id, value }));
   const selected = yield* pick(frame, 'materials', candidates, 0, candidates.length);
   const zones = card.location.zone === 'extra' ? ['monster', 'extraMonster'] as const
     : ['monster'] as const;
   const face = method === 'special' || method === 'normal' ? undefined : 'up';
   const position = method === 'normal' ? 'attack' : undefined;
   const to = yield* pickPlacement(frame, card, zones, frame.actor, face,
-    selected.map(row => row.id), false, position);
+    selected.map(row => row.card.instanceId), false, position);
   const materials = [];
   for (const row of selected) {
     let destination: Location;
@@ -98,7 +106,8 @@ function* summonCard(frame: ManualFrame): Walk<Operation> {
 }
 
 /** 次に選んだ一操作の引数を、そこまでの操作を適用した盤面から組み立てる。 */
-export function* buildManualOperation(frame: ManualFrame, kind: Kind): Walk<Operation> {
+export function* buildManualOperation(frame: ManualFrame, kind: Kind, drawPlayer: Player):
+  Walk<Operation> {
   switch (kind) {
     case 'move': return yield* moveCard(frame);
     case 'summon': return yield* summonCard(frame);
@@ -114,8 +123,8 @@ export function* buildManualOperation(frame: ManualFrame, kind: Kind): Walk<Oper
         to: yield* pickDestination(frame, card, zone, card.owner) };
     }
     case 'reveal': return (yield* buildReveal(frame, yield* chooseCard(frame)))[0];
-    case 'draw': return { kind, player: frame.actor,
-      results: [yield* pickDeckResult(frame, kind)] };
+    case 'draw': return { kind, player: drawPlayer,
+      results: [yield* pickDeckResult(frame, kind, undefined, drawPlayer)] };
     case 'banishTop': return { kind, player: frame.actor, face: yield* pickFace(frame),
       results: [yield* pickDeckResult(frame, kind)] };
     case 'shuffle': return { kind, player: yield* pickPlayer(frame), outcome: 'unknown' };

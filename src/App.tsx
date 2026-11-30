@@ -2,7 +2,7 @@ import { loadCardDb } from './carddb/loadCardDb';
 import { loadAuthoredCatalog } from './catalog/loadAuthoredCatalog';
 import type { RandomSource } from './core';
 import type { CardSearchProps } from './ui/cards/CardSearch';
-import { DeckWorkspace } from './ui/deck/DeckWorkspace';
+import { EditorWorkspace } from './ui/EditorWorkspace';
 import './App.css';
 
 const APP_NAME = "展開ルート精査ツール";
@@ -28,7 +28,7 @@ export default function App({
       </header>
       <main className="App-main">
         <p>{APP_DESCRIPTION}</p>
-        <DeckWorkspace loadCards={loadCards} loadAuthored={loadAuthored} random={random} />
+        <EditorWorkspace loadCards={loadCards} loadAuthored={loadAuthored} random={random} />
       </main>
       <footer className="App-footer">
         <p>

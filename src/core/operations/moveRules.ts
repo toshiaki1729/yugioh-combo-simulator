@@ -3,6 +3,7 @@ import type { GameState } from '../state/gameState';
 import type { CardInstance, LocatedCard, Location } from '../state/cards';
 import { extraDeckTypes, readCardProperties } from '../state/cardProperties';
 import { isField } from '../state/locations';
+import { findPendingDisposal } from './negatedCardActivation';
 import { findEffectDefinition } from './effectPlacement';
 import { failOperation } from './operationMessages';
 import type { RecordedOperation } from './operations';
@@ -119,7 +120,7 @@ function checkDiscardReplacement(card: LocatedCard, to: Location, reason: MoveRe
 export function checkMoveRules(
   card: LocatedCard & Pick<CardInstance, 'identity'>, to: Location, reason: MoveReason,
   catalog: Catalog,
-  cause?: MoveCause, replacedBy?: Replacement,
+  cause?: MoveCause, replacedBy?: Replacement, state?: GameState,
 ) {
   const from = card.location;
   if (replacedBy) return checkDiscardReplacement(card, to, reason, catalog, replacedBy);
@@ -154,6 +155,15 @@ export function checkMoveRules(
     if (isExtra === undefined) return failOperation('extra-deck-type-unknown', card.instanceId);
   }
   if (!isField(from)) return failOperation('extra-deck-destination-invalid', card.instanceId);
+  if (state && findPendingDisposal(state, card)) {
+    if (to.zone === 'extra') {
+      return failOperation('extra-deck-destination-invalid', card.instanceId);
+    }
+    if ((reason === 'send' && cause === 'rule') || (reason === 'destroy' && cause === 'effect')) {
+      return;
+    }
+    return failOperation('negated-card-disposal', card.instanceId);
+  }
   const isPendulum = traits.hasType('pendulum');
   if (isPendulum === undefined) return failOperation('pendulum-type-unknown', card.instanceId);
   if (isPendulum && !(to.zone === 'extra' && to.face === 'up')) {

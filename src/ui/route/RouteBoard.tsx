@@ -1,4 +1,5 @@
 import { projectBoard, type RouteSession } from '../../moves';
+import { isUnknownOpponentCard } from './cardNames';
 import { routeScreenMessages as messages } from './routeScreenMessages';
 import { ZoneList } from './ZoneList';
 import { listBoardZones } from './zoneRows';
@@ -13,13 +14,19 @@ export interface BoardZonesProps {
 export function BoardZones({ board, level = 4 }: BoardZonesProps) {
   const { zones, decks } = projectBoard(board);
   const Heading = level === 5 ? 'h5' : 'h4';
+  const unknown = new Set(board.state.cards.filter(isUnknownOpponentCard)
+    .map(card => card.instanceId));
+  const views = listBoardZones(zones, unknown);
+  // 自分のデッキの内訳は自分の領域の後ろに置き、相手の領域はその後に続ける。
+  const opponent = views.filter(view => view.side === 'opponent');
   return (
     <>
-      <ZoneList zones={listBoardZones(zones)} level={level} />
+      <ZoneList zones={views.filter(view => view.side === 'self')} level={level} />
       <div className="ZoneList-zone">
         <Heading className="ZoneList-heading">{messages.zones.deck}</Heading>
         <p className="tabular-nums">{messages.deckCount(decks.self)}</p>
       </div>
+      {opponent.length > 0 && <ZoneList zones={opponent} level={level} />}
     </>
   );
 }

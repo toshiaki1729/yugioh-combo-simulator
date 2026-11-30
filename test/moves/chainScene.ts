@@ -29,12 +29,13 @@ export function confirm(route: RouteSession, draft: MoveDraft) {
   return result.session;
 }
 
-export function orderTriggers(route: RouteSession, action: ReturnType<typeof inspectAction>,
-  ...sources: string[]) {
+export function orderTriggers(route: RouteSession,
+  action: { read: ReturnType<typeof readMoveDraft>; draft: MoveDraft }, ...sources: string[]) {
   const { read, draft } = action;
-  if (read.kind !== 'complete' || !read.optionalQuestion) throw Error('Expected trigger review');
-  expect(read.optionalQuestion.kind).toBe('triggerOrder');
-  const ids = sources.map(source => read.optionalQuestion!.candidates.find(candidate =>
+  const question = read.kind === 'question' ? read.question : read.kind === 'complete' && read.optionalQuestion;
+  if (!question) throw Error('Expected trigger review');
+  expect(question.kind).toBe('triggerOrder');
+  const ids = sources.map(source => question.candidates.find(candidate =>
     candidate.card?.instanceId === source)!.id);
   return confirm(route, answerMoveDraft(draft, select(...ids)));
 }
@@ -42,6 +43,6 @@ export function orderTriggers(route: RouteSession, action: ReturnType<typeof ins
 export function requestOtherTriggers(route: RouteSession, action: ReturnType<typeof inspectAction>) {
   const draft = answerMoveDraft(action.draft, select('other-triggers'));
   const read = readMoveDraft(route, draft);
-  if (read.kind !== 'complete') throw Error('Expected expanded trigger order');
+  if (read.kind !== 'question') throw Error('Expected expanded trigger order');
   return { ...action, draft, read };
 }

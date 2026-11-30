@@ -1,8 +1,10 @@
 import {
-  checkReservedInstance, createRouteArchive, forkBranch, getProcessingLabels, projectLanding,
+  checkReservedInstance, createRouteArchive, forkBranch, getPathEvidenceIds, getMoveLabels,
+  projectLanding,
   readArchive, replayBranch,
   type Branch, type Catalog, type DecodeResult, type Diagnostic, type ForkPoint, type HistoryNode,
-  type RouteArchive,
+  type BaselineReference, type Player, type ReplayedBranch,
+  type ReadArchive, type RouteArchive,
 } from '../core';
 import type { CardLookup } from '../deck';
 import { isSameDeckVersion } from '../opening/recordedOpening';
@@ -12,6 +14,7 @@ import {
 import { moveMessages, refuseMove } from './moveMessages';
 import { createForkArchive } from './forkArchive';
 import { getBoardCardName } from './board';
+import { BASELINE_BRANCH_ID, INITIAL_BRANCH_REVISION } from './routeBook';
 
 type BranchRef = Pick<Branch, 'id' | 'revision'>;
 
@@ -36,12 +39,15 @@ export function startWindowFork(archive: RouteArchive, source: BranchRef, next: 
 }
 
 /** 分岐元の全経路と出典を保ち、現在の先端までの記録をアーカイブにする。 */
-export function getRouteArchive(session: RouteSession): DecodeResult<RouteArchive> {
+export function getRouteArchive(session: RouteSession):
+  DecodeResult<RouteArchive> & { branch?: BranchRef } {
+  if (session.bookContext) return session.bookContext.archiveFor(session);
   const tip = session.nodes.at(-1)?.executable.id;
   if (!tip) return refuseMove('empty-route', ['nodes']);
   const { deck, opening, nodes, catalog, fork } = session;
   if (!fork) {
-    const baseline: Branch = { id: 'branch:baseline', revision: '1', tip, context: deck.context,
+    const baseline: Branch = { id: BASELINE_BRANCH_ID, revision: INITIAL_BRANCH_REVISION,
+      tip, context: deck.context,
       openingId: opening.id, fork: null, criticalWindows: [], memo: [] };
     return createRouteArchive(baseline, { decks: [deck], openings: [opening], nodes,
       evidence: catalog.evidence });
@@ -59,6 +65,26 @@ export function getLandingProblem(session: RouteSession) {
   if (hasOpenChain) return refuseMove('chain-open', ['chain']).diagnostic;
 }
 
+function findLandingDiagnostic(session: RouteSession, archive: RouteArchive, read: ReadArchive,
+  branch: BranchRef) {
+  if (!session.bookContext || !read.diagnostics.length) return read.diagnostics[0];
+  const path = new Set(session.nodes.map(record => record.executable.id));
+  const sources = getPathEvidenceIds(read, path);
+  return read.diagnostics.find(({ path: [section, index] }) => {
+    if (section === 'nodes' && typeof index === 'number') {
+      return path.has(archive.index.nodeIds[index]);
+    }
+    if (section === 'branches' && typeof index === 'number') {
+      const ref = archive.index.branches[index];
+      return ref.id === branch.id && ref.revision === branch.revision;
+    }
+    if (section === 'evidence' && typeof index === 'number') {
+      return sources.has(archive.evidence[index].id);
+    }
+    return section === 'decks' || section === 'openings';
+  });
+}
+
 /** 保存形式を読み戻して再生した着地点を、手順を増やさず先端に記録する。 */
 export function recordLanding(session: RouteSession): DecodeResult<RouteSession> {
   const problem = getLandingProblem(session);
@@ -70,20 +96,29 @@ export function recordLanding(session: RouteSession): DecodeResult<RouteSession>
   if (!archive.ok) return unreadable(archive.diagnostic);
   const read = readArchive(JSON.parse(JSON.stringify(archive.value)));
   if (!read.ok) return unreadable(read.diagnostic);
-  if (read.value.diagnostics.length) return unreadable(read.value.diagnostics[0]);
   const baseline = archive.value.index.baseline;
-  const played = replayBranch(read.value, session.fork?.branch ?? baseline, session.catalog);
+  const ref = archive.branch ?? session.bookContext?.ref ?? session.fork?.branch;
+  const branch = session.bookContext && ref?.id === baseline.id ? baseline : ref ?? baseline;
+  const invalid = findLandingDiagnostic(session, archive.value, read.value, branch);
+  if (invalid) return unreadable(invalid);
+  const played = replayBranch(read.value, branch, session.catalog);
   if (!played.ok) return 'judgment' in played ? played : unreadable(played.diagnostic);
-  const { state } = played.value;
+  const landing = projectSessionLanding(session, played.value, baseline);
+  const tip = session.nodes.at(-1)!;
+  const labels = getMoveLabels(tip.executable, landing.manualNodeIds);
+  const recorded: HistoryNode = { ...tip, historical: { ...tip.historical, labels, landing } };
+  return { ok: true, value: { ...session, nodes: [...session.nodes.slice(0, -1), recorded] } };
+}
+
+/** 通常入力と訂正後の着地点で、同じ手札の使用指定とカード名を使う。 */
+export function projectSessionLanding(session: RouteSession, replay: ReplayedBranch,
+  baseline: BaselineReference, viewer?: Player) {
+  const { state } = replay;
   // 視点によって個体 ID が伏せられる前に、予約済みの個体を引いた結果にも使用指定を付ける。
   const reserved = state.cards.filter(card => card.location.zone === 'hand'
     && checkReservedInstance(state, card.instanceId, [], 'reserved-hand-choice'))
     .map(card => card.instanceId);
-  const landing = projectLanding({ ...played.value, state: { ...state, reserved } },
-    baseline, session.catalog, undefined, konamiId => getBoardCardName(session,
+  return projectLanding({ ...replay, state: { ...state, reserved } },
+    baseline, session.catalog, viewer, konamiId => getBoardCardName(session,
       { kind: 'known', konamiId }));
-  const tip = session.nodes.at(-1)!;
-  const labels = getProcessingLabels(tip.executable.processing, landing.manualNodeIds);
-  const recorded: HistoryNode = { ...tip, historical: { ...tip.historical, labels, landing } };
-  return { ok: true, value: { ...session, nodes: [...session.nodes.slice(0, -1), recorded] } };
 }

@@ -2,12 +2,36 @@ import type { EffectReference } from '../catalog/definitions';
 import type { ChainId, InstanceId, LinkId, NodeId, Player, WindowId } from '../identifiers';
 import type { FieldOccurrence, FieldPlacement, LocatedCard } from '../state/cards';
 
+/** 全個体が同じデッキなら所有者だけを、領域が混在する選択では個体順に記録する。 */
+export type ChoiceDeckOrigin = Player | readonly (Player | null)[];
+
+/** 選択した個体に対応するデッキだけを返す。 */
+export function getChoiceDeckPlayer(origin: ChoiceDeckOrigin | undefined, index: number) {
+  return typeof origin === 'string' ? origin : origin?.[index];
+}
+
 /** 選択した時点の節にだけ保存し、未解決のサーチ先を先に決めない。 */
 export type RecordedChoice = { choiceKey: string } & (
-  | { kind: 'cards' | 'targets'; cards: readonly InstanceId[] }
+  | { kind: 'cards' | 'targets'; cards: readonly InstanceId[]; fromDeck?: ChoiceDeckOrigin;
+    /** 旧判定の選択を訂正したとき、現行判定にだけ渡す当時の選択元。 */
+    rejudgmentFromDeck?: ChoiceDeckOrigin;
+    fromHand?: readonly (Player | null)[];
+    rejudgmentFromHand?: readonly (Player | null)[] }
   | { kind: 'option'; optionKey: string }
   | { kind: 'declareName'; konamiId: number }
 );
+
+/** 旧判定で対象の所在を再現するため、復元した選択元は現行判定にだけ渡す。 */
+export function getChoiceForEvaluation(choice: RecordedChoice, intent: 'replay' | 'rejudge') {
+  if (!('cards' in choice) || (!choice.rejudgmentFromDeck && !choice.rejudgmentFromHand)) {
+    return choice;
+  }
+  const { rejudgmentFromDeck, rejudgmentFromHand, ...recorded } = choice;
+  if (intent === 'replay') return recorded;
+  return { ...recorded,
+    ...(rejudgmentFromDeck && !recorded.fromDeck && { fromDeck: rejudgmentFromDeck }),
+    ...(rejudgmentFromHand && !recorded.fromHand && { fromHand: rejudgmentFromHand }) };
+}
 
 /** プレイヤーが記録した効果は、発動元の個体とその手順で識別する。 */
 export type PlayerDescribedEffect = {
@@ -64,6 +88,8 @@ export interface ChainState {
     activationPlacement?: FieldPlacement;
     permissionSource?: LocatedCard;
     cleanupSource?: FieldOccurrence;
+    /** この登場を場のカードとして扱わず、無効にした手順での処分だけを許す。 */
+    disposalNode?: NodeId | null;
     respondsTo?: ResponseWindow;
     auxiliaryEffects?: readonly EffectReference[];
     appliedActivationClauses?: readonly string[];

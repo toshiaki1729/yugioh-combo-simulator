@@ -1,7 +1,7 @@
 /** 操作の候補と、記録した操作を読み上げる文に使う語彙。 */
 export const manualMessages = {
   kinds: { summon: '召喚する', move: 'カードを移動する', attach: '素材にする',
-    detach: '素材を取り除く', draw: 'ドローする', banishTop: 'デッキの上から除外する',
+    detach: '素材を取り除く', draw: '自分がドローする', banishTop: 'デッキの上から除外する',
     reveal: '公開する', shuffle: 'デッキをシャッフルする', payLifePoints: 'LP を払う',
     declareName: 'カード名を宣言する' },
   reasons: { addToHand: '手札に加える', send: '墓地へ送る', discard: '捨てる', banish: '除外する',
@@ -15,6 +15,7 @@ export const manualMessages = {
     material: '素材', side: 'サイドデッキ' },
   finish: '操作の入力を終える', failed: '一部を処理できなかった', remove: '最後の操作を外す',
   procedure: '手動の手順を記録しました。',
+  unknownOpponentCard: '相手の不明なカード',
   moved: { addToHand: 'を手札に加えました。', discard: 'を捨てました。', banish: 'を除外しました。',
     release: 'をリリースしました。', destroy: 'を破壊しました。' },
   send: (name: string, zone: string) => `${name}を${zone}へ送りました。`,
@@ -24,6 +25,8 @@ export const manualMessages = {
   attach: (name: string, host: string) => `${name}を${host}の素材にしました。`,
   detach: (host: string, name: string) => `${host}から${name}を取り除きました。`,
   draw: (count: number) => `${count} 枚ドローしました。`,
+  chooseOpponentDraw: '相手がドローする',
+  opponentDraw: (count: number) => `相手が ${count} 枚ドローしました。`,
   banishTop: (count: number) => `デッキの上から ${count} 枚を除外しました。`,
   reveal: (name: string) => `${name}を公開しました。`,
   shuffle: 'デッキをシャッフルしました。',

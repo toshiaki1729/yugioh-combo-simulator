@@ -2,7 +2,8 @@ import { decodeCondition } from '../catalog/decodeDefinitions';
 import { decodeRulesContext } from '../catalog/decodeEvidence';
 import type { Decoder } from '../decoding/decoder';
 import {
-  array, isObject, literals, nullable, object, optional, readString, uniqueArray, variants,
+  array, isObject, literals, nullable, object, optional, readCount, readString, uniqueArray,
+  readPositive, variants,
 } from '../decoding/decoder';
 import {
   branchId, handUse, instanceId, nodeId, player, strings, windowId,
@@ -22,6 +23,8 @@ const decodeBranchPremise: Decoder<BranchPremise> = variants('kind', {
 }, {
   introduce: { cards: uniqueArray(introduced, card => card.instanceId, ['instanceId']) },
   assumeAttributes: { instanceId, attributes: decodeCardAttributes },
+  assumeDeckIdentity: { instanceId, konamiId: readPositive, cardName: readString,
+    selection: optional(object({ clauseKey: readString, choiceKey: optional(readString) })) },
 });
 
 const namedCard = { ...cardFields, owner: nullable(player), displayName: readString,
@@ -47,6 +50,8 @@ const noteFields = { interruptionDetails: strings, unresolved: strings,
 /** 着地点のカード・回数・制約・未確認条件を読む。 */
 const decodeLanding: Decoder<Landing> = object({
   viewer: optional(player),
+  faceDownExtraCount: optional(readCount),
+  opponentDrawCount: optional(readCount),
   cards: uniqueArray(decodeLandingCard, card => card.instanceId, ['instanceId']),
   ...histories, ...noteFields, manualNodeIds: array(nodeId), goal,
   criticalWindows: optional(array(windowId)),

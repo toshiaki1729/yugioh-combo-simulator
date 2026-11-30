@@ -5,6 +5,7 @@ import type { Diagnostic } from '../judgment/judgment';
 
 /** ルートの記録に添える表示文と分岐点の診断。 */
 export const routeMessages = {
+  'deck-identity-premise': (name: string) => `仮定:「その他」の 1 枚が${name}`,
   'attribute-premise': (_id: string, facts: string, _sources?: string) =>
     `このカードの${facts}と仮定しています。`,
   'stopped-unexplored': 'この手順は停止。他の応手は未確認',
@@ -38,7 +39,8 @@ export function describeAttributePremise(
 /** 分岐点やマスカン候補の指定が経路と合わない場合に、その記録の位置を返す。 */
 export function failRoute(
   code: Exclude<keyof typeof routeMessages,
-    'stopped-unexplored' | 'unknown-card-name' | 'attribute-premise' | 'landing-viewer-mismatch'>,
+    'stopped-unexplored' | 'unknown-card-name' | 'attribute-premise' | 'deck-identity-premise'
+    | 'landing-viewer-mismatch'>,
   path: Diagnostic['path'], nodeId: NodeId, detail: string = nodeId,
 ) {
   return { ok: false, diagnostic: {

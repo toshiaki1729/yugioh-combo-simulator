@@ -1,5 +1,5 @@
 import { classifyLinkResolution, findEffectDefinition, getExpectedUsageTransitions,
-  isCardActivation,
+  findFieldSpellReplacement, findPendingDisposal, isCardActivation,
   type Catalog, type ChainLink, type ClauseOutcome, type ExecutableNode, type GameState,
   type EffectDefinition, type LifecyclePoint, type NodeId,
   type UsageTransition } from '../core';
@@ -73,12 +73,12 @@ export function* recordDefinedStep(frame: EffectFrame, recording: ActionRecordin
   const usage = buildDefinitionUsage(step.state, frame.session.catalog,
     { id: step.id, actor, lifecycle }, clauses, effect, link, auxiliary);
   const processing = yield* readManualProcessing(frame);
-  if (processing) {
+  if (processing && lifecycle.kind !== 'activate') {
     summary = isCardActivation(effect) ? summary + summarizeManual(frame, clauses, '')
       : summarizeManual(frame, clauses, summary);
   }
-  const fields = { actor, lifecycle, clauses, ...usage, ...(processing && { processing }),
-    summary, checked: moveMessages.checked.effect };
+  const fields = { actor, lifecycle, clauses, premises: frame.identityPremises, ...usage,
+    ...(processing && { processing }), summary, checked: moveMessages.checked.effect };
   if (passId && lifecycle.kind === 'activate') {
     fields.lifecycle = yield* chooseActivationWindow(frame, recording, step.id, passId,
       { ...fields, lifecycle });
@@ -94,11 +94,27 @@ export function summarizeDefinedEffect(frame: EffectFrame, clauses: ClauseOutcom
   const { effect, phase } = frame;
   const label = effect.printedLabel;
   if (isCardActivation(effect)) {
-    return phase === 'activation' ? moveMessages.activateCard(name, label)
+    return phase === 'activation' ? summarizeCardActivation(frame, frame.link!,
+      clauses.map(row => row.operations), name)
       : moveMessages.resolveCard(name, label);
   }
-  if (phase === 'activation') return moveMessages.activate(name, label);
+  if (phase === 'activation') {
+    return moveMessages.activate(name, frame.manual.needsNotes ? null : label);
+  }
   return summarizeResolution(frame, clauses, moveMessages.resolve(name, label));
+}
+
+/** カードの発動に伴って墓地へ送ったフィールド魔法も、手順の要約に残す。 */
+export function summarizeCardActivation(frame: DraftFrame, link: ChainLink,
+  groups: readonly ClauseOutcome['operations'][], name: string) {
+  const summary = moveMessages.activateCard(name, link.effect.printedLabel);
+  for (const operations of groups) {
+    const send = findFieldSpellReplacement(link, operations);
+    if (!send) continue;
+    const old = frame.state.cards.find(card => card.instanceId === send.card.instanceId)!;
+    return moveMessages.fieldSpellSent(getBoardCardName(frame.session, old.identity)) + summary;
+  }
+  return summary;
 }
 
 /** 解決時に実際に手札に加えた個体を、その名前で示す。 */
@@ -118,12 +134,16 @@ export function* closeChain(frame: DraftFrame, recording: ActionRecording): Walk
   const step = recording.nextStep();
   const chainId = chain!.id;
   const clauses: ClauseOutcome[] = [];
+  let summary = moveMessages.closeChain;
   const sources = new Map(chain!.links.flatMap(({ cleanupSource }) =>
     cleanupSource ? [[cleanupSource.occurrenceId, cleanupSource] as const] : []));
   for (const cleanupSource of sources.values()) {
     const card = cards.find(row => row.instanceId === cleanupSource.instanceId);
     if (!card || !('occurrenceId' in card.location)
       || card.location.occurrenceId !== cleanupSource.occurrenceId) continue;
+    if (findPendingDisposal(recording.state, card)) {
+      summary += moveMessages.negatedCardSent(getBoardCardName(frame.session, card.identity));
+    }
     clauses.push({ clauseKey: 'cleanup', phase: 'chainClose', status: 'applied', choices: [],
       operations: [{ kind: 'move', card: locate(card), cause: 'rule', reason: 'send',
         to: { zone: 'graveyard', player: card.owner! } }] });
@@ -131,7 +151,7 @@ export function* closeChain(frame: DraftFrame, recording: ActionRecording): Walk
   const lifecycle = { kind: 'closeChain', chainId, opens: { kind: 'afterChain', chainId,
     id: step.nextId('window') } } as const;
   const failure = recording.record(step.id, { lifecycle, clauses, actor: turnPlayer,
-    summary: moveMessages.closeChain, checked: moveMessages.checked.closeChain });
+    summary, checked: moveMessages.checked.closeChain });
   if (failure) return yield* stopDraft({ ...failure.diagnostic, status: failure.status });
   frame.state = recording.state;
   frame.operations.push(...clauses.flatMap(clause => clause.operations));

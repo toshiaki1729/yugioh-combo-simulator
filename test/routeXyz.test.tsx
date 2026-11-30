@@ -40,7 +40,7 @@ it('Xyz Summons with two materials by keyboard and shows them under the monster'
     .toBeVisible();
   const source = screen.getAllByRole('radio').find(radio => radio.closest('label')!.textContent!
     .startsWith('エクシーズ'))!;
-  expect(source.closest('label')).toHaveTextContent('エクシーズエクストラデッキ・裏側・2 枚');
+  expect(source.closest('label')).toHaveTextContent('エクシーズ（2 枚）エクストラデッキ・裏側');
   await user.click(source);
   await user.tab();
   await user.keyboard('{Enter}');

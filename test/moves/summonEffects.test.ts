@@ -1,7 +1,8 @@
 import { expect, it } from 'vitest';
 import type { EffectDefinition, Selector } from '../../src/core';
-import { getFieldEntryRequirements } from '../../src/core';
-import { commitMoveDraft, startMoveDraft, undoPlayerAction, type DraftQuestion } from '../../src/moves';
+import { getFieldEntryRequirements, readArchive, rejudgeBranch } from '../../src/core';
+import { valueOf } from '../core/helpers/branchRoute';
+import { commitMoveDraft, getRouteArchive, startMoveDraft, undoPlayerAction, type DraftQuestion } from '../../src/moves';
 import { confirm, inspectAction } from './chainScene';
 import { at, clause, definition, hand, reference, select, selectorChoice, withEffects } from './draftScene';
 import { findCards, scene } from './scene';
@@ -197,4 +198,15 @@ it('detaches the granting material from its own host and charges that occurrence
   const closed = confirm(active, startMoveDraft(resolution));
   expect(closed.state.chain).toBeNull();
   expect(closed.state.usages[0].consumed).toBe(1);
+  const raw = valueOf(getRouteArchive(closed));
+  const legacy = { kind: 'cards' as const, choiceKey: 'material', cards: [material] };
+  const archive = valueOf(readArchive({ ...raw, nodes: raw.nodes.map(row => row.executable.id !== node.id ? row : {
+    ...row, executable: { ...node, clauses: [{ ...node.clauses[0], choices: [legacy] }] } }) }));
+  const changed = { ...effect, revision: '2', clauses: [{ ...effect.clauses[0],
+    choices: [selectorChoice('material', { side: 'actor', zones: ['deck'] })] }] };
+  // 旧定義がなくても、取り除いた素材と重ね先が操作に記録されている。
+  const report = valueOf(rejudgeBranch(archive, archive.index.baseline, withEffects(start, changed).catalog));
+  expect(report.blockedAt).toMatchObject({ code: 'selector-mismatch', nodeId: node.id });
+  expect(report.changed.find(row => row.nodeId === node.id)?.current)
+    .toMatchObject({ operationsApplied: false, judgment: { status: '条件を満たさない' } });
 });

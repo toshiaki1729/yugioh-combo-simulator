@@ -72,7 +72,7 @@ function findMissingNodeReferences({ executable, historical }: HistoryNode, avai
     }
   }
   for (const premise of executable.premises) {
-    if (premise.kind === 'assumeAttributes') {
+    if (premise.kind !== 'introduce') {
       check([premise.instanceId]);
       continue;
     }

@@ -16,6 +16,7 @@ export interface CardDefinition {
   name: string;
   aliases: readonly string[];
   isQuickPlaySpell?: boolean;
+  isCounterTrap?: boolean;
   attributes: CardAttributes;
   revision: string;
   effects: readonly EffectDefinition[];
@@ -33,12 +34,26 @@ export interface Selector {
   excludedKonamiIds?: readonly number[];
   relation?: 'effectSource' | 'itsMaterial' | 'triggerSource' | 'declaredName';
   face?: 'up' | 'down';
+  forEffectNegation?: boolean;
 }
+
+/** 応答先の解決に含まれる処理を、移動理由や召喚元まで指定して照合する。 */
+export type ResolutionActionPattern =
+  | { kind: 'move'; from: Location['zone']; to: Location['zone']; reason: MoveReason }
+  | { kind: 'summon'; from: Location['zone']; method: SummonMethod }
+  | { kind: 'draw' };
 
 /** ルートで選んだ個体と区別して定義する発動条件。 */
 export type Condition =
   | { kind: 'present'; selector: Selector; minimum: number }
   | { kind: 'absent'; selector: Selector }
+  | { kind: 'outsideDamageStep' }
+  | { kind: 'outsideCounterTrapResponse' }
+  | { kind: 'controlsNoCards' }
+  | { kind: 'targetAvailable'; clauseKey: string; choiceKey: string }
+  | { kind: 'respondedResolution'; actions: readonly ResolutionActionPattern[] }
+  | { kind: 'respondedFieldEffect'; domains: readonly EffectReference['domain'][];
+      source: ResponseFieldSource }
   | { kind: 'summoned'; selector: Selector; methods: readonly SummonMethod[] }
   | { kind: 'respondsTo'; operations: readonly ClauseAction['kind'][] }
   | { kind: 'all' | 'any'; conditions: readonly Condition[] }
@@ -107,7 +122,8 @@ export type ClauseAction =
       & SummonSpecification<'effect'>)
   | { kind: 'attach' | 'detach'; selector: Selector }
   | { kind: 'reveal'; selector: Selector; recipient?: 'actor' | 'other' }
-  | { kind: 'draw' | 'banishTop'; count: number }
+  | { kind: 'draw'; count: number; recipient?: 'actor' | 'other' }
+  | { kind: 'banishTop'; count: number }
   | { kind: 'choose' | 'declareName' }
   | { kind: 'shuffle'; ruleDeck?: 'actor' | 'other' }
   | { kind: 'negateActivation' | 'negateEffect'; link?: 'respondedLink' }

@@ -76,3 +76,21 @@ export type RecordedOperation =
   | { kind: 'applyRestriction'; restriction: ActiveRestriction }
   | { kind: 'expireRestriction'; restrictionId: string }
   | UsageTransition;
+
+/** 操作に記録された移動元・公開元を個体ごとに取り出す。 */
+export function getLocatedOperands(operation: RecordedOperation): LocatedCard[] {
+  if (operation.kind === 'detach') {
+    const { material, host } = operation;
+    return [{ instanceId: material, location: { zone: 'material', host } }];
+  }
+  if (!('card' in operation)) return [];
+  return operation.kind === 'summon'
+    ? [operation.card, ...operation.materials.map(row => row.card)] : [operation.card];
+}
+
+/** デッキの元個体・枠を取り出す。公開の元個体は、その場で適用する仮定を探すときだけ含める。 */
+export function getDeckOperands(operation: RecordedOperation, includeReveal = false) {
+  if (operation.kind === 'reveal' && !includeReveal) return [];
+  return getLocatedOperands(operation).flatMap(({ instanceId, location }) =>
+    location.zone === 'deck' ? [{ instanceId, player: location.player }] : []);
+}

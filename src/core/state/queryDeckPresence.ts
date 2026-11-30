@@ -1,16 +1,26 @@
 import type { Catalog } from '../catalog/definitions';
-import type { Player } from '../identifiers';
+import type { InstanceId, Player } from '../identifiers';
 import type { Diagnostic } from '../judgment/judgment';
 import type { CardIdentity, CardInstance } from './cards';
 import type { GameState } from './gameState';
 import { getLayouts } from './identityLayouts';
 import { matchInstances } from './instanceAssignments';
 import { getKnownCardName, matchCardAttributes } from './cardProperties';
+import { hasReachedCopyLimit } from './assumeDeckIdentity';
 
 const messages = {
+  'deck-card-absent': (name?: string) => name ? `デッキに「${name}」は残っていません。`
+    : '指定したカードはデッキに残っていません。',
   'deck-presence-unknown': (name?: string) => name ? `「${name}」がデッキに何枚残っているか分かりません。`
     : '指定したカードがデッキに何枚残っているか分かりません。',
 };
+
+/** 入力と再生で、名前の判明したカードの不在を同じ理由で伝える。 */
+export function failAbsentDeckCard(player: Player, konamiId: number, name?: string) {
+  const code = 'deck-card-absent';
+  return { ok: false, status: '条件を満たさない', diagnostic: { code, detail: String(konamiId),
+    path: ['players', player], reason: messages[code](name) } } as const;
+}
 
 /** 指定したプレイヤーから見て、メインデッキにその名前が残っているか。 */
 export type DeckPresence = { presence: 'present' | 'absent' }
@@ -19,7 +29,7 @@ export type DeckPresence = { presence: 'present' | 'absent' }
 /** 各割り当てについて、全コピーが同時にデッキの外にあり得るかを調べる。 */
 export function queryDeckPresence(
   state: GameState, konamiId: number, catalog: Catalog, player: Player = 'self',
-  viewer: Player = player, cardName?: string,
+  viewer: Player = player, cardName?: string, excluded: readonly InstanceId[] = [],
 ): DeckPresence {
   const owner = state.players[player];
   const registration = owner.registeredDeck;
@@ -30,6 +40,7 @@ export function queryDeckPresence(
     state.cards.map(card => [card.instanceId, card]),
   );
   for (const source of state.identitySources ?? []) sources.set(source.instanceId, source);
+  const allNamed = isExact || (player === 'self' && hasReachedCopyLimit(state, konamiId, catalog));
   const named: CardIdentity = { kind: 'known', konamiId };
   const isNamed = (identity?: CardIdentity) => identity?.kind === 'known'
     && identity.konamiId === konamiId;
@@ -43,13 +54,14 @@ export function queryDeckPresence(
       const location = state.cards[i].location;
       if (location.zone !== 'deck' || location.player !== player) return candidates;
       canBePresent ||= candidates.some(id => {
+        if (excluded.includes(id)) return false;
         const source = sources.get(id);
         const identity = source?.identity;
         if (!identity || identity.kind === 'unresolved' || isNamed(identity)) return true;
-        return identity.kind === 'anonymous' && (!isExact || source.owner !== player)
+        return identity.kind === 'anonymous' && (!allNamed || source.owner !== player)
           && matchCardAttributes(named, identity.attributes, catalog) !== false;
       });
-      return candidates.filter(id => !isNamed(sources.get(id)?.identity));
+      return candidates.filter(id => excluded.includes(id) || !isNamed(sources.get(id)?.identity));
     });
     canBeAbsent ||= !!matchInstances(withoutName);
   }

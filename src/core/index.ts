@@ -1,18 +1,27 @@
+export { array, literals, nullable, object, optional, readPositive, readString, uniqueArray }
+  from './decoding/decoder';
 export type * from './archive/archive';
 export type * from './catalog/definitions';
 export type * from './catalog/evidence';
 export type * from './deck/deck';
+export { DEFAULT_COPY_LIMIT } from './deck/deck';
 export type * from './deck/openingRequest';
 export type { OpeningDiagnosticCode } from './deck/openingMessages';
 export type * from './history/chain';
+export { getChoiceDeckPlayer } from './history/chain';
 export { applyNode, type NodeResult } from './history/applyNode';
 export type * from './history/history';
 export { CURRENT_EVALUATOR_VERSION } from './history/history';
 export { getExpectedUsageTransitions } from './history/usageRules';
+export { checkResponseWindow } from './history/checkResponseWindow';
+export { introduceHandCard } from './history/applyPremises';
+export { applyRecordedDeckChoice } from './history/applyPremises';
+export { queryResponseEligibility } from './history/queryResponseEligibility';
 export { classifyLinkResolution } from './history/advanceLifecycle';
 export { describeNegation } from './history/historyMessages';
 export { checkActivationTargets } from './history/activationTargets';
 export { checkSelector } from './judgment/checkSelector';
+export { checkDeclaredName } from './history/declarationRules';
 export { checkActivationConditions, isCardActivation } from './history/activationConditions';
 export { nameDiagnosticCard } from './judgment/nameDiagnosticCard';
 export { getKnownCardName } from './state/cardProperties';
@@ -22,6 +31,8 @@ export { getDeckRemoval, readClausePrerequisite, canRecordFailure, getConfirmedS
 export { getActivationSource, getRespondedLink, matchesPresence } from './history/responseBinding';
 export { matchActivationTiming } from './history/responseBinding';
 export { findEffectDefinition } from './operations/effectPlacement';
+export { buildActivationPlacement, findFieldSpellReplacement }
+  from './operations/fieldSpellReplacement';
 export { applyOperation, checkRemainingMaterials } from './operations/applyOperations';
 export { getFieldEntryRequirements } from './operations/fieldEntry';
 export { matchesRecord } from './decoding/recordEquality';
@@ -33,6 +44,7 @@ export type * from './judgment/judgment';
 export type * from './manual/manual';
 export { describePlayerEffect } from './manual/playerDescribed';
 export { recheckManualCommitment, recheckManualNode } from './manual/recheckManualNode';
+export { getMoveLabels } from './manual/manualLabels';
 export { getProcessingLabels } from './manual/manualLabels';
 export type * from './operations/operations';
 export { applyOperations, type OperationContext, type OperationResult }
@@ -41,6 +53,9 @@ export {
   createFieldOccurrenceId, EXTRA_MONSTER_ZONE_COUNT, MAIN_MONSTER_ZONE_COUNT, SPELL_TRAP_ZONE_COUNT,
 } from './state/locations';
 export type * from './route/route';
+export { rebindChoiceClause } from './route/choiceFork';
+export { getSharedChoicePremises, locateDeckIdentitySelection }
+  from './route/deckIdentitySelection';
 export { forkBranch, replayBranch, type ReplayedBranch, type BranchReplayResult }
   from './route/replayBranch';
 export { projectLanding } from './route/projectLanding';
@@ -51,20 +66,31 @@ export { shareBoard as shareLandingBoard } from './archive/archiveSharedLandings
 export { correctSharedStep, type RouteCorrection } from './route/correctSharedStep';
 export type { StepCorrection } from './route/revisionPlan';
 export type { RevisionStep } from './route/recheckRevision';
+export { recheckRevision } from './route/recheckRevision';
+export { reviseNode } from './route/revisionPlan';
+export { replayBeforeChoice } from './route/recoverChoiceOrigins';
+export { collectCurrentNodes, collectEditScope } from './route/revisionScope';
 export { routeMessages } from './route/routeMessages';
+export { describeAttributePremise } from './route/routeMessages';
 export { createRouteArchive } from './archive/createRouteArchive';
 export { rejudgeBranch, type BranchRejudgment } from './archive/rejudgeBranch';
 export type { JudgedOutcome } from './judgment/compareNodeJudgments';
 export { queryDeckPresence, type DeckPresence } from './state/queryDeckPresence';
 export { MAX_IDENTITY_LAYOUTS } from './state/layoutBounds';
+export { assumeDeckIdentity, listDeckIdentityCandidates } from './state/assumeDeckIdentity';
 export type * from './state/cards';
 export { matchCardAttributes, readCardProperties } from './state/cardProperties';
+export { extraDeckTypes } from './state/cardProperties';
 export { checkReservedInstance } from './operations/moveRules';
 export { getCandidates, matchInstances } from './state/instanceAssignments';
+export { confirmDeckSelection, confirmRecordedDeckChoices } from './state/confirmDeckSelection';
 export { sharesSlot } from './state/locations';
 export type * from './state/gameState';
 export { decodeArchiveIndex } from './archive/decodeIndex';
+export { branchKey, SAVE_FORMAT_VERSION } from './archive/decodeIndex';
+export { fail as refuseRecord } from './decoding/messages';
 export { decodeRouteArchive, readArchive, type ReadArchive } from './archive/readArchive';
+export { getPathEvidenceIds } from './archive/checkArchiveIndex';
 export { checkCatalogReferences } from './catalog/checkCatalogReferences';
 export * from './catalog/decodeDefinitions';
 export * from './catalog/decodeEvidence';
@@ -99,3 +125,14 @@ export { decodeGameState, decodePlayerState } from './state/decodeGameState';
 export {
   createInitialState, FIRST_TURN, NORMAL_SUMMONS_PER_TURN, STARTING_LIFE_POINTS, startOpening,
 } from './state/initialState';
+export { listSelectionCards, projectHandSource } from './state/hiddenSelectionCandidates';
+export { confirmHandSource, confirmHiddenSelection, getDeckSelectionIdentity, getHiddenOrigin }
+  from './state/confirmDeckSelection';
+export { getSelectionSlots } from './state/confirmDeckSelection';
+export { collectReferencedInstances } from './state/deckCopyExchange';
+export { prepareRecordedOperands } from './history/applyPremises';
+export { confirmOperationOperands } from './history/deckSelectionOrigins';
+export { getDeckOperands } from './operations/operations';
+export { failAbsentDeckCard } from './state/queryDeckPresence';
+export { bindChoiceInstances } from './state/deckCopyExchange';
+export { findPendingDisposal } from './operations/negatedCardActivation';

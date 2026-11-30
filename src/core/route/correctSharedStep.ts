@@ -59,7 +59,7 @@ export interface RouteCorrection {
  */
 export function correctSharedStep(archive: RouteArchive, edit: StepCorrection, revision: string,
   catalog: Catalog): DecodeResult<RouteCorrection> {
-  const planned = planRevision(archive, edit, revision);
+  const planned = planRevision(archive, edit, revision, catalog);
   if (!planned.ok) return planned;
   const plan = planned.value;
   const staged = stageRevision(archive, plan, edit);

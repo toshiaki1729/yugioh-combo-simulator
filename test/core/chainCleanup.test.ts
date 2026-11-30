@@ -97,10 +97,12 @@ function resolveTrapChain() {
   const link = { ...node.lifecycle.link, effect: ref };
   const field = { zone: 'spellTrap', position: 'spellTrap', player: 'opponent', slot: 0, controller: 'opponent',
     face: 'up', occurrenceId: 'occurrence:trap' } as const;
-  const two = commit(first, { ...node, lifecycle: { ...node.lifecycle, link }, versions: { ...node.versions, definitions: [ref] },
+  const activationResult = commit(first, { ...node, lifecycle: { ...node.lifecycle, link }, versions: { ...node.versions, definitions: [ref] },
     premises: [{ ...node.premises[0], kind: 'introduce', cards: [{ ...trap, owner: 'opponent',
       identity: { kind: 'known', konamiId: 90004 } }] }],
-    clauses: [clause('activate', 'activation', move(trap, field, 'place', 'rule'))] }, catalog).value;
+    clauses: [clause('activate', 'activation', move(trap, field, 'place', 'rule'))] }, catalog);
+  expect(activationResult.judgment).toMatchObject({ status: '情報不足', finding: { code: 'trap-hand-method-unknown' } });
+  const two = activationResult.value;
   const action = definition.clauses[0];
   if (action.capability !== 'supported' || action.action.kind !== 'negateInstance') throw new Error('expected negation');
   const { duration, resetsWhenFaceDown } = action.action;

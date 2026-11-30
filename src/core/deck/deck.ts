@@ -1,6 +1,9 @@
 import type { RulesContext } from '../catalog/evidence';
 import type { CardAttributes, CardInstance } from '../state/cards';
 
+/** 構築全体で同名カードに適用する既定の上限。 */
+export const DEFAULT_COPY_LIMIT = 3;
+
 /** 同一構築の改訂をまたいで保存済みの初手を特定する。 */
 export interface DeckReference {
   deckId: string;

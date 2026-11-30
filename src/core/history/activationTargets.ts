@@ -1,23 +1,96 @@
 import type { Catalog, EffectClause, EffectDefinition } from '../catalog/definitions';
 import type { InstanceId, NodeId, OccurrenceId } from '../identifiers';
 import type { GameState } from '../state/gameState';
-import type { Location } from '../state/cards';
+import type { LocatedCard, Location } from '../state/cards';
 import { isField, matchesLocation } from '../state/locations';
 import { getOperationSubject, matchesRecordedAction } from './bindActions';
-import type { ActivationChoices, ChainLink } from './chain';
+import { getChoiceDeckPlayer, getChoiceForEvaluation, type ActivationChoices, type ChainLink,
+  type RecordedChoice } from './chain';
 import type { ClauseOutcome, ExecutableNode } from './history';
+import { getCertainDeckOrigin } from '../state/assumeDeckIdentity';
 import { failNode } from './historyMessages';
-import type { Diagnostic } from '../judgment/judgment';
+import { resolveChoiceDeckOrigin } from './deckSelectionOrigins';
+import { applyRecordedDeckChoice } from './applyPremises';
+import { usesResponseRules } from './history';
+import { checkChoiceSelectors } from './selectedCard';
+import type { Diagnostic, Judgment } from '../judgment/judgment';
+import type { OperationFailure } from '../operations/operationMessages';
 
 /** 同じ発動でも、前の節のコストとこの節の操作の間に対象を選ぶ。 */
-export function recordActivationChoices(state: GameState, clause: ClauseOutcome):
-  ActivationChoices {
-  const { clauseKey, choices, effect } = clause;
+export function recordActivationChoices(state: GameState, clause: ClauseOutcome,
+  premises: ExecutableNode['premises'], origins = clause.choices): ActivationChoices {
+  const { clauseKey, effect } = clause;
+  const choices = clause.choices.map(choice => getChoiceForEvaluation(choice, 'replay'));
   const targets = new Set(choices.flatMap(choice => choice.kind === 'targets' ? choice.cards : []));
-  const targetLocations = state.cards.filter(card => targets.has(card.instanceId))
-    .map(({ instanceId, location }) => ({ instanceId, location }));
+  const locations = new Map(state.cards.filter(card => targets.has(card.instanceId))
+    .map(card => [card.instanceId, card.location]));
+  for (const choice of origins) {
+    if (choice.kind !== 'targets') continue;
+    for (const [i, id] of choice.cards.entries()) {
+      const player = getChoiceDeckPlayer(choice.fromDeck, i);
+      const hand = choice.fromHand?.[i];
+      if (hand) locations.set(id, { zone: 'hand', player: hand });
+      if (player) locations.set(id, { zone: 'deck', player });
+    }
+  }
+  const targetLocations = [...locations].map(([instanceId, location]) =>
+    ({ instanceId, location }));
+  for (const premise of premises) {
+    if (premise.kind !== 'assumeDeckIdentity' || !targets.has(premise.instanceId)
+      || targetLocations.some(card => card.instanceId === premise.instanceId)) continue;
+    const origin = getCertainDeckOrigin(state, premise.instanceId);
+    if (origin) targetLocations.push(origin);
+  }
   return { clauseKey, choices, ...(effect && { effect }),
     ...(targets.size && { targetLocations }) };
+}
+
+/** 選択した時点で所在を読み取り、復元できなかった選択に達したらそこで止める。 */
+export type ObserveChoice = (index: number, position: number, choice: RecordedChoice | undefined,
+  definition?: EffectClause) => void | OperationFailure;
+
+/** 選んだ時点の仮定を使い、解決時にも参照する発動時の選択を記録する。 */
+export function prepareClauseChoices(state: GameState, node: ExecutableNode, index: number,
+  catalog: Catalog, definition: EffectClause | undefined,
+  suppliesPrerequisite: boolean | undefined, activation: ActivationChoices[],
+  clauses: ClauseOutcome[], source?: LocatedCard, declaredName?: number,
+  triggerSource?: LocatedCard | null, evaluation: 'commit' | 'replay' | 'rejudge' = 'replay',
+  observe?: ObserveChoice) {
+  const allowInference = evaluation !== 'rejudge' && !node.revisionOf;
+  const origins: RecordedChoice[] = [];
+  let clause = node.clauses[index];
+  let judgment: Judgment | undefined;
+  for (const [position, choice] of clause.choices.entries()) {
+    if (observe) {
+      const origin = resolveChoiceDeckOrigin(state, choice, clause, node.actor,
+        definition, allowInference, false, catalog);
+      const issue = observe(index, position, origin.ok ? origin.choice : undefined, definition);
+      if (issue) return issue;
+    }
+    if (!usesResponseRules(node.versions.evaluator)) continue;
+    const confirmed = applyRecordedDeckChoice(state, node, index, position, catalog, [],
+      definition, allowInference, evaluation === 'commit');
+    if (!confirmed.ok) return confirmed;
+    origins.push(confirmed.resolvedChoice);
+    const selected = definition && checkChoiceSelectors(confirmed.value, definition, node,
+      index, catalog, source, declaredName, triggerSource,
+      { index: position, choice: confirmed.resolvedChoice });
+    if (selected?.failure) return selected.failure;
+    judgment ??= selected?.judgment;
+    if (confirmed.choice !== choice) {
+      const choices = [...clause.choices];
+      choices[position] = confirmed.choice;
+      clause = { ...clause, choices };
+      clauses[index] = clause;
+    }
+    if (state !== confirmed.value) Object.assign(state, confirmed.value);
+  }
+  if (node.lifecycle.kind === 'activate' && clause.status === 'applied'
+    && (clause.choices.length || suppliesPrerequisite)) {
+    activation.push(recordActivationChoices(state, clause, node.premises,
+      origins.length ? origins : clause.choices));
+  }
+  return { ok: true as const, judgment, origins: origins.length ? origins : undefined };
 }
 
 type Operation = ClauseOutcome['operations'][number];
@@ -121,6 +194,15 @@ export function checkBoundOperations(node: ExecutableNode, index: number, catalo
   for (const [offset, operation] of node.clauses[index].operations.entries()) {
     if (cleanup.has(operation)) continue;
     const path = ['clauses', index, 'operations', offset];
+    if (usesResponseRules(node.versions.evaluator) && entry.capability === 'supported'
+      && entry.action.kind === 'draw' && operation.kind === 'draw') {
+      const recipient = operation.player === node.actor ? 'actor' : 'other';
+      const unbound = entry.subjectChoice && operation.results.some(result =>
+        result.kind === 'unknown' && !result.candidates.length);
+      if (recipient !== (entry.action.recipient ?? 'actor') || unbound) {
+        return failNode('clause-operation-invalid', node.id, path, entry.key, entry.key);
+      }
+    }
     if (entry.capability === 'supported' && !matchesRecordedAction(
       entry.action, operation, node.actor, catalog, definition, entry.key, respondedLink)) {
       return failNode('clause-operation-invalid', node.id, path, entry.key, entry.key);

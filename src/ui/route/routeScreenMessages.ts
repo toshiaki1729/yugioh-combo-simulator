@@ -25,6 +25,8 @@ export const routeScreenMessages = {
   heading: '展開の入力',
   boardHeading: '盤面',
   zones,
+  /** 相手の領域・場所。盤面の見出しと、候補や操作の場所に使う。 */
+  opponentZone: (zone: string) => `相手の${zone}`,
   empty: 'なし',
   notUse: '使わない',
   public: '公開',
@@ -37,6 +39,8 @@ export const routeScreenMessages = {
   } as Record<string, string>,
   pendulumScale: 'ペンデュラムスケール',
   copies: (count: number) => `${count} 枚`,
+  /** 着地点のエクストラデッキで、表側のカードの後ろに添える裏側の枚数。 */
+  faceDownCount: (count: number) => `裏側 ${count} 枚`,
   deckCount: ({ total, named, kindOnly, other, unknown }: DeckCounts) => (total === null
     ? `残りの枚数は分かりません（名前あり ${named} 枚・種類だけ ${kindOnly} 枚・その他 ${other} 枚）`
     : `残り ${total} 枚（名前あり ${named} 枚・種類だけ ${kindOnly} 枚・その他 ${other} 枚・不明 ${unknown} 枚）`),
@@ -76,6 +80,8 @@ export const routeScreenMessages = {
   movesHeading: '手順',
   noMoves: 'まだ手順はありません',
   judgment: (status: JudgmentStatus) => `判定: ${status}`,
+  /** 情報が足りずに止めた理由。判定の語を先に出し、理由と案内はそのまま続ける。 */
+  informationMissing: (reason: string) => `情報不足: ${reason}`,
   undo: '最後の操作を取り消す',
   recordLanding: '着地点を記録する',
   landingHeading: '着地点',
@@ -89,6 +95,8 @@ export const routeScreenMessages = {
   cardActivation: (name: string, label: string | null | undefined) =>
     (label ? `${name}を発動する（${label}の効果）` : `${name}を発動する`),
   usage: (label: string, consumed: number) => `${label}: ${consumed} 回`,
+  /** 相手が使った回数に、使った側を添える。 */
+  usageOwner: (label: string, player: string) => `${label}（${player}）`,
   restriction: (label: string, action: 'summon' | 'activate' | 'move') =>
     `${label}による${restrictionActions[action]}`,
   recorded: '手順を記録しました',

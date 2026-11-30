@@ -3,6 +3,9 @@ import {
   type DraftQuestion, type DraftRequest, type MoveDraft, type NameSearch, type ProcedureKind,
   type RouteSession,
 } from '../../moves';
+import type { BranchId } from '../../core';
+import type { CardSearchPanelProps } from '../cards/CardSearch';
+import type { StagedEdit } from './actionEditWorkspace';
 import { describeDraftReason } from './candidateRows';
 import {
   buildDraftAnswer, emptyInputs, restoreAnswer, type DraftInputs, type InputField,
@@ -24,12 +27,28 @@ export type MoveForm =
   | { stage: 'manualStart'; selection: readonly string[]; label: string; problem: string }
   | { stage: 'draft'; entry: MoveEntry; draft: MoveDraft; selection: readonly string[];
       /** 名前で探す欄に入力した文字。 */
-      searchText: string; problem: string; inputs: DraftInputs };
+      searchText: string;
+      /** 多い候補を絞り込む欄に入力した文字。問いが変わると空に戻す。 */
+      filterText: string; problem: string; inputs: DraftInputs;
+      /** 止めた理由とともに、下書きが続ける方法（「その他」の 1 枚の仮定など）を返したとき。 */
+      continuation?: DraftContinuation };
+
+/** 止めた下書きの続け方。draft は止めた答えまでを含む下書きで、続けるときはこれに答える。 */
+export interface DraftContinuation {
+  draft: MoveDraft;
+  options: readonly { id: string; label: string }[];
+}
 
 /** 下書きを読み直すのに使うもの。searchCards はカードデータの名前検索。 */
 export interface DraftContext {
   session: RouteSession;
   searchCards: NameSearch | undefined;
+  /** 相手の発動のカードを名前で探す欄。枝を持つ展開でだけある。 */
+  cardSearch?: CardSearchPanelProps;
+  /** 分岐の下書きのとき、分岐する時点か選び直す選択の説明。 */
+  forkHeading?: string;
+  /** 訂正・挿入の入力のとき、直す操作と開いている枝。記録する前に直す枝を示す。 */
+  edit?: { staged: StagedEdit; openId: BranchId };
 }
 
 /** 方法を選ぶ段がある操作と、その選択肢。 */
@@ -61,8 +80,8 @@ function readDraft({ session, searchCards }: DraftContext, draft: MoveDraft) {
   return readMoveDraft(session, draft, searchCards);
 }
 
-// 解決時の節の結果は「適用した」を選んだ状態で始め、そのまま「次へ」で進めるようにする。
-function prepareSelection(question: DraftQuestion | undefined): readonly string[] {
+/** 解決時の節の結果は「適用した」を選んだ状態で始め、そのまま「次へ」で進めるようにする。 */
+export function prepareSelection(question: DraftQuestion | undefined): readonly string[] {
   const isApply = question?.kind === 'clauseStatus'
     && question.candidates.some(candidate => candidate.id === 'apply');
   return isApply ? ['apply'] : [];
@@ -70,8 +89,21 @@ function prepareSelection(question: DraftQuestion | undefined): readonly string[
 
 function startDraft(context: DraftContext, entry: MoveEntry, draft: MoveDraft): MoveForm {
   const selection = prepareSelection(readOpenQuestion(readDraft(context, draft)));
-  return { stage: 'draft', entry, draft, selection, searchText: '', problem: '',
+  return { stage: 'draft', entry, draft, selection, searchText: '', filterText: '', problem: '',
     inputs: emptyInputs };
+}
+
+/** 止めた結果が続け方を持っていれば、その下書きと選択肢を入力欄に残す。 */
+export function readContinuation(read: ReturnType<typeof readMoveDraft>):
+  DraftContinuation | undefined {
+  if (read.kind !== 'refusal' || !('continuation' in read) || !read.continuation) return;
+  const options = read.continuation.candidates.map(({ id, label }) => ({ id, label: label ?? '' }));
+  return { draft: read.draft, options };
+}
+
+/** 呼び出し元が用意した下書き（分岐の相手の発動など）から、入力欄を始める。 */
+export function startDraftEntry(context: DraftContext, entry: MoveEntry, draft: MoveDraft) {
+  return startDraft(context, entry, draft);
 }
 
 /** 方法が一つに決まる操作と効果の入力は、すぐに下書きを始める。 */
@@ -90,13 +122,27 @@ export function startEntry(context: DraftContext, entry: MoveEntry): MoveForm {
 /** 選択を変えると、前の回答で出た理由を消す。 */
 export function selectInForm(form: MoveForm, ids: readonly string[]): MoveForm {
   if (form.stage === 'idle') return form;
-  return { ...form, selection: ids, problem: '' };
+  if (form.stage !== 'draft') return { ...form, selection: ids, problem: '' };
+  return { ...form, selection: ids, problem: '', continuation: undefined };
 }
 
 /** 名前で探す欄の文字を変える。 */
 export function searchInForm(form: MoveForm, text: string): MoveForm {
   if (form.stage !== 'draft') return form;
-  return { ...form, searchText: text, problem: '' };
+  return { ...form, searchText: text, problem: '', continuation: undefined };
+}
+
+/** カード検索の結果から 1 枚を選ぶ。その名前で探した結果から選んだのと同じ答えにする。 */
+export function chooseNameInForm(form: MoveForm, konamiId: number, name: string): MoveForm {
+  if (form.stage !== 'draft') return form;
+  return { ...form, selection: [String(konamiId)], searchText: name, problem: '',
+    continuation: undefined };
+}
+
+/** 候補を絞り込む欄の文字を変える。選んである候補と、受け付けなかった理由はそのまま残す。 */
+export function filterInForm(form: MoveForm, text: string): MoveForm {
+  if (form.stage !== 'draft') return form;
+  return { ...form, filterText: text };
 }
 
 /** 文字の入力欄を変える。効果の名前は手動処理を始める段にだけある。 */
@@ -114,10 +160,13 @@ function answerQuestion(context: DraftContext, form: Extract<MoveForm, { stage: 
   if ('problem' in built) return { ...form, problem: built.problem };
   const draft = answerMoveDraft(form.draft, built.answer);
   const next = readDraft(context, draft);
-  if (next.kind === 'refusal') return { ...form, problem: describeDraftReason(next.diagnostic) };
+  if (next.kind === 'refusal') {
+    return { ...form, problem: describeDraftReason(next.diagnostic),
+      continuation: readContinuation(next) };
+  }
   const selection = prepareSelection(readOpenQuestion(next));
-  return { ...form, draft, selection, searchText: '', problem: '',
-    inputs: { ...form.inputs, amount: '' } };
+  return { ...form, draft, selection, searchText: '', filterText: '', problem: '',
+    continuation: undefined, inputs: { ...form.inputs, amount: '' } };
 }
 
 function advanceManualStart(context: DraftContext,
@@ -152,7 +201,8 @@ export function backForm(context: DraftContext, form: MoveForm): MoveForm {
   if (last) {
     const draft = backMoveDraft(form.draft);
     const searchText = last.kind === 'name' ? restoreSearch(context, draft, last.konamiId) : '';
-    return { ...form, draft, ...restoreAnswer(last, form.inputs), searchText, problem: '' };
+    return { ...form, draft, ...restoreAnswer(last, form.inputs), searchText, filterText: '',
+      problem: '', continuation: undefined };
   }
   const { request } = form.draft;
   const manual = readManualRequest(request);

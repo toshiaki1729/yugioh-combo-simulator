@@ -11,8 +11,47 @@ import { isField, matchesLocation } from '../state/locations';
 import { failNode } from './historyMessages';
 import { findEffectDefinition } from '../operations/effectPlacement';
 import { getActivationSource, getRespondedLink } from './responseBinding';
+import { responseMessages } from './responseMessages';
 
 const materialGrant: Selector = { zones: ['material'], side: 'either', relation: 'itsMaterial' };
+
+/** 応答の試算で未指定の付与元や発動許可が、結果を変え得るか調べる。 */
+export function findUnboundSource(state: GameState, link: ChainLink, definition: EffectDefinition,
+  catalog: Catalog): Diagnostic | undefined {
+  if (definition.domain === 'granted') {
+    const possible = state.cards.some(card => {
+      if (card.identity.kind === 'known' && card.identity.konamiId !== definition.konamiId) {
+        return false;
+      }
+      const issue = checkGrantSource(state, { ...link, grantSource: card }, catalog, definition);
+      return !issue || issue.status === '情報不足';
+    });
+    if (possible) return failNode('grant-source-missing', link.committedAt,
+      ['lifecycle', 'link', 'grantSource'], link.source.instanceId).diagnostic;
+    return;
+  }
+  if (definition.domain !== 'spellTrap' || link.source.location.zone !== 'hand'
+    || state.turnPlayer === link.actor) return;
+  const spell = catalog.cards.find(card => card.konamiId === definition.konamiId);
+  if (!spell?.isQuickPlaySpell) return;
+  for (const { identity, location, instanceId } of state.cards) {
+    if (!isField(location) || location.face !== 'up' || location.controller !== link.actor
+      || identity.kind !== 'known') continue;
+    const card = catalog.cards.find(row => row.konamiId === identity.konamiId);
+    if (!card) continue;
+    for (const effect of [...card.effects, ...(card.previousEffects ?? [])]) {
+      if (!effect.permitsQuickPlayFromHand) continue;
+      const source = { instanceId, occurrenceId: location.occurrenceId };
+      const pinned = { ...link, handActivationPermission: { source, effect } };
+      const failure = checkHandActivationPermission(state, pinned, catalog);
+      if (failure?.status === '情報不足') return failure.diagnostic;
+      if (!failure) return {
+        code: 'hand-permission-unverified', reason: responseMessages['hand-permission-unverified'],
+        nodeId: link.committedAt, path: ['lifecycle', 'link', 'handActivationPermission'],
+        detail: instanceId };
+    }
+  }
+}
 
 /** 許可する効果の節と使用回数は、許可を受けた魔法とは別の登場に結び付ける。 */
 export function bindPermissionSource(state: GameState, link?: ChainLink, committed?: LocatedCard) {

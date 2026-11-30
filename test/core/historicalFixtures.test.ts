@@ -1,6 +1,6 @@
 import { beforeAll, expect, it } from 'vitest';
 import {
-  CURRENT_EVALUATOR_VERSION, decodeCatalog, getArchivedLanding, readArchive, rejudgeBranch, replayBranch,
+  CURRENT_EVALUATOR_VERSION, decodeCatalog, findEffectDefinition, getArchivedLanding, readArchive, rejudgeBranch, replayBranch,
   type NodeId, type ReadArchive, type RouteArchive,
 } from '../../src/core';
 import { buildMediusBranches } from '../fixtures/routes/mediusBranches';
@@ -124,9 +124,16 @@ it('pins independent format, deck, rules, evaluator, effect and context versions
 it('reports no changes for revision-only updates across both fixtures and all six tips', () => {
   for (const [text, original] of [[mediusText, mediusCatalog], [zoodiacText, zoodiacCatalog]] as const) {
     const read = valueOf(readArchive(JSON.parse(text)));
-    const catalog = valueOf(decodeCatalog({ ...original, cards: original.cards.map(card => ({
-      ...card, previousEffects: card.effects, effects: card.effects.map(effect => ({ ...effect, revision: 'new' })),
-    })) }));
+    const pins = read.nodes.flatMap(node => valueOf(node.executable).versions.definitions);
+    const catalog = valueOf(decodeCatalog({ ...original, cards: original.cards.map(card => {
+      const revisions = [...card.effects, ...card.previousEffects ?? []];
+      const effects = card.effects.map(effect => {
+        const pin = pins.find(ref => ref.konamiId === card.konamiId && ref.effectKey === effect.effectKey
+          && ref.domain === effect.domain && ref.printedLabel === effect.printedLabel);
+        return { ...(pin ? findEffectDefinition(original, pin)! : effect), revision: 'new' };
+      });
+      return { ...card, previousEffects: revisions, effects };
+    }) }));
     for (const branch of read.branches.map(valueOf)) {
       const report = valueOf(rejudgeBranch(read, branch, catalog));
       expect(report, branch.id).toMatchObject({ changed: [], wordingOnly: [], awaitingRecheck: [] });

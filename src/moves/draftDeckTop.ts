@@ -1,9 +1,8 @@
 import { getCandidates, getLayouts, getTopCandidates, readKnownOrder, type CardOutcome,
   type ClauseAction, type ClauseOutcome, type InstanceId } from '../core';
 import { moveMessages } from './moveMessages';
-import { getBoardCardName } from './board';
-import { pickFace } from './draftPlacement';
-import { draftProblem, pick, stopDraft } from './draftQuestions';
+import { pickFace, readSide } from './draftPlacement';
+import { draftProblem, pick, pickOriginalCard, stopDraft } from './draftQuestions';
 import type { DraftFrame, Walk } from './draftTypes';
 import type { EffectFrame } from './effectCandidates';
 import { applyPreviewOperation } from './previewOperation';
@@ -11,9 +10,12 @@ import { applyPreviewOperation } from './previewOperation';
 /** デッキの先頭にあり得る個体から、一枚分の結果を指定する。 */
 export function* pickDeckResult(frame: DraftFrame & Pick<EffectFrame, 'actor' | 'step'>,
   kind: 'draw' | 'banishTop',
-  bound?: readonly InstanceId[]): Walk<CardOutcome> {
-  const player = frame.actor;
+  bound?: readonly InstanceId[], player = frame.actor): Walk<CardOutcome> {
   const state = frame.state;
+  if (kind === 'draw' && player === 'opponent' && state.players[player].remainingDeckCount === null
+    && !bound) {
+    return { kind: 'unknown', resultId: frame.step.nextId('instance'), candidates: [] };
+  }
   let candidates: readonly InstanceId[];
   if (state.limitedViews?.includes('actual')) {
     const top = getTopCandidates(readKnownOrder(state, player, 'actual'));
@@ -34,11 +36,8 @@ export function* pickDeckResult(frame: DraftFrame & Pick<EffectFrame, 'actor' | 
   if (mode.id === 'unknown') {
     result = { kind: 'unknown', resultId: frame.step.nextId('instance'), candidates: ids };
   } else {
-    const originals = state.identitySources ?? state.cards;
-    const rows = ids.map(id => ({ id, label: getBoardCardName(frame.session,
-      originals.find(row => row.instanceId === id)!.identity) }));
-    const [selected] = yield* pick(frame, 'drawCard', rows);
-    result = { kind: 'specified', instanceId: selected.id };
+    const instanceId = yield* pickOriginalCard(frame, 'drawCard', ids);
+    result = { kind: 'specified', instanceId };
   }
   return result;
 }
@@ -48,11 +47,11 @@ export function* buildDeckTop(frame: EffectFrame,
   action: Extract<ClauseAction, { kind: 'draw' | 'banishTop' }>, bound?: readonly InstanceId[]
 ): Walk<ClauseOutcome['operations']> {
   const results: CardOutcome[] = [];
-  const player = frame.actor;
+  const player = action.kind === 'draw' ? readSide(frame.actor, action.recipient) : frame.actor;
   const face = action.kind === 'banishTop' ? yield* pickFace(frame) : undefined;
   const previous = frame.state;
   for (let i = 0; i < action.count; i++) {
-    const result = yield* pickDeckResult(frame, action.kind, bound);
+    const result = yield* pickDeckResult(frame, action.kind, bound, player);
     results.push(result);
     const one = action.kind === 'draw' ? { kind: action.kind, player, results: [result] }
       : { kind: action.kind, face: face!, player, results: [result] };

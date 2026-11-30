@@ -1,6 +1,11 @@
 import { routeScreenMessages as messages } from './routeScreenMessages';
 import type { ZoneRow, ZoneView } from './zoneRows';
 
+function describeZone(zone: ZoneView['zone'], side: ZoneView['side']) {
+  const name = messages.zones[zone];
+  return side === 'opponent' ? messages.opponentZone(name) : name;
+}
+
 function ZoneRowItem({ row, isMaterial }: { row: ZoneRow; isMaterial: boolean }) {
   const notes = isMaterial ? [messages.material, ...row.notes] : row.notes;
   return (
@@ -24,14 +29,14 @@ export interface ZoneListProps {
   level?: 4 | 5;
 }
 
-/** 領域ごとに小見出しを付け、カードを 1 行ずつ並べる。空の領域は「なし」と出す。 */
+/** 領域ごとに小見出しを付け、カードを 1 行ずつ並べる。空の領域は「なし」と出す。相手の領域は「相手の」を付ける。 */
 export function ZoneList({ zones, level = 4 }: ZoneListProps) {
   const Heading = level === 5 ? 'h5' : 'h4';
   return (
     <div className="ZoneList">
-      {zones.map(({ zone, rows }) => (
-        <div className="ZoneList-zone" key={zone}>
-          <Heading className="ZoneList-heading">{messages.zones[zone]}</Heading>
+      {zones.map(({ zone, side, rows }) => (
+        <div className="ZoneList-zone" key={`${side}:${zone}`}>
+          <Heading className="ZoneList-heading">{describeZone(zone, side)}</Heading>
           {rows.length > 0 ? (
             <ul className="ZoneList-rows">
               {rows.map(row => <ZoneRowItem key={row.key} row={row} isMaterial={false} />)}

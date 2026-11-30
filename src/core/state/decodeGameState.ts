@@ -72,7 +72,7 @@ const readState: Decoder<GameState> = object({
     usageTransitions: array(decodeUsageTransition) }), entry => entry.nodeId)),
   departedNegatedOccurrences: optional(uniqueArray(occurrenceId, id => id)),
   ...histories, negatedEffects: decodeNegatedEffects,
-  assumptions: strings, manualNodeIds: array(nodeId),
+  assumptions: strings, manualNodeIds: array(nodeId), unverifiedResolution: optional(nodeId),
 });
 
 function checkDomains(rows: IdentityLayout['domains'], originals: ReadonlySet<string>,

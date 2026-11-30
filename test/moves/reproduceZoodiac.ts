@@ -2,8 +2,8 @@ import type { RouteArchive } from '../../src/core';
 import { catalog, effects, rat, ram, wildbow, broadbull, suen } from '../fixtures/routes/zoodiacScenario';
 import { openFixture, instance, play } from './routeChoices';
 
-export function reproduceZoodiac(archive: RouteArchive, recruitCopy = 2) {
-  let route = openFixture(archive, catalog);
+export function reproduceZoodiac(archive: RouteArchive, recruitCopy = 2, definitions = catalog) {
+  let route = openFixture(archive, definitions);
   const first = instance(route, rat), second = instance(route, rat, recruitCopy);
   const bow = instance(route, wildbow), bull = instance(route, broadbull);
   route = play(route, { kind: 'procedure', procedure: 'normal' }, { source: first, slot: 0,

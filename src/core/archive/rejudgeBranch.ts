@@ -2,12 +2,14 @@ import type { Catalog } from '../catalog/definitions';
 import type { DecodeResult } from '../decoding/decoder';
 import type { ExecutableNode, HistoryNode } from '../history/history';
 import type { NodeId } from '../identifiers';
+import type { ObserveChoice } from '../history/activationTargets';
 import type { Diagnostic, Judgment } from '../judgment/judgment';
 import { compareNodeJudgments, getJudgedOutcome, type JudgedOutcome }
   from '../judgment/compareNodeJudgments';
 import type { recheckManualNode } from '../manual/recheckManualNode';
 import { readBranchPath } from '../route/readBranchPath';
 import { recheckRevision } from '../route/recheckRevision';
+import { recoverChoiceOrigins } from '../route/recoverChoiceOrigins';
 import { checkCriticalWindows, findForkIndex, includeArchiveEvidence } from '../route/replayBranch';
 import type { Branch } from '../route/route';
 import { failRoute, routeMessages } from '../route/routeMessages';
@@ -27,8 +29,10 @@ export interface BranchRejudgment {
   manual: ReturnType<typeof recheckManualNode>[];
 }
 
-function prepareRecheck(archive: ReadArchive, path: readonly ExecutableNode[], catalog: Catalog) {
+function prepareRecheck(archive: ReadArchive, branch: Branch, path: readonly ExecutableNode[],
+  catalog: Catalog) {
   const issues = new Map<NodeId, Judgment>();
+  const originChecks = new Map<NodeId, ObserveChoice>();
   const manualCommitments = new Set(path.flatMap(node =>
     node.processing.mode === 'manual' && node.processing.committedAt === node.id ? [node.id] : []));
   const manual = new Map<NodeId, ReturnType<typeof recheckManualNode>>();
@@ -45,10 +49,14 @@ function prepareRecheck(archive: ReadArchive, path: readonly ExecutableNode[], c
     if (!entry.executable.ok) return entry;
     const original = entry.executable.value;
     if (!selected.has(original.id) && !sources.has(original.id)) return entry;
-    const { executable, issue, manual: assessment } =
-      rebindDefinitions(original, catalog, path);
+    const rebound = rebindDefinitions(original, catalog, path);
+    const { manual: assessment } = rebound;
+    const recovered = recoverChoiceOrigins(archive, branch, rebound.executable, original.id,
+      catalog, true);
+    const { executable } = recovered;
     if (selected.has(executable.id)) {
-      if (issue) issues.set(executable.id, issue);
+      if (rebound.issue) issues.set(executable.id, rebound.issue);
+      if (recovered.checkOrigin) originChecks.set(executable.id, recovered.checkOrigin);
       if (assessment.status !== 'automatic') manual.set(executable.id, assessment);
       const historical = entry.historical;
       records.set(executable.id, historical.ok
@@ -56,7 +64,8 @@ function prepareRecheck(archive: ReadArchive, path: readonly ExecutableNode[], c
     }
     return { ...entry, executable: { ok: true as const, value: executable } };
   });
-  return { records, archive: { ...archive, nodes }, issues, manual, manualCommitments };
+  return { records, archive: { ...archive, nodes }, issues, originChecks,
+    manual, manualCommitments };
 }
 
 function compareResults(path: readonly ExecutableNode[], records: readonly HistoryNode[],
@@ -118,7 +127,7 @@ export function rejudgeBranch(archive: ReadArchive, ref: Pick<Branch, 'id' | 're
     return failRoute('fork-point-invalid', [...at, 'fork'], branch.fork.nodeId);
   }
   const combined = includeArchiveEvidence(catalog, archive);
-  const prepared = prepareRecheck(archive, path, combined);
+  const prepared = prepareRecheck(archive, branch, path, combined);
   const records: HistoryNode[] = [];
   for (const node of path) {
     const record = prepared.records.get(node.id)!;

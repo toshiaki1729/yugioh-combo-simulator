@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { queryDeckPresence, type ClauseOutcome, type InstanceId } from '../../src/core';
+import { applyNode, queryDeckPresence, type ClauseOutcome, type InstanceId } from '../../src/core';
 import { commitMoveDraft, readMoveDraft, type DraftAnswer, type MoveDraft, type RouteSession } from '../../src/moves';
 import { confirm } from './chainScene';
 import { at, select } from './draftScene';
@@ -60,7 +60,7 @@ it('special summons the chosen original deck copy after an unknown draw', () => 
   const options = readMoveDraft(route, procedure(route, ...before, name), db.search);
   expect(options).toMatchObject({ kind: 'question', question: { candidates: copies.map(card => ({ id: card.instanceId })) } });
   const committed = confirm(route, procedure(route, ...before, name, select(copies[1].instanceId),
-    select(), select('monster/self/2'), select('up'), select('attack'), ...finish));
+    select(), select('monster/self/2'), select('attack'), ...finish));
   expect(committed.nodes.at(-1)!.executable.clauses[0].operations[1]).toMatchObject({
     kind: 'summon', card: at(copies[1]), to: { slot: 2 } });
   expect(findCards(committed, 90008, 'monster')[0].instanceId).toBe(copies[1].instanceId);
@@ -93,8 +93,8 @@ it('rejects an unknown batch declaration and summarizes a card found outside the
 
 it.each([
   { deck: [90008, 90008, 90002], reveal: true, presence: 'undetermined', refusal: 'deck-presence-unknown' },
-  { deck: [90008, 90002, 90002], reveal: true, presence: 'present', refusal: undefined },
-  { deck: [90008, 90002, 90002], reveal: false, presence: 'present', refusal: 'draft-answer-invalid' },
+  { deck: [90008, 90002, 90002], reveal: true, presence: 'present', refusal: 'deck-selection-unknown' },
+  { deck: [90008, 90002, 90002], reveal: false, presence: 'present', refusal: 'deck-selection-unknown' },
 ])('checks the earlier draw-result ID for a batch search (reveal=$reveal, presence=$presence)', scenario => {
   const route = scene(undefined, scenario.deck);
   const spell = findCards(route, 90002, 'deck')[0];
@@ -115,15 +115,15 @@ it.each([
   const search = { kind: 'move', cause: 'effect', reason: 'addToHand',
     card: { instanceId: first, location: deck }, to: hand } as const;
   const result = commitMoveDraft(route, procedure(route, batch([...prefix, search])));
-  if (scenario.refusal) {
-    expect(result).toMatchObject({ kind: 'refusal', diagnostic: { code: scenario.refusal } });
-    expect(route.nodes).toEqual([]);
-  } else {
-    expect(result.kind).toBe('complete');
-    if (result.kind === 'complete') {
-      expect(result.session.nodes.at(-1)!.executable.clauses[0].operations.at(-1)).toEqual(search);
-    }
+  expect(result).toMatchObject({ kind: 'refusal', diagnostic: { code: scenario.refusal } });
+  const node = afterDraws.nodes.at(-1)!.executable;
+  const withSearch = { ...node, clauses: [{ ...node.clauses[0], operations: [...prefix, search] }] };
+  for (const intent of ['replay', 'commit'] as const) {
+    expect(applyNode(route.state, withSearch, route.catalog, intent)).toMatchObject({
+      ok: false, status: '情報不足', diagnostic: { code: scenario.refusal },
+    });
   }
+  expect(route.nodes).toEqual([]);
 });
 
 it('sets a Level 7 monster with one manually chosen Tribute', () => {
@@ -131,8 +131,12 @@ it('sets a Level 7 monster with one manually chosen Tribute', () => {
   const tribute = base.state.cards[0];
   const route = fillMonsters(base, [tribute.instanceId]);
   const card = findCards(route, 90007, 'hand')[0];
-  const committed = confirm(route, procedure(route, select('summon'), select('normal'), select(card.instanceId),
-    select(tribute.instanceId), select('monster/self/0'), select('down'), select('graveyard'), ...finish));
+  const placement = procedure(route, select('summon'), select('normal'), select(card.instanceId),
+    select(tribute.instanceId), select('monster/self/0'));
+  expect(readMoveDraft(route, placement)).toMatchObject({ kind: 'question', question: {
+    kind: 'position', candidates: [{ face: 'up', position: 'attack' }, { face: 'down', position: 'defense' }]
+  } });
+  const committed = confirm(route, procedure(route, ...placement.answers, select('down'), select('graveyard'), ...finish));
   const node = committed.nodes.at(-1)!;
   expect(node.executable.clauses[0].operations).toMatchObject([{ kind: 'summon', method: 'normal',
     to: { slot: 0, face: 'down', position: 'defense' }, materials: [{ card: { instanceId: tribute.instanceId }, to: graveyard }] }]);

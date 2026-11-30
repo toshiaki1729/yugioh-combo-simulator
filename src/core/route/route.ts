@@ -17,6 +17,8 @@ export type BranchPremise = {
 } & (
   | { kind: 'introduce'; cards: readonly (CardInstance & { location: Location })[] }
   | { kind: 'assumeAttributes'; instanceId: InstanceId; attributes: CardAttributes }
+  | { kind: 'assumeDeckIdentity'; instanceId: InstanceId; konamiId: number; cardName: string;
+      selection?: { clauseKey: string; choiceKey?: string } }
 );
 
 type HandLocation = Extract<Location, { zone: 'hand' }>;
@@ -33,6 +35,10 @@ export type LandingCard = Pick<CardInstance, 'instanceId' | 'identity'>
 /** 当時の表示名を含めて、現在のカード定義がなくても着地点を読めるようにする。 */
 export interface Landing {
   viewer?: Player;
+  /** 自分の裏側のエクストラデッキの枚数。旧版の記録では不明。 */
+  faceDownExtraCount?: number;
+  /** 初手の後で相手が引いた枚数。集計前の着地点には存在しない。 */
+  opponentDrawCount?: number;
   cards: readonly LandingCard[];
   usages: GameState['usages'];
   declarations: GameState['declarations'];

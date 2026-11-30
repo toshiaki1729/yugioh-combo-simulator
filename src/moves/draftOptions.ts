@@ -1,5 +1,6 @@
 import type { ChoiceDefinition, EffectClause, EffectDefinition } from '../core';
 import type { DraftCandidate, OptionPart } from './draftTypes';
+import { checkDraftSelector, type EffectFrame } from './effectCandidates';
 import { moveMessages } from './moveMessages';
 
 type Option = Extract<ChoiceDefinition, { kind: 'option' }>;
@@ -57,4 +58,25 @@ export function describeDraftOptions(effect: EffectDefinition, choice: Option) {
       reason: moveMessages.draftProblems[code]() } } as const;
   }
   return { ok: true, value: rows } as const;
+}
+
+/** 発動元の現在の所在から、配置が一意に決まる選択肢を求める。 */
+export function getPlacementOption(frame: EffectFrame, choice: Option) {
+  if (frame.phase !== 'activation') return;
+  const source = frame.state.cards.find(row => row.instanceId === frame.source.instanceId);
+  if (!source) return;
+  const options = new Map<string, boolean>();
+  for (const entry of frame.effect.clauses) {
+    if (entry.phase !== 'activation' || !entry.isMandatory || entry.capability !== 'supported'
+      || entry.whenOption?.choiceKey !== choice.key) continue;
+    const { action } = entry;
+    if (action.kind !== 'move' || action.reason !== 'place' || action.cause !== 'rule'
+      || action.selector.relation !== 'effectSource') continue;
+    const issue = checkDraftSelector(frame, action.selector, source);
+    if (issue?.status === '情報不足') return;
+    options.set(entry.whenOption.optionKey, !issue);
+  }
+  if (choice.optionKeys.some(key => !options.has(key))) return;
+  const matches = choice.optionKeys.filter(key => options.get(key));
+  if (matches.length === 1) return matches[0];
 }

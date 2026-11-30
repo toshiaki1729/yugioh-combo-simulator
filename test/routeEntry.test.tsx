@@ -26,6 +26,8 @@ const emptyAuthored: DecodeResult<Catalog> = { ok: true, value: { cards: [], evi
 const loadAuthored = () => emptyAuthored;
 const lockText =
   '手順を入力した後は「使わない」の切り替えができません。すべての手順を取り消すと切り替えられます。';
+const earlierLock = '前の版に手順が残っているため、「使わない」の切り替えはできません。'
+  + '切り替えるときは、初手を作り直してください。';
 const reservedReason = '初手で「使わない」と指定した「試験の下級」は、この手順には使えません。';
 // Tab だけで登録から展開まで通すため、既定の 5 秒では足りない。
 const KEYBOARD_TEST_TIMEOUT = 40_000;
@@ -333,6 +335,33 @@ describe('展開の入力', () => {
     expect(getZoneRows('手札')[1]).toBe('試験の下級');
   });
 
+  // C9: 直した後に今の版の手順をすべて取り消しても、前の版の手順が残るため、確かめずに消さない。
+  it('keeps 使わない locked and asks before a new opening while an earlier revision has moves', async () => {
+    const user = await renderApp();
+    await registerDeck(user);
+    await makeOpening(user);
+    const second = () => screen.getByRole('checkbox', { name: '2 枚目の試験の下級を使わない' });
+    await normalSummonByClicks(user);
+    await user.click(button('この内容で記録する'));
+    await user.click(button('この操作を直す（1 手目: 試験の下級を通常召喚しました）'));
+    await user.click(button('魔法・罠をセットする'));
+    await clickAnswer(user, '試験の魔法');
+    await clickAnswer(user, '魔法＆罠ゾーン 1');
+    await user.click(button('この内容で記録する'));
+    expect(getRouteStatus()).toHaveTextContent('1 本の枝を直しました。');
+    expect(getMoveSummaries()).toEqual(['試験の魔法をセットしました。']);
+    // 今の版にも前の版にも手順があるときから、取り消しでは解けないことを書く。
+    expect(second()).toHaveAccessibleDescription(earlierLock);
+    await user.click(button('最後の操作を取り消す'));
+    expect(getRoute().getByText('まだ手順はありません')).toBeVisible();
+    expect(second()).toBeDisabled();
+    // 今の版の手順を取り消しても切り替えられないため、取り消せば切り替えられるとは書かない。
+    expect(second()).toHaveAccessibleDescription(earlierLock);
+    await user.click(button('ランダムに 5 枚引く'));
+    expect(screen.getByRole('group', { name: '入力した手順は消えます。' })).toBeVisible();
+    expect(button('やめる')).toHaveFocus();
+  });
+
   it('asks before a new opening, uses no random value on cancel and keeps the route on failure', async () => {
     const { random, counter } = createCountingRandom(5);
     const user = await renderApp(random);
@@ -343,9 +372,10 @@ describe('展開の入力', () => {
     const calls = counter.calls;
     await user.click(button('ランダムに 5 枚引く'));
     expect(screen.getByRole('group', { name: '入力した手順は消えます。' })).toBeVisible();
-    expect(button('作り直す')).toHaveFocus();
+    // 手順を消す操作の確認なので、「やめる」が先にあり、開いた直後の Enter はやめる。
+    expect(button('やめる')).toHaveFocus();
     expect(counter.calls).toBe(calls);
-    await user.keyboard('{Tab}{Enter}');
+    await user.keyboard('{Enter}');
     expect(screen.queryByRole('group', { name: '入力した手順は消えます。' })).toBeNull();
     expect(button('ランダムに 5 枚引く')).toHaveFocus();
     expect(counter.calls).toBe(calls);
@@ -379,8 +409,10 @@ describe('展開の入力', () => {
     expect(getZoneRows('モンスターゾーン')).toEqual(['試験の下級ゾーン 1・表側攻撃表示']);
     await user.type(screen.getByRole('spinbutton', { name: 'メインデッキの枚数' }), '40');
     await makeOpening(user);
+    expect(button('やめる')).toHaveFocus();
+    await user.keyboard('{Tab}');
     expect(button('作り直す')).toHaveFocus();
-    await user.click(button('作り直す'));
+    await user.keyboard('{Enter}');
     expect(getRoute().getByText('まだ手順はありません')).toBeVisible();
   });
 });

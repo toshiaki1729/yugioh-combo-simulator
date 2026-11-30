@@ -23,10 +23,14 @@ export function createCardDb(file: CardDbFile) {
     else byName.set(card.name, [card]);
     return { card, name: normalizeForSearch(card.name), kana: normalizeForSearch(card.kana ?? '') };
   });
-  return {
+  const version = {
     generatedAt: file.generatedAt,
     specialSummonList: file.specialSummonList ?? null,
-    getCard: (konamiId: number) => byId.get(konamiId),
+  };
+  const getCard: ((konamiId: number) => CardData | undefined) & Partial<typeof version>
+    = Object.assign((konamiId: number) => byId.get(konamiId), version);
+  return {
+    ...version, getCard,
     findByExactName: (name: string) => byName.get(name)?.slice() ?? [],
     search(query: string): CardData[] {
       const needle = normalizeForSearch(query);

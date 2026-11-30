@@ -6,6 +6,8 @@ import {
 } from '../state/locations';
 
 const facts: Record<string, string> = {
+  zone: 'カードの所在',
+  handActivationSource: '手札を離れたカードと発動したカードが同じ 1 枚かどうか',
   side: 'どちらのプレイヤーの側にあるか', face: '表側か裏側か', konamiIds: 'カード名',
   kinds: 'カードの種類', monsterTypes: 'モンスターの種類', hasCompleteMonsterTypes: 'モンスターの種類',
   archetypes: '属するテーマ', race: '種族', attribute: '属性', level: 'レベル', rank: 'ランク',
@@ -43,6 +45,7 @@ export function describeUnknownFact(card: string, fact: string) {
 
 /** カードを指定した操作の診断。所在不明のときも識別子を本文に出さない。 */
 export const operationCardMessages = {
+  'negated-card-disposal': (card: string) => `発動が無効になった${card}には、この操作はできません。`,
   'field-entry-record-mismatch': (card: string) => `${card}が場に出たときに記録された永続効果が、当時の定義と一致しません。`,
   'field-entry-missing': (card: string) => `場に出た${card}の永続効果による制約を記録してください。`,
   'restriction-violated': (card: string) => `${card}には現在の制約が適用されています。この操作はできません。`,
@@ -57,6 +60,10 @@ export const operationCardMessages = {
   'negation-source-missing': (card: string) => `効果を無効にする${card}が、記録された場所に表側で存在しません。`,
   'observation-invalid': (card: string) => `${card}の候補と公開したカードが合いません。`,
   'observation-missing': (card: string) => `公開した${card}がどの候補だったか分かりません。`,
+  'deck-selection-unknown': (card: string) => `選んだ 1 枚（${card}）がデッキに残っているか分かりません。`,
+  'hand-selection-unknown': (card: string) => `選んだ 1 枚（${card}）が手札にあるか分かりません。`,
+  'hand-choice-origin-unknown': () => 'このカードの選択元が、自分の手札・相手の手札・それ以外のどれか分かりません。',
+  'deck-choice-origin-unknown': () => 'このカードをデッキから選んだかどうか分かりません。',
   'instance-not-in-origin': (card: string) => `指定した移動元に${card}がありません。`,
   'field-slot-occupied': (card: string) => `指定したゾーンにはすでに${card}があります。`,
   'field-occurrence-invalid': (card: string) => `${card}が場に出た時点が、この手順の記録と合いません。`,

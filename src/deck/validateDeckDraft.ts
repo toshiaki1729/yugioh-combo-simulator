@@ -1,4 +1,4 @@
-import type { CardData } from '../carddb';
+import type { createCardDb } from '../carddb';
 import type { DeckDraft } from './deckDraft';
 import { deckMessages } from './deckMessages';
 import { deckLimits, getAllowedSections, type DeckSection } from './deckRules';
@@ -7,7 +7,7 @@ import { isValidCount } from './deckTotals';
 const messages = deckMessages.problems;
 
 /** createCardDb の getCard をそのまま渡せる。 */
-export type CardLookup = (konamiId: number) => CardData | undefined;
+export type CardLookup = ReturnType<typeof createCardDb>['getCard'];
 
 /** 区分全体の問題は区分だけ、行の問題は CID または枠の位置も返す。 */
 export interface DeckProblem {

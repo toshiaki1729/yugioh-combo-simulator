@@ -1,5 +1,7 @@
 import type { Landing, LandingCard, Location } from '../../core';
-import { getBoardCardName, type BoardCard, type RouteSession } from '../../moves';
+import type { BoardCard, RouteSession } from '../../moves';
+import { editScreenMessages } from './editScreenMessages';
+import { nameRouteCard } from './cardNames';
 import { routeScreenMessages as messages, type BoardZone } from './routeScreenMessages';
 
 /** 領域の中の 1 行。素材は重ね先の行の下に入れる。 */
@@ -10,9 +12,10 @@ export interface ZoneRow {
   materials: readonly ZoneRow[];
 }
 
-/** 見出しを付けて並べる 1 つの領域。 */
+/** 見出しを付けて並べる 1 つの領域。side が opponent なら相手の領域。 */
 export interface ZoneView {
   zone: BoardZone;
+  side: 'self' | 'opponent';
   rows: readonly ZoneRow[];
 }
 
@@ -41,11 +44,24 @@ export function describeLocation(location: Location): string[] {
   }
 }
 
-// この段階で入力するのは自分の展開だけなので、自分の側のカードを並べる。
-function isOwnSide(location: Location) {
-  if ('controller' in location) return location.controller === 'self';
-  if ('player' in location) return location.player !== 'opponent';
-  return true;
+/** 場のカードはコントロールする側、場の外のカードはその領域の持ち主で、相手の側かを決める。 */
+export function isOpponentSide(location: Location) {
+  if ('controller' in location) return location.controller === 'opponent';
+  if ('player' in location) return location.player === 'opponent';
+  return false;
+}
+
+// 自分の領域はすべて出す。相手の領域は、分岐で相手が発動したカードなど、カードがある領域だけを
+// 自分の領域の後ろに出す（相手のカードが無い盤面は、これまでと同じ表示になる）。
+function listSides<T extends { location: Location }>(cards: readonly T[],
+  toRows: (zone: BoardZone, cards: T[], side: ZoneView['side']) => ZoneRow[]): ZoneView[] {
+  const views = (['self', 'opponent'] as const).flatMap(side => zoneOrder.map(zone => {
+    const inZone = cards.filter(card => card.location.zone === zone
+      && isOpponentSide(card.location) === (side === 'opponent'))
+      .sort((left, right) => readSlot(left) - readSlot(right));
+    return { zone, side, rows: toRows(zone, inZone, side) };
+  }));
+  return views.filter(view => view.side === 'self' || view.rows.length > 0);
 }
 
 function readSlot({ location }: { location: Location }) {
@@ -65,23 +81,26 @@ function groupSame(rows: readonly ZoneRow[]): ZoneRow[] {
     ? { ...row, notes: [...row.notes, messages.copies(count)] } : row));
 }
 
-function toBoardRow(card: BoardCard): ZoneRow {
+function toBoardRow(card: BoardCard, unknown: ReadonlySet<string>): ZoneRow {
   const { location } = card;
   const isHidden = location.zone === 'hand' || ('face' in location && location.face === 'down');
   const notes = [...describeLocation(location),
     ...(card.use === 'reserved' ? [messages.notUse] : []),
     ...(card.isPublic && isHidden ? [messages.public] : [])];
-  return { key: card.instanceId, name: card.displayName, notes,
-    materials: card.materials.map(toBoardRow) };
+  const name = unknown.has(card.instanceId) ? editScreenMessages.unknownCard : card.displayName;
+  return { key: card.instanceId, name, notes,
+    materials: card.materials.map(material => toBoardRow(material, unknown)) };
 }
 
-/** projectBoard の各領域を、表示する順・枠の順に並べる。 */
-export function listBoardZones(zones: Record<Location['zone'], BoardCard[]>): ZoneView[] {
-  return zoneOrder.map(zone => {
-    const cards = zones[zone].filter(card => isOwnSide(card.location))
-      .sort((left, right) => readSlot(left) - readSlot(right));
-    const rows = cards.map(toBoardRow);
-    return { zone, rows: zone === 'extra' ? groupSame(rows) : rows };
+/**
+ * projectBoard の各領域を、表示する順・枠の順に並べる。unknown は「不明なカード」と呼ぶ個体
+ * （相手が引いたカードなど）。
+ */
+export function listBoardZones(zones: Record<Location['zone'], BoardCard[]>,
+  unknown: ReadonlySet<string> = new Set()): ZoneView[] {
+  return listSides(zoneOrder.flatMap(zone => zones[zone]), (zone, cards) => {
+    const rows = cards.map(card => toBoardRow(card, unknown));
+    return zone === 'extra' ? groupSame(rows) : rows;
   });
 }
 
@@ -89,7 +108,14 @@ type CardNames = Pick<RouteSession, 'catalog' | 'getCard'>;
 
 // 名前の分かるカードは着地点に記録した名前、それ以外は盤面と同じ「その他」などの呼び方にする。
 function nameLandingCard(names: CardNames, card: LandingCard) {
-  return card.identity.kind === 'known' ? card.displayName : getBoardCardName(names, card.identity);
+  return card.identity.kind === 'known' ? card.displayName : nameRouteCard(names, card);
+}
+
+/** 比較などで領域の見出しの外に並べる着地点のカード。名前の後ろに場所と「使わない」を添える。 */
+export function describeLandingCard(names: CardNames, card: LandingCard,
+  place: (location: Location) => string) {
+  const notes = [place(card.location), ...(card.use === 'reserved' ? [messages.notUse] : [])];
+  return `${nameLandingCard(names, card)}（${notes.join('・')}）`;
 }
 
 function toLandingRow(names: CardNames, card: LandingCard, materials: readonly LandingCard[]):
@@ -102,13 +128,23 @@ function toLandingRow(names: CardNames, card: LandingCard, materials: readonly L
     materials: attached.map(material => toLandingRow(names, material, materials)) };
 }
 
-/** 着地点のカードを領域ごとに並べる。裏側のエクストラデッキとデッキは着地点に含まれない。 */
+// 裏側のエクストラデッキは着地点に枚数だけがある。枚数を記録していない古い着地点では何も足さない。
+function listFaceDownExtra({ faceDownExtraCount }: Landing): ZoneRow[] {
+  if (!faceDownExtraCount) return [];
+  return [{ key: 'face-down-extra', name: messages.faceDownCount(faceDownExtraCount), notes: [],
+    materials: [] }];
+}
+
+/**
+ * 着地点のカードを領域ごとに並べる。デッキは着地点に含まれない。エクストラデッキは表側のカードの
+ * 後ろに、裏側の枚数を 1 行で添える。
+ */
 export function listLandingZones(names: CardNames, landing: Landing): ZoneView[] {
   const materials = landing.cards.filter(card => card.location.zone === 'material');
-  return zoneOrder.map(zone => {
-    const cards = landing.cards.filter(card => card.location.zone === zone
-      && isOwnSide(card.location)).sort((left, right) => readSlot(left) - readSlot(right));
+  return listSides(landing.cards, (zone, cards, side) => {
     const rows = cards.map(card => toLandingRow(names, card, materials));
-    return { zone, rows: zone === 'extra' ? groupSame(rows) : rows };
+    if (zone !== 'extra') return rows;
+    // 裏側の枚数は自分のエクストラデッキのもの。
+    return [...groupSame(rows), ...(side === 'self' ? listFaceDownExtra(landing) : [])];
   });
 }

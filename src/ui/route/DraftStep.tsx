@@ -1,14 +1,18 @@
 import type { ReactNode } from 'react';
 import { findEffectDefinition, type GameState, type InstanceId } from '../../core';
-import { getBoardCardName, readMoveDraft, type DraftQuestion } from '../../moves';
+import { readMoveDraft, type DraftQuestion } from '../../moves';
 import type { QuestionContext } from './actionWords';
+import { isUnknownOpponentCard, nameRouteCard } from './cardNames';
 import { describeDraftReason, type RowContext } from './candidateRows';
 import { describeResolvingLink } from './chainRows';
 import { ManualEditor } from './ManualEditor';
-import { canGoBack, readOpenQuestion, type DraftContext, type MoveForm } from './moveFormState';
+import {
+  canGoBack, readContinuation, readOpenQuestion, type DraftContext, type MoveForm,
+} from './moveFormState';
 import { QuestionOptions } from './QuestionOptions';
+import { ResponseCardOptions } from './ResponseCardOptions';
 import type { RouteAction } from './routeWorkspace';
-import { StepButtons, StepProblem } from './StepButtons';
+import { StepButtons, StepContinuation, StepProblem } from './StepButtons';
 import { SummaryStep } from './SummaryStep';
 import { AmountStep, ManualNotesStep } from './TextAnswerSteps';
 
@@ -34,11 +38,21 @@ function buildQuestionContext({ session }: DraftContext, form: DraftForm, questi
   }
   function getName(instanceId: InstanceId | undefined) {
     const card = findCard(instanceId);
-    return card && getBoardCardName(session, card.identity);
+    return card && nameRouteCard(session, card);
   }
   const isAnonymous = (instanceId: InstanceId) => findCard(instanceId)?.identity.kind
     === 'anonymous';
-  return { phase, clause, getName, isAnonymous, canGroup: phase === 'procedure' };
+  function isUnknownOpponent(instanceId: InstanceId) {
+    const card = findCard(instanceId);
+    return card !== undefined && isUnknownOpponentCard(card);
+  }
+  // 下書きが手札の候補として並べた個体が、途中の盤面では手札にないなら、同名カードの代表。
+  const isHandRepresentative = (instanceId: InstanceId) => {
+    const card = findCard(instanceId);
+    return card !== undefined && card.location.zone !== 'hand';
+  };
+  return { phase, clause, getName, isAnonymous, isUnknownOpponent, isHandRepresentative,
+    canGroup: phase === 'procedure' };
 }
 
 type Preview = ReturnType<typeof readMoveDraft>['preview'];
@@ -57,14 +71,20 @@ function QuestionStep({ context, form, question, preview, isBackable, dispatch }
   if (question.kind === 'manualNotes') {
     body = <ManualNotesStep {...text} session={context.session} selection={form.selection} />;
   } else if (question.kind === 'amount') body = <AmountStep {...text} />;
-  else {
+  else if (question.cardGroups) {
+    body = <ResponseCardOptions question={{ ...question, cardGroups: question.cardGroups }}
+      form={form} context={context} dispatch={dispatch} />;
+  } else {
     body = <QuestionOptions question={question} selection={form.selection}
-      searchText={form.searchText} context={questionContext} dispatch={dispatch} />;
+      searchText={form.searchText} filterText={form.filterText} context={questionContext}
+      dispatch={dispatch} />;
   }
+  const continuation = form.problem ? form.continuation?.options : undefined;
   return (
     <>
       {body}
       <StepProblem text={form.problem} />
+      <StepContinuation options={continuation} dispatch={dispatch} />
       <StepButtons primary="next" canGoBack={isBackable} dispatch={dispatch} />
     </>
   );
@@ -76,12 +96,22 @@ export function DraftStep({ context, form, dispatch }: DraftStepProps) {
   const isBackable = canGoBack(form);
   const resolving = form.draft.request.kind === 'resolution'
     ? describeResolvingLink(context.session) : '';
-  const heading = resolving && <p className="MoveForm-context">{resolving}</p>;
+  // 置ける場所が 1 か所だけで下書きが置き場所を決めたときは、その文をこの後の段にも添える。
+  const placement = read.preview.automaticPlacement;
+  const heading = (
+    <>
+      {context.forkHeading && <p className="MoveForm-context">{context.forkHeading}</p>}
+      {context.edit && <p className="MoveForm-context">{context.edit.staged.heading}</p>}
+      {resolving && <p className="MoveForm-context">{resolving}</p>}
+      {placement && <p className="MoveForm-notice">{placement}</p>}
+    </>
+  );
   if (read.kind === 'refusal') {
     return (
       <>
         {heading}
         <StepProblem text={describeDraftReason(read.diagnostic)} />
+        <StepContinuation options={readContinuation(read)?.options} dispatch={dispatch} />
         <StepButtons canGoBack={isBackable} dispatch={dispatch} />
       </>
     );

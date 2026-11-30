@@ -1,4 +1,4 @@
-import type { Catalog, EffectDefinition } from '../catalog/definitions';
+import type { Catalog, ClauseAction, EffectClause, EffectDefinition } from '../catalog/definitions';
 import type { Player } from '../identifiers';
 import type { Diagnostic } from '../judgment/judgment';
 import { nameDiagnosticCard } from '../judgment/nameDiagnosticCard';
@@ -8,19 +8,26 @@ import { getKnownCardName } from '../state/cardProperties';
 import type { GameState } from '../state/gameState';
 import type { ChainLink } from './chain';
 import { evaluateConditions } from './evaluateConditions';
-import type { ExecutableNode } from './history';
+import { CURRENT_EVALUATOR_VERSION, type ExecutableNode } from './history';
 import { activationConditionMessages } from './historyMessages';
 import { getActivationSource } from './responseBinding';
 
 const activationConditionsVersion = 5;
 
-/** 発動時にルールで発動元を表側で魔法＆罠ゾーンかフィールドゾーンに置く定義を識別する。 */
-export function isCardActivation(effect: EffectDefinition) {
-  return effect.clauses.some(clause => clause.phase === 'activation'
+/** カードの発動のために発動元を場に置く節を選ぶ。 */
+export function isActivationPlacement(clause: EffectClause): clause is EffectClause & {
+  capability: 'supported'; action: Extract<ClauseAction, { kind: 'move' }>;
+} {
+  return clause.phase === 'activation'
     && clause.capability === 'supported' && clause.action.kind === 'move'
     && clause.action.selector.relation === 'effectSource' && clause.action.reason === 'place'
     && clause.action.cause === 'rule' && clause.action.destinationFace !== 'down'
-    && (clause.action.to === 'spellTrap' || clause.action.to === 'fieldSpell'));
+    && (clause.action.to === 'spellTrap' || clause.action.to === 'fieldSpell');
+}
+
+/** 発動時にルールで発動元を表側で魔法＆罠ゾーンかフィールドゾーンに置く定義を識別する。 */
+export function isCardActivation(effect: EffectDefinition) {
+  return effect.clauses.some(isActivationPlacement);
 }
 
 /** ルートに取り込んだカード情報を含む表示名の照会。 */
@@ -34,10 +41,11 @@ type ActivationConditionResult =
 /** 発動元（付与効果なら使う側）のコスト支払い前の盤面で、効果を選べるか調べる。 */
 export function checkActivationConditions(state: GameState, catalog: Catalog,
   effect: EffectDefinition, actor: Player, source: LocatedCard,
-  triggerSource: LocatedCard | null,
-  options: { declaredName?: number; getName?: CardNameResolver } = {},
+  triggerSource: LocatedCard | null | undefined,
+  options: { evaluator?: string; declaredName?: number; getName?: CardNameResolver } = {},
 ): ActivationConditionResult {
-  const result = evaluateConditions(state, catalog, effect.conditions, actor, source,
+  const result = evaluateConditions(state, catalog, effect, actor, source,
+    options.evaluator ?? CURRENT_EVALUATOR_VERSION,
     { triggerSource, declaredName: options.declaredName });
   if (result.kind === 'satisfied') return result;
   const path = ['lifecycle', 'link', 'effect', 'conditions'];
@@ -47,8 +55,10 @@ export function checkActivationConditions(state: GameState, catalog: Catalog,
       ?? (identity.kind === 'known' ? getKnownCardName(catalog, identity.konamiId) : undefined));
     const reason = activationConditionMessages.unmet(name, source.location, result.selector,
       isCardActivation(effect));
+    const at = result.code ? ['lifecycle', 'link', 'source', 'location', 'face'] : path;
     return { kind: 'disproved', status: '条件を満たさない', finding: {
-      code: 'activation-condition-unmet', detail: source.instanceId, reason, path } };
+      code: result.code ?? 'activation-condition-unmet', detail: source.instanceId,
+      reason, path: at } };
   }
   if (result.cause === 'unsupported') {
     return { kind: 'undecidable', status: '自動判定未対応', finding: {
@@ -56,9 +66,12 @@ export function checkActivationConditions(state: GameState, catalog: Catalog,
   }
   const finding = result.cause === 'hidden' ? { code: 'activation-zone-unknown',
     detail: result.zone, reason: activationConditionMessages.hidden(result.zone), path }
-    : { ...result.finding, path: [...path, ...result.finding.path] };
+    : result.finding;
+  const absolute = finding.path[0] === 'chain' || finding.path[0] === 'lifecycle';
+  const location = absolute || result.cause === 'hidden'
+    ? finding.path : [...path, ...finding.path];
   return { kind: 'undecidable', status: '情報不足',
-    finding: nameDiagnosticCard(finding, state, catalog, options.getName) };
+    finding: nameDiagnosticCard({ ...finding, path: location }, state, catalog, options.getName) };
 }
 
 /** 旧版の再生と定義のない発動は対象外。照合できた条件には追加の指摘がない。 */
@@ -77,7 +90,8 @@ export function judgeActivationConditions(state: GameState, catalog: Catalog, no
   }
   const declaredName = names.size === 1 ? [...names][0] : undefined;
   const result = checkActivationConditions(state, catalog, effect, actor, source,
-    getActivationSource(state, respondedLink) ?? null, { declaredName, getName });
+    getActivationSource(state, respondedLink) ?? null,
+    { declaredName, getName, evaluator: node.versions.evaluator });
   if (result.kind === 'satisfied') return result;
   const finding = { ...result.finding, nodeId: node.id };
   if (result.kind === 'disproved') return { kind: result.kind,
