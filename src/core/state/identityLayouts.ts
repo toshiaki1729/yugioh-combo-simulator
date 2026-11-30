@@ -120,7 +120,9 @@ export function restrictOriginalToSlots(state: GameState, player: Player, id: In
     : undefined);
 }
 
-function projectCards(state: GameState, candidates: Record<View, IdentityLayout['domains']>) {
+/** 各枠の候補から、個体の持ち主とカード名を盤面に反映する。 */
+export function projectCards(state: GameState,
+  candidates: Record<View, IdentityLayout['domains']>) {
   const sources = state.identitySources ?? [];
   const saved = new Set(sources.map(card => card.instanceId));
   const originals = new Set(getLayouts(state, 'actual')[0].domains.flat());

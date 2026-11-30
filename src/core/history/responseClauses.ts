@@ -1,7 +1,6 @@
 import type { Catalog, ChoiceDefinition, ClauseAction, EffectClause } from '../catalog/definitions';
 import type { LocatedCard } from '../state/cards';
 import type { GameState } from '../state/gameState';
-import { applyOperation } from '../operations/applyOperations';
 import { buildActivationPlacement } from '../operations/fieldSpellReplacement';
 import type { ClauseOutcome } from './history';
 import { getChoiceDeckPlayer, type ChainLink, type RecordedChoice } from './chain';
@@ -9,7 +8,7 @@ import { createFieldOccurrenceId, isField, SPELL_TRAP_ZONE_COUNT } from '../stat
 import { getHiddenOrigin } from '../state/confirmDeckSelection';
 import { listSelectionCards } from '../state/hiddenSelectionCandidates';
 import { selectResponseCards } from './responseSelection';
-import { failResponse, responseMessages } from './responseMessages';
+import { failResponse } from './responseMessages';
 
 /** 試算が止まった節と、それまでに選んだ内容を診断に残す。 */
 export interface ResponseTrialChoices {
@@ -18,15 +17,17 @@ export interface ResponseTrialChoices {
 }
 
 function selectCards(state: GameState, entry: Extract<EffectClause, { capability: 'supported' }>,
-  choice: Extract<ChoiceDefinition, { minimum: number }>, catalog: Catalog, link: ChainLink) {
+  choice: Extract<ChoiceDefinition, { minimum: number }>, catalog: Catalog, link: ChainLink,
+  payment?: GameState['cards'][number]) {
   const subject = entry.subjectChoice ?? entry.choices.find(row => 'minimum' in row)?.key;
   const move = entry.action.kind === 'move' && choice.key === subject && entry.action;
   const requiresSource = !!move && move.selector.relation === 'effectSource';
   const selector = move && move.cause === 'cost' ? { ...choice.selector,
     zones: choice.selector.zones.filter(zone => move.selector.zones.includes(zone)) }
     : choice.selector;
-  const trial = selectResponseCards(state, selector, choice.minimum, catalog, link,
-    requiresSource && choice.maximum > 0);
+  const trial = payment ? { ok: true as const, cards: [payment] }
+    : selectResponseCards(state, selector, choice.minimum, catalog, link,
+      requiresSource && choice.maximum > 0);
   if (!trial.ok) return trial;
   const mixed = trial.cards.some(card => getHiddenOrigin(card.location))
     && (choice.selector.zones.length > 1 || choice.selector.side === 'either');
@@ -81,11 +82,13 @@ function selectMoveOperands(state: GameState, action: Extract<ClauseAction, { ki
 }
 
 function buildMove(state: GameState, action: Extract<ClauseAction, { kind: 'move' }>,
-  link: ChainLink, selected: RecordedChoice | undefined, catalog: Catalog) {
+  link: ChainLink, selected: RecordedChoice | undefined, catalog: Catalog,
+  payment?: GameState['cards'][number]) {
   if (action.selector.relation && action.selector.relation !== 'effectSource') {
     return failResponse('activation-cost-unverified');
   }
-  const operands = selectMoveOperands(state, action, link, selected, catalog);
+  const operands = payment ? { ok: true as const, cards: [payment] }
+    : selectMoveOperands(state, action, link, selected, catalog);
   if (!operands.ok) return operands;
   const operations: ClauseOutcome['operations'][number][] = [];
   for (const card of operands.cards) {
@@ -112,9 +115,10 @@ function buildMove(state: GameState, action: Extract<ClauseAction, { kind: 'move
 }
 
 /** 発動時に処理する節だけを、選んだ手札の個体と現在の盤面に結び付ける。 */
-function buildResponseClause(state: GameState, entry: EffectClause, catalog: Catalog,
+export function buildResponseClause(state: GameState, entry: EffectClause, catalog: Catalog,
   link: ChainLink, options: ReadonlyMap<string, string> | undefined,
-  earlier: readonly RecordedChoice[], trial: ResponseTrialChoices) {
+  earlier: readonly RecordedChoice[], trial: ResponseTrialChoices,
+  payment?: GameState['cards'][number]) {
   if (entry.capability !== 'supported') return failResponse('activation-cost-unverified');
   const choices: RecordedChoice[] = [];
   for (const choice of entry.choices) {
@@ -123,7 +127,7 @@ function buildResponseClause(state: GameState, entry: EffectClause, catalog: Cat
       if (optionKey === undefined) return failResponse('activation-cost-unverified');
       choices.push({ kind: 'option', choiceKey: choice.key, optionKey });
     } else if ('minimum' in choice) {
-      const selected = selectCards(state, entry, choice, catalog, link);
+      const selected = selectCards(state, entry, choice, catalog, link, payment);
       if (!selected.ok) return selected;
       choices.push(selected.choice);
     } else return failResponse('activation-cost-unverified');
@@ -141,77 +145,11 @@ function buildResponseClause(state: GameState, entry: EffectClause, catalog: Cat
       ? [...earlier, ...choices].find(choice => choice.choiceKey === entry.subjectChoice)
       : choices.find(choice => 'cards' in choice);
     if (!selected && !action.selector.relation) trial.bindings.add(entry.key);
-    const result = buildMove(state, action, link, selected, catalog);
+    const result = buildMove(state, action, link, selected, catalog, payment);
     if (!result.ok) return result;
     operations.push(...result.operations);
   } else if (action.kind !== 'choose') return failResponse('activation-cost-unverified');
   const clause: ClauseOutcome = { clauseKey: entry.key, phase: 'activation', status: 'applied',
     choices, operations };
   return { ok: true, clause } as const;
-}
-
-type ClauseOptions = Map<string, Map<string, string>>;
-type OptionDeclaration = { clauseKey: string; choiceKey: string; optionKeys: readonly string[] };
-
-function* chooseOptions(choices: readonly OptionDeclaration[], selected: ClauseOptions = new Map(),
-  index = 0): Generator<ClauseOptions> {
-  if (index === choices.length) {
-    yield selected;
-    return;
-  }
-  const { clauseKey, choiceKey, optionKeys } = choices[index];
-  const local = selected.get(clauseKey) ?? new Map<string, string>();
-  selected.set(clauseKey, local);
-  for (const key of optionKeys) {
-    local.set(choiceKey, key);
-    yield* chooseOptions(choices, selected, index + 1);
-  }
-}
-
-function prepareResponse(state: GameState, link: ChainLink, rows: readonly EffectClause[],
-  catalog: Catalog, options: ClauseOptions, trial: ResponseTrialChoices) {
-  const draft = { ...state, players: { ...state.players } };
-  const clauses: ClauseOutcome[] = [];
-  const applied = new Set<string>();
-  for (const entry of rows) {
-    const { whenOption, requiresApplied } = entry;
-    const local = options.get(entry.key);
-    const earlier = clauses.flatMap(clause => clause.choices);
-    const declared = earlier.find(choice => choice.kind === 'option'
-      && choice.choiceKey === whenOption?.choiceKey);
-    const value = declared?.kind === 'option' ? declared.optionKey
-      : whenOption && local?.get(whenOption.choiceKey);
-    const inactive = (requiresApplied && !applied.has(requiresApplied))
-      || (whenOption && value !== whenOption.optionKey);
-    if (!entry.isMandatory || inactive) {
-      if (whenOption) trial.bindings.add(whenOption.choiceKey);
-      if (!entry.isMandatory && !inactive) trial.bindings.add(entry.key);
-      clauses.push({ clauseKey: entry.key, phase: 'activation', status: 'skipped',
-        code: 'not-selected', reason: responseMessages['clause-not-selected'],
-        choices: [], operations: [] });
-      continue;
-    }
-    trial.entry = entry;
-    const row = buildResponseClause(draft, entry, catalog, link, local, earlier, trial);
-    if (!row.ok) return row;
-    for (const operation of row.clause.operations) {
-      const issue = applyOperation(draft, operation, catalog, link,
-        { nodeId: link.committedAt, actor: link.actor, phase: 'activation' });
-      if (issue) return issue;
-    }
-    clauses.push(row.clause);
-    applied.add(entry.key);
-  }
-  return { ok: true, clauses } as const;
-}
-
-/** 発動時に宣言できる選択肢の組ごとに、元の盤面から節を試算する。 */
-export function* prepareResponses(state: GameState, link: ChainLink, rows: readonly EffectClause[],
-  catalog: Catalog) {
-  const options = rows.flatMap(entry => entry.choices.flatMap(choice => choice.kind === 'option'
-    ? [{ clauseKey: entry.key, choiceKey: choice.key, optionKeys: choice.optionKeys }] : []));
-  for (const selected of chooseOptions(options)) {
-    const trial: ResponseTrialChoices = { bindings: new Set() };
-    yield { trial, prepared: prepareResponse(state, link, rows, catalog, selected, trial) };
-  }
 }

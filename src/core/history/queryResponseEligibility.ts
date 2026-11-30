@@ -1,29 +1,20 @@
-import type { Catalog, EffectClause, EffectDefinition, EffectReference }
-  from '../catalog/definitions';
+import type { Catalog, EffectDefinition, EffectReference } from '../catalog/definitions';
 import type { Player } from '../identifiers';
-import type { Diagnostic } from '../judgment/judgment';
 import { nameDiagnosticCard } from '../judgment/nameDiagnosticCard';
 import { findEffectDefinition } from '../operations/effectPlacement';
-import type { OperationFailure } from '../operations/operationMessages';
 import { projectHandSource } from '../state/hiddenSelectionCandidates';
 import { getKnownCardName } from '../state/cardProperties';
 import type { LocatedCard } from '../state/cards';
 import type { GameState } from '../state/gameState';
-import { isField, matchesLocation } from '../state/locations';
-import { checkActivationConditions, isCardActivation } from './activationConditions';
-import { applyNode } from './applyNode';
 import { getHypotheticalHandCard, introduceHandCard } from './applyPremises';
 import type { ChainLink, ResponseWindow } from './chain';
-import { checkResponseWindow } from './checkResponseWindow';
-import { checkHandActivationPermission, findUnboundSource } from './checkSource';
-import { CURRENT_EVALUATOR_VERSION, type ClauseOutcome, type ExecutableNode } from './history';
-import { failNode } from './historyMessages';
-import { prepareResponses, type ResponseTrialChoices } from './responseClauses';
+import type { ClauseOutcome } from './history';
+import { hasSharedUsageRefusal, listLegalResponses, type TrialResult } from './responseBoard';
+import { checkResponseSourceReservation, couldBeReservedHandCard } from './responseSelection';
+import { hasKnownCompactedBindings, listResponseSourceBoards, projectResponseKnowledge }
+  from './responseKnowledge';
+import { tryResponse } from './responseTrials';
 import { failResponse, responseMessages } from './responseMessages';
-import { checkActivationTiming, getActivationSource, getRespondedLink } from './responseBinding';
-import { getExpectedUsageTransitions } from './usageRules';
-import { checkFixedHandPlacement } from './handActivationPlacement';
-import { checkTrapHandMethod } from './trapHandMethod';
 
 function createQueryLink(state: GameState, source: LocatedCard, actor: Player,
   effect: EffectReference): ChainLink {
@@ -37,171 +28,101 @@ function createQueryLink(state: GameState, source: LocatedCard, actor: Player,
     chainId: state.chain?.id ?? `chain:query-${index}` };
 }
 
-function tryResponse(state: GameState, window: ResponseWindow, link: ChainLink,
-  definition: EffectDefinition, catalog: Catalog, clauses: ClauseOutcome[]) {
-  const id = link.committedAt;
-  const opens = { kind: 'link', id: `window:${id.slice('node:'.length)}`,
-    chainId: link.chainId, linkId: link.id } as const;
-  const lifecycle = { kind: 'activate', opens, respondsTo: window, link } as const;
-  const actor = link.actor;
-  const node: ExecutableNode = { id, parentId: state.history?.at(-1)?.nodeId ?? null,
-    actor, lifecycle, phase: state.phase, memo: [], processing: { mode: 'automatic' }, clauses,
-    premises: [], versions: { evaluator: CURRENT_EVALUATOR_VERSION, rules: '1',
-      definitions: [link.effect] }, usageTransitions: [] };
-  const transitions = definition.usage.map(policy => getExpectedUsageTransitions(state, node,
-    definition, policy, true, link.source, link));
-  if (transitions.some(result => !result)) return failResponse('activation-cost-unverified');
-  node.usageTransitions = transitions.flatMap(row => row ?? []);
-  const result = applyNode(state, node, catalog);
-  if (!result.ok) return result;
-  if (result.judgment?.status === '合法') return { ok: true, clauses } as const;
-  if (!result.judgment) return failResponse('activation-cost-unverified');
-  return { ok: false, status: result.judgment.status,
-    diagnostic: result.judgment.finding } as const;
-}
-
-type RefusalStage = 'window' | 'timing' | 'source' | 'conditions' | 'cost' | 'commit';
-type TrialFailure = { ok: false; kind: 'cannot' | 'undecidable'; diagnostic: Diagnostic;
-  missingFacts: Diagnostic[] };
-type TrialResult = TrialFailure | { ok: true; clauses: ClauseOutcome[] };
-
-function isUnconditional(entry: EffectClause) {
-  return entry.isMandatory && !entry.whenOption && entry.requiresApplied === undefined
-    && entry.subjectChoice === undefined;
-}
-
-// 許可した診断と検査箇所の組だけを確定した不成立とする。
-function isDefiniteRefusal(code: string, stage: RefusalStage, link: ChainLink,
-  rows: readonly EffectClause[], entry?: EffectClause) {
-  switch (code) {
-    case 'window-mismatch':
-    case 'trigger-order-invalid':
-    case 'invalid-link-window':
-    case 'duel-ended': return stage === 'window';
-    case 'effect-timing-invalid':
-    case 'trap-hand-method-excluded':
-    case 'hand-activation-placement':
-    case 'response-source-invalid': return stage === 'timing';
-    case 'usage-limit-reached': return stage === 'commit';
-    case 'activation-condition-unmet': return stage === 'conditions' || stage === 'commit';
-    case 'activation-source-face-down': return stage === 'conditions';
-    case 'set-turn-invalid':
-    case 'future-set-turn': return stage === 'commit' && isField(link.source.location);
-    case 'life-point-payment-invalid':
-      return stage === 'cost' && rows.every(row => row.capability !== 'supported'
-        || row.action.kind !== 'payLifePoints' || isUnconditional(row));
-    case 'restriction-violated':
-      if (stage === 'window') return true;
-      // 先に盤面を変えず、発動元自身を必ず支払うコストに限る。
-      return stage === 'cost' && entry?.capability === 'supported' && isUnconditional(entry)
-        && !entry.choices.length && entry.action.kind === 'move' && entry.action.cause === 'cost'
-        && entry.action.selector.relation === 'effectSource'
-        && rows.slice(0, rows.indexOf(entry)).every(row => row.capability === 'supported'
-          && row.action.kind === 'choose');
-    default: return false;
+function checkHandSourceOriginals(boards: GameState[], recorded: GameState, window: ResponseWindow,
+  link: ChainLink, definition: EffectDefinition, catalog: Catalog, aggregate: TrialResult,
+  reservation: ReturnType<typeof checkResponseSourceReservation>): TrialResult {
+  let shared: Map<string, ClauseOutcome[]> | undefined;
+  const refusals: Extract<TrialResult, { ok: false }>[] = [];
+  let isBlockedForEveryOriginal = boards.length > 0;
+  for (const board of boards) {
+    const available = new Map<string, ClauseOutcome[]>();
+    const trials = listLegalResponses(board, window, link, definition, catalog, board, board);
+    let step = trials.next();
+    const hasActivation = !step.done;
+    while (!step.done) {
+      const key = JSON.stringify(step.value);
+      if (!shared || shared.has(key)) available.set(key, step.value);
+      step = trials.next();
+    }
+    shared = available;
+    if (!hasActivation && step.value.kind === 'cannot') refusals.push(step.value);
+    else if (!couldBeReservedHandCard(board, link.source, link.actor)) {
+      isBlockedForEveryOriginal = false;
+    }
   }
-}
-
-function judgeRefusal(issue: OperationFailure, stage: RefusalStage, link: ChainLink,
-  unbound?: Diagnostic, rows: readonly EffectClause[] = [], trial?: ResponseTrialChoices):
-  TrialFailure {
-  const { diagnostic } = issue;
-  const unknown = issue.status === '情報不足' || issue.status === '自動判定未対応';
-  if (!unbound && !unknown && isDefiniteRefusal(diagnostic.code, stage, link, rows, trial?.entry)) {
-    return { ok: false, kind: 'cannot', diagnostic, missingFacts: [] };
+  if (refusals.length && refusals.length === boards.length) {
+    const [first] = refusals;
+    if (refusals.every(issue => issue.diagnostic.code === first.diagnostic.code
+      && issue.diagnostic.detail === first.diagnostic.detail)) return first;
+    const code = 'response-originals-refused';
+    return { ok: false, kind: 'cannot', missingFacts: [], diagnostic: {
+      code, path: ['source'], detail: link.source.instanceId, reason: responseMessages[code] } };
   }
-  const missingFacts: Diagnostic[] = [];
-  if (unbound) missingFacts.push(unbound);
-  if (unknown) missingFacts.push({ ...diagnostic,
-    clauseKey: diagnostic.clauseKey ?? (stage === 'cost' ? trial?.entry?.key : undefined) });
-  const keys = new Set<string>();
-  if (diagnostic.code === 'selector-fact-unknown') {
-    const index = diagnostic.path[0] === 'clauses' && diagnostic.path[1];
-    const row = typeof index === 'number' ? rows[index] : trial?.entry;
-    if (row?.subjectChoice !== undefined) keys.add(row.subjectChoice);
+  if (isBlockedForEveryOriginal && !aggregate.ok && aggregate.kind === 'cannot') return aggregate;
+  if (isBlockedForEveryOriginal) {
+    const sharedLimit = refusals.find(issue => hasSharedUsageRefusal(definition, issue));
+    if (sharedLimit) return sharedLimit;
   }
-  if (!missingFacts.length) {
-    for (const key of trial?.bindings ?? []) keys.add(key);
-    if (!keys.size) keys.add(diagnostic.clauseKey ?? trial?.entry?.key
-      ?? String(diagnostic.path.at(-1) ?? 'source'));
+  if (!reservation) {
+    for (const clauses of shared?.values() ?? []) {
+      if (tryResponse(recorded, window, link, definition, catalog, clauses, []).ok) {
+        return { ok: true, clauses };
+      }
+    }
+    if (!aggregate.ok && aggregate.kind === 'undecidable') return aggregate;
   }
-  for (const key of keys) {
-    missingFacts.push(failResponse('activation-cost-unverified', key).diagnostic);
-  }
+  const check = failResponse('recorded-activation-unverified', link.source.instanceId).diagnostic;
+  const missingFacts = reservation ? [reservation.diagnostic, check] : [check];
   return { ok: false, kind: 'undecidable', diagnostic: missingFacts[0], missingFacts };
 }
 
-function checkResponseTiming(state: GameState, link: ChainLink, definition: EffectDefinition,
-  catalog: Catalog, rows: readonly EffectClause[]) {
-  const timing = checkActivationTiming(state, definition, getRespondedLink(state, link),
-    link.committedAt);
-  if (timing) return timing;
-  const placement = checkFixedHandPlacement(rows, link, catalog)
-    ?? checkTrapHandMethod(state, link, catalog);
-  if (placement) return placement;
-  if (definition.domain !== 'spellTrap' || link.source.location.zone !== 'hand'
-    || state.turnPlayer === link.actor) return;
-  const card = catalog.cards.find(row => row.konamiId === definition.konamiId);
-  if (!card?.isQuickPlaySpell) return;
-  const fixed = rows.filter(row => isUnconditional(row)
-    && row.choices.every(choice => choice.kind === 'option')
-    && row.capability === 'supported' && row.action.kind === 'move'
-    && row.action.selector.zones.length === 1 && row.action.selector.zones[0] === 'hand');
-  if (isCardActivation({ ...definition, clauses: fixed })) {
-    return checkHandActivationPermission(state, link, catalog);
-  }
-}
-
-function findResponse(state: GameState, window: ResponseWindow, link: ChainLink,
-  definition: EffectDefinition, catalog: Catalog, unbound?: Diagnostic): TrialResult {
-  const rows = definition.clauses.filter(entry => entry.phase === 'activation');
-  const timing = checkResponseTiming(state, link, definition, catalog, rows);
-  if (timing) return judgeRefusal(timing, 'timing', link, unbound);
-  const responded = getActivationSource(state, getRespondedLink(state, link)) ?? null;
-  const conditions = checkActivationConditions(state, catalog, definition, link.actor, link.source,
-    responded);
-  if (conditions.kind === 'disproved') {
-    return judgeRefusal({ ok: false, diagnostic: conditions.finding, status: conditions.status },
-      'conditions', link, unbound);
-  }
-  let refusal: TrialFailure | undefined, unknown: TrialFailure | undefined;
-  for (const { trial, prepared } of prepareResponses(state, link, rows, catalog)) {
-    const result = prepared.ok
-      ? tryResponse(state, window, link, definition, catalog, prepared.clauses) : prepared;
-    if (result.ok) return result;
-    const issue = judgeRefusal(result, prepared.ok ? 'commit' : 'cost', link, unbound, rows, trial);
-    if (issue.kind === 'undecidable') unknown ??= issue;
-    else refusal ??= issue;
-  }
-  const failure = unknown ?? refusal
-    ?? judgeRefusal(failResponse('activation-cost-unverified', 'option'), 'cost', link, unbound);
-  if (failure.kind === 'undecidable' && conditions.kind === 'undecidable') {
-    const { finding } = conditions;
-    if (!failure.missingFacts.some(fact => fact.code === finding.code
-      && fact.detail === finding.detail && fact.factKey === finding.factKey)) {
-      failure.missingFacts.push(finding);
-    }
-    if (conditions.status === '情報不足' && failure.diagnostic.code === 'activation-cost-unverified') {
-      failure.diagnostic = finding;
+function decideResponse(board: GameState, window: ResponseWindow, link: ChainLink,
+  definition: EffectDefinition | undefined, catalog: Catalog, recorded: GameState,
+  knowledge: GameState | undefined, originals: GameState[] | undefined,
+  source: LocatedCard | undefined, card: string): TrialResult {
+  const trials = listLegalResponses(board, window, link, definition, catalog, recorded, knowledge);
+  const first = trials.next();
+  const result: TrialResult = first.done ? first.value : { ok: true, clauses: first.value };
+  const reservation = checkResponseSourceReservation(board, link.actor, source, card);
+  if (originals?.length === 0 && definition && !reservation) {
+    for (let step = first; !step.done; step = trials.next()) {
+      if (hasKnownCompactedBindings(board, link.actor, link.source, definition, step.value)) {
+        return { ok: true, clauses: step.value };
+      }
     }
   }
-  return failure;
+  if (originals && definition) {
+    if (!originals.length && !result.ok && (result.isSourceIndependent
+      || hasSharedUsageRefusal(definition, result))) return result;
+    return checkHandSourceOriginals(originals, recorded, window, link, definition, catalog,
+      result, reservation);
+  }
+  if (reservation && (result.ok || result.kind === 'undecidable')) {
+    const missingFacts = result.ok ? [] : result.missingFacts.filter(
+      fact => fact.code === 'recorded-activation-unverified');
+    const diagnostic = reservation.diagnostic;
+    return { ok: false, kind: 'undecidable', diagnostic,
+      missingFacts: [diagnostic, ...missingFacts] };
+  }
+  return result;
 }
 
 /** 仮定した手札（または指定した手札・セット済みの個体）で、元の窓に応答できるか調べる。 */
 export function queryResponseEligibility(state: GameState, window: ResponseWindow,
   effect: EffectReference, catalog: Catalog, premise: { player: Player; source?: LocatedCard }) {
   const actor = premise.player;
-  const board = { ...(premise.source ? projectHandSource(state, premise.source, catalog, actor)
+  const recorded = { ...(premise.source ? projectHandSource(state, premise.source, catalog, actor)
     : state) };
-  const handCard = getHypotheticalHandCard(board, actor,
+  const handCard = getHypotheticalHandCard(recorded, actor,
     { kind: 'known', konamiId: effect.konamiId });
   const source = premise.source ?? handCard;
-  if (!premise.source) introduceHandCard(board, handCard);
+  if (!premise.source) introduceHandCard(recorded, handCard);
+  const definition = findEffectDefinition(catalog, effect);
+  const originals = premise.source && listResponseSourceBoards(recorded, actor, premise.source);
+  const board = projectResponseKnowledge(recorded, actor, definition, !!originals);
   const { konamiId, effectKey, revision, domain, printedLabel } = effect;
   const link = createQueryLink(board, source, actor, { konamiId, effectKey, revision, domain,
     printedLabel });
-  const definition = findEffectDefinition(catalog, effect);
   const responded = window.kind === 'link' ? state.chain?.links.at(-1) : undefined;
   const facts = { player: actor, window, phase: state.phase, effect: link.effect,
     source: source.location, assumedInHand: !premise.source, conditions: definition?.conditions,
@@ -209,18 +130,9 @@ export function queryResponseEligibility(state: GameState, window: ResponseWindo
     respondedLink: responded?.link, respondedActivationChoices: responded?.activationChoices };
   const name = getKnownCardName(catalog, konamiId);
   const card = name ? `「${name}」` : 'このカード';
-  const issue = checkResponseWindow(board, window, actor, catalog, source);
-  const unbound = definition && findUnboundSource(board, link, definition, catalog);
-  let result: TrialResult;
-  if (issue) result = judgeRefusal(issue, 'window', link, unbound);
-  else if (!board.cards.some(card => card.instanceId === source.instanceId
-    && matchesLocation(card.location, source.location))) {
-    const absent = failNode('source-mismatch', link.committedAt, ['source'], source.instanceId);
-    result = judgeRefusal(absent, 'source', link, unbound);
-  } else if (!definition) {
-    result = judgeRefusal(failNode('definition-missing', link.committedAt, ['effect']),
-      'source', link);
-  } else result = findResponse(board, window, link, definition, catalog, unbound);
+  const knowledge = board === recorded ? undefined : board;
+  const result = decideResponse(board, window, link, definition, catalog,
+    premise.source ? state : recorded, knowledge, originals, premise.source, card);
   if (result.ok) {
     return { kind: 'can', code: 'response-available',
       reason: responseMessages['response-available'](card),
