@@ -2356,99 +2356,1363 @@
       "id": "B23",
       "kind": "rule",
       "ruleId": "B23",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
-      "tests": []
+      "scope": "unreachable",
+      "reason": "表側攻撃表示のモンスターがバトルステップで原則 1 回攻撃する手順は、先攻メインフェイズ 1 の入力にありません。戦闘専用の発動もその盤面では拒否します。",
+      "locations": [
+        "../OCG Rules/01-common.md#b23",
+        "src/ui/route/moveFormState.ts#entryMethods",
+        "src/moves/moveDraft.ts#readMoveDraft",
+        "src/core/history/responseBinding.ts#checkActivationTiming",
+        "src/core/history/applyNode.ts#reduceNode"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/turnBoundary.test.ts",
+          "title": "[B23] [B23.Direct] [B23.Replay] [B23.Cancel] [B25.Start] [B25.Before] [B25.After] [B25.End] [B25.Permissions] refuses a printed Battle Phase trigger in Main Phase 1"
+        }
+      ]
+    },
+    {
+      "id": "B23.Direct",
+      "kind": "rule",
+      "ruleId": "B23",
+      "scope": "unreachable",
+      "reason": "相手フィールドにモンスターがいない場合の直接攻撃を宣言する操作はありません。",
+      "locations": [
+        "../OCG Rules/01-common.md#b23",
+        "src/ui/route/moveFormState.ts#entryMethods",
+        "src/moves/moveDraft.ts#readMoveDraft",
+        "src/core/history/responseBinding.ts#checkActivationTiming",
+        "src/core/history/applyNode.ts#reduceNode"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/turnBoundary.test.ts",
+          "title": "[B23] [B23.Direct] [B23.Replay] [B23.Cancel] [B25.Start] [B25.Before] [B25.After] [B25.End] [B25.Permissions] refuses a printed Battle Phase trigger in Main Phase 1"
+        }
+      ]
+    },
+    {
+      "id": "B23.Replay",
+      "kind": "rule",
+      "ruleId": "B23",
+      "scope": "unreachable",
+      "reason": "攻撃宣言後からダメージステップに入る前までの相手モンスター数の変化と、同じ攻撃モンスターによる対象の選び直しは入力できません。",
+      "locations": [
+        "../OCG Rules/01-common.md#b23",
+        "src/ui/route/moveFormState.ts#entryMethods",
+        "src/moves/moveDraft.ts#readMoveDraft",
+        "src/core/history/responseBinding.ts#checkActivationTiming",
+        "src/core/history/applyNode.ts#reduceNode"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=145&request_locale=ja"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/turnBoundary.test.ts",
+          "title": "[B23] [B23.Direct] [B23.Replay] [B23.Cancel] [B25.Start] [B25.Before] [B25.After] [B25.End] [B25.Permissions] refuses a printed Battle Phase trigger in Main Phase 1"
+        }
+      ]
+    },
+    {
+      "id": "B23.Cancel",
+      "kind": "rule",
+      "ruleId": "B23",
+      "scope": "unreachable",
+      "reason": "巻き戻しの際に攻撃を中止すると攻撃宣言は残り、同じモンスターは再度攻撃できず、メインフェイズ 2 の表示形式の変更もできません。両フェイズの操作が入力範囲外です。",
+      "locations": [
+        "../OCG Rules/01-common.md#b23",
+        "src/ui/route/moveFormState.ts#entryMethods",
+        "src/moves/moveDraft.ts#readMoveDraft",
+        "src/core/history/responseBinding.ts#checkActivationTiming",
+        "src/core/history/applyNode.ts#reduceNode"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=145&request_locale=ja"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/turnBoundary.test.ts",
+          "title": "[B23] [B23.Direct] [B23.Replay] [B23.Cancel] [B25.Start] [B25.Before] [B25.After] [B25.End] [B25.Permissions] refuses a printed Battle Phase trigger in Main Phase 1"
+        }
+      ]
     },
     {
       "id": "B24",
       "kind": "rule",
       "ruleId": "B24",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "unreachable",
+      "reason": "ダメージ計算で攻撃表示同士の攻撃力を比較する操作はありません。攻撃力差のダメージ、同値なら両方を破壊する処理、双方 0 なら破壊しない例外が対象です。",
+      "locations": [
+        "../OCG Rules/01-common.md#b24",
+        "src/ui/route/moveFormState.ts#entryMethods",
+        "src/moves/moveDraft.ts#readMoveDraft",
+        "src/core/history/responseBinding.ts#checkActivationTiming",
+        "src/core/history/applyNode.ts#reduceNode"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/turnBoundary.test.ts",
+          "title": "[B24] [B24.Defense] [B24.DamageKind] [B25] [B32.Battle] keeps a prepared battle protection dormant"
+        }
+      ]
+    },
+    {
+      "id": "B24.Defense",
+      "kind": "rule",
+      "ruleId": "B24",
+      "scope": "unreachable",
+      "reason": "攻撃力と守備力の比較は入力できません。攻撃力が上なら守備側だけを破壊し原則ダメージなし、下なら破壊せず攻撃側が差分のダメージ、等しければどちらも起きない各場合が対象です。",
+      "locations": [
+        "../OCG Rules/01-common.md#b24",
+        "src/ui/route/moveFormState.ts#entryMethods",
+        "src/moves/moveDraft.ts#readMoveDraft",
+        "src/core/history/responseBinding.ts#checkActivationTiming",
+        "src/core/history/applyNode.ts#reduceNode"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/turnBoundary.test.ts",
+          "title": "[B24] [B24.Defense] [B24.DamageKind] [B25] [B32.Battle] keeps a prepared battle protection dormant"
+        }
+      ]
+    },
+    {
+      "id": "B24.DamageKind",
+      "kind": "rule",
+      "ruleId": "B24",
+      "scope": "unreachable",
+      "reason": "戦闘ダメージを発生させる操作がなく、戦闘ダメージを条件とする効果は誘発しません。効果によるダメージや LP コストを戦闘ダメージとして扱いません。",
+      "locations": [
+        "../OCG Rules/01-common.md#b24",
+        "src/ui/route/moveFormState.ts#entryMethods",
+        "src/moves/moveDraft.ts#readMoveDraft",
+        "src/core/history/responseBinding.ts#checkActivationTiming",
+        "src/core/history/applyNode.ts#reduceNode"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/turnBoundary.test.ts",
+          "title": "[B24] [B24.Defense] [B24.DamageKind] [B25] [B32.Battle] keeps a prepared battle protection dormant"
+        }
+      ]
+    },
+    {
+      "id": "B24.Protection",
+      "kind": "rule",
+      "ruleId": "B24",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b24",
+        "src/core/operations/fieldEntry.ts#getEntryClauses",
+        "src/core/operations/fieldEntry.ts#judgeFieldEntries",
+        "src/moves/fieldEntryDraft.ts#appendFieldEntries"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21421&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21421",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21422&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21422"
+      ],
+      "expected": "メインフェイズ 1 に登場した「神芸学徒 グラフレア」「神芸学徒 リテラ」の②は、戦闘が起きない手順の判定を変えません。",
       "tests": []
     },
     {
       "id": "B25",
       "kind": "rule",
       "ruleId": "B25",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
-      "tests": []
+      "scope": "unreachable",
+      "reason": "ダメージ計算時の専用の発動と、戦闘ダメージ・戦闘破壊の決定を入力する操作がありません。",
+      "locations": [
+        "../OCG Rules/01-common.md#b25",
+        "src/ui/route/moveFormState.ts#entryMethods",
+        "src/moves/moveDraft.ts#readMoveDraft",
+        "src/core/history/responseBinding.ts#checkActivationTiming",
+        "src/core/history/applyNode.ts#reduceNode"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/turnBoundary.test.ts",
+          "title": "[B24] [B24.Defense] [B24.DamageKind] [B25] [B32.Battle] keeps a prepared battle protection dormant"
+        }
+      ]
+    },
+    {
+      "id": "B25.Start",
+      "kind": "rule",
+      "ruleId": "B25",
+      "scope": "unreachable",
+      "reason": "ダメージステップ開始時の専用の発動機会がありません。",
+      "locations": [
+        "../OCG Rules/01-common.md#b25",
+        "src/ui/route/moveFormState.ts#entryMethods",
+        "src/moves/moveDraft.ts#readMoveDraft",
+        "src/core/history/responseBinding.ts#checkActivationTiming",
+        "src/core/history/applyNode.ts#reduceNode"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/turnBoundary.test.ts",
+          "title": "[B23] [B23.Direct] [B23.Replay] [B23.Cancel] [B25.Start] [B25.Before] [B25.After] [B25.End] [B25.Permissions] refuses a printed Battle Phase trigger in Main Phase 1"
+        }
+      ]
+    },
+    {
+      "id": "B25.Before",
+      "kind": "rule",
+      "ruleId": "B25",
+      "scope": "unreachable",
+      "reason": "ダメージ計算前の裏側守備表示から表側守備表示への変更と、原則としてそこまでに発動する攻守の直接増減を入力しません。",
+      "locations": [
+        "../OCG Rules/01-common.md#b25",
+        "src/ui/route/moveFormState.ts#entryMethods",
+        "src/moves/moveDraft.ts#readMoveDraft",
+        "src/core/history/responseBinding.ts#checkActivationTiming",
+        "src/core/history/applyNode.ts#reduceNode"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/turnBoundary.test.ts",
+          "title": "[B23] [B23.Direct] [B23.Replay] [B23.Cancel] [B25.Start] [B25.Before] [B25.After] [B25.End] [B25.Permissions] refuses a printed Battle Phase trigger in Main Phase 1"
+        }
+      ]
+    },
+    {
+      "id": "B25.After",
+      "kind": "rule",
+      "ruleId": "B25",
+      "scope": "unreachable",
+      "reason": "ダメージ計算後の戦闘によるリバース等の誘発を入力しません。",
+      "locations": [
+        "../OCG Rules/01-common.md#b25",
+        "src/ui/route/moveFormState.ts#entryMethods",
+        "src/moves/moveDraft.ts#readMoveDraft",
+        "src/core/history/responseBinding.ts#checkActivationTiming",
+        "src/core/history/applyNode.ts#reduceNode"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/turnBoundary.test.ts",
+          "title": "[B23] [B23.Direct] [B23.Replay] [B23.Cancel] [B25.Start] [B25.Before] [B25.After] [B25.End] [B25.Permissions] refuses a printed Battle Phase trigger in Main Phase 1"
+        }
+      ]
+    },
+    {
+      "id": "B25.End",
+      "kind": "rule",
+      "ruleId": "B25",
+      "scope": "unreachable",
+      "reason": "ダメージステップ終了時の戦闘破壊されたカードの移動と、その移動による誘発を入力しません。",
+      "locations": [
+        "../OCG Rules/01-common.md#b25",
+        "src/ui/route/moveFormState.ts#entryMethods",
+        "src/moves/moveDraft.ts#readMoveDraft",
+        "src/core/history/responseBinding.ts#checkActivationTiming",
+        "src/core/history/applyNode.ts#reduceNode"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/turnBoundary.test.ts",
+          "title": "[B23] [B23.Direct] [B23.Replay] [B23.Cancel] [B25.Start] [B25.Before] [B25.After] [B25.End] [B25.Permissions] refuses a printed Battle Phase trigger in Main Phase 1"
+        }
+      ]
+    },
+    {
+      "id": "B25.Permissions",
+      "kind": "rule",
+      "ruleId": "B25",
+      "scope": "unreachable",
+      "reason": "カウンター罠や発動を無効にする誘発即時効果のダメージステップ中の例外的な発動機会はありません。本文と補足に応じた段階の区別も対象外です。",
+      "locations": [
+        "../OCG Rules/01-common.md#b25",
+        "src/ui/route/moveFormState.ts#entryMethods",
+        "src/moves/moveDraft.ts#readMoveDraft",
+        "src/core/history/responseBinding.ts#checkActivationTiming",
+        "src/core/history/applyNode.ts#reduceNode"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12849&request_locale=ja"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/turnBoundary.test.ts",
+          "title": "[B23] [B23.Direct] [B23.Replay] [B23.Cancel] [B25.Start] [B25.Before] [B25.After] [B25.End] [B25.Permissions] refuses a printed Battle Phase trigger in Main Phase 1"
+        }
+      ]
     },
     {
       "id": "B26",
       "kind": "rule",
       "ruleId": "B26",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "unreachable",
+      "reason": "エンドフェイズの処理開始、ターンプレイヤーからの優先権、個々の発動へのチェーン、双方の放棄後にも必須処理を済ませる進行を入力しません。期限到来そのものは発動ではありません。この入力範囲ではターン終了時の期限到来まで進みません。",
+      "locations": [
+        "../OCG Rules/01-common.md#b26",
+        "src/ui/route/moveFormState.ts#entryMethods",
+        "src/moves/moveDraft.ts#readMoveDraft",
+        "src/core/history/responseBinding.ts#checkActivationTiming",
+        "src/core/history/applyNode.ts#reduceNode"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/revision/"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/turnBoundary.test.ts",
+          "title": "[B26] [B26.HandLimit] [B26.Ouka] cannot enter an End Phase operation or activate its effect in Main Phase 1"
+        }
+      ]
+    },
+    {
+      "id": "B26.HandLimit",
+      "kind": "rule",
+      "ruleId": "B26",
+      "scope": "unreachable",
+      "reason": "エンドフェイズで手札を原則 6 枚に調整する捨て札と、その捨て札による誘発を入力しません。",
+      "locations": [
+        "../OCG Rules/01-common.md#b26",
+        "src/ui/route/moveFormState.ts#entryMethods",
+        "src/moves/moveDraft.ts#readMoveDraft",
+        "src/core/history/responseBinding.ts#checkActivationTiming",
+        "src/core/history/applyNode.ts#reduceNode"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/turnBoundary.test.ts",
+          "title": "[B26] [B26.HandLimit] [B26.Ouka] cannot enter an End Phase operation or activate its effect in Main Phase 1"
+        }
+      ]
+    },
+    {
+      "id": "B26.Ouka",
+      "kind": "rule",
+      "ruleId": "B26",
+      "scope": "unreachable",
+      "reason": "リリースなしで召喚した「光神機－桜火」が裏側を経て戻る場合と一時除外から戻る場合を区別する、エンドフェイズの発動を入力しません。",
+      "locations": [
+        "../OCG Rules/01-common.md#b26",
+        "src/ui/route/moveFormState.ts#entryMethods",
+        "src/moves/moveDraft.ts#readMoveDraft",
+        "src/core/history/responseBinding.ts#checkActivationTiming",
+        "src/core/history/applyNode.ts#reduceNode"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24031&request_locale=ja"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/turnBoundary.test.ts",
+          "title": "[B26] [B26.HandLimit] [B26.Ouka] cannot enter an End Phase operation or activate its effect in Main Phase 1"
+        }
+      ]
+    },
+    {
+      "id": "B26.Expiry",
+      "kind": "rule",
+      "ruleId": "B26",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b26",
+        "src/core/history/finishLifecycle.ts#finishLifecycle",
+        "src/core/operations/restrictions.ts#expireRestriction",
+        "src/moves/recordEffect.ts#closeChain"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "ターン終了時までの制約は、そのチェーンを閉じても先攻メインフェイズ 1 の着地点までは残ります。チェーンを閉じる処理を使って期限前に解除できません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/turnBoundary.test.ts",
+          "title": "[B26.Expiry] retains a turn-end restriction after its chain closes and refuses explicit early expiry"
+        }
+      ]
+    },
+    {
+      "id": "B26.CurrentRoute",
+      "kind": "rule",
+      "ruleId": "B26",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b26",
+        "src/core/history/advanceLifecycle.ts#advanceLifecycle",
+        "src/core/history/finishLifecycle.ts#finishLifecycle"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "現行版の先攻展開入力では、直接確定でもターンを終了して相手のドローフェイズには進みません。旧版の記録は当時どおりに再生します。",
       "tests": []
     },
     {
       "id": "B27",
       "kind": "rule",
       "ruleId": "B27",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b27",
+        "src/core/operations/operations.ts#RecordedOperation",
+        "src/core/history/applyPremises.ts#applyPremises",
+        "src/moves/manualOperations.ts#buildManualOperation"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4818"
+      ],
+      "expected": "効果で生成するトークンは表すカードやデッキの個体とは別です。効果が定める数と属性で、空いているモンスターゾーンに特殊召喚します。",
+      "tests": []
+    },
+    {
+      "id": "B27.Normal",
+      "kind": "rule",
+      "ruleId": "B27",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b27",
+        "src/core/state/cardProperties.ts#readCardProperties",
+        "src/core/judgment/checkSelector.ts#checkSelector"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=8430&request_locale=ja"
+      ],
+      "expected": "フィールド上のモンスタートークンは通常モンスターとして参照できます。",
+      "tests": []
+    },
+    {
+      "id": "B27.Leaves",
+      "kind": "rule",
+      "ruleId": "B27",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b27",
+        "src/core/operations/relocateCard.ts#relocateCard",
+        "src/moves/draftActions.ts#buildMove"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=21460&request_locale=ja"
+      ],
+      "expected": "トークンは許される方法でフィールドを離れると消滅し、墓地などの別の領域にあるカードになりません。",
+      "tests": []
+    },
+    {
+      "id": "B27.Face",
+      "kind": "rule",
+      "ruleId": "B27",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b27",
+        "src/core/operations/moveRules.ts#checkMoveRules",
+        "src/moves/draftActions.ts#buildMove"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "トークンを裏側表示にする効果ではトークンを選べません。",
+      "tests": []
+    },
+    {
+      "id": "B27.Xyz",
+      "kind": "rule",
+      "ruleId": "B27",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b27",
+        "src/core/operations/applySummon.ts#permitsMaterial",
+        "src/core/operations/relocateCard.ts#checkMaterialHost",
+        "src/moves/summonMaterials.ts#findSummonMaterial"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "トークンはエクシーズ素材にできません。",
+      "tests": []
+    },
+    {
+      "id": "B27.CounterPlace",
+      "kind": "rule",
+      "ruleId": "B27",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b27",
+        "src/core/catalog/definitions.ts#ClauseAction",
+        "src/core/state/gameState.ts#GameState",
+        "src/moves/manualOperations.ts#buildManualOperation"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=9229&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=5668"
+      ],
+      "expected": "カウンターは置く効果の指定した種類と個数で指定のカードに置きます。別のカードや汎用の個数には合算しません。「漆黒のパワーストーン」ではカードの発動時に置き、同じチェーンの応答のコストにも使えます。",
+      "tests": []
+    },
+    {
+      "id": "B27.CounterSpend",
+      "kind": "rule",
+      "ruleId": "B27",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b27",
+        "src/core/operations/operations.ts#RecordedOperation",
+        "src/core/history/applyClauses.ts#applyClauseOperations",
+        "src/moves/clauseDraft.ts#walkClause"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=21496&request_locale=ja"
+      ],
+      "expected": "カウンターを取り除くコストでは、指定の種類と個数を実際に取り除けるときだけ発動し、支払い後の個数を記録します。",
       "tests": []
     },
     {
       "id": "B28",
       "kind": "rule",
       "ruleId": "B28",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b28",
+        "src/core/history/usageRules.ts#updateUsage",
+        "src/moves/recordEffect.ts#buildDefinitionUsage"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17377&request_locale=ja"
+      ],
+      "expected": "カード名単位では同じプレイヤーの同名の別個体も回数を共有し、相手とは共有しません。「それぞれ」の番号の効果は別に数えます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/usageAndPledges.test.ts",
+          "title": "[B28] shares a named limit across copies with the same player but not across numbered effects or players"
+        }
+      ]
+    },
+    {
+      "id": "B28.Copy",
+      "kind": "rule",
+      "ruleId": "B28",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b28",
+        "src/core/history/usageRules.ts#updateUsage",
+        "src/moves/recordEffect.ts#buildDefinitionUsage"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=18205&request_locale=ja"
+      ],
+      "expected": "個体ごとの 1 ターンに 1 度の効果は、同名の別個体なら同じターンに使用でき、同じ登場の 2 度目は発動できません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/usageAndPledges.test.ts",
+          "title": "[B28.Copy] allows another occurrence to use its own limit and refuses a second use by the same one"
+        }
+      ]
+    },
+    {
+      "id": "B28.Period",
+      "kind": "rule",
+      "ruleId": "B28",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b28",
+        "src/core/history/usageRules.ts#updateUsage",
+        "src/moves/recordEffect.ts#buildDefinitionUsage"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9095"
+      ],
+      "expected": "ターン単位なら次のターンに数え直し、デュエル単位なら別のターンでも既に使った回数を引き継ぎます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/usageAndPledges.test.ts",
+          "title": "[B28.Period] starts a new turn count and carries a Duel limit into the next turn"
+        }
+      ]
+    },
+    {
+      "id": "B28.FaceReset",
+      "kind": "rule",
+      "ruleId": "B28",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b28",
+        "src/core/history/usageRules.ts#updateUsage",
+        "src/moves/recordEffect.ts#buildDefinitionUsage",
+        "src/core/operations/relocateCard.ts#commitLocation"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=12487&request_locale=ja"
+      ],
+      "expected": "既に効果を発動した「トゥーン・ブラック・マジシャン」は、裏側表示を経て表側になると同じターンに再発動できます。場に表側で残ったままの同じ登場では再発動できません。",
       "tests": []
+    },
+    {
+      "id": "B28.BanishReset",
+      "kind": "rule",
+      "ruleId": "B28",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b28",
+        "src/core/history/usageRules.ts#updateUsage",
+        "src/moves/recordEffect.ts#buildDefinitionUsage",
+        "src/core/operations/relocateCard.ts#commitLocation"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=12487&request_locale=ja"
+      ],
+      "expected": "既に効果を発動した「トゥーン・ブラック・マジシャン」が一時除外から戻った場合、同じターンに再発動できます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/usageAndPledges.test.ts",
+          "title": "[B28.BanishReset] resets an occurrence limit after a temporary banish and return in the same turn"
+        }
+      ]
+    },
+    {
+      "id": "B28.HandReset",
+      "kind": "rule",
+      "ruleId": "B28",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b28",
+        "src/core/history/usageRules.ts#updateUsage",
+        "src/moves/recordEffect.ts#buildDefinitionUsage",
+        "src/core/operations/relocateCard.ts#commitLocation"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=6155&request_locale=ja"
+      ],
+      "expected": "「眠れる巨人ズシン」は手札から墓地を経て手札に戻ると、同じターンでも再発動できます。手札に残り続けた同じ個体は再発動できません。",
+      "tests": []
+    },
+    {
+      "id": "B28.TurnTiming",
+      "kind": "rule",
+      "ruleId": "B28",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b28",
+        "src/core/history/responseBinding.ts#checkActivationTiming",
+        "src/moves/activationWindow.ts#chooseActivationWindow"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "回数が残っていても、起動効果を相手ターンに発動できません。",
+      "tests": []
+    },
+    {
+      "id": "B28.Negation",
+      "kind": "rule",
+      "ruleId": "B28",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b28",
+        "src/core/history/usageRules.ts#updateUsage",
+        "src/moves/recordEffect.ts#buildDefinitionUsage"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17377&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=22010&request_locale=ja"
+      ],
+      "expected": "「使用」は発動を無効にされても数えます。「発動」は発動を無効にされたときだけ数えず、効果だけを無効にされた場合は数えます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/usageAndPledges.test.ts",
+          "title": "[B28.Negation] counts use and successful activation separately after negateActivation"
+        },
+        {
+          "file": "test/rulesLedger/usageAndPledges.test.ts",
+          "title": "[B28.Negation] counts use and successful activation separately after negateEffect"
+        }
+      ]
     },
     {
       "id": "B29",
       "kind": "rule",
       "ruleId": "B29",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b29",
+        "src/core/history/evaluateConditions.ts#evaluateConditions",
+        "src/core/operations/applySummon.ts#applySummon"
+      ],
+      "sources": [
+        "https://www.yugioh-card.com/japan/revision/",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=8993&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=11275&request_locale=ja"
+      ],
+      "expected": "ターン全体の誓約では先行する該当召喚の成功を照合します。既に特殊召喚に成功したターンに「強欲で謙虚な壺」は発動できず、特殊召喚を無効にされたことだけでは禁止されません。",
       "tests": []
+    },
+    {
+      "id": "B29.PledgeStart",
+      "kind": "rule",
+      "ruleId": "B29",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b29",
+        "src/core/operations/restrictions.ts#startRestriction",
+        "src/core/history/advanceLifecycle.ts#classifyLinkResolution"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=8993&request_locale=ja"
+      ],
+      "expected": "「強欲で謙虚な壺」の誓約は発動時から有効です。発動が無効なら解除し、効果のみが無効なら残します。",
+      "tests": []
+    },
+    {
+      "id": "B29.SpecialSuccess",
+      "kind": "rule",
+      "ruleId": "B29",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b29",
+        "src/core/operations/applySummon.ts#applySummon",
+        "src/core/history/usageRules.ts#getExpectedUsageTransitions",
+        "src/moves/procedureDraft.ts#walkProcedure"
+      ],
+      "sources": [
+        "https://www.yugioh-card.com/japan/revision/",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=24024&request_locale=ja"
+      ],
+      "expected": "同名モンスターの特殊召喚の回数は成功だけを数えます。失敗した試行や通常召喚の残り、効果の使用回数とは別です。",
+      "tests": []
+    },
+    {
+      "id": "B29.NormalAttempt",
+      "kind": "rule",
+      "ruleId": "B29",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b29",
+        "src/core/operations/applySummon.ts#applySummon",
+        "src/core/history/chain.ts#ResponseWindow"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=6402&request_locale=ja"
+      ],
+      "expected": "通常召喚が無効になっても通常召喚の回数は消費し、成功としては数えません。",
+      "tests": []
+    },
+    {
+      "id": "B29.AfterResolution",
+      "kind": "rule",
+      "ruleId": "B29",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b29",
+        "src/core/operations/restrictions.ts#startRestriction",
+        "src/moves/clauseDraft.ts#walkClause"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=24024&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=23554&request_locale=ja"
+      ],
+      "expected": "先行処理に成功していない場合、成功を条件としない解決時の誓約は適用し、成功を条件とする後続処理は適用しません。発動や効果が無効になった場合は別に扱います。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/usageAndPledges.test.ts",
+          "title": "[B29.AfterResolution] distinguishes dependent and independent resolution pledges after a failed recovery"
+        }
+      ]
+    },
+    {
+      "id": "B29.ProspectivePledge",
+      "kind": "rule",
+      "ruleId": "B29",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b29",
+        "src/core/operations/restrictions.ts#startRestriction",
+        "src/core/operations/restrictions.ts#checkRestrictions",
+        "src/moves/clauseDraft.ts#walkClause"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=24024&request_locale=ja"
+      ],
+      "expected": "効果処理後から特殊召喚を制限する誓約は、同じターンに先に行った特殊召喚にさかのぼって適用しません。既に闇属性以外を特殊召喚したターンでも「ゴーストリックの妖狐」②を発動でき、処理後から闇属性以外の特殊召喚ができなくなります。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/usageAndPledges.test.ts",
+          "title": "[B29.ProspectivePledge] allows a resolution pledge after a conflicting summon and blocks the next one"
+        }
+      ]
+    },
+    {
+      "id": "B29.ResolutionNegation",
+      "kind": "rule",
+      "ruleId": "B29",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b29",
+        "src/core/history/advanceLifecycle.ts#classifyLinkResolution",
+        "src/moves/clauseDraft.ts#walkClauses"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=24024&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=23554&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15992&request_locale=ja"
+      ],
+      "expected": "解決時に適用する誓約は、その発動または効果が無効なら適用しません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/usageAndPledges.test.ts",
+          "title": "[B29.ResolutionNegation] does not start a resolution pledge after negateActivation"
+        },
+        {
+          "file": "test/rulesLedger/usageAndPledges.test.ts",
+          "title": "[B29.ResolutionNegation] does not start a resolution pledge after negateEffect"
+        }
+      ]
     },
     {
       "id": "B30",
       "kind": "rule",
       "ruleId": "B30",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b30",
+        "src/core/history/checkSource.ts#checkSource",
+        "src/moves/effectCandidates.ts#hasController"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=11875&request_locale=ja"
+      ],
+      "expected": "場の効果の発動者は現在のコントローラーです。墓地へ移動した後の発動者は、所有者の墓地にあるそのカードの持ち主です。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/ownershipAndCleanup.test.ts",
+          "title": "[B30] uses the current controller on the field and the owner in the graveyard for defined effects"
+        }
+      ]
+    },
+    {
+      "id": "B30.OwnerDestination",
+      "kind": "rule",
+      "ruleId": "B30",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b30",
+        "src/core/operations/relocateCard.ts#relocateCard",
+        "src/moves/draftActions.ts#buildMove"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=11327&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=11875&request_locale=ja"
+      ],
+      "expected": "コントロールを得たカードが手札・メインデッキに戻る、または墓地へ送られるときは持ち主の対応する領域に移します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/ownershipAndCleanup.test.ts",
+          "title": "[B30.OwnerDestination] sends a borrowed monster to its owner's hand"
+        },
+        {
+          "file": "test/rulesLedger/ownershipAndCleanup.test.ts",
+          "title": "[B30.OwnerDestination] sends a borrowed monster to its owner's deck"
+        },
+        {
+          "file": "test/rulesLedger/ownershipAndCleanup.test.ts",
+          "title": "[B30.OwnerDestination] sends a borrowed monster to its owner's graveyard"
+        }
+      ]
+    },
+    {
+      "id": "B30.Described",
+      "kind": "rule",
+      "ruleId": "B30",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b30",
+        "src/core/manual/playerDescribed.ts#checkDescribedSource",
+        "src/moves/describedDraft.ts#walkDescribedStart"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=11875&request_locale=ja"
+      ],
+      "expected": "場の効果では持ち主が相手でも現在のコントローラーが発動します。場を離れて持ち主の墓地に移った後は持ち主が発動します。定義のない発動でもこの区別を確認します。",
       "tests": []
     },
     {
       "id": "B31",
       "kind": "rule",
       "ruleId": "B31",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b31",
+        "src/core/history/finishLifecycle.ts#checkChainCleanup",
+        "src/moves/recordEffect.ts#closeChain"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=8129&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=6880&request_locale=ja"
+      ],
+      "expected": "墓地へ送る速攻魔法がチェーンの上で解決しても、下のリンクが残っている間は場の同じ登場に留まり、チェーン全体の終了時に墓地へ送ります。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/ownershipAndCleanup.test.ts",
+          "title": "[B31] keeps a resolved temporary Spell in its slot until the whole chain has resolved"
+        }
+      ]
+    },
+    {
+      "id": "B31.Ritual",
+      "kind": "rule",
+      "ruleId": "B31",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b31",
+        "src/core/history/finishLifecycle.ts#checkChainCleanup",
+        "src/moves/recordEffect.ts#closeChain"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=8129&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=6283&request_locale=ja"
+      ],
+      "expected": "儀式魔法は自身の効果を解決した後も終了処理まで場に残り、チェーン全体の終了時に墓地へ送ります。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/summonWindows.test.ts",
+          "title": "[B33.InsideChain] [B31.Counter] [B31.Ritual] distinguishes the ritual Spell activation from its summon"
+        }
+      ]
+    },
+    {
+      "id": "B31.Counter",
+      "kind": "rule",
+      "ruleId": "B31",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b31",
+        "src/core/history/finishLifecycle.ts#checkChainCleanup",
+        "src/moves/recordEffect.ts#closeChain"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=6880&request_locale=ja"
+      ],
+      "expected": "発動したカウンター罠が上位リンクで解決した場合、下位リンクより先に墓地へ送らず、チェーン全体の終了時に墓地へ送ります。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/summonWindows.test.ts",
+          "title": "[B33.InsideChain] [B31.Counter] [B31.Ritual] distinguishes the ritual Spell activation from its summon"
+        },
+        {
+          "file": "test/rulesLedger/summonWindows.test.ts",
+          "title": "[B33.InsideChain] [B31.Counter] distinguishes the fusion Spell activation from its summon"
+        }
+      ]
+    },
+    {
+      "id": "B31.CardTreatment",
+      "kind": "rule",
+      "ruleId": "B31",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b31",
+        "src/core/history/finishLifecycle.ts#checkChainCleanup",
+        "src/moves/recordEffect.ts#closeChain"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=8129&request_locale=ja"
+      ],
+      "expected": "発動元が同じ登場のまま場にある場合、下書きは定義で墓地送りを指定した発動元をチェーン終了時に墓地へ送ります。指定のある発動元の移動を省く記録と、指定のない発動元を墓地へ送る終了時の記録は直接確定できません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/ownershipAndCleanup.test.ts",
+          "title": "[B31.CardTreatment] applies the authored chain-close treatment for a Spell with cleanup"
+        },
+        {
+          "file": "test/rulesLedger/ownershipAndCleanup.test.ts",
+          "title": "[B31.CardTreatment] applies the authored chain-close treatment for a Trap with cleanup"
+        },
+        {
+          "file": "test/rulesLedger/ownershipAndCleanup.test.ts",
+          "title": "[B31.CardTreatment] applies the authored chain-close treatment for a Spell with cleanup disabled"
+        },
+        {
+          "file": "test/rulesLedger/ownershipAndCleanup.test.ts",
+          "title": "[B31.CardTreatment] applies the authored chain-close treatment for a Trap with cleanup disabled"
+        },
+        {
+          "file": "test/rulesLedger/ownershipAndCleanup.test.ts",
+          "title": "[B31.CardTreatment] applies the authored chain-close treatment for a Spell with cleanup omitted"
+        }
+      ]
+    },
+    {
+      "id": "B31.TypeCleanup",
+      "kind": "rule",
+      "ruleId": "B31",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b31",
+        "src/catalog/assembleCatalog.ts#assembleCatalog",
+        "src/core/history/finishLifecycle.ts#commitLink",
+        "src/moves/recordEffect.ts#closeChain"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=8129&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4842",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=10418"
+      ],
+      "expected": "通常魔法の「死者蘇生」はチェーン全体が終わると墓地へ送り、永続魔法の「炎舞－「天璣」」は表側で残します。魔法・罠の種類と本文で確認した例外に従って終了処理を決めます。",
+      "tests": []
+    },
+    {
+      "id": "B31.AlreadyMoved",
+      "kind": "rule",
+      "ruleId": "B31",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b31",
+        "src/core/history/finishLifecycle.ts#checkChainCleanup",
+        "src/moves/recordEffect.ts#closeChain"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=8129&request_locale=ja"
+      ],
+      "expected": "チェーン中に別の効果で場から移動した発動元を、チェーン終了時に重ねて墓地へ送りません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/ownershipAndCleanup.test.ts",
+          "title": "[B31.AlreadyMoved] leaves an activated card alone if another link already destroyed it"
+        }
+      ]
+    },
+    {
+      "id": "B31.CleanupDestination",
+      "kind": "rule",
+      "ruleId": "B31",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b31",
+        "src/core/history/finishLifecycle.ts#checkChainCleanup",
+        "src/moves/recordEffect.ts#closeChain"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=8129&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=6880&request_locale=ja"
+      ],
+      "expected": "同じ登場に残った通常・速攻・儀式魔法および通常・カウンター罠の終了時の移動は、持ち主の墓地へのルールによる墓地送りです。手札に戻す処理に差し替えられません。",
+      "tests": []
+    },
+    {
+      "id": "B31.FieldReplacement",
+      "kind": "rule",
+      "ruleId": "B31",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b31",
+        "src/core/operations/fieldSpellReplacement.ts#buildActivationPlacement",
+        "src/moves/draftActions.ts#buildMove"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "新しいフィールド魔法の発動時、自分の古いフィールド魔法を表裏にかかわらず破壊せずにルールで墓地へ送り、新しいカードを表側で置きます。相手のフィールドゾーンは変わりません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/ownershipAndCleanup.test.ts",
+          "title": "[B31.FieldReplacement] sends an old up Field Spell by rule as the new one is activated"
+        },
+        {
+          "file": "test/rulesLedger/ownershipAndCleanup.test.ts",
+          "title": "[B31.FieldReplacement] sends an old down Field Spell by rule as the new one is activated"
+        }
+      ]
+    },
+    {
+      "id": "B31.EquipTarget",
+      "kind": "rule",
+      "ruleId": "B31",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b31",
+        "src/core/operations/operations.ts#RecordedOperation",
+        "src/moves/draftActions.ts#buildMove"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "装備魔法は適格な表側モンスターを対象として装備し、裏側モンスターには装備できません。",
+      "tests": []
+    },
+    {
+      "id": "B31.EquipLoss",
+      "kind": "rule",
+      "ruleId": "B31",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b31",
+        "src/core/operations/relocateCard.ts#commitLocation",
+        "src/core/state/gameState.ts#GameState"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=6297&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=9048&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4310"
+      ],
+      "expected": "装備魔法は装備可能な対象が場にある間は残ります。対象が場を離れるか裏側になるなどで対象を失うとルールで破壊します。適格なままコントロールだけが移った場合は装備を維持します。",
+      "tests": []
+    },
+    {
+      "id": "B31.ManualTreatment",
+      "kind": "rule",
+      "ruleId": "B31",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b31",
+        "src/core/history/finishLifecycle.ts#commitLink",
+        "src/moves/describedDraft.ts#walkDescribedStart"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=8129&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21469&request_locale=ja"
+      ],
+      "expected": "定義でチェーン終了時に場を離れると確かめたカードは、手動の記述でも任意に場に残せません。場に残ると確かめたカードにも逆の処理を強制しません。",
       "tests": []
     },
     {
       "id": "B32",
       "kind": "rule",
       "ruleId": "B32",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b32",
+        "src/core/operations/moveRules.ts#checkMoveRules",
+        "src/core/history/activationTargets.ts#checkBoundOperations"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=7663&request_locale=ja"
+      ],
+      "expected": "効果による破壊・墓地送りと、発動コストのリリースは別の移動理由・原因として照合・記録します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/ownershipAndCleanup.test.ts",
+          "title": "[B32] preserves effect destroy as a distinct bound move to the graveyard"
+        },
+        {
+          "file": "test/rulesLedger/ownershipAndCleanup.test.ts",
+          "title": "[B32] preserves effect send as a distinct bound move to the graveyard"
+        },
+        {
+          "file": "test/rulesLedger/ownershipAndCleanup.test.ts",
+          "title": "[B32] preserves cost release as a distinct bound move to the graveyard"
+        }
+      ]
+    },
+    {
+      "id": "B32.Battle",
+      "kind": "rule",
+      "ruleId": "B32",
+      "scope": "unreachable",
+      "reason": "戦闘破壊による移動は、ダメージ計算もダメージステップ終了時の処理も入力しないため到達しません。",
+      "locations": [
+        "../OCG Rules/01-common.md#b32",
+        "src/ui/route/moveFormState.ts#entryMethods",
+        "src/moves/moveDraft.ts#readMoveDraft",
+        "src/core/history/responseBinding.ts#checkActivationTiming",
+        "src/core/history/applyNode.ts#reduceNode"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=7663&request_locale=ja"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/turnBoundary.test.ts",
+          "title": "[B24] [B24.Defense] [B24.DamageKind] [B25] [B32.Battle] keeps a prepared battle protection dormant"
+        }
+      ]
+    },
+    {
+      "id": "B32.EffectCause",
+      "kind": "rule",
+      "ruleId": "B32",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b32",
+        "src/core/history/activationTargets.ts#checkBoundOperations",
+        "src/core/history/evaluateConditions.ts#evaluateConditions"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=7663&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=6502&request_locale=ja"
+      ],
+      "expected": "墓地に到達しただけでは効果で墓地に送られた条件を満たしません。発動コストと効果による移動を区別します。",
+      "tests": []
+    },
+    {
+      "id": "B32.DestructionTrigger",
+      "kind": "rule",
+      "ruleId": "B32",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b32",
+        "src/core/catalog/definitions.ts#Condition",
+        "src/core/history/evaluateConditions.ts#evaluateConditions",
+        "src/moves/triggerDraft.ts#listWindowTriggers"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=8517",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=8517&request_locale=ja"
+      ],
+      "expected": "場の「ウォーム・ワーム」を効果で破壊した場合は①が必ず発動します。同じ個体を破壊せず効果で墓地に送った場合と、アドバンス召喚のためにリリースした場合は、この誘発条件を満たしません。",
+      "tests": []
+    },
+    {
+      "id": "B32.Origin",
+      "kind": "rule",
+      "ruleId": "B32",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b32",
+        "src/core/state/gameState.ts#GameState",
+        "src/core/operations/applySummon.ts#applySummon",
+        "src/moves/triggerDraft.ts#orderWindowTriggers"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=7663&request_locale=ja"
+      ],
+      "expected": "「オイスターマイスター」は戦闘以外でフィールドから墓地へ送られたとき（効果破壊、アドバンス召喚のリリースを含む）に誘発します。エクシーズ素材から墓地に送ったときはフィールドからの移動に数えません。",
+      "tests": []
+    },
+    {
+      "id": "B32.NegatedOrigin",
+      "kind": "rule",
+      "ruleId": "B32",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b32",
+        "src/core/history/chain.ts#ResponseWindow",
+        "src/core/operations/applySummon.ts#applySummon"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=7663&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=6402&request_locale=ja"
+      ],
+      "expected": "「オイスターマイスター」の召喚を無効にされて墓地に送られた場合は、フィールドに出る前なのでフィールドから墓地へ送られた条件を満たしません。",
       "tests": []
     },
     {
       "id": "B33",
       "kind": "rule",
       "ruleId": "B33",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b33",
+        "src/core/history/chain.ts#ResponseWindow",
+        "src/core/operations/applySummon.ts#applySummon",
+        "src/moves/procedureDraft.ts#walkProcedure"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=6402&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24054&request_locale=ja"
+      ],
+      "expected": "チェーンを作らない通常召喚、シンクロ・エクシーズ・リンク・ペンデュラム召喚に対する召喚無効の機会は、召喚が成功する前です。",
+      "tests": []
+    },
+    {
+      "id": "B33.InsideChain",
+      "kind": "rule",
+      "ruleId": "B33",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b33",
+        "src/core/history/advanceLifecycle.ts#checkActivation",
+        "src/core/history/advanceLifecycle.ts#resolveLink",
+        "src/moves/moveDraft.ts#readMoveDraft"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=6283&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24054&request_locale=ja"
+      ],
+      "expected": "儀式・融合魔法のカードの発動自体には応答できます。解決自体に含まれる儀式召喚・融合召喚の途中に召喚無効を発動できず、全体が終わってから別の窓が開きます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/summonWindows.test.ts",
+          "title": "[B33.InsideChain] [B31.Counter] [B31.Ritual] distinguishes the ritual Spell activation from its summon"
+        },
+        {
+          "file": "test/rulesLedger/summonWindows.test.ts",
+          "title": "[B33.InsideChain] [B31.Counter] distinguishes the fusion Spell activation from its summon"
+        }
+      ]
+    },
+    {
+      "id": "B33.AfterLink",
+      "kind": "rule",
+      "ruleId": "B33",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b33",
+        "src/core/history/chain.ts#ResponseWindow",
+        "src/core/history/finishLifecycle.ts#finishLifecycle",
+        "src/moves/recordEffect.ts#closeChain"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24054&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=6283&request_locale=ja"
+      ],
+      "expected": "効果の処理直後に行う召喚は、発動への応答とも成功後の応答とも異なります。チェーン 1 後の召喚成功前には応答でき、チェーン 2 以降の後で下のリンクが未解決なら応答できません。",
       "tests": []
     },
     {
@@ -4910,7 +6174,8 @@
     {
       "id": "F-BASIC-EQUIP-FACE-DOWN",
       "rowIds": [
-        "B05.EquipFaceDown"
+        "B05.EquipFaceDown",
+        "B31.EquipTarget"
       ],
       "owner": "T104",
       "status": "open",
@@ -4966,7 +6231,9 @@
       "id": "F-BASIC-CURRENT-END-TURN",
       "rowIds": [
         "B06.EndTurn",
-        "B06.PhaseOrder"
+        "B06.PhaseOrder",
+        "B26.CurrentRoute",
+        "B26.Expiry"
       ],
       "owner": "T106",
       "status": "open",
@@ -5049,7 +6316,10 @@
     {
       "id": "F-BASIC-NEGATED-SUMMON",
       "rowIds": [
-        "B07.NegatedAttempt"
+        "B07.NegatedAttempt",
+        "B29.NormalAttempt",
+        "B32.NegatedOrigin",
+        "B33"
       ],
       "owner": "T94",
       "status": "open",
@@ -5885,7 +7155,8 @@
       "id": "F-SUMMON-B15-SpecialAttempt",
       "owner": "T94",
       "rowIds": [
-        "B15.SpecialAttempt"
+        "B15.SpecialAttempt",
+        "B33"
       ],
       "status": "open",
       "reproduction": "自分メインフェイズに適格なチューナーと非チューナー、空きエクストラモンスターゾーン、相手の発動できるセット済みの「神の宣告」を用意し、チェーンを作らないシンクロ召喚を選びます。応答しない対照は成功します。「神の宣告」を発動したい場合も、現行の直接記録と下書きは同じ手でモンスターを配置し、成功後の afterProcedure しか開きません。既存の F-BASIC-NEGATED-SUMMON は通常召喚のケースです。ここでは特殊召喚の試行から成否までを扱い、試行への応答分岐は T102、無効の後の蘇生判定は F-SUMMON-B15-Negated で扱います。",
@@ -5929,7 +7200,8 @@
     {
       "id": "F-ACT-B17-IgnitionActor",
       "rowIds": [
-        "B17.TurnActor"
+        "B17.TurnActor",
+        "B28.TurnTiming"
       ],
       "owner": "T102",
       "status": "open",
@@ -5955,7 +7227,8 @@
     {
       "id": "F-ACT-B18-EventCause",
       "rowIds": [
-        "B18.EventCause"
+        "B18.EventCause",
+        "B32.EffectCause"
       ],
       "owner": "T102",
       "status": "open",
@@ -6238,6 +7511,336 @@
         "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
         "https://www.yugioh-card.com/japan/revision/",
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24042&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-B79-DormantBattleProtection",
+      "rowIds": [
+        "B24.Protection"
+      ],
+      "owner": "T107",
+      "status": "open",
+      "reproduction": "先攻メインフェイズ 1 に「死者蘇生」に相当する処理を定義し、自分の墓地の「神芸学徒 グラフレア」または「神芸学徒 リテラ」を空いている自分のモンスターゾーンに出します。同一の発動・解決を、出すモンスターの②だけを読み込む場合と②を読み込まない場合で下書きと applyNode の両方で比較します。②を読む方だけ解決に field-entry-unsupported が付きます。すでに場にいるグラフレアを効果破壊する対照に違いはありません。",
+      "expected": "メインフェイズ 1 に登場した「神芸学徒 グラフレア」「神芸学徒 リテラ」の②は、戦闘が起きない手順の判定を変えません。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21421",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21421&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21422",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21422&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-B79-TokenCreation",
+      "rowIds": [
+        "B27"
+      ],
+      "owner": "T105",
+      "status": "open",
+      "reproduction": "自分が召喚・反転召喚・特殊召喚をまだ行っておらず、自分のモンスターゾーンに空きが 4 枠ある盤面で「スケープ・ゴート」を解決します。羊トークンを示す現物はデッキには加えません。下書きの手動操作と ClauseAction・RecordedOperation には個体を新しく生成する操作がなく、既存個体を動かす summon と相手の手札に個体を置く introduce では 4 体の生成を記録できません。3 枠しか空かない対照では、そもそも発動できません。",
+      "expected": "効果で生成するトークンは表すカードやデッキの個体とは別です。効果が定める数と属性で、空いているモンスターゾーンに特殊召喚します。 4 枠なら羊トークン 4 体を表側守備表示で出し、3 枠なら発動できません。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4818"
+      ]
+    },
+    {
+      "id": "F-B79-TokenNormal",
+      "rowIds": [
+        "B27.Normal"
+      ],
+      "owner": "T105",
+      "status": "open",
+      "reproduction": "準備盤面に token 型だけを持つ表側のレベル 2 トークンを 1 体用意します。通常モンスター 1 体を選ぶ検証用の発動条件・対象にその個体だけを指定します。通常モンスター型のカードに置き換えた場合は成立します。現行の通常モンスター指定は、token 型だけの個体を normal 型として扱わず、効果の下書き・コアの判定で選べません。",
+      "expected": "フィールド上のモンスタートークンは通常モンスターとして参照できます。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=8430&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-B79-TokenDeparture",
+      "rowIds": [
+        "B27.Leaves"
+      ],
+      "owner": "T105",
+      "status": "open",
+      "reproduction": "準備盤面のトークン 1 体を、対象に取る効果で破壊します。トークン以外の通常モンスターだけに差し替えた対照は墓地に残ります。現行の解決下書きではトークンの移動先も墓地となり、記録を applyNode で確定すると墓地にトークンの個体が残ります。",
+      "expected": "トークンは許される方法でフィールドを離れると消滅し、墓地などの別の領域にあるカードになりません。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=21460&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-B79-TokenFaceDown",
+      "rowIds": [
+        "B27.Face"
+      ],
+      "owner": "T105",
+      "status": "open",
+      "reproduction": "表側の通常モンスター 1 体と表側のトークン 1 体の各準備盤面で、「月の書」に相当する表側モンスターを裏側守備表示にする処理を解決します。対象と行き先を固定し、種類だけを入れ替えます。通常モンスターの対照に加え、現行の下書きと applyNode はトークンを同じゾーンで裏側にします。",
+      "expected": "トークンを裏側表示にする効果ではトークンを選べません。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ]
+    },
+    {
+      "id": "F-B79-TokenXyz",
+      "rowIds": [
+        "B27.Xyz"
+      ],
+      "owner": "T105",
+      "status": "open",
+      "reproduction": "表側のレベル 4 トークンと表側のレベル 4 非トークンを、レベル 4 モンスター 2 体を必要とするエクシーズ召喚に指定し、素材が空けるメインモンスターゾーンを選びます。トークンをレベル 4 通常モンスターに差し替えた対照は成立します。現行では両方とも通常のエクシーズ召喚下書き・applyNode で確定し、トークンも素材ゾーンに移ります。",
+      "expected": "トークンはエクシーズ素材にできません。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ]
+    },
+    {
+      "id": "F-B79-CounterPlacement",
+      "rowIds": [
+        "B27.CounterPlace"
+      ],
+      "owner": "T105",
+      "status": "open",
+      "reproduction": "前のターンにセット済みの「漆黒のパワーストーン」と「奇跡の復活」、自分の墓地に「ブラック・マジシャン」があり、自分のモンスターゾーンが空いている準備盤面で、「漆黒のパワーストーン」をチェーン 1 で発動します。他に魔力カウンターがない状態で相手が応答を放棄したら、チェーン 1 を解決する前に、自分が「奇跡の復活」をチェーン 2 で発動して「漆黒のパワーストーン」のカウンターを 2 個取り除こうとします。手動下書き、ClauseAction と RecordedOperation にカウンターを置く種類がなく、発動時の 3 個も、同じチェーンの支払い後の 1 個も記録できません。別のカードに既存のカウンターがある対照でも、置く先は発動元のままです。",
+      "expected": "「漆黒のパワーストーン」を表にして発動する時点で、発動元に魔力カウンター 3 個を置きます。チェーン 1 の解決前でも「奇跡の復活」の発動コストとしてそのうち 2 個を取り除けます。支払い直後は発動元に 1 個が残り、別のカードの数は変わりません。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=9229&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=5668"
+      ]
+    },
+    {
+      "id": "F-B79-CounterSpend",
+      "rowIds": [
+        "B27.CounterSpend"
+      ],
+      "owner": "T105",
+      "status": "open",
+      "reproduction": "特殊召喚先と空きゾーンをそろえた上で「魔導獣 ジャッカル」の効果を発動します。本人の 1 個と別の自分のカードの 2 個を合わせた魔力カウンター 3 個の盤面、3 個目を別種類のカウンターに替えた盤面、種類は同じで 1 個不足する盤面を用意します。手動下書きと RecordedOperation はどの盤面でもカウンターをコストとして選択・消費できません。",
+      "expected": "発動にはまず自分の場の魔力カウンターを合計 3 個取り除き、次に「魔導獣 ジャッカル」をリリースします。発動元のカウンターも使えます。違う種類を足すか 1 個不足する場合は発動できません。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=21496&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-B79-UsageFaceReset",
+      "rowIds": [
+        "B28.FaceReset"
+      ],
+      "owner": "T103",
+      "status": "open",
+      "reproduction": "「トゥーン・ブラック・マジシャン」の効果を使用し、同じ選択肢を使うためのコストと処理先をもう一組残します。同じターンに「月の書」で裏側にしてから「太陽の書」で表側に戻します。表側のままで再使用する対照と比べます。下書きの表示変更と applyNode の relocateCard は同じ場の occurrenceId を保ち、occurrence の使用をどちらの盤面も usage-limit-reached で拒否します。",
+      "expected": "既に効果を発動した「トゥーン・ブラック・マジシャン」は、裏側表示を経て表側になると同じターンに再発動できます。場に表側で残ったままの同じ登場では再発動できません。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=12487&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-B79-UsageHandReset",
+      "rowIds": [
+        "B28.HandReset"
+      ],
+      "owner": "T103",
+      "status": "open",
+      "reproduction": "適格なレベル 1 通常モンスターを場に置き、「眠れる巨人ズシン」①を手札で使用します。その個体を手札から墓地へ送り、「戦士の生還」で同じ個体を手札に戻します。もう一度同じモンスターを対象にする操作を、手札に残ったままの対照と比較します。カウンターの処理を切り離した検証用の instance 使用制限は、戻った同じ instanceId を前の使用と照合し、下書きと applyNode はどちらも usage-limit-reached で拒否します。",
+      "expected": "「眠れる巨人ズシン」は手札から墓地を経て手札に戻ると、同じターンでも再発動できます。手札に残り続けた同じ個体は再発動できません。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=6155&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-B79-PledgePriorSuccess",
+      "rowIds": [
+        "B29"
+      ],
+      "owner": "T103",
+      "status": "open",
+      "reproduction": "自分の先攻メインフェイズで「死者蘇生」に相当する定義で、墓地の通常モンスターを特殊召喚します。デッキを 3 枚以上残し、その後「強欲で謙虚な壺」に相当するカードの発動を同一の下書きと直接記録で試します。対照は最初の特殊召喚が成立していない盤面です。GameState.history と発動条件にはそのターンの先行する特殊召喚成功を束縛できず、発動から先への制約を付けても先行する成功を理由には拒否できません。召喚無効を記録する入口は F-SUMMON-B15-SpecialAttempt の範囲です。",
+      "expected": "ターン全体の誓約では先行する該当召喚の成功を照合します。既に特殊召喚に成功したターンに「強欲で謙虚な壺」は発動できず、特殊召喚を無効にされたことだけでは禁止されません。",
+      "sources": [
+        "https://www.yugioh-card.com/japan/revision/",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=8993&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=11275&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-B79-PledgeActivationNegated",
+      "rowIds": [
+        "B29.PledgeStart"
+      ],
+      "owner": "T103",
+      "status": "open",
+      "reproduction": "デッキが 3 枚以上あり、まだ特殊召喚していない状態で、「強欲で謙虚な壺」に対応する activation・endOfTurn の特殊召喚制約を発動節で開始します。制約を開始した時点の後、同じカードへの応答だけを発動無効・効果無効に差し替え、残りのチェーンを解決します。その後は同じ蘇生効果で同じ手を試します。現行の下書きと applyNode は発動を無効にしたときも制約を残し、対照の効果無効と同じ restriction-violated で特殊召喚を拒否します。",
+      "expected": "「強欲で謙虚な壺」の誓約は発動時から有効です。発動が無効なら解除し、効果のみが無効なら残します。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=8993&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-B79-SpecialSuccessCount",
+      "rowIds": [
+        "B29.SpecialSuccess"
+      ],
+      "owner": "T101",
+      "status": "open",
+      "reproduction": "「ゴーストリックの妖狐」を別々の適格な素材で EX デッキから特殊召喚する試行を 2 回同じターンに行います。1 回目が無効なら 2 枚目を特殊召喚でき、1 回目が成功した対照ではできません。通常召喚や同じカードの起動効果使用を加えてもこの成功数に含めません。現行では成功した 2 枚を通常のエクシーズ召喚下書きと applyNode で連続して出せます。失敗を成功と区別して記録できない入口は F-SUMMON-B15-SpecialAttempt の範囲です。",
+      "expected": "同名モンスターの特殊召喚の回数は成功だけを数えます。失敗した試行や通常召喚の残り、効果の使用回数とは別です。",
+      "sources": [
+        "https://www.yugioh-card.com/japan/revision/",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=24024&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-B79-DescribedController",
+      "rowIds": [
+        "B30.Described"
+      ],
+      "owner": "T104",
+      "status": "open",
+      "reproduction": "相手所有の表側モンスターを「心変わり」で得たものとして、自分のモンスターゾーン、controller self、owner opponent の公開盤面を準備し、その定義のない効果を自分が手動発動します。下書きは draft-answer-invalid、同じ位置と actor を持つ playerDescribed の発動は applyNode で source-mismatch になります。同じコントローラーで所有者も自分なら両方で発動できます。相手が場にある借用中の個体を発動する対照は checkSource で拒否され、相手の墓地に移った個体は相手だけが発動できます。",
+      "expected": "場の効果では持ち主が相手でも現在のコントローラーが発動します。場を離れて持ち主の墓地に移った後は持ち主が発動します。定義のない発動でもこの区別を確認します。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=11875&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-B79-CleanupDestination",
+      "rowIds": [
+        "B31.CleanupDestination"
+      ],
+      "owner": "T94",
+      "status": "open",
+      "reproduction": "発動した通常・速攻・儀式魔法と通常・カウンター罠をそれぞれチェーン終了時に墓地へ送る定義で用意します。元の登場が場に残ったまま正規に全リンクを解決し、下書きが組む closeChain の当該 rule/send を対照にします。移動元・個体・持ち主を固定し、理由 return、行き先を持ち主の手札に替えた直接記録を渡すと、定義済みで発動無効でもない対象は checkChainCleanup の toGraveyard に入らず、applyNode が確定します。",
+      "expected": "同じ登場に残った通常・速攻・儀式魔法および通常・カウンター罠の終了時の移動は、持ち主の墓地へのルールによる墓地送りです。手札に戻す処理に差し替えられません。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=8129&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=6880&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-B79-EquipContinuity",
+      "rowIds": [
+        "B31.EquipLoss"
+      ],
+      "owner": "T104",
+      "status": "open",
+      "reproduction": "表側モンスターに「デーモンの斧」を装備した準備盤面から、装備先だけを効果で墓地へ送る場合、場で裏側にする場合、表側のままコントロールだけを相手に移す場合を比較します。現行の GameState は発動時のチェーン内選択を装備関係として維持せず、下書き・直接確定とも装備先の移動による処理を追加しないため、最初の 2 盤面でも装備魔法が残ります。",
+      "expected": "装備魔法は装備可能な対象が場にある間は残ります。対象が場を離れるか裏側になるなどで対象を失うとルールで破壊します。適格なままコントロールだけが移った場合、装備魔法は元の魔法＆罠ゾーンに残り、同じモンスターに装備されたままです。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=6297&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=9048&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-B79-ManualCardTreatment",
+      "rowIds": [
+        "B31.ManualTreatment"
+      ],
+      "owner": "T108",
+      "status": "open",
+      "reproduction": "定義済みの「アルトメギア・バーニッシュ－改変－」を手札から発動し、印刷どおりに「神芸学都アルトメギア」を指定の場所から置く処理を手動で入力します。発動の記述だけを sendToGraveyard と stayOnField で比較すると、現行は手動下書きと applyNode が両方を確定し、後者だけ表側で残します。逆の対照として、通常の発動で場に残るフィールド魔法を同じ手動処理で sendToGraveyard と記述すると墓地に送れます。",
+      "expected": "定義でチェーン終了時に場を離れると確かめたカードは、手動の記述でも任意に場に残せません。場に残ると確かめたカードにも逆の処理を強制しません。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=8129&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21469&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-B79-GraveyardOrigin",
+      "rowIds": [
+        "B32.Origin",
+        "B32.NegatedOrigin"
+      ],
+      "owner": "T102",
+      "status": "open",
+      "reproduction": "「オイスターマイスター」を表側で用意し、別々の枝で効果による破壊と適格なアドバンス召喚のリリースを行います。負の対照は同じ個体がエクシーズ素材として処理された後に取り除かれた場合と、通常召喚を無効にされて墓地へ送られた場合です。F-BASIC-NEGATED-SUMMON の修正前は最後の経路を作れないため、その場合の最終盤面を準備します。４例とも最後のカードの所在は墓地です。所在しか指定できない検証用誘発では下書きと applyNode が同じリンクを確定でき、移動元を区別しません。",
+      "expected": "効果破壊とアドバンス召喚のリリースの２例だけで必ず発動します。素材からの移動と通常召喚無効後の移動では発動しません。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=7663&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=6402&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-B79-SummonAfterLink",
+      "rowIds": [
+        "B33.AfterLink"
+      ],
+      "owner": "T102",
+      "status": "open",
+      "reproduction": "先攻メインフェイズに「シンクロ・エマージェンシー」②と適格なチューナー・非チューナーを用意し、相手に発動可能な「神の宣告」を準備します。墓地の②をチェーン 1 で発動した場合と、別の発動へのチェーン 2 で同じ②を発動した場合を比較します。現行の解決時の summon はどちらもそのリンクの中で即時に配置します。最後のリンクの後は afterChain に進み、チェーン 1 の召喚の成功前に相手が応答する入口がありません。",
+      "expected": "効果の処理直後に行う召喚は、発動への応答とも成功後の応答とも異なります。チェーン 1 後の召喚成功前には応答でき、チェーン 2 以降の後で下のリンクが未解決なら応答できません。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24054&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=6283&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22698",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22698&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-B79-XyzLinkAttempt",
+      "rowIds": [
+        "B33"
+      ],
+      "owner": "T94",
+      "status": "open",
+      "reproduction": "自分のメインフェイズに相手が発動できるセット済みの「神の宣告」を用意します。A は表側のレベル 4 モンスター 2 体を素材とし、レベル 4 モンスター 2 体を要求するランク 4 を素材が空けるメインモンスターゾーンへエクシーズ召喚します。B は表側の通常モンスター 1 体を素材とし、通常モンスター 1 体を要求するリンク 1 を空きエクストラモンスターゾーンへリンク召喚します。各例で「神の宣告」を使わない対照では召喚に成功します。召喚自体を無効にしたい場合も、通常の召喚下書きと applyNode は素材処理からモンスターの配置までを一手で確定し、afterProcedure しか開きません。",
+      "expected": "チェーンを作らないエクシーズ召喚・リンク召喚では、素材を処理した後、召喚成功前に召喚を無効にする応答の機会を開きます。「神の宣告」で無効にした場合は召喚成功を記録しません。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24054&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-B79-PendulumAttempt",
+      "rowIds": [
+        "B33"
+      ],
+      "owner": "T100",
+      "status": "open",
+      "reproduction": "自分のメインフェイズにスケール 1・8 が有効で、自分のモンスターゾーンに空きが 2 枠以上あり、相手に発動可能なセット済みの「神の宣告」がある盤面を用意します。手札のレベル 4・5 のペンデュラムモンスターを同時に出す手を、1 つの手順ノードに method pendulum の召喚操作 2 個として直接渡します。現行の applyNode は 2 体を即座に場に置いて afterProcedure だけを開きます。通常の下書きにはペンデュラム召喚がなく、同時召喚の入力自体の欠落は F-SUMMON-B13-ENTRY で扱います。ここでは入力を追加するときに、その召喚が成功する前の応答機会につなぐ点を扱います。",
+      "expected": "チェーンを作らないペンデュラム召喚では、同時に出すモンスター全体に対し、成功前に召喚を無効にする応答の機会を 1 回開きます。「神の宣告」で無効にした場合はどちらも召喚成功を記録しません。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24054&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-B79-SpellTypeCleanup",
+      "rowIds": [
+        "B31.TypeCleanup"
+      ],
+      "owner": "T97",
+      "status": "open",
+      "reproduction": "別々の盤面で、カードデータに通常魔法として登録した「死者蘇生」を手札から発動し、墓地にいる通常モンスターを空き枠へ特殊召喚します。requiresSourceCleanup は省きます。次にカードデータに永続魔法として登録した「炎舞－「天璣」」を手札から発動し、デッキに適格な獣戦士族がいる状態で任意のサーチは行わず、定義に requiresSourceCleanup: true を付けます。発動元が同じ登場のまま全リンクを解決すると、下書きと applyNode は前者を表側で残し、後者を墓地に送ります。フラグだけを正しい値に変えた対照では行き先が入れ替わります。現行の判定用カタログは、この検証に必要な通常魔法・永続魔法の区別を保持しません。",
+      "expected": "通常魔法の「死者蘇生」はチェーン全体が終わると墓地へ送り、永続魔法の「炎舞－「天璣」」は表側で残します。カードの種類と確認済みの例外に反する定義は、その終了処理を確定する根拠にできません。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=8129&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4842",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=10418"
+      ]
+    },
+    {
+      "id": "F-B79-DestructionTrigger",
+      "rowIds": [
+        "B32.DestructionTrigger"
+      ],
+      "owner": "T102",
+      "status": "open",
+      "reproduction": "相手のデッキに 3 枚以上あり、自分のモンスターゾーンに表側の「ウォーム・ワーム」がいる盤面を用意します。同じ個体を (1) 効果で破壊して墓地へ送る、(2) 効果で破壊せず墓地へ送る、(3) 手札のレベル 5 の通常モンスターのアドバンス召喚のためにリリースする、という 3 つの枝を作ります。検証用の (1) と (2) は同じ発動元と効果の節を使い、移動理由の destroy と send だけを変えます。墓地の所在だけを条件にした検証用の①は 3 枝とも誘発候補になり、発動の下書きと applyNode が確定します。現行の Condition には実際に破壊されたかを指定する種類がありません。",
+      "expected": "「ウォーム・ワーム」①は (1) の場合に必ず発動します。(2) と (3) は墓地への到達と移動元が同じでも破壊として扱わず、この誘発を選べず直接確定もできません。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=8517",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=8517&request_locale=ja"
       ]
     }
   ]
