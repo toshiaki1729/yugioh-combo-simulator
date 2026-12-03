@@ -4,72 +4,1264 @@
       "id": "B01",
       "kind": "rule",
       "ruleId": "B01",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b01",
+        "src/deck/validateDeckDraft.ts#validateDeckDraft",
+        "src/deck/convertDeckDraft.ts#convertDeckDraft"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "メインデッキは 40〜60 枚です。39 枚と 61 枚の構築は確定できません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/basicDeck.test.ts",
+          "title": "[B01] accepts Main Deck endpoints and blocks 39 and 61 in registration and conversion"
+        }
+      ]
+    },
+    {
+      "id": "B01.Extra",
+      "kind": "rule",
+      "ruleId": "B01",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b01",
+        "src/deck/validateDeckDraft.ts#validateDeckDraft",
+        "src/deck/convertDeckDraft.ts#convertDeckDraft"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "構築時のエクストラデッキは 0〜15 枚です。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/basicDeck.test.ts",
+          "title": "[B01.Extra] [B01.Side] enforces the separate 15-card limits during registration and conversion"
+        }
+      ]
+    },
+    {
+      "id": "B01.Side",
+      "kind": "rule",
+      "ruleId": "B01",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b01",
+        "src/deck/validateDeckDraft.ts#validateDeckDraft",
+        "src/deck/convertDeckDraft.ts#convertDeckDraft"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "マッチ用のサイドデッキは 0〜15 枚です。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/basicDeck.test.ts",
+          "title": "[B01.Extra] [B01.Side] enforces the separate 15-card limits during registration and conversion"
+        }
+      ]
+    },
+    {
+      "id": "B01.PrintedLimit",
+      "kind": "rule",
+      "ruleId": "B01",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b01",
+        "src/deck/validateDeckDraft.ts#validateDeckDraft",
+        "src/deck/convertDeckDraft.ts#convertDeckDraft",
+        "src/core/deck/decodeDeck.ts#decodeDeckVersion"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "通常は、同じカード名の合計がメイン・エクストラ・サイドを合わせて 3 枚以下です。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/basicDeck.test.ts",
+          "title": "[B01.PrintedLimit] combines ordinary same-name copies across registration sections"
+        }
+      ]
+    },
+    {
+      "id": "B01.RuleNames",
+      "kind": "rule",
+      "ruleId": "B01",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b01",
+        "src/deck/validateDeckDraft.ts#validateDeckDraft",
+        "src/deck/convertDeckDraft.ts#convertDeckDraft",
+        "src/core/deck/decodeDeck.ts#decodeDeckVersion"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=5239&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=5387&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=277&request_locale=ja"
+      ],
+      "expected": "ルール上同名のカードは印刷名と CID が異なっても 3 区分で合算します。",
       "tests": []
+    },
+    {
+      "id": "B01.AppliedList",
+      "kind": "rule",
+      "ruleId": "B01",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b01",
+        "src/deck/validateDeckDraft.ts#validateDeckDraft",
+        "src/deck/convertDeckDraft.ts#convertDeckDraft"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/event/limitregulation/?list=202610",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9455",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4844",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12950"
+      ],
+      "expected": "2026 年 10 月 1 日適用リストでは、禁止カードは 0 枚、制限カードは 1 枚、準制限カードは 2 枚までです。3 区分の合計を検査します。",
+      "tests": []
+    },
+    {
+      "id": "B01.UnspecifiedList",
+      "kind": "rule",
+      "ruleId": "B01",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b01",
+        "src/deck/validateDeckDraft.ts#validateDeckDraft",
+        "src/deck/convertDeckDraft.ts#convertDeckDraft",
+        "docs/guide.md#デッキを登録する"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/event/limitregulation/?list=202610"
+      ],
+      "expected": "適用日とリストを特定できない構築は、確認できる通常の上限を検査し、紙 OCG のリミットレギュレーション適合は未確認と示します。",
+      "tests": []
+    },
+    {
+      "id": "B01.PinnedLimits",
+      "kind": "rule",
+      "ruleId": "B01",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b01",
+        "src/core/deck/decodeDeck.ts#decodeDeckVersion"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/event/limitregulation/?list=202610",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9455"
+      ],
+      "expected": "上限 1 枚が明示された版では、メインに 1 枚だけなら読め、サイドに同一 CID を足すと拒否します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/basicDeck.test.ts",
+          "title": "[B01.PinnedLimits] enforces a supplied one-copy limit across sections in the core decoder"
+        }
+      ]
+    },
+    {
+      "id": "B01.HiddenCopies",
+      "kind": "rule",
+      "ruleId": "B01",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b01",
+        "src/core/state/assumeDeckIdentity.ts#listDeckIdentityCandidates",
+        "src/core/history/applyPremises.ts#applyPremises"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/event/limitregulation/?list=202610",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=5239&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=5387&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=277&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9455"
+      ],
+      "expected": "登録済みと確定した個体を重複なく数え、適用リストとルール上の同名を含めた残り枠だけを「その他」の仮定に使えます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/basicDeck.test.ts",
+          "title": "[B01.HiddenCopies] refuses a fourth copy when three copies are known across Main and Side"
+        }
+      ]
+    },
+    {
+      "id": "B01.GoalCopies",
+      "kind": "rule",
+      "ruleId": "B01",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b01",
+        "src/moves/goalKnowledge.ts#projectGoalKnowledge",
+        "src/moves/judgeGoalConditions.ts#judgeGoalConditions"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/event/limitregulation/?list=202610",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=5239&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=5387&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=277&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9455"
+      ],
+      "expected": "目標の不明カードを割り当てるとき、サイドを含めた構築の確定枚数を差し引き、ルール上の同名と適用リストが共有する上限を超えません。",
+      "tests": []
+    },
+    {
+      "id": "B01.Declaration",
+      "kind": "rule",
+      "ruleId": "B01",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b01",
+        "src/moves/draftQuestions.ts#pickCardName",
+        "src/core/history/declarationRules.ts#checkDeclaredName",
+        "src/core/judgment/checkSelector.ts#checkSelector"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=277&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=5387"
+      ],
+      "expected": "元々のカード名を宣言する場面では「海」を宣言でき、「伝説の都 アトランティス」は宣言できません。宣言名との照合にもルール上の同名を使います。",
+      "tests": []
+    },
+    {
+      "id": "B01.ExtraGrowth",
+      "kind": "rule",
+      "ruleId": "B01",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b01",
+        "src/core/operations/relocateCard.ts#relocateCard",
+        "src/core/operations/applyOperations.ts#reduceOperation"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ],
+      "expected": "デュエル中に P モンスターが表側で加わればエクストラデッキが 16 枚以上になることがあります。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/basicFieldEffects.test.ts",
+          "title": "[B01.ExtraGrowth] [B05.PublicZones] permits a sixteenth Extra Deck card after Pendulum destruction"
+        }
+      ]
     },
     {
       "id": "B02",
       "kind": "rule",
       "ruleId": "B02",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "unreachable",
+      "reason": "編集するのは先攻の最初のターンです。じゃんけんや先攻・後攻の選択を記録する入口はありません。",
+      "locations": [
+        "../OCG Rules/01-common.md#b02",
+        "src/core/state/initialState.ts#createInitialState",
+        "src/ui/route/MoveForm.tsx#listEntries"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/event/regulation/duel/"
+      ],
+      "tests": []
+    },
+    {
+      "id": "B02.MatchOrder",
+      "kind": "rule",
+      "ruleId": "B02",
+      "scope": "unreachable",
+      "reason": "マッチの進行や直前のデュエル結果を記録しません。第 2 デュエル以降の敗者と引き分け時のじゃんけんによる選択権は適用されません。",
+      "locations": [
+        "../OCG Rules/01-common.md#b02",
+        "src/core/state/initialState.ts#createInitialState",
+        "src/ui/route/MoveForm.tsx#listEntries"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/event/regulation/duel/"
+      ],
+      "tests": []
+    },
+    {
+      "id": "B02.OpeningHand",
+      "kind": "rule",
+      "ruleId": "B02",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b02",
+        "src/opening/recordedOpening.ts#makeRandomOpening",
+        "src/opening/specifiedPicks.ts#makeSpecifiedOpening",
+        "src/core/state/initialState.ts#createInitialState"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "指定・無作為のどちらでも、作者の初手はメインデッキの 5 枚で、40 枚構築なら残りは 35 枚です。サイドは初手に入りません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/basicDeck.test.ts",
+          "title": "[B02.OpeningHand] [B02.LifePoints] [B06] starts both opening methods in Main Phase 1 with five cards and full LP"
+        }
+      ]
+    },
+    {
+      "id": "B02.OpponentHand",
+      "kind": "rule",
+      "ruleId": "B02",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b02",
+        "src/core/state/initialState.ts#createInitialState",
+        "src/core/history/applyPremises.ts#applyPremises"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "相手も 5 枚で開始します。相手の手札を条件とする判定では、最初の 5 枚の内容を伏せたまま枚数を扱います。",
+      "tests": []
+    },
+    {
+      "id": "B02.LifePoints",
+      "kind": "rule",
+      "ruleId": "B02",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b02",
+        "src/core/state/initialState.ts#createInitialState"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "両者の開始時 LP は 8000 です。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/basicDeck.test.ts",
+          "title": "[B02.OpeningHand] [B02.LifePoints] [B06] starts both opening methods in Main Phase 1 with five cards and full LP"
+        }
+      ]
+    },
+    {
+      "id": "B02.LPLoss",
+      "kind": "rule",
+      "ruleId": "B02",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b02",
+        "src/core/state/gameState.ts#GameState",
+        "src/core/history/applyNode.ts#applyNode",
+        "src/core/operations/applyOperations.ts#reduceOperation"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "効果で片方の LP が 0 になった時点でそのプレイヤーの敗北を確定し、その後の手を受け付けません。",
+      "tests": []
+    },
+    {
+      "id": "B02.SimultaneousZero",
+      "kind": "rule",
+      "ruleId": "B02",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b02",
+        "src/core/state/gameState.ts#GameState",
+        "src/core/history/applyNode.ts#applyNode",
+        "src/core/operations/applyOperations.ts#reduceOperation"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "同じ処理で双方の LP が 0 なら引き分けを確定します。",
+      "tests": []
+    },
+    {
+      "id": "B02.RequiredDraw",
+      "kind": "rule",
+      "ruleId": "B02",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b02",
+        "src/core/operations/takeDeckTop.ts#takeResults",
+        "src/moves/draftDeckTop.ts#buildDeckTop"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "発動後にデッキが不足し、解決で必要枚数を引けなければ、引けないプレイヤーの敗北です。",
+      "tests": []
+    },
+    {
+      "id": "B02.EmptyDeck",
+      "kind": "rule",
+      "ruleId": "B02",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b02",
+        "src/core/operations/takeDeckTop.ts#takeResults",
+        "src/moves/routeArchive.ts#recordLanding"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "最後の 1 枚を正常に引いて残り 0 枚になった時点では、デュエルは続きます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/basicPlay.test.ts",
+          "title": "[B06.EffectDraw] [B02.EmptyDeck] [B03.HistoricalRevision] resolves and replays a pinned Main Phase draw"
+        }
+      ]
+    },
+    {
+      "id": "B02.CardVictory",
+      "kind": "rule",
+      "ruleId": "B02",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b02",
+        "src/core/state/gameState.ts#GameState",
+        "src/core/history/applyNode.ts#applyNode"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=11351&request_locale=ja"
+      ],
+      "expected": "カードの勝利条件を満たした時点で勝利を確定し、以後の応答を開きません。",
       "tests": []
     },
     {
       "id": "B03",
       "kind": "rule",
       "ruleId": "B03",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b03",
+        "src/core/history/finishLifecycle.ts#checkSetActivation",
+        "src/moves/effectCandidates.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12267&request_locale=ja"
+      ],
+      "expected": "カードの条件を満たすときだけ、カードに書かれた例外を適用します。同じターンにセットした罠の発動は、適用できる許可がなければ拒否します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/basicPlay.test.ts",
+          "title": "[B03] applies an explicit Set-turn permission and enforces the ordinary rule without it"
+        }
+      ]
+    },
+    {
+      "id": "B03.EffectiveText",
+      "kind": "rule",
+      "ruleId": "B03",
+      "scope": "partial",
+      "reason": "採用した日付と保存済み記録の版を扱います。任意の過去日を指定して紙のデュエルを新規入力する画面はありません。",
+      "locations": [
+        "../OCG Rules/01-common.md#b03",
+        "src/carddb/types.ts#CardData",
+        "src/catalog/assembleCatalog.ts#assembleCatalog",
+        "src/core/catalog/definitions.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/revision/",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=7714&request_locale=ja"
+      ],
+      "expected": "採用した紙 OCG の規則の日付に有効な本文と訂正を、判定に使うカードの事実に反映します。",
       "tests": []
+    },
+    {
+      "id": "B03.HistoricalRevision",
+      "kind": "rule",
+      "ruleId": "B03",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b03",
+        "src/core/operations/effectPlacement.ts#findEffectDefinition",
+        "src/core/history/applyNode.ts#applyNode"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/revision/",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=7714&request_locale=ja"
+      ],
+      "expected": "過去の手はピン留めされた本文の版で再生します。必要な版がなければ、現在の版を代用して合法としません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/basicPlay.test.ts",
+          "title": "[B06.EffectDraw] [B02.EmptyDeck] [B03.HistoricalRevision] resolves and replays a pinned Main Phase draw"
+        }
+      ]
     },
     {
       "id": "B04",
       "kind": "rule",
       "ruleId": "B04",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b04",
+        "src/core/state/locations.ts#isValidPlacement",
+        "src/moves/procedureChoices.ts#listOpenFieldSlots"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ],
+      "expected": "各プレイヤーのメインモンスターゾーンと魔法＆罠ゾーンは各 5 枠です。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/basicZones.test.ts",
+          "title": "[B04] distinguishes the fifth Main Monster and Spell/Trap slots from the sixth"
+        }
+      ]
+    },
+    {
+      "id": "B04.SlotOccupancy",
+      "kind": "rule",
+      "ruleId": "B04",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b04",
+        "src/core/state/locations.ts#sharesSlot",
+        "src/core/operations/relocateCard.ts#checkPlacement",
+        "src/moves/procedureChoices.ts#listOpenFieldSlots"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ],
+      "expected": "各プレイヤーにフィールドゾーンが 1 枠あり、共有のエクストラモンスターゾーンは 2 枠です。異なるプレイヤーの同じ番号のメインゾーンは別の枠です。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/basicZones.test.ts",
+          "title": "[B04.SlotOccupancy] keeps each Field Zone separate and shares the two Extra Monster Zone slots"
+        }
+      ]
+    },
+    {
+      "id": "B04.ExtraOwnership",
+      "kind": "rule",
+      "ruleId": "B04",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b04",
+        "src/core/operations/applySummon.ts#checkSummon",
+        "src/moves/procedureChoices.ts#listProcedureSlots"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ],
+      "expected": "エクストラモンスターゾーンは、通常は各プレイヤーが 1 枠まで使えます。",
       "tests": []
+    },
+    {
+      "id": "B04.EmptyExtraZones",
+      "kind": "rule",
+      "ruleId": "B04",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b04",
+        "src/core/state/locations.ts#isField",
+        "src/core/history/evaluateConditions.ts#evaluateConditions"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ],
+      "expected": "空のエクストラモンスターゾーンはどちらのフィールドにも属しません。モンスターがいる場合はそのコントローラーのフィールドに含みます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/basicZones.test.ts",
+          "title": "[B04.OffField] [B04.EmptyExtraZones] treats off-field cards and empty shared slots as outside both fields"
+        }
+      ]
+    },
+    {
+      "id": "B04.ExtraLink",
+      "kind": "rule",
+      "ruleId": "B04",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b04",
+        "src/core/operations/applySummon.ts#checkSummon",
+        "src/moves/procedureChoices.ts#listProcedureSlots",
+        "src/core/state/cardProperties.ts#readCardProperties"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_new_master_rule_ver1.0.pdf#page=45"
+      ],
+      "expected": "自分が既に一方のエクストラモンスターゾーンを使っている場合、もう一方にリンク召喚できるのは、その召喚によって両方を結ぶ相互リンクが成立するときです。",
+      "tests": []
+    },
+    {
+      "id": "B04.OffField",
+      "kind": "rule",
+      "ruleId": "B04",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b04",
+        "src/core/state/locations.ts#isField",
+        "src/core/judgment/checkSelector.ts#checkSelector"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "手札、デッキ、エクストラデッキ、墓地と除外状態のカードはフィールドに含めません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/basicZones.test.ts",
+          "title": "[B04.OffField] [B04.EmptyExtraZones] treats off-field cards and empty shared slots as outside both fields"
+        }
+      ]
+    },
+    {
+      "id": "B04.PendulumZones",
+      "kind": "rule",
+      "ruleId": "B04",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b04",
+        "src/core/state/locations.ts#isValidPlacement",
+        "src/core/operations/moveRules.ts#checkMoveRules"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ],
+      "expected": "左右端に表側のペンデュラムカードをその手順で置くと、魔法＆罠ゾーンの枠をペンデュラムゾーンとして扱います。中央や裏側は不可です。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/basicZones.test.ts",
+          "title": "[B04.PendulumZones] activates a face-up Pendulum scale at either end and rejects invalid answers"
+        }
+      ]
     },
     {
       "id": "B05",
       "kind": "rule",
       "ruleId": "B05",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b05",
+        "src/core/state/initialState.ts#createInitialState",
+        "src/core/operations/relocateCard.ts#getViewers",
+        "src/core/state/retainDeckOrder.ts#readKnownOrder"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "新たにセットしたカード、手札の名前、デッキの順序を相手に公開しません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/basicFieldEffects.test.ts",
+          "title": "[B05] [B05.DestroySet] [B05.PublicZones] distinguishes ordinary destruction from a face-up-only effect"
+        }
+      ]
+    },
+    {
+      "id": "B05.PublicZones",
+      "kind": "rule",
+      "ruleId": "B05",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b05",
+        "src/core/operations/relocateCard.ts#getViewers",
+        "src/moves/board.ts#projectBoard"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "墓地のカードとエクストラデッキの表側カードは公開です。エクストラデッキの裏側カードの内容は相手に公開しません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/basicFieldEffects.test.ts",
+          "title": "[B01.ExtraGrowth] [B05.PublicZones] permits a sixteenth Extra Deck card after Pendulum destruction"
+        },
+        {
+          "file": "test/rulesLedger/basicFieldEffects.test.ts",
+          "title": "[B05] [B05.DestroySet] [B05.PublicZones] distinguishes ordinary destruction from a face-up-only effect"
+        }
+      ]
+    },
+    {
+      "id": "B05.PublicCounts",
+      "kind": "rule",
+      "ruleId": "B05",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b05",
+        "src/core/state/initialState.ts#createInitialState",
+        "src/moves/board.ts#projectBoard",
+        "src/core/judgment/checkSelector.ts#checkSelector"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "両者の手札枚数と LP は公開であり、非公開の手札の内容と区別します。",
       "tests": []
+    },
+    {
+      "id": "B05.MonsterCount",
+      "kind": "rule",
+      "ruleId": "B05",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b05",
+        "src/core/judgment/checkSelector.ts#checkSelector",
+        "src/moves/board.ts#projectBoard"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "裏側守備表示のモンスターも、そのゾーンのモンスターの数に含めます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/basicFieldEffects.test.ts",
+          "title": "[B05.MonsterCount] counts a face-down monster toward a two-monster activation threshold"
+        }
+      ]
+    },
+    {
+      "id": "B05.BanishOrigin",
+      "kind": "rule",
+      "ruleId": "B05",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b05",
+        "src/core/operations/takeDeckTop.ts#takeResults",
+        "src/core/state/cards.ts#CardInstance",
+        "src/moves/board.ts#projectBoard"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23918&request_locale=ja"
+      ],
+      "expected": "裏側除外の内容を伏せたまま、両者が除外した効果・コストと回を区別でき、同じ処理でまとめて除外した束の内部の順番は要求されません。",
+      "tests": []
+    },
+    {
+      "id": "B05.GraveyardOrder",
+      "kind": "rule",
+      "ruleId": "B05",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b05",
+        "src/core/operations/relocateCard.ts#relocateCard",
+        "src/moves/board.ts#projectBoard"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=191&request_locale=ja"
+      ],
+      "expected": "墓地に置いた順を維持し、プレイヤーが任意に入れ替えることはできません。",
+      "tests": []
+    },
+    {
+      "id": "B05.EquipFaceDown",
+      "kind": "rule",
+      "ruleId": "B05",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b05",
+        "src/core/state/gameState.ts#GameState",
+        "src/core/judgment/checkSelector.ts#checkSelector",
+        "src/core/operations/applyOperations.ts#reduceOperation"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "裏側守備表示のモンスターには装備魔法を装備できません。",
+      "tests": []
+    },
+    {
+      "id": "B05.HiddenTraits",
+      "kind": "rule",
+      "ruleId": "B05",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b05",
+        "src/core/judgment/checkSelector.ts#checkSelector",
+        "src/core/history/activationTargets.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=18135&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=22685&request_locale=ja"
+      ],
+      "expected": "裏側守備表示モンスターを通常の効果で種族・属性指定して選べません。リリース・融合など、指定された例外は個別の条件に従います。",
+      "tests": []
+    },
+    {
+      "id": "B05.ReleaseSet",
+      "kind": "rule",
+      "ruleId": "B05",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b05",
+        "src/moves/bareProcedures.ts#prepareBareProcedure",
+        "src/core/operations/applySummon.ts#checkSummon"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=22685&request_locale=ja"
+      ],
+      "expected": "通常のリリース条件を満たす自分の裏側守備表示モンスターをリリースできます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/basicPlay.test.ts",
+          "title": "[B07.TributeCounts] [B05.ReleaseSet] releases one face-down monster for an ordinary Level 5 Summon"
+        }
+      ]
+    },
+    {
+      "id": "B05.FusionSet",
+      "kind": "rule",
+      "ruleId": "B05",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b05",
+        "src/core/operations/applySummon.ts#checkSummon",
+        "src/moves/summonMaterials.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=18135&request_locale=ja"
+      ],
+      "expected": "融合効果と素材条件が認めるときは、自分の裏側守備表示モンスターを融合素材にできます。条件を外れる素材は拒否します。",
+      "tests": []
+    },
+    {
+      "id": "B05.DestroySet",
+      "kind": "rule",
+      "ruleId": "B05",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b05",
+        "src/core/judgment/checkSelector.ts#checkSelector",
+        "src/core/operations/relocateCard.ts#relocateCard"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=16108&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4342"
+      ],
+      "expected": "表側に限らないモンスター破壊は裏側守備表示にも適用でき、墓地のカードは公開します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/basicFieldEffects.test.ts",
+          "title": "[B05] [B05.DestroySet] [B05.PublicZones] distinguishes ordinary destruction from a face-up-only effect"
+        }
+      ]
     },
     {
       "id": "B06",
       "kind": "rule",
       "ruleId": "B06",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
-      "tests": []
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b06",
+        "src/core/state/initialState.ts#createInitialState",
+        "src/core/operations/takeDeckTop.ts#takeResults",
+        "src/core/operations/applyOperations.ts#reduceOperation"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "先攻 1 ターン目の通常ドローは行いません。初手の 5 枚のままメインフェイズ 1 の入力を開始し、根拠のないドローは確定できません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/basicDeck.test.ts",
+          "title": "[B02.OpeningHand] [B02.LifePoints] [B06] starts both opening methods in Main Phase 1 with five cards and full LP"
+        }
+      ]
+    },
+    {
+      "id": "B06.EffectDraw",
+      "kind": "rule",
+      "ruleId": "B06",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b06",
+        "src/core/operations/takeDeckTop.ts#takeResults",
+        "src/moves/draftDeckTop.ts",
+        "src/moves/routeArchive.ts#recordLanding"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "最初のメインフェイズでも、合法なカード効果が要求したドローは処理できます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/basicPlay.test.ts",
+          "title": "[B06.EffectDraw] [B02.EmptyDeck] [B03.HistoricalRevision] resolves and replays a pinned Main Phase draw"
+        }
+      ]
+    },
+    {
+      "id": "B06.Battle",
+      "kind": "rule",
+      "ruleId": "B06",
+      "scope": "partial",
+      "reason": "バトルフェイズの進行は範囲外です。範囲内のメインフェイズからの入口と発動時点を検査します。",
+      "locations": [
+        "../OCG Rules/01-common.md#b06",
+        "src/ui/route/MoveForm.tsx#listEntries",
+        "src/core/history/bindClauses.ts#checkTiming"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "先攻 1 ターン目にバトルフェイズへ入れず、メインフェイズ 1 でバトル専用効果は発動できません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/basicPlay.test.ts",
+          "title": "[B06.Battle] refuses a Battle Phase-only effect from Main Phase 1 in the composer and core"
+        }
+      ]
+    },
+    {
+      "id": "B06.PhaseOrder",
+      "kind": "rule",
+      "ruleId": "B06",
+      "scope": "partial",
+      "reason": "直接確定の endTurn は先攻メインフェイズ 1 から相手のドローフェイズに進みます。編集画面からの通常のフェイズ遷移、バトルフェイズを経るメインフェイズ 2 とエンドフェイズの処理には入口がありません。",
+      "locations": [
+        "../OCG Rules/01-common.md#b06",
+        "src/core/state/initialState.ts#createInitialState",
+        "src/ui/route/MoveForm.tsx#listEntries",
+        "src/core/history/finishLifecycle.ts#finishLifecycle"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "tests": [],
+      "expected": "現在の先攻メインフェイズ 1 の展開入力では直接確定でも相手ターンへ進みません。旧版の endTurn は記録された順序で再生します。"
+    },
+    {
+      "id": "B06.EndTurn",
+      "kind": "rule",
+      "ruleId": "B06",
+      "scope": "partial",
+      "reason": "先攻メインフェイズ 1 の着地点までを編集し、旧版のコア操作は再生用に残します。",
+      "locations": [
+        "../OCG Rules/01-common.md#b06",
+        "src/core/history/applyNode.ts#applyNode",
+        "src/core/history/finishLifecycle.ts#finishLifecycle",
+        "src/ui/route/MoveForm.tsx#listEntries"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "旧版の endTurn は当時の記録どおり次のドローフェイズへ進みます。現在の先攻展開入力にはターン終了の操作がありません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/basicPlay.test.ts",
+          "title": "[B06.EndTurn] replays an evaluator-6 endTurn, where the first-turn editor has no phase procedure"
+        }
+      ]
     },
     {
       "id": "B07",
       "kind": "rule",
       "ruleId": "B07",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b07",
+        "src/moves/bareProcedures.ts#prepareBareProcedure",
+        "src/core/operations/applySummon.ts#checkSummon"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "通常召喚とモンスターのセットは合計 1 回の枠を共有します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/basicPlay.test.ts",
+          "title": "[B07] [B07.SetPosition] consumes one shared Normal Summon or Set and places a Set in face-down Defense Position"
+        }
+      ]
+    },
+    {
+      "id": "B07.Timing",
+      "kind": "rule",
+      "ruleId": "B07",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b07",
+        "src/core/history/advanceLifecycle.ts#advanceLifecycle",
+        "src/core/operations/applySummon.ts#checkSummon",
+        "src/moves/procedureChoices.ts#matchesProcedureSource"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "普通の通常召喚・セットは自分のメインフェイズの開いた状態で手札から行います。異なる時点では、カードの許可がなければ行えません。",
+      "tests": []
+    },
+    {
+      "id": "B07.TributeCounts",
+      "kind": "rule",
+      "ruleId": "B07",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b07",
+        "src/core/operations/applySummon.ts#checkSummon",
+        "src/moves/bareProcedures.ts#prepareBareProcedure",
+        "src/moves/procedureChoices.ts#getTributeCount"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4007"
+      ],
+      "expected": "通常はレベル 4 以下は 0 体、5・6 は 1 体、7 以上は 2 体をリリースします。通常召喚とアドバンスセットに適用します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/basicPlay.test.ts",
+          "title": "[B07.TributeCounts] [B05.ReleaseSet] releases one face-down monster for an ordinary Level 5 Summon"
+        },
+        {
+          "file": "test/rulesLedger/basicPlay.test.ts",
+          "title": "[B07.TributeCounts] checks Levels 4 through 8 for Normal Summon and monster Set"
+        }
+      ]
+    },
+    {
+      "id": "B07.PrintedAlternative",
+      "kind": "rule",
+      "ruleId": "B07",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b07",
+        "src/moves/bareProcedures.ts#prepareBareProcedure",
+        "src/core/operations/applySummon.ts#checkSummon"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=7346",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=7346&request_locale=ja"
+      ],
+      "expected": "神獣王バルバロスは 0 体で表側召喚も裏側守備セットもでき、3 体をリリースする方法では表側召喚だけできます。",
+      "tests": []
+    },
+    {
+      "id": "B07.SetPosition",
+      "kind": "rule",
+      "ruleId": "B07",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b07",
+        "src/moves/bareProcedures.ts#prepareBareProcedure",
+        "src/core/operations/relocateCard.ts#checkPlacement",
+        "src/core/operations/applySummon.ts#checkSummon"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "通常の表側召喚は攻撃表示、モンスターのセットは裏側守備表示です。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/basicPlay.test.ts",
+          "title": "[B07] [B07.SetPosition] consumes one shared Normal Summon or Set and places a Set in face-down Defense Position"
+        }
+      ]
+    },
+    {
+      "id": "B07.FlipSummon",
+      "kind": "rule",
+      "ruleId": "B07",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b07",
+        "src/ui/route/moveFormState.ts#entryMethods",
+        "src/core/operations/applySummon.ts#checkSummon",
+        "src/core/operations/applyOperations.ts#reduceOperation"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "準備盤面「前のターンにセットした下級」では、ターン 3 のメインフェイズ 1 に、ターン 1 にセットした下級を自分の意思で表側攻撃表示に反転召喚できます。通常召喚回数は消費せず、ターン 1 のセット直後には反転召喚できません。",
+      "tests": []
+    },
+    {
+      "id": "B07.NegatedAttempt",
+      "kind": "rule",
+      "ruleId": "B07",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b07",
+        "src/core/operations/applySummon.ts#applySummon",
+        "src/core/history/finishLifecycle.ts#finishLifecycle"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=6402&request_locale=ja",
+        "https://www.yugioh-card.com/japan/revision/"
+      ],
+      "expected": "通常召喚が無効になってもそのターンの通常召喚回数は消費し、召喚成功としては数えません。",
+      "tests": []
+    },
+    {
+      "id": "B07.TributeHistory",
+      "kind": "rule",
+      "ruleId": "B07",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b07",
+        "src/core/state/cards.ts#CardInstance",
+        "src/core/operations/relocateCard.ts#relocateCard"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=11352&request_locale=ja"
+      ],
+      "expected": "表側のアドバンス召喚後に裏側守備表示になったり一時除外から戻ったりしても、アドバンス召喚済みの扱いは残ります。",
+      "tests": []
+    },
+    {
+      "id": "B07.TributeIdentity",
+      "kind": "rule",
+      "ruleId": "B07",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b07",
+        "src/core/state/cards.ts#CardInstance",
+        "src/core/operations/relocateCard.ts#relocateCard"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=11352&request_locale=ja"
+      ],
+      "expected": "表側のアドバンス召喚後の裏側化・一時除外でリリースした特定カードを条件とする効果は失われます。最初からアドバンスセットし表側にした場合はリリース情報を保ちます。",
       "tests": []
     },
     {
       "id": "B08",
       "kind": "rule",
       "ruleId": "B08",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b08",
+        "src/ui/route/moveFormState.ts#entryMethods",
+        "src/core/operations/relocateCard.ts#relocateCard",
+        "src/core/operations/applyOperations.ts#reduceOperation"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "プレイヤーが自分のメインフェイズに表示形式を変更できるのは、普通はモンスターごとに 1 ターンに 1 回です。",
+      "tests": []
+    },
+    {
+      "id": "B08.EnteredThisTurn",
+      "kind": "rule",
+      "ruleId": "B08",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b08",
+        "src/ui/route/moveFormState.ts#entryMethods",
+        "src/core/operations/relocateCard.ts#relocateCard"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=12426&request_locale=ja"
+      ],
+      "expected": "そのターンに召喚・特殊召喚・反転召喚・セットしたモンスターは、通常の自発的な表示形式変更ができません。",
+      "tests": []
+    },
+    {
+      "id": "B08.Attacked",
+      "kind": "rule",
+      "ruleId": "B08",
+      "scope": "unreachable",
+      "reason": "先攻メインフェイズ 1 までの入力には攻撃宣言がありません。攻撃を取りやめた場合を含む、その後の自発的変更制限には通常の入口から到達しません。",
+      "locations": [
+        "../OCG Rules/01-common.md#b08",
+        "src/ui/route/MoveForm.tsx#listEntries",
+        "src/ui/route/moveFormState.ts#entryMethods"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=145&request_locale=ja"
+      ],
+      "tests": []
+    },
+    {
+      "id": "B08.Link",
+      "kind": "rule",
+      "ruleId": "B08",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b08",
+        "src/core/operations/relocateCard.ts#checkPlacement",
+        "src/core/operations/applySummon.ts#checkSummon",
+        "src/core/operations/relocateCard.ts#relocateCard"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24069&request_locale=ja"
+      ],
+      "expected": "リンクモンスターには守備力がなく、召喚時、後の効果処理や一時除外から戻った後も守備表示にできません。",
+      "tests": []
+    },
+    {
+      "id": "B08.EffectChange",
+      "kind": "rule",
+      "ruleId": "B08",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b08",
+        "src/ui/route/moveFormState.ts#entryMethods",
+        "src/core/operations/relocateCard.ts#relocateCard"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "カード効果による表示形式の変更は、自発的な 1 ターン 1 回の変更を消費しません。",
+      "tests": []
+    },
+    {
+      "id": "B08.TemporaryBanishReset",
+      "kind": "rule",
+      "ruleId": "B08",
+      "scope": "partial",
+      "reason": "先攻の入力で起き得る召喚・セット・変更を検査します。攻撃済みのメインフェイズ 2 の例には到達しません。",
+      "locations": [
+        "../OCG Rules/01-common.md#b08",
+        "src/ui/route/moveFormState.ts#entryMethods",
+        "src/core/operations/relocateCard.ts#relocateCard"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24069&request_locale=ja"
+      ],
+      "expected": "一時除外から戻ったモンスターは、そのターン中に場に出た、または表示形式を変更した場合でも変更できます。リンクの制限は残ります。",
+      "tests": []
+    },
+    {
+      "id": "B08.StatContinuity",
+      "kind": "rule",
+      "ruleId": "B08",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b08",
+        "src/core/state/gameState.ts#GameState",
+        "src/core/operations/relocateCard.ts#relocateCard"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15526&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=14100&request_locale=ja"
+      ],
+      "expected": "表示形式変更後の継続は効果の適用条件に従います。表側の攻守・レベル変更の例では表側攻守の切替では継続し、裏側守備になったとき、またはモンスターゾーンを離れたときに終了します。",
       "tests": []
     },
     {
@@ -586,5 +1778,466 @@
       "tests": []
     }
   ],
-  "findings": []
+  "findings": [
+    {
+      "id": "F-BASIC-LIST",
+      "rowIds": [
+        "B01.AppliedList"
+      ],
+      "owner": "T88",
+      "status": "open",
+      "reproduction": "紙 OCG の部分登録 40 枚を 3 件用意し、2026 年 10 月 1 日適用リストの強欲な壺（4844、禁止）をメイン 1 枚、増殖するＧ（9455、制限）をメイン 2 枚とサイド 1 枚、灰流うらら（12950、準制限）をメイン 2 枚とサイド 1 枚とします。他の枠は「その他」として、各構築を validateDeckDraft・convertDeckDraft に渡します。3 件とも問題 0 件で変換されます。",
+      "expected": "リストを特定できる場合、強欲な壺は 0 枚、増殖するＧは 1 枚、灰流うららは 2 枚が 3 区分の合計上限なので、3 件を拒否します。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/event/limitregulation/?list=202610",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9455",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4844",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12950"
+      ]
+    },
+    {
+      "id": "F-BASIC-UNSPECIFIED-LIST",
+      "rowIds": [
+        "B01.UnspecifiedList"
+      ],
+      "owner": "T88",
+      "status": "open",
+      "reproduction": "リストと適用日が未指定の空の紙 OCG 部分登録 40 枚を convertDeckDraft に渡すと、context は { format: 'OCG' } だけです。デッキ登録画面にリストの指定や適合状態はなく、ガイドは「禁止・制限は確かめません。」と記載しています。",
+      "expected": "リストが未指定の場合は確認できる通常の構築条件だけを検査し、リミットレギュレーションへの適合は未確認と示します。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/event/limitregulation/?list=202610"
+      ]
+    },
+    {
+      "id": "F-BASIC-RULE-NAME",
+      "rowIds": [
+        "B01.RuleNames"
+      ],
+      "owner": "T88",
+      "status": "open",
+      "reproduction": "紙 OCG の部分登録 40 枚で、メインにハーピィ・レディ（4068）を 2 枚、サイドにハーピィ・レディ・ＳＢ（5239）を 2 枚入れます。validateDeckDraft は問題 0 件、convertDeckDraft は成功し、decodeDeckVersion は異なる CID として照合します。",
+      "expected": "区分をまたいでルール上の名前「ハーピィ・レディ」の 4 枚を検出し、3 枚までに制限します。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=5239&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=5387&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=277&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-BASIC-ASSUMED-COPIES",
+      "rowIds": [
+        "B01.HiddenCopies"
+      ],
+      "owner": "T88",
+      "status": "open",
+      "reproduction": "サイドに増殖するＧ（9455）1 枚を入れた部分登録に、9455 の上限 1 を含む RulesContext を与えます。初手後の「その他」枠に assumeDeckIdentity を置いた手を applyNode に渡すと成功します。同じ手順で、サイドにハーピィ・レディとハーピィ・レディ・ＳＢを合計 3 枚登録しても、異なる印刷名を別々に数えるため、追加枠が残ります。",
+      "expected": "上限をサイドで使い切ったカードや同名グループの、追加の匿名枠を仮定できません。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/event/limitregulation/?list=202610",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=5239&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=5387&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=277&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9455"
+      ]
+    },
+    {
+      "id": "F-BASIC-GOAL-COPIES",
+      "rowIds": [
+        "B01.GoalCopies"
+      ],
+      "owner": "T88",
+      "status": "open",
+      "reproduction": "増殖するＧをサイドに 1 枚置き、上限 1 の紙 OCG 版で、匿名のメインデッキ枠から不明の 2 枚を引きます。projectGoalKnowledge は 9455 の匿名枠を 2 とし、evaluateGoals で手札の 9455 を 1 枚以上および 2 枚以上とする段階を undecidable と判定します。ハーピィ・レディとハーピィ・レディ・ＳＢも匿名枠を別々に持ちます。",
+      "expected": "上限をサイドで使い切った場合、この手札目標は unreached です。ルール上の同名で異なる CID の代替候補を複数使っても、共通の上限を超えません。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/event/limitregulation/?list=202610",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=5239&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=5387&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=277&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9455"
+      ]
+    },
+    {
+      "id": "F-BASIC-DECLARATION",
+      "rowIds": [
+        "B01.Declaration"
+      ],
+      "owner": "T88",
+      "status": "open",
+      "reproduction": "元々のカード名を宣言する効果を模した declareName 節付きのデータで、海（4340）と伝説の都 アトランティス（5387）を別の試行で選び、commitMoveDraft します。どちらも完了し、checkDeclaredName と declaredName の照合はいずれも CID を直接比較します。",
+      "expected": "公式 Q&A 277 の宣言では海だけが選べます。宣言した海との照合では、海を元々のカード名とする指定のあるアトランティスにも一致します。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=277&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=5387"
+      ]
+    },
+    {
+      "id": "F-BASIC-OPPONENT-HAND",
+      "rowIds": [
+        "B02.OpponentHand",
+        "B05.PublicCounts"
+      ],
+      "owner": "T106",
+      "status": "open",
+      "reproduction": "紙 OCG の初手作成直後に GameState.cards の相手の hand を数えます。0 枚で、相手のデッキも登録されません。相手手札の存在や枚数が条件の効果に対し、初期の未知 5 枚を区別できません。",
+      "expected": "相手の初期手札を未知の 5 枚として扱い、分岐で持っていると仮定したカードはその時点で可能な手札に対応させます。公開枚数と非公開の名前を区別します。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ]
+    },
+    {
+      "id": "F-BASIC-LP-OUTCOME",
+      "rowIds": [
+        "B02.LPLoss",
+        "B02.SimultaneousZero"
+      ],
+      "owner": "T106",
+      "status": "open",
+      "reproduction": "一方の LP が 0、双方の LP が 0 の 2 盤面で同じ手を applyNode に渡します。どちらも duel-ended で、GameState に勝者・引き分けの値がなく、効果ダメージを適用する操作もありません。",
+      "expected": "効果によって一方が LP 0 ならそのプレイヤーの敗北、双方が同時に 0 なら引き分けを状態として確定し、その後の手を拒否します。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ]
+    },
+    {
+      "id": "F-BASIC-REQUIRED-DRAW",
+      "rowIds": [
+        "B02.RequiredDraw"
+      ],
+      "owner": "T106",
+      "status": "open",
+      "reproduction": "デッキが 0 枚になった後、未解決リンクが定義済みの必須 1 枚ドローを処理する盤面を作ります。applyNode に解決を渡すと deck-count-invalid、作成画面の解決下書きは draft-no-candidate です。デッキ切れによる敗北は記録されません。",
+      "expected": "解決で要求されたドローを行えないプレイヤーの敗北を記録します。発動前から不足している任意効果の発動可否とは区別します。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ]
+    },
+    {
+      "id": "F-BASIC-CARD-WIN",
+      "rowIds": [
+        "B02.CardVictory"
+      ],
+      "owner": "T106",
+      "status": "open",
+      "reproduction": "封印されしエクゾディアの 5 種類が作者の手札に揃う初手、または最後の 1 種類をドローした盤面を用意します。createInitialState と applyNode は LP 以外の終局状態を持たず、勝利後の手を止める判定がありません。",
+      "expected": "5 種類が揃った時点で勝利になり、次の応答を開始しません。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=11351&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-BASIC-TEXT-VERSION",
+      "rowIds": [
+        "B03.EffectiveText"
+      ],
+      "owner": "T97",
+      "status": "open",
+      "reproduction": "訂正前と 2026 年 7 月 1 日適用後のメンタルマスター（CID 7714）相当の異なるカード事実を用意します。assembleCatalog に渡るカードデータには generatedAt はありますが本文の適用日を参照する経路がなく、カード事実とルール期日を照合する入力がありません。",
+      "expected": "採用した紙 OCG の規則の日付に有効なカード事実を使い、未確認の訂正文を検証済みとして使いません。記録済みの手は当時のピンを使います。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/revision/",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=7714&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-BASIC-EXTRA-LINK",
+      "rowIds": [
+        "B04.ExtraOwnership",
+        "B04.ExtraLink"
+      ],
+      "owner": "T99",
+      "status": "open",
+      "reproduction": "作者の左エクストラモンスターゾーンを使用中に、作者の右端のメイン枠 4 の素材 1 体で、右エクストラモンスターゾーンに空きがある状態からリンク 1 を出します。相互リンクがない盤面と、左エクストラモンスターゾーンの下マーカー、作者のメイン枠 1 の上・右、枠 2 の左・右、枠 3 の左・上、右エクストラモンスターゾーンに出すリンク 1 の下マーカーで相互リンクが成立する盤面とを比較します。同じ配置で右に出すリンク 1 を上マーカーだけのカードに替えると右端の相互リンクは成立しません。listProcedureSlots と applyNode は相互リンクを参照せず、空いている右枠をいずれも候補にし、確定します。",
+      "expected": "相互リンクのない 2 枠目の使用と、右端の相互リンクが成立しない召喚を拒否します。この召喚でエクストラリンクが完成する場合は、右側を候補にして確定できます。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_new_master_rule_ver1.0.pdf#page=45"
+      ]
+    },
+    {
+      "id": "F-BASIC-BANISH-ORIGIN",
+      "rowIds": [
+        "B05.BanishOrigin"
+      ],
+      "owner": "T102",
+      "status": "open",
+      "reproduction": "別々の節または手でデッキから裏側除外し、除外済みの 2 枚を後続の対象候補として読み取ります。banishTop の結果は元の操作から追跡できますが、後続の GameState の個体と候補に除外した処理・回を双方が識別する情報はありません。",
+      "expected": "裏側の名前を公開せず、どの効果・コストの何回目かを対象選択で区別できます。同じ処理内の並び順は求めません。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23918&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-BASIC-GRAVEYARD-ORDER",
+      "rowIds": [
+        "B05.GraveyardOrder"
+      ],
+      "owner": "new",
+      "status": "open",
+      "reproduction": "初手の 2 番目のカードを先に墓地に送り、次の操作で 1 番目のカードを墓地に送り、projectBoard の墓地を読みます。relocateCard は元の cards の配列位置を維持するため、実際に墓地へ置いた順ではなく初手の順で並びます。カードごとに墓地に置いた順が保存されません。",
+      "expected": "墓地は実際に置いた順を保持し、印刷名や初手の順を墓地の順として扱いません。任意の並べ替えは許可しません。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=191&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-BASIC-EQUIP-FACE-DOWN",
+      "rowIds": [
+        "B05.EquipFaceDown"
+      ],
+      "owner": "T104",
+      "status": "open",
+      "reproduction": "裏側守備表示のモンスターだけがいる盤面で、元の効果が装備魔法の装備を行う場合を入力しようとします。対象をモンスターとする移動や配置はありますが、装備対象の対応を記録して表裏を照合する操作がありません。",
+      "expected": "装備魔法の対象が裏側守備表示なら許可せず、表側から裏側に変わり装備条件を失った場合は装備関係を維持しません。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ]
+    },
+    {
+      "id": "F-BASIC-FACEDOWN-TRAITS",
+      "rowIds": [
+        "B05.HiddenTraits"
+      ],
+      "owner": "T89",
+      "status": "open",
+      "reproduction": "裏側守備のレベル 4 モンスターを、相手のレベル 4 またはその種族・属性を指定する通常の効果で選びます。checkSelector は印刷時の属性を使用し、表側という明示条件がない場合に視点を照合しません。相手を actor としてレベル 4 の指定を渡すと成功します。",
+      "expected": "一般の効果は裏側の印刷属性を対象選択や適用の根拠にできません。自分の裏側素材を認める個別の規定には、その範囲の照合だけを許可します。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=18135&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=22685&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-BASIC-FUSION-SET",
+      "rowIds": [
+        "B05.FusionSet"
+      ],
+      "owner": "T101",
+      "status": "open",
+      "reproduction": "自分の裏側守備表示モンスターを素材にできるフォルテッシモ（CID 12329、Q&A 18135）相当の融合効果を用意します。選んだ裏側素材が融合モンスターの指定を満たす場合と満たさない場合を比べると、汎用 applySummon は fusion 用の許可された所在・素材条件を持たず、所在だけでは相違を判定できません。",
+      "expected": "指定を満たす自分の裏側素材は許可し、素材名・分類・数の指定を満たさない裏側素材は拒否します。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=18135&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-BASIC-ORDINARY-DRAW",
+      "rowIds": [
+        "B06"
+      ],
+      "owner": "T106",
+      "status": "open",
+      "reproduction": "先攻のメインフェイズ 1、デッキに 1 枚以上で、効果参照・コスト・発動を持たない procedure の節に draw のみを入れて applyNode します。エンジンは 1 枚を追加し、判定を返しません。編集画面の標準操作には通常ドローの入口がありません。",
+      "expected": "先攻の通常ドローも、発動・手順の根拠を持たない直接のドローも拒否します。根拠のある効果ドローは引き続き処理します。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ]
+    },
+    {
+      "id": "F-BASIC-CURRENT-END-TURN",
+      "rowIds": [
+        "B06.EndTurn",
+        "B06.PhaseOrder"
+      ],
+      "owner": "T106",
+      "status": "open",
+      "reproduction": "最初の着手前、チェーンも応答窓もない先攻メインフェイズ 1 の盤面で、作者を actor とした endTurn を applyNode の commit で渡します。評価器 7 でも成功し、turn 2、turnPlayer opponent、phase draw になります。",
+      "expected": "現在の展開入力はメインフェイズ 1 の着地点で終え、直接の確定も相手ターンへ進めません。保存された旧版は同じ終端を再生できます。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ]
+    },
+    {
+      "id": "F-BASIC-ORDINARY-PHASE",
+      "rowIds": [
+        "B07.Timing"
+      ],
+      "owner": "T94",
+      "status": "open",
+      "reproduction": "チェーンも応答窓もない準備盤面を turn 2・turnPlayer opponent・phase draw とし、自分の normalSummonsRemaining は通常召喚枯渇の判定を除くため 1 にします。自分を actor とし、手札のレベル 4 を空の自分のメイン枠 0 に表側攻撃で通常召喚する、リリースなしの procedure を applyNode します。盤面と node.phase がともに draw のため成功します。同じカード・操作を自分の main1 で行う対照も成功します。",
+      "expected": "自分のメインフェイズの開いた状態を通常の召喚・セットに要求し、例外にはカードの許可を照合します。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ]
+    },
+    {
+      "id": "F-BASIC-TRIBUTE-COUNT",
+      "rowIds": [
+        "B07.TributeCounts"
+      ],
+      "owner": "T94",
+      "status": "open",
+      "reproduction": "青眼の白龍（CID 4007、レベル 8）を手札から攻撃表示で出す method normal、materials [] の procedure を applyNode します。確定は成功して判定も付かず、同じ枚数を composer に渡すと tribute-count です。レベル 5・6 と 7 以上のアドバンスセットにも同じ直接経路があります。",
+      "expected": "レベル 8 の普通の通常召喚・セットには 2 体を要求します。通常の全レベル帯で、直接の入力と composer のリリース数が一致します。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4007"
+      ]
+    },
+    {
+      "id": "F-BASIC-BARBAROS",
+      "rowIds": [
+        "B07.PrintedAlternative"
+      ],
+      "owner": "T94",
+      "status": "open",
+      "reproduction": "先攻 main1・通常召喚残り 1 の盤面で、神獣王バルバロス（CID 7346、レベル 8）を手札に置きます。commitBareProcedure で通常召喚またはモンスターのセットに materials [] を指定すると、いずれも tribute-count です。別の同条件の盤面では自分がコントロールする通常モンスター 3 体をメイン枠 0〜2 に置きます。その 3 体を墓地に送り空き枠 3 に裏側守備で出す method normal の procedure を applyNode すると成功します。同じ素材の表側攻撃表示の召喚は対照として合法です。",
+      "expected": "0 体の方法を表側召喚・裏側守備セットで選べます。3 体の方法は表側の召喚に限り、その方法でのセットを拒否します。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=7346",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=7346&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-BASIC-SET-POSITION",
+      "rowIds": [
+        "B07.SetPosition"
+      ],
+      "owner": "T94",
+      "status": "open",
+      "reproduction": "先攻 main1・通常召喚残り 1・自分の枠 0 が空の盤面で、レベル 4 の下級（試験 CID 90001）を手札から出します。method normal、materials []、face down・position defense を対照とし、同じ手順の position だけを attack に変えて applyNode を呼ぶと、どちらも成功します。composer の monsterSet は裏側守備表示で記録します。",
+      "expected": "モンスターの通常セットは裏側守備表示です。定義による例外がある場合を除き、直接の入力での裏側攻撃表示を拒否します。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ]
+    },
+    {
+      "id": "F-BASIC-FLIP",
+      "rowIds": [
+        "B07.FlipSummon",
+        "B08.EnteredThisTurn"
+      ],
+      "owner": "T94",
+      "status": "open",
+      "reproduction": "準備盤面「前のターンにセットした下級」では、CID 90001 を自分の枠 0 に裏側守備、setTurn 1、通常召喚残り 1 とし、自分の turn 3・main1 から開始します。entryMethods に反転召喚はなく、summon は場を出発点にできません。汎用 move(place, rule) は表側攻撃表示にできますが、同じ盤面を turn 1 にしても成功し、反転召喚の記録になりません。",
+      "expected": "ターン 3 の盤面では反転召喚を入力・確定でき、通常召喚残り 1 のまま反転召喚成功を記録します。セット直後のターン 1 の盤面は例外がなければ拒否します。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=12426&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-BASIC-NEGATED-SUMMON",
+      "rowIds": [
+        "B07.NegatedAttempt"
+      ],
+      "owner": "T94",
+      "status": "open",
+      "reproduction": "通常召喚を記録すると applySummon が成功盤面を作って通常召喚回数を減らし、そのまま afterProcedure が開きます。神の宣告で召喚成功前に無効にする記録順と、失敗後の消費を表す入口がありません。",
+      "expected": "神の宣告等で召喚が無効でも通常召喚回数を 1 回使い、召喚成功のイベントは発生しません。次の通常召喚は通常の枠ではできません。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=6402&request_locale=ja",
+        "https://www.yugioh-card.com/japan/revision/"
+      ]
+    },
+    {
+      "id": "F-BASIC-TRIBUTE-HISTORY",
+      "rowIds": [
+        "B07.TributeHistory",
+        "B07.TributeIdentity"
+      ],
+      "owner": "T94",
+      "status": "open",
+      "reproduction": "Q&A 11352 の条件で、モンスターだけをリリースした真竜剣皇マスターＰの表側召喚後の裏側化・一時除外と、アドバンスセット後の表側化を比較します。applySummon の材料は履歴ノードには残りますが、GameState には召喚方法やリリース情報として照合する事実がありません。",
+      "expected": "アドバンス召喚済みの扱いを保ちます。表側召喚後の裏側化・一時除外は特定リリース履歴を失い、アドバンスセットからの表側化では履歴を保ちます。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=11352&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-BASIC-VOLUNTARY-POSITION",
+      "rowIds": [
+        "B08",
+        "B08.EnteredThisTurn",
+        "B08.EffectChange",
+        "B08.TemporaryBanishReset"
+      ],
+      "owner": "T94",
+      "status": "open",
+      "reproduction": "準備盤面 A は自分のターン 3・main1、枠 0 に前の自分のターンからいるレベル 4 の表側攻撃表示モンスター 1 体。応答窓なしで move（place, rule）を攻撃から表側守備へ行い、双方のパス後に同じ登場を攻撃に戻します。両方成功して回数制約がありません。準備盤面 B は A と同じですが、先にカードの効果で表側守備にします（move、place、cause effect）。応答窓が閉じてから自発的に攻撃表示へ変え、続けて再び自発的に守備表示へ変えます。最初の自発的変更だけが可能であるべきですが、composer に手順がなく、直接の移動はどちらも成功します。準備盤面 C は A の最初の自発的変更後です。Q&A 24069 の亜空間物質回送装置と同様に、同じ個体を表側除外し（move、banish、effect）、同じ効果処理で新しい occurrenceId の枠 0 に表側守備で戻します（move、return、effect）。チェーンと応答窓が閉じた後、表側攻撃への自発的変更を試します。帰還前は二度目の変更が不可、帰還後は可能であるべきですが、直接の移動は両方通り、composer はどちらにも自発的変更を提示しません。",
+      "expected": "自分のメインフェイズに 1 回だけ変更できます。そのターンに普通に場に出たカードは不可です。効果で変更してもその枠を使わず、一時除外から戻ればそのターンの使用済み制限をリセットします。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=12426&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24069&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-BASIC-LINK-DEFENSE",
+      "rowIds": [
+        "B08.Link"
+      ],
+      "owner": "T99",
+      "status": "open",
+      "reproduction": "素材がある準備盤面で、エクストラのリンクモンスターを空のエクストラモンスターゾーンへ position defense で出す方法 link の手を applyNode すると成功します。composer の通常のリンク手順は link-position で拒否します。位置変更の汎用 move にもリンク分類の判定はありません。",
+      "expected": "出所や移動理由にかかわらずリンクモンスターを守備表示にできません。一時除外から戻る場合も同じです。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24069&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-BASIC-STATS-RESET",
+      "rowIds": [
+        "B08.StatContinuity"
+      ],
+      "owner": "T103",
+      "status": "open",
+      "reproduction": "ブリリアント・フュージョンで攻守が変化した表側モンスターを、表側守備・裏側守備・一時除外へ別々に動かす場合を比べます。カードの効果で変わった攻守やレベルの状態がないため、各動作の後の適用可否を区別できません。",
+      "expected": "条件を保つ表側の変更では適用を維持し、裏側守備表示またはモンスターゾーンからの離脱では該当する攻守・レベルの変更を解除します。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15526&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=14100&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-BASIC-TRIBUTE-CONTROL",
+      "rowIds": [
+        "B05.ReleaseSet",
+        "B07.TributeCounts"
+      ],
+      "owner": "T94",
+      "status": "open",
+      "reproduction": "自分の先攻 main1、通常召喚残り 1。自分の手札にレベル 5 の上級（試験 CID 90006）があり、自分が持ち主の下級（試験 CID 90001）が相手のメイン枠 0 に裏側守備表示で存在します。下級だけを持ち主である自分の墓地に送るリリースとして、自分の空のメイン枠 0 に上級を通常召喚します。commitBareProcedure は material-source を返しますが、同じ手順を評価器 7 の applyNode に渡すと判定を付けずに確定します。下級のコントローラーを自分にした対照では手順が成立します。",
+      "expected": "普通のアドバンス召喚では、持ち主が自分でも相手がコントロールするモンスターをリリースに使えません。このケースは状態を変えずに拒否します。カードが相手のモンスターのリリースを許可する場合はその指定に従います。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=12148&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=22685&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-BASIC-UNBOUND-FIELD-MOVE",
+      "rowIds": [
+        "B04.PendulumZones",
+        "B01.ExtraGrowth"
+      ],
+      "owner": "T94",
+      "status": "open",
+      "reproduction": "先攻 main1 の開いた状態で、(1) 自分の手札の P モンスター（試験 CID 90008）を自分の魔法＆罠枠 0 に face up、position pendulum で置く move（place, effect）、(2) 自分の場の表側 P モンスターを表側ＥＸデッキへ移す move（destroy, effect）を、別々の自動 procedure の唯一の操作にします。いずれもカード発動・チェーン・効果参照・プレイヤーによる効果の記述を付けずに評価器 7 の applyNode を呼ぶと成功します。",
+      "expected": "Ｐゾーンへの配置にはＰモンスターカードの発動かそれを指示する効果、破壊には破壊を指示する効果か適用できる規則が必要です。これらの無根拠な自動手順は確定前に拒否し、盤面を変えません。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ]
+    }
+  ]
 }
