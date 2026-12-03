@@ -3719,171 +3719,1261 @@
       "id": "P01",
       "kind": "rule",
       "ruleId": "P01",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p01",
+        "src/core/operations/applyOperations.ts#applyOperation",
+        "src/moves/draftActions.ts#buildSelected"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=6707&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=13720&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=11262&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=18191"
+      ],
+      "expected": "X 素材を取り除く場合、次元の裂け目だけなら墓地、マクロコスモス又はクシャトリラ・アライズハートの置換が適用されるなら表側で除外します。",
+      "tests": []
+    },
+    {
+      "id": "P01.Equip",
+      "kind": "rule",
+      "ruleId": "P01",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p01",
+        "src/core/operations/moveRules.ts#checkMoveRules",
+        "src/moves/draftActions.ts#buildSelected"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=11841&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=9105&request_locale=ja"
+      ],
+      "expected": "装備魔法扱いのホーネットと装備魔法扱いのユニオンを墓地に送る指定の発動コストは、次元の裂け目の下で払えます。マクロコスモスの適用中は払えず、発動は「条件を満たさない」です。",
+      "tests": []
+    },
+    {
+      "id": "P01.TreatmentAndPriority",
+      "kind": "rule",
+      "ruleId": "P01",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p01",
+        "src/core/operations/moveRules.ts#checkMoveRules",
+        "src/core/judgment/checkSelector.ts#checkSelector"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=6707&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23815&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=13720&request_locale=ja"
+      ],
+      "expected": "移動の直前の扱いを参照します。P ゾーンの P モンスターは次元の裂け目だけなら表側 EX デッキに加わり、マクロコスモスが適用されるなら除外します。墓地に到達した元 X 素材の種類は墓地で照合します。",
+      "tests": []
+    },
+    {
+      "id": "P01.Overdelay",
+      "kind": "rule",
+      "ruleId": "P01",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p01",
+        "src/core/operations/applyOperations.ts#applyOperation",
+        "src/moves/clauseDraft.ts#walkClause"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=13720&request_locale=ja"
+      ],
+      "expected": "マクロコスモス適用中にもエクシーズ・オーバーディレイで素材をすべて取り除き、X モンスターを持ち主の EX デッキへ戻します。除外された素材はその処理で特殊召喚しません。",
       "tests": []
     },
     {
       "id": "P02",
       "kind": "rule",
       "ruleId": "P02",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p02",
+        "src/core/operations/relocateCard.ts#relocateCard",
+        "src/core/state/gameState.ts#GameState",
+        "src/moves/triggerDraft.ts"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17730&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=19389&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=11262&request_locale=ja"
+      ],
+      "expected": "場のモンスターを X 素材にする移動は「フィールドを離れた」に該当しません。素材が墓地・除外へ移るときはその行き先の条件だけを照合し、場からの移動条件は満たしません。",
+      "tests": []
+    },
+    {
+      "id": "P02.FogBlade",
+      "kind": "rule",
+      "ruleId": "P02",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p02",
+        "src/core/state/gameState.ts#GameState",
+        "src/core/operations/relocateCard.ts#relocateCard"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17730&request_locale=ja"
+      ],
+      "expected": "幻影霧剣の対象が X 素材になる場合、場を離れたことを理由とする幻影霧剣の自壊は行いません。",
       "tests": []
     },
     {
       "id": "P04",
       "kind": "rule",
       "ruleId": "P04",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p04",
+        "src/core/operations/moveRules.ts#checkMoveRules",
+        "src/moves/draftActions.ts#buildSelected",
+        "src/core/operations/relocateCard.ts#relocateCard"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23815&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15648&request_locale=ja"
+      ],
+      "expected": "「墓地へ送る」と行き先を指定する発動コストは、墓地に到着できなければ支払えません。",
+      "tests": []
+    },
+    {
+      "id": "P04.ExactDiscard",
+      "kind": "rule",
+      "ruleId": "P04",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p04",
+        "src/core/operations/moveRules.ts#checkMoveRules",
+        "src/moves/draftActions.ts#buildSelected"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23815&request_locale=ja"
+      ],
+      "expected": "「墓地へ捨てる」と行き先を指定するコストは、墓地に到着できなければ支払えません。単に捨てる指定なら適用中の除外置換の下でも支払えます。",
+      "tests": []
+    },
+    {
+      "id": "P04.DiscardReplacement",
+      "kind": "rule",
+      "ruleId": "P04",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p04",
+        "src/core/operations/moveRules.ts#checkMoveRules",
+        "src/moves/draftActions.ts#buildSelected"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23815&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15648&request_locale=ja"
+      ],
+      "expected": "置換が適用される「捨てる」コストは表側で除外します。置換の発生元が場に出る前に支払ったコストは墓地に残ります。",
       "tests": []
     },
     {
       "id": "P05",
       "kind": "rule",
       "ruleId": "P05",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p05",
+        "src/core/operations/moveRules.ts#checkMoveRules",
+        "src/moves/draftActions.ts#buildSelected",
+        "src/core/operations/relocateCard.ts#relocateCard"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=184&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20593&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=10470&request_locale=ja"
+      ],
+      "expected": "トークンを墓地へ送る又は手札へ戻す指定の発動コストは払えず、そのトークンしか候補がなければ発動は「条件を満たさない」です。",
+      "tests": []
+    },
+    {
+      "id": "P05.Release",
+      "kind": "rule",
+      "ruleId": "P05",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p05",
+        "src/core/operations/moveRules.ts#checkMoveRules",
+        "src/core/operations/relocateCard.ts#relocateCard",
+        "src/moves/draftActions.ts#buildSelected"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=21460&request_locale=ja",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "リリースが許されるトークンはリリース指定のコストに使え、領域移動の代わりに消滅します。",
+      "tests": []
+    },
+    {
+      "id": "P05.ReleaseRestriction",
+      "kind": "rule",
+      "ruleId": "P05",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p05",
+        "src/core/operations/moveRules.ts#checkMoveRules",
+        "src/core/operations/restrictions.ts#checkRestrictions",
+        "src/moves/draftActions.ts#buildSelected"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=8507&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=10758&request_locale=ja"
+      ],
+      "expected": "アドバンス召喚以外のためにリリースできないソウルトークンは、幻獣機サーバルホークの発動コストには使えません。",
+      "tests": []
+    },
+    {
+      "id": "P05.FaceDownBanish",
+      "kind": "rule",
+      "ruleId": "P05",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p05",
+        "src/core/operations/relocateCard.ts#relocateCard",
+        "src/core/operations/moveRules.ts#checkMoveRules",
+        "src/core/history/bindClauses.ts#checkTiming",
+        "src/moves/draftActions.ts#applyDraftAction"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17263&request_locale=ja"
+      ],
+      "expected": "必須の裏側除外に必要な枚数の非トークンがなければ、任意効果の発動は「条件を満たさない」です。必要な枚数があり、他の条件を満たせば「合法」ですが、トークンを選んで裏側除外する処理は「ルール上不可能」です。",
+      "tests": []
+    },
+    {
+      "id": "P05.EvenlyMatched",
+      "kind": "rule",
+      "ruleId": "P05",
+      "scope": "unreachable",
+      "reason": "拮抗勝負の裁定はバトルフェイズ終了時の発動と解決です。先攻メインフェイズ 1 の入力にこの時点はありません。",
+      "locations": [
+        "../OCG Rules/02-principles.md#p05",
+        "src/core/history/bindClauses.ts#checkTiming",
+        "src/moves/draftActions.ts#buildSelected"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17263&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=12740&request_locale=ja"
+      ],
       "tests": []
     },
     {
       "id": "P06",
       "kind": "rule",
       "ruleId": "P06",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p06",
+        "src/core/operations/applySummon.ts#applySummon",
+        "src/core/judgment/checkSelector.ts#checkSelector",
+        "src/moves/draftActions.ts#buildSelected"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=18135&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23364&request_locale=ja"
+      ],
+      "expected": "融合効果が指定する場所にある適格な自分の裏側守備表示のモンスターは融合素材にできます。",
       "tests": []
+    },
+    {
+      "id": "P06.BanishedMonster",
+      "kind": "rule",
+      "ruleId": "P06",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p06",
+        "src/core/judgment/checkSelector.ts#checkSelector",
+        "src/core/operations/applySummon.ts#applySummon",
+        "src/moves/draftActions.ts#buildSelected"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23364&request_locale=ja"
+      ],
+      "expected": "ミュートリアスの産声の「除外されているモンスター」には、裏側表示で除外されているカードを選べません。",
+      "tests": []
+    },
+    {
+      "id": "P06.BanishedCard",
+      "kind": "rule",
+      "ruleId": "P06",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p06",
+        "src/core/judgment/checkSelector.ts#checkSelector",
+        "src/core/operations/relocateCard.ts#relocateCard",
+        "src/moves/draftActions.ts#buildSelected"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=6075&request_locale=ja"
+      ],
+      "expected": "ネクロフェイスの召喚時には、裏側表示で除外されているカードも含めて、除外されているカードを持ち主のデッキに戻します。",
+      "tests": []
+    },
+    {
+      "id": "P06.BanishedCardSingle",
+      "kind": "rule",
+      "ruleId": "P06",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p06",
+        "src/core/judgment/checkSelector.ts#checkSelector",
+        "src/core/operations/relocateCard.ts#relocateCard",
+        "src/moves/draftActions.ts#buildSelected"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12195&request_locale=ja"
+      ],
+      "expected": "バージェストマ・レアンコイリアは、単に「除外されているカード」として裏側のカードを対象にでき、持ち主の公開の墓地へ戻します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/processingPrinciples.test.ts",
+          "title": "[P06.BanishedCardSingle] returns a face-down banished card to its owner’s public graveyard"
+        }
+      ]
     },
     {
       "id": "P07",
       "kind": "rule",
       "ruleId": "P07",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p07",
+        "src/core/history/advanceLifecycle.ts#classifyLinkResolution",
+        "src/core/operations/relocateCard.ts#relocateCard",
+        "src/moves/clauseDraft.ts#walkClause"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=8398&request_locale=ja"
+      ],
+      "expected": "フィールドで無効化されたモンスターが自身をリリースしてその場で発動した効果は解決時に無効になります。同じ個体が墓地で新たに発動した効果には及びません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/processingPrinciples.test.ts",
+          "title": "[P07] negates a field effect after its self-release cost and permits a new graveyard effect"
+        }
+      ]
+    },
+    {
+      "id": "P07.FaceDownReset",
+      "kind": "rule",
+      "ruleId": "P07",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p07",
+        "src/core/operations/relocateCard.ts#relocateCard",
+        "src/core/history/advanceLifecycle.ts#classifyLinkResolution"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=12385&request_locale=ja"
+      ],
+      "expected": "無限泡影・エフェクト・ヴェーラーのような適用済みの無効は、表側のまま表示形式を変えただけでは残り、裏側守備表示になると終了します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/processingPrinciples.test.ts",
+          "title": "[P07.FaceDownReset] clears lingering negation only on the change to face-down defense"
+        }
+      ]
+    },
+    {
+      "id": "P07.TargetAtResolution",
+      "kind": "rule",
+      "ruleId": "P07",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p07",
+        "src/core/operations/relocateCard.ts#relocateCard",
+        "src/core/history/advanceLifecycle.ts#classifyLinkResolution"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=8933&request_locale=ja"
+      ],
+      "expected": "エフェクト・ヴェーラーの無効をこれから適用するには、解決時に対象が相手の場に表側で残っている必要があります。",
+      "tests": []
+    },
+    {
+      "id": "P07.ContinuousNegation",
+      "kind": "rule",
+      "ruleId": "P07",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p07",
+        "src/core/operations/restrictions.ts#checkRestrictions",
+        "src/core/history/advanceLifecycle.ts#classifyLinkResolution",
+        "src/core/state/gameState.ts#GameState"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=8398&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15597&request_locale=ja"
+      ],
+      "expected": "あらかじめ適用した対象への無効と、フィールドの表側存在中だけ無効にする永続効果は別の適用範囲です。",
       "tests": []
     },
     {
       "id": "P08",
       "kind": "rule",
       "ruleId": "P08",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p08",
+        "src/core/history/responseBinding.ts#matchesPresence",
+        "src/moves/clauseDraft.ts#walkClause",
+        "src/core/history/advanceLifecycle.ts#classifyLinkResolution"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=5385&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=14056&request_locale=ja"
+      ],
+      "expected": "表側で残ることが必要な永続魔法・永続罠のカード発動時の処理は、解決前に自身が破壊されると適用しません。破壊だけでは発動無効になりません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/processingPrinciples.test.ts",
+          "title": "[P08] a removed Continuous spell resolves without its presence-dependent operation"
+        },
+        {
+          "file": "test/rulesLedger/processingPrinciples.test.ts",
+          "title": "[P08] a removed Continuous trap resolves without its presence-dependent operation"
+        }
+      ]
+    },
+    {
+      "id": "P08.GraveTrigger",
+      "kind": "rule",
+      "ruleId": "P08",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p08",
+        "src/core/state/gameState.ts#GameState",
+        "src/moves/triggerDraft.ts"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=14056&request_locale=ja"
+      ],
+      "expected": "表側の炎虎梁山爆が相手の効果で墓地へ送られた場合、解決中には割り込まず、チェーン終了後に別の効果が発動します。",
       "tests": []
     },
     {
       "id": "P09",
       "kind": "rule",
       "ruleId": "P09",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p09",
+        "src/core/history/usageRules.ts#applyUsageRules",
+        "src/moves/clauseDraft.ts#walkClause"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17377&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=22010&request_locale=ja"
+      ],
+      "expected": "「使用」1 回は発動無効・効果無効のいずれでも消費します。「発動」1 回は発動そのものが無効なら再使用でき、効果無効なら消費します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/processingPrinciples.test.ts",
+          "title": "[P09] counts use after activation negation and after effect negation"
+        },
+        {
+          "file": "test/rulesLedger/processingPrinciples.test.ts",
+          "title": "[P09] counts successfulActivation after activation negation and after effect negation"
+        }
+      ]
+    },
+    {
+      "id": "P09.SharedTrapLimit",
+      "kind": "rule",
+      "ruleId": "P09",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p09",
+        "src/core/history/usageRules.ts#applyUsageRules",
+        "src/core/operations/restrictions.ts#checkRestrictions"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=22010&request_locale=ja"
+      ],
+      "expected": "トラップトリック適用後、発動を無効にされた罠は残りの 1 回を消費せず、効果だけが無効なら別の罠を発動できません。",
       "tests": []
     },
     {
       "id": "P10",
       "kind": "rule",
       "ruleId": "P10",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p10",
+        "src/core/operations/applySummon.ts#applySummon",
+        "src/core/state/gameState.ts#GameState",
+        "src/moves/draftActions.ts#buildSelected"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23995&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23799&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15409&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15418&request_locale=ja"
+      ],
+      "expected": "墓地・除外・表側 EX にある通常召喚できないモンスターは、正規の特殊召喚の履歴がなければ、召喚条件を無視しても正規以外の方法では特殊召喚できません。",
+      "tests": []
+    },
+    {
+      "id": "P10.HiddenReset",
+      "kind": "rule",
+      "ruleId": "P10",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p10",
+        "src/core/operations/relocateCard.ts#relocateCard",
+        "src/core/operations/applySummon.ts#applySummon",
+        "src/core/state/gameState.ts#GameState"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=18530&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24358&request_locale=ja"
+      ],
+      "expected": "正規召喚を経た個体でも、手札・メインデッキ・裏側 EX を経て直接墓地へ送られた時は、以前の召喚履歴を使えません。",
+      "tests": []
+    },
+    {
+      "id": "P10.NormalSummonable",
+      "kind": "rule",
+      "ruleId": "P10",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p10",
+        "src/core/operations/applySummon.ts#applySummon",
+        "src/moves/draftActions.ts#buildSelected"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23995&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23799&request_locale=ja"
+      ],
+      "expected": "幻魔の扉は召喚条件を無視して古代の機械巨人を初出しできます。未正規の融合モンスターには適用できません。",
+      "tests": []
+    },
+    {
+      "id": "P10.PendulumFaceUp",
+      "kind": "rule",
+      "ruleId": "P10",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p10",
+        "src/core/operations/applySummon.ts#applySummon",
+        "src/core/state/gameState.ts#GameState",
+        "src/moves/draftActions.ts#buildSelected"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15418&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23337&request_locale=ja"
+      ],
+      "expected": "正規 X 召喚後に表側 EX に加わった覇王黒竜オッドアイズ・リベリオン・ドラゴンはスケール等を満たせば P 召喚できます。エクシーズ・シフトで出した後ではできません。",
+      "tests": []
+    },
+    {
+      "id": "P10.PositionAndBanish",
+      "kind": "rule",
+      "ruleId": "P10",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p10",
+        "src/core/operations/relocateCard.ts#relocateCard",
+        "src/core/state/gameState.ts#GameState",
+        "src/core/operations/applySummon.ts#applySummon"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24358&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=16743&request_locale=ja"
+      ],
+      "expected": "裏側守備を経ることと一時除外から戻ることだけでは、古代の機械超巨人の融合召喚の履歴を失いません。EX デッキから特殊召喚された扱いは前者で失い、後者で維持します。",
+      "tests": []
+    },
+    {
+      "id": "P10.MaterialBenefitReset",
+      "kind": "rule",
+      "ruleId": "P10",
+      "scope": "unreachable",
+      "reason": "古代の機械超巨人②の複数回攻撃を実行する入口は先攻メインフェイズ 1 にありません。融合召喚の履歴と EX 由来の扱いは P10.PositionAndBanish に記録します。",
+      "locations": [
+        "../OCG Rules/02-principles.md#p10",
+        "src/core/state/gameState.ts#GameState",
+        "src/core/operations/relocateCard.ts#relocateCard"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24358&request_locale=ja"
+      ],
+      "tests": []
+    },
+    {
+      "id": "P10.MaterialEffectAfterReset",
+      "kind": "rule",
+      "ruleId": "P10",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p10",
+        "src/core/state/gameState.ts#GameState",
+        "src/core/operations/relocateCard.ts#relocateCard",
+        "src/core/history/bindClauses.ts#checkTiming",
+        "src/moves/effectCandidates.ts#listDraftEffects"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24358&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=14952"
+      ],
+      "expected": "自身を特定のカードで融合召喚したことを条件に適用又は発動する効果は、裏側守備表示を経て表側へ戻った後も、一時的に除外されて戻った後も適用又は発動できません。融合召喚された扱い自体は両方で維持します。",
+      "tests": []
+    },
+    {
+      "id": "P10.FaceDownBanishRoute",
+      "kind": "rule",
+      "ruleId": "P10",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p10",
+        "src/core/state/gameState.ts#GameState",
+        "src/core/operations/relocateCard.ts#relocateCard",
+        "src/core/operations/applySummon.ts#applySummon"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=18530&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24358&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12195&request_locale=ja"
+      ],
+      "expected": "裏側除外を経て別の効果で墓地へ戻った場合は、手札・デッキに戻った場合の扱いを根拠に蘇生の可否を決めません。この経路の正規召喚の履歴の扱いは確認を要します。",
+      "tests": []
+    },
+    {
+      "id": "P10.NegatedLaterAttempt",
+      "kind": "rule",
+      "ruleId": "P10",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p10",
+        "src/core/operations/applySummon.ts#applySummon",
+        "src/core/history/advanceLifecycle.ts#advanceLifecycle",
+        "src/core/state/gameState.ts#GameState"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=9124&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23337&request_locale=ja"
+      ],
+      "expected": "正規召喚済みカオス・ソーサラーは反転召喚を無効にされ墓地に送られても蘇生可能です。正規 X 召喚済み覇王黒竜は表側 EX からの P 召喚を無効にされ墓地に送られた場合は蘇生できません。",
+      "tests": []
+    },
+    {
+      "id": "P10.PlayerProhibition",
+      "kind": "rule",
+      "ruleId": "P10",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p10",
+        "src/core/operations/applySummon.ts#applySummon",
+        "src/core/operations/restrictions.ts#checkRestrictions",
+        "src/moves/draftActions.ts#buildSelected"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "召喚条件を無視する効果でも、プレイヤーに適用中の特殊召喚禁止は解除しません。",
       "tests": []
     },
     {
       "id": "P11",
       "kind": "rule",
       "ruleId": "P11",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p11",
+        "src/core/operations/applySummon.ts#applySummon",
+        "src/core/operations/restrictions.ts#checkRestrictions",
+        "src/moves/draftActions.ts#buildSelected"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=298&request_locale=ja"
+      ],
+      "expected": "海亀壊獣ガメシエル自身の特殊召喚手順でなら、カードの効果を受けない相手モンスターをリリースできます。別途リリースを禁ずる制約がある場合は照合します。",
+      "tests": []
+    },
+    {
+      "id": "P11.FusionImmunity",
+      "kind": "rule",
+      "ruleId": "P11",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p11",
+        "src/core/operations/restrictions.ts#checkRestrictions",
+        "src/core/history/bindClauses.ts#checkTiming",
+        "src/moves/draftActions.ts#buildSelected",
+        "src/core/operations/applySummon.ts#applySummon"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23510&request_locale=ja"
+      ],
+      "expected": "超融合とアルバスの落胤の融合効果では、その効果を受けないモンスターを素材にできず、ほかに適格な組がなければ発動は「条件を満たさない」です。",
       "tests": []
     },
     {
       "id": "P12",
       "kind": "rule",
       "ruleId": "P12",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p12",
+        "src/core/history/advanceLifecycle.ts#advanceLifecycle",
+        "src/core/operations/applySummon.ts#applySummon",
+        "src/moves/draftActions.ts#buildSelected"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24054&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=6283&request_locale=ja"
+      ],
+      "expected": "効果の処理直後に召喚する効果がチェーン 1 で解決すれば召喚の成功前に応答できます。チェーン 2 以降の解決の直後では応答できません。",
       "tests": []
+    },
+    {
+      "id": "P12.InsideFusion",
+      "kind": "rule",
+      "ruleId": "P12",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p12",
+        "src/core/history/advanceLifecycle.ts#advanceLifecycle",
+        "src/core/operations/applySummon.ts#applySummon",
+        "src/moves/draftActions.ts#buildSelected"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=6283&request_locale=ja"
+      ],
+      "expected": "融合魔法の発動自体には応答できます。その魔法の解決に含まれる融合召喚の成功前には、チェーン 1 でも別途召喚無効を発動できません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/processingPrinciples.test.ts",
+          "title": "[P12.InsideFusion] distinguishes an activation response from a summon within the resolving effect"
+        }
+      ]
     },
     {
       "id": "P13",
       "kind": "rule",
       "ruleId": "P13",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p13",
+        "src/core/history/advanceLifecycle.ts#advanceLifecycle",
+        "src/moves/triggerDraft.ts",
+        "src/core/state/gameState.ts#GameState"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=16820&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24006&request_locale=ja"
+      ],
+      "expected": "手札で発動可能な自身を特殊召喚する任意誘発はプレイヤーごとに同一チェーンに一つです。手札・墓地の両方で発動できる効果は墓地で発動した場合も数えます。",
+      "tests": []
+    },
+    {
+      "id": "P13.Exceptions",
+      "kind": "rule",
+      "ruleId": "P13",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p13",
+        "src/core/history/advanceLifecycle.ts#advanceLifecycle",
+        "src/moves/triggerDraft.ts",
+        "src/core/state/gameState.ts#GameState"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=7530&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23813&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=16820&request_locale=ja"
+      ],
+      "expected": "強制誘発はこの任意誘発の回数制限を受けません。ＰＳＹフレームギアの誘発即時効果にもこの制限を適用せず、それぞれのカード自身の条件・制限を照合します。",
       "tests": []
     },
     {
       "id": "P14",
       "kind": "rule",
       "ruleId": "P14",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p14",
+        "src/core/history/activationTargets.ts#checkActivationTargets",
+        "src/core/history/bindActions.ts#checkQuantity",
+        "src/moves/clauseDraft.ts#walkClause"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=5908&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23332&request_locale=ja"
+      ],
+      "expected": "サルベージとドラゴンメイドのお片付けは対象の一方が解決前に失われても、残った対象には処理します。",
+      "tests": []
+    },
+    {
+      "id": "P14.AllTargets",
+      "kind": "rule",
+      "ruleId": "P14",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p14",
+        "src/core/history/activationTargets.ts#checkActivationTargets",
+        "src/core/history/bindActions.ts#checkQuantity",
+        "src/moves/clauseDraft.ts#walkClause"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=9747&request_locale=ja"
+      ],
+      "expected": "ナチュル・マロンは対象の 2 体のうちどちらかが墓地から失われれば、残ったカードもデッキに戻さず、ドローもしません。",
       "tests": []
     },
     {
       "id": "P15",
       "kind": "rule",
       "ruleId": "P15",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p15",
+        "src/moves/clauseDraft.ts#walkClause",
+        "src/core/history/bindActions.ts#checkQuantity",
+        "src/core/history/responseBinding.ts#matchesPresence"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=17183&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=17741&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=9747&request_locale=ja"
+      ],
+      "expected": "後段の条件に前段の成功が指定されている場合は、成功したときだけ後段を行います。蘇りし天空神①では特殊召喚できた場合に双方が手札 6 枚までドローする処理は必須です。",
+      "tests": []
+    },
+    {
+      "id": "P15.OptionalTail",
+      "kind": "rule",
+      "ruleId": "P15",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p15",
+        "src/moves/clauseDraft.ts#walkClause",
+        "src/core/history/bindActions.ts#checkQuantity"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=17183&request_locale=ja"
+      ],
+      "expected": "前段の成功を条件とする任意の後段は選択できます。辞退しても前段は残り、前段が失敗したと記録されているときに後段だけを適用できません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/processingPrinciples.test.ts",
+          "title": "[P15.OptionalTail] keeps an earlier successful operation when a dependent optional operation is declined"
+        }
+      ]
+    },
+    {
+      "id": "P15.Atomic",
+      "kind": "rule",
+      "ruleId": "P15",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p15",
+        "src/core/history/advanceLifecycle.ts#advanceLifecycle",
+        "src/core/history/bindActions.ts#checkQuantity",
+        "src/moves/clauseDraft.ts#walkClause"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "同じ効果の二つの必須処理を一つのリンクで解決し、その間に別の発動を差し込めません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/processingPrinciples.test.ts",
+          "title": "[P15.Atomic] refuses a new activation between resolution operations"
+        }
+      ]
+    },
+    {
+      "id": "P15.Simultaneous",
+      "kind": "rule",
+      "ruleId": "P15",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p15",
+        "src/core/state/gameState.ts#GameState",
+        "src/moves/triggerDraft.ts",
+        "src/core/history/advanceLifecycle.ts#advanceLifecycle"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=17183&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=17741&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=6542&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22687&request_locale=ja"
+      ],
+      "expected": "前段・後段を同時扱いにするかは定義に従います。蘇りし天空神と烙印追放の各前後段は別、地獄の暴走召喚の双方の召喚は同時、亜空間バトルの各回の比較に伴う処理は同時で 3 回は順に行います。",
       "tests": []
     },
     {
       "id": "P16",
       "kind": "rule",
       "ruleId": "P16",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p16",
+        "src/core/history/declarationRules.ts#checkDeclaredName",
+        "src/core/judgment/checkSelector.ts#checkSelector",
+        "src/moves/draftQuestions.ts#pickCardName"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=277&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=5387&request_locale=ja"
+      ],
+      "expected": "抹殺の指名者で「海」を宣言し、元々のカード名が「海」のいずれかを照合できます。伝説の都 アトランティス、忘却の都 レミューリア、幻煌の都 パシフィス、深海の都 マガラニカという表示名では宣言できません。",
+      "tests": []
+    },
+    {
+      "id": "P16.CopyLimit",
+      "kind": "rule",
+      "ruleId": "P16",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p16",
+        "src/deck/validateDeckDraft.ts#checkNamedEntries",
+        "src/deck/convertDeckDraft.ts#convertDeckDraft",
+        "src/core/deck/decodeDeck.ts#decodeDeckVersion"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=277&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=5239&request_locale=ja",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "ルール上の同名は登録時にメイン・EX・サイドを通じて枚数を合算します。ハーピィ・レディ 2 枚とハーピィ・レディ・ＳＢ 2 枚は 4 枚なので登録できません。",
+      "tests": []
+    },
+    {
+      "id": "P16.EffectiveName",
+      "kind": "rule",
+      "ruleId": "P16",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p16",
+        "src/core/judgment/checkSelector.ts#checkSelector",
+        "src/core/history/declarationRules.ts#checkDeclaredName",
+        "src/core/state/gameState.ts#GameState"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=277&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=5387&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=5239&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=10516"
+      ],
+      "expected": "領域によって変わる名前や、別名としても扱う指定を、その効果が照合する名前の種類と領域ごとに区別します。",
       "tests": []
     },
     {
       "id": "P17",
       "kind": "rule",
       "ruleId": "P17",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p17",
+        "src/core/history/bindClauses.ts#checkTiming",
+        "src/core/operations/restrictions.ts#checkRestrictions",
+        "src/moves/draftActions.ts#buildSelected"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=12854&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15790&request_locale=ja"
+      ],
+      "expected": "ドロール＆ロックバード適用中、手札抹殺は発動できません。ライトロード・セイント ミネルバ①は発動して上から 3 枚を墓地に送り、該当カードがあってもドローしません。",
+      "tests": []
+    },
+    {
+      "id": "P17.AddProhibition",
+      "kind": "rule",
+      "ruleId": "P17",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p17",
+        "src/core/history/bindClauses.ts#checkTiming",
+        "src/core/operations/restrictions.ts#checkRestrictions",
+        "src/moves/draftActions.ts#buildSelected",
+        "src/core/operations/takeDeckTop.ts#takeOne"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17846&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=14395&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=13614&request_locale=ja"
+      ],
+      "expected": "ライオウの適用中、森羅の姫芽宮①は発動できず、閃刀空域－エリアゼロ①は発動できます。エヴォルド・エルギネルの効果は発動し、1 枚ドローします。その後の手札の恐竜族をデッキに戻して「エヴォルド」を手札に加える一連の処理は行いません。",
+      "tests": []
+    },
+    {
+      "id": "P17.BranchingEffects",
+      "kind": "rule",
+      "ruleId": "P17",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p17",
+        "src/core/history/bindClauses.ts#checkTiming",
+        "src/core/operations/restrictions.ts#checkRestrictions",
+        "src/moves/clauseDraft.ts#walkClause"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24259&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24262&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24401&request_locale=ja"
+      ],
+      "expected": "自分のデッキに攻撃力が「？」以外のモンスターが 1 体以上いて、相手にデッキが 1 枚以上ある場合、ドロール＆ロックバード適用中でも亜空間バトルを発動できます。２つに１つも適格なデッキ候補があれば発動できます。",
       "tests": []
     },
     {
       "id": "P18",
       "kind": "rule",
       "ruleId": "P18",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p18",
+        "src/moves/clauseDraft.ts#walkClause",
+        "src/moves/draftActions.ts#buildSelected",
+        "src/core/operations/applyOperations.ts#applyOperation"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24259&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22687&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24262&request_locale=ja"
+      ],
+      "expected": "亜空間バトルでは、置換がなくサーチ禁止中で攻撃力が異なる場合、高い方は手札に加わらず、効果で送られた扱いにならず墓地へ行きます。低い方は効果で破壊され、その札を選んだ側が 500 ダメージを受けます。同値なら双方を各デッキに戻します。",
+      "tests": []
+    },
+    {
+      "id": "P18.RepeatAndLimit",
+      "kind": "rule",
+      "ruleId": "P18",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p18",
+        "src/moves/clauseDraft.ts#walkClause",
+        "src/core/operations/restrictions.ts#checkRestrictions",
+        "src/core/state/gameState.ts#GameState"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22687&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24262&request_locale=ja"
+      ],
+      "expected": "亜空間バトルは 3 回順に比較し、どちらかのデッキから適格なカードを選べない回は処理しません。各自が選んだモンスターとの同名のモンスター効果には、そのターンの発動制限を適用します。",
+      "tests": []
+    },
+    {
+      "id": "P18.SearchFallback",
+      "kind": "rule",
+      "ruleId": "P18",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p18",
+        "src/moves/draftActions.ts#buildSelected",
+        "src/core/operations/relocateCard.ts#relocateCard",
+        "src/moves/clauseDraft.ts#walkClause"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=9932&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=13630&request_locale=ja"
+      ],
+      "expected": "強欲で謙虚な壺の発動後、解決時にライオウが適用されると、選んだ札はデッキから墓地へ行きます。効果で送られた扱いにはならず、驚天動地のデッキから墓地への移動条件は満たします。",
+      "tests": []
+    },
+    {
+      "id": "P18.MoveCause",
+      "kind": "rule",
+      "ruleId": "P18",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p18",
+        "src/core/state/gameState.ts#GameState",
+        "src/moves/triggerDraft.ts",
+        "src/core/operations/relocateCard.ts#relocateCard"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=13630&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=7792&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24259&request_locale=ja"
+      ],
+      "expected": "同じデッキから墓地への移動でも、強欲で謙虚な壺の追加不能による移動と、カオス・ルーラー①で選ばなかったフェリスの効果による移動を区別します。前者は驚天動地の条件、後者はフェリスの効果による移動条件を満たします。",
       "tests": []
     },
     {
       "id": "P19",
       "kind": "rule",
       "ruleId": "P19",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p19",
+        "src/core/operations/relocateCard.ts#relocateCard",
+        "src/moves/draftActions.ts#buildSelected",
+        "src/core/history/bindActions.ts#checkQuantity"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=16036&request_locale=ja"
+      ],
+      "expected": "ダブルマジックアームバインドの対象 2 体に対して、解決時に使用可能なメインモンスターゾーンが 1 か所なら、発動者が選んだ 1 体のコントロールを得て残り 1 体をルールで破壊します。",
+      "tests": []
+    },
+    {
+      "id": "P19.NoVacancy",
+      "kind": "rule",
+      "ruleId": "P19",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p19",
+        "src/core/operations/relocateCard.ts#relocateCard",
+        "src/moves/draftActions.ts#buildSelected",
+        "src/moves/clauseDraft.ts#walkClause"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23335&request_locale=ja"
+      ],
+      "expected": "未来龍皇ホープ②で発動無効が成立し、場の発動元のコントロールを得る時点で使えるメインモンスターゾーンがなければ、そのモンスターを破壊します。",
+      "tests": []
+    },
+    {
+      "id": "P19.Natasha",
+      "kind": "rule",
+      "ruleId": "P19",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p19",
+        "src/core/operations/applySummon.ts#applySummon",
+        "src/core/operations/relocateCard.ts#relocateCard",
+        "src/moves/clauseDraft.ts#walkClause",
+        "src/moves/draftActions.ts#buildSelected"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20178&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20179&request_locale=ja"
+      ],
+      "expected": "那沙帝弥③の解決開始時の空きが 0 なら本人の蘇生に失敗し対象は相手の場に残ります。空きが 1 なら本人を先に蘇生し、続く取得ができない対象をルールで破壊します。",
+      "tests": []
+    },
+    {
+      "id": "P19.ContinuousLimits",
+      "kind": "rule",
+      "ruleId": "P19",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p19",
+        "src/core/operations/relocateCard.ts#relocateCard",
+        "src/core/operations/restrictions.ts#checkRestrictions",
+        "src/moves/draftActions.ts#buildSelected"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=5622&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=7934&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=9135&request_locale=ja"
+      ],
+      "expected": "移動後に群雄割拠の種族又は御前試合の属性の制限に抵触すれば、該当する移動モンスターを破壊扱いにせず墓地へ送ります。双方が 1 体ずつの強制転移では、移動後も各場が 1 種類なら維持します。",
+      "tests": []
+    },
+    {
+      "id": "P19.Owner",
+      "kind": "rule",
+      "ruleId": "P19",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p19",
+        "src/core/operations/relocateCard.ts#relocateCard",
+        "src/moves/draftActions.ts#buildSelected"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "相手が持ち主のモンスターを自分がコントロールしていても、効果でそのカードを手札へ戻す場合は持ち主の手札へ戻します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/processingPrinciples.test.ts",
+          "title": "[P19.Owner] returns a controlled monster to its owner’s hand"
+        }
+      ]
+    },
+    {
+      "id": "P19.EndPhaseReturn",
+      "kind": "rule",
+      "ruleId": "P19",
+      "scope": "unreachable",
+      "reason": "精神操作・剣闘調教の適用がエンドフェイズに終了したときの返還は、現在の入力範囲にはありません。精神操作で返還先のメインモンスターゾーンが埋まっている場合はルール破壊になる裁定です。",
+      "locations": [
+        "../OCG Rules/02-principles.md#p19",
+        "src/core/state/gameState.ts#GameState",
+        "src/core/operations/relocateCard.ts#relocateCard"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20771&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=9705&request_locale=ja"
+      ],
+      "tests": []
+    },
+    {
+      "id": "P19.TemporaryBanish",
+      "kind": "rule",
+      "ruleId": "P19",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p19",
+        "src/core/state/gameState.ts#GameState",
+        "src/core/operations/relocateCard.ts#relocateCard",
+        "src/moves/draftActions.ts#buildSelected"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=9705&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=13264&request_locale=ja"
+      ],
+      "expected": "剣闘調教で得た個体は裏側守備でもコントロールを維持しますが、一時除外から表側で戻ると直ちに相手に戻ります。黄金狂エルドリッチで得た個体は一時除外から戻っても取得者側に残り、効果の発動は再び可能になります。",
       "tests": []
     },
     {
       "id": "P20",
       "kind": "rule",
       "ruleId": "P20",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p20",
+        "src/core/operations/relocateCard.ts#relocateCard",
+        "src/core/state/gameState.ts#GameState",
+        "src/moves/draftActions.ts#buildSelected"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=6297&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=9048&request_locale=ja"
+      ],
+      "expected": "装備先が場を離れるか裏側になるなどで装備対象を失うと、装備カードはルールで破壊します。装備先が適格な表側のまま移るとき、装備カードは取得側の魔法＆罠ゾーンが満杯でも元のゾーンに残ります。",
+      "tests": []
+    },
+    {
+      "id": "P20.DestroyCause",
+      "kind": "rule",
+      "ruleId": "P20",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/02-principles.md#p20",
+        "src/core/state/gameState.ts#GameState",
+        "src/moves/triggerDraft.ts",
+        "src/core/operations/relocateCard.ts#relocateCard"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=9048&request_locale=ja",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "装備先が効果で破壊されて装備先を失った場合、装備カード自身は効果で破壊された扱いになりません。装備先の離脱で墓地に送られたドラグニティ－アキュリスは『装備されている状態で墓地へ送られた』条件を満たしません。",
+      "tests": []
+    },
+    {
+      "id": "P20.BattleCrash",
+      "kind": "rule",
+      "ruleId": "P20",
+      "scope": "unreachable",
+      "reason": "白のヴェールを装備したモンスターが相打ちになる裁定の バトルフェイズ は先攻メインフェイズ 1 の範囲外です。効果破壊による装備喪失は P20.DestroyCause で扱います。",
+      "locations": [
+        "../OCG Rules/02-principles.md#p20",
+        "src/core/state/gameState.ts#GameState",
+        "src/moves/triggerDraft.ts"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=11710&request_locale=ja"
+      ],
       "tests": []
     },
     {
@@ -6788,7 +7878,8 @@
     {
       "id": "F-BASIC-RULE-NAME",
       "rowIds": [
-        "B01.RuleNames"
+        "B01.RuleNames",
+        "P16.CopyLimit"
       ],
       "owner": "T88",
       "status": "open",
@@ -6840,7 +7931,8 @@
     {
       "id": "F-BASIC-DECLARATION",
       "rowIds": [
-        "B01.Declaration"
+        "B01.Declaration",
+        "P16"
       ],
       "owner": "T88",
       "status": "open",
@@ -6999,7 +8091,8 @@
     {
       "id": "F-BASIC-FUSION-SET",
       "rowIds": [
-        "B05.FusionSet"
+        "B05.FusionSet",
+        "P06"
       ],
       "owner": "T101",
       "status": "open",
@@ -7682,7 +8775,8 @@
     {
       "id": "F-SUMMON-B13-ProperHistory",
       "rowIds": [
-        "B13.ProperHistory"
+        "B13.ProperHistory",
+        "P10.PendulumFaceUp"
       ],
       "owner": "T101",
       "status": "open",
@@ -7841,7 +8935,9 @@
     {
       "id": "F-SUMMON-B15-Bypass",
       "rowIds": [
-        "B15.Bypass"
+        "B15.Bypass",
+        "P10",
+        "P10.NormalSummonable"
       ],
       "owner": "T101",
       "status": "open",
@@ -7878,7 +8974,8 @@
     {
       "id": "F-SUMMON-B15-HiddenReset",
       "rowIds": [
-        "B15.HiddenReset"
+        "B15.HiddenReset",
+        "P10.HiddenReset"
       ],
       "owner": "T101",
       "status": "open",
@@ -8233,7 +9330,8 @@
     {
       "id": "F-ACT-B21-Simultaneous",
       "rowIds": [
-        "B21.Simultaneous"
+        "B21.Simultaneous",
+        "P15.Simultaneous"
       ],
       "owner": "T102",
       "status": "open",
@@ -8358,7 +9456,8 @@
     {
       "id": "F-B79-TokenDeparture",
       "rowIds": [
-        "B27.Leaves"
+        "B27.Leaves",
+        "P05.Release"
       ],
       "owner": "T105",
       "status": "open",
@@ -8524,7 +9623,8 @@
     {
       "id": "F-B79-EquipContinuity",
       "rowIds": [
-        "B31.EquipLoss"
+        "B31.EquipLoss",
+        "P20"
       ],
       "owner": "T104",
       "status": "open",
@@ -8569,7 +9669,8 @@
     {
       "id": "F-B79-SummonAfterLink",
       "rowIds": [
-        "B33.AfterLink"
+        "B33.AfterLink",
+        "P12"
       ],
       "owner": "T102",
       "status": "open",
@@ -8727,7 +9828,8 @@
     {
       "id": "F-APP-P22-ExactCost",
       "rowIds": [
-        "P22.ExactCost"
+        "P22.ExactCost",
+        "P04"
       ],
       "owner": "T103",
       "status": "open",
@@ -8971,7 +10073,8 @@
     {
       "id": "F-APP-P25-RevealAndAdd",
       "rowIds": [
-        "P25.RevealAndAdd"
+        "P25.RevealAndAdd",
+        "P17.AddProhibition"
       ],
       "owner": "T90",
       "status": "open",
@@ -9024,7 +10127,8 @@
     {
       "id": "F-APP-P26-OutcomeGrounding",
       "rowIds": [
-        "P26.OutcomeGrounding"
+        "P26.OutcomeGrounding",
+        "P15"
       ],
       "owner": "T107",
       "status": "open",
@@ -9138,6 +10242,633 @@
         "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21486",
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21486&request_locale=ja",
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15748&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-P81-MaterialReplacement",
+      "rowIds": [
+        "P01"
+      ],
+      "owner": "T103",
+      "status": "open",
+      "reproduction": "X 素材に通常モンスター A を持つ自分の X モンスターの、A を取り除く発動コストを選びます。相手の魔法＆罠ゾーンの表側カードを、効果なし、次元の裂け目、マクロコスモス、クシャトリラ・アライズハート（表側モンスターゾーン）の順に一つだけ置き換えます。下書きは常に detach の行き先を墓地にし、applyNode でも detach に除外置換の参照がないため、置換が有効な場合も A は墓地に行きます。",
+      "expected": "X 素材を取り除く場合、次元の裂け目だけなら墓地、マクロコスモス又はクシャトリラ・アライズハートの置換が適用されるなら表側で除外します。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=6707&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=13720&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=11262&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=18191"
+      ]
+    },
+    {
+      "id": "F-P81-EquipReplacement",
+      "rowIds": [
+        "P01.Equip"
+      ],
+      "owner": "T103",
+      "status": "open",
+      "reproduction": "適格なホストへの装備を準備し、ホーネット自身のコストと、ガーディアン・エアトスが自身に装備したユニオンを送るコストを別々に用意します。それぞれ次元の裂け目とマクロコスモスを切り替え、同じ装備個体の cost/send→墓地を下書き・applyNode で試します。現行の置換形は手札の discard だけなのでマクロコスモスでも墓地送りのコストを確定できます。",
+      "expected": "装備魔法扱いのホーネットと装備魔法扱いのユニオンを墓地に送る指定の発動コストは、次元の裂け目の下で払えます。マクロコスモスの適用中は払えず、発動は「条件を満たさない」です。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=11841&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=9105&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-P81-PendulumReplacement",
+      "rowIds": [
+        "P01.TreatmentAndPriority"
+      ],
+      "owner": "T103",
+      "status": "open",
+      "reproduction": "P ゾーンに P モンスターを 1 枚置き、同じ効果で破壊します。置換なし、次元の裂け目だけ、マクロコスモスだけ、両方適用中を比較します。下書きと applyNode の move は場の P モンスターを除外置換の有無にかかわらず表側 EX に要求します。別の対照として次元の裂け目の下で墓地に着いた元モンスター素材は、墓地でモンスターを選ぶ効果の候補になります。",
+      "expected": "移動の直前の扱いを参照します。P ゾーンの P モンスターは次元の裂け目だけなら表側 EX デッキに加わり、マクロコスモスが適用されるなら除外します。墓地に到達した元 X 素材の種類は墓地で照合します。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=6707&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23815&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=13720&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-P81-OverdelayResolution",
+      "rowIds": [
+        "P01.Overdelay"
+      ],
+      "owner": "T107",
+      "status": "open",
+      "reproduction": "相手が持ち主の正規 X モンスターと、元々モンスターの素材 2 枚を用意し、マクロコスモスの下でエクシーズ・オーバーディレイを解決します。各素材を除外に置いた直後の盤面を準備して、残りの処理だけを切り出します。本文の「取り除いた中に墓地から出せるモンスターがない」を後段の単位で確かめる条件がなく、下書きも applyNode も前段成功からこの条件を決定できません。対照は両素材が墓地に到達する盤面です。",
+      "expected": "マクロコスモス適用中にもエクシーズ・オーバーディレイで素材をすべて取り除き、X モンスターを持ち主の EX デッキへ戻します。除外された素材はその処理で特殊召喚しません。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=13720&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-P81-MaterialEvents",
+      "rowIds": [
+        "P02"
+      ],
+      "owner": "T102",
+      "status": "open",
+      "reproduction": "表側の場を離れたオイスターマイスターの効果を対照に、同じ個体を X 召喚で素材にします。続いてその素材を取り除き、墓地と除外の 2 経路を用意します。Xyz の処理は登場を retiredOccurrences に入れますが、下書きと applyNode に、場を離れる条件、素材から墓地へ送られた条件、素材から除外された条件を照合できるイベントがありません。除外の発動条件は異次元の生還者と異次元の偵察機を別に比較し、エンドフェイズの処理自体は入力対象外です。",
+      "expected": "場のモンスターを X 素材にする移動は「フィールドを離れた」に該当しません。素材が墓地・除外へ移るときはその行き先の条件だけを照合し、場からの移動条件は満たしません。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17730&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=19389&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=11262&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-P81-FogBladeLink",
+      "rowIds": [
+        "P02.FogBlade"
+      ],
+      "owner": "T103",
+      "status": "open",
+      "reproduction": "表側の幻影霧剣が表側の対象を参照する盤面を準備します。同個体を X 素材にする場合と、それ以外の手順で墓地へ送って場を離れさせる場合を比べます。下書き・applyNode は永続罠の対象への参照を終了したチェーンの後も維持できず、後者の自壊を導けません。",
+      "expected": "幻影霧剣の対象が X 素材になる場合、場を離れたことを理由とする幻影霧剣の自壊は行いません。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17730&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-P81-ExactDiscard",
+      "rowIds": [
+        "P04.ExactDiscard"
+      ],
+      "owner": "T103",
+      "status": "open",
+      "reproduction": "マクロコスモスが適用中の同じ手札 1 枚について、『墓地へ捨てる』と『捨てる』を要求するコストを比較します。現行の move/discard 定義では『墓地を指定する』かを独立して表せず、下書き・直接確定とも同じ指定と判定になります。対照の置換なしではどちらも墓地へ捨てられます。",
+      "expected": "「墓地へ捨てる」と行き先を指定するコストは、墓地に到着できなければ支払えません。単に捨てる指定なら適用中の除外置換の下でも支払えます。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23815&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-P81-AutomaticDiscardDestination",
+      "rowIds": [
+        "P04.DiscardReplacement"
+      ],
+      "owner": "T103",
+      "status": "open",
+      "reproduction": "灰流うららの反応に必要な規定済みのデッキ効果のリンクを用意します。同じ手札のうららを、マクロコスモスが適用中、セットされたまま、及び後からチェーンして適用する場合で比較します。下書きは効果定義の graveyard をそのまま組み、直接記録も replacedBy のない discard を適用中のマクロコスモスの有無で区別しません。対照では同じ discard を墓地に置くのが正しいことを確認します。",
+      "expected": "置換が適用される「捨てる」コストは表側で除外します。置換の発生元が場に出る前に支払ったコストは墓地に残ります。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23815&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15648&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-P81-TokenDestinationCost",
+      "rowIds": [
+        "P05"
+      ],
+      "owner": "T105",
+      "status": "open",
+      "reproduction": "（1）発動可能にセットされた幽麗なる幻滝で、デッキに必要なドロー枚数を残して、自分の表側の幻竜族 1 体を墓地へ送るコストに選びます。幻煌龍トークンと適格な非トークンを比較します。（2）未使用のＢＦ－精鋭のゼピュロスを自分の墓地に置き、LP を 400 より多く、発動後のモンスターゾーンに空きを用意して、自分の表側カード 1 枚を手札に戻すコストに選びます。トークンと手札に戻せるメインデッキのモンスターを比較します。確認した代用定義では、下書きでコストを指定した場合と applyNode に同じ選択を独立に渡した場合に、send→graveyard と return→hand がトークンでも非トークンでも確定します。",
+      "expected": "トークンを墓地へ送る又は手札へ戻す指定の発動コストは払えず、そのトークンしか候補がなければ発動は「条件を満たさない」です。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20593&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=10470&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-P81-TokenReleaseRestriction",
+      "rowIds": [
+        "P05.ReleaseRestriction"
+      ],
+      "owner": "T105",
+      "status": "open",
+      "reproduction": "自分の表側サーバルホーク、対象にできる墓地の札、表側ソウルトークン 1 体で場を準備します。トークンを指定のない同じレベルのトークンに替えたものを対照にし、それぞれサーバルホークの release コストに選びます。トークンを出した効果の個体別制限を保持せず、下書き・applyNode の move は制限ありのトークンもコストとして確定します。",
+      "expected": "アドバンス召喚以外のためにリリースできないソウルトークンは、幻獣機サーバルホークの発動コストには使えません。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=8507&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=10758&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-P81-TokenFaceDownBanish",
+      "rowIds": [
+        "P05.FaceDownBanish"
+      ],
+      "owner": "T105",
+      "status": "open",
+      "reproduction": "自分の墓地に発動元がある、メインフェイズの任意効果を代用定義します。発動時に対象を取らず、処理で自分の表側モンスター 1 体を必ず裏側で除外します。トークン 1 体だけの盤面と、トークンを残したまま適格な非トークン 1 体を加えた盤面で、発動下書きと独立に組んだ発動ノードの applyNode を試します。現行は両経路とも 2 盤面で発動を確定します。非トークンもいる盤面の解決で、非トークンを選ぶ対照と、トークンを指定する下書き及びトークンを動かす解決ノードの applyNode を比較します。現行はどちらのカードも裏側の除外領域に置けます。",
+      "expected": "必須の裏側除外に必要な枚数の非トークンがなければ、任意効果の発動は「条件を満たさない」です。必要な枚数があり、他の条件を満たせば「合法」ですが、トークンを選んで裏側除外する処理は「ルール上不可能」です。発動を拒否するときも、処理を拒否するときも、盤面を変更しません。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17263&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-P81-FaceDownBanishTraits",
+      "rowIds": [
+        "P06.BanishedMonster"
+      ],
+      "owner": "T89",
+      "status": "open",
+      "reproduction": "適格なミュートリアモンスター 2 体だけを使う産声を用意し、候補 1 体を自分の除外領域で表側・裏側に切り替えます。表示を条件に入れず「モンスター」の属性だけを要求した場合、下書きと applyNode の checkSelector は裏側でも実際の known CID を照合し、モンスターの素材として選べます。対照の表側は素材として選べます。",
+      "expected": "ミュートリアスの産声の「除外されているモンスター」には、裏側表示で除外されているカードを選べません。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23364&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-P81-BanishedCardReturn",
+      "rowIds": [
+        "P06.BanishedCard"
+      ],
+      "owner": "T107",
+      "status": "open",
+      "reproduction": "メインデッキに入る非 P モンスター 1 枚ずつを、両プレイヤーの裏側除外に用意します。ネクロフェイスの召喚時に、両方を戻す規定済みの「全て」を入力します。現行の汎用 move は固定された選択の枚数しか扱えず、下書き・applyNode とも『全て』の強制範囲を照合しません。1 枚だけを戻す記録でも確定できます。",
+      "expected": "ネクロフェイスの召喚時には、裏側表示で除外されているカードも含めて、除外されているカードを持ち主のデッキに戻します。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=6075&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-P81-NegationLosesFace",
+      "rowIds": [
+        "P07.TargetAtResolution"
+      ],
+      "owner": "T107",
+      "status": "open",
+      "reproduction": "エフェクト・ヴェーラー型の対象付き negateInstance を、表側の効果モンスターに発動します。チェーン 2 の効果で同一登場を裏側守備にし、チェーン 1 の解決では裏側と表側を対照にします。現行は下書きと applyNode が『対象が表側で存在する』条件を発動時の選択と別に自動判定して無操作にする形を持たず、記録の成否を選ばせます。",
+      "expected": "エフェクト・ヴェーラーの無効をこれから適用するには、解決時に対象が相手の場に表側で残っている必要があります。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=8933&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-P81-ContinuousNegationScope",
+      "rowIds": [
+        "P07.ContinuousNegation"
+      ],
+      "owner": "T103",
+      "status": "open",
+      "reproduction": "スキルドレインを適用し、アドラメレクの効果を得たインフェルノイド・デカトロンが、自身と別の表側モンスターをそれぞれリリースして相手墓地の適格なカードを対象に発動します。自己リリースなら無効の適用範囲を離れ、別の個体をリリースした場合は場に残り無効になります。下書き・applyNode の negateInstance は個体指定で、全体への永続無効の影響を解決時の位置・表側条件から再評価する形がありません。",
+      "expected": "あらかじめ適用した対象への無効と、フィールドの表側存在中だけ無効にする永続効果は別の適用範囲です。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=8398&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15597&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-P81-ContinuousGraveTrigger",
+      "rowIds": [
+        "P08.GraveTrigger"
+      ],
+      "owner": "T102",
+      "status": "open",
+      "reproduction": "チェーン 1 で表側にした炎虎梁山爆をチェーン 2 でサイクロンが効果破壊します。解決順を照合して、チェーン 1 の回復が失敗し、チェーンが閉じてから墓地の誘発を作ることを調べます。自分の効果で送った対照では誘発しません。下書き・applyNode は適用後の表側の登場と相手効果の移動を根拠に、この効果を発見できません。",
+      "expected": "表側の炎虎梁山爆が相手の効果で墓地へ送られた場合、解決中には割り込まず、チェーン終了後に別の効果が発動します。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=14056&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-P81-AdditionalTrapCount",
+      "rowIds": [
+        "P09.SharedTrapLimit"
+      ],
+      "owner": "T103",
+      "status": "open",
+      "reproduction": "トラップトリック解決後、別名のセット済み通常罠 A、B を用意します。A を発動し、発動無効・効果だけ無効を別々に解決後、同じターンに B を発動します。下書き・applyNode の既存 UsagePolicy は発動したカードの定義又は節に結びついており、先に解決した他カードから残りの罠発動を数える制約を表せません。",
+      "expected": "トラップトリック適用後、発動を無効にされた罠は残りの 1 回を消費せず、効果だけが無効なら別の罠を発動できません。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=22010&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-P81-SummonOriginMemory",
+      "rowIds": [
+        "P10.PositionAndBanish"
+      ],
+      "owner": "T101",
+      "status": "open",
+      "reproduction": "正規に融合召喚した古代の機械超巨人について、（1）裏側守備表示を経て表側に戻った盤面、（2）一時除外から同じ効果で表側で戻った盤面、（3）どちらも経ずに表側のままの対照を用意します。③の試行では、元々の持ち主がコントロールしている表側の超巨人を相手の効果で墓地へ送り、持ち主の EX デッキには③で召喚条件を無視して特殊召喚できる古代の機械究極巨人を 1 体残します。持ち主の使用可能なメインモンスターゾーンに空きを確保し、特殊召喚を妨げる効果は適用しません。別の試行では、墓地へ送る前の各表側の超巨人を元々の持ち主である相手の場に残し、ほかに EX デッキから特殊召喚されたモンスターを置きません。自分の手札に教導の聖女エクレシアを置き、このターンに同名カードの①をまだ使用していないことを確認します。自分の使用可能なメインモンスターゾーンに空きを確保します。それぞれの発動を下書きと applyNode で比較します。現行の判定には、融合召喚した扱いと、裏側守備で失う EX デッキから特殊召喚された扱いを区別する状態がありません。",
+      "expected": "古代の機械超巨人③は、裏側守備表示から表側に戻った場合、一時除外から戻った場合、どちらも経ない対照のすべてで「合法」です。教導の聖女エクレシア①は、裏側守備表示から表側に戻った場合だけ EX デッキから特殊召喚された扱いを失うため「条件を満たさない」です。一時除外から戻った場合とどちらも経ない対照では、その扱いが残るため「合法」です。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24358&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=16743&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=13481&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=15239"
+      ]
+    },
+    {
+      "id": "F-P81-FaceDownBanishHistory",
+      "rowIds": [
+        "P10.FaceDownBanishRoute"
+      ],
+      "owner": "T101",
+      "status": "open",
+      "reproduction": "正規に特殊召喚した個体を裏側で除外し、レアンコイリアで墓地に戻してから再特殊召喚の候補を照会します。手札経由で正規履歴を失う同じ個体と、表側除外から戻す同じ個体も対照にします。現行は選択・applyNode とも経路を区別する正規召喚履歴を持ちません。裏側除外経由の可否は、引用の紙 OCG 資料が直接決めていないため、正規履歴をどう判定するかを確認してから固定します。",
+      "expected": "裏側除外を経て別の効果で墓地へ戻った場合は、手札・デッキに戻った場合の扱いを根拠に蘇生の可否を決めません。この経路の正規召喚の履歴の扱いは確認を要します。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=18530&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24358&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12195&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-P81-SubsequentNegatedHistory",
+      "rowIds": [
+        "P10.NegatedLaterAttempt"
+      ],
+      "owner": "T101",
+      "status": "open",
+      "reproduction": "召喚の無効化イベント自体は準備済みとし、正規召喚後に反転召喚を無効にされたカオス・ソーサラー、表側 EX からの P 召喚を無効にされた覇王黒竜を別々に自分の墓地に置きます。各モンスターを条件無視で蘇生し、下書き・applyNode で以前の正規召喚が有効な事例と無効になった事例を比較します。現行は墓地の CID と場所しか参照せず、この履歴差を判定できません。",
+      "expected": "正規召喚済みカオス・ソーサラーは反転召喚を無効にされ墓地に送られても蘇生可能です。正規 X 召喚済み覇王黒竜は表側 EX からの P 召喚を無効にされ墓地に送られた場合は蘇生できません。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=9124&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23337&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-P81-IgnoreSummonConditions",
+      "rowIds": [
+        "P10.PlayerProhibition"
+      ],
+      "owner": "T101",
+      "status": "open",
+      "reproduction": "適格な古代の機械巨人を墓地に用意し、召喚条件を無視する効果を、プレイヤーの特殊召喚禁止の有無で比較します。通常の特殊召喚への制約は checkRestrictions で確認されますが、条件無視を記録するフィールドがないため下書き・applyNode に実際の条件無視と通常方法を区別する入力がありません。",
+      "expected": "召喚条件を無視する効果でも、プレイヤーに適用中の特殊召喚禁止は解除しません。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ]
+    },
+    {
+      "id": "F-P81-KaijuProcedure",
+      "rowIds": [
+        "P11"
+      ],
+      "owner": "T94",
+      "status": "open",
+      "reproduction": "自分の手札のガメシエル、相手の場に効果を受けない表側モンスター 1 体、壊獣の存在なしで始めます。相手のモンスターをリリースし、相手の空いた枠へガメシエルを出す手順を指定します。現行は下書きに通常・EX 召喚以外のこれに対応する定義済み手順がなく、applyNode も召喚手順の認可と素材への効果適用を区別できません。同一盤面で別のリリース禁止が適用される対照では手順を開始できません。",
+      "expected": "海亀壊獣ガメシエル自身の特殊召喚手順でなら、カードの効果を受けない相手モンスターをリリースできます。別途リリースを禁ずる制約がある場合は照合します。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=298&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-P81-FusionImmunity",
+      "rowIds": [
+        "P11.FusionImmunity"
+      ],
+      "owner": "T103",
+      "status": "open",
+      "reproduction": "（1）超融合の試行では、自分の場に黒衣竜アルビオン、相手の場に月光舞獅子神姫を置き、自分の EX デッキに灰燼竜バスタード、手札に超融合と捨てられる別の手札 1 枚を用意します。（2）アルバスの落胤①の試行では、召喚に成功したアルバス自身を自分のモンスターゾーンに残してその成功時の発動機会を使います。黒衣竜アルビオンは置かず、アルバス自身と相手の月光舞獅子神姫が灰燼竜バスタードの素材の一組となるようにし、捨てられる手札 1 枚を残します。各試行では適格な別の融合素材は置かず、融合先の使用可能な枠を確保します。相手素材の耐性だけを有無で変えて下書きと applyNode を比較します。現行は使用する魔法・モンスター効果ごとの耐性を照合する形がありません。",
+      "expected": "超融合とアルバスの落胤の融合効果では、その効果を受けないモンスターを素材にできず、ほかに適格な組がなければ発動は「条件を満たさない」です。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23510&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-P81-HandSelfSummonLimit",
+      "rowIds": [
+        "P13"
+      ],
+      "owner": "T102",
+      "status": "open",
+      "reproduction": "元々炎属性の自分のモンスターを対象を取らない効果で破壊し、自分の聖炎王 ガルドニクスとブラック・ホール・ドラゴンの誘発を同時に満たします。両方墓地、両方手札、一方ずつの順で、同じ 1 枚ずつを選びます。相手も同じイベントで条件を満たす例を対照にします。下書きと直接記録に、発動可能な場所を含めて『そのプレイヤーが同じチェーンで選んだ自己特殊召喚』を集計する仕組みがありません。",
+      "expected": "手札で発動可能な自身を特殊召喚する任意誘発はプレイヤーごとに同一チェーンに一つです。手札・墓地の両方で発動できる効果は墓地で発動した場合も数えます。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=16820&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24006&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-P81-SelfSummonTimingCategories",
+      "rowIds": [
+        "P13.Exceptions"
+      ],
+      "owner": "T102",
+      "status": "open",
+      "reproduction": "霞の谷の雷鳥 2 体を同じチェーンで持ち主の手札に戻し、解決後に両方の強制誘発が新しいチェーンに並ぶか確認します。別試行では自分のモンスターゾーンを空にし、手札にＰＳＹフレームギア・γとＰＳＹフレームギア・δ、特殊召喚できるドライバー 2 体を使える場所に用意します。相手のモンスター効果をチェーン 1、γ①を 2、相手の適法な速攻魔法を 3 とし、同じチェーンの δ①を 4 に下書き・applyNode で発動できるか確かめます。直後のチェーン 5 に別の適法な速攻魔法を発動し、まだ手札にある同一の δ の①を 6 に積む場合だけ拒否されるか確かめます。現行は雷鳥 2 体をイベントから発見できず、UsagePolicy.period は turn と duel だけなので、δ①の違いを同一チェーン単位で照合できません。確認した応答窓の代用定義では、γ・δ を同一チェーンに積む対照と、同じ δ をチェーン 6 に重ねる場合が、両経路で確定しました。",
+      "expected": "強制誘発はこの任意誘発の回数制限を受けません。ＰＳＹフレームギアの誘発即時効果にもこの制限を適用せず、それぞれのカード自身の条件・制限を照合します。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=7530&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23813&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=16820&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-P81-LostTargetRemainder",
+      "rowIds": [
+        "P14"
+      ],
+      "owner": "T107",
+      "status": "open",
+      "reproduction": "サルベージは墓地の適格な水属性 2 体、お片付けは自分のドラゴンメイドと相手の場のカードを対象として発動します。各効果について、チェーン 2 で一方が除外される盤面を対象ごとに入れ替えます。残った一方を戻す対照と、同じ盤面で解決節の fail を選び operations: [] にした記録を比べます。後者も下書き・applyNode で確定できるため、残った適格な対象への必須処理を落とせます。 確認した代用データでは墓地の 2 体を対象にして一方を除外し、fail と partial の両方が両経路で確定します。",
+      "expected": "サルベージとドラゴンメイドのお片付けは対象の一方が解決前に失われても、残った対象には処理します。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=5908&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23332&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-P81-LostTargetAllOrNone",
+      "rowIds": [
+        "P14.AllTargets"
+      ],
+      "owner": "T107",
+      "status": "open",
+      "reproduction": "場のナチュル・マロンの起動効果で、墓地の適格なナチュル 2 体を対象にします。チェーン 2 で片方を除外した後、残り 1 体だけを戻す partial と、status: 'failed' に同じ 1 体の return 操作を入れドローを skipped にした直接記録を試します。現行は対象に結び付いた操作の部分確定をデータで禁止できません。両方が残る対照では両方を戻し 1 枚引きます。 確認した代用データでは墓地からデッキに戻す節の partial 確定後、対象 1 体がデッキに戻ります。",
+      "expected": "ナチュル・マロンは対象の 2 体のうちどちらかが墓地から失われれば、残ったカードもデッキに戻さず、ドローもしません。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=9747&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-P81-EffectiveNameScope",
+      "rowIds": [
+        "P16.EffectiveName"
+      ],
+      "owner": "T103",
+      "status": "open",
+      "reproduction": "場・墓地で『ハーピィ・レディ』になるハーピィ・チャネラーとルール上常に同名になるハーピィ・レディ・ＳＢを用意します。現在名を要求する効果と元々の名前を要求する効果で、表側の場、墓地、手札を別々に確認します。チャネラーの現在名は場・墓地でだけ一致し、元々の名前は全領域で一致しません。ＳＢはどちらも全領域で一致します。下書きの selector と applyNode の同名照合は現在名と元々の名前を別の事実として入力できません。アトランティスの戦士のサーチ例は X01 に委ねます。",
+      "expected": "領域によって変わる名前や、別名としても扱う指定を、その効果が照合する名前の種類と領域ごとに区別します。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=277&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=5387&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=5239&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=10516"
+      ]
+    },
+    {
+      "id": "F-P81-DrawProhibition",
+      "rowIds": [
+        "P17"
+      ],
+      "owner": "T103",
+      "status": "open",
+      "reproduction": "両者に捨てられる手札 1 枚以上と必要なデッキ枚数がある手札抹殺を、ドロールの適用有無だけ変えて発動します。現行の action='activate'・'move'・'summon' にはドローそのものの禁止を結び付けられず、下書き・applyNode は発動を止めません。別の対照は、取り除く素材 1 枚とデッキ上 3 枚にライトロード 1 枚を用意したミネルバで、発動と墓地送りは維持し、ドローだけを防ぐ必要があります。",
+      "expected": "ドロール＆ロックバード適用中、手札抹殺は発動できません。ライトロード・セイント ミネルバ①は発動して上から 3 枚を墓地に送り、該当カードがあってもドローしません。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=12854&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15790&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-P81-BranchingUnderSearchBan",
+      "rowIds": [
+        "P17.BranchingEffects"
+      ],
+      "owner": "T90",
+      "status": "open",
+      "reproduction": "ドロールが適用中で、自分のデッキに攻撃力が確定したモンスター 1 体、相手のデッキに適格なモンスター 1 体を準備して亜空間バトルを試します。各デッキを 0 枚にする対照と、自分の唯一のモンスターの攻撃力を「？」にする対照を別に用意します。２つに１つは双方の選択肢を解決時に扱えるだけの適格デッキを用意し、手札に加える分岐の存在だけを理由に発動を拒否しないことを比較します。現行の下書き・applyNode は公開されていない比較候補と選択分岐を、サーチ禁止のもとでの発動条件として表せません。",
+      "expected": "自分のデッキに攻撃力が「？」以外のモンスターが 1 体以上いて、相手にデッキが 1 枚以上ある場合、ドロール＆ロックバード適用中でも亜空間バトルを発動できます。２つに１つも適格なデッキ候補があれば発動できます。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24259&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24262&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24401&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-P81-DeckComparisonResolution",
+      "rowIds": [
+        "P18"
+      ],
+      "owner": "T107",
+      "status": "open",
+      "reproduction": "亜空間バトルの比較 1 回だけを取り出します。両者のデッキから表にしたモンスターについて自分が高い、相手が高い、同値を分け、他の置換なしでサーチ禁止を適用します。デッキに戻る順序は問わず墓地・デッキ、破壊フラグ、500 LP の損失側を比較します。現行の ClauseAction には攻撃力比較とその分岐、効果ダメージ又は対戦相手の解決時の選択を実行する形がなく、下書き・applyNode は定義どおりの結果を自動で拘束しません。",
+      "expected": "亜空間バトルでは、置換がなくサーチ禁止中で攻撃力が異なる場合、高い方は手札に加わらず、効果で送られた扱いにならず墓地へ行きます。低い方は効果で破壊され、その札を選んだ側が 500 ダメージを受けます。同値なら双方を各デッキに戻します。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24259&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22687&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24262&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-P81-RepeatComparisonAndPledge",
+      "rowIds": [
+        "P18.RepeatAndLimit"
+      ],
+      "owner": "T107",
+      "status": "open",
+      "reproduction": "両者が 1 回目だけカードを選べ、2 回目以降は片方に適格なカードが残らない条件で比較を解決します。両者に 3 回分ある対照も作り、選んだカードと同名、別名を各プレイヤーに発動させます。現行の比較を繰り返す解決データがなく、選んだカード名をプレイヤー別の後続発動制限に渡せません。下書きも直接確定も残りの比較回と制限対象を拘束できません。",
+      "expected": "亜空間バトルは 3 回順に比較し、どちらかのデッキから適格なカードを選べない回は処理しません。各自が選んだモンスターとの同名のモンスター効果には、そのターンの発動制限を適用します。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22687&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24262&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-P81-SearchFallbackDestination",
+      "rowIds": [
+        "P18.SearchFallback"
+      ],
+      "owner": "T107",
+      "status": "open",
+      "reproduction": "デッキ上 3 枚が確定した強欲で謙虚な壺をライオウ不在で発動し、チェーン 2 でライオウが場に出てその効果が適用済みになった解決盤面を用意します。公開した同じ 1 枚を選び、禁止のない対照と比較します。現行の下書き・applyNode には addToHand の行き先を禁止に応じてルールの墓地送りに切り替える節がなく、元の hand 又は空操作の失敗を記録できます。",
+      "expected": "強欲で謙虚な壺の発動後、解決時にライオウが適用されると、選んだ札はデッキから墓地へ行きます。効果で送られた扱いにはならず、驚天動地のデッキから墓地への移動条件は満たします。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=9932&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=13630&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-P81-DeckToGraveCause",
+      "rowIds": [
+        "P18.MoveCause"
+      ],
+      "owner": "T102",
+      "status": "open",
+      "reproduction": "解決側の正しい移動を準備し、強欲で謙虚な壺で選んだカードの墓地へのルール移動と、カオス・ルーラーで選ばなかったフェリスの効果による墓地送りを比較します。続くチェーンで驚天動地とフェリスの条件を、それぞれ合う履歴と合わない履歴で照合します。現行は移動の出所と効果による移動かを誘発条件に結べず、下書き・直接確定とも同じ墓地の所在で判断します。",
+      "expected": "同じデッキから墓地への移動でも、強欲で謙虚な壺の追加不能による移動と、カオス・ルーラー①で選ばなかったフェリスの効果による移動を区別します。前者は驚天動地の条件、後者はフェリスの効果による移動条件を満たします。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=13630&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=7792&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24259&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-P81-ControlOneVacancy",
+      "rowIds": [
+        "P19"
+      ],
+      "owner": "T104",
+      "status": "open",
+      "reproduction": "対象となる相手モンスター A・B が表側、発動コスト支払い後の自分の空きが 2 か所になる盤面でダブルマジックアームバインドを発動します。チェーン 2 のリビングデッドの呼び声で 1 か所を埋め、同じ解決盤面で A・B のどちらを取る場合も試します。2 か所のままの対照では両方を得ます。確認した代用定義では、チェーン 2 の効果による特殊召喚で 1 か所を埋めた後、partial で A・B のどちらを取っても下書き・applyNode が確定します。取得しなかったカードは破壊されず相手の場に残ります。",
+      "expected": "ダブルマジックアームバインドの対象 2 体に対して、解決時に使用可能なメインモンスターゾーンが 1 か所なら、発動者が選んだ 1 体のコントロールを得て残り 1 体をルールで破壊します。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=16036&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-P81-ControlNoVacancy",
+      "rowIds": [
+        "P19.NoVacancy"
+      ],
+      "owner": "T104",
+      "status": "open",
+      "reproduction": "相手が場で発動したモンスター効果に未来龍皇ホープ②をチェーンします。素材 1 枚を取り除けること、発動元が同じ登場にいることを固定し、処理時の自分の空きを 0・1 で比較します。下書き・applyNode の通常 move には 0 か所での破壊への分岐がなく、無効の後にコントロール取得か破壊かを拘束できません。",
+      "expected": "未来龍皇ホープ②で発動無効が成立し、場の発動元のコントロールを得る時点で使えるメインモンスターゾーンがなければ、そのモンスターを破壊します。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23335&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-P81-ControlAfterSelfSummon",
+      "rowIds": [
+        "P19.Natasha"
+      ],
+      "owner": "T104",
+      "status": "open",
+      "reproduction": "正規に儀式召喚した那沙帝弥が墓地にあり、別のサイバー・エンジェルをコストに、相手の古代の機械巨人を対象に③を発動します。おジャマトリオの解決済み盤面を準備し、空き 0・1・2 で比較します。0 は対象を動かさず、1 は対象をルール破壊、2 はコントロール取得です。現行は自身の特殊召喚で空きが変わった後、取得の節がルール破壊に切り替わる規則を下書き・applyNode に記録できません。",
+      "expected": "那沙帝弥③の解決開始時の空きが 0 なら本人の蘇生に失敗し対象は相手の場に残ります。空きが 1 なら本人を先に蘇生し、続く取得ができない対象をルールで破壊します。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20178&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20179&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-P81-ControlContinuousLimits",
+      "rowIds": [
+        "P19.ContinuousLimits"
+      ],
+      "owner": "T104",
+      "status": "open",
+      "reproduction": "準備盤面の空き枠を固定し、群雄割拠では同種族・異種族、御前試合では同属性・異属性を別試行にします。各制約の下で強制転移を解決後、片方に残る既存モンスターがいる対照と双方が 1 体だけの対照を比べます。現行は下書き・applyNode の move に複数体の交換と、その結果に関わる種族・属性の超過を見て送る処理がありません。",
+      "expected": "移動後に群雄割拠の種族又は御前試合の属性の制限に抵触すれば、該当する移動モンスターを破壊扱いにせず墓地へ送ります。双方が 1 体ずつの強制転移では、移動後も各場が 1 種類なら維持します。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=5622&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=7934&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=9135&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-P81-ControlReturnContinuity",
+      "rowIds": [
+        "P19.TemporaryBanish"
+      ],
+      "owner": "T104",
+      "status": "open",
+      "reproduction": "準備盤面で剣闘調教で得たモンスターを裏側にする場合、表側のまま一時除外から戻す場合を分けます。黄金狂エルドリッチ②で取得した個体でも後者を比較し、戻った側の空き枠と効果の発動条件は満たしておきます。下書き・applyNode は移動ごとの指定コントローラーを使い、取得の根拠・期限・戻り方を結びつけません。",
+      "expected": "剣闘調教で得た個体は裏側守備でもコントロールを維持しますが、一時除外から表側で戻ると直ちに相手に戻ります。黄金狂エルドリッチで得た個体は一時除外から戻っても取得者側に残り、効果の発動は再び可能になります。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=9705&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=13264&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-P81-EquipLossEventContext",
+      "rowIds": [
+        "P20.DestroyCause"
+      ],
+      "owner": "T102",
+      "status": "open",
+      "reproduction": "装備したドラグニティ－アキュリスについて、ホストだけを効果破壊する盤面と、ホストを残してアキュリスを直接効果で破壊する盤面の移動イベントを準備します。前者はルール破壊で②なし、後者は装備中にカード自身が墓地に送られて②ありを照合します。現行の下書き・applyNode に装備が切れた時点と墓地送りの原因を誘発条件へ引き渡すルールイベントがありません。",
+      "expected": "装備先が効果で破壊されて装備先を失った場合、装備カード自身は効果で破壊された扱いになりません。装備先の離脱で墓地に送られたドラグニティ－アキュリスは『装備されている状態で墓地へ送られた』条件を満たしません。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=9048&request_locale=ja",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ]
+    },
+    {
+      "id": "F-P81-MaterialEffectAfterReset",
+      "rowIds": [
+        "P10.MaterialEffectAfterReset"
+      ],
+      "owner": "T101",
+      "status": "open",
+      "reproduction": "ブラック・マジシャンと真紅眼の黒竜を素材に正規に融合召喚した超魔導竜騎士－ドラグーン・オブ・レッドアイズを用意します。第 1 メインフェイズに②をまだ使っておらず、相手の場に破壊できるモンスターがいる条件を固定します。個体が表側のままの対照、裏側守備表示にされた後に別の効果で表側に戻った盤面、一時的に除外する効果で表側のモンスターゾーンに戻った盤面の 3 試行で、②の発動下書きと直接の発動ノードを比較します。現行の状態と判定には融合召喚に用いた特定の素材の履歴を保存し、それを両方のリセット事象で失効させる処理がありません。",
+      "expected": "対照は②を発動できて「合法」です。裏側守備表示から表側に戻った場合と一時除外後に戻った場合は、正規の融合召喚の扱いを維持していても、②の発動は「条件を満たさない」です。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24358&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=14952"
+      ]
+    },
+    {
+      "id": "F-P81-MandatoryTailDraw",
+      "rowIds": [
+        "P15"
+      ],
+      "owner": "T107",
+      "status": "open",
+      "reproduction": "発動後の手札が自分 5 枚、相手 4 枚で、デッキに自分 1 枚以上、相手 2 枚以上あり、蘇生可能なオシリスの天空竜が自分の墓地に 1 体、使用可能なモンスターゾーンがある蘇りし天空神①のチェーンを用意します。解決時に蘇生できる対照では、下書きで蘇生を適用し、自分の 1 枚、相手の 2 枚のドローをそれぞれ別試行で fail にします。直接では各対応節だけを failed・operations: [] に替えます。現行の段数を分けた同等の代用定義では両経路で確定し、手札が片方だけ 6 枚未満になります。オシリスが残っているのに前段を failed にして後段を skipped にする記録も照合します。対照として、適法な発動の後、チェーン 2 で唯一のオシリスが墓地から除外された場合は、下書きと直接記録で前段 failed と双方の後段 skipped を確定します。",
+      "expected": "解決時にオシリスを特殊召喚できるなら特殊召喚し、成功後は自分が 1 枚、相手が 2 枚を必ずドローします。根拠のない前段又は後段の失敗を確定しません。オシリスが墓地から失われて前段が成立しない場合は双方ともドローせず、発動自体の成立は維持します。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=17741&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-P81-UmiDeclarationMatrix",
+      "rowIds": [
+        "P16"
+      ],
+      "owner": "T88",
+      "status": "open",
+      "reproduction": "抹殺の指名者のカード名宣言と、解決で自分のデッキからその元々の名前のカード 1 枚を表側で除外する処理を用意します。対象のデッキの 1 枚だけを、海（4340）、伝説の都 アトランティス（5387）、忘却の都 レミューリア（10279）、幻煌の都 パシフィス（12970）、深海の都 マガラニカ（15293）の順に入れ替えます。各別名の盤面でその表示名の宣言を下書きと独立に組んだ宣言ノードで試すと、現行は 4 名とも確定します。次に各盤面で海を宣言し、各個体を解決時に選ぶ下書きと同じ個体を除外する直接の解決ノードを試します。現行は海自身だけを許可し、残りの 4 個体は CID 照合で一致しません。",
+      "expected": "「海」の宣言は「合法」です。記載された 4 種の表示名をそのまま宣言する場合は、いずれも「条件を満たさない」です。「海」と宣言した場合、デッキの海自身と 4 種のどの個体も元々の名前が「海」として一致し、選んだ 1 枚を除外できます。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=277&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-P81-SearchBanDrawControl",
+      "rowIds": [
+        "P17.AddProhibition"
+      ],
+      "owner": "T103",
+      "status": "open",
+      "reproduction": "エヴォルド・エルギネルを場でリリースして墓地に送り、誘発条件が成立した準備盤面とします。自分の手札にデッキへ戻せる恐竜族モンスターを 1 体用意します。デッキにはドローするカードと、その 1 枚をドローした後も残る「エヴォルド」モンスターを用意します。相手のライオウの適用だけを変え、発動から解決まで下書きと applyNode で比較します。ライオウが適用されない対照では、両経路で任意の後段を行い、同じ恐竜族モンスターを手札からデッキに戻して、残っていた同じ「エヴォルド」モンスターをデッキから手札に加えます。現行の制約型には「非ドローのデッキから手札への追加」だけを選ぶ欄がありません。確認した代用定義では、何も掛けない対照でドローできますが、ライオウの代わりに deck を条件とする move 禁止を掛けると、ドローまで両経路で restriction-violated になります。",
+      "expected": "ライオウ適用中でもエヴォルド・エルギネルの発動は「合法」で、解決時に 1 枚ドローします。その後に手札の恐竜族モンスターをデッキに戻し、デッキから「エヴォルド」モンスターを手札に加える一連の処理は行えません。ライオウが適用されない対照では、後段の適用を選べば、ドロー後に恐竜族モンスターをデッキに戻して「エヴォルド」モンスターを手札に加えます。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=13614&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-P81-EquipContinuityFullBackrow",
+      "rowIds": [
+        "P20"
+      ],
+      "owner": "T104",
+      "status": "open",
+      "reproduction": "心変わりを取得側の魔法＆罠ゾーンにセットし、残り 4 枠を埋めます。相手の魔法＆罠ゾーンのデーモンの斧を相手の表側通常モンスターに装備し、取得側のメインモンスターゾーンには空きを残します。デーモンの斧には装備モンスターのコントローラーを指定する条件がなく、心変わりでコントロールが移った後も、その同じ表側モンスターは装備先として適格です。心変わりを発動してそのモンスターを対象にし、取得側の魔法＆罠ゾーンに空きが 0 の盤面と、心変わり以外の 1 枠が空いている対照で、下書きと applyNode の解決を比較します。現行の GameState には装備関係を確定後に保持する欄がなく、どちらの経路も元のスロットにカードが残ることと、取得後も同じ個体に装備されたままであることを一緒に記録できません。確認した代用定義では取得側の空きが 0 と 1 の両方で、下書き・applyNode ともコントロールを移し、装備魔法を元のスロットに残しました。",
+      "expected": "デーモンの斧を装備した表側モンスターを対象とする心変わりは、取得側の魔法＆罠ゾーンの空きが 0 枠でも 1 枠でも「合法」です。コントロールが移った後も、そのモンスターにデーモンの斧が装備されたままです。デーモンの斧は破壊されず、元のプレイヤーの魔法＆罠ゾーンの同じスロットに残ります。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=6297&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4310"
       ]
     }
   ]
