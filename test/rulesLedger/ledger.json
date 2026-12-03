@@ -5829,64 +5829,637 @@
       "id": "X01",
       "kind": "rule",
       "ruleId": "X01",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "reason": "共通検査。効果全体は未定義です。データに追加する場合、効果の解決節に印刷名の個別 CID を指定し、T88 の元々の名前のグループとは別に照合します。テストは監査用定義を使います。",
+      "locations": [
+        "../OCG Rules/03-exceptions.md#x01",
+        "src/moves/draftSearch.ts#pickDeckCards",
+        "src/core/judgment/checkSelector.ts#checkSelector"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=7107&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=5387",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=277&request_locale=ja"
+      ],
+      "expected": "「アトランティスの戦士」を手札から捨てて発動した場合、「伝説の都 アトランティス」だけをデッキから加える処理が「合法」です。「海」「忘却の都 レミューリア」「幻煌の都 パシフィス」「深海の都 マガラニカ」を選ぶ処理は「条件を満たさない」です。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/cardExceptions.test.ts",
+          "title": "[X01] binds the Atlantis search to the printed card identity"
+        }
+      ]
+    },
+    {
+      "id": "X01.RuleName",
+      "kind": "rule",
+      "ruleId": "X01",
+      "scope": "in",
+      "reason": "共通検査。T88 のカードのルール名グループとカード名宣言を使用します。アトランティスの戦士の効果定義とは独立したデータです。",
+      "locations": [
+        "../OCG Rules/03-exceptions.md#x01",
+        "src/core/judgment/checkSelector.ts#checkSelector",
+        "src/moves/draftQuestions.ts#pickCardName"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=277&request_locale=ja"
+      ],
+      "expected": "対照の「抹殺の指名者」では「海」の宣言が「合法」です。印刷名が「海」でない 4 種の宣言は「条件を満たさない」です。「海」を宣言した場合は解決時に元々の名前が「海」の 5 種から 1 枚を選べます。",
       "tests": []
     },
     {
       "id": "X02",
       "kind": "rule",
       "ruleId": "X02",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "reason": "効果全体は未定義です。T102 は効果定義に元の発動と同時に応答を要する分類と強制の根拠を持たせます。手動記録の根拠は T108 です。",
+      "locations": [
+        "../OCG Rules/03-exceptions.md#x02",
+        "src/moves/triggerDraft.ts#listWindowTriggers",
+        "src/core/history/advanceLifecycle.ts#checkActivation",
+        "src/core/history/evaluateConditions.ts"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=6350&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=6821&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12849&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=13631"
+      ],
+      "expected": "自分の表側の「光と闇の竜」2 体がともに攻守を 500 ずつ下げられる盤面で、相手のチェーン 1 の罠カードの発動に対し、同じプレイヤーが発動順を決めて両方の強制効果をチェーン 2・3 に置く手順が「合法」です。",
+      "tests": []
+    },
+    {
+      "id": "X02.DirectLink",
+      "kind": "rule",
+      "ruleId": "X02",
+      "scope": "in",
+      "reason": "効果全体は未定義です。T102 が起点リンクと直前リンクを別に記録し、効果定義で一致を解決の条件にします。攻守の適用は X02.Change を参照します。",
+      "locations": [
+        "../OCG Rules/03-exceptions.md#x02",
+        "src/core/history/responseBinding.ts#getRespondedLink",
+        "src/moves/draftActions.ts#buildUnselected",
+        "src/moves/draftActions.ts#applyDraftAction",
+        "src/core/history/bindClauses.ts",
+        "src/core/history/advanceLifecycle.ts#classifyLinkResolution"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=6350&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=6821&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12849&request_locale=ja"
+      ],
+      "expected": "チェーン 1 の罠カードに直接チェーンした竜だけがその発動を無効にします。チェーン 3 の竜はチェーン 1 もチェーン 2 も無効にしません。",
+      "tests": []
+    },
+    {
+      "id": "X02.Change",
+      "kind": "rule",
+      "ruleId": "X02",
+      "scope": "in",
+      "reason": "共通検査。T103 でカードの効果定義に解決時の攻守の閾値、発動無効成功後の減少量、登場への適用を持たせます。",
+      "locations": [
+        "../OCG Rules/03-exceptions.md#x02",
+        "src/core/catalog/definitions.ts#ClauseAction",
+        "src/core/state/gameState.ts#GameState",
+        "src/moves/draftActions.ts#applyDraftAction"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=6350&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=6821&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=20213&request_locale=ja"
+      ],
+      "expected": "各個体が攻守 500 以上である盤面では、チェーン 1 の発動の無効に成功したチェーン 2 の竜だけが攻撃力と守備力を各 500 下げます。",
+      "tests": []
+    },
+    {
+      "id": "X02.ChainLimit",
+      "kind": "rule",
+      "ruleId": "X02",
+      "scope": "in",
+      "reason": "共通検査。T103 はこの効果定義の同一チェーン内・個体単位の回数を保持します。",
+      "locations": [
+        "../OCG Rules/03-exceptions.md#x02",
+        "src/core/catalog/definitions.ts#UsagePolicy",
+        "src/core/state/gameState.ts#GameState",
+        "src/moves/clauseDraft.ts"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=6350&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=6821&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12849&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=7674&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=8933&request_locale=ja"
+      ],
+      "expected": "同じ「光と闇の竜」の無効効果は同一チェーン上で繰り返さず、別の個体の発動にも反応して組を増やしません。別のチェーンに進んだ場合にはこの回数制限は持ち越しません。",
       "tests": []
     },
     {
       "id": "X03",
       "kind": "rule",
       "ruleId": "X03",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "reason": "効果全体は未定義です。T103 の永続攻守データに、固定値の設定と半減、対象範囲・登場順を必要とする重なり方を記録します。数値はメインフェイズの効果判定にも関係します。",
+      "locations": [
+        "../OCG Rules/03-exceptions.md#x03",
+        "src/core/catalog/definitions.ts#ClauseAction",
+        "src/core/state/gameState.ts#GameState",
+        "src/moves/draftActions.ts#applyDraftAction"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=6539&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=7091",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=6405",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4998"
+      ],
+      "expected": "「邪神アバター」と「邪神ドレッド・ルート」だけが表側で、他に攻守修正がなければ、ドレッド・ルートの攻撃力は 4000 です。アバターを後から召喚した場合はアバターの攻守が 4100、ドレッド・ルートが後なら 2050 です。",
       "tests": []
     },
     {
       "id": "X04",
       "kind": "rule",
       "ruleId": "X04",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "reason": "効果全体は未定義です。T102 の誘発定義に、表側の場からメインデッキへ戻ったイベント、発動領域、強制を記録します。T108 の手動処理は本文の合法性を証明しません。",
+      "locations": [
+        "../OCG Rules/03-exceptions.md#x04",
+        "src/moves/triggerDraft.ts#listWindowTriggers",
+        "src/core/history/advanceLifecycle.ts#checkActivation",
+        "src/core/history/evaluateConditions.ts"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=5025&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=5025",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=9699&request_locale=ja",
+        "https://www.yugioh-card.com/japan/revision/",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=7117"
+      ],
+      "expected": "表側表示でフィールドからメインデッキに戻った「ナーガ」は、レベル 3 以下の特殊召喚先がある盤面で、デッキで必ず①を発動します。同じ移動をした「輪廻天狗」の通常の離脱誘発は発動しません。",
       "tests": []
+    },
+    {
+      "id": "X04.Negated",
+      "kind": "rule",
+      "ruleId": "X04",
+      "scope": "in",
+      "reason": "共通検査。無効効果のデータで、発動を無効にしたリンクに対する追加の破壊・除外の適用可能領域を指定します。デッキからの発動を認める条件とは独立に照合します。",
+      "locations": [
+        "../OCG Rules/03-exceptions.md#x04",
+        "src/moves/draftActions.ts#applyDraftAction",
+        "src/core/history/bindClauses.ts",
+        "src/core/history/advanceLifecycle.ts#classifyLinkResolution",
+        "src/core/operations/moveRules.ts#permitsMove"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24042&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12187",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12849",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=5025",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4507",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=7117",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=5231",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4054",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4028"
+      ],
+      "expected": "「神の通告」と「召喚獣メルカバー」はどちらも「ナーガ」の①の発動を無効にします。レベル 3 以下を特殊召喚する処理はなく、「ナーガ」はデッキに残ります。",
+      "tests": []
+    },
+    {
+      "id": "X04.RelatedMainDeck",
+      "kind": "rule",
+      "ruleId": "X04",
+      "scope": "in",
+      "reason": "共通検査。公式 Q&A が挙げるデッキ内の別カードにも、効果定義が同じ後段処理を用いる場合に適用します。T107 の対象処理、T102 の起点を利用します。 未確認事項は、同名個体が手札で発動した場合の後段の破壊・除外です。Q&A 24042 はデッキ・エクストラデッキで発動した場合を対象とするため、手札発動時の処分はこの行の判定対象に含めません。",
+      "locations": [
+        "../OCG Rules/03-exceptions.md#x04",
+        "src/moves/draftActions.ts#applyDraftAction",
+        "src/core/history/bindClauses.ts",
+        "src/core/history/advanceLifecycle.ts#classifyLinkResolution"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24042&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=5230",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=6089",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12187",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12849",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=5230&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=6089&request_locale=ja"
+      ],
+      "expected": "「黒衣の大賢者」「スフィンクス・アンドロジュネス」がメインデッキで効果を発動し「神の通告」または「召喚獣メルカバー」で発動を無効にされた場合も、後段の破壊・除外は行わずデッキに残ります。",
+      "tests": []
+    },
+    {
+      "id": "X04.RelatedExtraDeck",
+      "kind": "rule",
+      "ruleId": "X04",
+      "scope": "unreachable",
+      "reason": "範囲外の盤面。Q&A 24042 のネオス 2 種は自身の効果でエンドフェイズにエクストラデッキに戻って初めて該当の効果を発動します。B22.EndPhaseException と同じ到達条件です。",
+      "locations": [
+        "../OCG Rules/03-exceptions.md#x04",
+        "src/ui/route/moveFormState.ts#entryMethods",
+        "src/moves/draftTypes.ts#DraftRequest",
+        "src/core/history/history.ts#LifecyclePoint"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24042&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=7177",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=7442"
+      ],
+      "expected": "メインフェイズ 1 の編集・直接記録からこのエンドフェイズの発動に進まないため、両カードがエクストラデッキで発動した後の無効と所在は適用されません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/cardExceptions.test.ts",
+          "title": "[X04.RelatedExtraDeck] cannot enter either Neos End Phase return"
+        }
+      ]
     },
     {
       "id": "X05",
       "kind": "rule",
       "ruleId": "X05",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "reason": "召喚手順の例外。T98 の版付きエクシーズ手順に、裏側守備表示・レベルを持つ「ゴーストリック」・自分の場・1 体という条件を持たせます。 監査では妖狐 1 体手順の人形、ランタン、キョンシー、ライコウ、デュラハンを同じ空き枠で比べました。現行は両経路で全て確定します。人形だけを表側に変えても確定します。相手の人形 1 体だけの場合、下書きは draft-no-candidate、applyNode は確定でした。",
+      "locations": [
+        "../OCG Rules/03-exceptions.md#x05",
+        "src/moves/procedureChoices.ts#listProcedureMaterials",
+        "src/moves/bareProcedures.ts#prepareBareProcedure",
+        "src/core/operations/applySummon.ts#permitsMaterial"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20744&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=24024",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=11051",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=7595",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=10939"
+      ],
+      "expected": "「ゴーストリックの妖狐」の重ねる手順で、自分がコントロールする裏側守備表示のレベルを持つ「ゴーストリック」1 体は「合法」です。「ゴーストリックの人形」は適格で、同じレベル 2・裏側守備の「ライトロード・ハンター ライコウ」は「条件を満たさない」です。表側の 1 体、相手がコントロールする裏側の同名個体も例外に入りません。 レベルを持たない裏側守備の「ゴーストリック・デュラハン」も「条件を満たさない」です。",
+      "tests": []
+    },
+    {
+      "id": "X05.Link",
+      "kind": "rule",
+      "ruleId": "X05",
+      "scope": "in",
+      "reason": "召喚手順の例外。T99 の版付きリンク素材定義に、非リンクの「ゴーストリック」1 体と自分の裏側守備表示を許可する条件を記録します。 監査では空きエクストラモンスターゾーンに対し、裏側のランタン、裏側のバトルフェーダー、表側リンクの同テーマ個体、素材 2 体が両経路で確定しました。相手のランタンだけの場合、下書きは draft-no-candidate、行き先を素材の持ち主の墓地にそろえた applyNode は確定しました。",
+      "locations": [
+        "../OCG Rules/03-exceptions.md#x05",
+        "src/moves/procedureChoices.ts#listProcedureMaterials",
+        "src/moves/bareProcedures.ts#prepareBareProcedure",
+        "src/core/operations/applySummon.ts#permitsMaterial"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20744&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=16852&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=16852",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=8617"
+      ],
+      "expected": "「ゴーストリック・フェスティバル」は、自分の裏側守備表示の非リンクの「ゴーストリック」1 体で正規のリンク召喚が「合法」です。素材を同じレベル 1 の「バトルフェーダー」に替えた場合や、相手の裏側の同名素材を選んだ場合は「条件を満たさない」です。表側のリンクモンスター及び 2 体を選ぶ場合もこの指定を満たしません。",
+      "tests": []
+    },
+    {
+      "id": "X05.OrdinaryXyz",
+      "kind": "rule",
+      "ruleId": "X05",
+      "scope": "in",
+      "reason": "共通検査。版付きカード手順の通常の素材指定と、裏側 1 体を許可する独立した手順を別々に持たせます。 監査では同テーマの表側レベル 2 の人形・雪女を基準に、1 体、3 体、片方だけをランタン、キョンシーまたはライコウに替える場合、雪女だけを裏側にする場合、キャット・シャークで人形だけを裏側にする場合も、両経路で確定しました。",
+      "locations": [
+        "../OCG Rules/03-exceptions.md#x05",
+        "src/moves/procedureChoices.ts#listProcedureMaterials",
+        "src/moves/bareProcedures.ts#prepareBareProcedure",
+        "src/core/operations/applySummon.ts#permitsMaterial"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20744&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=24024",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=11652",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=11051",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=10750",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=10747",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=10751",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=7595"
+      ],
+      "expected": "通常の「ゴーストリックの妖狐」の手順は自分の表側のレベル 2 の「ゴーストリック」ちょうど 2 体で「合法」です。1 体、3 体、片方だけレベル 1 または 3、片方だけテーマ外のレベル 2、片方だけ裏側の組は「条件を満たさない」です。例外を持たない「キャット・シャーク」は、同じレベル 2 の 2 体の片方を裏側にすると召喚できません。",
+      "tests": []
+    },
+    {
+      "id": "X05.OrdinaryLink",
+      "kind": "rule",
+      "ruleId": "X05",
+      "scope": "in",
+      "reason": "共通検査。版付きカード手順に裏側素材の許可がない場合は、通常の表側素材ルールを適用します。 監査ではランタンを表側と裏側で切り替えても、アニマの召喚を両経路で確定できました。",
+      "locations": [
+        "../OCG Rules/03-exceptions.md#x05",
+        "src/moves/procedureChoices.ts#listProcedureMaterials",
+        "src/moves/bareProcedures.ts#prepareBareProcedure",
+        "src/core/operations/applySummon.ts#permitsMaterial"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20744&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=16852",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=13841",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=10747"
+      ],
+      "expected": "自分の「ゴーストリックのランタン」1 体が表側なら「サクリファイス・アニマ」の通常のリンク召喚で「合法」です。同じランタンが裏側守備表示なら「条件を満たさない」です。「ゴーストリック・フェスティバル」は裏側でも自身の手順で使用できます。",
+      "tests": []
+    },
+    {
+      "id": "X05.NoFlip",
+      "kind": "rule",
+      "ruleId": "X05",
+      "scope": "in",
+      "reason": "共通検査。T102 の素材化イベントはカードが表向きになってもリバースイベントを作りません。効果定義はリバースイベントだけを参照します。 素材の所在そのものは公開状態で、裏側守備の場のカードとは区別されます。表向き・縦向きで重ねる扱いはこの公開状態に含め、リバースイベントとは別に扱います。",
+      "locations": [
+        "../OCG Rules/03-exceptions.md#x05",
+        "src/moves/procedureChoices.ts#listProcedureMaterials",
+        "src/moves/bareProcedures.ts#prepareBareProcedure",
+        "src/core/operations/applySummon.ts#permitsMaterial",
+        "src/moves/triggerDraft.ts#listWindowTriggers",
+        "src/core/history/advanceLifecycle.ts#checkActivation",
+        "src/core/history/evaluateConditions.ts"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20744&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=11051",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=5431",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=11652",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=10750"
+      ],
+      "expected": "裏側守備表示の「ゴーストリックの人形」が妖狐の素材になっても②は発動しません。「太陽の書」で同じカードが表側攻撃表示になる適法な対照では②が誘発します。 対照の「キャット・シャーク」の通常手順はレベル 2 の人形と雪女がともに表側の場合に行い、重ねる操作で新たなリバースを生じません。人形だけを裏側にした通常手順は「条件を満たさない」です。",
+      "tests": []
+    },
+    {
+      "id": "X05.Zones",
+      "kind": "rule",
+      "ruleId": "X05",
+      "scope": "in",
+      "reason": "共通検査。裏側素材の許可を持つ版付き手順にも、素材の移動後のエクストラデッキ召喚先の共通規則を適用します。 監査ではリンク先のない空きメインモンスターゾーンを指定し、妖狐とフェスティバルがともに両経路で確定しました。",
+      "locations": [
+        "../OCG Rules/03-exceptions.md#x05",
+        "src/moves/procedureChoices.ts#listProcedureSlots",
+        "src/core/operations/applySummon.ts#checkSummon"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20744&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=16852&request_locale=ja",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=13841"
+      ],
+      "expected": "裏側エクストラデッキから出す妖狐は自分の空いたメインモンスターゾーンを使えます。フェスティバルは正規のリンク先または使用可能なエクストラモンスターゾーンが必要で、リンクされていない空きメインモンスターゾーンへの記録は「ルール上不可能」です。例外のない「サクリファイス・アニマ」も適格な表側素材を使って同じリンク先条件に従います。",
       "tests": []
     },
     {
       "id": "X06",
       "kind": "rule",
       "ruleId": "X06",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "reason": "共通検査。効果全体は未定義です。カードの発動時の解決節と、場に残る処理を別に定義します。テストは裏側モンスター 1 体に限定した監査用定義を使います。",
+      "locations": [
+        "../OCG Rules/03-exceptions.md#x06",
+        "src/moves/draftActions.ts#applyDraftAction",
+        "src/core/history/bindClauses.ts",
+        "src/core/history/advanceLifecycle.ts#classifyLinkResolution"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=111&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4354",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=5385&request_locale=ja"
+      ],
+      "expected": "相手の裏側表示モンスターが 1 体あるとき「光の護封剣」がチェーン 2 の「サイクロン」で破壊されても、発動が無効になっていなければチェーン 1 の解決でそのモンスターは表側になります。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/cardExceptions.test.ts",
+          "title": "[X06] [X06.PresenceGate] separates the two Swords resolutions from card cleanup"
+        }
+      ]
+    },
+    {
+      "id": "X06.PresenceGate",
+      "kind": "rule",
+      "ruleId": "X06",
+      "scope": "in",
+      "reason": "共通検査。「闇の護封剣」の定義には解決時の発動元確認を置きます。場に残る通常魔法である「光の護封剣」の発動時の処理には同じ確認を置きません。",
+      "locations": [
+        "../OCG Rules/03-exceptions.md#x06",
+        "src/moves/draftActions.ts#applyDraftAction",
+        "src/core/history/bindClauses.ts",
+        "src/core/history/advanceLifecycle.ts#classifyLinkResolution"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=111&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=5385&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4354",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=6268"
+      ],
+      "expected": "「闇の護封剣」は、相手に表側モンスターが 1 体あってもチェーン 2 で破壊されるとチェーン 1 で裏側にしません。破壊がなく、表側で残った対照では裏側にします。いずれも場に残る種類のカードはチェーンが閉じただけでは墓地に送りません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/cardExceptions.test.ts",
+          "title": "[X06] [X06.PresenceGate] separates the two Swords resolutions from card cleanup"
+        }
+      ]
+    },
+    {
+      "id": "X06.All",
+      "kind": "rule",
+      "ruleId": "X06",
+      "scope": "in",
+      "reason": "共通検査。T107 の解決節で該当範囲の全個体を指定します。カード全体の定義を追加するときに各カードの方向を設定します。",
+      "locations": [
+        "../OCG Rules/03-exceptions.md#x06",
+        "src/moves/draftActions.ts#applyDraftAction",
+        "src/core/history/bindClauses.ts",
+        "src/core/history/advanceLifecycle.ts#classifyLinkResolution"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=111&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=5385&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4354",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=6268",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4028",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=5431",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=4354&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=6268&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9863",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=13034"
+      ],
+      "expected": "「光の護封剣」の発動時の効果処理では、相手のモンスターゾーンに存在する裏側表示モンスターを全て表側表示にします。「闇の護封剣」が解決時に表側で残っている場合、相手のモンスターゾーンの表側表示モンスターのうち、リンクモンスターでもモンスタートークンでもないものを全て裏側守備表示にします。該当するモンスターの一部だけを処理する記録は「条件を満たさない」です。同じ 2 体の裏側表示モンスターがいる盤面の「太陽の書」は、発動時に対象に選んだ 1 体だけを表側攻撃表示にします。",
       "tests": []
+    },
+    {
+      "id": "X06.AttackLock",
+      "kind": "rule",
+      "ruleId": "X06",
+      "scope": "unreachable",
+      "reason": "範囲外の盤面。攻撃宣言には相手のターンとバトルフェイズが必要です。発動元が残る場合とサイクロンで失う場合のメインフェイズ内の解決は X06 と X06.PresenceGate で扱います。",
+      "locations": [
+        "../OCG Rules/03-exceptions.md#x06",
+        "src/ui/route/moveFormState.ts#entryMethods",
+        "src/moves/draftTypes.ts#DraftRequest",
+        "src/core/history/history.ts#LifecyclePoint"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=111&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4354",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "相手の攻撃宣言を制限する②は、攻撃宣言を記録しない本ツールでは適用機会がありません。サイクロンで破壊された場合は公式裁定でもその制限を適用しません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/cardExceptions.test.ts",
+          "title": "[X06.AttackLock] [X07.BattleFlip] [X07.Swordsman] keeps the named battle actions outside the first-turn editor"
+        }
+      ]
     },
     {
       "id": "X07",
       "kind": "rule",
       "ruleId": "X07",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "reason": "効果全体は未定義です。移動と公開状態の許可は、T104 の所有者と移動先の区別及び T108 の手動処理の根拠に依存します。効果定義に自己移動・相手デッキ・表向き・シャッフルを結び付けます。",
+      "locations": [
+        "../OCG Rules/03-exceptions.md#x07",
+        "src/moves/manualOperations.ts#moveCard",
+        "src/core/state/cards.ts#Location",
+        "src/core/operations/relocateCard.ts#relocateCard",
+        "src/core/operations/applyShuffle.ts"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=4769&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=8881&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=5431",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4608"
+      ],
+      "expected": "自分が「太陽の書」でリバースさせた自分の「寄生虫パラサイド」の強制効果を解決する場合、その個体を相手のデッキに表向きで混ぜます。所有者は変わりません。同じ箇所で「ペンギン・ソルジャー」が自身を手札に戻す処理には相手デッキへの移動を適用しません。",
       "tests": []
+    },
+    {
+      "id": "X07.UnknownSizeShuffle",
+      "kind": "rule",
+      "ruleId": "X07",
+      "scope": "in",
+      "reason": "共通検査。効果定義が相手デッキのシャッフルを指定する場合、T107 の解決処理で中身や残り枚数が未登録でも不明順序のシャッフルを行います。表向きの混入は X07 を参照します。",
+      "locations": [
+        "../OCG Rules/03-exceptions.md#x07",
+        "src/core/operations/applyShuffle.ts#applyShuffle",
+        "src/moves/draftActions.ts#buildUnselected"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=4769&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4608"
+      ],
+      "expected": "パラサイドを混ぜた相手のデッキの残り枚数が不明でも、同効果のシャッフルは行います。「ペンギン・ソルジャー」の手札への帰還はデッキを混ぜません。",
+      "tests": []
+    },
+    {
+      "id": "X07.FlipTrigger",
+      "kind": "rule",
+      "ruleId": "X07",
+      "scope": "in",
+      "reason": "効果全体は未定義です。T102 の効果定義に自分が表側になったリバースイベントと強制の種別を記録します。手動処理の根拠を T108 で扱います。",
+      "locations": [
+        "../OCG Rules/03-exceptions.md#x07",
+        "src/moves/triggerDraft.ts#listWindowTriggers",
+        "src/core/history/advanceLifecycle.ts#checkActivation",
+        "src/core/history/evaluateConditions.ts"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=4769&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=5431",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4608"
+      ],
+      "expected": "「太陽の書」で「寄生虫パラサイド」がリバースすると、その場で強制誘発が生じます。裏側守備のままセットしただけなら発動しません。 表側攻撃表示で通常召喚しただけでも誘発候補には出ず、明示した発動は「条件を満たさない」です。",
+      "tests": []
+    },
+    {
+      "id": "X07.DrawTrigger",
+      "kind": "rule",
+      "ruleId": "X07",
+      "scope": "in",
+      "reason": "効果全体は未定義です。T102 の手札誘発データにドローイベント・移動の起点の効果・ドローした人を記録します。相手ターン以外でも効果で相手がドローできます。",
+      "locations": [
+        "../OCG Rules/03-exceptions.md#x07",
+        "src/moves/triggerDraft.ts#listWindowTriggers",
+        "src/core/history/advanceLifecycle.ts#checkActivation",
+        "src/core/history/evaluateConditions.ts",
+        "src/core/operations/takeDeckTop.ts#takeOne",
+        "src/moves/draftDeckTop.ts#pickDeckResult"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=4769&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9778",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4608"
+      ],
+      "expected": "自身の効果で相手のデッキに入った「寄生虫パラサイド」を相手がドローしたときだけ、手札でその強制誘発を記録します。元の持ち主が通常の自分のデッキから引く場合には誘発しません。",
+      "tests": []
+    },
+    {
+      "id": "X07.OrdinaryReturn",
+      "kind": "rule",
+      "ruleId": "X07",
+      "scope": "in",
+      "reason": "共通検査。T104 と T108 はカード定義または根拠付きの手動記録から領域と移動先を確認します。所有者とコントローラーの違いだけで例外に入りません。",
+      "locations": [
+        "../OCG Rules/03-exceptions.md#x07",
+        "src/moves/manualOperations.ts#moveCard",
+        "src/core/state/cards.ts#Location",
+        "src/core/operations/relocateCard.ts#relocateCard",
+        "src/core/operations/applyShuffle.ts"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=4769&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=8881&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=10204",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=5231",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=5162",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9863"
+      ],
+      "expected": "「強制退出装置」で選んだカードは持ち主のデッキへ戻ります。選ばれた「寄生虫パラサイド」が相手の場にいても、自身のリバース効果でないこの移動を相手デッキへ振り替えることは「条件を満たさない」です。",
+      "tests": []
+    },
+    {
+      "id": "X07.BattleFlip",
+      "kind": "rule",
+      "ruleId": "X07",
+      "scope": "unreachable",
+      "reason": "範囲外の盤面。戦闘でリバースして同じ戦闘で破壊が決まるにはバトルフェイズとダメージステップが必要です。メインフェイズ中の「太陽の書」でのリバースは X07.FlipTrigger で扱います。",
+      "locations": [
+        "../OCG Rules/03-exceptions.md#x07",
+        "src/ui/route/moveFormState.ts#entryMethods",
+        "src/moves/draftTypes.ts#DraftRequest",
+        "src/core/history/history.ts#LifecyclePoint"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=4769&request_locale=ja",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "公式裁定ではリバース効果は発動しますがパラサイドは相手デッキに入りません。本ツールではその戦闘を開始できません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/cardExceptions.test.ts",
+          "title": "[X06.AttackLock] [X07.BattleFlip] [X07.Swordsman] keeps the named battle actions outside the first-turn editor"
+        }
+      ]
+    },
+    {
+      "id": "X07.Swordsman",
+      "kind": "rule",
+      "ruleId": "X07",
+      "scope": "unreachable",
+      "reason": "範囲外の盤面。Q&A 8881 は裏側守備表示を攻撃し、ダメージ計算を行わず「ミスティック・ソードマン ＬＶ６」の効果で破壊する場合です。ルール集の「戦闘で破壊された場合」は公式の処理の原因と異なります。",
+      "locations": [
+        "../OCG Rules/03-exceptions.md#x07",
+        "src/ui/route/moveFormState.ts#entryMethods",
+        "src/moves/draftTypes.ts#DraftRequest",
+        "src/core/history/history.ts#LifecyclePoint"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=8881&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=6179"
+      ],
+      "expected": "相手がコントロールする自分所有の裏側のパラサイドは、その破壊効果で持ち主の墓地へ送られ、相手のデッキの一番上には置けません。本ツールでは必要な攻撃・ダメージステップに進めません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/cardExceptions.test.ts",
+          "title": "[X06.AttackLock] [X07.BattleFlip] [X07.Swordsman] keeps the named battle actions outside the first-turn editor"
+        }
+      ]
     },
     {
       "id": "B09.RitualTribute",
@@ -8441,7 +9014,8 @@
     {
       "id": "F-SUMMON-B11-Face",
       "rowIds": [
-        "B11.Face"
+        "B11.Face",
+        "X05.OrdinaryXyz"
       ],
       "owner": "T98",
       "status": "open",
@@ -8456,7 +9030,8 @@
     {
       "id": "F-SUMMON-B11-Controller",
       "rowIds": [
-        "B11.Controller"
+        "B11.Controller",
+        "X05"
       ],
       "owner": "T98",
       "status": "open",
@@ -8484,7 +9059,8 @@
     {
       "id": "F-SUMMON-B12-Face",
       "rowIds": [
-        "B12.Face"
+        "B12.Face",
+        "X05.OrdinaryLink"
       ],
       "owner": "T99",
       "status": "open",
@@ -8499,7 +9075,8 @@
     {
       "id": "F-SUMMON-B12-Controller",
       "rowIds": [
-        "B12.Controller"
+        "B12.Controller",
+        "X05.Link"
       ],
       "owner": "T99",
       "status": "open",
@@ -8572,7 +9149,8 @@
     {
       "id": "F-SUMMON-B11-Level",
       "rowIds": [
-        "B11.Level"
+        "B11.Level",
+        "X05.OrdinaryXyz"
       ],
       "owner": "T98",
       "status": "open",
@@ -8588,7 +9166,8 @@
     {
       "id": "F-SUMMON-B11-Count",
       "rowIds": [
-        "B11.Count"
+        "B11.Count",
+        "X05.OrdinaryXyz"
       ],
       "owner": "T98",
       "status": "open",
@@ -8633,7 +9212,8 @@
     {
       "id": "F-SUMMON-B11-FaceException",
       "rowIds": [
-        "B11.FaceException"
+        "B11.FaceException",
+        "X05"
       ],
       "owner": "T98",
       "status": "open",
@@ -8648,7 +9228,8 @@
     {
       "id": "F-SUMMON-B11-FaceException-Reverse",
       "rowIds": [
-        "B11.FaceException"
+        "B11.FaceException",
+        "X05.NoFlip"
       ],
       "owner": "T102",
       "status": "open",
@@ -8664,7 +9245,8 @@
     {
       "id": "F-SUMMON-B12-PhysicalCount",
       "rowIds": [
-        "B12.PhysicalCount"
+        "B12.PhysicalCount",
+        "X05.Link"
       ],
       "owner": "T99",
       "status": "open",
@@ -8708,7 +9290,8 @@
     {
       "id": "F-SUMMON-B12-FaceException",
       "rowIds": [
-        "B12.FaceException"
+        "B12.FaceException",
+        "X05.Link"
       ],
       "owner": "T99",
       "status": "open",
@@ -8790,7 +9373,8 @@
     {
       "id": "F-SUMMON-B14-Down-Link-UnlinkedMain",
       "rowIds": [
-        "B14.Down.Link.UnlinkedMain"
+        "B14.Down.Link.UnlinkedMain",
+        "X05.Zones"
       ],
       "owner": "T99",
       "status": "open",
@@ -9379,7 +9963,8 @@
     {
       "id": "F-ACT-B22-HiddenReturn",
       "rowIds": [
-        "B22.HiddenReturn"
+        "B22.HiddenReturn",
+        "X04"
       ],
       "owner": "T102",
       "status": "open",
@@ -9397,7 +9982,8 @@
     {
       "id": "F-ACT-B22-HiddenException",
       "rowIds": [
-        "B22.HiddenException"
+        "B22.HiddenException",
+        "X04"
       ],
       "owner": "T102",
       "status": "open",
@@ -9471,7 +10057,8 @@
     {
       "id": "F-B79-TokenFaceDown",
       "rowIds": [
-        "B27.Face"
+        "B27.Face",
+        "X06.All"
       ],
       "owner": "T105",
       "status": "open",
@@ -10415,7 +11002,8 @@
     {
       "id": "F-P81-BanishedCardReturn",
       "rowIds": [
-        "P06.BanishedCard"
+        "P06.BanishedCard",
+        "X06.All"
       ],
       "owner": "T107",
       "status": "open",
@@ -10834,7 +11422,8 @@
     {
       "id": "F-P81-UmiDeclarationMatrix",
       "rowIds": [
-        "P16"
+        "P16",
+        "X01.RuleName"
       ],
       "owner": "T88",
       "status": "open",
@@ -10869,6 +11458,261 @@
       "sources": [
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=6297&request_locale=ja",
         "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4310"
+      ]
+    },
+    {
+      "id": "F-X82-DragonBatch",
+      "rowIds": [
+        "X02"
+      ],
+      "owner": "T102",
+      "status": "open",
+      "reproduction": "準備盤面は自分のメインフェイズ 1。正規にアドバンス召喚した表側の「光と闇の竜」A・B（各攻 2800・守 2400、未使用）を自分がコントロールし、相手は場が空で手札から「無限泡影」を A を対象にチェーン 1 で発動済みとします。A→B、B→A の両順と、B を省いて解決に進む操作を、下書きと activate／pass の直接記録で比べます。現行の linkResponse の代用定義は 1 件ずつ直前のリンクに応答できるだけで、元の発動に強制応答する複数個体の順序と省略禁止を表せません。対照は B だけを正規に融合召喚した「召喚獣メルカバー」に替え、種類の合う罠とモンスターを自分の手札に用意します。メルカバーへの置換後は泡影への強制応答は A のみです。メルカバーを使う場合はどのリンクに直接チェーンするかで送るカードの種類も変わります。 代用定義の監査では A→B と B→A の両順を確定できる一方、片方を省いて解決に進む操作が下書きと applyNode の両方で通りました。",
+      "expected": "2 体の竜はどちらの順でも「合法」で 2・3 を組み、強制の 1 体を省いた解決開始は「ルール上不可能」です。メルカバーを同じ強制の組に加える操作は「条件を満たさない」です。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=6350&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=6821&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12849&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-X82-DragonDirectLink",
+      "rowIds": [
+        "X02.DirectLink"
+      ],
+      "owner": "T102",
+      "status": "open",
+      "reproduction": "「無限泡影」がチェーン 1、正規にアドバンス召喚した自分の表側の「光と闇の竜」が 2・3（攻 2800・守 2400 の未使用の別個体、他の応答なし）である解決直前を準備します。両個体の順を交換した盤面でも、まず 3、その後 2 を解決します。現行の代用定義 negateActivation(link: respondedLink) は 3 の処理では 2 を対象にし、元の罠の発動に直接続いている場合だけ適用する条件を書けません。下書きの link 候補と同じ参照を直接の resolve に渡して比較します。対照では 3 だけを「召喚獣メルカバー」に替え、チェーン 2 の竜に直接応答するために手札の「クリッター」を墓地に送った合法な発動済みの状態とします。 両順の監査でチェーン 3 の解決後、1 は未解決のまま、2 は発動無効になりました。下書きの記録を applyNode に直接渡しても同じ結果でした。",
+      "expected": "竜 2 体なら 3 の解決で無効は適用されず、2 だけが 1 を無効にします。メルカバーの対照では 3 が 2 の発動を無効にし、1 の発動は無効になりません。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=6350&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=6821&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12849&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-X82-DragonStats",
+      "rowIds": [
+        "X02.Change"
+      ],
+      "owner": "T103",
+      "status": "open",
+      "reproduction": "チェーン 1 が相手の「無限泡影」、2・3 が表側の「光と闇の竜」（各攻 2800・守 2400）の準備盤面から、3 は何も適用せず、2 だけが罠の発動を無効にする結果を先に固定します。どちらを 2 にする順も検査します。その結果に 2 だけの攻守変化を下書きと直接の解決節で加えようとしても、数値を更新する効果節・記録操作・盤面事実がありません。対照は元の罠への応答を 1 体の「光と闇の竜王」②（正規融合召喚済み、攻 3400・守 3000）に替え、同じ罠を無効にする解決です。",
+      "expected": "チェーン 2 の「光と闇の竜」は攻 2300・守 1900、チェーン 3 は攻 2800・守 2400 のままです。対照の「光と闇の竜王」は自身の記載どおり攻 2400・守 2000 になります。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=6350&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=6821&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=20213&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-X82-DragonChainLimit",
+      "rowIds": [
+        "X02.ChainLimit"
+      ],
+      "owner": "T103",
+      "status": "open",
+      "reproduction": "相手の「無限泡影」が 1、未使用の自分の「光と闇の竜」A・B の効果が 2・3 の未解決チェーンを用意します。両方とも表側で攻 2800・守 2400。A・B を 4 にする試行を別々に下書きと直接 activate で行います。現行の UsagePolicy にチェーン単位がなく、回数を外した linkResponse の代用定義は、同じ個体の再発動を区別できません。別チェーン対照は同じターンに解決・終了後、攻守が足りる A が自分の「成金ゴブリン」の発動に応答する局面です。別カード対照は 2 体の代わりに正規に儀式召喚した「神光の宣告者」を自分の場に用意します。相手が手札から「無限泡影」をチェーン 1 で宣告者を対象に発動し、宣告者は手札の「朱光の宣告者」を墓地に送って 2 を発動します。相手が手札から「エフェクト・ヴェーラー」を送って宣告者を対象に 3 を発動した時、同じ宣告者が手札の「緑光の宣告者」を墓地に送って 4 を発動できるかを比較します。 両方の順で、2 と 3 の個体をそれぞれ 4 として確定できることを下書きと applyNode で確認しました。",
+      "expected": "A・B の同じチェーンでの再発動は「条件を満たさない」です。別チェーンの A は条件を満たせば「合法」です。対照では 2・4 のどちらも「合法」で、竜だけの回数制限を適用しません。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=6350&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=6821&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12849&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4895",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=7674&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=8933&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-X82-StatPrecedence",
+      "rowIds": [
+        "X03"
+      ],
+      "owner": "T103",
+      "status": "open",
+      "reproduction": "メインフェイズ 1 に「二重召喚」が適用済みで、自分が「邪神アバター」と「邪神ドレッド・ルート」を各 3 体のリリースで正規に召喚し、強制誘発の解決後はこの 2 体だけが表側で存在する準備盤面とします。各カードの召喚成功順だけを逆にし、攻守を下書きの確定盤面と applyNode の確定盤面で比較します。現行には元の攻守値、継続中の攻守演算、演算の適用順を読む欄がありません。対照はドレッド・ルートだけを、同じく 3 体をリリースして通常召喚した攻 4000 の「オベリスクの巨神兵」に入れ替えます。他の修正効果は置きません。",
+      "expected": "アバターの攻守はアバター後で 4100、ドレッド・ルート後で 2050 です。オベリスクとの対照はどちらが後でもアバターの攻守が 4100 です。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=6539&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=7091",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=6405",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4998"
+      ]
+    },
+    {
+      "id": "F-X82-NagaNegationDisposal",
+      "rowIds": [
+        "X04.Negated",
+        "X04.RelatedMainDeck"
+      ],
+      "owner": "T107",
+      "status": "open",
+      "reproduction": "自分の「風帝ライザー」で自分の表側の「ナーガ」を自分のデッキに戻し、「クリッター」がデッキにある状態で①をチェーン 1 に載せた後から開始する準備盤面です。別々に、王家の神殿でセット当日の発動を許可した「神の通告」で 1500 LP を支払ったチェーン 2、または、正規召喚済みで未使用の自分の「召喚獣メルカバー」で手札の「デーモンの召喚」を墓地へ送ったチェーン 2 を用意します。下書きでは発動無効後に発動元を処分する候補、直接 resolve ではその候補の destroy／banish を確認します。現行の汎用移動は deck からの破壊・除外を許すため、発動元の所在を別途照合しない汎用の代用節ではデッキの個体も動かせます。対照はチェーン 1 を「太陽の書」で表側になった「人喰い虫」の強制誘発（自分の場の「風帝ライザー」を破壊対象に選択済み）に置き換えます。 Q&A が挙げる別のデッキ発動も、無効と後段だけを切り出して同じ 2 種の応答を比較します。「黒衣の大賢者」は「時の魔術師」のコイントスが当たり「ブラック・マジシャン」をリリース済み、「スフィンクス・アンドロジュネス」は自分の「アンドロ・スフィンクス」と「スフィンクス・テーレイア」がメインフェイズに「ブラック・ホール」で同時に破壊され、500 LP 支払い済みとします。 監査ではメインデッキ内の「ナーガ」「黒衣の大賢者」「スフィンクス・アンドロジュネス」と、表側モンスターゾーンの「人喰い虫」を別々のチェーン 1 として用意しました。発動無効の後段に deck と monster を許す同じ代用定義を使い、各個体で応答するカード 2 種を 1 回ずつ解決しました。下書きと独立に組んだ applyNode の resolve は全 8 例で「合法」として確定し、チェーン 1 を activationNegated にしました。いずれも通告では発動元を破壊して墓地へ送り、メルカバーでは表側で除外しました。手札で発動した場合の後段は X04.RelatedMainDeck の未確認事項です。",
+      "expected": "ナーガの発動は無効になるものの、ナーガの破壊・除外を適用する記録は「条件を満たさない」です。人喰い虫が自身の登場のまま場にある対照では、その発動を無効にし、通告は場の人喰い虫を破壊し、メルカバーは除外します。 同じ無効を受けたデッキ内の黒衣の大賢者とスフィンクス・アンドロジュネスにも後段の処分を適用しません。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24042&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12187",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12849",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=5025",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4507",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=5230&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=6089&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-X82-FaceUpForeignDeck",
+      "rowIds": [
+        "X07"
+      ],
+      "owner": "T104",
+      "status": "open",
+      "reproduction": "自分の裏側守備の「寄生虫パラサイド」に「太陽の書」を解決し、表側攻撃表示にします。その結果の強制誘発が解決待ちで、効果が無効でないとします。相手のメインデッキにまだ 1 枚以上ある盤面で、下書きの解決で相手デッキに表向きに混ぜる操作を試します。手動の移動に place→deck はなく、代用定義の move(place, effect, destinationSide: other) は確定できますが、applyNode の deck 所在とシャッフルはいずれも表向きの公開状態を記録できません。対照は同じリバースをした「ペンギン・ソルジャー」が自身だけを対象に取った場合です。 デッキ枚数を既知の 1 枚に固定した確認では、destinationFace: up を付けると両経路で clause-operation-invalid になります。その指定だけを省いた場合は両方とも相手の deck への移動とシャッフルを確定しますが、パラサイドは knownTo: [] になります。",
+      "expected": "パラサイドの効果では、所有者を自分のまま相手のデッキに表向きで混ぜます。ペンギン・ソルジャー自身は持ち主の手札に戻り、相手のデッキに置く処理は「条件を満たさない」です。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=4769&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=8881&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=5431",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4608"
+      ]
+    },
+    {
+      "id": "F-X82-ParasiteFlip",
+      "rowIds": [
+        "X07.FlipTrigger"
+      ],
+      "owner": "T102",
+      "status": "open",
+      "reproduction": "メインフェイズ 1、自分の裏側守備表示の「寄生虫パラサイド」1 体と、発動できる「太陽の書」を用意します。A は「太陽の書」の発動時にパラサイドを対象に取り、解決で同じ枠の表側攻撃表示にしてチェーンを閉じます。B は同じ個体をセットした直後の afterProcedure から、表側にせず、パラサイドの発動下書きと、同じ窓を respondsTo とするその個体の直接 activate を試します。 C はメインフェイズ 1 の別試行で、手札の同じ「寄生虫パラサイド」を空いている自分のモンスターゾーン枠 0 に表側攻撃表示で通常召喚します。素材・チェーン・制約はなく、この個体はリバースしていません。召喚直後の afterProcedure で誘発順の下書きと、その個体を source、同じ窓を respondsTo とする直接 activate を試します。下書きで候補を選んだ場合と選ばなかった場合、直接では procedure に同じ個体の triggerOrder を記録した場合と省略した場合をそれぞれ比較します。監査用の誘発定義は発動元が自分のモンスターゾーンに表側で存在することだけを条件にします。実行結果は A の下書きでは候補に現れますが最小選択数は 0 で、省略してチェーンを閉じられます。直接 applyNode でも triggerOrder のない closeChain と次の pass が確定し、pendingTriggers は空です。逆に A で順序へ明示追加すると、両経路で発動が「合法」として確定します。B は誘発候補を作らず、明示した発動も両経路で activation-condition-unmet（「条件を満たさない」）になります。 C では下書きに任意の誘発候補が出ます。順序へ追加して発動すると下書きも applyNode も「合法」でリンクを作り、順序へ追加せず同じ窓で発動しても両経路が「自動判定未対応」でリンクを作ります。同じ 2 盤面でパラサイドを「ペンギン・ソルジャー」に置き換えた対照も同じ結果で、太陽の書で表側にした後の省略はこの対照では適法です。発動元が表側であることと、実際にリバースしたことを区別する条件や強制を表す欄がありません。",
+      "expected": "A のチェーン終了後は強制誘発を処理し、省略は「ルール上不可能」です。B でのリバース効果の発動は「条件を満たさない」です。 C は表側攻撃表示でもリバースしていないため、誘発候補に出しません。明示した発動は下書きと applyNode の両方で「条件を満たさない」です。ペンギン・ソルジャーは発動を選ばなくても構いません。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=4769&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=5431",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4608"
+      ]
+    },
+    {
+      "id": "F-X82-ParasiteDraw",
+      "rowIds": [
+        "X07.DrawTrigger"
+      ],
+      "owner": "T102",
+      "status": "open",
+      "reproduction": "メインフェイズ 1、自分と相手の LP は 8000、両者のモンスターゾーンには空きがあり、デッキは各 1 枚とします。自分の「一時休戦」の発動から、解決で双方が 1 枚ずつ引くまでを試します。A では、相手デッキの唯一のカードを自分所有の既知 CID 4769 の個体とし、その instanceId と、先行する自身のリバース効果で相手デッキに加わったという出自をテストの準備データに対応付けます。現行 GameState には出自の欄がないため、同じ instanceId、owner: self、location: deck/opponent、相手のデッキ順と残数を盤面に設定し、出自は準備時の期待値として別に保持します。両経路で一時休戦の指定ドローにその instanceId を記録し、相手の手札に移った個体と同じであることを照合します。対照 B は相手所有の「ペンギン・ソルジャー」を相手が通常の自分のデッキから引く場合で、C は同じパラサイドを混入させず自分のデッキに置き、持ち主が引く場合です。他方が引くカードはいずれも「デーモンの召喚」です。監査用のパラサイドの誘発条件は発動元が発動者の手札にあることだけを指定し、ペンギン・ソルジャーの誘発条件はモンスターゾーンを指定します。下書きでドロー後の誘発順を確認し、候補を指定せずチェーンを閉じます。直接の closeChain でも triggerOrder を省略します。その後、引いたプレイヤーを actor とし、同じ instanceId の発動下書きと afterChain に応じる直接 activate を試します。実行結果は、A は下書きの誘発順に候補が出ず両経路で誘発なしの終了が確定し、個別に発動すると両経路で「自動判定未対応」としてリンクを作れます。B は候補に出ず、個別の発動も両経路で activation-condition-unmet（「条件を満たさない」）です。C は下書きの任意候補に出て省略もでき、個別の発動を両経路で「自動判定未対応」として確定できます。いずれも triggerOrder を省略した直接 closeChain は確定します。",
+      "expected": "相手が混入済みの個体をドローした場合、相手の手札で必ず誘発します。対照では強制誘発を追加する記録は「条件を満たさない」です。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=4769&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9778",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4608"
+      ]
+    },
+    {
+      "id": "F-X82-ForeignDeckPermission",
+      "rowIds": [
+        "X07.OrdinaryReturn"
+      ],
+      "owner": "T108",
+      "status": "open",
+      "reproduction": "自分の未使用の「強制退出装置」を王家の神殿の効果でセットしたターンに発動できる状態とします。自分の場に「強制転移」で受け取った相手所有の表側の「アレキサンドライドラゴン」、相手の場に「強制転移」でコントロールを渡した自分所有の裏側守備の「寄生虫パラサイド」（相手の選ぶ唯一のモンスター）を置きます。自分側の「アレキサンドライドラゴン」はどの試行でも相手のデッキへの帰還とし、下書きでは return がパラサイドを持ち主のデッキに戻すことを確認します。直接の手動解決だけで後者を return から place(effect)→相手デッキに替えると所有者照合をすり抜けます。対照ではパラサイドを同じく強制転移で渡した「ペンギン・ソルジャー」に替えます。どちらのカードも同じ不正な place によって相手デッキへ動かせる形です。 監査では両個体について、下書きの return が持ち主のデッキへ戻し、同じ記録内で片方だけ place(effect)→相手デッキに変えた直接 applyNode が確定しました。下書きで place の行き先に deck を指定すると draft-answer-invalid です。",
+      "expected": "選んだ両カードはそれぞれの持ち主のデッキに戻ります。その本文を定義した解決は「合法」で、効果全体が未定義の手動記録は「自動判定未対応」です。選ばれたパラサイドと対照のペンギン・ソルジャーはどちらも、自身の効果の許可なしに相手デッキへ置く記録が「条件を満たさない」です。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=10204",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=4769&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=8881&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4608"
+      ]
+    },
+    {
+      "id": "F-X82-UnregisteredShuffle",
+      "rowIds": [
+        "X07.UnknownSizeShuffle"
+      ],
+      "owner": "T107",
+      "status": "open",
+      "reproduction": "「太陽の書」で自分のパラサイドがリバースし、無効化されずに解決する準備盤面を作ります。表向きの所在だけを切り離し、代用の相手デッキへの move(place, effect) と shuffle(outcome: unknown) を持つ定義を使用します。相手のデッキを「デーモンの召喚」1 枚の既知の残り数で準備すると下書き・applyNode は両方を確定します。既知の個体を変えず remainingDeckCount だけを null にすると、両経路が shuffle で deck-size-unknown になります。別カード対照は同じ「太陽の書」でリバースした「ペンギン・ソルジャー」が自身を対象に選び、持ち主の手札に戻る処理です。この移動にはシャッフルがありません。",
+      "expected": "未知の順序で混ぜる処理は残り枚数を知らなくても成立し、その枚数は不明のままです。ペンギン・ソルジャーの対照は手札に戻って終わります。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=4769&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4608",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=5431"
+      ]
+    },
+    {
+      "id": "F-X82-GhostrickYokoOverlay",
+      "rowIds": [
+        "X05"
+      ],
+      "owner": "T98",
+      "status": "open",
+      "reproduction": "毎回メインフェイズ 1 の準備盤面を作り直します。チェーン・制約なし、未使用の「ゴーストリックの妖狐」を自分の裏側エクストラデッキに置きます。自分のモンスターゾーンの 1 枚だけを素材にして空く自分のメインモンスターゾーンへ重ねる試行を、自分の裏側守備表示の「ゴーストリックの人形」（レベル 2）、「ゴーストリック・ランタン」（レベル 1）、「ゴーストリック・キョンシー」（レベル 3）で行います。別試行ではその 1 枚を、表側攻撃表示にした人形、裏側守備表示の「ゴーストリック・デュラハン」（ランク 1、レベルなし、正規にエクシーズ召喚済みで素材なし）、同じレベル 2 で裏側守備表示の「ライトロード・ハンター ライコウ」、相手がコントロールする自分所有の裏側守備表示の人形に替えます。相手の人形の試行でも召喚先は自分の空き枠です。各試行で通常のエクシーズ召喚の下書きに選択を渡し、独立した applyNode の procedure には 1 体を妖狐の素材にする summon を渡します。現行には手順を選び分ける欄がなく、自分の側の 6 例は下書きが「自動判定未対応」で確定し、applyNode は判定なしで同じように確定します。相手の人形だけは下書きが draft-no-candidate で拒否し、applyNode は判定なしで確定します。",
+      "expected": "自分の裏側守備表示の人形、ランタン、キョンシーを各 1 体使う固有の重ねる手順は「合法」です。表側の人形、レベルのない裏側のデュラハン、テーマ外の裏側のライコウ、相手の裏側の人形は、どちらの入口でも「条件を満たさない」です。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20744&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=24024",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=24024&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=11051",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=10747",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=10751",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=7595",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=10939"
+      ]
+    },
+    {
+      "id": "F-X82-GhostrickYokoOrdinary",
+      "rowIds": [
+        "X05.OrdinaryXyz"
+      ],
+      "owner": "T98",
+      "status": "open",
+      "reproduction": "毎回メインフェイズ 1、チェーン・制約なし、未使用の「ゴーストリックの妖狐」が自分の裏側エクストラデッキにあり、自分のモンスターゾーンに表側攻撃表示のレベル 2 の「ゴーストリックの人形」と「ゴーストリックの雪女」がいる準備盤面で、空く自分のメインモンスターゾーンに通常手順で出します。まず両方を選び、次に同じ盤面で人形 1 体だけを選びます。別試行で 2 枚目の表側の人形を加えて 3 体全部を選びます。さらに 2 体を選ぶ試行で、雪女だけを表側の「ゴーストリック・ランタン」（レベル 1）、表側の「ゴーストリック・キョンシー」（レベル 3）、表側の「ライトロード・ハンター ライコウ」（レベル 2、テーマ外）、裏側守備表示の同じ雪女にそれぞれ替えます。通常のエクシーズ召喚の下書きと、選んだ個体を全て指定する独立した applyNode の procedure を各試行で実行します。別カードの「キャット・シャーク」でも人形・雪女 2 体を選び、両方が表側の場合と人形だけが裏側の場合を比較します。全 9 例で下書きは「自動判定未対応」のまま確定し、applyNode も判定なしで確定して、選んだ全個体を素材にします。",
+      "expected": "妖狐の通常手順は自分の表側のレベル 2 の「ゴーストリック」ちょうど 2 体で「合法」です。1 体、3 体、レベル・テーマ・表示のいずれかだけを替えた 4 例はいずれも「条件を満たさない」です。「キャット・シャーク」の表側 2 体は「合法」で、片方だけ裏側なら「条件を満たさない」です。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20744&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=24024",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=11051",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=10750",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=10747",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=10751",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=7595",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=11652"
+      ]
+    },
+    {
+      "id": "F-X82-GhostrickFestivalMaterials",
+      "rowIds": [
+        "X05.Link"
+      ],
+      "owner": "T99",
+      "status": "open",
+      "reproduction": "毎回メインフェイズ 1、チェーン・制約なし、「ゴーストリック・フェスティバル」1 枚を自分の裏側エクストラデッキに置きます。空いているエクストラモンスターゾーンに、自分のメインモンスターゾーンにいる裏側守備表示の「ゴーストリック・ランタン」1 体で出す場合を基準にします。別試行でランタンを表側攻撃表示にする、同じレベル 1 の裏側守備表示の「バトルフェーダー」に替える、裏側守備表示のランタンの所有者を自分としたまま相手のコントロール下に置く、ランタンと自分の表側攻撃表示の「ゴーストリックの人形」の 2 体を選ぶ、または、別個体の正規にリンク召喚した表側の「ゴーストリック・フェスティバル」1 体だけを素材として空く同じエクストラモンスターゾーンに出す、の 5 例を試します。下書きと独立した applyNode の procedure の両方から、素材の行き先を持ち主の墓地に指定します。別カード対照は「サクリファイス・アニマ」に対する同じ表側または裏側のランタン 1 体です。現行は相手のランタン以外の 7 例を下書きが「自動判定未対応」で確定し、相手のランタンだけは draft-no-candidate で拒否します。applyNode は相手のランタンを含む 8 例を判定なしで確定します。",
+      "expected": "自分の非リンクの「ゴーストリック・ランタン」1 体は裏側守備表示でも表側攻撃表示でもフェスティバルの素材として「合法」です。テーマ外、相手の素材、2 体、表側のリンクモンスターはいずれも「条件を満たさない」です。「サクリファイス・アニマ」には表側のランタン 1 体は「合法」ですが、裏側のランタンでは「条件を満たさない」です。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20744&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=16852&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=16852",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=10747",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=11051",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=8617",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=13841"
+      ]
+    },
+    {
+      "id": "F-X82-SwordsAll",
+      "rowIds": [
+        "X06.All"
+      ],
+      "owner": "T107",
+      "status": "open",
+      "reproduction": "メインフェイズ 1、他の効果・応答なし。自分の手札から各魔法を別々に発動し、自分の魔法＆罠ゾーンに置きます。相手のメインモンスターゾーン枠 0 に「デーモンの召喚」、枠 1 に「アレキサンドライドラゴン」、枠 2 に正規にリンク召喚された後に蘇生した表側攻撃表示の「リンク・スパイダー」を置きます。「光の護封剣」の試行は枠 0・1 を裏側守備表示、「闇の護封剣」の試行は枠 0・1 を表側攻撃表示とし、闇の護封剣は解決時にも表側で残します。両方の監査用定義ではリンク・スパイダーを除き、枠 0・1 のカードを選べる cards 選択（最小 1、最大 5）を用意します。選んだ個体に move を適用する節を持たせ、下書きで枠 0 だけを選び、その場で表裏を変えます。直接 applyNode には、同じ盤面で pass の後、枠 0 のみを選んだ choices と、その枠だけの表裏を変える move 1 個を持つ resolve を別に組んで渡します。闇の護封剣の resolve には成功した発動元確認節も残します。両経路で 2 種とも「合法」となり、枠 0 だけが変わり、適格な枠 1 は未処理です。別カード対照は光の護封剣と同じ盤面で「太陽の書」を発動し、枠 0 だけを対象にして表側攻撃表示にする場合です。両経路で「合法」となり、枠 1 は裏側、リンク・スパイダーは表側のままです。 モンスタートークンの除外は、裏側表示にできない共通規則を扱う F-B79-TokenFaceDown（T105）で検証します。",
+      "expected": "光の護封剣は相手モンスターゾーンの裏側表示モンスター 2 体を全て表側表示にします。闇の護封剣が表側で残る場合、相手モンスターゾーンの表側表示の枠 0・1 を両方とも裏側守備表示にし、リンクモンスターの枠 2 は表側のままです。モンスタートークンも闇の護封剣の適用範囲から除きます。どちらの護封剣でも適格な 1 体を省く記録は「条件を満たさない」です。太陽の書で選んだ 1 体だけを表側攻撃表示にする対照は「合法」です。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=111&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=4354&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=5385&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=6268&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4028",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9863",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=13034",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=5431"
       ]
     }
   ]
