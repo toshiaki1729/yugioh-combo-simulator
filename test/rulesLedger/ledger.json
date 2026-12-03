@@ -1399,64 +1399,958 @@
       "id": "B16",
       "kind": "rule",
       "ruleId": "B16",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b16",
+        "src/core/history/finishLifecycle.ts#checkSetActivation",
+        "src/moves/activationWindow.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "通常魔法は自分のメインフェイズの何も処理中でない時点で、手札から発動できます。他の発動にチェーンすることはできません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/activationTiming.test.ts",
+          "title": "[B16] activates a Normal Spell in its open Main Phase and refuses it as a chain response"
+        }
+      ]
+    },
+    {
+      "id": "B16.NormalSet",
+      "kind": "rule",
+      "ruleId": "B16",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b16",
+        "src/core/history/finishLifecycle.ts#checkSetActivation",
+        "src/moves/moveDraft.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "自分のメインフェイズでは、そのターンにセットした通常魔法を、応答の機会を終えた後に発動できます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/activationTiming.test.ts",
+          "title": "[B16.NormalSet] permits a Normal Spell Set this turn after the response window closes"
+        }
+      ]
+    },
+    {
+      "id": "B16.QuickPlayHand",
+      "kind": "rule",
+      "ruleId": "B16",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b16",
+        "src/core/history/finishLifecycle.ts#checkSetActivation",
+        "src/moves/moveDraft.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "自分のターンには、手札の速攻魔法を何も処理中でない時点でも適切な応答の機会でも発動できます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/activationTiming.test.ts",
+          "title": "[B16.QuickPlayHand] uses a Quick-Play Spell from hand at a first-turn response window"
+        }
+      ]
+    },
+    {
+      "id": "B16.SetTurn",
+      "kind": "rule",
+      "ruleId": "B16",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b16",
+        "src/core/history/finishLifecycle.ts#checkSetActivation",
+        "src/moves/moveDraft.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=13965"
+      ],
+      "expected": "速攻魔法と罠は原則としてセットしたターンに発動できません。前のターンにセットした個体は条件が合えば発動でき、セットしたターンでも発動できる許可が記録された罠にはその許可を適用します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/activationTiming.test.ts",
+          "title": "[B16.SetTurn] distinguishes a previously Set Quick-Play Spell from one Set this turn"
+        },
+        {
+          "file": "test/rulesLedger/activationTiming.test.ts",
+          "title": "[B16.SetTurn] distinguishes a previously Set Trap from one Set this turn"
+        }
+      ]
+    },
+    {
+      "id": "B16.EffectOnly",
+      "kind": "rule",
+      "ruleId": "B16",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b16",
+        "src/core/history/finishLifecycle.ts#checkSetActivation",
+        "src/moves/effectCandidates.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23588&request_locale=ja"
+      ],
+      "expected": "既に表側の魔法や墓地の罠は、定義が指定する所在で効果だけを発動できます。発動元を場に置くカードの発動とは区別し、同じ効果を手札からは発動できません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/activationTiming.test.ts",
+          "title": "[B16.EffectOnly] starts an effect link from a face-up Spell or a Trap in the graveyard"
+        }
+      ]
+    },
+    {
+      "id": "B16.ExternalSetPermission",
+      "kind": "rule",
+      "ruleId": "B16",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b16",
+        "src/core/history/finishLifecycle.ts#checkSetActivation",
+        "src/core/operations/restrictions.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=5231"
+      ],
+      "expected": "「王家の神殿」の効果が適用されるプレイヤーは、そのターンにセットした罠カード１枚を条件が合う時点で発動できます。",
+      "tests": []
+    },
+    {
+      "id": "B16.TrapHand",
+      "kind": "rule",
+      "ruleId": "B16",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b16",
+        "src/core/history/trapHandMethod.ts",
+        "src/moves/windowResponse.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=13631",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=5285"
+      ],
+      "expected": "通常の罠は手札からカードを発動できません。カード自身の条件や場の効果が手札からの発動を許可する場合、その条件を確認します。",
       "tests": []
     },
     {
       "id": "B17",
       "kind": "rule",
       "ruleId": "B17",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b17",
+        "src/core/history/responseBinding.ts#checkActivationTiming",
+        "src/core/history/evaluateConditions.ts",
+        "src/moves/moveDraft.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "自分のメインフェイズに条件を満たした表側モンスターの起動効果を発動するとチェーンを作ります。表側に限る通常の起動効果は裏側の同じ個体から発動できません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/activationTiming.test.ts",
+          "title": "[B17] opens an ignition-effect link on a face-up turn-player monster in Main Phase 1"
+        }
+      ]
+    },
+    {
+      "id": "B17.TurnActor",
+      "kind": "rule",
+      "ruleId": "B17",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b17",
+        "src/core/history/responseBinding.ts#checkActivationTiming",
+        "src/moves/moveDraft.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "自分のメインフェイズに限られる起動効果は、そのカードを相手がコントロールする場合には発動できません。",
       "tests": []
+    },
+    {
+      "id": "B17.TriggerEvent",
+      "kind": "rule",
+      "ruleId": "B17",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b17",
+        "src/moves/triggerDraft.ts",
+        "src/core/history/evaluateConditions.ts",
+        "src/core/history/finishLifecycle.ts#finishLifecycle"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "誘発効果は定められた出来事が起きた場合にチェーンを作ります。通常召喚だけを条件にする効果は、セットや別の個体の召喚を根拠に発動できません。",
+      "tests": []
+    },
+    {
+      "id": "B17.QuickTiming",
+      "kind": "rule",
+      "ruleId": "B17",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b17",
+        "src/core/history/responseBinding.ts#checkActivationTiming",
+        "src/moves/moveDraft.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "誘発即時効果はその効果に定められた時点でチェーンを作ります。リンクへの応答に限る効果は、空のチェーンには発動できません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/activationTiming.test.ts",
+          "title": "[B17.QuickTiming] starts a link for a monster quick effect in its specified activation window"
+        }
+      ]
+    },
+    {
+      "id": "B17.Continuous",
+      "kind": "rule",
+      "ruleId": "B17",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b17",
+        "src/core/operations/fieldEntry.ts",
+        "src/core/operations/restrictions.ts",
+        "src/moves/triggerDraft.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "表側の間だけ発動を禁止する永続効果は、表側で出た直後からチェーンを作らずに適用します。裏側でセットされた場合は適用しません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/activationTiming.test.ts",
+          "title": "[B17.Continuous] [B19.NoContinuousLink] applies an activation restriction on face-up arrival without adding a link"
+        }
+      ]
+    },
+    {
+      "id": "B17.ContinuousEnd",
+      "kind": "rule",
+      "ruleId": "B17",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b17",
+        "src/core/operations/restrictions.ts#getActiveRestrictions",
+        "src/core/history/applyClauses.ts#checkOpenActivation"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "表側の間だけ発動を禁止する永続効果は、発動元が場を離れるか裏側表示になると適用を終えます。他の条件が同じなら、それまで禁止されていた効果を発動できます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/activationTiming.test.ts",
+          "title": "[B17.ContinuousEnd] lifts a while-face-up restriction after departure"
+        },
+        {
+          "file": "test/rulesLedger/activationTiming.test.ts",
+          "title": "[B17.ContinuousEnd] lifts a while-face-up restriction after face-down"
+        }
+      ]
+    },
+    {
+      "id": "B17.ContinuousCard",
+      "kind": "rule",
+      "ruleId": "B17",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b17",
+        "src/core/history/finishLifecycle.ts#checkSetActivation",
+        "src/moves/moveDraft.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "永続魔法を手札から場に置くカードの発動はチェーンを作ります。解決しても、その発動だけを理由に墓地へ送りません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/activationTiming.test.ts",
+          "title": "[B17.ContinuousCard] starts a chain for the card activation of a Continuous Spell"
+        }
+      ]
     },
     {
       "id": "B18",
       "kind": "rule",
       "ruleId": "B18",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b18",
+        "src/core/history/bindClauses.ts",
+        "src/core/history/activationTargets.ts",
+        "src/moves/moveDraft.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15648&request_locale=ja"
+      ],
+      "expected": "発動コストを支払い終えてから相手に応答の機会を渡します。コストを欠く記録やコストに使えない個体を拒否します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/chainAudit.test.ts",
+          "title": "[B18] [B18.Target] [B18.ResolutionChoice] pays and targets before response, then selects a different card at resolution"
+        }
+      ]
+    },
+    {
+      "id": "B18.Target",
+      "kind": "rule",
+      "ruleId": "B18",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b18",
+        "src/core/history/bindClauses.ts",
+        "src/core/history/activationTargets.ts",
+        "src/moves/moveDraft.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=4434&request_locale=ja"
+      ],
+      "expected": "対象を取る効果では、発動時に適格な個体とその所在を記録し、応答前に確定します。解決時に対象を選び直しません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/chainAudit.test.ts",
+          "title": "[B18] [B18.Target] [B18.ResolutionChoice] pays and targets before response, then selects a different card at resolution"
+        }
+      ]
+    },
+    {
+      "id": "B18.ResolutionChoice",
+      "kind": "rule",
+      "ruleId": "B18",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b18",
+        "src/core/history/bindClauses.ts",
+        "src/core/history/activationTargets.ts",
+        "src/moves/clauseDraft.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "解決時に初めて選ぶ個体は、その解決にだけ記録します。発動時の対象に含めず、解決時に指定の領域から選びます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/chainAudit.test.ts",
+          "title": "[B18] [B18.Target] [B18.ResolutionChoice] pays and targets before response, then selects a different card at resolution"
+        }
+      ]
+    },
+    {
+      "id": "B18.EventCause",
+      "kind": "rule",
+      "ruleId": "B18",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b18",
+        "src/moves/triggerDraft.ts#getWindowMovements",
+        "src/core/history/evaluateConditions.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=6502",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=6502&request_locale=ja"
+      ],
+      "expected": "誘発条件が効果による移動を要求する場合は、同じ領域に置く捨てる・送る・リリースの操作でも、効果の処理と発動コストを区別します。",
+      "tests": []
+    },
+    {
+      "id": "B18.MandatoryTarget",
+      "kind": "rule",
+      "ruleId": "B18",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b18",
+        "src/core/history/bindClauses.ts",
+        "src/core/history/bindActions.ts#checkChoiceShape",
+        "src/moves/clauseDraft.ts",
+        "../OCG Rules/02-principles.md#p23"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=8234&request_locale=ja"
+      ],
+      "expected": "強制誘発で適格な対象があれば指定どおりに選びます。「魔轟神クルス」のように対象がなくても発動する場合は対象なしでチェーンを作り、処理を行いません。",
       "tests": []
     },
     {
       "id": "B19",
       "kind": "rule",
       "ruleId": "B19",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b19",
+        "src/core/history/responseBinding.ts#matchActivationTiming",
+        "src/moves/moveDraft.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=6283&request_locale=ja"
+      ],
+      "expected": "通常のチェーンではスペルスピード１の発動を次のリンクに選べません。スピード１・２の発動には条件を満たすスピード２・３をチェーンできます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/activationTiming.test.ts",
+          "title": "[B19] rejects Speed 1 responses while accepting Speed 2 at the same link window"
+        }
+      ]
+    },
+    {
+      "id": "B19.Counter",
+      "kind": "rule",
+      "ruleId": "B19",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b19",
+        "src/core/history/responseBinding.ts#checkActivationTiming",
+        "src/core/history/respondedEffect.ts",
+        "src/core/catalog/definitions.ts#CardDefinition",
+        "src/moves/moveDraft.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "カウンター罠のカードの発動には、条件を満たす別のカウンター罠だけをチェーンできます。既に表側のカードや墓地のカードは、カードの種類だけでなく、その効果の発動を識別してスピードを判断します。",
       "tests": []
+    },
+    {
+      "id": "B19.Reverse",
+      "kind": "rule",
+      "ruleId": "B19",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b19",
+        "src/core/history/advanceLifecycle.ts#resolveLink",
+        "src/moves/moveDraft.ts#readResolution"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "双方がチェーンしないと決めた後、最後に発動したリンクから逆順に解決します。窓が開いたままの解決と、先に下のリンクを解決する記録を拒否します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/chainAudit.test.ts",
+          "title": "[B19.Reverse] [B19.NoInterruption] starts resolving after both passes and only resolves links newest first"
+        }
+      ]
+    },
+    {
+      "id": "B19.CardVersusEffect",
+      "kind": "rule",
+      "ruleId": "B19",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b19",
+        "src/core/history/respondedEffect.ts#evaluateRespondedEffect",
+        "src/core/history/finishLifecycle.ts#commitLink"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23588&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=24014"
+      ],
+      "expected": "カウンター罠カードの発動と、そのカード自身の墓地での効果の発動を区別します。スピード２の効果は、カウンター罠のカードの発動にはチェーンできません。通常罠カードの発動とスピード２の墓地効果には、条件を満たせばチェーンできます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/chainAudit.test.ts",
+          "title": "[B19.CardVersusEffect] distinguishes a Counter Trap card activation from its graveyard effect"
+        }
+      ]
+    },
+    {
+      "id": "B19.NoInterruption",
+      "kind": "rule",
+      "ruleId": "B19",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b19",
+        "src/core/history/advanceLifecycle.ts#checkActivation",
+        "src/moves/moveDraft.ts#readResolution"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=6283&request_locale=ja"
+      ],
+      "expected": "チェーンの解決中は、新しいカードや効果を発動できません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/chainAudit.test.ts",
+          "title": "[B19.Reverse] [B19.NoInterruption] starts resolving after both passes and only resolves links newest first"
+        }
+      ]
+    },
+    {
+      "id": "B19.DirectResponse",
+      "kind": "rule",
+      "ruleId": "B19",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b19",
+        "src/core/history/responseBinding.ts#getRespondedLink",
+        "src/core/history/respondedEffect.ts",
+        "src/moves/moveDraft.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "効果が発動した時に直接チェーンする効果は、直前の発動が条件を満たす場合に限って発動できます。途中に別のリンクが入った場合、その前のリンクには直接チェーンできません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/chainAudit.test.ts",
+          "title": "[B19.DirectResponse] checks the immediately preceding link for a required resolution action"
+        }
+      ]
+    },
+    {
+      "id": "B19.NoContinuousLink",
+      "kind": "rule",
+      "ruleId": "B19",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b19",
+        "src/core/history/responseBinding.ts#matchActivationTiming",
+        "src/core/operations/fieldEntry.ts",
+        "src/moves/effectCandidates.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "発動を伴わない永続効果はリンクを作らず、発動する効果として選択できません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/activationTiming.test.ts",
+          "title": "[B17.Continuous] [B19.NoContinuousLink] applies an activation restriction on face-up arrival without adding a link"
+        }
+      ]
     },
     {
       "id": "B20",
       "kind": "rule",
       "ruleId": "B20",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b20",
+        "src/moves/triggerDraft.ts",
+        "src/core/history/finishLifecycle.ts#finishLifecycle",
+        "src/core/history/checkResponseWindow.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24174&request_locale=ja"
+      ],
+      "expected": "同時に条件を満たした強制誘発をすべて先に発動し、その後に公開状態・自身のフィールド離脱の任意誘発を発動します。各グループでターンプレイヤーが先です。相手の強制と自分の公開任意だけなら相手がチェーン１です。",
+      "tests": []
+    },
+    {
+      "id": "B20.WithinPlayer",
+      "kind": "rule",
+      "ruleId": "B20",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b20",
+        "src/moves/triggerDraft.ts",
+        "src/core/history/advanceLifecycle.ts#checkActivation",
+        "src/core/history/checkResponseWindow.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24174&request_locale=ja"
+      ],
+      "expected": "同一のプレイヤーが同じ優先度で発動可能な公開任意誘発を複数持つ場合、そのプレイヤーが順序を選べます。確定した順序は各リンクで維持します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/triggerOrder.test.ts",
+          "title": "[B20.WithinPlayer] preserves the player’s chosen order for two eligible public optional triggers (reverse=false)"
+        },
+        {
+          "file": "test/rulesLedger/triggerOrder.test.ts",
+          "title": "[B20.WithinPlayer] preserves the player’s chosen order for two eligible public optional triggers (reverse=true)"
+        }
+      ]
+    },
+    {
+      "id": "B20.WithinPlayerMandatory",
+      "kind": "rule",
+      "ruleId": "B20",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b20",
+        "src/core/catalog/definitions.ts#EffectDefinition",
+        "src/core/history/finishLifecycle.ts#finishLifecycle",
+        "src/moves/triggerDraft.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24174&request_locale=ja"
+      ],
+      "expected": "同一プレイヤーの強制誘発が同時に複数成立する場合、そのプレイヤーが強制誘発の中で順序を選べます。どの順序でも成立した強制誘発をすべて発動します。",
+      "tests": []
+    },
+    {
+      "id": "B20.QueuedPass",
+      "kind": "rule",
+      "ruleId": "B20",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b20",
+        "src/core/history/advanceLifecycle.ts#advanceLifecycle",
+        "src/core/history/checkResponseWindow.ts",
+        "src/moves/responsePoints.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24174&request_locale=ja"
+      ],
+      "expected": "先に発動することが決まった公開誘発が残る間は、パスや無関係の応答に進めません。最後の公開誘発を発動した後に相手が応答できます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/triggerOrder.test.ts",
+          "title": "[B20.QueuedPass] blocks passing, an unrelated response, and the response query while a public trigger is pending"
+        }
+      ]
+    },
+    {
+      "id": "B20.MandatoryOmission",
+      "kind": "rule",
+      "ruleId": "B20",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b20",
+        "src/moves/triggerDraft.ts",
+        "src/core/history/finishLifecycle.ts#finishLifecycle",
+        "src/core/history/advanceLifecycle.ts#advanceLifecycle",
+        "src/core/history/checkResponseWindow.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24174&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4054"
+      ],
+      "expected": "条件が成立した既知の強制誘発を省略した空の順序や、強制誘発を残したまま双方がパスしたという記録を許可しません。",
+      "tests": []
+    },
+    {
+      "id": "B20.HiddenOptional",
+      "kind": "rule",
+      "ruleId": "B20",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b20",
+        "src/moves/triggerDraft.ts",
+        "src/core/history/responseBinding.ts#matchActivationTiming",
+        "src/core/history/checkResponseWindow.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24174&request_locale=ja"
+      ],
+      "expected": "非公開の任意誘発は公開任意等の同時誘発順と別に扱います。最後の優先度１・２を発動したプレイヤーの相手が、優先度３の最初の発動機会を得ます。",
+      "tests": []
+    },
+    {
+      "id": "B20.PriorityPass",
+      "kind": "rule",
+      "ruleId": "B20",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b20",
+        "src/core/history/advanceLifecycle.ts#advanceLifecycle",
+        "src/core/history/checkResponseWindow.ts",
+        "src/core/history/history.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24174&request_locale=ja"
+      ],
+      "expected": "優先度３では発動または片側のパスごとに発動機会が相手に移ります。双方が連続してパスして初めて解決に進みます。",
+      "tests": []
+    },
+    {
+      "id": "B20.InitialPriority",
+      "kind": "rule",
+      "ruleId": "B20",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b20",
+        "src/core/history/advanceLifecycle.ts#advanceLifecycle",
+        "src/core/history/checkResponseWindow.ts",
+        "src/moves/responsePoints.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24174&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24256&request_locale=ja"
+      ],
+      "expected": "優先度１・２の発動がない場合、その時点で優先権を持つプレイヤーが先に優先度３の発動を選べます。効果の処理後、優先権がターンプレイヤーにある場合はターンプレイヤーから確認します。",
+      "tests": []
+    },
+    {
+      "id": "B20.RevealedHand",
+      "kind": "rule",
+      "ruleId": "B20",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b20",
+        "src/moves/triggerDraft.ts",
+        "src/core/history/checkResponseWindow.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24174&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23948&request_locale=ja"
+      ],
+      "expected": "手札の任意誘発の優先度は発動時にそのカードが公開状態かどうかで決めます。公開された手札の誘発と自身のフィールド離脱を条件とする誘発を、優先度２として扱います。",
+      "tests": []
+    },
+    {
+      "id": "B20.ReturnOpen",
+      "kind": "rule",
+      "ruleId": "B20",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b20",
+        "src/core/history/advanceLifecycle.ts#advanceLifecycle",
+        "src/moves/recordEffect.ts#passWindow"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24174&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24256&request_locale=ja"
+      ],
+      "expected": "チェーン全体の処理後の窓を閉じ、双方が発動しないことを記録してから、通常召喚や起動効果の発動などの通常の行動に戻ります。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/chainAudit.test.ts",
+          "title": "[B20.ReturnOpen] records both declines before the next open-state action after a chain closes"
+        }
+      ]
+    },
+    {
+      "id": "B20.PhaseExit",
+      "kind": "rule",
+      "ruleId": "B20",
+      "scope": "unreachable",
+      "reason": "編集中のルートは最初のメインフェイズで終了し、フェイズやステップを移る操作はありません。メインフェイズ中に通常の行動へ戻る窓は B20.ReturnOpen で扱います。",
+      "locations": [
+        "../OCG Rules/01-common.md#b20",
+        "src/core/history/history.ts",
+        "src/moves/draftTypes.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
       "tests": []
     },
     {
       "id": "B21",
       "kind": "rule",
       "ruleId": "B21",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b21",
+        "src/moves/triggerDraft.ts",
+        "src/core/history/evaluateConditions.ts",
+        "src/core/history/finishLifecycle.ts#finishLifecycle"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23535&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=6542&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=8695"
+      ],
+      "expected": "「時」の任意誘発では、出来事の直後が発動機会です。チェーン２で条件を満たした後にチェーン１の処理が挟まると発動できません。",
+      "tests": []
+    },
+    {
+      "id": "B21.WhenEvent",
+      "kind": "rule",
+      "ruleId": "B21",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b21",
+        "src/moves/triggerDraft.ts",
+        "src/core/history/evaluateConditions.ts",
+        "src/core/history/finishLifecycle.ts#finishLifecycle"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24228&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21424&request_locale=ja"
+      ],
+      "expected": "「場合」の任意誘発は、条件を満たす出来事が進行中のチェーン内で起きても、その一連の処理の後に所在などの条件が合えば発動できます。",
+      "tests": []
+    },
+    {
+      "id": "B21.Simultaneous",
+      "kind": "rule",
+      "ruleId": "B21",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b21",
+        "src/moves/triggerDraft.ts",
+        "src/core/history/history.ts",
+        "../OCG Rules/02-principles.md#p15"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=6542&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21424&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23535&request_locale=ja"
+      ],
+      "expected": "同時に扱う処理が一緒に最後に起きた場合、その一方を理由に「時」の任意誘発のタイミングを逃しません。「その後」で別の最後の処理を行う場合と区別します。",
+      "tests": []
+    },
+    {
+      "id": "B21.MandatoryWhen",
+      "kind": "rule",
+      "ruleId": "B21",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b21",
+        "src/moves/triggerDraft.ts",
+        "src/core/history/finishLifecycle.ts#finishLifecycle",
+        "src/core/history/evaluateConditions.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24174&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=5879"
+      ],
+      "expected": "「時」と書かれた強制誘発に、任意誘発のタイミングを逃す規則を適用しません。直接チェーンを要求する効果は B19.DirectResponse の条件で判断します。",
       "tests": []
     },
     {
       "id": "B22",
       "kind": "rule",
       "ruleId": "B22",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b22",
+        "src/moves/triggerDraft.ts",
+        "src/core/history/finishLifecycle.ts#finishLifecycle",
+        "src/core/history/evaluateConditions.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/revision/",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24228&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24356&request_locale=ja"
+      ],
+      "expected": "条件を満たした後、発動できる場所を離れたカードは、その一連の処理後に誘発効果を発動できません。強制誘発にも同じ制限が適用されます。",
       "tests": []
+    },
+    {
+      "id": "B22.EventLocation",
+      "kind": "rule",
+      "ruleId": "B22",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b22",
+        "src/moves/triggerDraft.ts",
+        "src/core/history/evaluateConditions.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/revision/",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=9699&request_locale=ja"
+      ],
+      "expected": "効果は条件を満たした移動で到達した規定の場所から発動します。「輪廻天狗」は表側の場から直接手札に戻った場合は手札で発動しますが、墓地から手札に戻ったことでは誘発しません。",
+      "tests": []
+    },
+    {
+      "id": "B22.HiddenReturn",
+      "kind": "rule",
+      "ruleId": "B22",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b22",
+        "src/moves/triggerDraft.ts",
+        "src/core/history/advanceLifecycle.ts#checkSources",
+        "src/core/history/evaluateConditions.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/revision/",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=9699&request_locale=ja"
+      ],
+      "expected": "通常の離脱誘発は、戻った先がメインデッキまたは裏側エクストラデッキなら発動できません。強制誘発にも同じ制限が適用されます。",
+      "tests": []
+    },
+    {
+      "id": "B22.HiddenException",
+      "kind": "rule",
+      "ruleId": "B22",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b22",
+        "src/moves/triggerDraft.ts",
+        "src/core/history/advanceLifecycle.ts#checkSources",
+        "src/core/history/evaluateConditions.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/revision/",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24042&request_locale=ja"
+      ],
+      "expected": "カード本文でメインデッキからの発動を指定する「ナーガ」のような例外は、その条件・領域で発動できます。",
+      "tests": []
+    },
+    {
+      "id": "B22.EndPhaseException",
+      "kind": "rule",
+      "ruleId": "B22",
+      "scope": "unreachable",
+      "reason": "公式 Q&A 24042 が挙げる「Ｅ・ＨＥＲＯ ストーム・ネオス」と「Ｅ・ＨＥＲＯ マグマ・ネオス」の裏側エクストラデッキでの発動は、エンドフェイズに自身の効果で戻った場合です。ルートの編集はエンドフェイズに進みません。メインフェイズの通常の帰還は B22.HiddenReturn で扱います。",
+      "locations": [
+        "../OCG Rules/01-common.md#b22",
+        "src/core/history/history.ts#LifecyclePoint",
+        "src/moves/draftTypes.ts#DraftRequest"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24042&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=7442",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=7177"
+      ],
+      "tests": []
+    },
+    {
+      "id": "B22.ResolvedSource",
+      "kind": "rule",
+      "ruleId": "B22",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b22",
+        "src/core/history/advanceLifecycle.ts#classifyLinkResolution",
+        "src/moves/moveDraft.ts#readResolution"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/revision/"
+      ],
+      "expected": "既にチェーンを作ったモンスター効果は、発動元が移動しただけでは取り消されません。発動元の残存を必要としない効果はそのまま解決します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/chainAudit.test.ts",
+          "title": "[B22.ResolvedSource] resolves an already activated monster effect after destruction of its source"
+        }
+      ]
     },
     {
       "id": "B23",
@@ -5000,6 +5894,350 @@
         "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24054&request_locale=ja",
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23337&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-ACT-B16-ExternalSetPermission",
+      "rowIds": [
+        "B16.ExternalSetPermission"
+      ],
+      "owner": "T103",
+      "status": "open",
+      "reproduction": "自分の最初のメインフェイズに、表側の「王家の神殿」と、このターンにセットした「強欲な瓶」２枚、ドローできるデッキを用意します。A は神殿①が未適用で、発動可能な応答の機会に１枚目を下書きと applyNode で発動します。B は同じターンに神殿①を１枚目に適用してそのチェーンを終えた準備盤面で、同じ条件の応答の機会に２枚目を両経路で発動します。前ターンのセットとして用意した同じ罠は発動できます。現行の checkSetActivation は setTurn と効果定義および個体の canActivateOnSetTurn を参照します。この２つのフラグは神殿①の適用と消費を示すものではありません。両フラグを付けない A は set-turn-invalid となり、B の消費済み状態を A と区別する記録もありません。",
+      "expected": "適用中の「王家の神殿」によって、このターンにセットした「強欲な瓶」を発動できます。同ターンにこの許可を使った後、別の同ターンにセットした罠には同じ許可を適用しません。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=5231",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=14555&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-ACT-B16-ExternalTrapHand",
+      "rowIds": [
+        "B16.TrapHand"
+      ],
+      "owner": "T103",
+      "status": "open",
+      "reproduction": "セットから発動する定義を持つ「強欲な瓶」を手札に用意します。同じカードがセット済みなら発動できる窓で、墓地の「処刑人－マキュラ」①が既に解決し、手札発動の許可が未使用の盤面を試します。現行には適用済みの外部許可を表現する制約や発動の記録がなく、下書きは手札の配置節を組めず、手札での配置を送る直接確定でも既存のセット専用定義経由で合法判定できません。対照は同じ窓のマキュラの許可なしと、発動元自身に手札発動方法がある「無限泡影」です。",
+      "expected": "許可を使用していないなら手札の罠を発動できます。許可がなく、カード自身にも手札発動方法がない場合は発動できません。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=5285",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=13631"
+      ]
+    },
+    {
+      "id": "F-ACT-B17-IgnitionActor",
+      "rowIds": [
+        "B17.TurnActor"
+      ],
+      "owner": "T102",
+      "status": "open",
+      "reproduction": "ターンプレイヤーが自分の main1 の開いた状態で、表側モンスター A の起動効果を機会 open、効果の余分な条件なしとして用意します。A を自分が所有・コントロールする対照は発動できます。同じ A を相手が所有・コントロールする盤面では actor: opponent の下書きと applyNode を試します。下書きは complete、applyNode は「合法」です。",
+      "expected": "A の起動効果は A をコントロールするプレイヤーのメインフェイズに発動できます。手番でない相手は、このタイミングで起動効果を発動できません。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ]
+    },
+    {
+      "id": "F-ACT-B17-TriggerEvent",
+      "rowIds": [
+        "B17.TriggerEvent"
+      ],
+      "owner": "T102",
+      "status": "open",
+      "reproduction": "表側モンスター A に、自身の通常召喚成功だけを要求する summoned を付けた誘発を定義します。A を既に表側で用意し、別の B を通常召喚またはセットします。対照は A 自身の通常召喚です。下書きの誘発順に A は出ませんが、同じ afterProcedure 窓で A を発動元にした発動を別途下書き・applyNode に渡すと、現行は条件を「自動判定未対応」として確定できます。",
+      "expected": "A の通常召喚を原因とする時だけ発動できます。別の B の通常召喚・セットの後に A のリンクを作りません。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ]
+    },
+    {
+      "id": "F-ACT-B18-EventCause",
+      "rowIds": [
+        "B18.EventCause"
+      ],
+      "owner": "T102",
+      "status": "open",
+      "reproduction": "３組それぞれで、発動コストでの移動と効果処理での移動を比較します。①「暗黒界の狩人 ブラウ」を手札から墓地へ捨てます。②「ティアラメンツ・ハゥフニス」を手札から墓地へ送ります。紙の対照は、効果モンスターが相手の場にいる状態で「禁じられた一滴」のコストにする場合と、別の「ティアラメンツ・シェイレーン」①で送る場合です。適格な融合先と残りの素材も用意します。③表側の「死王リッチーロード」を自分の場からリリースして墓地へ送ります。紙の対照は、相手に表側モンスターがいる状態で「エネミーコントローラー」のコストにする場合と、「リチュアの儀水鏡」の効果でレベル６の儀式モンスターのためにリリースする場合です。各組の検証用定義では、個体・移動理由・移動元と移動先・誘発を固定し、該当節だけを activation の cost と resolution の effect に切り替えます。チェーン終了後に同じ誘発を下書きと applyNode で試します。操作には cause の違いが残りますが、誘発条件で参照できず、墓地の所在だけを指定した型では３組とも両方を候補にして確定できます。",
+      "expected": "３組とも効果で捨てた場合、効果で墓地へ送った場合、効果でリリースして墓地へ送った場合にだけ該当の誘発条件を満たします。同じ移動が発動コストの場合は、候補を提示せず、その発動の直接確定も拒否します。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=6502",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=6502&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=17416",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=17415",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=15299",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=7147",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=5505",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9182"
+      ]
+    },
+    {
+      "id": "F-ACT-B18-MandatoryTarget",
+      "rowIds": [
+        "B18.MandatoryTarget"
+      ],
+      "owner": "T90",
+      "status": "open",
+      "reproduction": "「魔轟神クルス」型として手札から墓地へ捨てた強制誘発を順に登録します。適格な他の墓地のモンスターが１枚ある盤面と０枚の盤面で、対象を空にした下書きと applyNode を試します。choices の最小値を０にすると両盤面で確定し、１にすると０枚でも下書きが draft-answer-invalid、applyNode が clause-quantity-invalid です。",
+      "expected": "適格な対象が１体以上存在するなら１体選び、存在しない場合は対象なしで発動します。処理の有無と発動の義務を区別します。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=8234&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-ACT-B19-SpellSpeed",
+      "rowIds": [
+        "B19",
+        "B19.Counter"
+      ],
+      "owner": "T102",
+      "status": "open",
+      "reproduction": "自分の通常魔法をチェーン１、相手の以前からセットされている応答可能な罠をチェーン２とします。チェーン２の isCounterTrap が true または false の場合を比較し、自分の誘発即時効果をチェーン３として下書き・applyNode で発動します。現行は両方で下書きが complete、applyNode が「合法」です。チェーン２がカウンター罠の場合にチェーン３を速攻魔法または通常罠としても確定でき、別のカウンター罠を使う適法な対照と同じ結果になります。outsideCounterTrapResponse を個別に持たない汎用の linkResponse を使います。",
+      "expected": "チェーン２がカウンター罠のカードの発動なら、条件を満たす別のカウンター罠だけを発動できます。スピード２のモンスター効果、速攻魔法と通常罠は拒否します。直前がスピード１・２の発動なら条件を満たすスピード２・３を発動できます。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ]
+    },
+    {
+      "id": "F-ACT-B20-GroupOrder",
+      "rowIds": [
+        "B20"
+      ],
+      "owner": "T102",
+      "status": "open",
+      "reproduction": "自分の「シャドール・リザード」と相手の「クリッター」だけを表側で用意し、「ブラック・ホール」で同時に破壊します。双方のデッキに各効果の処理に使えるカードを用意します。同じ誘発種別の検証用定義では、下書きは自分の公開任意だけを示し、そのままチェーン１を確定します。applyNode に、自分の公開任意、相手の強制の順で closeChain と自分の発動を渡すと、先頭が自分で確定します。両方強制を調べる対照は双方の「クリッター」、両方が公開任意の対照は双方の「シャドール・リザード」です。現行の順序は優先度もターンプレイヤーも照合しません。",
+      "expected": "相手の強制がチェーン１、自分の公開任意がチェーン２になります。両方が強制、または両方が公開任意なら、各グループでターンプレイヤーがチェーン１を作ります。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24174&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4054",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=11234",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4342"
+      ]
+    },
+    {
+      "id": "F-ACT-B20-WithinPlayerMandatory",
+      "rowIds": [
+        "B20.WithinPlayerMandatory"
+      ],
+      "owner": "T102",
+      "status": "open",
+      "reproduction": "自分の表側の「クリッター」と「黒き森のウィッチ」を「ブラック・ホール」で同時に破壊し、双方のサーチに使えるカードをデッキに用意します。墓地の２枚を下書きの誘発順でクリッター→ウィッチ、ウィッチ→クリッターの両順序で選び、両方のリンクを確定します。対照では先頭だけ残し、２番目を省略してパスします。直接経路でも closeChain の triggerOrder に同じ３通りを入れ、指定された発動とパスを applyNode に送ります。現行は強制・任意を区別しないため、２枚を含む両順序に加えて１枚しか含まない順序でも先に進めます。",
+      "expected": "２枚をすべて含む両順序は適法です。プレイヤーが決めるのは２枚の順序であり、どちらを先に選んでも残りの強制誘発を飛ばしてパスできません。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24174&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4054",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4580",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4342"
+      ]
+    },
+    {
+      "id": "F-ACT-B20-MandatoryOmission",
+      "rowIds": [
+        "B20.MandatoryOmission",
+        "B21.MandatoryWhen"
+      ],
+      "owner": "T102",
+      "status": "open",
+      "reproduction": "「クリッター」１枚だけを破壊し、墓地に残るその個体の既知の強制誘発だけが成立する盤面で解決を終えます。下書きの順序確認で何も選ばず確定します。直接経路では同じ解決後の closeChain に triggerOrder: [] を渡し、その窓に actor: opponent の pass を送ります。現行は空の順序を確定し、相手の応答を妨げず、pass も受理します。通常召喚後は「魔導戦士 ブレイカー」①だけが成立する例で、同様に procedure に空の順序を渡してから pass を送ります。対照として強制誘発を既に pendingTriggers に入れた場合は pass を拒否します。「灼熱ゾンビ」型の墓地からの特殊召喚で発動する強制の「時」についても、チェーン２で蘇生した後にチェーン１を解決すると同じ経路で省略できます。",
+      "expected": "強制誘発を検出して順序に含めるまで、その発動を飛ばしてパスや通常の行動に進めません。相手の強制誘発も対象です。 強制の「時」は、チェーン中に後続の処理があっても誘発が成立します。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24174&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4054",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=5655",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=5879",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23535&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-ACT-B20-HiddenOptional",
+      "rowIds": [
+        "B20.HiddenOptional"
+      ],
+      "owner": "T102",
+      "status": "open",
+      "reproduction": "自分の「Ｒ－ＡＣＥエアホイスター」を通常召喚し、サーチ先がある①をチェーン１にします。自分の非公開の手札に「Ｒ－ＡＣＥファイア・エンジン」、相手の非公開の手札に「接触するＧ」を１枚ずつ用意し、自分のモンスターゾーンに空きを残します。同じ誘発種別の検証用定義で、双方の手札の誘発を actor と発動元を合わせて下書きと applyNode に渡すと、現行は両方を effect-timing-invalid で拒否します。相手の手札の誘発を先にする入力がなく、自分の手札の誘発は初期の順序確認で選べます。",
+      "expected": "まず相手が自分の非公開の任意誘発をチェーン２にできます。優先度３で自分が最初に発動できるのは、相手がパスした後です。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24174&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=17992",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=17996",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=13407"
+      ]
+    },
+    {
+      "id": "F-ACT-B20-IndividualPass",
+      "rowIds": [
+        "B20.PriorityPass"
+      ],
+      "owner": "T102",
+      "status": "open",
+      "reproduction": "直前の公開任意誘発を自分が発動したリンク窓で、相手は発動しないが自分は適格な優先度３の発動を希望する状況にします。現行の pass は双方のパスを表し、相手だけのパスの入力はありません。applyNode に actor: opponent の pass を渡すと pass-actor-invalid で、actor: self の pass を渡すと窓そのものが閉じます。",
+      "expected": "相手だけのパスを記録した直後は、自分が発動できる機会を保持します。自分も続けてパスした場合にだけ、解決へ進むため窓を閉じます。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24174&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-ACT-B20-ActivationPriority",
+      "rowIds": [
+        "B20.PriorityPass"
+      ],
+      "owner": "T102",
+      "status": "open",
+      "reproduction": "自分の手札に「Ｄ．Ｄ．クロウ」２枚、相手の手札に１枚を置き、双方の墓地に対象にできるカードを用意します。優先度１・２の誘発がない開いたメインフェイズで、自分が１枚目のクロウを優先度３の効果としてチェーン１で発動します。コストを支払った直後の同じ窓で、相手のクロウと自分の２枚目のクロウを、それぞれ別の分岐でチェーン２として下書きと applyNode に渡します。現行は相手のパスが記録されていなくても、どちらの発動も確定できます。",
+      "expected": "自分の優先度３の発動直後は相手がチェーン２の発動を先に選べます。相手のパスがあった場合に自分の２枚目をチェーン２にできます。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24174&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=6980"
+      ]
+    },
+    {
+      "id": "F-ACT-B20-InitialPriority",
+      "rowIds": [
+        "B20.InitialPriority"
+      ],
+      "owner": "T102",
+      "status": "open",
+      "reproduction": "自分のドローまたはサーチがチェーン１で解決し、成立する優先度１・２はありません。双方が優先度３の効果を持つ状態で、ターンプレイヤーがパスする前の相手の発動を下書き・applyNode で試します。checkResponseWindow と発動の照合は相手に優先権を渡した記録を要求しません。対照はターンプレイヤーだけがパスした後ですが、その状態を記録する入力は F-ACT-B20-IndividualPass のとおりありません。",
+      "expected": "優先権のあるターンプレイヤーが先に発動するかを決めます。相手はターンプレイヤーがパスした後に初めて優先度３の発動を選べます。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24256&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24174&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-ACT-B20-RevealedHand",
+      "rowIds": [
+        "B20.RevealedHand"
+      ],
+      "owner": "T102",
+      "status": "open",
+      "reproduction": "自分のターンに、正規に出した「セラの蟲惑魔」とその特殊召喚先、前のターンにセットした「強欲な瓶」、ドローできるデッキを用意します。自分の手札に「天獄の王」、相手の手札に「灰流うらら」を置きます。A は公開を続ける「正々堂々」が適用されている準備盤面、B は適用がなく同じ「天獄の王」が非公開の盤面です。いずれも今のターンに「天獄の王」の①も②も使っていません。「強欲な瓶」をセットしたままにする対照と区別し、セット済みの「強欲な瓶」を発動して解決した後、セラ②をチェーン１とします。下書きの順序と applyNode に渡す triggerOrder を比較し、チェーン２を「天獄の王」②と「灰流うらら」のどちらが先に選べるかを調べます。現行は同じ誘発の発動元の公開範囲によって優先度を分けません。表側の場から直接手札へ戻った自身の離脱誘発にも、手札の別の任意誘発と優先度を区別する語彙がありません。",
+      "expected": "公開中の「天獄の王」は優先度２としてクイックエフェクトより先に発動します。非公開の手札の任意誘発は優先度３です。自身の場からの離脱を条件とする任意誘発は、発動先が手札でも優先度２です。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23948&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24174&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=16516",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4958"
+      ]
+    },
+    {
+      "id": "F-ACT-B21-MissedWhen",
+      "rowIds": [
+        "B21"
+      ],
+      "owner": "T102",
+      "status": "open",
+      "reproduction": "「スクラップ・リサイクラー」①型の任意の「時」誘発を持つ個体を準備し、必要な機械族がデッキにいる状態とします。A は召喚をチェーン１の最後に行い、B は同じ召喚をチェーン２で行ってチェーン１のドローを処理します。現在の summoned には直後だけという条件がなく、B も下書きの誘発に表示され、選んだ順序の applyNode と発動が「自動判定未対応」で確定できます。",
+      "expected": "A だけ発動できます。B ではチェーン１の処理が挟まり、任意の「時」誘発の発動機会を逃します。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=8695",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23535&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-ACT-B21-WhenEvent",
+      "rowIds": [
+        "B21.WhenEvent"
+      ],
+      "owner": "T102",
+      "status": "open",
+      "reproduction": "「静寂のサイコガール」①型の任意の「場合」誘発を、条件に合う手札・デッキとともに用意します。チェーン２でその個体を特殊召喚し、チェーン１でドローします。対照は同じカードが既に表側のまま、チェーン２で別個体を特殊召喚した場合です。現在の下書きは前者を提示しますが、applyNode の summoned 照合はなく、発動は「自動判定未対応」です。",
+      "expected": "特殊召喚された本人が正しい領域に残っていれば、チェーン１の処理後に「場合」の誘発を発動できます。別個体の召喚では発動できません。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21424&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24228&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-ACT-B21-Simultaneous",
+      "rowIds": [
+        "B21.Simultaneous"
+      ],
+      "owner": "T102",
+      "status": "open",
+      "reproduction": "最後のリンク１枚で行う特殊召喚とドローを比較します。A は２つを同時に行う扱い、B は特殊召喚の後にドロー、という効果定義です。個体・行き先・ドロー枚数を固定します。現行データには異なる節の同時性とイベントの最終グループを示す項目がなく、同じ操作列を入力すると下書きと applyNode は両者の誘発を区別できません。",
+      "expected": "召喚とドローがどちらも最後の出来事である A では、特殊召喚の「時」の任意誘発を発動できます。後からドローする B では発動できません。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21424&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=6542&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23535&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-ACT-B22-Departed",
+      "rowIds": [
+        "B22"
+      ],
+      "owner": "T102",
+      "status": "open",
+      "reproduction": "任意誘発では、チェーン２でモンスター A を特殊召喚し、チェーン１の対象を取らない破壊で A を墓地に置きます。A はモンスターゾーンで自身の特殊召喚に反応する「場合」誘発を持ちます。対照はチェーン１で別個体を破壊し、A が表側の場に残る場合です。現行では A の現在の墓地を発動元にして下書きと applyNode に渡すと「自動判定未対応」で発動が確定します。強制誘発では、公式の改訂例と同じく、前のターンにセットした「死のデッキ破壊ウイルス」の発動コストで表側の「クリッター」をリリースし、チェーンした相手の「Ｄ．Ｄ．クロウ」で墓地から表側で除外します。対照は同じ窓で「Ｄ．Ｄ．クロウ」が墓地の別個体を除外し、「クリッター」が墓地に残る場合です。発動場所のイベント照合を表現できない検証用定義で、チェーン終了後の順序の入力と、現在の所在を発動元にした直接確定を試します。現行には、条件を満たした時点と発動時点の所在の継続を強制誘発として検証する項目がありません。",
+      "expected": "任意誘発の A は同じ表側の登場を保つ対照だけ発動できます。強制誘発の「クリッター」も墓地に残る対照だけ発動します。発動前に除外された場合は発動しません。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/revision/",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24228&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4667",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=6980"
+      ]
+    },
+    {
+      "id": "F-ACT-B22-EventLocation",
+      "rowIds": [
+        "B22.EventLocation"
+      ],
+      "owner": "T102",
+      "status": "open",
+      "reproduction": "「輪廻天狗」型の誘発を持つ同じ個体を、A では表側モンスターゾーンから直接、B では墓地から直接、手札へ戻してチェーンを終了します。公開状態・行き先をそろえ、下書きの順序確認と同じ順序を含む closeChain、その後の applyNode を比べます。現行の移動確認は移動した個体を列挙しますが、移動直前の所在を条件にできないため、発動元が手札という条件だけなら両方を候補にして確定できます。",
+      "expected": "発動条件となる移動が表側の場から直接の帰還であった A だけが手札で誘発します。B は条件を満たしません。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=9699&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-ACT-B22-HiddenReturn",
+      "rowIds": [
+        "B22.HiddenReturn"
+      ],
+      "owner": "T102",
+      "status": "open",
+      "reproduction": "カード本文でデッキからの発動を許可されない表側モンスターの一般の任意の離脱誘発を、メインデッキ帰還と裏側エクストラデッキ帰還の両方で試します。強制誘発の対照も同じ２通りを用意します。前者は表側の「輪廻天狗」を「鳳翼の爆風」でメインデッキの一番上へ戻し、後者は公式改訂例のとおり、表側の「Ｅ・ＨＥＲＯ アブソルートＺｅｒｏ」を「強制脱出装置」で裏側エクストラデッキへ戻します。各カードが表側の場から墓地へ送られる盤面を適法な対照とします。チェーン終了後、下書きの誘発順と発動を試し、applyNode にも現在の所在を指定した発動を渡します。現行には強制と任意の区別がなく、検証用の離脱誘発ではメインデッキの個体は誘発順に現れなくても、別に発動すると「自動判定未対応」でリンクを作ります。裏側エクストラデッキの個体は誘発順に選べ、発動が「合法」になります。",
+      "expected": "墓地に送られた対照は条件が合えば発動できます。メインデッキへ戻った「輪廻天狗」と、裏側エクストラデッキへ戻った「Ｅ・ＨＥＲＯ アブソルートＺｅｒｏ」は強制誘発でも発動しません。任意誘発も同様です。両経路で発動を許可しません。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/revision/",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=9699&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=8129&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=6279",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=5914"
+      ]
+    },
+    {
+      "id": "F-ACT-B22-HiddenException",
+      "rowIds": [
+        "B22.HiddenException"
+      ],
+      "owner": "T102",
+      "status": "open",
+      "reproduction": "表側の「ナーガ」型の個体を効果でメインデッキへ戻し、公式の発動条件に合う盤面を用意します。通常の離脱誘発が同じ先へ戻った対照と、チェーン終了後に発動候補・applyNode を比較します。現行は deck を順序候補から一律除外し、定義を指定した直接のリンクでも例外のイベントを照合する条件がありません。",
+      "expected": "「ナーガ」は条件を満たした場合にデッキで発動し、通常の離脱誘発は発動できません。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/revision/",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24042&request_locale=ja"
       ]
     }
   ]
