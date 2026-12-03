@@ -11,7 +11,7 @@ import { projectCandidates } from '../state/layoutBounds';
 import { collectReferencedInstances } from '../state/deckCopyExchange';
 import { couldSelectSameCard } from '../state/confirmDeckSelection';
 import { checkRestrictions, getActiveRestrictions } from '../operations/restrictions';
-import type { ClauseOutcome } from './history';
+import { CURRENT_EVALUATOR_VERSION, type ClauseOutcome } from './history';
 import { failResponse } from './responseMessages';
 
 function selectsHiddenCard(selector: Selector) {
@@ -132,7 +132,8 @@ export function checkPaymentRestrictions(state: GameState, actor: Player, paymen
   let refused;
   for (const board of listHandOriginalBoards({ ...state, restrictions: rules }, actor, payment,
     isOriginal)) {
-    const issue = checkRestrictions(board, catalog, actor, payment, 'move');
+    const issue = checkRestrictions(board, catalog, actor, payment, 'move',
+      CURRENT_EVALUATOR_VERSION);
     if (issue && issue.diagnostic.code !== 'restriction-violated') return issue;
     if (issue) refused = issue;
     else allowed = true;

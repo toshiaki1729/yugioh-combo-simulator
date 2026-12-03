@@ -45,25 +45,26 @@ export type OperationResult = OperationFailure |
   { ok: true; value: GameState; judgment?: Judgment };
 
 function applyAttach(state: GameState, operation: Operation<'attach'>, catalog: Catalog,
-  actor: Player) {
+  actor: Player, evaluator: string) {
   return relocateCard(state, operation.card, { zone: 'material', host: operation.host },
-    'material', catalog, { actor });
+    'material', catalog, { actor, evaluator });
 }
 
 function applyDetach(state: GameState, operation: Operation<'detach'>, catalog: Catalog,
-  actor: Player) {
+  actor: Player, evaluator: string) {
   const { host, material, to } = operation;
   const location = state.cards.find(entry => entry.instanceId === material)?.location;
   if (location?.zone !== 'material' || !matchesOccurrence(location.host, host)) {
     return failOperation('material-not-attached', material, ['host']);
   }
-  const failure = checkMaterialHost(state, material, host, catalog);
+  const failure = checkMaterialHost(state, material, host, catalog, evaluator);
   if (failure) return failure;
   const card = { instanceId: material, location };
-  return relocateCard(state, card, to, 'material', catalog, { actor });
+  return relocateCard(state, card, to, 'material', catalog, { actor, evaluator });
 }
 
-function applyInstanceNegation(state: GameState, operation: Operation<'negateInstance'>) {
+function applyInstanceNegation(state: GameState, operation: Operation<'negateInstance'>,
+  _evaluator: string) {
   const { kind, ...negation } = operation;
   const { occurrence, duration } = negation;
   const location = state.cards.find(card => card.instanceId === occurrence.instanceId)?.location;
@@ -78,7 +79,7 @@ function applyInstanceNegation(state: GameState, operation: Operation<'negateIns
   state.negatedEffects = [...state.negatedEffects, { ...negation, ...period }];
 }
 
-function applyPayment(state: GameState, operation: Operation<'payLifePoints'>) {
+function applyPayment(state: GameState, operation: Operation<'payLifePoints'>, _evaluator: string) {
   const { player, amount } = operation;
   const payer = state.players[player];
   if (!Number.isSafeInteger(amount) || amount <= 0 || amount > payer.lifePoints) {
@@ -89,7 +90,7 @@ function applyPayment(state: GameState, operation: Operation<'payLifePoints'>) {
 }
 
 function applyDeclaration(state: GameState, operation: Operation<'declareName'>,
-  actor?: Player, phase?: ClauseOutcome['phase']) {
+  _evaluator: string, actor?: Player, phase?: ClauseOutcome['phase']) {
   if (!phase) return failOperation('operation-unsupported', operation.kind);
   const { player, historyKey, konamiId } = operation;
   if (player !== actor) return failOperation('selector-mismatch', String(konamiId));
@@ -103,32 +104,37 @@ function reduceOperation(state: GameState, operation: RecordedOperation, catalog
     return failOperation('duel-ended', operation.kind);
   }
   const actor = context?.actor ?? link?.actor;
-  const disposal = checkDisposalOperation(state, operation, context?.nodeId, context?.phase);
+  const evaluator = context?.evaluator ?? CURRENT_EVALUATOR_VERSION;
+  const disposal = checkDisposalOperation(state, operation, evaluator, context?.nodeId,
+    context?.phase);
   if (disposal) return disposal;
   switch (operation.kind) {
-    case 'shuffle': return applyShuffle(state, operation);
-    case 'draw': return applyDraw(state, operation, catalog, actor, context?.evaluator);
-    case 'banishTop': return applyBanishTop(state, operation, catalog, actor);
+    case 'shuffle': return applyShuffle(state, operation, evaluator);
+    case 'draw': return applyDraw(state, operation, catalog, actor, evaluator);
+    case 'banishTop': return applyBanishTop(state, operation, catalog, actor, evaluator);
     case 'move': return relocateCard(state, operation.card, operation.to, operation.reason, catalog,
-      { ...operation, link, actor: actor ?? state.turnPlayer,
+      { ...operation, link, actor: actor ?? state.turnPlayer, evaluator,
         grantsSetTurnActivation: context?.grantsSetTurnActivation,
         confirmedViewer: context?.confirmedViewer });
-    case 'summon': return applySummon(state, operation, catalog, link, actor);
-    case 'attach': return applyAttach(state, operation, catalog, actor ?? state.turnPlayer);
-    case 'detach': return applyDetach(state, operation, catalog, actor ?? state.turnPlayer);
-    case 'reveal': return applyReveal(state, operation);
-    case 'negateEffect': return applyLinkNegation(state, operation.linkId, 'effectNegated');
+    case 'summon': return applySummon(state, operation, catalog, evaluator, link, actor);
+    case 'attach':
+      return applyAttach(state, operation, catalog, actor ?? state.turnPlayer, evaluator);
+    case 'detach':
+      return applyDetach(state, operation, catalog, actor ?? state.turnPlayer, evaluator);
+    case 'reveal': return applyReveal(state, operation, evaluator);
+    case 'negateEffect': return applyLinkNegation(state, operation.linkId, 'effectNegated',
+      context?.nodeId, evaluator);
     case 'negateActivation': return applyLinkNegation(state, operation.linkId, 'activationNegated',
-      context?.nodeId, context?.evaluator);
-    case 'negateInstance': return applyInstanceNegation(state, operation);
-    case 'declareName': return applyDeclaration(state, operation, actor, context?.phase);
+      context?.nodeId, evaluator);
+    case 'negateInstance': return applyInstanceNegation(state, operation, evaluator);
+    case 'declareName': return applyDeclaration(state, operation, evaluator, actor, context?.phase);
     case 'applyRestriction':
       if (!actor || !context?.phase) return failOperation('operation-unsupported', operation.kind);
       return startRestriction(state, operation.restriction, actor, context.nodeId, context.phase,
-        link?.source, before);
+        link?.source, before, evaluator);
     case 'expireRestriction':
-      return expireRestriction(state, operation.restrictionId, context?.phase, actor);
-    case 'payLifePoints': return applyPayment(state, operation);
+      return expireRestriction(state, operation.restrictionId, evaluator, context?.phase, actor);
+    case 'payLifePoints': return applyPayment(state, operation, evaluator);
     default: return failOperation('operation-unsupported', operation.kind);
   }
 }
@@ -176,7 +182,7 @@ function getPreviewEffectLink(state: GameState, context: OperationContext, pendi
   if (!link || (!activation && (state.window || (phase && phase !== 'resolution')))) return;
   const lifecycle = activation ?? { kind: 'resolve', chainId: link.chainId, linkId: link.id };
   const node = { id: context.nodeId, actor: context.actor ?? link.actor, lifecycle,
-    versions: { evaluator: CURRENT_EVALUATOR_VERSION } };
+    versions: { evaluator: context.evaluator ?? CURRENT_EVALUATOR_VERSION } };
   // 操作だけを試算した盤面では、リンクを解決済みにしない。
   const result = advanceLifecycle(activation ? state : { ...state }, node, context.catalog);
   if (activation) {
@@ -208,12 +214,14 @@ export function applyOperations(
   if (effectLink && 'ok' in effectLink) return refuse(effectLink);
   if (context.activation && !context.phase) context = { ...context, phase: 'activation' };
   const link = context.activation?.link ?? pending;
-  const reserved = checkOpeningReservations(draft, operations, effectLink);
+  const reserved = checkOpeningReservations(draft, operations, effectLink, context.evaluator);
   if (reserved) return refuse(reserved, [...operationPath, ...reserved.diagnostic.path]);
-  const entries: FieldEntryContext = { records: [], phase: context.phase };
+  const entries: FieldEntryContext = { records: [], phase: context.phase,
+    evaluator: context.evaluator ?? CURRENT_EVALUATOR_VERSION };
   let judgment;
   for (const [index, operation] of operations.entries()) {
-    const failure = prepare?.(draft, index) ?? checkReservedCost(draft, operation, effectLink)
+    const failure = prepare?.(draft, index)
+      ?? checkReservedCost(draft, operation, effectLink, context.evaluator)
       ?? applyOperation(draft, operation, context.catalog, link, context, state.cards,
         true, entries);
     const path = [...operationPath, index];

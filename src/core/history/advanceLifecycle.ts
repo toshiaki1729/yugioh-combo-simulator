@@ -68,7 +68,7 @@ function checkActivation(state: GameState, node: LifecycleNode,
   const sourceIssue = checkSources(state, node, link, catalog);
   if (sourceIssue || !response) return sourceIssue;
   const issue = checkResponseWindow(state, response, node.actor, catalog, link.source,
-    node.id, link);
+    node.id, link, node.versions.evaluator);
   if (issue) return { ...issue, diagnostic: { ...issue.diagnostic, nodeId: node.id } };
 }
 

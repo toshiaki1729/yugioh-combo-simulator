@@ -121,6 +121,7 @@ export function checkMoveRules(
   card: LocatedCard & Pick<CardInstance, 'identity'>, to: Location, reason: MoveReason,
   catalog: Catalog,
   cause?: MoveCause, replacedBy?: Replacement, state?: GameState,
+  _evaluator = CURRENT_EVALUATOR_VERSION,
 ) {
   const from = card.location;
   if (replacedBy) return checkDiscardReplacement(card, to, reason, catalog, replacedBy);

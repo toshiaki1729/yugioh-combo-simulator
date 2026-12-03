@@ -12,6 +12,7 @@ export { getChoiceDeckPlayer } from './history/chain';
 export { applyNode, type NodeResult } from './history/applyNode';
 export type * from './history/history';
 export { CURRENT_EVALUATOR_VERSION } from './history/history';
+export { isEvaluatorAtLeast } from './history/history';
 export { getExpectedUsageTransitions } from './history/usageRules';
 export { checkResponseWindow } from './history/checkResponseWindow';
 export { introduceHandCard } from './history/applyPremises';

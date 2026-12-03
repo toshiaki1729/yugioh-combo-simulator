@@ -443,7 +443,7 @@ it('replays the same evaluator-2 Quick-Play activation bytes but requires a live
   const denied = { ok: false, diagnostic: { code: 'effect-timing-invalid' } };
   expect(applyNode(board, read(), catalog, 'commit')).toMatchObject(denied);
   const committed = applyNode(board, permitted, catalog);
-  expect(committed).toMatchObject({ ok: true, executable: { versions: { evaluator: '6' } },
+  expect(committed).toMatchObject({ ok: true, executable: { versions: { evaluator: CURRENT_EVALUATOR_VERSION } },
     judgment: { status: '合法', evidenceIds: expect.arrayContaining(['fountain-precedent']) } });
   if (!committed.ok) throw new Error(committed.diagnostic.reason);
   const saved = valueOf(decodeExecutableNode(JSON.parse(JSON.stringify(committed.executable))));

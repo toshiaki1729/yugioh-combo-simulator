@@ -1,8 +1,10 @@
 import { expect, it } from 'vitest';
-import { getArchivedLanding, projectLanding, readArchive, replayBranch } from '../../src/core';
-import { catalog } from '../fixtures/routes/zoodiacScenario';
+import { decodeCatalog, getArchivedLanding, projectLanding, readArchive, replayBranch } from '../../src/core';
+import catalogs from '../fixtures/routes/evaluatorSix/catalogs.json';
 import { valueOf } from './helpers/branchRoute';
 import frozen from './helpers/evaluatorThreeZoodiac.json';
+
+const catalog = valueOf(decodeCatalog(catalogs.zoodiac));
 
 it('replays both frozen evaluator-3 Zoodiac branches to their recorded landings', () => {
   expect(new Set(frozen.nodes.map(node => node.executable.versions.evaluator))).toEqual(new Set(['3']));

@@ -8,7 +8,7 @@ import { checkActivationConditions, isCardActivation } from './activationConditi
 import type { ChainLink, ResponseWindow } from './chain';
 import { checkResponseWindow } from './checkResponseWindow';
 import { checkHandActivationPermission, findUnboundSource } from './checkSource';
-import type { ClauseOutcome } from './history';
+import { CURRENT_EVALUATOR_VERSION, type ClauseOutcome } from './history';
 import { failNode } from './historyMessages';
 import type { ResponseTrialChoices } from './responseClauses';
 import { preparePaymentTrials, prepareResponses, tryResponse } from './responseTrials';
@@ -106,7 +106,7 @@ function checkResponseTiming(state: GameState, link: ChainLink, definition: Effe
     link.committedAt);
   if (timing) return timing;
   const placement = checkFixedHandPlacement(rows, link, catalog)
-    ?? checkTrapHandMethod(state, link, catalog);
+    ?? checkTrapHandMethod(state, link, catalog, CURRENT_EVALUATOR_VERSION);
   if (placement) return placement;
   if (definition.domain !== 'spellTrap' || link.source.location.zone !== 'hand'
     || state.turnPlayer === link.actor) return;
@@ -179,7 +179,8 @@ export function* listLegalResponses(board: GameState, window: ResponseWindow, li
   definition: EffectDefinition | undefined, catalog: Catalog, recorded: GameState,
   knowledge?: GameState): Generator<ClauseOutcome[], TrialFailure> {
   const { source, actor } = link;
-  const issue = checkResponseWindow(board, window, actor, catalog, source);
+  const issue = checkResponseWindow(board, window, actor, catalog, source, undefined, undefined,
+    CURRENT_EVALUATOR_VERSION);
   const unbound = definition && findUnboundSource(board, link, definition, catalog);
   if (issue) return judgeRefusal(issue, 'window', link, unbound);
   if (!board.cards.some(card => card.instanceId === source.instanceId

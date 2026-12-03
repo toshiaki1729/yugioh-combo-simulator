@@ -37,8 +37,9 @@ export function bindFieldEntries(node: ExecutableNode, catalog: Catalog,
   }
   const skipped = prepared.flatMap(({ entry, clause }) => entry && clause.status === 'skipped'
     && (entry.whenOption || entry.requiresApplied) ? [entry] : []);
-  const context: FieldEntryContext = { records: [], phase: binding.phase, skipped: new Set(skipped),
-    inspected: new Map(), occurrences: new Map(), bound,
+  const context: FieldEntryContext = { records: [], evaluator: node.versions.evaluator,
+    phase: binding.phase, skipped: new Set(skipped), inspected: new Map(),
+    occurrences: new Map(), bound,
     archived: archived ?? (versions && []), pinned: scopes ? [] : versions && pinned };
   if (scopes) {
     context.byOccurrence = new Map(scopes.map(row => [row.occurrenceId,

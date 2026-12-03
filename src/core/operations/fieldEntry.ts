@@ -1,6 +1,7 @@
 import type { Catalog, EffectClause, EffectDefinition, EffectReference, RestrictionDefinition }
   from '../catalog/definitions';
-import type { ClauseOutcome, FieldEntryRecord } from '../history/history';
+import { CURRENT_EVALUATOR_VERSION, type ClauseOutcome, type FieldEntryRecord }
+  from '../history/history';
 import type { Judgment } from '../judgment/judgment';
 import { findEffectDefinition } from './effectPlacement';
 import { matchesRecord } from '../decoding/recordEquality';
@@ -21,6 +22,7 @@ export function isRestrictionSource(location: GameState['cards'][number]['locati
 /** この一手の登場で見つかった効果を、確定時の版と照合する。 */
 export interface FieldEntryContext {
   records: FieldEntryRecord[];
+  evaluator: string;
   inspected?: Map<EffectDefinition, EffectReference>;
   occurrences?: Map<OccurrenceId, Set<EffectDefinition>>;
   pinned?: readonly EffectDefinition[];
@@ -95,7 +97,8 @@ function findEntryRequirements(catalog: Catalog, { location, identity, instanceI
 /** 現行の定義を使い、この登場・ゾーン・処理段階で有効になる節を調べる。 */
 export function getFieldEntryRequirements(catalog: Catalog, card: EnteringCard,
   before: GameState['cards'], phase: ClauseOutcome['phase']) {
-  return findEntryRequirements(catalog, card, before, { records: [], phase });
+  return findEntryRequirements(catalog, card, before,
+    { records: [], phase, evaluator: CURRENT_EVALUATOR_VERSION });
 }
 
 function* getMissingEntries(state: GameState, before: GameState['cards'], catalog: Catalog,

@@ -38,7 +38,12 @@ export type LifecyclePoint =
       triggerOrder?: readonly OrderedTrigger[] };
 
 /** 新しい手順に記録する判定器の版。 */
-export const CURRENT_EVALUATOR_VERSION = '6';
+export const CURRENT_EVALUATOR_VERSION = '7';
+
+/** 記録にある判定器の版で、新しい規則を適用するか決める。 */
+export function isEvaluatorAtLeast(version: string, minimum: string) {
+  return Number(version) >= Number(minimum);
+}
 
 const responseRuleVersion = 6;
 

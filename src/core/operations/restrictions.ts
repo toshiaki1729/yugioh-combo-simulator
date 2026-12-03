@@ -52,8 +52,8 @@ export function matchesSummonMethod(methods: readonly SummonMethod[], method?: S
 
 /** 禁止条件に合っても、例外のどれかに合えばその操作を行える。 */
 export function checkRestrictions(state: GameState, catalog: Catalog, actor: Player,
-  source: LocatedCard, action: RestrictionDefinition['action'], method?: SummonMethod,
-  treatedAs?: SummonMethod) {
+  source: LocatedCard, action: RestrictionDefinition['action'], _evaluator: string,
+  method?: SummonMethod, treatedAs?: SummonMethod) {
   const card = state.cards.find(entry => entry.instanceId === source.instanceId);
   if (!card) return failOperation('instance-not-in-origin', source.instanceId);
   let uncertain;
@@ -80,7 +80,7 @@ export function checkRestrictions(state: GameState, catalog: Catalog, actor: Pla
 /** 制約の開始時点と発生元を、実際に処理している手順に結び付ける。 */
 export function startRestriction(state: GameState, rule: ActiveRestriction, actor: Player,
   nodeId: NodeId, phase: ClauseOutcome['phase'], linkSource: LocatedCard | undefined,
-  before: GameState['cards']) {
+  before: GameState['cards'], _evaluator: string) {
   const { definition, source } = rule;
   const card = state.cards.find(entry => entry.instanceId === source.instanceId);
   const invalid = () => failOperation('restriction-record-invalid', rule.id, ['restriction']);
@@ -118,8 +118,8 @@ export function startRestriction(state: GameState, rule: ActiveRestriction, acto
 }
 
 /** 明示的な失効記録も、制約の期限とチェーン・手番に合う場合だけ適用する。 */
-export function expireRestriction(state: GameState, id: string, phase?: ClauseOutcome['phase'],
-  actor?: Player) {
+export function expireRestriction(state: GameState, id: string, _evaluator: string,
+  phase?: ClauseOutcome['phase'], actor?: Player) {
   if (!phase) return failOperation('operation-unsupported', 'expireRestriction');
   const rule = state.restrictions.find(item => item.id === id);
   const turnEnds = phase === 'turnEnd' && !state.chain && !state.window

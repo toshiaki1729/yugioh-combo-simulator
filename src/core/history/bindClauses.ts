@@ -67,7 +67,8 @@ export function startBinding(state: GameState, node: ExecutableNode, catalog: Ca
     // 記述した発動には、再生時に照合できる定義の版がない。
     handMethod: point.kind === 'activate' && usesResponseRules(node.versions.evaluator)
       && (intent !== 'replay' || !point.link.effect.kind)
-      ? checkTrapHandMethod(state, point.link, catalog, node.clauses) : undefined,
+      ? checkTrapHandMethod(state, point.link, catalog, node.versions.evaluator, node.clauses)
+      : undefined,
     conditions: judgeActivationConditions(state, catalog, node, main, respondedLink, getName),
     isLegacyReplay: isLegacyReplay(node, intent),
     activationTiming: matchActivationTiming(state, main),

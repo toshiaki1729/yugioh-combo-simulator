@@ -1,0 +1,186 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { relative, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const directory = new URL('../test/rulesLedger/', import.meta.url);
+const repo = fileURLToPath(new URL('../', import.meta.url));
+const canonicalId = /^[BPX][0-9]{2}$/u;
+const ledgerId = /^[A-Z][A-Z0-9]*(?:[.:-][A-Za-z0-9]+)*$/u;
+const rowKinds = ['rule', 'verdict', 'composer', 'card'];
+const scopes = ['unclassified', 'in', 'partial', 'unreachable'];
+
+function isText(value) {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
+function isStringList(value) {
+  return Array.isArray(value) && value.every(isText) && value.length === new Set(value).size;
+}
+
+function testKey({ file, title }) {
+  return JSON.stringify([file, title]);
+}
+
+function isTestList(tests) {
+  return Array.isArray(tests) && tests.every(test =>
+    isText(test?.title) && isText(test.file) && /^test\/[^\\]+\.test\.tsx?$/u.test(test.file))
+    && tests.length === new Set(tests.map(testKey)).size;
+}
+
+function indexRules(snapshot, errors) {
+  const entries = new Map();
+  const aliases = new Map();
+  if (!/^\d{4}-\d{2}-\d{2}$/u.test(snapshot?.asOf) || !Array.isArray(snapshot.entries)) {
+    errors.push('snapshot-format');
+    return { entries, aliases };
+  }
+  for (const entry of snapshot.entries) {
+    const { id, title, aliases: names, when, result, boundary, digest } = entry;
+    if (!canonicalId.test(id) || entries.has(id) || !isStringList(names)
+      || ![title, when, result, boundary].every(isText)) {
+      errors.push(`snapshot-entry: ${id}`);
+      continue;
+    }
+    const expected = createHash('sha256')
+      .update(JSON.stringify({ id, title, aliases: names, when, result, boundary })).digest('hex');
+    if (digest !== expected) errors.push(`snapshot-digest: ${id}`);
+    entries.set(id, entry);
+  }
+  for (const { id, aliases: names } of entries.values()) {
+    for (const alias of names) {
+      if (!canonicalId.test(alias) || entries.has(alias) || aliases.has(alias)) {
+        errors.push(`snapshot-alias: ${alias} -> ${id}`);
+      } else aliases.set(alias, id);
+    }
+  }
+  return { entries, aliases };
+}
+
+function indexRows(rows, rules, errors) {
+  const indexed = new Map();
+  for (const row of rows) {
+    const { id, kind, scope, reason, ruleId, expected, locations, sources, tests } = row;
+    if (!ledgerId.test(id) || indexed.has(id) || rules.aliases.has(id) || !rowKinds.includes(kind)
+      || !scopes.includes(scope) || !isStringList(locations) || !isStringList(sources)
+      || !isTestList(tests)) {
+      errors.push(`row-format: ${id}`);
+      continue;
+    }
+    indexed.set(id, row);
+    if ((kind === 'rule' && !rules.entries.has(ruleId))
+      || (rules.entries.has(id) && (kind !== 'rule' || id !== ruleId))) {
+      errors.push(`row-rule: ${id} -> ${ruleId}`);
+    }
+    if ((scope === 'partial' || scope === 'unreachable') && !isText(reason)) {
+      errors.push(`row-scope-reason: ${id}`);
+    }
+    if ((scope === 'in' || scope === 'partial') && !isText(expected)) {
+      errors.push(`row-expected: ${id}`);
+    }
+    if (scope !== 'unclassified' && (!locations.length || !sources.length)) {
+      errors.push(`row-location-or-source: ${id}`);
+    }
+  }
+  for (const id of rules.entries.keys()) {
+    if (!indexed.has(id)) errors.push(`missing-rule-row: ${id}`);
+  }
+  return indexed;
+}
+
+function indexFindings(findings, rows, errors) {
+  const ids = new Set();
+  const open = new Set();
+  for (const finding of findings) {
+    const { id, owner, rowIds, status, reproduction, expected, sources, closingTest } = finding;
+    if (!ledgerId.test(id) || ids.has(id) || rows.has(id) || !isStringList(rowIds) || !rowIds.length
+      || !['open', 'closed'].includes(status) || ![reproduction, expected].every(isText)
+      || !isStringList(sources) || !sources.length) {
+      errors.push(`finding-format: ${id}`);
+      continue;
+    }
+    ids.add(id);
+    if (!isText(owner) || !/^(?:T[1-9]\d*|new)$/u.test(owner)) {
+      errors.push(`finding-owner: ${id}`);
+    }
+    const closes = closingTest && isTestList([closingTest]) ? testKey(closingTest) : undefined;
+    if (status === 'closed' && !closes) errors.push(`finding-closing-test: ${id}`);
+    for (const rowId of rowIds) {
+      const row = rows.get(rowId);
+      if (!row) errors.push(`finding-row: ${id} -> ${rowId}`);
+      else if (status === 'open') open.add(rowId);
+      else if (!closes || !row.tests.some(test => testKey(test) === closes)) {
+        errors.push(`finding-closing-test-row: ${id} -> ${rowId}`);
+      }
+    }
+  }
+  return open;
+}
+
+function checkCitations(report, rows, aliases, errors) {
+  if (!report?.success || !Array.isArray(report.testResults) || !report.numPassedTests) {
+    errors.push('vitest-report');
+    return;
+  }
+  const seen = new Set();
+  const reported = new Map();
+  const tests = report.testResults.flatMap(results => {
+    const file = relative(repo, results.name).replaceAll('\\', '/');
+    return results.assertionResults.map(assertion => ({ ...assertion, file }));
+  });
+  for (const { file, title, status } of tests) {
+    const key = testKey({ file, title });
+    reported.set(key, (reported.get(key) ?? 0) + 1);
+    for (const [, id] of title.matchAll(/\[([A-Z][A-Z0-9]*(?:[.:-][A-Za-z0-9]+)*)\]/gu)) {
+      const row = rows.get(aliases.get(id) ?? id);
+      const at = `${id} -> ${file} -> ${title}`;
+      if (!row) errors.push(`citation-row: ${at}`);
+      else if (status !== 'passed') errors.push(`citation-status: ${at} -> ${status}`);
+      else if (!row.tests.some(test => testKey(test) === key)) {
+        errors.push(`citation-unlisted: ${at}`);
+      } else seen.add(JSON.stringify([row.id, key]));
+    }
+  }
+  for (const row of rows.values()) {
+    for (const test of row.tests) {
+      const key = testKey(test);
+      const at = `${row.id} -> ${test.file} -> ${test.title}`;
+      if (reported.get(key) > 1) {
+        errors.push(`citation-ambiguous: ${at}`);
+      } else if (!seen.has(JSON.stringify([row.id, key]))) {
+        errors.push(`citation-missing: ${at}`);
+      }
+    }
+  }
+}
+
+/** 台帳の参照を照合し、実行結果があれば引用したテストの合格も確かめる。 */
+export function checkRulesLedger(snapshot, ledger, report) {
+  const errors = [];
+  const rules = indexRules(snapshot, errors);
+  if (!Array.isArray(ledger?.rows) || !Array.isArray(ledger.findings)) {
+    return { errors: [...errors, 'ledger-format'], unclassified: 0 };
+  }
+  const rows = indexRows(ledger.rows, rules, errors);
+  const open = indexFindings(ledger.findings, rows, errors);
+  for (const { id, scope, tests } of rows.values()) {
+    if ((scope === 'in' || scope === 'partial') && !tests.length && !open.has(id)) {
+      errors.push(`row-without-test-or-finding: ${id}`);
+    }
+  }
+  if (report !== undefined) checkCitations(report, rows, rules.aliases, errors);
+  const unclassified = [...rows.values()].filter(row => row.scope === 'unclassified').length;
+  return { errors, unclassified };
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  const snapshot = JSON.parse(readFileSync(new URL('ruleSnapshot.json', directory), 'utf8'));
+  const ledger = JSON.parse(readFileSync(new URL('ledger.json', directory), 'utf8'));
+  const report = process.argv[2] && JSON.parse(readFileSync(process.argv[2], 'utf8'));
+  const { errors, unclassified } = checkRulesLedger(snapshot, ledger, report ?? null);
+  console.log(`ルール台帳の未分類の行は ${unclassified} 件です。`);
+  if (errors.length) {
+    console.error(`ルール台帳の照合に失敗しました。\n${errors.join('\n')}`);
+    process.exitCode = 1;
+  }
+}

@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { createCardDb } from '../../src/carddb';
 import { assembleCatalog } from '../../src/catalog/assembleCatalog';
-import { applyNode, type CardDefinition, type EffectDefinition, type SummonMethod } from '../../src/core';
+import { applyNode, CURRENT_EVALUATOR_VERSION, type CardDefinition, type EffectDefinition, type SummonMethod } from '../../src/core';
 import { answerMoveDraft, commitBookDraft, getBookBranchName, getBookRevision, listBookIntroducedCardIds,
   listBookResponsePoints, openBookBranch, queryUnwarnedResponses, recordBookLanding, rejudgeBookRevision, renameBookBranch, startWindowForkDraft,
   undoBookAction, type BookEditor } from '../../src/moves';
@@ -86,13 +86,13 @@ it('refuses a searched Set-only Trap without publishing and preserves the prior 
   }
 });
 
-it('reopens a landed evaluator-6 manual Trap after the base card gains a Set-only definition', () => {
+it('reopens a landed manual Trap recorded with the current evaluator after it gains a Set-only definition', () => {
   const partial = { ...catalog, cards: catalog.cards.filter(card => card.konamiId !== mesena) };
   const recorded = manualCardActivation(mesena, openFixtureBook(fixture, partial, cardDb.getCard)).result;
   if (recorded.kind !== 'complete') throw Error(JSON.stringify(recorded));
   const session = recorded.editor.session;
   const { executable, historical } = session.nodes.at(-1)!;
-  expect(executable.versions).toMatchObject({ evaluator: '6', definitions: [] });
+  expect(executable.versions).toMatchObject({ evaluator: CURRENT_EVALUATOR_VERSION, definitions: [] });
   expect(historical.judgment.status).toBe('自動判定未対応');
   const landed = checkLanding(playBook(recorded.editor, { kind: 'resolution' }));
   const book = JSON.parse(JSON.stringify(landed.book));

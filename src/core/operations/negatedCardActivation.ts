@@ -53,7 +53,7 @@ function permitsDisposition(operation: RecordedOperation, isNegator: boolean,
 
 /** 同じ枠に残る間も、通常の場の操作や下位リンクによる処分は受けない。 */
 export function checkDisposalOperation(state: GameState, operation: RecordedOperation,
-  nodeId?: NodeId, phase?: ClauseOutcome['phase']) {
+  _evaluator: string, nodeId?: NodeId, phase?: ClauseOutcome['phase']) {
   if (!state.chain?.links.some(entry => entry.disposalNode !== undefined)) return;
   const isChainClose = phase === 'chainClose'
     && state.chain.links.every(row => row.status === 'resolved');

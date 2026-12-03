@@ -28,7 +28,8 @@ export function hasMaterialHost(state: GameState, host: FieldOccurrence): boolea
     && location.occurrenceId === host.occurrenceId;
 }
 
-function checkPlacement(state: GameState, card: StateCard, to: FieldPlacement, catalog: Catalog) {
+function checkPlacement(state: GameState, card: StateCard, to: FieldPlacement,
+  catalog: Catalog, _evaluator: string) {
   if (!isValidPlacement(to)) return failPlacement(to);
   const occupant = state.cards.find(other => other.instanceId !== card.instanceId
     && isField(other.location) && sharesSlot(other.location, to));
@@ -49,7 +50,7 @@ function checkPlacement(state: GameState, card: StateCard, to: FieldPlacement, c
 /** 素材の重ね先は、その時点で場にいるエクシーズモンスターに限る。 */
 export function checkMaterialHost(
   state: GameState, material: InstanceId, host: FieldOccurrence, catalog: Catalog,
-  incomingHost?: FieldOccurrence,
+  _evaluator: string, incomingHost?: FieldOccurrence,
 ) {
   const isIncoming = incomingHost && matchesOccurrence(incomingHost, host);
   if (material === host.instanceId || !(isIncoming || hasMaterialHost(state, host))) {
@@ -158,7 +159,7 @@ export function relocateCard(
   state: GameState, source: LocatedCard, to: Location, reason: MoveReason | 'summon',
   catalog: Catalog,
   options: MoveOptions & { incomingHost?: FieldOccurrence;
-    link?: ChainLink; actor: Player },
+    link?: ChainLink; actor: Player; evaluator: string },
 ) {
   const isPrivate = to.zone === 'hand' || to.zone === 'deck'
     || ('face' in to && to.face === 'down');
@@ -178,24 +179,24 @@ export function relocateCard(
   if (card.location.zone === 'side' || to.zone === 'side') {
     return failOperation('side-deck-in-duel', card.instanceId);
   }
-  const blocked = checkRestrictions(state, catalog, options.actor, card, 'move');
+  const blocked = checkRestrictions(state, catalog, options.actor, card, 'move', options.evaluator);
   if (blocked) return blocked;
   if (matchesLocation(card.location, to)) {
     return failOperation('location-unchanged', card.instanceId);
   }
   if (to.zone === 'extraMonster' && reason !== 'summon'
     && !(isField(card.location) && sharesSlot(card.location, to))) {
-    const evidence = reason === 'place' && options.cause === 'effect' ? options.placementEffect
-      : undefined;
-    const failure = checkExtraPlacement(state, card, catalog, evidence, options.link);
+    const { cause, evaluator, link, placementEffect } = options;
+    const evidence = reason === 'place' && cause === 'effect' ? placementEffect : undefined;
+    const failure = checkExtraPlacement(state, card, catalog, evaluator, evidence, link);
     if (failure) return failure;
   }
   if (isField(to)) {
-    const failure = checkPlacement(state, card, to, catalog);
+    const failure = checkPlacement(state, card, to, catalog, options.evaluator);
     if (failure) return failure;
   } else if (to.zone === 'material') {
     const failure = checkMaterialHost(
-      state, card.instanceId, to.host, catalog, options.incomingHost,
+      state, card.instanceId, to.host, catalog, options.evaluator, options.incomingHost,
     );
     if (failure) return failure;
   } else if (to.player !== card.owner || (!options.isDeckTop && card.owner === null)) {
@@ -206,8 +207,8 @@ export function relocateCard(
     if (!isTransfer) return failOperation('destination-owner-mismatch', card.instanceId);
   }
   if (reason !== 'summon') {
-    const failure = checkMoveRules(card, to, reason, catalog, options.cause, options.replacedBy,
-      state);
+    const failure = checkMoveRules(card, to, reason, catalog, options.cause,
+      options.replacedBy, state, options.evaluator);
     if (failure) return failure;
   }
   return commitLocation(state, card, to, options);

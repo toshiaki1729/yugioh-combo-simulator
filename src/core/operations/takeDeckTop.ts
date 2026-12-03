@@ -45,7 +45,7 @@ function failMissingOutcome(state: GameState, player: Player, ids: readonly Inst
 }
 
 function takeOne(state: GameState, op: Take, outcome: CardOutcome, catalog: Catalog,
-  actor: Player) {
+  actor: Player, evaluator: string) {
   const { player } = op;
   const ids = outcome.kind === 'unknown' ? outcome.candidates : [outcome.instanceId];
   const id = outcome.kind === 'unknown' ? outcome.resultId : outcome.instanceId;
@@ -80,11 +80,11 @@ function takeOne(state: GameState, op: Take, outcome: CardOutcome, catalog: Cata
   }
   const reason = op.kind === 'draw' ? 'addToHand' : 'banish';
   return relocateCard(state, card, to, reason, catalog,
-    { cause: 'effect', isDeckTop: true, actor });
+    { cause: 'effect', isDeckTop: true, actor, evaluator });
 }
 
 function takeUnregisteredDraw(state: GameState, operation: Take, result: CardOutcome,
-  catalog: Catalog, actor: Player) {
+  catalog: Catalog, actor: Player, evaluator: string) {
   const { player } = operation;
   if (result.kind !== 'unknown' || result.candidates.length
     || (result.owner && result.owner !== player)) {
@@ -104,11 +104,11 @@ function takeUnregisteredDraw(state: GameState, operation: Take, result: CardOut
   }
   const candidates = state.cards.filter(card => card.location.zone === 'deck'
     && card.location.player === player).map(card => card.instanceId);
-  return takeOne(state, operation, { ...result, candidates }, catalog, actor);
+  return takeOne(state, operation, { ...result, candidates }, catalog, actor, evaluator);
 }
 
 function takeResults(state: GameState, operation: Take, catalog: Catalog, actor: Player,
-  evaluator = CURRENT_EVALUATOR_VERSION) {
+  evaluator: string) {
   const { results, player } = operation;
   const count = state.players[player].remainingDeckCount;
   if (count === null && (player !== 'opponent' || operation.kind !== 'draw'
@@ -117,8 +117,9 @@ function takeResults(state: GameState, operation: Take, catalog: Catalog, actor:
     return failOperation('deck-count-invalid', String(count), ['results']);
   }
   for (const [index, outcome] of results.entries()) {
-    const failure = count === null ? takeUnregisteredDraw(state, operation, outcome, catalog, actor)
-      : takeOne(state, operation, outcome, catalog, actor);
+    const failure = count === null
+      ? takeUnregisteredDraw(state, operation, outcome, catalog, actor, evaluator)
+      : takeOne(state, operation, outcome, catalog, actor, evaluator);
     if (failure) {
       const path = ['results', index, ...failure.diagnostic.path];
       return { ...failure, diagnostic: { ...failure.diagnostic, path } };
@@ -137,7 +138,7 @@ export function applyDraw(
 /** 裏側除外も、その手順でデッキを離れた個体として残す。 */
 export function applyBanishTop(
   state: GameState, operation: Extract<Take, { kind: 'banishTop' }>, catalog: Catalog,
-  actor: Player = operation.player,
+  actor: Player = operation.player, evaluator = CURRENT_EVALUATOR_VERSION,
 ) {
-  return takeResults(state, operation, catalog, actor);
+  return takeResults(state, operation, catalog, actor, evaluator);
 }

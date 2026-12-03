@@ -9,6 +9,7 @@ import type { ChainLink, OrderedTrigger, ResponseWindow } from './chain';
 import { hasValidLinkWindow } from './checkLinkWindow';
 import { failNode } from './historyMessages';
 import { getHypotheticalHandCard } from './applyPremises';
+import { CURRENT_EVALUATOR_VERSION } from './history';
 
 /** 記録した応答先を、機会の ID とチェーン上の位置で照合する。 */
 export function matchesWindow(left?: ResponseWindow | null, right?: ResponseWindow | null) {
@@ -34,7 +35,7 @@ export function matchesTrigger(link: ChainLink, trigger: OrderedTrigger) {
 /** 指定した窓での手札からの応答を調べる。確定時は実際の発動元と誘発順を使う。 */
 export function checkResponseWindow(state: GameState, window: ResponseWindow, player: Player,
   catalog: Catalog, source?: LocatedCard, nodeId: NodeId = 'node:response-query',
-  orderedLink?: ChainLink) {
+  orderedLink?: ChainLink, evaluator = CURRENT_EVALUATOR_VERSION) {
   if (!hasValidLinkWindow(state)) return failNode('invalid-link-window', nodeId, ['window']);
   if (!matchesWindow(state.window, window)) {
     return failNode('window-mismatch', nodeId, ['lifecycle', 'respondsTo']);
@@ -47,10 +48,10 @@ export function checkResponseWindow(state: GameState, window: ResponseWindow, pl
     return failNode('trigger-order-invalid', nodeId, ['lifecycle', 'link']);
   }
   if (!state.restrictions.length) return;
-  if (source) return checkRestrictions(state, catalog, player, source, 'activate');
+  if (source) return checkRestrictions(state, catalog, player, source, 'activate', evaluator);
   const card = getHypotheticalHandCard(state, player, { kind: 'anonymous', attributes: {} });
   const board = { ...state, cards: [...state.cards, { ...card, knownTo: [player] }] };
-  const issue = checkRestrictions(board, catalog, player, card, 'activate');
+  const issue = checkRestrictions(board, catalog, player, card, 'activate', evaluator);
   // カードの種類で変わる制約は、応答の機会を残し、個別の発動時に調べる。
   if (issue?.status !== '情報不足') return issue;
 }

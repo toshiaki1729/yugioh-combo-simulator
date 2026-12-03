@@ -176,7 +176,7 @@ function checkOpenActivation(state: GameState, node: ExecutableNode, catalog: Ca
   if (node.lifecycle.kind === 'activate' && (!node.lifecycle.respondsTo
     || !usesResponseRules(node.versions.evaluator))) {
     const blocked = checkRestrictions(state, catalog, node.actor, node.lifecycle.link.source,
-      'activate');
+      'activate', node.versions.evaluator);
     if (blocked) return { ...blocked, diagnostic: { ...blocked.diagnostic, nodeId: node.id,
       path: ['lifecycle', 'link', 'source', ...blocked.diagnostic.path] } };
   }

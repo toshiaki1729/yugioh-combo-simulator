@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { branchKey, type HistoryNode, type NodeId } from '../../src/core';
+import { branchKey, CURRENT_EVALUATOR_VERSION, type HistoryNode, type NodeId } from '../../src/core';
 import { BASELINE_BRANCH_ID, addBookRevision, answerMoveDraft, commitBookAction, commitMoveDraft, commitPlayerAction, createRouteBook,
   getBookForkReview, getBookRevision, openBookBranch, prepareActionEdit, previewActionEdit, publishActionEdit,
   startActionEdit, startBookFork, startChoiceForkDraft, startMoveDraft,
@@ -173,7 +173,8 @@ it('keeps the evaluator of later nodes and reports wording and manual review thr
   const edit = valueOf(startActionEdit(current, 0, 'replace'));
   const preview = valueOf(prepareActionEdit(edit, valueOf(commitPlayerAction(edit.session, one))));
   const changed = open(valueOf(publishActionEdit(legacy, preview)), editor);
-  expect(changed.session.nodes.map(row => row.executable.versions.evaluator)).toEqual(['6', '5', '5']);
+  expect(changed.session.nodes.map(row => row.executable.versions.evaluator))
+    .toEqual([CURRENT_EVALUATOR_VERSION, '5', '5']);
   const later = changed.session.nodes.at(-1)!.executable.id;
   expect(preview.rejudgments[0].result.manual).toContainEqual({ nodeId: later, status: 'not-verifiable' });
   expect(preview.rejudgments[0].result.wordingOnly.map(row => row.nodeId)).toContain(later);

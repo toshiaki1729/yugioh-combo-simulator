@@ -57,7 +57,7 @@ export function selectLocatedInstance(
 
 /** 公開された元の個体・結果 ID・所在を同じ割り当ての中で照合する。 */
 export function applyReveal(
-  state: GameState, operation: Extract<RecordedOperation, { kind: 'reveal' }>,
+  state: GameState, operation: Extract<RecordedOperation, { kind: 'reveal' }>, _evaluator: string,
 ) {
   const { card, toPlayer, observedInstanceId } = operation;
   const { instanceId, location } = card;
