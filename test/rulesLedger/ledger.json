@@ -1268,63 +1268,131 @@
       "id": "B09",
       "kind": "rule",
       "ruleId": "B09",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b09",
+        "src/core/operations/applySummon.ts",
+        "src/moves/manualOperations.ts",
+        "src/core/history/applyClauses.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=6283&request_locale=ja"
+      ],
+      "expected": "効果で行う儀式召喚・融合召喚は、対応する効果の解決として行います。別の効果を経由しない手順は、そのカードにその手順がある場合だけ認めます。",
       "tests": []
     },
     {
       "id": "B10",
       "kind": "rule",
       "ruleId": "B10",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "expected": "通常のシンクロ召喚は裏側表示のエクストラデッキから行います。同じ分類を持つ表側のペンデュラムモンスターにも、このシンクロ召喚の手順は使えません。",
+      "locations": [
+        "../OCG Rules/01-common.md#b10",
+        "src/core/operations/applySummon.ts#checkSummon",
+        "src/moves/procedureChoices.ts#matchesProcedureSource"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=18826&request_locale=ja"
+      ],
       "tests": []
     },
     {
       "id": "B11",
       "kind": "rule",
       "ruleId": "B11",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "expected": "通常のエクシーズ召喚は裏側表示のエクストラデッキから行います。同じ分類を持つ表側のペンデュラムモンスターにも、このエクシーズ召喚の手順は使えません。",
+      "locations": [
+        "../OCG Rules/01-common.md#b11",
+        "src/core/operations/applySummon.ts#checkSummon",
+        "src/moves/procedureChoices.ts#matchesProcedureSource"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15409&request_locale=ja"
+      ],
       "tests": []
     },
     {
       "id": "B12",
       "kind": "rule",
       "ruleId": "B12",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b12",
+        "src/core/operations/applySummon.ts",
+        "src/moves/bareProcedures.ts",
+        "src/moves/procedureChoices.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/new_master_rule/"
+      ],
+      "expected": "素材の既知のカード本文と召喚時の盤面に従い、リンク召喚の素材条件を照合します。",
       "tests": []
     },
     {
       "id": "B13",
       "kind": "rule",
       "ruleId": "B13",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b13",
+        "src/core/operations/applySummon.ts",
+        "src/moves/manualOperations.ts",
+        "src/moves/draftTypes.ts#DraftRequest"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ],
+      "expected": "自分のメインフェイズに手札と表側のエクストラデッキから適格な複数のモンスターを選び、一度のペンデュラム召喚として同時に特殊召喚できます。",
       "tests": []
     },
     {
       "id": "B14",
       "kind": "rule",
       "ruleId": "B14",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
-      "tests": []
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/applySummon.ts",
+        "src/moves/draftActions.ts#buildSummon"
+      ],
+      "sources": [
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ],
+      "expected": "エクストラデッキ以外から特殊召喚する場合は、自分の使用できるメインモンスターゾーンを使います。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/extraDeckZones.test.ts",
+          "title": "[B14] distinguishes the source-zone rule for Special Summons from outside the Extra Deck"
+        }
+      ]
     },
     {
       "id": "B15",
       "kind": "rule",
       "ruleId": "B15",
-      "scope": "unclassified",
-      "locations": [],
-      "sources": [],
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b15",
+        "src/core/operations/applySummon.ts",
+        "src/moves/draftActions.ts#buildSummon",
+        "src/core/state/gameState.ts#GameState"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=163&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=18530&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=4512&request_locale=ja"
+      ],
+      "expected": "儀式・融合・シンクロ・エクシーズ・リンクおよび固有手順を持つ特殊召喚モンスターには、通常召喚できるモンスターと異なる召喚条件を適用します。個体が正規の方法を経ていなければ、通常の蘇生では出せません。",
       "tests": []
     },
     {
@@ -1775,6 +1843,1960 @@
       "scope": "unclassified",
       "locations": [],
       "sources": [],
+      "tests": []
+    },
+    {
+      "id": "B09.RitualTribute",
+      "kind": "rule",
+      "ruleId": "B09",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b09",
+        "src/core/operations/applySummon.ts",
+        "src/moves/draftActions.ts#buildSummon",
+        "src/moves/manualOperations.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=14410&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=11580",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=20938",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=11487",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=6996",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=13953&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=11491",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=13935&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=11486"
+      ],
+      "expected": "儀式効果と儀式モンスターが定めるリリースのレベル、必要な種類、素材の体数を満たす場合にだけ儀式召喚します。",
+      "tests": []
+    },
+    {
+      "id": "B09.FusionRecipe",
+      "kind": "rule",
+      "ruleId": "B09",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b09",
+        "src/core/operations/applySummon.ts",
+        "src/moves/draftActions.ts#buildSummon",
+        "src/moves/manualOperations.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=18135&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=6344"
+      ],
+      "expected": "融合効果で使えるカードのうち、融合モンスターが指定する種類・条件と数を満たす別々の実体だけを融合素材にします。",
+      "tests": []
+    },
+    {
+      "id": "B09.MaterialLocations",
+      "kind": "rule",
+      "ruleId": "B09",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b09",
+        "src/core/history/bindActions.ts#checkSummonMaterials",
+        "src/core/history/selectedCard.ts#checkChoiceSelectors",
+        "src/moves/draftActions.ts#buildSummon"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=13407&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23817&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=11580"
+      ],
+      "expected": "素材の使用元と行き先は、使用した召喚効果に従います。例えば自分の手札から墓地へ送る効果と、場・墓地から除外する効果を区別します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/summonMaterials.test.ts",
+          "title": "[B09.MaterialLocations] enforces bound material origins and destinations for Fusion from hand to graveyard"
+        },
+        {
+          "file": "test/rulesLedger/summonMaterials.test.ts",
+          "title": "[B09.MaterialLocations] enforces bound material origins and destinations for Fusion from field and graveyard to banishment"
+        },
+        {
+          "file": "test/rulesLedger/summonMaterials.test.ts",
+          "title": "[B09.MaterialLocations] enforces bound material origins and destinations for Ritual from hand and field to graveyard"
+        }
+      ]
+    },
+    {
+      "id": "B09.ProperRitualSource",
+      "kind": "rule",
+      "ruleId": "B09",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b09",
+        "src/core/operations/applySummon.ts",
+        "src/moves/draftActions.ts#buildSummon"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=14410&request_locale=ja"
+      ],
+      "expected": "墓地から儀式召喚を行える効果では、墓地の対象と指定素材を使い、特殊召喚の方法を儀式召喚として記録します。単なる特殊召喚への書き換えは拒否します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/summonMaterials.test.ts",
+          "title": "[B09.ProperRitualSource] [B15.ProperAgain] Ritual Summons from graveyard or banishment without prior history"
+        }
+      ]
+    },
+    {
+      "id": "B09.ResolutionWindow",
+      "kind": "rule",
+      "ruleId": "B09",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b09",
+        "src/core/history/history.ts#LifecyclePoint",
+        "src/core/history/advanceLifecycle.ts",
+        "src/moves/moveDraft.ts"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=6283&request_locale=ja"
+      ],
+      "expected": "効果処理中の儀式・融合召喚そのものには召喚を無効にする機会を開かず、解決後にチェーンの後の機会を開きます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/summonMaterials.test.ts",
+          "title": "[B09.ResolutionWindow] leaves no summon-response window inside a Ritual or Fusion effect resolution"
+        }
+      ]
+    },
+    {
+      "id": "B10.Distinct",
+      "kind": "rule",
+      "ruleId": "B10",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b10",
+        "src/core/operations/applySummon.ts",
+        "src/moves/draftQuestions.ts#readSelection"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=7734"
+      ],
+      "expected": "シンクロ素材として一つの物理カードを 2 回数えません。種類が適合する別個体を使用できます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/summonMaterials.test.ts",
+          "title": "[B10.Distinct] requires distinct physical cards for Synchro materials"
+        }
+      ]
+    },
+    {
+      "id": "B10.Face",
+      "kind": "rule",
+      "ruleId": "B10",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b10",
+        "src/core/operations/applySummon.ts",
+        "src/moves/procedureChoices.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=7734"
+      ],
+      "expected": "通常のシンクロ召喚では、素材となるモンスターは表側表示である必要があります。",
+      "tests": []
+    },
+    {
+      "id": "B10.Controller",
+      "kind": "rule",
+      "ruleId": "B10",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b10",
+        "src/core/operations/applySummon.ts",
+        "src/moves/procedureChoices.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=7734"
+      ],
+      "expected": "通常のシンクロ召喚では自分がコントロールする素材を使います。所有者だけが相手である場合と区別します。",
+      "tests": []
+    },
+    {
+      "id": "B11.Distinct",
+      "kind": "rule",
+      "ruleId": "B11",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b11",
+        "src/core/operations/applySummon.ts",
+        "src/moves/draftQuestions.ts#readSelection"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9575"
+      ],
+      "expected": "エクシーズ素材として一つの物理カードを 2 回数えません。種類が適合する別個体を使用できます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/summonMaterials.test.ts",
+          "title": "[B11.Distinct] requires distinct physical cards for Xyz materials"
+        }
+      ]
+    },
+    {
+      "id": "B11.Face",
+      "kind": "rule",
+      "ruleId": "B11",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b11",
+        "src/core/operations/applySummon.ts",
+        "src/moves/procedureChoices.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9575",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20744&request_locale=ja"
+      ],
+      "expected": "通常のエクシーズ召喚では、素材となるモンスターは表側表示である必要があります。",
+      "tests": []
+    },
+    {
+      "id": "B11.Controller",
+      "kind": "rule",
+      "ruleId": "B11",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b11",
+        "src/core/operations/applySummon.ts",
+        "src/moves/procedureChoices.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9575"
+      ],
+      "expected": "通常のエクシーズ召喚では自分がコントロールする素材を使います。所有者だけが相手である場合と区別します。",
+      "tests": []
+    },
+    {
+      "id": "B12.Distinct",
+      "kind": "rule",
+      "ruleId": "B12",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b12",
+        "src/core/operations/applySummon.ts",
+        "src/moves/draftQuestions.ts#readSelection"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/new_master_rule/"
+      ],
+      "expected": "リンク素材として一つの物理カードを 2 回数えません。種類が適合する別個体を使用できます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/summonMaterials.test.ts",
+          "title": "[B12.Distinct] requires distinct physical cards for Link materials"
+        }
+      ]
+    },
+    {
+      "id": "B12.Face",
+      "kind": "rule",
+      "ruleId": "B12",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b12",
+        "src/core/operations/applySummon.ts",
+        "src/moves/procedureChoices.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/new_master_rule/",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20744&request_locale=ja"
+      ],
+      "expected": "通常のリンク召喚では、素材となるモンスターは表側表示である必要があります。",
+      "tests": []
+    },
+    {
+      "id": "B12.Controller",
+      "kind": "rule",
+      "ruleId": "B12",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b12",
+        "src/core/operations/applySummon.ts",
+        "src/moves/procedureChoices.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/new_master_rule/"
+      ],
+      "expected": "通常のリンク召喚では自分がコントロールする素材を使います。所有者だけが相手である場合と区別します。",
+      "tests": []
+    },
+    {
+      "id": "B10.Tuner",
+      "kind": "rule",
+      "ruleId": "B10",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b10",
+        "src/core/operations/applySummon.ts",
+        "src/moves/procedureChoices.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=7734"
+      ],
+      "expected": "指定のチューナーと非チューナーの役割を、召喚するカードの素材欄どおり満たします。",
+      "tests": []
+    },
+    {
+      "id": "B10.LevelSum",
+      "kind": "rule",
+      "ruleId": "B10",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b10",
+        "src/core/operations/applySummon.ts",
+        "src/moves/procedureChoices.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=7734"
+      ],
+      "expected": "素材のその時点のレベル合計とシンクロモンスターのレベルは一致する必要があります。",
+      "tests": []
+    },
+    {
+      "id": "B10.LevelLess",
+      "kind": "rule",
+      "ruleId": "B10",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b10",
+        "src/core/operations/applySummon.ts",
+        "src/moves/procedureChoices.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=7734",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20748&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15715&request_locale=ja"
+      ],
+      "expected": "レベルを持たないエクシーズ・リンクモンスターを、通常のレベルを指定するシンクロ素材に使えません。",
+      "tests": []
+    },
+    {
+      "id": "B10.Effective",
+      "kind": "rule",
+      "ruleId": "B10",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b10",
+        "src/core/operations/applySummon.ts",
+        "src/core/state/cardProperties.ts",
+        "src/core/catalog/definitions.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=7734",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=11629&request_locale=ja"
+      ],
+      "expected": "レベルや素材の属性・役割を変える効果が適用されている場合、素材の適格性を召喚時の有効な値で判定します。",
+      "tests": []
+    },
+    {
+      "id": "B10.Grave",
+      "kind": "rule",
+      "ruleId": "B10",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b10",
+        "src/core/operations/applySummon.ts",
+        "src/moves/bareProcedures.ts",
+        "src/core/operations/moveRules.ts#checkMoveRules"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=7734"
+      ],
+      "expected": "通常のシンクロ素材を持ち主の墓地に送ります。ペンデュラムではない素材を表側のエクストラデッキへ送る記録は拒否します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/summonMaterials.test.ts",
+          "title": "[B10.Grave] sends ordinary field materials to their owners' graveyards"
+        }
+      ]
+    },
+    {
+      "id": "B12.Grave",
+      "kind": "rule",
+      "ruleId": "B12",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b12",
+        "src/core/operations/applySummon.ts",
+        "src/moves/bareProcedures.ts",
+        "src/core/operations/moveRules.ts#checkMoveRules"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/new_master_rule/"
+      ],
+      "expected": "通常のリンク素材を持ち主の墓地に送ります。ペンデュラムではない素材を表側のエクストラデッキへ送る記録は拒否します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/summonMaterials.test.ts",
+          "title": "[B12.Grave] sends ordinary field materials to their owners' graveyards"
+        }
+      ]
+    },
+    {
+      "id": "B11.Level",
+      "kind": "rule",
+      "ruleId": "B11",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b11",
+        "src/core/operations/applySummon.ts",
+        "src/moves/procedureChoices.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9575",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20748&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15715&request_locale=ja"
+      ],
+      "expected": "通常のエクシーズ召喚は、素材に指定されたレベルと数を確認します。ランクやリンク数はレベルの代わりになりません。",
+      "tests": []
+    },
+    {
+      "id": "B11.Count",
+      "kind": "rule",
+      "ruleId": "B11",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b11",
+        "src/core/operations/applySummon.ts",
+        "src/moves/procedureChoices.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9575"
+      ],
+      "expected": "レベル 4 のモンスターをちょうど 2 体要求する通常手順は、1 体と 3 体のどちらでも行えません。",
+      "tests": []
+    },
+    {
+      "id": "B11.UpdatedLevel",
+      "kind": "rule",
+      "ruleId": "B11",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b11",
+        "src/core/operations/applySummon.ts",
+        "src/core/state/cardProperties.ts",
+        "src/core/catalog/definitions.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15721&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9861"
+      ],
+      "expected": "現在のレベルと、ランクをレベルとして使うことを認める適用中の効果によって判定します。",
+      "tests": []
+    },
+    {
+      "id": "B11.Attach",
+      "kind": "rule",
+      "ruleId": "B11",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b11",
+        "src/core/operations/applySummon.ts",
+        "src/moves/bareProcedures.ts",
+        "src/core/operations/applyOperations.ts#applyDetach"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17730&request_locale=ja"
+      ],
+      "expected": "適合するカードを新しい登場のエクシーズ素材に重ね、取り除くのは別の操作です。ペンデュラムモンスターもエクシーズ素材から取り除かれれば通常は墓地へ送られます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/summonMaterials.test.ts",
+          "title": "[B11.Attach] [B13.Send.Material] keeps Xyz materials off the field until a separate detach sends them to the graveyard"
+        }
+      ]
+    },
+    {
+      "id": "B11.Stack",
+      "kind": "rule",
+      "ruleId": "B11",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b11",
+        "src/core/operations/applySummon.ts",
+        "src/moves/bareProcedures.ts",
+        "src/moves/draftActions.ts#buildSummon"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf#page=23",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9575",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15721&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=19252&request_locale=ja"
+      ],
+      "expected": "従来の素材を引き継ぐ指定のない通常のエクシーズ召喚では、選んだモンスターだけが新しい素材です。そのモンスターに付いていた従来の素材は墓地へ送ります。従来の素材を引き継ぐ手順は個別に扱います。",
+      "tests": []
+    },
+    {
+      "id": "B11.FaceException",
+      "kind": "rule",
+      "ruleId": "B11",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b11",
+        "src/core/operations/applySummon.ts",
+        "src/moves/procedureChoices.ts",
+        "../OCG Rules/03-exceptions.md#x05"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20744&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=24024",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=11051",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=5431"
+      ],
+      "expected": "裏側守備表示の素材を使えるのは、カード本文で許可されたエクシーズ手順の適格な素材に限ります。表にして素材に重ねてもリバース扱いにしません。",
+      "tests": []
+    },
+    {
+      "id": "B12.PhysicalCount",
+      "kind": "rule",
+      "ruleId": "B12",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b12",
+        "src/core/operations/applySummon.ts",
+        "src/moves/procedureChoices.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/new_master_rule/"
+      ],
+      "expected": "実際の素材の体数が印刷された範囲を満たす必要があります。リンク 2 の 1 体も 2 体とは数えません。",
+      "tests": []
+    },
+    {
+      "id": "B12.Rating",
+      "kind": "rule",
+      "ruleId": "B12",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b12",
+        "src/core/operations/applySummon.ts",
+        "src/moves/procedureChoices.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/new_master_rule/"
+      ],
+      "expected": "リンク素材の合計を召喚先のリンク数に合わせます。非リンクは 1、リンクモンスターは 1 またはそのリンク数として数えます。",
+      "tests": []
+    },
+    {
+      "id": "B12.Effective",
+      "kind": "rule",
+      "ruleId": "B12",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b12",
+        "src/core/operations/applySummon.ts",
+        "src/core/state/cardProperties.ts",
+        "src/core/catalog/definitions.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/new_master_rule/",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=22247&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=14721"
+      ],
+      "expected": "有効な種族・属性と、その時点で適用されている素材として扱うための効果を参照します。",
+      "tests": []
+    },
+    {
+      "id": "B12.FaceException",
+      "kind": "rule",
+      "ruleId": "B12",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b12",
+        "src/core/operations/applySummon.ts",
+        "src/moves/procedureChoices.ts",
+        "../OCG Rules/03-exceptions.md#x05"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20744&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=16852&request_locale=ja"
+      ],
+      "expected": "裏側守備表示の素材を認めるリンク手順でも、許可されたカードだけを選べます。",
+      "tests": []
+    },
+    {
+      "id": "B13.Scales",
+      "kind": "rule",
+      "ruleId": "B13",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b13",
+        "src/core/operations/applySummon.ts",
+        "src/moves/manualOperations.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "自分の両端のペンデュラムゾーンの有効なスケールがそろっているときだけペンデュラム召喚できます。",
+      "tests": []
+    },
+    {
+      "id": "B13.Interval",
+      "kind": "rule",
+      "ruleId": "B13",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b13",
+        "src/core/operations/applySummon.ts",
+        "src/moves/manualOperations.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "使用できるレベルはその時点で有効な両スケールの開区間です。両端の値、等しい両スケール、差が 1 の両スケールでは範囲外のカードを出せません。",
+      "tests": []
+    },
+    {
+      "id": "B13.TurnUse",
+      "kind": "rule",
+      "ruleId": "B13",
+      "scope": "partial",
+      "reason": "画面では最初の自分メインフェイズのみ操作します。別のフェイズは直接の入口で用意した盤面で検査します。",
+      "locations": [
+        "../OCG Rules/01-common.md#b13",
+        "src/core/operations/applySummon.ts",
+        "src/moves/manualOperations.ts",
+        "src/core/state/gameState.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "追加の召喚を許す効果がなければ、1 ターンに 1 度、自分メインフェイズでだけペンデュラム召喚します。",
+      "tests": []
+    },
+    {
+      "id": "B13.FaceDownSource",
+      "kind": "rule",
+      "ruleId": "B13",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b13",
+        "src/core/operations/applySummon.ts",
+        "src/moves/manualOperations.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15409&request_locale=ja"
+      ],
+      "expected": "ペンデュラム召喚は裏側エクストラデッキから行いません。同じカードでも表側で他の条件を満たせば召喚元になります。",
+      "tests": []
+    },
+    {
+      "id": "B13.Send.Monster",
+      "kind": "rule",
+      "ruleId": "B13",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b13",
+        "src/core/operations/moveRules.ts#checkMoveRules",
+        "src/moves/manualOperations.ts#moveCard"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "モンスターゾーンから墓地へ送られるペンデュラムモンスターカードは通常、持ち主のエクストラデッキに表側で加わります。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/summonMaterials.test.ts",
+          "title": "[B13.Send.Monster] applies the Pendulum destination for a card sent by an effect"
+        }
+      ]
+    },
+    {
+      "id": "B13.Send.Scale",
+      "kind": "rule",
+      "ruleId": "B13",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b13",
+        "src/core/operations/moveRules.ts#checkMoveRules",
+        "src/moves/manualOperations.ts#moveCard"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "ペンデュラムゾーンから墓地へ送られるペンデュラムモンスターカードは通常、持ち主のエクストラデッキに表側で加わります。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/summonMaterials.test.ts",
+          "title": "[B13.Send.Scale] applies the Pendulum destination for a card sent by an effect"
+        }
+      ]
+    },
+    {
+      "id": "B13.Send.Hand",
+      "kind": "rule",
+      "ruleId": "B13",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b13",
+        "src/core/operations/moveRules.ts#checkMoveRules",
+        "src/moves/manualOperations.ts#moveCard"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "手札から墓地へ送られるペンデュラムモンスターカードは通常、墓地へ送ります。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/summonMaterials.test.ts",
+          "title": "[B13.Send.Hand] applies the Pendulum destination for a card sent by an effect"
+        }
+      ]
+    },
+    {
+      "id": "B13.Send.Deck",
+      "kind": "rule",
+      "ruleId": "B13",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b13",
+        "src/core/operations/moveRules.ts#checkMoveRules",
+        "src/moves/manualOperations.ts#moveCard"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "メインデッキから墓地へ送られるペンデュラムモンスターカードは通常、墓地へ送ります。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/summonMaterials.test.ts",
+          "title": "[B13.Send.Deck] applies the Pendulum destination for a card sent by an effect"
+        }
+      ]
+    },
+    {
+      "id": "B13.Send.Material",
+      "kind": "rule",
+      "ruleId": "B13",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b13",
+        "src/core/operations/applyOperations.ts#applyDetach",
+        "src/moves/manualOperations.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "ペンデュラムモンスターをエクシーズ素材として取り除く場合は通常、表側エクストラデッキに加えず墓地へ送ります。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/summonMaterials.test.ts",
+          "title": "[B11.Attach] [B13.Send.Material] keeps Xyz materials off the field until a separate detach sends them to the graveyard"
+        }
+      ]
+    },
+    {
+      "id": "B13.SummonMaterial",
+      "kind": "rule",
+      "ruleId": "B13",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b13",
+        "src/core/operations/applySummon.ts",
+        "src/moves/summonMaterials.ts#getReleasedMaterialDestination",
+        "src/moves/manualOperations.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "通常、フィールドのペンデュラムモンスターをシンクロ素材やリンク素材として墓地に送る場合は、表側でエクストラデッキに加わります。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/summonMaterials.test.ts",
+          "title": "[B13.SummonMaterial] redirects Pendulum Synchro and Link materials to the face-up Extra Deck"
+        }
+      ]
+    },
+    {
+      "id": "B13.ProperHistory",
+      "kind": "rule",
+      "ruleId": "B13",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b13",
+        "src/core/operations/applySummon.ts",
+        "src/moves/manualOperations.ts",
+        "src/core/state/gameState.ts#GameState"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15409&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15418&request_locale=ja"
+      ],
+      "expected": "表側のエクストラデッキの特殊召喚モンスターをペンデュラム召喚するには、先に正規の特殊召喚に成功している必要があります。",
+      "tests": []
+    },
+    {
+      "id": "B14.Hand.Fusion.ExtraZone",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "unreachable",
+      "reason": "融合モンスターは手札に置かれるカードではありません。手札へ戻る処理でも裏側のエクストラデッキへ戻ります。複合のペンデュラムモンスターも同じです。",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/moveRules.ts#checkMoveRules"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ],
+      "tests": []
+    },
+    {
+      "id": "B14.Hand.Fusion.LinkedMain",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "unreachable",
+      "reason": "融合モンスターは手札に置かれるカードではありません。手札へ戻る処理でも裏側のエクストラデッキへ戻ります。複合のペンデュラムモンスターも同じです。",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/moveRules.ts#checkMoveRules"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ],
+      "tests": []
+    },
+    {
+      "id": "B14.Hand.Fusion.UnlinkedMain",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "unreachable",
+      "reason": "融合モンスターは手札に置かれるカードではありません。手札へ戻る処理でも裏側のエクストラデッキへ戻ります。複合のペンデュラムモンスターも同じです。",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/moveRules.ts#checkMoveRules"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ],
+      "tests": []
+    },
+    {
+      "id": "B14.Hand.Synchro.ExtraZone",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "unreachable",
+      "reason": "シンクロモンスターは手札に置かれるカードではありません。手札へ戻る処理でも裏側のエクストラデッキへ戻ります。複合のペンデュラムモンスターも同じです。",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/moveRules.ts#checkMoveRules"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ],
+      "tests": []
+    },
+    {
+      "id": "B14.Hand.Synchro.LinkedMain",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "unreachable",
+      "reason": "シンクロモンスターは手札に置かれるカードではありません。手札へ戻る処理でも裏側のエクストラデッキへ戻ります。複合のペンデュラムモンスターも同じです。",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/moveRules.ts#checkMoveRules"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ],
+      "tests": []
+    },
+    {
+      "id": "B14.Hand.Synchro.UnlinkedMain",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "unreachable",
+      "reason": "シンクロモンスターは手札に置かれるカードではありません。手札へ戻る処理でも裏側のエクストラデッキへ戻ります。複合のペンデュラムモンスターも同じです。",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/moveRules.ts#checkMoveRules"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ],
+      "tests": []
+    },
+    {
+      "id": "B14.Hand.Xyz.ExtraZone",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "unreachable",
+      "reason": "エクシーズモンスターは手札に置かれるカードではありません。手札へ戻る処理でも裏側のエクストラデッキへ戻ります。複合のペンデュラムモンスターも同じです。",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/moveRules.ts#checkMoveRules"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ],
+      "tests": []
+    },
+    {
+      "id": "B14.Hand.Xyz.LinkedMain",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "unreachable",
+      "reason": "エクシーズモンスターは手札に置かれるカードではありません。手札へ戻る処理でも裏側のエクストラデッキへ戻ります。複合のペンデュラムモンスターも同じです。",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/moveRules.ts#checkMoveRules"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ],
+      "tests": []
+    },
+    {
+      "id": "B14.Hand.Xyz.UnlinkedMain",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "unreachable",
+      "reason": "エクシーズモンスターは手札に置かれるカードではありません。手札へ戻る処理でも裏側のエクストラデッキへ戻ります。複合のペンデュラムモンスターも同じです。",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/moveRules.ts#checkMoveRules"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ],
+      "tests": []
+    },
+    {
+      "id": "B14.Hand.Link.ExtraZone",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "unreachable",
+      "reason": "リンクモンスターは手札に置かれるカードではありません。手札へ戻る処理でも裏側のエクストラデッキへ戻ります。複合のペンデュラムモンスターも同じです。",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/moveRules.ts#checkMoveRules"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ],
+      "tests": []
+    },
+    {
+      "id": "B14.Hand.Link.LinkedMain",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "unreachable",
+      "reason": "リンクモンスターは手札に置かれるカードではありません。手札へ戻る処理でも裏側のエクストラデッキへ戻ります。複合のペンデュラムモンスターも同じです。",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/moveRules.ts#checkMoveRules"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ],
+      "tests": []
+    },
+    {
+      "id": "B14.Hand.Link.UnlinkedMain",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "unreachable",
+      "reason": "リンクモンスターは手札に置かれるカードではありません。手札へ戻る処理でも裏側のエクストラデッキへ戻ります。複合のペンデュラムモンスターも同じです。",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/moveRules.ts#checkMoveRules"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ],
+      "tests": []
+    },
+    {
+      "id": "B14.Hand.Pendulum.ExtraZone",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/applySummon.ts",
+        "src/moves/draftActions.ts#buildSummon"
+      ],
+      "sources": [
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ],
+      "expected": "手札のペンデュラムモンスターをエクストラモンスターゾーンに特殊召喚できません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/extraDeckZones.test.ts",
+          "title": "[B14.Hand.Pendulum.ExtraZone] constrains a Special Summon from the hand to a Main Monster Zone"
+        }
+      ]
+    },
+    {
+      "id": "B14.Hand.Pendulum.LinkedMain",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/applySummon.ts",
+        "src/moves/draftActions.ts#buildSummon"
+      ],
+      "sources": [
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ],
+      "expected": "手札のペンデュラムモンスターをリンク先にある空きメインモンスターゾーンに特殊召喚できます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/extraDeckZones.test.ts",
+          "title": "[B14.Hand.Pendulum.LinkedMain] constrains a Special Summon from the hand to a Main Monster Zone"
+        }
+      ]
+    },
+    {
+      "id": "B14.Hand.Pendulum.UnlinkedMain",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/applySummon.ts",
+        "src/moves/draftActions.ts#buildSummon"
+      ],
+      "sources": [
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ],
+      "expected": "手札のペンデュラムモンスターをリンク先ではない空きメインモンスターゾーンに特殊召喚できます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/extraDeckZones.test.ts",
+          "title": "[B14.Hand.Pendulum.UnlinkedMain] constrains a Special Summon from the hand to a Main Monster Zone"
+        }
+      ]
+    },
+    {
+      "id": "B14.Down.Fusion.ExtraZone",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/applySummon.ts",
+        "src/core/operations/relocateCard.ts#checkPlacement",
+        "src/moves/draftActions.ts#buildSummon"
+      ],
+      "sources": [
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ],
+      "expected": "裏側のエクストラデッキにいる融合モンスターを使用可能なエクストラモンスターゾーンに出せます。融合・ペンデュラムの複合モンスターも裏側なら同じです。使用中の同じ枠は使えません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/extraDeckZones.test.ts",
+          "title": "[B14.Down.Fusion.ExtraZone] permits the available destination and rejects occupation"
+        }
+      ]
+    },
+    {
+      "id": "B14.Down.Fusion.LinkedMain",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/applySummon.ts",
+        "src/core/operations/relocateCard.ts#checkPlacement",
+        "src/moves/draftActions.ts#buildSummon"
+      ],
+      "sources": [
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ],
+      "expected": "裏側のエクストラデッキにいる融合モンスターをリンク先にある空きメインモンスターゾーンに出せます。融合・ペンデュラムの複合モンスターも裏側なら同じです。使用中の同じ枠は使えません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/extraDeckZones.test.ts",
+          "title": "[B14.Down.Fusion.LinkedMain] permits the available destination and rejects occupation"
+        }
+      ]
+    },
+    {
+      "id": "B14.Down.Fusion.UnlinkedMain",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/applySummon.ts",
+        "src/core/operations/relocateCard.ts#checkPlacement",
+        "src/moves/draftActions.ts#buildSummon"
+      ],
+      "sources": [
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ],
+      "expected": "裏側のエクストラデッキにいる融合モンスターをリンク先ではない空きメインモンスターゾーンに出せます。融合・ペンデュラムの複合モンスターも裏側なら同じです。使用中の同じ枠は使えません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/extraDeckZones.test.ts",
+          "title": "[B14.Down.Fusion.UnlinkedMain] permits the available destination and rejects occupation"
+        }
+      ]
+    },
+    {
+      "id": "B14.Down.Synchro.ExtraZone",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/applySummon.ts",
+        "src/core/operations/relocateCard.ts#checkPlacement",
+        "src/moves/procedureChoices.ts"
+      ],
+      "sources": [
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ],
+      "expected": "裏側のエクストラデッキにいるシンクロモンスターを使用可能なエクストラモンスターゾーンに出せます。シンクロ・ペンデュラムの複合モンスターも裏側なら同じです。使用中の同じ枠は使えません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/extraDeckZones.test.ts",
+          "title": "[B14.Down.Synchro.ExtraZone] permits the available destination and rejects occupation"
+        }
+      ]
+    },
+    {
+      "id": "B14.Down.Synchro.LinkedMain",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/applySummon.ts",
+        "src/core/operations/relocateCard.ts#checkPlacement",
+        "src/moves/procedureChoices.ts"
+      ],
+      "sources": [
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ],
+      "expected": "裏側のエクストラデッキにいるシンクロモンスターをリンク先にある空きメインモンスターゾーンに出せます。シンクロ・ペンデュラムの複合モンスターも裏側なら同じです。使用中の同じ枠は使えません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/extraDeckZones.test.ts",
+          "title": "[B14.Down.Synchro.LinkedMain] permits the available destination and rejects occupation"
+        }
+      ]
+    },
+    {
+      "id": "B14.Down.Synchro.UnlinkedMain",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/applySummon.ts",
+        "src/core/operations/relocateCard.ts#checkPlacement",
+        "src/moves/procedureChoices.ts"
+      ],
+      "sources": [
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ],
+      "expected": "裏側のエクストラデッキにいるシンクロモンスターをリンク先ではない空きメインモンスターゾーンに出せます。シンクロ・ペンデュラムの複合モンスターも裏側なら同じです。使用中の同じ枠は使えません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/extraDeckZones.test.ts",
+          "title": "[B14.Down.Synchro.UnlinkedMain] permits the available destination and rejects occupation"
+        }
+      ]
+    },
+    {
+      "id": "B14.Down.Xyz.ExtraZone",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/applySummon.ts",
+        "src/core/operations/relocateCard.ts#checkPlacement",
+        "src/moves/procedureChoices.ts"
+      ],
+      "sources": [
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ],
+      "expected": "裏側のエクストラデッキにいるエクシーズモンスターを使用可能なエクストラモンスターゾーンに出せます。エクシーズ・ペンデュラムの複合モンスターも裏側なら同じです。使用中の同じ枠は使えません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/extraDeckZones.test.ts",
+          "title": "[B14.Down.Xyz.ExtraZone] permits the available destination and rejects occupation"
+        }
+      ]
+    },
+    {
+      "id": "B14.Down.Xyz.LinkedMain",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/applySummon.ts",
+        "src/core/operations/relocateCard.ts#checkPlacement",
+        "src/moves/procedureChoices.ts"
+      ],
+      "sources": [
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ],
+      "expected": "裏側のエクストラデッキにいるエクシーズモンスターをリンク先にある空きメインモンスターゾーンに出せます。エクシーズ・ペンデュラムの複合モンスターも裏側なら同じです。使用中の同じ枠は使えません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/extraDeckZones.test.ts",
+          "title": "[B14.Down.Xyz.LinkedMain] permits the available destination and rejects occupation"
+        }
+      ]
+    },
+    {
+      "id": "B14.Down.Xyz.UnlinkedMain",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/applySummon.ts",
+        "src/core/operations/relocateCard.ts#checkPlacement",
+        "src/moves/procedureChoices.ts"
+      ],
+      "sources": [
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ],
+      "expected": "裏側のエクストラデッキにいるエクシーズモンスターをリンク先ではない空きメインモンスターゾーンに出せます。エクシーズ・ペンデュラムの複合モンスターも裏側なら同じです。使用中の同じ枠は使えません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/extraDeckZones.test.ts",
+          "title": "[B14.Down.Xyz.UnlinkedMain] permits the available destination and rejects occupation"
+        }
+      ]
+    },
+    {
+      "id": "B14.Down.Link.ExtraZone",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/applySummon.ts",
+        "src/core/operations/relocateCard.ts#checkPlacement",
+        "src/moves/procedureChoices.ts"
+      ],
+      "sources": [
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ],
+      "expected": "裏側のエクストラデッキにいるリンクモンスターを使用可能なエクストラモンスターゾーンに出せます。使用中の同じ枠は使えません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/extraDeckZones.test.ts",
+          "title": "[B14.Down.Link.ExtraZone] permits the available destination and rejects occupation"
+        }
+      ]
+    },
+    {
+      "id": "B14.Down.Link.LinkedMain",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/applySummon.ts",
+        "src/core/operations/relocateCard.ts#checkPlacement",
+        "src/moves/procedureChoices.ts"
+      ],
+      "sources": [
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ],
+      "expected": "裏側のエクストラデッキにいるリンクモンスターをリンク先にある空きメインモンスターゾーンに出せます。使用中の同じ枠は使えません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/extraDeckZones.test.ts",
+          "title": "[B14.Down.Link.LinkedMain] permits the available destination and rejects occupation"
+        }
+      ]
+    },
+    {
+      "id": "B14.Down.Link.UnlinkedMain",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/applySummon.ts",
+        "src/core/operations/relocateCard.ts#checkPlacement",
+        "src/moves/procedureChoices.ts",
+        "src/moves/draftActions.ts#buildSummon"
+      ],
+      "sources": [
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20743&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=163&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=20591",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=20587"
+      ],
+      "expected": "裏側のエクストラデッキのリンクモンスターは、素材が離れた後もリンク先でないメインモンスターゾーンには出せません。",
+      "tests": []
+    },
+    {
+      "id": "B14.Down.Pendulum.ExtraZone",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "unreachable",
+      "reason": "融合・シンクロ・エクシーズを併せ持たないペンデュラムモンスターは裏側のエクストラデッキに入りません。複合種類の裏側のセルは各種類の行で扱います。",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/applySummon.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ],
+      "tests": []
+    },
+    {
+      "id": "B14.Down.Pendulum.LinkedMain",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "unreachable",
+      "reason": "融合・シンクロ・エクシーズを併せ持たないペンデュラムモンスターは裏側のエクストラデッキに入りません。複合種類の裏側のセルは各種類の行で扱います。",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/applySummon.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ],
+      "tests": []
+    },
+    {
+      "id": "B14.Down.Pendulum.UnlinkedMain",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "unreachable",
+      "reason": "融合・シンクロ・エクシーズを併せ持たないペンデュラムモンスターは裏側のエクストラデッキに入りません。複合種類の裏側のセルは各種類の行で扱います。",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/applySummon.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ],
+      "tests": []
+    },
+    {
+      "id": "B14.Up.Fusion.ExtraZone",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/applySummon.ts",
+        "src/moves/procedureChoices.ts",
+        "src/moves/manualOperations.ts",
+        "src/moves/draftActions.ts#buildSummon"
+      ],
+      "sources": [
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=13131"
+      ],
+      "expected": "表側のエクストラデッキから、固有の条件と履歴を満たす融合・ペンデュラムモンスターを使用可能なエクストラモンスターゾーンにペンデュラム召喚できます。",
+      "tests": []
+    },
+    {
+      "id": "B14.Up.Fusion.LinkedMain",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/applySummon.ts",
+        "src/moves/procedureChoices.ts",
+        "src/moves/manualOperations.ts",
+        "src/moves/draftActions.ts#buildSummon"
+      ],
+      "sources": [
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=13131"
+      ],
+      "expected": "表側のエクストラデッキから、固有の条件と履歴を満たす融合・ペンデュラムモンスターをリンク先にある空きメインモンスターゾーンにペンデュラム召喚できます。",
+      "tests": []
+    },
+    {
+      "id": "B14.Up.Fusion.UnlinkedMain",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/applySummon.ts",
+        "src/moves/procedureChoices.ts",
+        "src/moves/manualOperations.ts",
+        "src/moves/draftActions.ts#buildSummon"
+      ],
+      "sources": [
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=13131",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=19210",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23799&request_locale=ja"
+      ],
+      "expected": "表側のエクストラデッキから融合・ペンデュラムモンスターをリンク先でないメインモンスターゾーンに特殊召喚できません。",
+      "tests": []
+    },
+    {
+      "id": "B14.Up.Synchro.ExtraZone",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/applySummon.ts",
+        "src/moves/procedureChoices.ts",
+        "src/moves/manualOperations.ts",
+        "src/moves/draftActions.ts#buildSummon"
+      ],
+      "sources": [
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=18826&request_locale=ja"
+      ],
+      "expected": "表側のエクストラデッキから、固有の条件と履歴を満たすシンクロ・ペンデュラムモンスターを使用可能なエクストラモンスターゾーンにペンデュラム召喚できます。",
+      "tests": []
+    },
+    {
+      "id": "B14.Up.Synchro.LinkedMain",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/applySummon.ts",
+        "src/moves/procedureChoices.ts",
+        "src/moves/manualOperations.ts",
+        "src/moves/draftActions.ts#buildSummon"
+      ],
+      "sources": [
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=18826&request_locale=ja"
+      ],
+      "expected": "表側のエクストラデッキから、固有の条件と履歴を満たすシンクロ・ペンデュラムモンスターをリンク先にある空きメインモンスターゾーンにペンデュラム召喚できます。",
+      "tests": []
+    },
+    {
+      "id": "B14.Up.Synchro.UnlinkedMain",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/applySummon.ts",
+        "src/moves/procedureChoices.ts",
+        "src/moves/manualOperations.ts",
+        "src/moves/draftActions.ts#buildSummon"
+      ],
+      "sources": [
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=18826&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12185",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12445",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23799&request_locale=ja"
+      ],
+      "expected": "表側のエクストラデッキからシンクロ・ペンデュラムモンスターをリンク先でないメインモンスターゾーンに特殊召喚できません。",
+      "tests": []
+    },
+    {
+      "id": "B14.Up.Xyz.ExtraZone",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/applySummon.ts",
+        "src/moves/procedureChoices.ts",
+        "src/moves/manualOperations.ts",
+        "src/moves/draftActions.ts#buildSummon"
+      ],
+      "sources": [
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15409&request_locale=ja"
+      ],
+      "expected": "表側のエクストラデッキから、固有の条件と履歴を満たすエクシーズ・ペンデュラムモンスターを使用可能なエクストラモンスターゾーンにペンデュラム召喚できます。",
+      "tests": []
+    },
+    {
+      "id": "B14.Up.Xyz.LinkedMain",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/applySummon.ts",
+        "src/moves/procedureChoices.ts",
+        "src/moves/manualOperations.ts",
+        "src/moves/draftActions.ts#buildSummon"
+      ],
+      "sources": [
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15409&request_locale=ja"
+      ],
+      "expected": "表側のエクストラデッキから、固有の条件と履歴を満たすエクシーズ・ペンデュラムモンスターをリンク先にある空きメインモンスターゾーンにペンデュラム召喚できます。",
+      "tests": []
+    },
+    {
+      "id": "B14.Up.Xyz.UnlinkedMain",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/applySummon.ts",
+        "src/moves/procedureChoices.ts",
+        "src/moves/manualOperations.ts",
+        "src/moves/draftActions.ts#buildSummon"
+      ],
+      "sources": [
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15409&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12185",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17414&request_locale=ja"
+      ],
+      "expected": "表側のエクストラデッキからエクシーズ・ペンデュラムモンスターをリンク先でないメインモンスターゾーンに特殊召喚できません。",
+      "tests": []
+    },
+    {
+      "id": "B14.Up.Link.ExtraZone",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "unreachable",
+      "reason": "表側でエクストラデッキに加わる規則はペンデュラムモンスターカードに適用されます。リンク・ペンデュラムの複合モンスターは監査時点のカード群にはありません。",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/applySummon.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ],
+      "tests": []
+    },
+    {
+      "id": "B14.Up.Link.LinkedMain",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "unreachable",
+      "reason": "表側でエクストラデッキに加わる規則はペンデュラムモンスターカードに適用されます。リンク・ペンデュラムの複合モンスターは監査時点のカード群にはありません。",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/applySummon.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ],
+      "tests": []
+    },
+    {
+      "id": "B14.Up.Link.UnlinkedMain",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "unreachable",
+      "reason": "表側でエクストラデッキに加わる規則はペンデュラムモンスターカードに適用されます。リンク・ペンデュラムの複合モンスターは監査時点のカード群にはありません。",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/applySummon.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ],
+      "tests": []
+    },
+    {
+      "id": "B14.Up.Pendulum.ExtraZone",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/applySummon.ts",
+        "src/moves/procedureChoices.ts",
+        "src/moves/manualOperations.ts",
+        "src/moves/draftActions.ts#buildSummon"
+      ],
+      "sources": [
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "表側のエクストラデッキから、固有の条件と履歴を満たすペンデュラムモンスターを使用可能なエクストラモンスターゾーンにペンデュラム召喚できます。",
+      "tests": []
+    },
+    {
+      "id": "B14.Up.Pendulum.LinkedMain",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/applySummon.ts",
+        "src/moves/procedureChoices.ts",
+        "src/moves/manualOperations.ts",
+        "src/moves/draftActions.ts#buildSummon"
+      ],
+      "sources": [
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "表側のエクストラデッキから、固有の条件と履歴を満たすペンデュラムモンスターをリンク先にある空きメインモンスターゾーンにペンデュラム召喚できます。",
+      "tests": []
+    },
+    {
+      "id": "B14.Up.Pendulum.UnlinkedMain",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/applySummon.ts",
+        "src/moves/procedureChoices.ts",
+        "src/moves/manualOperations.ts",
+        "src/moves/draftActions.ts#buildSummon"
+      ],
+      "sources": [
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12185",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=11938"
+      ],
+      "expected": "表側のエクストラデッキからペンデュラムモンスターをリンク先でないメインモンスターゾーンに特殊召喚できません。",
+      "tests": []
+    },
+    {
+      "id": "B14.SharedOccupancy",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/applySummon.ts",
+        "src/core/operations/relocateCard.ts#checkPlacement",
+        "src/moves/procedureChoices.ts",
+        "test/rulesLedger/ledger.json#F-BASIC-EXTRA-LINK"
+      ],
+      "sources": [
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "エクストラモンスターゾーンは両者で共有します。相手が片方を使っているとき、相手が使用中の枠は使えず、空いているもう片方は自分が使用できます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/extraDeckZones.test.ts",
+          "title": "[B14.SharedOccupancy] can use the other shared slot but cannot take the opponent’s slot"
+        }
+      ]
+    },
+    {
+      "id": "B14.ArrowLeaves",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/applySummon.ts",
+        "src/core/operations/relocateCard.ts#checkPlacement",
+        "src/moves/procedureChoices.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=21634&request_locale=ja"
+      ],
+      "expected": "素材が離れた後に指すマーカーがなくなったメインモンスターゾーンにはリンク召喚できません。",
+      "tests": []
+    },
+    {
+      "id": "B14.ArrowDirection",
+      "kind": "rule",
+      "ruleId": "B14",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b14",
+        "src/core/operations/applySummon.ts",
+        "src/core/operations/relocateCard.ts#checkPlacement",
+        "src/moves/procedureChoices.ts"
+      ],
+      "sources": [
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20743&request_locale=ja"
+      ],
+      "expected": "リンク先は場に残るマーカーの向きと実際の配置で決まります。相手のマーカーが指す自分の枠も使えます。",
+      "tests": []
+    },
+    {
+      "id": "B15.HandDeck",
+      "kind": "rule",
+      "ruleId": "B15",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b15",
+        "src/core/operations/applySummon.ts",
+        "src/moves/draftActions.ts#buildSummon",
+        "src/core/state/gameState.ts#GameState"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=18530&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=163&request_locale=ja"
+      ],
+      "expected": "手札・デッキにいる特殊召喚モンスターも、カード自身に記された召喚方法の条件を満たさなければ特殊召喚できません。",
+      "tests": []
+    },
+    {
+      "id": "B15.PublicSources",
+      "kind": "rule",
+      "ruleId": "B15",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b15",
+        "src/core/operations/applySummon.ts",
+        "src/moves/draftActions.ts#buildSummon",
+        "src/core/state/gameState.ts#GameState"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=163&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23799&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15418&request_locale=ja"
+      ],
+      "expected": "墓地、表側除外または表側エクストラデッキにいる特殊召喚モンスターを正規の手順以外で特殊召喚する場合は、有効な正規召喚履歴が必要です。",
+      "tests": []
+    },
+    {
+      "id": "B15.Bypass",
+      "kind": "rule",
+      "ruleId": "B15",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b15",
+        "src/core/operations/applySummon.ts",
+        "src/core/catalog/definitions.ts#SummonSpecification",
+        "src/moves/manualOperations.ts#summonCard"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23995&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23799&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=6344",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=19178",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12953",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=17261"
+      ],
+      "expected": "召喚条件を無視する効果であっても、墓地・除外・表側エクストラデッキで要求される正規召喚履歴を省略できません。通常召喚可能なモンスターの固有の特殊召喚条件とは別です。",
+      "tests": []
+    },
+    {
+      "id": "B15.Negated",
+      "kind": "rule",
+      "ruleId": "B15",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b15",
+        "src/core/operations/applySummon.ts",
+        "src/moves/draftActions.ts#buildSummon",
+        "src/core/state/gameState.ts#GameState",
+        "src/core/history/history.ts#LifecyclePoint",
+        "../OCG Rules/02-principles.md#p10"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=21309&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23337&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=4512&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17414&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9332"
+      ],
+      "expected": "最初の正規召喚を無効にされた個体は、成功履歴を得ず、そのまま墓地へ送られても蘇生できません。過去に正規にエクシーズ召喚された「覇王黒竜オッドアイズ・リベリオン・ドラゴン」でも、表側エクストラデッキからのペンデュラム召喚を無効にされ墓地へ送られる場合は蘇生できません。",
+      "tests": []
+    },
+    {
+      "id": "B15.HiddenReset",
+      "kind": "rule",
+      "ruleId": "B15",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b15",
+        "src/core/operations/applySummon.ts",
+        "src/core/operations/relocateCard.ts#commitLocation",
+        "src/core/state/gameState.ts#GameState",
+        "src/moves/manualOperations.ts#summonCard",
+        "../OCG Rules/02-principles.md#p10"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=18530&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=4512&request_locale=ja"
+      ],
+      "expected": "正規召喚しても手札、メインデッキ、裏側エクストラデッキに戻り、そこから直接墓地に送られた場合、その以前の履歴では蘇生できません。",
+      "tests": []
+    },
+    {
+      "id": "B15.KeepHistory",
+      "kind": "rule",
+      "ruleId": "B15",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b15",
+        "src/core/operations/applySummon.ts",
+        "src/core/operations/relocateCard.ts#commitLocation",
+        "src/core/state/gameState.ts#GameState",
+        "src/moves/manualOperations.ts#summonCard",
+        "../OCG Rules/02-principles.md#p10"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24358&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23467&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=9124&request_locale=ja"
+      ],
+      "expected": "正規召喚の履歴は、裏側守備表示への変更や一時除外を経て戻っただけでは失われません。召喚元や特定素材の情報と区別します。",
+      "tests": []
+    },
+    {
+      "id": "B15.ProperAgain",
+      "kind": "rule",
+      "ruleId": "B15",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b15",
+        "src/core/operations/applySummon.ts",
+        "src/moves/draftActions.ts#buildSummon"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=14410&request_locale=ja"
+      ],
+      "expected": "墓地から行う儀式召喚のように、今回の特殊召喚そのものが正規の手順の場合は、以前に正規召喚されたことを要求しません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/summonMaterials.test.ts",
+          "title": "[B09.ProperRitualSource] [B15.ProperAgain] Ritual Summons from graveyard or banishment without prior history"
+        }
+      ]
+    },
+    {
+      "id": "B15.NormalRestriction",
+      "kind": "rule",
+      "ruleId": "B15",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b15",
+        "src/core/operations/applySummon.ts",
+        "src/moves/draftActions.ts#buildSummon",
+        "src/core/state/gameState.ts#GameState"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23995&request_locale=ja"
+      ],
+      "expected": "通常召喚できるモンスターでも、本人の『特殊召喚できない』などの条件を通常の特殊召喚で無視しません。",
+      "tests": []
+    },
+    {
+      "id": "B09.FusionSource",
+      "kind": "rule",
+      "ruleId": "B09",
+      "scope": "in",
+      "expected": "通常の融合召喚は裏側表示のエクストラデッキから行います。同じ分類を持つ表側のペンデュラムモンスターにも、この融合召喚の手順は使えません。",
+      "locations": [
+        "../OCG Rules/01-common.md#b09",
+        "src/core/operations/applySummon.ts#checkSummon",
+        "src/moves/manualOperations.ts#summonCard"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=13131"
+      ],
+      "tests": []
+    },
+    {
+      "id": "B15.MethodRestriction",
+      "kind": "rule",
+      "ruleId": "B15",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b15",
+        "src/core/operations/applySummon.ts#checkSummon",
+        "src/moves/draftActions.ts#buildSummon"
+      ],
+      "expected": "正規に融合召喚した履歴があっても、融合召喚でしか特殊召喚できないという固有の条件は、通常の蘇生では無視できません。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23995&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=6344"
+      ],
+      "tests": []
+    },
+    {
+      "id": "B15.SpecialAttempt",
+      "kind": "rule",
+      "ruleId": "B15",
+      "scope": "in",
+      "locations": [
+        "../OCG Rules/01-common.md#b15",
+        "../OCG Rules/01-common.md#b33",
+        "../OCG Rules/02-principles.md#p12",
+        "src/core/history/history.ts#LifecyclePoint",
+        "src/core/operations/applySummon.ts",
+        "src/moves/bareProcedures.ts",
+        "test/rulesLedger/ledger.json#F-BASIC-NEGATED-SUMMON"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24054&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23337&request_locale=ja"
+      ],
+      "expected": "召喚を無効にできる正規の特殊召喚では、成功前に応答する機会を開きます。無効にされたときは召喚成功を記録しません。",
       "tests": []
     }
   ],
@@ -2237,6 +4259,747 @@
       "sources": [
         "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
         "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B09",
+      "rowIds": [
+        "B09"
+      ],
+      "owner": "T94",
+      "status": "open",
+      "reproduction": "自分の手札に儀式モンスターと指定レベルを満たすリリース、または裏側のエクストラデッキに融合モンスターと指定素材を用意します。通常の儀式魔法・融合魔法による手順を持つ対象に対し、リンクも手順定義も持たない procedure ノードに method ritual または fusion を 1 回だけ記録します。両方とも applyNode が確定し、手動手順の「特殊召喚」からも同じ操作を確定できます。対照の効果付き手順では解決中の召喚になります。",
+      "expected": "効果で行う儀式召喚・融合召喚は、対応する効果の解決として行います。別の効果を経由しない手順は、そのカードにその手順がある場合だけ認めます。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=6283&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B09-RitualTribute",
+      "rowIds": [
+        "B09.RitualTribute"
+      ],
+      "owner": "T101",
+      "status": "open",
+      "reproduction": "（1）「ヴァルキュルスの影霊衣」レベル 8 を手札に置き、手札のレベル 4 と、レベル 3・4・5 のいずれか 1 体で合計 7・8・9 を別々に試します。「影霊衣の反魂術」のリリースは合計 8 のみ、「影霊衣の神魔鏡」のリリースは 8 と 9 が適格です。レベル 8 の素材自体は入れず、9 の組でもどちらか 1 体だけでは足りません。現行の節が素材の領域・枚数だけを定める定義では、三つの合計すべてが両経路で確定します。\n（2）「高等儀式術」で同じ儀式モンスターを出す場合、デッキからレベル 4 の通常モンスター 2 体を墓地へ送る対照と、その片方だけをレベル 4 の効果モンスターに置き換えた場合を比較します。通常モンスターの指定を定義の素材セレクターに入れると両経路で後者を拒否し、種類の指定がなくても儀式召喚に必要な条件がそろったとみなす現在の部分定義では後者も確定します。\n（3）「影霊衣の万華鏡」でレベル 4 の「ユニコールの影霊衣」だけを儀式召喚します。手札のレベル 4 のリリース 1 体を対照に、合計を 4 に保ったままレベル 2 のリリース 2 体に替えます。定義が明記する選択数 1 に対しては両経路が 2 体を拒否しますが、手順の枚数を確認していない状態で 2 体を受け付ける部分定義では確定します。\n（4）「高等儀式術」で「ヴァルキュルスの影霊衣」を儀式召喚します。同じデッキにレベル 4 の通常モンスター 2 体とレベル 8 の通常モンスター 1 体を用意し、素材の選択だけを変えます。レベル 4 の 2 体なら合計 8 で適格ですが、レベル 8 の 1 体は合計が同じでも、「このカードはレベル８以外のモンスターのみを使用した儀式召喚でしか特殊召喚できない。」により使用できません。デッキの通常モンスターを素材にする同じ定義・同じ解決前の盤面で試すと、現行の下書きと applyNode は両方を「合法」として確定し、選んだ素材を墓地へ送ります。種類と数を記録できる部分は維持し、レベル条件や素材の適格性を確かめられない部分定義から「合法」を出さない必要があります。",
+      "expected": "儀式効果と儀式モンスターが定めるリリースのレベル、必要な種類、素材の体数を満たす場合にだけ儀式召喚します。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=14410&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=11580",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=20938",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=11487",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=6996",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=13953&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=11491",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=13935&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=11486"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B09-FusionRecipe",
+      "rowIds": [
+        "B09.FusionRecipe"
+      ],
+      "owner": "T101",
+      "status": "open",
+      "reproduction": "「Ｅ・ＨＥＲＯ フェザーマン」A と「Ｅ・ＨＥＲＯ バーストレディ」B を 1 体ずつ要求する「Ｅ・ＨＥＲＯ フレイム・ウィングマン」に対応する小さな定義を裏側のエクストラデッキに置きます。自分の手札から A・B を墓地に送る解決と、A を同じ種類・レベルの別名 C に替えた解決を比べます。節が手札と選択数 2 だけを定め、召喚先の素材名が検査されない状態で、applyNode は両方を「合法」、下書きは両方を確定します。",
+      "expected": "融合効果で使えるカードのうち、融合モンスターが指定する種類・条件と数を満たす別々の実体だけを融合素材にします。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=18135&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=6344"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B09-MaterialLocations",
+      "rowIds": [
+        "B09.MaterialLocations"
+      ],
+      "owner": "T103",
+      "status": "open",
+      "reproduction": "「マクロコスモス」が適用されている状態で、手札の「Ｅ・ＨＥＲＯ フェザーマン」「Ｅ・ＨＥＲＯ バーストレディ」を使って「融合」を解決し、「Ｅ・ＨＥＲＯ フレイム・ウィングマン」を出します。素材・召喚先・定義を固定し、「マクロコスモス」の適用がない対照では両素材を墓地へ送ります。適用中の盤面では両素材を表側除外して同じ融合召喚を行えるはずです。現行は効果によるこの行き先の置換を表現できず、表側のカードを用意した盤面で下書きは両方を墓地へ送り、同じ節に適用後の除外先を記録すると applyNode は clause-operation-invalid で拒否します。通常の効果が素材の元の領域と行き先を制約することは B09.MaterialLocations の引用テストで確認済みです。",
+      "expected": "素材を墓地へ送る融合効果に「マクロコスモス」の置換が適用される場合、正しい素材を表側除外して融合召喚を行います。置換が適用されていない同じ解決では墓地へ送ります。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23817&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=6344"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B10",
+      "rowIds": [
+        "B10"
+      ],
+      "owner": "T98",
+      "status": "open",
+      "reproduction": "フィールドに適格な素材を用意し、シンクロ・ペンデュラムモンスターを synchro の手順で空きエクストラモンスターゾーンに出します。対象の所在を裏側のエクストラデッキから表側のエクストラデッキにだけ替えます。applyNode と通常の召喚の下書きは、表側になってもこの召喚方法を確定します。",
+      "expected": "通常のシンクロ召喚は裏側表示のエクストラデッキから行います。同じ分類を持つ表側のペンデュラムモンスターにも、このシンクロ召喚の手順は使えません。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=18826&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B10-Face",
+      "rowIds": [
+        "B10.Face"
+      ],
+      "owner": "T98",
+      "status": "open",
+      "reproduction": "レベル 4 のチューナー A とレベル 4 の非チューナー B でレベル 8 の「スターダスト・ドラゴン」を、自分の空いているエクストラモンスターゾーンに出します。 B だけを裏側守備表示にし、裏側素材を許可する効果はありません。手順の下書きと applyNode はいずれも確定し、素材を動かします。",
+      "expected": "通常のシンクロ召喚では、素材となるモンスターは表側表示である必要があります。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=7734"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B10-Controller",
+      "rowIds": [
+        "B10.Controller"
+      ],
+      "owner": "T98",
+      "status": "open",
+      "reproduction": "レベル 4 のチューナー A とレベル 4 の非チューナー B でレベル 8 の「スターダスト・ドラゴン」を、自分の空いているエクストラモンスターゾーンに出します。 B だけを相手のモンスターゾーンへ移し、コントローラーを相手に替えます。素材を借りる効果はありません。手順の下書きは draft-answer-invalid で拒否しますが、applyNode は確定します。",
+      "expected": "通常のシンクロ召喚では自分がコントロールする素材を使います。所有者だけが相手である場合と区別します。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=7734"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B11",
+      "rowIds": [
+        "B11"
+      ],
+      "owner": "T98",
+      "status": "open",
+      "reproduction": "フィールドに適格な素材を用意し、エクシーズ・ペンデュラムモンスターを xyz の手順で空きエクストラモンスターゾーンに出します。対象の所在を裏側のエクストラデッキから表側のエクストラデッキにだけ替えます。applyNode と通常の召喚の下書きは、表側になってもこの召喚方法を確定します。",
+      "expected": "通常のエクシーズ召喚は裏側表示のエクストラデッキから行います。同じ分類を持つ表側のペンデュラムモンスターにも、このエクシーズ召喚の手順は使えません。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15409&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B11-Face",
+      "rowIds": [
+        "B11.Face"
+      ],
+      "owner": "T98",
+      "status": "open",
+      "reproduction": "レベル 4 の自分の効果モンスター A・B を重ねて「Ｎｏ．３９ 希望皇ホープ」を、自分の空いているエクストラモンスターゾーンに出します。 B だけを裏側守備表示にし、裏側素材を許可する効果はありません。手順の下書きと applyNode はいずれも確定し、素材を動かします。",
+      "expected": "通常のエクシーズ召喚では、素材となるモンスターは表側表示である必要があります。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9575",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20744&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B11-Controller",
+      "rowIds": [
+        "B11.Controller"
+      ],
+      "owner": "T98",
+      "status": "open",
+      "reproduction": "レベル 4 の自分の効果モンスター A・B を重ねて「Ｎｏ．３９ 希望皇ホープ」を、自分の空いているエクストラモンスターゾーンに出します。 B だけを相手のモンスターゾーンへ移し、コントローラーを相手に替えます。素材を借りる効果はありません。手順の下書きは draft-answer-invalid で拒否しますが、applyNode は確定します。",
+      "expected": "通常のエクシーズ召喚では自分がコントロールする素材を使います。所有者だけが相手である場合と区別します。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9575"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B12",
+      "rowIds": [
+        "B12"
+      ],
+      "owner": "T99",
+      "status": "open",
+      "reproduction": "自分の効果モンスター A・B で、効果モンスター 2 体を要求するリンク 2 を、自分の空いているエクストラモンスターゾーンに出します。 基準形を入力し、次に B だけを通常モンスターに変更します。基準形も変更形も applyNode が判定なしで確定し、通常の召喚の下書きは「素材の条件は確かめていません。」を含む「自動判定未対応」で確定します。",
+      "expected": "素材の既知のカード本文と召喚時の盤面に従い、リンク召喚の素材条件を照合します。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/new_master_rule/"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B12-Face",
+      "rowIds": [
+        "B12.Face"
+      ],
+      "owner": "T99",
+      "status": "open",
+      "reproduction": "自分の効果モンスター A・B で、効果モンスター 2 体を要求するリンク 2 を、自分の空いているエクストラモンスターゾーンに出します。 B だけを裏側守備表示にし、裏側素材を許可する効果はありません。手順の下書きと applyNode はいずれも確定し、素材を動かします。",
+      "expected": "通常のリンク召喚では、素材となるモンスターは表側表示である必要があります。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/new_master_rule/",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20744&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B12-Controller",
+      "rowIds": [
+        "B12.Controller"
+      ],
+      "owner": "T99",
+      "status": "open",
+      "reproduction": "自分の効果モンスター A・B で、効果モンスター 2 体を要求するリンク 2 を、自分の空いているエクストラモンスターゾーンに出します。 B だけを相手のモンスターゾーンへ移し、コントローラーを相手に替えます。素材を借りる効果はありません。手順の下書きは draft-answer-invalid で拒否しますが、applyNode は確定します。",
+      "expected": "通常のリンク召喚では自分がコントロールする素材を使います。所有者だけが相手である場合と区別します。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/new_master_rule/"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B10-Tuner",
+      "rowIds": [
+        "B10.Tuner"
+      ],
+      "owner": "T98",
+      "status": "open",
+      "reproduction": "レベル 4 のチューナー A とレベル 4 の非チューナー B でレベル 8 の「スターダスト・ドラゴン」を、自分の空いているエクストラモンスターゾーンに出します。 B だけをチューナーにする場合と、A だけを非チューナーにする場合を試します。通常の素材判定はチューナーを数えていないので、どちらも役割の検査なしで確定します。",
+      "expected": "指定のチューナーと非チューナーの役割を、召喚するカードの素材欄どおり満たします。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=7734"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B10-LevelSum",
+      "rowIds": [
+        "B10.LevelSum"
+      ],
+      "owner": "T98",
+      "status": "open",
+      "reproduction": "レベル 4 のチューナー A とレベル 4 の非チューナー B でレベル 8 の「スターダスト・ドラゴン」を、自分の空いているエクストラモンスターゾーンに出します。 B のレベルだけを 3 または 5 に替えます。合計は 7 と 9 になります。手順の下書きと applyNode はいずれも確定し、素材を動かします。",
+      "expected": "素材のその時点のレベル合計とシンクロモンスターのレベルは一致する必要があります。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=7734"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B10-LevelLess",
+      "rowIds": [
+        "B10.LevelLess"
+      ],
+      "owner": "T98",
+      "status": "open",
+      "reproduction": "レベル 4 のチューナー A とレベル 4 の非チューナー B でレベル 8 の「スターダスト・ドラゴン」を、自分の空いているエクストラモンスターゾーンに出します。 B だけをランク 4 のエクシーズ、またはリンク 1 のリンクに置き換えます。レベルを与える効果はなく、素材欄は変更しません。手順の下書きと applyNode はいずれも確定し、素材を動かします。",
+      "expected": "レベルを持たないエクシーズ・リンクモンスターを、通常のレベルを指定するシンクロ素材に使えません。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=7734",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20748&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15715&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B10-Effective",
+      "rowIds": [
+        "B10.Effective"
+      ],
+      "owner": "T103",
+      "status": "open",
+      "reproduction": "印刷上レベル 5 の「アクセル・シンクロン」が自分の効果でレベル 4 になり、レベル 4 の非チューナー B がいます。「スターダスト・ドラゴン」を候補にし、効果が無効になって前者がレベル 5 に戻った盤面と比較します。通常の下書きと applyNode がレベル変化を要求せず、印刷値で合計 9 の盤面も確定します。レベル変化を操作・継続状態として確定させる入口はありません。 現行のレベル 5 側が拒否されないことには F-SUMMON-B10-LevelSum も関係します。その合計の検査を先に入れたうえで、変更前の値ではなく変更中の値で判定することを比較します。",
+      "expected": "レベルや素材の属性・役割を変える効果が適用されている場合、素材の適格性を召喚時の有効な値で判定します。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=7734",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=11629&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B11-Level",
+      "rowIds": [
+        "B11.Level"
+      ],
+      "owner": "T98",
+      "status": "open",
+      "reproduction": "レベル 4 の自分の効果モンスター A・B を重ねて「Ｎｏ．３９ 希望皇ホープ」を、自分の空いているエクストラモンスターゾーンに出します。 B だけをレベル 3、レベル 5、ランク 4 のエクシーズ、リンク 1 のリンクに順に替えます。レベルを扱う例外はありません。手順の下書きと applyNode はいずれも確定し、素材を動かします。",
+      "expected": "通常のエクシーズ召喚は、素材に指定されたレベルと数を確認します。ランクやリンク数はレベルの代わりになりません。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9575",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20748&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15715&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B11-Count",
+      "rowIds": [
+        "B11.Count"
+      ],
+      "owner": "T98",
+      "status": "open",
+      "reproduction": "レベル 4 の自分の効果モンスター A・B を重ねて「Ｎｏ．３９ 希望皇ホープ」を、自分の空いているエクストラモンスターゾーンに出します。 選ぶ素材だけを A 1 体または同じレベルの A・B・C の 3 体に変更します。手順の下書きと applyNode はいずれも確定し、素材を動かします。",
+      "expected": "レベル 4 のモンスターをちょうど 2 体要求する通常手順は、1 体と 3 体のどちらでも行えません。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9575"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B11-UpdatedLevel",
+      "rowIds": [
+        "B11.UpdatedLevel"
+      ],
+      "owner": "T103",
+      "status": "open",
+      "reproduction": "「相克の魔術師」の効果が適用された「ダーク・リベリオン・エクシーズ・ドラゴン」と、レベル 7 の通常モンスターを自分の場に置きます。元のエクシーズ素材は取り除かれた後とします。召喚先はレベル 7 × 2 を要求する「Ｎｏ．１１ ビッグ・アイ」、二つ目の素材・行き先・許可効果を固定します。「相生の魔術師」で一つ目の素材の現在のランクが 7 になった場合は適格、変更がなくランク 4 のままなら不適格です。現行にはランクをレベルとして使う許可とランク変化の記録がなく、現在のランク 7・4 をそれぞれ準備した盤面から両経路が同じ手順を確定します。レベル条件自体の検査は F-SUMMON-B11-Level で扱います。",
+      "expected": "現在のレベルと、ランクをレベルとして使うことを認める適用中の効果によって判定します。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15721&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9861"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B11-Stack",
+      "rowIds": [
+        "B11.Stack"
+      ],
+      "owner": "T98",
+      "status": "open",
+      "reproduction": "自分の場に、素材 X を 1 枚持つエクシーズモンスター A とレベル 4 の B を置きます。A をレベル 4 として素材にできる効果が適用されている前提で、A・B をレベル 4 × 2 の通常手順に選びます。bareProcedures の下書きは X も重ね、applyNode は X も重ねる記録を確定します。定義付き解決でも素材の指定を A・B の 2 枚に絞ったところ、composer が X を引き継ぎました。印刷された重ねる手順との区別がありません。 素材となるエクシーズモンスターのレベルの扱いは Q&A 15721 に従い、従来の素材の処理はルールブックの通常手順と Q&A 19252 の区別から判断します。Q&A 19252 自体は効果で素材にする場合です。",
+      "expected": "従来の素材を引き継ぐ指定のない通常のエクシーズ召喚では、選んだモンスターだけが新しい素材です。そのモンスターに付いていた従来の素材は墓地へ送ります。従来の素材を引き継ぐ手順は個別に扱います。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf#page=23",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9575",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15721&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=19252&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B11-FaceException",
+      "rowIds": [
+        "B11.FaceException"
+      ],
+      "owner": "T98",
+      "status": "open",
+      "reproduction": "自分の裏側守備表示のレベル 2 の「ゴーストリックの人形」と、レベル 2 の別テーマの裏側守備表示モンスターを別々に「ゴーストリックの妖狐」の重ねる手順に選びます。下書き・applyNode に正規の手順を選び分ける定義がなく、両方を確定します。適格な素材を表向きに重ねた後のリバース誘発は F-SUMMON-B11-FaceException-Reverse で扱います。",
+      "expected": "裏側守備表示の素材を使えるのは、カード本文で許可されたエクシーズ手順の適格な素材に限ります。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20744&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=24024",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=11051"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B11-FaceException-Reverse",
+      "rowIds": [
+        "B11.FaceException"
+      ],
+      "owner": "T102",
+      "status": "open",
+      "reproduction": "自分のモンスターゾーンに裏側守備表示の「ゴーストリックの人形」1 枚を用意します。一方では「ゴーストリックの妖狐」の重ねる手順でそのカードを使います。素材は表向きに縦で重なりますが、②は誘発しません。もう一方では同じ裏側守備表示の人形に「太陽の書」を解決して表側攻撃表示にします。この場合は②が誘発します。現行は重ねる操作を確定できますが、素材の向きとリバースを区別したイベントを記録できません。両経路を比べ、重ねた側にリバースイベントや②の誘発候補が生じず、「太陽の書」を解決した側には両方が生じることを確認します。素材の適格性は F-SUMMON-B11-FaceException で扱います。",
+      "expected": "適格な裏側守備表示モンスターを表向きにエクシーズ素材に重ねても、リバースやそれによる誘発は生じません。「太陽の書」で同じモンスターを表側攻撃表示にした場合はリバースを条件とする効果が誘発します。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20744&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=24024",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=11051",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=5431"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B12-PhysicalCount",
+      "rowIds": [
+        "B12.PhysicalCount"
+      ],
+      "owner": "T99",
+      "status": "open",
+      "reproduction": "自分の効果モンスター A・B で、効果モンスター 2 体を要求するリンク 2 を、自分の空いているエクストラモンスターゾーンに出します。 2 体の代わりに自分のリンク 2 の効果モンスター 1 体だけを使用します。リンク数の合計は 2 にできますが、実体は 1 体です。手順の下書きと applyNode はいずれも確定し、素材を動かします。",
+      "expected": "実際の素材の体数が印刷された範囲を満たす必要があります。リンク 2 の 1 体も 2 体とは数えません。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/new_master_rule/"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B12-Rating",
+      "rowIds": [
+        "B12.Rating"
+      ],
+      "owner": "T99",
+      "status": "open",
+      "reproduction": "効果モンスター 2 体を要求するリンク 2 に、通常の効果モンスター 1 体とリンク 3 の効果モンスター 1 体を使う対照例では、後者を 1 として召喚できます。リンク 2 に印刷された素材数が 1 体以上の手順で、リンク 3 の効果モンスターだけを選ぶと、選べる合計は 1 または 3 なので召喚できません。現行の下書き・applyNode はどちらも確定します。",
+      "expected": "リンク素材の合計を召喚先のリンク数に合わせます。非リンクは 1、リンクモンスターは 1 またはそのリンク数として数えます。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/new_master_rule/"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B12-Effective",
+      "rowIds": [
+        "B12.Effective"
+      ],
+      "owner": "T103",
+      "status": "open",
+      "reproduction": "自分の表側リンク素材候補 A をレベル 4、元々ドラゴン族とし、「ＤＮＡ改造手術」で機械族に変更した盤面と、変更が適用されない盤面を比較します。レベル 4 以下のドラゴン族 1 体を要求する「ストライカー・ドラゴン」に同じ A を選びます。下書きと applyNode は素材の種族を参照せず、継続中の種族変更を登録する語彙もありません。",
+      "expected": "有効な種族・属性と、その時点で適用されている素材として扱うための効果を参照します。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/new_master_rule/",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=22247&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=14721"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B12-FaceException",
+      "rowIds": [
+        "B12.FaceException"
+      ],
+      "owner": "T99",
+      "status": "open",
+      "reproduction": "「ゴーストリック・フェスティバル」に対し、表側でない「ゴーストリック」モンスター 1 体を使う対照と、同じ盤面で別テーマの裏側守備表示モンスター 1 体を使う例を比較します。下書き・applyNode の通常のリンク経路には、この手順の許可条件がなく、両方を確定します。",
+      "expected": "裏側守備表示の素材を認めるリンク手順でも、許可されたカードだけを選べます。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20744&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=16852&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B13-Scales",
+      "rowIds": [
+        "B13.Scales"
+      ],
+      "owner": "T100",
+      "status": "open",
+      "reproduction": "自分メインフェイズにレベル 4 の手札 1 枚を空いている自分のメインモンスターゾーンへ出します。両方に有効なスケール 1・8 がある対照、左右のいずれかだけ、片方がセットされたカード、両方とも空欄の各盤面で method pendulum を applyNode します。スケールの検査なしで確定します。下書きでは召喚方法の選択肢に pendulum がありません。",
+      "expected": "自分の両端のペンデュラムゾーンの有効なスケールがそろっているときだけペンデュラム召喚できます。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B13-Interval",
+      "rowIds": [
+        "B13.Interval"
+      ],
+      "owner": "T100",
+      "status": "open",
+      "reproduction": "両方の有効なスケールが 1・8 でレベル 4 が対照です。同じ出し先で、レベルだけを 1 と 8 に替え、次に両スケールを 4・4（レベル 4）、4・5（レベル 4 と 5）に替えます。各盤面は他の効果による許可がない前提です。CardAttributes にスケール値の項目がなく、どのケースも method pendulum の直接記録が確定します。下書きに方法の選択肢はありません。",
+      "expected": "使用できるレベルはその時点で有効な両スケールの開区間です。両端の値、等しい両スケール、差が 1 の両スケールでは範囲外のカードを出せません。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B13-TurnUse",
+      "rowIds": [
+        "B13.TurnUse"
+      ],
+      "owner": "T100",
+      "status": "open",
+      "reproduction": "有効なスケール 1・8 を前提に、同じ自分のメインフェイズでレベル 4 の A と B を別の手で順にペンデュラム召喚します。2 枚目だけを選ぶ手を applyNode は確定します。別に phase battle の準備盤面から最初の同じ手も確定します。通常の画面はメインフェイズから出ず、手動の方法選択にも pendulum はありません。",
+      "expected": "追加の召喚を許す効果がなければ、1 ターンに 1 度、自分メインフェイズでだけペンデュラム召喚します。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B13-FaceDownSource",
+      "rowIds": [
+        "B13.FaceDownSource"
+      ],
+      "owner": "T100",
+      "status": "open",
+      "reproduction": "「覇王黒竜オッドアイズ・リベリオン・ドラゴン」の表側の個体は正規にエクシーズ召喚済みとし、スケール 1・8 で空のエクストラモンスターゾーンを使います。裏側にだけ変更した対照も用意します。applyNode は表側を確定し、裏側を summon-location-invalid で拒否しますが、下書きはどちらもペンデュラム召喚を入力できません。",
+      "expected": "ペンデュラム召喚は裏側エクストラデッキから行いません。同じカードでも表側で他の条件を満たせば召喚元になります。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15409&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B13-ProperHistory",
+      "rowIds": [
+        "B13.ProperHistory"
+      ],
+      "owner": "T101",
+      "status": "open",
+      "reproduction": "「覇王黒竜オッドアイズ・リベリオン・ドラゴン」を正規のエクシーズ召喚で出してから表側エクストラデッキに加えた個体と、「エクシーズ・シフト」で出してから同じ所在になった個体を比較します。スケールは 1・8、出し先は空のエクストラモンスターゾーンです。正規の履歴がない表側個体に method pendulum として applyNode すると確定します。下書きに方法の選択はありません。",
+      "expected": "表側のエクストラデッキの特殊召喚モンスターをペンデュラム召喚するには、先に正規の特殊召喚に成功している必要があります。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15409&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15418&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B14-Down-Link-UnlinkedMain",
+      "rowIds": [
+        "B14.Down.Link.UnlinkedMain"
+      ],
+      "owner": "T99",
+      "status": "open",
+      "reproduction": "（1）自分のメイン枠 2 に適格な効果モンスター 1 体、裏側のエクストラデッキにリンク 1 を用意し、場にリンクモンスターを置きません。素材を同じ 1 体に固定し、空く枠 2 と最初から空いている枠 0 をそれぞれ指定します。どちらでも通常のリンク召喚の下書きと applyNode が確定します。同じ盤面で空きエクストラモンスターゾーンを指定すると正しく確定します。\n（2）「Ｍ∀ＬＩＣＥ＜Ｃ＞ＴＢ－１１」①に対応する効果の解決を用意します。相手フィールドにカードが 3 枚以上あり、どちらの場にもリンクモンスターがおらず、裏側のエクストラデッキから「Ｍ∀ＬＩＣＥ＜Ｑ＞ＨＥＡＲＴＳ ＯＦ ＣＲＹＰＴＥＲ」を選ぶ前提です。素材を要求しない method special の定義付き解決で、空きエクストラモンスターゾーンを対照とし、同じ盤面の最初から空いているメイン枠 0 を選びます。後者も下書きの配置候補に出て、下書きと applyNode が確定します。",
+      "expected": "裏側のエクストラデッキのリンクモンスターは、素材が離れた後もリンク先でないメインモンスターゾーンには出せません。",
+      "sources": [
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20743&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=163&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=20591",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=20587"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B13-ENTRY",
+      "rowIds": [
+        "B13",
+        "B14.Up.Fusion.ExtraZone",
+        "B14.Up.Fusion.LinkedMain",
+        "B14.Up.Synchro.ExtraZone",
+        "B14.Up.Synchro.LinkedMain",
+        "B14.Up.Xyz.ExtraZone",
+        "B14.Up.Xyz.LinkedMain",
+        "B14.Up.Pendulum.ExtraZone",
+        "B14.Up.Pendulum.LinkedMain"
+      ],
+      "owner": "T100",
+      "status": "open",
+      "reproduction": "有効なスケール 1・8 を前提に、手札のレベル 4 と表側エクストラデッキのレベル 4 を、自分の空きメインモンスターゾーンとエクストラモンスターゾーンへ同時に出します。別にスケール内の表側ペンデュラム、融合・ペンデュラム、シンクロ・ペンデュラム、エクシーズ・ペンデュラム（後三者はそれぞれ正規の召喚に成功済み）を、使用可能なエクストラモンスターゾーンと相手の左エクストラモンスターゾーンの上向きマーカーが指す自分のメイン枠 1 へそれぞれ出します。コアは個々の配置や同じノードの複数の操作を確定できますが、共通イベントに同時の召喚を記録できません。下書きの通常手順にペンデュラム召喚がなく、手動手順でも方法の候補から pendulum を外しています。",
+      "expected": "自分のメインフェイズに手札と表側のエクストラデッキから適格な複数のモンスターを選び、一度のペンデュラム召喚として同時に特殊召喚できます。 表側のエクストラデッキの各タイプで、固有の条件を満たせば空きエクストラモンスターゾーンまたはリンク先に出せます。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15409&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=13131",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=18826&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B14-FACEUP-UNLINKED",
+      "rowIds": [
+        "B14.Up.Fusion.UnlinkedMain",
+        "B14.Up.Synchro.UnlinkedMain",
+        "B14.Up.Xyz.UnlinkedMain",
+        "B14.Up.Pendulum.UnlinkedMain"
+      ],
+      "owner": "T99",
+      "status": "open",
+      "reproduction": "4 種類を別々に用意します。融合・Ｐは正規に融合召喚した「覇王紫竜オッドアイズ・ヴェノム・ドラゴン」を表側のエクストラデッキに置き、「覇王龍の奇跡」の最初の選択肢で、破壊できる自分の「覇王龍ズァーク」を破壊して、召喚条件を無視して出します。シンクロ・Ｐは正規にＳ召喚した「涅槃の超魔導剣士」、エクシーズ・Ｐは正規にＸ召喚した「覇王黒竜オッドアイズ・リベリオン・ドラゴン」、Ｐ単独は「ＥＭドクロバット・ジョーカー」をそれぞれ表側のエクストラデッキに置き、「ペンデュラム・リボーン」で出します。「覇王龍の奇跡」の破壊は出し先を選ぶ前に済んでいる盤面にします。\n各ケースで召喚条件を満たした効果を解決し、相手が使っていない空きエクストラモンスターゾーンと、相手のエクストラモンスターゾーンのマーカーが指す自分の空きメイン枠 1 を対照にします。カード・効果・盤面を変えず、行き先だけを指されていない空き枠 0 にすると、現行の定義付き解決は下書きと applyNode が確定します。「覇王龍の奇跡」の召喚条件無視は現行の記録に欄がないため、判定器の配置だけを調べる代用入力では method special を使います。\nＰ召喚でも、自分フィールドにモンスターがいない状態で「覇王門零」「覇王門無限」のスケール 0・13 を用い、同じ 4 種類を 1 体ずつ同じ 3 箇所に出す手を直接比較します。素材条件や履歴は前記の状態とし、ランク 7 の「覇王黒竜オッドアイズ・リベリオン・ドラゴン」はレベル 7 を出せるスケールで扱います。method pendulum の直接記録は枠 0 も確定し、通常の下書きにＰ召喚の入力がない点は F-SUMMON-B13-ENTRY で扱います。",
+      "expected": "カードの効果とペンデュラム召喚の両方で、複合の種類を問わず表側のペンデュラムモンスターのエクストラデッキからの特殊召喚には空きエクストラモンスターゾーンかリンク先の自分のメインモンスターゾーンが必要です。",
+      "sources": [
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=13131",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=18826&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15409&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=19210",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12953",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23799&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12445",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12185",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17414&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=11938",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12931",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12932"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B14-ArrowLeaves",
+      "rowIds": [
+        "B14.ArrowLeaves"
+      ],
+      "owner": "T99",
+      "status": "open",
+      "reproduction": "自分の左エクストラモンスターゾーンに下マーカーだけのリンク 1 A を置きます。A が指す自分のメイン枠 1 は空いており、同じ素材指定を満たす効果モンスター B は自分の枠 2 にいます。右エクストラモンスターゾーンは空いており、他にマーカーはありません。同じリンク 1 の行き先を枠 1 に固定します。B だけを素材にする対照と、A だけを素材にする例を比較すると、下書きも applyNode も両方を確定します。",
+      "expected": "素材が離れた後に指すマーカーがなくなったメインモンスターゾーンにはリンク召喚できません。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=21634&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B14-ArrowDirection",
+      "rowIds": [
+        "B14.ArrowDirection"
+      ],
+      "owner": "T99",
+      "status": "open",
+      "reproduction": "相手が盤面共通の左エクストラモンスターゾーンにリンク 1 を出していて、上マーカー（相手目線）が自分のメイン枠 1 を指します。自分の枠 2 の適格な素材を使って枠 1 にリンク 1 を出せる対照と、相手のリンクのマーカーだけを下向きにした盤面を比べます。下書きの候補と applyNode は矢印の向き・コントローラーを参照せず、どちらでも枠 1 を許します。",
+      "expected": "リンク先は場に残るマーカーの向きと実際の配置で決まります。相手のマーカーが指す自分の枠も使えます。",
+      "sources": [
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20743&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B15",
+      "rowIds": [
+        "B15"
+      ],
+      "owner": "T101",
+      "status": "open",
+      "reproduction": "手札・裏側エクストラデッキから正規の方法を経ずに墓地へ送られた儀式・融合・シンクロ・エクシーズ・リンクと「特殊召喚」分類のモンスターを 1 種類ずつ置き、「死者蘇生」と同じく墓地のモンスターを特殊召喚する効果を解決します。対照に召喚条件のない通常召喚可能なモンスターを置きます。墓地から出す指定があると、コアは特殊召喚の型や履歴による区別なしに解決を確定し、下書きも対象候補を確定します。",
+      "expected": "儀式・融合・シンクロ・エクシーズ・リンクおよび固有手順を持つ特殊召喚モンスターには、通常召喚できるモンスターと異なる召喚条件を適用します。個体が正規の方法を経ていなければ、通常の蘇生では出せません。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=163&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=18530&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=4512&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B15-HandDeck",
+      "rowIds": [
+        "B15.HandDeck"
+      ],
+      "owner": "T101",
+      "status": "open",
+      "reproduction": "手札またはデッキの「オッドアイズ・グラビティ・ドラゴン」を、儀式召喚を行わず手札またはデッキから「オッドアイズ」を出す効果で選びます。効果の選択条件を満たす通常召喚可能な「オッドアイズ」を対照にし、場の条件は満たす前提です。元の位置を手札とデッキに替えた小さな定義付きの解決で、どちらも applyNode が「合法」と判定し、composer も確定しました。",
+      "expected": "手札・デッキにいる特殊召喚モンスターも、カード自身に記された召喚方法の条件を満たさなければ特殊召喚できません。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=18530&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=163&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B15-PublicSources",
+      "rowIds": [
+        "B15.PublicSources"
+      ],
+      "owner": "T101",
+      "status": "open",
+      "reproduction": "手札から正規手順を経ずに墓地に送った儀式モンスター、適格な表側除外状態の未正規の儀式モンスター、表側エクストラデッキの未正規のエクシーズ・ペンデュラムモンスターを用意します。各領域を対象にする特殊召喚効果を別々に解決します。コアは「合法」として盤面を変更し、下書きも確定します。対照はその正規の手順を行ってから同じ領域へ移した同じカードです。",
+      "expected": "墓地、表側除外または表側エクストラデッキにいる特殊召喚モンスターを正規の手順以外で特殊召喚する場合は、有効な正規召喚履歴が必要です。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=163&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23799&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15418&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B15-Bypass",
+      "rowIds": [
+        "B15.Bypass"
+      ],
+      "owner": "T101",
+      "status": "open",
+      "reproduction": "各ケースで出す対象、効果、召喚先と他の条件を固定し、対象に先の正規召喚の成功履歴があるかだけを変えます。\n（1）墓地。「幻魔の扉」で相手墓地の「Ｅ・ＨＥＲＯ フレイム・ウィングマン」を出します。先に正規の融合召喚に成功して墓地へ送られた対照では、融合召喚に限る条件を無視して出せます。裏側エクストラデッキから墓地へ直接送られた個体は出せません。\n（2）表側除外。「ＴＧ グレイヴ・ブラスター」②の条件を満たす同じ除外イベントで、正規に融合召喚した「Ｅ・ＨＥＲＯ フレイム・ウィングマン」を表側除外した対照では、固有の条件を無視して出せます。同じカードを裏側エクストラデッキから表側除外した場合と比較します。後者は出せません。\n（3）表側のエクストラデッキ。「覇王龍の魂」①で出す表側の「覇王龍ズァーク」について、正規の融合召喚から場を経て表側で加わった個体は空きエクストラモンスターゾーンに出せます。以前に同罠で正規手順を経ずに出し、場から同じ領域に加わった個体は出せません。\n（4）通常召喚できるモンスターの対照。同じ「幻魔の扉」の処理で、一度も通常召喚も特殊召喚もされずに相手の墓地へ送られた「古代の機械巨人」を選びます。「このカードは特殊召喚できない。」という固有条件は無視でき、召喚成功の履歴がなくても自分フィールドに特殊召喚できます。現行では相手の墓地のモンスターを自分フィールドに出す method special を代用し、下書きと applyNode の両方が確定します。召喚条件無視を表す欄がないため、固有条件を無視したこと自体は現行の記録で確認できません。\n現行の召喚の定義と記録には「召喚条件を無視して」を表す欄がなく、正規の成功履歴を保持する欄もありません。各領域から出す通常の method special で代用すると、下書きも applyNode も確定します。代用入力は現行の再現であり、召喚条件無視を表現できることの検証ではありません。",
+      "expected": "召喚条件を無視する効果であっても、墓地・除外・表側エクストラデッキで要求される正規召喚履歴を省略できません。通常召喚可能なモンスターの固有の特殊召喚条件とは別です。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23995&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23799&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=6344",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=19178",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12953",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=17261",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=6315"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B15-Negated",
+      "rowIds": [
+        "B15.Negated"
+      ],
+      "owner": "T101",
+      "status": "open",
+      "reproduction": "（1）「真六武衆－シエン」の最初のシンクロ召喚が「神の宣告」で無効となり墓地へ送られた盤面と、同じカードが正規にシンクロ召喚されてから墓地へ送られた盤面を用意します。使用する蘇生効果、他の盤面、出し先を同じにし、後者だけ蘇生できることを比較します。\n（2）正規にＸ召喚した「覇王黒竜オッドアイズ・リベリオン・ドラゴン」が表側のエクストラデッキに加わった時点を共通の出発点にします。「昇天の角笛」でその後のＰ召喚が無効となり墓地へ送られた個体は「死者蘇生」で出せません。対照はＰ召喚を試みず、同じ表側の個体を「ゲール・ドグラ」の効果で直接墓地へ送った履歴で、元の正規Ｘ召喚の履歴を保つため出せます。この対照は「ゲール・ドグラ」の補足が認める表側からの移動と、Q&A 17414 が確認する表側での履歴の継続から判断します。\n現行の状態にはそれぞれの召喚成功・無効の履歴を残せず、準備した墓地の個体を蘇生する効果は下書きと applyNode の両方で確定します。召喚前の応答機会の欠落は F-SUMMON-B15-SpecialAttempt で扱います。",
+      "expected": "最初の正規召喚を無効にされた個体は、成功履歴を得ず、そのまま墓地へ送られても蘇生できません。過去に正規にエクシーズ召喚された「覇王黒竜オッドアイズ・リベリオン・ドラゴン」でも、表側エクストラデッキからのペンデュラム召喚を無効にされ墓地へ送られる場合は蘇生できません。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=21309&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23337&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=4512&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17414&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9332"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B15-HiddenReset",
+      "rowIds": [
+        "B15.HiddenReset"
+      ],
+      "owner": "T101",
+      "status": "open",
+      "reproduction": "レベル条件を満たして行った儀式召喚の同じ個体を手札またはメインデッキへ、シンクロ召喚した同じ個体を裏側エクストラデッキへ、それぞれ戻してから直接墓地へ送ります。元のフィールドから直接墓地へ送った対照と比べ、墓地で同じ個体を method special の対象にします。applyNode と特殊召喚の手動下書きは 3 経路とも確定します。出典は各領域から直接墓地へ送った個体に関する回答で、戻す前に正規召喚した前提への適用は B15・P10 の採用解釈です。",
+      "expected": "正規召喚しても手札、メインデッキ、裏側エクストラデッキに戻り、そこから直接墓地に送られた場合、その以前の履歴では蘇生できません。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=18530&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=4512&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B15-KeepHistory",
+      "rowIds": [
+        "B15.KeepHistory"
+      ],
+      "owner": "T101",
+      "status": "open",
+      "reproduction": "正規に融合召喚された個体を裏側守備表示にして戻す経路、一時除外され指定の処理で場に戻る経路で比較します。その後に墓地に置き、正規でない方法で最初に出した同じ種類の個体を対照に蘇生します。現行の状態は登場 ID の更新や表裏を持ちますが、もとの召喚方法や正規の成功履歴を保持しません。特別な履歴のない準備盤面でも蘇生のコア・下書きが同じく確定し、両経路を履歴の有無で区別できません。",
+      "expected": "正規召喚の履歴は、裏側守備表示への変更や一時除外を経て戻っただけでは失われません。召喚元や特定素材の情報と区別します。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24358&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23467&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=9124&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B15-NormalRestriction",
+      "rowIds": [
+        "B15.NormalRestriction"
+      ],
+      "owner": "T101",
+      "status": "open",
+      "reproduction": "「古代の機械巨人」を墓地に用意し、召喚条件を無視する指定のない「死者蘇生」で選びます。召喚条件がない同じレベルのモンスターを対照にします。通常の特殊召喚のコアはカード固有の制限を持たず、下書きとともに対象を確定します。召喚条件を無視すると明記された効果は別の比較です。",
+      "expected": "通常召喚できるモンスターでも、本人の『特殊召喚できない』などの条件を通常の特殊召喚で無視しません。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23995&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B09-FusionSource",
+      "rowIds": [
+        "B09.FusionSource"
+      ],
+      "owner": "T101",
+      "status": "open",
+      "reproduction": "手札に適格な素材を用意し、融合・ペンデュラムモンスターを fusion の手順で空きエクストラモンスターゾーンに出します。対象の所在を裏側のエクストラデッキから表側のエクストラデッキにだけ替えます。applyNode と手動手順は、表側になってもこの召喚方法を確定します。",
+      "expected": "通常の融合召喚は裏側表示のエクストラデッキから行います。同じ分類を持つ表側のペンデュラムモンスターにも、この融合召喚の手順は使えません。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=13131"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B15-MethodRestriction",
+      "rowIds": [
+        "B15.MethodRestriction"
+      ],
+      "owner": "T101",
+      "status": "open",
+      "reproduction": "「Ｅ・ＨＥＲＯ フレイム・ウィングマン」に相当する融合モンスターを適格な素材で正規に融合召喚し、墓地へ送ります。普通の墓地からの特殊召喚効果を解決し、同じ個体を選びます。定義付きの下書きと applyNode はどちらも確定し、applyNode は「合法」と判定します。召喚条件を無視する明記があるときの Q&A 23995 とは異なり、この効果にその許可はありません。",
+      "expected": "正規に融合召喚した履歴があっても、融合召喚でしか特殊召喚できないという固有の条件は、通常の蘇生では無視できません。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23995&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=6344"
+      ]
+    },
+    {
+      "id": "F-SUMMON-B15-SpecialAttempt",
+      "owner": "T94",
+      "rowIds": [
+        "B15.SpecialAttempt"
+      ],
+      "status": "open",
+      "reproduction": "自分メインフェイズに適格なチューナーと非チューナー、空きエクストラモンスターゾーン、相手の発動できるセット済みの「神の宣告」を用意し、チェーンを作らないシンクロ召喚を選びます。応答しない対照は成功します。「神の宣告」を発動したい場合も、現行の直接記録と下書きは同じ手でモンスターを配置し、成功後の afterProcedure しか開きません。既存の F-BASIC-NEGATED-SUMMON は通常召喚のケースです。ここでは特殊召喚の試行から成否までを扱い、試行への応答分岐は T102、無効の後の蘇生判定は F-SUMMON-B15-Negated で扱います。",
+      "expected": "召喚を無効にできる正規の特殊召喚では、成功前に応答する機会を開きます。無効にされたときは召喚成功を記録しません。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24054&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23337&request_locale=ja"
       ]
     }
   ]
