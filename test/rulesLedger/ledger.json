@@ -113421,16 +113421,87 @@
       "id": "C86.22138.discard-and-release.r1.clause:verify-tribute",
       "kind": "card",
       "scope": "in",
-      "locations": ["data/catalog/artmage.json#22138/discard-and-release@1/verify-tribute","src/core/history/bindClauses.ts#bindOutcome","src/core/history/applyClauses.ts#applyClauses","src/moves/clauseDraft.ts#walkClauses"],
-      "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22138","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22138&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24243&request_locale=ja"],
+      "locations": [
+        "data/catalog/artmage.json#22138/discard-and-release@1/verify-tribute",
+        "src/core/history/bindClauses.ts#bindOutcome",
+        "src/core/history/applyClauses.ts#applyClauses",
+        "src/moves/clauseDraft.ts#walkClauses"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22138",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22138&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24243&request_locale=ja"
+      ],
       "tests": [],
-      "expected": "レベル７以上で「アルトメギア」に該当する適格なモンスター１体を、この手順の融合素材としてリリースします。手札だけの個体の扱いは別途確認事項です。",
-      "definitionItem": {"konamiId":22138,"effectKey":"discard-and-release","revision":"1","section":"clause","item":"verify-tribute"},
+      "expected": "レベル７以上で「アルトメギア」に該当する適格なモンスター１体を、この手順の融合素材としてリリースします。適格なモンスターは手札または自分のモンスターゾーン（裏側表示を含む）からリリースできます。",
+      "definitionItem": {
+        "konamiId": 22138,
+        "effectKey": "discard-and-release",
+        "revision": "1",
+        "section": "clause",
+        "item": "verify-tribute"
+      },
       "closingOwner": "T101",
-      "consumers": ["src/core/history/bindClauses.ts#bindOutcome","src/core/history/applyClauses.ts#applyClauses","src/moves/clauseDraft.ts#walkClauses"],
+      "consumers": [
+        "src/core/history/bindClauses.ts#bindOutcome",
+        "src/core/history/applyClauses.ts#applyClauses",
+        "src/moves/clauseDraft.ts#walkClauses"
+      ],
       "baselineDigest": "eb0c363064b9e7a6bedd1e596203b320b72ee4fc7c9ecc9d5a722ffbd14449f3",
       "unsupportedPassage": "手札の魔法・罠カード１枚を捨て、自分の手札・フィールドのレベル７以上の「アルトメギア」モンスター１体をリリースした場合にＥＸデッキから特殊召喚できる。",
-      "baseline": {"key":"verify-tribute","phase":"procedure","isMandatory":true,"choices":[{"key":"tribute","kind":"cards","selector":{"side":"actor","zones":["hand","monster","extraMonster"],"attributes":{"kinds":["monster"]}},"minimum":1,"maximum":1},{"key":"tribute-destination","kind":"option","optionKeys":["graveyard","extra"]}],"capability":"unsupported","sourceText":"手札の魔法・罠カード１枚を捨て、自分の手札・フィールドのレベル７以上の「アルトメギア」モンスター１体をリリースした場合にＥＸデッキから特殊召喚できる。","evidenceId":"card-22138"}
+      "baseline": {
+        "key": "verify-tribute",
+        "phase": "procedure",
+        "isMandatory": true,
+        "choices": [
+          {
+            "key": "tribute",
+            "kind": "cards",
+            "selector": {
+              "side": "actor",
+              "zones": [
+                "hand",
+                "monster",
+                "extraMonster"
+              ],
+              "attributes": {
+                "kinds": [
+                  "monster"
+                ]
+              }
+            },
+            "minimum": 1,
+            "maximum": 1
+          },
+          {
+            "key": "tribute-destination",
+            "kind": "option",
+            "optionKeys": [
+              "graveyard",
+              "extra"
+            ]
+          }
+        ],
+        "capability": "unsupported",
+        "sourceText": "手札の魔法・罠カード１枚を捨て、自分の手札・フィールドのレベル７以上の「アルトメギア」モンスター１体をリリースした場合にＥＸデッキから特殊召喚できる。",
+        "evidenceId": "card-22138"
+      },
+      "rulingRevision": {
+        "previous": {
+          "expected": "レベル７以上で「アルトメギア」に該当する適格なモンスター１体を、この手順の融合素材としてリリースします。手札だけの個体の扱いは別途確認事項です。",
+          "sources": [
+            "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22138",
+            "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22138&request_locale=ja",
+            "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24243&request_locale=ja"
+          ]
+        },
+        "decision": ".haori/decisions.md:240",
+        "authorDecision": ".haori/decisions.md:238",
+        "authorQuote": "手札からもできる",
+        "guidance": ".haori/decisions.md:239",
+        "reason": "カード本文に「手札・フィールド」とあり、公式補足は手札を除外していません。",
+        "successorFinding": "F-C87.22138.HandRelease"
+      }
     },
     {
       "id": "C86.22138.discard-and-release.r1.clause:release-to-graveyard",
@@ -115711,6 +115782,2986 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23915&request_locale=ja"
       ],
       "tests": []
+    },
+    {
+      "id": "C87.21419.Facts",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#21419/attributes",
+        "public/data/cards.ja.json#21419",
+        "src/catalog/assembleCatalog.ts#assembleCatalog"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21419",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21419&request_locale=ja"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredPassages.test.ts",
+          "title": "[C87.21419.Facts] retains the verified printed facts of 無垢なる者 メディウス"
+        }
+      ],
+      "expected": "「無垢なる者 メディウス」は闇属性、天使族、分類は効果です。レベル 4 で、ランクはありません。リンク数とリンクマーカーはありません。",
+      "cardName": "無垢なる者 メディウス",
+      "definitionItem": {
+        "konamiId": 21419,
+        "revision": "1",
+        "section": "fact",
+        "item": "Facts"
+      },
+      "baseline": {
+        "kind": "monster",
+        "monsterTypes": [
+          "effect"
+        ],
+        "race": "天使族",
+        "attribute": "dark",
+        "level": 4
+      }
+    },
+    {
+      "id": "C87.21419.PrintedStats",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "public/data/cards.ja.json#21419",
+        "src/carddb/types.ts#CardData",
+        "src/core/state/cards.ts#CardAttributes"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21419",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21419&request_locale=ja"
+      ],
+      "tests": [],
+      "expected": "「無垢なる者 メディウス」の公式値は攻撃力 1800・守備力 1800です。該当する値を保持します。",
+      "cardName": "無垢なる者 メディウス",
+      "definitionItem": {
+        "konamiId": 21419,
+        "revision": "1",
+        "section": "fact",
+        "item": "PrintedStats"
+      },
+      "closingOwner": "T97",
+      "officialExcerpt": "攻撃力 1800・守備力 1800"
+    },
+    {
+      "id": "C87.21423.Facts",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#21423/attributes",
+        "public/data/cards.ja.json#21423",
+        "src/catalog/assembleCatalog.ts#assembleCatalog"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21423",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21423&request_locale=ja"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredPassages.test.ts",
+          "title": "[C87.21423.Facts] retains the verified printed facts of アルトメギアの獄神獣"
+        }
+      ],
+      "expected": "「アルトメギアの獄神獣」は地属性、幻想魔族、分類は効果です。レベル 1 で、ランクはありません。リンク数とリンクマーカーはありません。",
+      "cardName": "アルトメギアの獄神獣",
+      "definitionItem": {
+        "konamiId": 21423,
+        "revision": "1",
+        "section": "fact",
+        "item": "Facts"
+      },
+      "baseline": {
+        "kind": "monster",
+        "monsterTypes": [
+          "effect"
+        ],
+        "race": "幻想魔族",
+        "attribute": "earth",
+        "level": 1
+      }
+    },
+    {
+      "id": "C87.21423.PrintedStats",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "public/data/cards.ja.json#21423",
+        "src/carddb/types.ts#CardData",
+        "src/core/state/cards.ts#CardAttributes"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21423",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21423&request_locale=ja"
+      ],
+      "tests": [],
+      "expected": "「アルトメギアの獄神獣」の公式値は攻撃力 300・守備力 200です。該当する値を保持します。",
+      "cardName": "アルトメギアの獄神獣",
+      "definitionItem": {
+        "konamiId": 21423,
+        "revision": "1",
+        "section": "fact",
+        "item": "PrintedStats"
+      },
+      "closingOwner": "T97",
+      "officialExcerpt": "攻撃力 300・守備力 200"
+    },
+    {
+      "id": "C87.21443.Facts",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#21443/attributes",
+        "public/data/cards.ja.json#21443",
+        "src/catalog/assembleCatalog.ts#assembleCatalog"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21443",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21443&request_locale=ja"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredPassages.test.ts",
+          "title": "[C87.21443.Facts] retains the verified printed facts of 神芸獄徒 ディアクトロス"
+        }
+      ],
+      "expected": "「神芸獄徒 ディアクトロス」は光属性、天使族、分類は融合・効果です。レベル 8 で、ランクはありません。リンク数とリンクマーカーはありません。",
+      "cardName": "神芸獄徒 ディアクトロス",
+      "definitionItem": {
+        "konamiId": 21443,
+        "revision": "1",
+        "section": "fact",
+        "item": "Facts"
+      },
+      "baseline": {
+        "kind": "monster",
+        "monsterTypes": [
+          "fusion",
+          "effect"
+        ],
+        "race": "天使族",
+        "attribute": "light",
+        "level": 8
+      }
+    },
+    {
+      "id": "C87.21443.PrintedStats",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "public/data/cards.ja.json#21443",
+        "src/carddb/types.ts#CardData",
+        "src/core/state/cards.ts#CardAttributes"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21443",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21443&request_locale=ja"
+      ],
+      "tests": [],
+      "expected": "「神芸獄徒 ディアクトロス」の公式値は攻撃力 2800・守備力 2500です。該当する値を保持します。",
+      "cardName": "神芸獄徒 ディアクトロス",
+      "definitionItem": {
+        "konamiId": 21443,
+        "revision": "1",
+        "section": "fact",
+        "item": "PrintedStats"
+      },
+      "closingOwner": "T97",
+      "officialExcerpt": "攻撃力 2800・守備力 2500"
+    },
+    {
+      "id": "C87.21465.Facts",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#21465/attributes",
+        "public/data/cards.ja.json#21465",
+        "src/catalog/assembleCatalog.ts#assembleCatalog"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21465",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21465&request_locale=ja"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredPassages.test.ts",
+          "title": "[C87.21465.Facts] retains the verified printed facts of 神芸学都アルトメギア"
+        }
+      ],
+      "expected": "「神芸学都アルトメギア」の種類は魔法です。速攻魔法やカウンター罠として扱いません。",
+      "cardName": "神芸学都アルトメギア",
+      "definitionItem": {
+        "konamiId": 21465,
+        "revision": "1",
+        "section": "fact",
+        "item": "Facts"
+      },
+      "baseline": {
+        "kind": "spell",
+        "monsterTypes": []
+      }
+    },
+    {
+      "id": "C87.21465.Property",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "public/data/cards.ja.json#21465",
+        "src/core/catalog/definitions.ts#CardDefinition",
+        "src/catalog/assembleCatalog.ts#assembleCatalog"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21465",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21465&request_locale=ja"
+      ],
+      "tests": [],
+      "expected": "「神芸学都アルトメギア」の公式値はフィールド魔法です。該当する値を保持します。",
+      "cardName": "神芸学都アルトメギア",
+      "definitionItem": {
+        "konamiId": 21465,
+        "revision": "1",
+        "section": "fact",
+        "item": "Property"
+      },
+      "closingOwner": "T97",
+      "officialExcerpt": "フィールド魔法"
+    },
+    {
+      "id": "C87.21469.Facts",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#21469/attributes",
+        "public/data/cards.ja.json#21469",
+        "src/catalog/assembleCatalog.ts#assembleCatalog"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21469",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21469&request_locale=ja"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredPassages.test.ts",
+          "title": "[C87.21469.Facts] retains the verified printed facts of アルトメギア・バーニッシュ－改変－"
+        }
+      ],
+      "expected": "「アルトメギア・バーニッシュ－改変－」の種類は魔法です。速攻魔法やカウンター罠として扱いません。",
+      "cardName": "アルトメギア・バーニッシュ－改変－",
+      "definitionItem": {
+        "konamiId": 21469,
+        "revision": "1",
+        "section": "fact",
+        "item": "Facts"
+      },
+      "baseline": {
+        "kind": "spell",
+        "monsterTypes": []
+      }
+    },
+    {
+      "id": "C87.21469.Property",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "public/data/cards.ja.json#21469",
+        "src/core/catalog/definitions.ts#CardDefinition",
+        "src/catalog/assembleCatalog.ts#assembleCatalog"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21469",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21469&request_locale=ja"
+      ],
+      "tests": [],
+      "expected": "「アルトメギア・バーニッシュ－改変－」の公式値は通常魔法です。該当する値を保持します。",
+      "cardName": "アルトメギア・バーニッシュ－改変－",
+      "definitionItem": {
+        "konamiId": 21469,
+        "revision": "1",
+        "section": "fact",
+        "item": "Property"
+      },
+      "closingOwner": "T97",
+      "officialExcerpt": "通常魔法"
+    },
+    {
+      "id": "C87.21421.Facts",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#21421/attributes",
+        "public/data/cards.ja.json#21421",
+        "src/catalog/assembleCatalog.ts#assembleCatalog"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21421",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21421&request_locale=ja"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredPassages.test.ts",
+          "title": "[C87.21421.Facts] retains the verified printed facts of 神芸学徒 グラフレア"
+        }
+      ],
+      "expected": "「神芸学徒 グラフレア」は光属性、ドラゴン族、分類は効果です。レベル 5 で、ランクはありません。リンク数とリンクマーカーはありません。",
+      "cardName": "神芸学徒 グラフレア",
+      "definitionItem": {
+        "konamiId": 21421,
+        "revision": "1",
+        "section": "fact",
+        "item": "Facts"
+      },
+      "baseline": {
+        "kind": "monster",
+        "monsterTypes": [
+          "effect"
+        ],
+        "race": "ドラゴン族",
+        "attribute": "light",
+        "level": 5
+      }
+    },
+    {
+      "id": "C87.21421.PrintedStats",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "public/data/cards.ja.json#21421",
+        "src/carddb/types.ts#CardData",
+        "src/core/state/cards.ts#CardAttributes"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21421",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21421&request_locale=ja"
+      ],
+      "tests": [],
+      "expected": "「神芸学徒 グラフレア」の公式値は攻撃力 2100・守備力 1500です。該当する値を保持します。",
+      "cardName": "神芸学徒 グラフレア",
+      "definitionItem": {
+        "konamiId": 21421,
+        "revision": "1",
+        "section": "fact",
+        "item": "PrintedStats"
+      },
+      "closingOwner": "T97",
+      "officialExcerpt": "攻撃力 2100・守備力 1500"
+    },
+    {
+      "id": "C87.21422.Facts",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#21422/attributes",
+        "public/data/cards.ja.json#21422",
+        "src/catalog/assembleCatalog.ts#assembleCatalog"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21422",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21422&request_locale=ja"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredPassages.test.ts",
+          "title": "[C87.21422.Facts] retains the verified printed facts of 神芸学徒 リテラ"
+        }
+      ],
+      "expected": "「神芸学徒 リテラ」は光属性、魔法使い族、分類は効果です。レベル 3 で、ランクはありません。リンク数とリンクマーカーはありません。",
+      "cardName": "神芸学徒 リテラ",
+      "definitionItem": {
+        "konamiId": 21422,
+        "revision": "1",
+        "section": "fact",
+        "item": "Facts"
+      },
+      "baseline": {
+        "kind": "monster",
+        "monsterTypes": [
+          "effect"
+        ],
+        "race": "魔法使い族",
+        "attribute": "light",
+        "level": 3
+      }
+    },
+    {
+      "id": "C87.21422.PrintedStats",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "public/data/cards.ja.json#21422",
+        "src/carddb/types.ts#CardData",
+        "src/core/state/cards.ts#CardAttributes"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21422",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21422&request_locale=ja"
+      ],
+      "tests": [],
+      "expected": "「神芸学徒 リテラ」の公式値は攻撃力 400・守備力 1800です。該当する値を保持します。",
+      "cardName": "神芸学徒 リテラ",
+      "definitionItem": {
+        "konamiId": 21422,
+        "revision": "1",
+        "section": "fact",
+        "item": "PrintedStats"
+      },
+      "closingOwner": "T97",
+      "officialExcerpt": "攻撃力 400・守備力 1800"
+    },
+    {
+      "id": "C87.21420.Facts",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#21420/attributes",
+        "public/data/cards.ja.json#21420",
+        "src/catalog/assembleCatalog.ts#assembleCatalog"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21420",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21420&request_locale=ja"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredPassages.test.ts",
+          "title": "[C87.21420.Facts] retains the verified printed facts of 神芸学徒 ファインメルト"
+        }
+      ],
+      "expected": "「神芸学徒 ファインメルト」は光属性、戦士族、分類は効果です。レベル 7 で、ランクはありません。リンク数とリンクマーカーはありません。",
+      "cardName": "神芸学徒 ファインメルト",
+      "definitionItem": {
+        "konamiId": 21420,
+        "revision": "1",
+        "section": "fact",
+        "item": "Facts"
+      },
+      "baseline": {
+        "kind": "monster",
+        "monsterTypes": [
+          "effect"
+        ],
+        "race": "戦士族",
+        "attribute": "light",
+        "level": 7
+      }
+    },
+    {
+      "id": "C87.21420.PrintedStats",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "public/data/cards.ja.json#21420",
+        "src/carddb/types.ts#CardData",
+        "src/core/state/cards.ts#CardAttributes"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21420",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21420&request_locale=ja"
+      ],
+      "tests": [],
+      "expected": "「神芸学徒 ファインメルト」の公式値は攻撃力 2400・守備力 1500です。該当する値を保持します。",
+      "cardName": "神芸学徒 ファインメルト",
+      "definitionItem": {
+        "konamiId": 21420,
+        "revision": "1",
+        "section": "fact",
+        "item": "PrintedStats"
+      },
+      "closingOwner": "T97",
+      "officialExcerpt": "攻撃力 2400・守備力 1500"
+    },
+    {
+      "id": "C87.21486.Facts",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#21486/attributes",
+        "public/data/cards.ja.json#21486",
+        "src/catalog/assembleCatalog.ts#assembleCatalog"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21486",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21486&request_locale=ja"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredPassages.test.ts",
+          "title": "[C87.21486.Facts] retains the verified printed facts of アルトメギア・メセナ－覚醒－"
+        }
+      ],
+      "expected": "「アルトメギア・メセナ－覚醒－」の種類は罠です。速攻魔法やカウンター罠として扱いません。",
+      "cardName": "アルトメギア・メセナ－覚醒－",
+      "definitionItem": {
+        "konamiId": 21486,
+        "revision": "1",
+        "section": "fact",
+        "item": "Facts"
+      },
+      "baseline": {
+        "kind": "trap",
+        "monsterTypes": []
+      }
+    },
+    {
+      "id": "C87.21486.Property",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "public/data/cards.ja.json#21486",
+        "src/core/catalog/definitions.ts#CardDefinition",
+        "src/catalog/assembleCatalog.ts#assembleCatalog"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21486",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21486&request_locale=ja"
+      ],
+      "tests": [],
+      "expected": "「アルトメギア・メセナ－覚醒－」の公式値は通常罠です。該当する値を保持します。",
+      "cardName": "アルトメギア・メセナ－覚醒－",
+      "definitionItem": {
+        "konamiId": 21486,
+        "revision": "1",
+        "section": "fact",
+        "item": "Property"
+      },
+      "closingOwner": "T97",
+      "officialExcerpt": "通常罠"
+    },
+    {
+      "id": "C87.22520.Facts",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#22520/attributes",
+        "public/data/cards.ja.json#22520",
+        "src/catalog/assembleCatalog.ts#assembleCatalog"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22520",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22520&request_locale=ja"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredPassages.test.ts",
+          "title": "[C87.22520.Facts] retains the verified printed facts of 獄神影獣－ネルヴェド"
+        }
+      ],
+      "expected": "「獄神影獣－ネルヴェド」は闇属性、幻想魔族、分類はペンデュラム・効果です。レベル 10 で、ランクはありません。リンク数とリンクマーカーはありません。",
+      "cardName": "獄神影獣－ネルヴェド",
+      "definitionItem": {
+        "konamiId": 22520,
+        "revision": "1",
+        "section": "fact",
+        "item": "Facts"
+      },
+      "baseline": {
+        "kind": "monster",
+        "monsterTypes": [
+          "pendulum",
+          "effect"
+        ],
+        "race": "幻想魔族",
+        "attribute": "dark",
+        "level": 10
+      }
+    },
+    {
+      "id": "C87.22520.PrintedStats",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "public/data/cards.ja.json#22520",
+        "src/carddb/types.ts#CardData",
+        "src/core/state/cards.ts#CardAttributes"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22520",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22520&request_locale=ja"
+      ],
+      "tests": [],
+      "expected": "「獄神影獣－ネルヴェド」の公式値は攻撃力 300・守備力 200です。該当する値を保持します。",
+      "cardName": "獄神影獣－ネルヴェド",
+      "definitionItem": {
+        "konamiId": 22520,
+        "revision": "1",
+        "section": "fact",
+        "item": "PrintedStats"
+      },
+      "closingOwner": "T97",
+      "officialExcerpt": "攻撃力 300・守備力 200"
+    },
+    {
+      "id": "C87.22520.Scale",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "public/data/cards.ja.json#22520",
+        "src/carddb/types.ts#CardData",
+        "src/core/state/cards.ts#CardAttributes"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22520",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22520&request_locale=ja"
+      ],
+      "tests": [],
+      "expected": "「獄神影獣－ネルヴェド」の公式値はＰスケール 1です。該当する値を保持します。",
+      "cardName": "獄神影獣－ネルヴェド",
+      "definitionItem": {
+        "konamiId": 22520,
+        "revision": "1",
+        "section": "fact",
+        "item": "Scale"
+      },
+      "closingOwner": "T97",
+      "officialExcerpt": "Ｐスケール 1"
+    },
+    {
+      "id": "C87.22138.Facts",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#22138/attributes",
+        "public/data/cards.ja.json#22138",
+        "src/catalog/assembleCatalog.ts#assembleCatalog"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22138",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22138&request_locale=ja"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredPassages.test.ts",
+          "title": "[C87.22138.Facts] retains the verified printed facts of 神芸なる知恵の乙女"
+        }
+      ],
+      "expected": "「神芸なる知恵の乙女」は地属性、幻想魔族、分類は融合・効果です。レベル 7 で、ランクはありません。リンク数とリンクマーカーはありません。",
+      "cardName": "神芸なる知恵の乙女",
+      "definitionItem": {
+        "konamiId": 22138,
+        "revision": "1",
+        "section": "fact",
+        "item": "Facts"
+      },
+      "baseline": {
+        "kind": "monster",
+        "monsterTypes": [
+          "fusion",
+          "effect"
+        ],
+        "race": "幻想魔族",
+        "attribute": "earth",
+        "level": 7
+      }
+    },
+    {
+      "id": "C87.22138.PrintedStats",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "public/data/cards.ja.json#22138",
+        "src/carddb/types.ts#CardData",
+        "src/core/state/cards.ts#CardAttributes"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22138",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22138&request_locale=ja"
+      ],
+      "tests": [],
+      "expected": "「神芸なる知恵の乙女」の公式値は攻撃力 2400・守備力 1500です。該当する値を保持します。",
+      "cardName": "神芸なる知恵の乙女",
+      "definitionItem": {
+        "konamiId": 22138,
+        "revision": "1",
+        "section": "fact",
+        "item": "PrintedStats"
+      },
+      "closingOwner": "T97",
+      "officialExcerpt": "攻撃力 2400・守備力 1500"
+    },
+    {
+      "id": "C87.12950.Facts",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#12950/attributes",
+        "public/data/cards.ja.json#12950",
+        "src/catalog/assembleCatalog.ts#assembleCatalog"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12950",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12950&request_locale=ja"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredPassages.test.ts",
+          "title": "[C87.12950.Facts] retains the verified printed facts of 灰流うらら"
+        }
+      ],
+      "expected": "「灰流うらら」は炎属性、アンデット族、分類はチューナー・効果です。レベル 3 で、ランクはありません。リンク数とリンクマーカーはありません。",
+      "cardName": "灰流うらら",
+      "definitionItem": {
+        "konamiId": 12950,
+        "revision": "1",
+        "section": "fact",
+        "item": "Facts"
+      },
+      "baseline": {
+        "kind": "monster",
+        "monsterTypes": [
+          "tuner",
+          "effect"
+        ],
+        "race": "アンデット族",
+        "attribute": "fire",
+        "level": 3
+      }
+    },
+    {
+      "id": "C87.12950.PrintedStats",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "public/data/cards.ja.json#12950",
+        "src/carddb/types.ts#CardData",
+        "src/core/state/cards.ts#CardAttributes"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12950",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12950&request_locale=ja"
+      ],
+      "tests": [],
+      "expected": "「灰流うらら」の公式値は攻撃力 0・守備力 1800です。該当する値を保持します。",
+      "cardName": "灰流うらら",
+      "definitionItem": {
+        "konamiId": 12950,
+        "revision": "1",
+        "section": "fact",
+        "item": "PrintedStats"
+      },
+      "closingOwner": "T97",
+      "officialExcerpt": "攻撃力 0・守備力 1800"
+    },
+    {
+      "id": "C87.13631.Facts",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#13631/attributes",
+        "public/data/cards.ja.json#13631",
+        "src/catalog/assembleCatalog.ts#assembleCatalog"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=13631",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=13631&request_locale=ja"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredPassages.test.ts",
+          "title": "[C87.13631.Facts] retains the verified printed facts of 無限泡影"
+        }
+      ],
+      "expected": "「無限泡影」の種類は罠です。速攻魔法やカウンター罠として扱いません。",
+      "cardName": "無限泡影",
+      "definitionItem": {
+        "konamiId": 13631,
+        "revision": "1",
+        "section": "fact",
+        "item": "Facts"
+      },
+      "baseline": {
+        "kind": "trap",
+        "monsterTypes": []
+      }
+    },
+    {
+      "id": "C87.13631.Property",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "public/data/cards.ja.json#13631",
+        "src/core/catalog/definitions.ts#CardDefinition",
+        "src/catalog/assembleCatalog.ts#assembleCatalog"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=13631",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=13631&request_locale=ja"
+      ],
+      "tests": [],
+      "expected": "「無限泡影」の公式値は通常罠です。該当する値を保持します。",
+      "cardName": "無限泡影",
+      "definitionItem": {
+        "konamiId": 13631,
+        "revision": "1",
+        "section": "fact",
+        "item": "Property"
+      },
+      "closingOwner": "T97",
+      "officialExcerpt": "通常罠"
+    },
+    {
+      "id": "C87.11708.Facts",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#11708/attributes",
+        "public/data/cards.ja.json#11708",
+        "src/catalog/assembleCatalog.ts#assembleCatalog"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=11708",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=11708&request_locale=ja"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredPassages.test.ts",
+          "title": "[C87.11708.Facts] retains the verified printed facts of 幽鬼うさぎ"
+        }
+      ],
+      "expected": "「幽鬼うさぎ」は光属性、サイキック族、分類はチューナー・効果です。レベル 3 で、ランクはありません。リンク数とリンクマーカーはありません。",
+      "cardName": "幽鬼うさぎ",
+      "definitionItem": {
+        "konamiId": 11708,
+        "revision": "1",
+        "section": "fact",
+        "item": "Facts"
+      },
+      "baseline": {
+        "kind": "monster",
+        "monsterTypes": [
+          "tuner",
+          "effect"
+        ],
+        "race": "サイキック族",
+        "attribute": "light",
+        "level": 3
+      }
+    },
+    {
+      "id": "C87.11708.PrintedStats",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "public/data/cards.ja.json#11708",
+        "src/carddb/types.ts#CardData",
+        "src/core/state/cards.ts#CardAttributes"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=11708",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=11708&request_locale=ja"
+      ],
+      "tests": [],
+      "expected": "「幽鬼うさぎ」の公式値は攻撃力 0・守備力 1800です。該当する値を保持します。",
+      "cardName": "幽鬼うさぎ",
+      "definitionItem": {
+        "konamiId": 11708,
+        "revision": "1",
+        "section": "fact",
+        "item": "PrintedStats"
+      },
+      "closingOwner": "T97",
+      "officialExcerpt": "攻撃力 0・守備力 1800"
+    },
+    {
+      "id": "C87.21444.Facts",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#21444/attributes",
+        "public/data/cards.ja.json#21444",
+        "src/catalog/assembleCatalog.ts#assembleCatalog"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21444",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21444&request_locale=ja"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredPassages.test.ts",
+          "title": "[C87.21444.Facts] retains the verified printed facts of 創獄神ネルヴァ"
+        }
+      ],
+      "expected": "「創獄神ネルヴァ」は地属性、幻想魔族、分類は融合・効果です。レベル 10 で、ランクはありません。リンク数とリンクマーカーはありません。",
+      "cardName": "創獄神ネルヴァ",
+      "definitionItem": {
+        "konamiId": 21444,
+        "revision": "1",
+        "section": "fact",
+        "item": "Facts"
+      },
+      "baseline": {
+        "kind": "monster",
+        "monsterTypes": [
+          "fusion",
+          "effect"
+        ],
+        "race": "幻想魔族",
+        "attribute": "earth",
+        "level": 10
+      }
+    },
+    {
+      "id": "C87.21444.PrintedStats",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "public/data/cards.ja.json#21444",
+        "src/carddb/types.ts#CardData",
+        "src/core/state/cards.ts#CardAttributes"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21444",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21444&request_locale=ja"
+      ],
+      "tests": [],
+      "expected": "「創獄神ネルヴァ」の公式値は攻撃力 3300・守備力 3300です。該当する値を保持します。",
+      "cardName": "創獄神ネルヴァ",
+      "definitionItem": {
+        "konamiId": 21444,
+        "revision": "1",
+        "section": "fact",
+        "item": "PrintedStats"
+      },
+      "closingOwner": "T97",
+      "officialExcerpt": "攻撃力 3300・守備力 3300"
+    },
+    {
+      "id": "C87.9807.Facts",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/constellar.json#9807/attributes",
+        "public/data/cards.ja.json#9807",
+        "src/catalog/assembleCatalog.ts#assembleCatalog"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9807",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=9807&request_locale=ja"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredPassages.test.ts",
+          "title": "[C87.9807.Facts] retains the verified printed facts of セイクリッド・シェラタン"
+        }
+      ],
+      "expected": "「セイクリッド・シェラタン」は光属性、獣族、分類は効果です。レベル 3 で、ランクはありません。リンク数とリンクマーカーはありません。",
+      "cardName": "セイクリッド・シェラタン",
+      "definitionItem": {
+        "konamiId": 9807,
+        "revision": "1",
+        "section": "fact",
+        "item": "Facts"
+      },
+      "baseline": {
+        "kind": "monster",
+        "monsterTypes": [
+          "effect"
+        ],
+        "race": "獣族",
+        "attribute": "light",
+        "level": 3
+      }
+    },
+    {
+      "id": "C87.9807.PrintedStats",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "public/data/cards.ja.json#9807",
+        "src/carddb/types.ts#CardData",
+        "src/core/state/cards.ts#CardAttributes"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9807",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=9807&request_locale=ja"
+      ],
+      "tests": [],
+      "expected": "「セイクリッド・シェラタン」の公式値は攻撃力 700・守備力 1900です。該当する値を保持します。",
+      "cardName": "セイクリッド・シェラタン",
+      "definitionItem": {
+        "konamiId": 9807,
+        "revision": "1",
+        "section": "fact",
+        "item": "PrintedStats"
+      },
+      "closingOwner": "T97",
+      "officialExcerpt": "攻撃力 700・守備力 1900"
+    },
+    {
+      "id": "C87.12749.Facts",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/zoodiac.json#12749/attributes",
+        "public/data/cards.ja.json#12749",
+        "src/catalog/assembleCatalog.ts#assembleCatalog"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12749",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12749&request_locale=ja"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredPassages.test.ts",
+          "title": "[C87.12749.Facts] retains the verified printed facts of 十二獣モルモラット"
+        }
+      ],
+      "expected": "「十二獣モルモラット」は地属性、獣戦士族、分類は効果です。レベル 4 で、ランクはありません。リンク数とリンクマーカーはありません。",
+      "cardName": "十二獣モルモラット",
+      "definitionItem": {
+        "konamiId": 12749,
+        "revision": "1",
+        "section": "fact",
+        "item": "Facts"
+      },
+      "baseline": {
+        "kind": "monster",
+        "monsterTypes": [
+          "effect"
+        ],
+        "race": "獣戦士族",
+        "attribute": "earth",
+        "level": 4
+      }
+    },
+    {
+      "id": "C87.12749.PrintedStats",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "public/data/cards.ja.json#12749",
+        "src/carddb/types.ts#CardData",
+        "src/core/state/cards.ts#CardAttributes"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12749",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12749&request_locale=ja"
+      ],
+      "tests": [],
+      "expected": "「十二獣モルモラット」の公式値は攻撃力 0・守備力 0です。該当する値を保持します。",
+      "cardName": "十二獣モルモラット",
+      "definitionItem": {
+        "konamiId": 12749,
+        "revision": "1",
+        "section": "fact",
+        "item": "PrintedStats"
+      },
+      "closingOwner": "T97",
+      "officialExcerpt": "攻撃力 0・守備力 0"
+    },
+    {
+      "id": "C87.12789.Facts",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/zoodiac.json#12789/attributes",
+        "public/data/cards.ja.json#12789",
+        "src/catalog/assembleCatalog.ts#assembleCatalog"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12789",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12789&request_locale=ja"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredPassages.test.ts",
+          "title": "[C87.12789.Facts] retains the verified printed facts of 十二獣ワイルドボウ"
+        }
+      ],
+      "expected": "「十二獣ワイルドボウ」は地属性、獣戦士族、分類はエクシーズ・効果です。ランク 4 で、レベルはありません。リンク数とリンクマーカーはありません。",
+      "cardName": "十二獣ワイルドボウ",
+      "definitionItem": {
+        "konamiId": 12789,
+        "revision": "1",
+        "section": "fact",
+        "item": "Facts"
+      },
+      "baseline": {
+        "kind": "monster",
+        "monsterTypes": [
+          "xyz",
+          "effect"
+        ],
+        "race": "獣戦士族",
+        "attribute": "earth",
+        "rank": 4
+      }
+    },
+    {
+      "id": "C87.12789.PrintedStats",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "public/data/cards.ja.json#12789",
+        "src/carddb/types.ts#CardData",
+        "src/core/state/cards.ts#CardAttributes"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12789",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12789&request_locale=ja"
+      ],
+      "tests": [],
+      "expected": "「十二獣ワイルドボウ」の公式値は攻撃力 ?・守備力 ?です。該当する値を保持します。",
+      "cardName": "十二獣ワイルドボウ",
+      "definitionItem": {
+        "konamiId": 12789,
+        "revision": "1",
+        "section": "fact",
+        "item": "PrintedStats"
+      },
+      "closingOwner": "T97",
+      "officialExcerpt": "攻撃力 ?・守備力 ?"
+    },
+    {
+      "id": "C87.12786.Facts",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/zoodiac.json#12786/attributes",
+        "public/data/cards.ja.json#12786",
+        "src/catalog/assembleCatalog.ts#assembleCatalog"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12786",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12786&request_locale=ja"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredPassages.test.ts",
+          "title": "[C87.12786.Facts] retains the verified printed facts of 十二獣ブルホーン"
+        }
+      ],
+      "expected": "「十二獣ブルホーン」は地属性、獣戦士族、分類はエクシーズ・効果です。ランク 4 で、レベルはありません。リンク数とリンクマーカーはありません。",
+      "cardName": "十二獣ブルホーン",
+      "definitionItem": {
+        "konamiId": 12786,
+        "revision": "1",
+        "section": "fact",
+        "item": "Facts"
+      },
+      "baseline": {
+        "kind": "monster",
+        "monsterTypes": [
+          "xyz",
+          "effect"
+        ],
+        "race": "獣戦士族",
+        "attribute": "earth",
+        "rank": 4
+      }
+    },
+    {
+      "id": "C87.12786.PrintedStats",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "public/data/cards.ja.json#12786",
+        "src/carddb/types.ts#CardData",
+        "src/core/state/cards.ts#CardAttributes"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12786",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12786&request_locale=ja"
+      ],
+      "tests": [],
+      "expected": "「十二獣ブルホーン」の公式値は攻撃力 ?・守備力 ?です。該当する値を保持します。",
+      "cardName": "十二獣ブルホーン",
+      "definitionItem": {
+        "konamiId": 12786,
+        "revision": "1",
+        "section": "fact",
+        "item": "PrintedStats"
+      },
+      "closingOwner": "T97",
+      "officialExcerpt": "攻撃力 ?・守備力 ?"
+    },
+    {
+      "id": "C87.12753.Facts",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/zoodiac.json#12753/attributes",
+        "public/data/cards.ja.json#12753",
+        "src/catalog/assembleCatalog.ts#assembleCatalog"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12753",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12753&request_locale=ja"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredPassages.test.ts",
+          "title": "[C87.12753.Facts] retains the verified printed facts of 十二獣ラム"
+        }
+      ],
+      "expected": "「十二獣ラム」は地属性、獣戦士族、分類は効果です。レベル 4 で、ランクはありません。リンク数とリンクマーカーはありません。",
+      "cardName": "十二獣ラム",
+      "definitionItem": {
+        "konamiId": 12753,
+        "revision": "1",
+        "section": "fact",
+        "item": "Facts"
+      },
+      "baseline": {
+        "kind": "monster",
+        "monsterTypes": [
+          "effect"
+        ],
+        "race": "獣戦士族",
+        "attribute": "earth",
+        "level": 4
+      }
+    },
+    {
+      "id": "C87.12753.PrintedStats",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "public/data/cards.ja.json#12753",
+        "src/carddb/types.ts#CardData",
+        "src/core/state/cards.ts#CardAttributes"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12753",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12753&request_locale=ja"
+      ],
+      "tests": [],
+      "expected": "「十二獣ラム」の公式値は攻撃力 400・守備力 2000です。該当する値を保持します。",
+      "cardName": "十二獣ラム",
+      "definitionItem": {
+        "konamiId": 12753,
+        "revision": "1",
+        "section": "fact",
+        "item": "PrintedStats"
+      },
+      "closingOwner": "T97",
+      "officialExcerpt": "攻撃力 400・守備力 2000"
+    },
+    {
+      "id": "C87.21780.Facts",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/zoodiac.json#21780/attributes",
+        "public/data/cards.ja.json#21780",
+        "src/catalog/assembleCatalog.ts#assembleCatalog"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21780",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21780&request_locale=ja"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredPassages.test.ts",
+          "title": "[C87.21780.Facts] retains the verified printed facts of 絢嵐たるスエン"
+        }
+      ],
+      "expected": "「絢嵐たるスエン」は風属性、獣戦士族、分類は効果です。レベル 3 で、ランクはありません。リンク数とリンクマーカーはありません。",
+      "cardName": "絢嵐たるスエン",
+      "definitionItem": {
+        "konamiId": 21780,
+        "revision": "1",
+        "section": "fact",
+        "item": "Facts"
+      },
+      "baseline": {
+        "kind": "monster",
+        "monsterTypes": [
+          "effect"
+        ],
+        "race": "獣戦士族",
+        "attribute": "wind",
+        "level": 3
+      }
+    },
+    {
+      "id": "C87.21780.PrintedStats",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "public/data/cards.ja.json#21780",
+        "src/carddb/types.ts#CardData",
+        "src/core/state/cards.ts#CardAttributes"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21780",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21780&request_locale=ja"
+      ],
+      "tests": [],
+      "expected": "「絢嵐たるスエン」の公式値は攻撃力 1600・守備力 400です。該当する値を保持します。",
+      "cardName": "絢嵐たるスエン",
+      "definitionItem": {
+        "konamiId": 21780,
+        "revision": "1",
+        "section": "fact",
+        "item": "PrintedStats"
+      },
+      "closingOwner": "T97",
+      "officialExcerpt": "攻撃力 1600・守備力 400"
+    },
+    {
+      "id": "C87.12789.DirectAttack",
+      "kind": "card",
+      "scope": "unreachable",
+      "locations": [
+        "src/ui/route/moveFormState.ts#entryMethods",
+        "src/core/history/history.ts#LifecyclePoint"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12789",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12789&request_locale=ja"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredPassages.test.ts",
+          "title": "[C87.12789.DirectAttack] [C87.12789.BattleTrigger] keeps Wildbow’s battle passages out of Main Phase 1"
+        }
+      ],
+      "expected": "ワイルドボウ②は戦闘時の直接攻撃を許す永続効果です。",
+      "cardName": "十二獣ワイルドボウ",
+      "definitionItem": {
+        "konamiId": 12789,
+        "revision": "1",
+        "section": "passage",
+        "item": "DirectAttack"
+      },
+      "reason": "バトルフェイズ・攻撃宣言を入力できる経路はありません。",
+      "officialExcerpt": "『2:このカードは相手に直接攻撃できる』モンスター効果は永続効果です。"
+    },
+    {
+      "id": "C87.12789.BattleTrigger",
+      "kind": "card",
+      "scope": "unreachable",
+      "locations": [
+        "src/moves/effectCandidates.ts#listDraftEffects",
+        "src/core/history/responseBinding.ts#checkActivationTiming"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12789",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12789&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20110&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=7059&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=12462&request_locale=ja"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredPassages.test.ts",
+          "title": "[C87.12789.DirectAttack] [C87.12789.BattleTrigger] keeps Wildbow’s battle passages out of Main Phase 1"
+        }
+      ],
+      "expected": "Ｘ素材を１２個以上持つ自身が相手へ戦闘ダメージを与えたダメージ計算後の任意誘発です。相手の手札・場のいずれかにカードが必要で、墓地送りと守備表示化は非同時です。",
+      "cardName": "十二獣ワイルドボウ",
+      "definitionItem": {
+        "konamiId": 12789,
+        "revision": "1",
+        "section": "passage",
+        "item": "BattleTrigger"
+      },
+      "reason": "バトルフェイズと戦闘ダメージを記録する経路はありません。",
+      "officialExcerpt": "「十二獣ワイルドボウ」自身が相手に戦闘ダメージを与えたダメージ計算後に任意に発動"
+    },
+    {
+      "id": "C87.22520.RuleArchetype",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#22520/attributes/archetypes",
+        "src/core/judgment/checkSelector.ts#checkSelector"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22520",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22520&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24276&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24282&request_locale=ja"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredPassages.test.ts",
+          "title": "[C87.22520.RuleArchetype] retains Nerved's rule archetype in each printed zone under effect negation"
+        }
+      ],
+      "expected": "「獄神影獣－ネルヴェド」は効果の無効中も「アルトメギア」カードです。モンスターとして扱う場所では「アルトメギア」モンスターです。Ｐゾーンや魔法＆罠ゾーンでも「アルトメギア」カードです。",
+      "cardName": "獄神影獣－ネルヴェド",
+      "definitionItem": {
+        "konamiId": 22520,
+        "revision": "1",
+        "section": "passage",
+        "item": "RuleArchetype"
+      },
+      "officialExcerpt": "効果が無効化されている状況でも「アルトメギア」カードとして扱います。",
+      "crossReferences": [
+        "C86.21465.declare-and-search.r3.clause:declare",
+        "B01"
+      ]
+    },
+    {
+      "id": "C87.22520.RenamedArchetype",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "src/core/state/cardProperties.ts#readCardProperties",
+        "data/catalog/artmage.json#22520/attributes/archetypes"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22520",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22520&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=19063&request_locale=ja"
+      ],
+      "tests": [],
+      "expected": "「ヒーロー・マスク」で「Ｅ・ＨＥＲＯ ネオス」として扱う間は「アルトメギア」カードとして数えず、適用終了後は元に戻します。",
+      "cardName": "獄神影獣－ネルヴェド",
+      "definitionItem": {
+        "konamiId": 22520,
+        "revision": "1",
+        "section": "passage",
+        "item": "RenamedArchetype"
+      },
+      "closingOwner": "T103",
+      "officialExcerpt": "「Ｅ・ＨＥＲＯ ネオス」としてのみ扱われます。"
+    },
+    {
+      "id": "C87.21444.FusionMaterials",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "test/rulesLedger/authoredPassages.json#21444",
+        "src/moves/procedureDraft.ts#walkProcedure",
+        "src/core/operations/applySummon.ts#applySummon"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21444",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21444&request_locale=ja"
+      ],
+      "tests": [],
+      "expected": "通常の融合手順は「アルトメギア」モンスターの別個体をちょうど３体要求します。ネルヴェド①の融合召喚扱いの特殊召喚は素材を選ぶ手順と区別します。",
+      "cardName": "創獄神ネルヴァ",
+      "definitionItem": {
+        "konamiId": 21444,
+        "revision": "1",
+        "section": "passage",
+        "item": "FusionMaterials"
+      },
+      "closingOwner": "T101",
+      "officialExcerpt": "「アルトメギア」モンスター×３",
+      "crossReferences": [
+        "C86.21423.fusion-summon.r2",
+        "C86.22520.destroy-and-summon-nerva.r1"
+      ]
+    },
+    {
+      "id": "C87.21444.SummonLimit",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "test/rulesLedger/authoredPassages.json#21444",
+        "src/moves/procedureDraft.ts#walkProcedure",
+        "src/core/operations/applySummon.ts#applySummon"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21444",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21444&request_locale=ja"
+      ],
+      "tests": [],
+      "expected": "「創獄神ネルヴァ」の特殊召喚成功は方法をまたいで同名１ターンに１度です。１体目の成功後の２体目は「条件を満たさない」です。",
+      "cardName": "創獄神ネルヴァ",
+      "definitionItem": {
+        "konamiId": 21444,
+        "revision": "1",
+        "section": "passage",
+        "item": "SummonLimit"
+      },
+      "closingOwner": "T101",
+      "officialExcerpt": "自分は「創獄神ネルヴァ」を１ターンに１度しか特殊召喚できない。",
+      "crossReferences": [
+        "C86.22520.destroy-and-summon-nerva.r1.clause:summon-nerva"
+      ]
+    },
+    {
+      "id": "C87.21444.ExtraMethods",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "test/rulesLedger/authoredPassages.json#21444",
+        "src/moves/procedureDraft.ts#walkProcedure",
+        "src/core/operations/applySummon.ts#applySummon"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21444",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21444&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=22839&request_locale=ja"
+      ],
+      "tests": [],
+      "expected": "ネルヴァは融合召喚または固有の手順でのみＥＸから出せます。いずれかの正規手順で出した後に墓地・表側除外にある場合は他の効果でも特殊召喚できます。未正規の個体は蘇生できません。",
+      "cardName": "創獄神ネルヴァ",
+      "definitionItem": {
+        "konamiId": 21444,
+        "revision": "1",
+        "section": "passage",
+        "item": "ExtraMethods"
+      },
+      "closingOwner": "T101",
+      "officialExcerpt": "エクストラデッキからの特殊召喚がこれらの方法に限られます。",
+      "crossReferences": [
+        "B15",
+        "C86.22138.fusion-materials.r1.condition:1"
+      ]
+    },
+    {
+      "id": "C87.21444.TributeProcedure",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "test/rulesLedger/authoredPassages.json#21444",
+        "src/moves/procedureDraft.ts#walkProcedure",
+        "src/core/operations/applySummon.ts#applySummon"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21444",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21444&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=22839&request_locale=ja"
+      ],
+      "tests": [],
+      "expected": "自分のモンスターゾーンの種族の異なる３体を融合素材としてリリースし、ネルヴァをＥＸから守備表示で出す正規手順です。裏側も使えます。融合召喚・チェーンを作る発動として扱いません。『融合召喚の素材にできない』だけなら使用可能で、『融合素材にできない』または『リリースできない』は不可です。",
+      "cardName": "創獄神ネルヴァ",
+      "definitionItem": {
+        "konamiId": 21444,
+        "revision": "1",
+        "section": "passage",
+        "item": "TributeProcedure"
+      },
+      "closingOwner": "T101",
+      "officialExcerpt": "『●』の方法による特殊召喚は融合召喚ではありません。ただし、この手順に使用するモンスターは融合素材としてリリースします。"
+    },
+    {
+      "id": "C87.21444.DestroyProtection",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "test/rulesLedger/authoredPassages.json#21444",
+        "src/core/operations/fieldEntry.ts#getEntryClauses",
+        "src/core/history/applyClauses.ts#applyClauses"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21444",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21444&request_locale=ja"
+      ],
+      "tests": [],
+      "expected": "ネルヴァ①はモンスターゾーンで表側表示の間、どちらかのフィールドゾーンにカードがあれば効果破壊を防ぎます。どちらも空ならこの効果による保護はありません。",
+      "cardName": "創獄神ネルヴァ",
+      "definitionItem": {
+        "konamiId": 21444,
+        "revision": "1",
+        "section": "passage",
+        "item": "DestroyProtection"
+      },
+      "closingOwner": "T103",
+      "officialExcerpt": "フィールドゾーンにカードが存在する限り、このカードは効果では破壊されない。"
+    },
+    {
+      "id": "C87.21444.EffectReplacement",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "test/rulesLedger/authoredPassages.json#21444",
+        "src/moves/effectCandidates.ts#listDraftEffects",
+        "src/core/history/bindingReferences.ts#checkBindingReferences"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21444",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21444&request_locale=ja"
+      ],
+      "tests": [],
+      "expected": "自分の「アルトメギア」モンスターの発動に相手が応答しなかったときにネルヴァ②を直接チェーンでき、そのリンクの効果を相手フィールドの全カードの破壊に変更します。解決時の相手フィールドが空でも変更は行われます。",
+      "cardName": "創獄神ネルヴァ",
+      "definitionItem": {
+        "konamiId": 21444,
+        "revision": "1",
+        "section": "passage",
+        "item": "EffectReplacement"
+      },
+      "closingOwner": "T107",
+      "officialExcerpt": "この効果の処理時に相手フィールドにカードが存在しない場合でも、この効果は適用され"
+    },
+    {
+      "id": "C87.12789.RegularXyz",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "test/rulesLedger/authoredPassages.json#12789",
+        "src/moves/procedureDraft.ts#walkProcedure",
+        "src/core/operations/applySummon.ts#applySummon"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12789",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12789&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20001&request_locale=ja"
+      ],
+      "tests": [],
+      "expected": "「十二獣ワイルドボウ」には正規の通常手順と重ねる代替手順があります。通常手順は表側レベル４の別個体ちょうど5体を使用します。",
+      "cardName": "十二獣ワイルドボウ",
+      "definitionItem": {
+        "konamiId": 12789,
+        "revision": "1",
+        "section": "passage",
+        "item": "RegularXyz"
+      },
+      "closingOwner": "T98",
+      "officialExcerpt": "レベル４モンスター×５",
+      "crossReferences": [
+        "B11.Count",
+        "B11.Level",
+        "C86.12789.overlay-procedure.r2"
+      ]
+    },
+    {
+      "id": "C87.12789.MaterialStats",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "test/rulesLedger/authoredPassages.json#12789",
+        "src/core/operations/fieldEntry.ts#getEntryClauses",
+        "src/core/history/applyClauses.ts#applyClauses"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12789",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12789&request_locale=ja"
+      ],
+      "tests": [],
+      "expected": "「十二獣ワイルドボウ」①は表側のモンスターゾーンで、自身の「十二獣」モンスター素材の元々の攻撃力と守備力をそれぞれ合算します。素材の追加・離脱や効果無効で値は変わります。",
+      "cardName": "十二獣ワイルドボウ",
+      "definitionItem": {
+        "konamiId": 12789,
+        "revision": "1",
+        "section": "passage",
+        "item": "MaterialStats"
+      },
+      "closingOwner": "T103",
+      "officialExcerpt": "それらの「十二獣」と名のついたモンスターの攻撃力・守備力は、それぞれの数値の合計分アップします。",
+      "crossReferences": [
+        "C87.12789.PrintedStats"
+      ]
+    },
+    {
+      "id": "C87.12786.RegularXyz",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "test/rulesLedger/authoredPassages.json#12786",
+        "src/moves/procedureDraft.ts#walkProcedure",
+        "src/core/operations/applySummon.ts#applySummon"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12786",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12786&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20001&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20002&request_locale=ja"
+      ],
+      "tests": [],
+      "expected": "「十二獣ブルホーン」には正規の通常手順と重ねる代替手順があります。通常手順は表側レベル４の別個体ちょうど2体を使用します。",
+      "cardName": "十二獣ブルホーン",
+      "definitionItem": {
+        "konamiId": 12786,
+        "revision": "1",
+        "section": "passage",
+        "item": "RegularXyz"
+      },
+      "closingOwner": "T98",
+      "officialExcerpt": "レベル４モンスター×２",
+      "crossReferences": [
+        "B11.Count",
+        "B11.Level",
+        "C86.12786.overlay-procedure.r2"
+      ]
+    },
+    {
+      "id": "C87.12786.MaterialStats",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "test/rulesLedger/authoredPassages.json#12786",
+        "src/core/operations/fieldEntry.ts#getEntryClauses",
+        "src/core/history/applyClauses.ts#applyClauses"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12786",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12786&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20033&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12774",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12753"
+      ],
+      "tests": [],
+      "expected": "「十二獣ブルホーン」①は表側のモンスターゾーンで、自身の「十二獣」モンスター素材の元々の攻撃力と守備力をそれぞれ合算します。素材の追加・離脱や効果無効で値は変わります。Ｑ＆Ａ 20033 の盤面では、ラビーナが唯一の素材なら②の発動宣言時の攻撃力・守備力は 800 です。コストでラビーナを取り除いた後は攻撃力が 0 になりますが、ブレイブアイズ・ペンデュラム・ドラゴンによって発動した②は無効化されません。アレキサンドライドラゴンだけを素材に持つ対照は、印刷攻撃力「?」に①の加算がないため発動宣言時の攻撃力が 0 です。その場合はブレイブアイズ・ペンデュラム・ドラゴン②で発動したブルホーン②の効果が無効化されます。",
+      "cardName": "十二獣ブルホーン",
+      "definitionItem": {
+        "konamiId": 12786,
+        "revision": "1",
+        "section": "passage",
+        "item": "MaterialStats"
+      },
+      "closingOwner": "T103",
+      "officialExcerpt": "このカードがエクシーズ素材としている「十二獣」モンスターカードに記載されている数値の合計分アップします。",
+      "crossReferences": [
+        "C87.12786.PrintedStats"
+      ]
+    },
+    {
+      "id": "C87.12753.Revive",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "test/rulesLedger/authoredPassages.json#12753",
+        "src/moves/effectCandidates.ts#listDraftEffects",
+        "src/core/history/bindingReferences.ts#checkBindingReferences"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12753",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12753&request_locale=ja"
+      ],
+      "tests": [],
+      "expected": "ラム①は戦闘・効果で破壊され最初に墓地または表側除外に置かれた場合に、同名以外の自分墓地の「十二獣」モンスター１体を対象に取って特殊召喚する任意の誘発効果です。",
+      "cardName": "十二獣ラム",
+      "definitionItem": {
+        "konamiId": 12753,
+        "revision": "1",
+        "section": "passage",
+        "item": "Revive"
+      },
+      "closingOwner": "T107",
+      "officialExcerpt": "破壊され、最初に送られたところで発動できます。"
+    },
+    {
+      "id": "C87.12753.MaterialGrant",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "test/rulesLedger/authoredPassages.json#12753",
+        "src/core/history/checkSource.ts#checkGrantSource",
+        "src/moves/effectCandidates.ts#listDraftEffects",
+        "src/core/history/bindingReferences.ts#checkBindingReferences"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12753",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12753&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12806",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12788",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=10407",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9575",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=8675",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=16363&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20000&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24111&request_locale=ja"
+      ],
+      "tests": [],
+      "expected": "ラムを素材に持つ元々の種族が獣戦士族のＸモンスターは『●』を得ます。Ｘ召喚時の素材か後から付けた素材かを問いません。素材が無効化されていた場合も得ます。付与元が離れた後は新たに発動できません。",
+      "cardName": "十二獣ラム",
+      "definitionItem": {
+        "konamiId": 12753,
+        "revision": "1",
+        "section": "passage",
+        "item": "MaterialGrant"
+      },
+      "closingOwner": "T103",
+      "officialExcerpt": "『このカードを素材として持っている、元々の種族が獣戦士族のXモンスターは以下の効果を得る』そのものは効果として扱いません。",
+      "crossReferences": [
+        "C86.12749.granted-summon.r2"
+      ]
+    },
+    {
+      "id": "C87.12753.TrapNegation",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "test/rulesLedger/authoredPassages.json#12753",
+        "src/moves/effectCandidates.ts#listDraftEffects",
+        "src/core/history/bindingReferences.ts#checkBindingReferences"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12753",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12753&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20118&request_locale=ja"
+      ],
+      "tests": [],
+      "expected": "ラムから得た『●』は宿主Ｘを対象とする相手の罠カードの発動か罠効果の発動に直接チェーンし、宿主の素材１つを取り除いてその発動を無効にします。同一チェーンでも各発動が適格なら複数回発動できます。",
+      "cardName": "十二獣ラム",
+      "definitionItem": {
+        "konamiId": 12753,
+        "revision": "1",
+        "section": "passage",
+        "item": "TrapNegation"
+      },
+      "closingOwner": "T107",
+      "officialExcerpt": "同一チェーン上で複数回発動できます。"
+    },
+    {
+      "id": "C87.21780.SummonLimit",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "test/rulesLedger/authoredPassages.json#21780",
+        "src/core/history/usageRules.ts#getTransitions",
+        "src/moves/procedureDraft.ts#walkProcedure",
+        "src/core/operations/applySummon.ts#applySummon"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21780",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21780&request_locale=ja"
+      ],
+      "tests": [],
+      "expected": "スエン①による同名の手順はターンに成功１回です。無効にされた試行は回数を消費しません。",
+      "cardName": "絢嵐たるスエン",
+      "definitionItem": {
+        "konamiId": 21780,
+        "revision": "1",
+        "section": "passage",
+        "item": "SummonLimit"
+      },
+      "closingOwner": "T101",
+      "officialExcerpt": "この方法による特殊召喚が無効になった場合、このターンもう一度この方法で特殊召喚できます。",
+      "crossReferences": [
+        "B33"
+      ]
+    },
+    {
+      "id": "C87.21780.HandProcedure",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "test/rulesLedger/authoredPassages.json#21780",
+        "src/moves/procedureDraft.ts#walkProcedure",
+        "src/core/operations/applySummon.ts#applySummon"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21780",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21780&request_locale=ja"
+      ],
+      "tests": [],
+      "expected": "自分の墓地に「サイクロン」があるか、相手フィールドに魔法・罠がない場合に、スエンを手札からチェーンなしで特殊召喚できます。両方満たさなければ「条件を満たさない」です。",
+      "cardName": "絢嵐たるスエン",
+      "definitionItem": {
+        "konamiId": 21780,
+        "revision": "1",
+        "section": "passage",
+        "item": "HandProcedure"
+      },
+      "closingOwner": "T101",
+      "officialExcerpt": "この効果によって特殊召喚を行う際に、チェーンブロックは作られません。"
+    },
+    {
+      "id": "C87.21780.Search",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "test/rulesLedger/authoredPassages.json#21780",
+        "src/moves/effectCandidates.ts#listDraftEffects",
+        "src/core/history/bindingReferences.ts#checkBindingReferences"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21780",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21780&request_locale=ja"
+      ],
+      "tests": [],
+      "expected": "召喚・特殊召喚に成功したスエン②は、自分のデッキから「絢嵐」魔法・罠または「サイクロン」を１枚加える任意誘発です。同名②の使用は１ターンに１度です。",
+      "cardName": "絢嵐たるスエン",
+      "definitionItem": {
+        "konamiId": 21780,
+        "revision": "1",
+        "section": "passage",
+        "item": "Search"
+      },
+      "closingOwner": "T107",
+      "officialExcerpt": "デッキから「絢嵐」魔法・罠カードか「サイクロン」１枚を手札に加える。"
+    },
+    {
+      "id": "C87.21419.on-summon.r2.Replay",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#21419/previousEffects/on-summon@2",
+        "src/core/history/applyNode.ts#applyNode",
+        "src/core/history/bindingReferences.ts#checkBindingReferences"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21419"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredHistoricalReplay.test.ts",
+          "title": "[C87.21419.on-summon.r2.Replay] decodes and replays the pinned revision"
+        }
+      ],
+      "expected": "保存した発動で on-summon@2 を照合して再生します。この版がなければ definition-missing になります。",
+      "cardName": "無垢なる者 メディウス",
+      "definitionItem": {
+        "konamiId": 21419,
+        "effectKey": "on-summon",
+        "revision": "2",
+        "domain": "monster",
+        "section": "historical",
+        "item": "replay"
+      }
+    },
+    {
+      "id": "C87.21423.fusion-only-from-extra.r1.Replay",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#21423/previousEffects/fusion-only-from-extra@1",
+        "src/core/history/applyNode.ts#applyNode",
+        "src/core/history/bindFieldEntries.ts#bindFieldEntries"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21423"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredHistoricalReplay.test.ts",
+          "title": "[C87.21423.fusion-only-from-extra.r1.Replay] decodes and replays the pinned revision"
+        }
+      ],
+      "expected": "保存した登場時の参照から fusion-only-from-extra@1 を照合して再生します。この版がなければ definition-missing になります。",
+      "cardName": "アルトメギアの獄神獣",
+      "definitionItem": {
+        "konamiId": 21423,
+        "effectKey": "fusion-only-from-extra",
+        "revision": "1",
+        "domain": "monster",
+        "section": "historical",
+        "item": "replay"
+      }
+    },
+    {
+      "id": "C87.21423.search-spell-trap.r1.Replay",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#21423/previousEffects/search-spell-trap@1",
+        "src/core/history/applyNode.ts#applyNode",
+        "src/core/history/bindingReferences.ts#checkBindingReferences"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21423"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredHistoricalReplay.test.ts",
+          "title": "[C87.21423.search-spell-trap.r1.Replay] decodes and replays the pinned revision"
+        }
+      ],
+      "expected": "保存した発動で search-spell-trap@1 を照合して再生します。この版がなければ definition-missing になります。",
+      "cardName": "アルトメギアの獄神獣",
+      "definitionItem": {
+        "konamiId": 21423,
+        "effectKey": "search-spell-trap",
+        "revision": "1",
+        "domain": "monster",
+        "section": "historical",
+        "item": "replay"
+      }
+    },
+    {
+      "id": "C87.21423.fusion-summon.r1.Replay",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#21423/previousEffects/fusion-summon@1",
+        "src/core/history/applyNode.ts#applyNode",
+        "src/core/history/bindingReferences.ts#checkBindingReferences"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21423"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredHistoricalReplay.test.ts",
+          "title": "[C87.21423.fusion-summon.r1.Replay] decodes and replays the pinned revision"
+        }
+      ],
+      "expected": "保存した発動で fusion-summon@1 を照合して再生します。この版がなければ definition-missing になります。",
+      "cardName": "アルトメギアの獄神獣",
+      "definitionItem": {
+        "konamiId": 21423,
+        "effectKey": "fusion-summon",
+        "revision": "1",
+        "domain": "monster",
+        "section": "historical",
+        "item": "replay"
+      }
+    },
+    {
+      "id": "C87.21423.fusion-summon-open.r1.Replay",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#21423/previousEffects/fusion-summon-open@1",
+        "src/core/history/applyNode.ts#applyNode",
+        "src/core/history/bindingReferences.ts#checkBindingReferences"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21423"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredHistoricalReplay.test.ts",
+          "title": "[C87.21423.fusion-summon-open.r1.Replay] decodes and replays the pinned revision"
+        }
+      ],
+      "expected": "保存した発動で fusion-summon-open@1 を照合して再生します。この版がなければ definition-missing になります。",
+      "cardName": "アルトメギアの獄神獣",
+      "definitionItem": {
+        "konamiId": 21423,
+        "effectKey": "fusion-summon-open",
+        "revision": "1",
+        "domain": "monster",
+        "section": "historical",
+        "item": "replay"
+      }
+    },
+    {
+      "id": "C87.21443.recruit-medius.r1.Replay",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#21443/previousEffects/recruit-medius@1",
+        "src/core/history/applyNode.ts#applyNode",
+        "src/core/history/bindingReferences.ts#checkBindingReferences"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21443"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredHistoricalReplay.test.ts",
+          "title": "[C87.21443.recruit-medius.r1.Replay] decodes and replays the pinned revision"
+        }
+      ],
+      "expected": "保存した発動で recruit-medius@1 を照合して再生します。この版がなければ definition-missing になります。",
+      "cardName": "神芸獄徒 ディアクトロス",
+      "definitionItem": {
+        "konamiId": 21443,
+        "effectKey": "recruit-medius",
+        "revision": "1",
+        "domain": "monster",
+        "section": "historical",
+        "item": "replay"
+      }
+    },
+    {
+      "id": "C87.21465.additional-normal-summon.r1.Replay",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#21465/previousEffects/additional-normal-summon@1",
+        "src/core/history/applyNode.ts#applyNode",
+        "src/core/history/bindFieldEntries.ts#bindFieldEntries"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21465"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredHistoricalReplay.test.ts",
+          "title": "[C87.21465.additional-normal-summon.r1.Replay] decodes and replays the pinned revision"
+        }
+      ],
+      "expected": "保存した登場時の参照から additional-normal-summon@1 を照合して再生します。この版がなければ definition-missing になります。",
+      "cardName": "神芸学都アルトメギア",
+      "definitionItem": {
+        "konamiId": 21465,
+        "effectKey": "additional-normal-summon",
+        "revision": "1",
+        "domain": "spellTrap",
+        "section": "historical",
+        "item": "replay"
+      }
+    },
+    {
+      "id": "C87.21465.declare-and-search.r2.Replay",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#21465/previousEffects/declare-and-search@2",
+        "src/core/history/applyNode.ts#applyNode",
+        "src/core/history/bindingReferences.ts#checkBindingReferences"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21465"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredHistoricalReplay.test.ts",
+          "title": "[C87.21465.declare-and-search.r2.Replay] decodes and replays the pinned revision"
+        }
+      ],
+      "expected": "保存した発動で declare-and-search@2 を照合して再生します。この版がなければ definition-missing になります。",
+      "cardName": "神芸学都アルトメギア",
+      "definitionItem": {
+        "konamiId": 21465,
+        "effectKey": "declare-and-search",
+        "revision": "2",
+        "domain": "spellTrap",
+        "section": "historical",
+        "item": "replay"
+      }
+    },
+    {
+      "id": "C87.21465.declare-and-search.r1.Replay",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#21465/previousEffects/declare-and-search@1",
+        "src/core/history/applyNode.ts#applyNode",
+        "src/core/history/bindingReferences.ts#checkBindingReferences"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21465"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredHistoricalReplay.test.ts",
+          "title": "[C87.21465.declare-and-search.r1.Replay] decodes and replays the pinned revision"
+        }
+      ],
+      "expected": "保存した発動で declare-and-search@1 を照合して再生します。この版がなければ definition-missing になります。",
+      "cardName": "神芸学都アルトメギア",
+      "definitionItem": {
+        "konamiId": 21465,
+        "effectKey": "declare-and-search",
+        "revision": "1",
+        "domain": "spellTrap",
+        "section": "historical",
+        "item": "replay"
+      }
+    },
+    {
+      "id": "C87.21469.place-or-search.r2.Replay",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#21469/previousEffects/place-or-search@2",
+        "src/core/history/applyNode.ts#applyNode",
+        "src/core/history/bindingReferences.ts#checkBindingReferences"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21469"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredHistoricalReplay.test.ts",
+          "title": "[C87.21469.place-or-search.r2.Replay] decodes and replays the pinned revision"
+        }
+      ],
+      "expected": "保存した発動で place-or-search@2 を照合して再生します。この版がなければ definition-missing になります。",
+      "cardName": "アルトメギア・バーニッシュ－改変－",
+      "definitionItem": {
+        "konamiId": 21469,
+        "effectKey": "place-or-search",
+        "revision": "2",
+        "domain": "spellTrap",
+        "section": "historical",
+        "item": "replay"
+      }
+    },
+    {
+      "id": "C87.21469.place-or-search.r1.Replay",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#21469/previousEffects/place-or-search@1",
+        "src/core/history/applyNode.ts#applyNode",
+        "src/core/history/bindingReferences.ts#checkBindingReferences"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21469"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredHistoricalReplay.test.ts",
+          "title": "[C87.21469.place-or-search.r1.Replay] decodes and replays the pinned revision"
+        }
+      ],
+      "expected": "保存した発動で place-or-search@1 を照合して再生します。この版がなければ definition-missing になります。",
+      "cardName": "アルトメギア・バーニッシュ－改変－",
+      "definitionItem": {
+        "konamiId": 21469,
+        "effectKey": "place-or-search",
+        "revision": "1",
+        "domain": "spellTrap",
+        "section": "historical",
+        "item": "replay"
+      }
+    },
+    {
+      "id": "C87.21421.summon-and-set.r3.Replay",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#21421/previousEffects/summon-and-set@3",
+        "src/core/history/applyNode.ts#applyNode",
+        "src/core/history/bindingReferences.ts#checkBindingReferences"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21421"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredHistoricalReplay.test.ts",
+          "title": "[C87.21421.summon-and-set.r3.Replay] decodes and replays the pinned revision"
+        }
+      ],
+      "expected": "保存した発動で summon-and-set@3 を照合して再生します。この版がなければ definition-missing になります。",
+      "cardName": "神芸学徒 グラフレア",
+      "definitionItem": {
+        "konamiId": 21421,
+        "effectKey": "summon-and-set",
+        "revision": "3",
+        "domain": "monster",
+        "section": "historical",
+        "item": "replay"
+      }
+    },
+    {
+      "id": "C87.21421.battle-protection.r1.Replay",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#21421/previousEffects/battle-protection@1",
+        "src/core/history/applyNode.ts#applyNode",
+        "src/core/history/bindFieldEntries.ts#bindFieldEntries"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21421"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredHistoricalReplay.test.ts",
+          "title": "[C87.21421.battle-protection.r1.Replay] decodes and replays the pinned revision"
+        }
+      ],
+      "expected": "保存した登場時の参照から battle-protection@1 を照合して再生します。この版がなければ definition-missing になります。",
+      "cardName": "神芸学徒 グラフレア",
+      "definitionItem": {
+        "konamiId": 21421,
+        "effectKey": "battle-protection",
+        "revision": "1",
+        "domain": "monster",
+        "section": "historical",
+        "item": "replay"
+      }
+    },
+    {
+      "id": "C87.21421.summon-and-set.r1.Replay",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#21421/previousEffects/summon-and-set@1",
+        "src/core/history/applyNode.ts#applyNode",
+        "src/core/history/bindingReferences.ts#checkBindingReferences"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21421"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredHistoricalReplay.test.ts",
+          "title": "[C87.21421.summon-and-set.r1.Replay] decodes and replays the pinned revision"
+        }
+      ],
+      "expected": "保存した発動で summon-and-set@1 を照合して再生します。この版がなければ definition-missing になります。",
+      "cardName": "神芸学徒 グラフレア",
+      "definitionItem": {
+        "konamiId": 21421,
+        "effectKey": "summon-and-set",
+        "revision": "1",
+        "domain": "monster",
+        "section": "historical",
+        "item": "replay"
+      }
+    },
+    {
+      "id": "C87.21421.summon-and-set.r2.Replay",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#21421/previousEffects/summon-and-set@2",
+        "src/core/history/applyNode.ts#applyNode",
+        "src/core/history/bindingReferences.ts#checkBindingReferences"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21421"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredHistoricalReplay.test.ts",
+          "title": "[C87.21421.summon-and-set.r2.Replay] decodes and replays the pinned revision"
+        }
+      ],
+      "expected": "保存した発動で summon-and-set@2 を照合して再生します。この版がなければ definition-missing になります。",
+      "cardName": "神芸学徒 グラフレア",
+      "definitionItem": {
+        "konamiId": 21421,
+        "effectKey": "summon-and-set",
+        "revision": "2",
+        "domain": "monster",
+        "section": "historical",
+        "item": "replay"
+      }
+    },
+    {
+      "id": "C87.21422.prevent-battle-damage.r1.Replay",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#21422/previousEffects/prevent-battle-damage@1",
+        "src/core/history/applyNode.ts#applyNode",
+        "src/core/history/bindFieldEntries.ts#bindFieldEntries"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21422"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredHistoricalReplay.test.ts",
+          "title": "[C87.21422.prevent-battle-damage.r1.Replay] decodes and replays the pinned revision"
+        }
+      ],
+      "expected": "保存した登場時の参照から prevent-battle-damage@1 を照合して再生します。この版がなければ definition-missing になります。",
+      "cardName": "神芸学徒 リテラ",
+      "definitionItem": {
+        "konamiId": 21422,
+        "effectKey": "prevent-battle-damage",
+        "revision": "1",
+        "domain": "monster",
+        "section": "historical",
+        "item": "replay"
+      }
+    },
+    {
+      "id": "C87.21420.target-protection.r1.Replay",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#21420/previousEffects/target-protection@1",
+        "src/core/history/applyNode.ts#applyNode",
+        "src/core/history/bindFieldEntries.ts#bindFieldEntries"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21420"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredHistoricalReplay.test.ts",
+          "title": "[C87.21420.target-protection.r1.Replay] decodes and replays the pinned revision"
+        }
+      ],
+      "expected": "保存した登場時の参照から target-protection@1 を照合して再生します。この版がなければ definition-missing になります。",
+      "cardName": "神芸学徒 ファインメルト",
+      "definitionItem": {
+        "konamiId": 21420,
+        "effectKey": "target-protection",
+        "revision": "1",
+        "domain": "monster",
+        "section": "historical",
+        "item": "replay"
+      }
+    },
+    {
+      "id": "C87.21486.recruit-and-protect.r1.Replay",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#21486/previousEffects/recruit-and-protect@1",
+        "src/core/history/applyNode.ts#applyNode",
+        "src/core/history/bindingReferences.ts#checkBindingReferences"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21486"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredHistoricalReplay.test.ts",
+          "title": "[C87.21486.recruit-and-protect.r1.Replay] decodes and replays the pinned revision"
+        }
+      ],
+      "expected": "保存した発動で recruit-and-protect@1 を照合して再生します。この版がなければ definition-missing になります。",
+      "cardName": "アルトメギア・メセナ－覚醒－",
+      "definitionItem": {
+        "konamiId": 21486,
+        "effectKey": "recruit-and-protect",
+        "revision": "1",
+        "domain": "spellTrap",
+        "section": "historical",
+        "item": "replay"
+      }
+    },
+    {
+      "id": "C87.22520.recruit-from-deck-or-extra.r1.Replay",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#22520/previousEffects/recruit-from-deck-or-extra@1",
+        "src/core/history/applyNode.ts#applyNode",
+        "src/core/history/bindingReferences.ts#checkBindingReferences"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22520"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredHistoricalReplay.test.ts",
+          "title": "[C87.22520.recruit-from-deck-or-extra.r1.Replay] decodes and replays the pinned revision"
+        }
+      ],
+      "expected": "保存した発動で recruit-from-deck-or-extra@1 を照合して再生します。この版がなければ definition-missing になります。",
+      "cardName": "獄神影獣－ネルヴェド",
+      "definitionItem": {
+        "konamiId": 22520,
+        "effectKey": "recruit-from-deck-or-extra",
+        "revision": "1",
+        "domain": "monster",
+        "section": "historical",
+        "item": "replay"
+      }
+    },
+    {
+      "id": "C87.22138.set-spell-trap.r2.Replay",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#22138/previousEffects/set-spell-trap@2",
+        "src/core/history/applyNode.ts#applyNode",
+        "src/core/history/bindingReferences.ts#checkBindingReferences"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22138"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredHistoricalReplay.test.ts",
+          "title": "[C87.22138.set-spell-trap.r2.Replay] decodes and replays the pinned revision"
+        }
+      ],
+      "expected": "保存した発動で set-spell-trap@2 を照合して再生します。この版がなければ definition-missing になります。",
+      "cardName": "神芸なる知恵の乙女",
+      "definitionItem": {
+        "konamiId": 22138,
+        "effectKey": "set-spell-trap",
+        "revision": "2",
+        "domain": "monster",
+        "section": "historical",
+        "item": "replay"
+      }
+    },
+    {
+      "id": "C87.22138.set-spell-trap.r1.Replay",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#22138/previousEffects/set-spell-trap@1",
+        "src/core/history/applyNode.ts#applyNode",
+        "src/core/history/bindingReferences.ts#checkBindingReferences"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22138"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredHistoricalReplay.test.ts",
+          "title": "[C87.22138.set-spell-trap.r1.Replay] decodes and replays the pinned revision"
+        }
+      ],
+      "expected": "保存した発動で set-spell-trap@1 を照合して再生します。この版がなければ definition-missing になります。",
+      "cardName": "神芸なる知恵の乙女",
+      "definitionItem": {
+        "konamiId": 22138,
+        "effectKey": "set-spell-trap",
+        "revision": "1",
+        "domain": "monster",
+        "section": "historical",
+        "item": "replay"
+      }
+    },
+    {
+      "id": "C87.12950.quick-response.r3.Replay",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#12950/previousEffects/quick-response@3",
+        "src/core/history/applyNode.ts#applyNode",
+        "src/core/history/bindingReferences.ts#checkBindingReferences"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12950"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredHistoricalReplay.test.ts",
+          "title": "[C87.12950.quick-response.r3.Replay] decodes and replays the pinned revision"
+        }
+      ],
+      "expected": "保存した発動で quick-response@3 を照合して再生します。この版がなければ definition-missing になります。",
+      "cardName": "灰流うらら",
+      "definitionItem": {
+        "konamiId": 12950,
+        "effectKey": "quick-response",
+        "revision": "3",
+        "domain": "monster",
+        "section": "historical",
+        "item": "replay"
+      }
+    },
+    {
+      "id": "C87.12950.quick-response.r2.Replay",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#12950/previousEffects/quick-response@2",
+        "src/core/history/applyNode.ts#applyNode",
+        "src/core/history/bindingReferences.ts#checkBindingReferences"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12950"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredHistoricalReplay.test.ts",
+          "title": "[C87.12950.quick-response.r2.Replay] decodes and replays the pinned revision"
+        }
+      ],
+      "expected": "保存した発動で quick-response@2 を照合して再生します。この版がなければ definition-missing になります。",
+      "cardName": "灰流うらら",
+      "definitionItem": {
+        "konamiId": 12950,
+        "effectKey": "quick-response",
+        "revision": "2",
+        "domain": "monster",
+        "section": "historical",
+        "item": "replay"
+      }
+    },
+    {
+      "id": "C87.13631.negate-monster.r3.Replay",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#13631/previousEffects/negate-monster@3",
+        "src/core/history/applyNode.ts#applyNode",
+        "src/core/history/bindingReferences.ts#checkBindingReferences"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=13631"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredHistoricalReplay.test.ts",
+          "title": "[C87.13631.negate-monster.r3.Replay] decodes and replays the pinned revision"
+        }
+      ],
+      "expected": "保存した発動で negate-monster@3 を照合して再生します。この版がなければ definition-missing になります。",
+      "cardName": "無限泡影",
+      "definitionItem": {
+        "konamiId": 13631,
+        "effectKey": "negate-monster",
+        "revision": "3",
+        "domain": "spellTrap",
+        "section": "historical",
+        "item": "replay"
+      }
+    },
+    {
+      "id": "C87.13631.negate-monster.r2.Replay",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#13631/previousEffects/negate-monster@2",
+        "src/core/history/applyNode.ts#applyNode",
+        "src/core/history/bindingReferences.ts#checkBindingReferences"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=13631"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredHistoricalReplay.test.ts",
+          "title": "[C87.13631.negate-monster.r2.Replay] decodes and replays the pinned revision"
+        }
+      ],
+      "expected": "保存した発動で negate-monster@2 を照合して再生します。この版がなければ definition-missing になります。",
+      "cardName": "無限泡影",
+      "definitionItem": {
+        "konamiId": 13631,
+        "effectKey": "negate-monster",
+        "revision": "2",
+        "domain": "spellTrap",
+        "section": "historical",
+        "item": "replay"
+      }
+    },
+    {
+      "id": "C87.13631.negate-monster.r1.Replay",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#13631/previousEffects/negate-monster@1",
+        "src/core/history/applyNode.ts#applyNode",
+        "src/core/history/bindingReferences.ts#checkBindingReferences"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=13631"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredHistoricalReplay.test.ts",
+          "title": "[C87.13631.negate-monster.r1.Replay] decodes and replays the pinned revision"
+        }
+      ],
+      "expected": "保存した発動で negate-monster@1 を照合して再生します。この版がなければ definition-missing になります。",
+      "cardName": "無限泡影",
+      "definitionItem": {
+        "konamiId": 13631,
+        "effectKey": "negate-monster",
+        "revision": "1",
+        "domain": "spellTrap",
+        "section": "historical",
+        "item": "replay"
+      }
+    },
+    {
+      "id": "C87.13631.negate-monster-open.r1.Replay",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#13631/previousEffects/negate-monster-open@1",
+        "src/core/history/applyNode.ts#applyNode",
+        "src/core/history/bindingReferences.ts#checkBindingReferences"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=13631"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredHistoricalReplay.test.ts",
+          "title": "[C87.13631.negate-monster-open.r1.Replay] decodes and replays the pinned revision"
+        }
+      ],
+      "expected": "保存した発動で negate-monster-open@1 を照合して再生します。この版がなければ definition-missing になります。",
+      "cardName": "無限泡影",
+      "definitionItem": {
+        "konamiId": 13631,
+        "effectKey": "negate-monster-open",
+        "revision": "1",
+        "domain": "spellTrap",
+        "section": "historical",
+        "item": "replay"
+      }
+    },
+    {
+      "id": "C87.11708.quick-response.r3.Replay",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#11708/previousEffects/quick-response@3",
+        "src/core/history/applyNode.ts#applyNode",
+        "src/core/history/bindingReferences.ts#checkBindingReferences"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=11708"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredHistoricalReplay.test.ts",
+          "title": "[C87.11708.quick-response.r3.Replay] decodes and replays the pinned revision"
+        }
+      ],
+      "expected": "保存した発動で quick-response@3 を照合して再生します。この版がなければ definition-missing になります。",
+      "cardName": "幽鬼うさぎ",
+      "definitionItem": {
+        "konamiId": 11708,
+        "effectKey": "quick-response",
+        "revision": "3",
+        "domain": "monster",
+        "section": "historical",
+        "item": "replay"
+      }
+    },
+    {
+      "id": "C87.11708.quick-response.r2.Replay",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#11708/previousEffects/quick-response@2",
+        "src/core/history/applyNode.ts#applyNode",
+        "src/core/history/bindingReferences.ts#checkBindingReferences"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=11708"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredHistoricalReplay.test.ts",
+          "title": "[C87.11708.quick-response.r2.Replay] decodes and replays the pinned revision"
+        }
+      ],
+      "expected": "保存した発動で quick-response@2 を照合して再生します。この版がなければ definition-missing になります。",
+      "cardName": "幽鬼うさぎ",
+      "definitionItem": {
+        "konamiId": 11708,
+        "effectKey": "quick-response",
+        "revision": "2",
+        "domain": "monster",
+        "section": "historical",
+        "item": "replay"
+      }
+    },
+    {
+      "id": "C87.22138.HandRelease",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#22138/discard-and-release@1/verify-tribute",
+        "src/moves/procedureDraft.ts#walkSpecialProcedure",
+        "src/core/history/applyNode.ts#applyNode"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22138",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22138&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24243&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=22839&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21420",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21421"
+      ],
+      "tests": [],
+      "cardName": "神芸なる知恵の乙女",
+      "definitionItem": {
+        "konamiId": 22138,
+        "effectKey": "discard-and-release",
+        "revision": "1",
+        "section": "procedure-ruling",
+        "item": "hand-release"
+      },
+      "closingOwner": "T101",
+      "officialExcerpt": {
+        "text": "自分の手札・フィールドのレベル７以上の「アルトメギア」モンスター１体をリリース",
+        "supplement": "『●』の方法で特殊召喚する際、自分のモンスターゾーンに存在する該当のモンスター1体をリリースします。",
+        "qa": "リリースするモンスターは融合素材として扱うためです。"
+      },
+      "expected": "レベル 7 以上の「アルトメギア」モンスター１体を手札または自分のモンスターゾーン（裏側表示を含む）から融合素材としてリリースできます。手札のレベル 7 のファインメルトを使う試行は「合法」、レベル 5 のグラフレアを使う試行は「条件を満たさない」です。",
+      "observed": "手札のファインメルトとレベル 5 のグラフレアは両経路とも墓地へのリリースと乙女の特殊召喚を記録し、procedure-not-evaluated（自動判定未対応）でした。",
+      "rulingDecision": {
+        "date": "2026-12-05",
+        "location": ".haori/decisions.md:238",
+        "quote": "手札からもできる"
+      }
+    },
+    {
+      "id": "C87.12786.OverlayRetry",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/zoodiac.json#12786/overlay-procedure@2",
+        "src/core/history/usageRules.ts#getTransitions",
+        "src/core/history/advanceLifecycle.ts#advanceLifecycle"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12786",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12786&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15005&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20001&request_locale=ja"
+      ],
+      "tests": [],
+      "cardName": "十二獣ブルホーン",
+      "definitionItem": {
+        "konamiId": 12786,
+        "effectKey": "overlay-procedure",
+        "revision": "2",
+        "section": "procedure-ruling",
+        "item": "negated-attempt"
+      },
+      "closingOwner": "T94",
+      "officialExcerpt": "この方法での特殊召喚が無効になった場合、このターンもう一度この方法でエクシーズ召喚できます。",
+      "expected": "１回目の重ねる召喚を無効にされた場合、適格な素材と同名の別個体が残っていれば同じターンに再試行できます。成功済みの同名の重ねる手順はそのターンに再使用できません。",
+      "observed": "現行の下書きと直接確定は同じ手で配置して consume し、成功後の afterProcedure を記録します。無効を受けた試行だけを作る入口はありません。"
+    },
+    {
+      "id": "C87.21465.AdditionalOrder",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#21465/additional-normal-summon@2",
+        "src/moves/procedureDraft.ts#walkProcedure",
+        "src/core/operations/applySummon.ts#applySummon"
+      ],
+      "tests": [],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21465",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21465&request_locale=ja"
+      ],
+      "expected": "どちらの順番も２手とも「合法」です。学都①を先に適用した試行はメディウスの召喚後も通常召喚が１回残り、ラムを召喚して初めて０回になります。学都①による召喚にチェーンは作りません。",
+      "officialExcerpt": "通常召喚とこの効果による召喚が両方行える場合、どちらから先に行っても構いません。",
+      "cardName": "神芸学都アルトメギア",
+      "definitionItem": {
+        "konamiId": 21465,
+        "effectKey": "additional-normal-summon",
+        "revision": "2",
+        "section": "procedure-ruling",
+        "item": "AdditionalOrder"
+      },
+      "closingOwner": "T103"
+    },
+    {
+      "id": "C87.21465.SharedAdditional",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#21465/additional-normal-summon@2",
+        "src/moves/procedureDraft.ts#walkProcedure",
+        "src/core/operations/applySummon.ts#applySummon"
+      ],
+      "tests": [],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21465",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21465&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9810",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=12842&request_locale=ja"
+      ],
+      "expected": "追加の通常召喚枠は両効果で共用します。ポルクス①で使用済みの試行は学都①を使えず「条件を満たさない」です。未使用の対照では、通常の召喚をすでに行っていても学都①でメディウスを召喚でき「合法」です。",
+      "officialExcerpt": "通常召喚に加えて召喚を行う効果が複数適用されている場合でも、そのターン中にはそれらの効果のうち1つしか適用できません。",
+      "cardName": "神芸学都アルトメギア",
+      "definitionItem": {
+        "konamiId": 21465,
+        "effectKey": "additional-normal-summon",
+        "revision": "2",
+        "section": "procedure-ruling",
+        "item": "SharedAdditional"
+      },
+      "closingOwner": "T103"
+    },
+    {
+      "id": "C87.22520.PendulumResponse",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#22520/pendulum-negate@1",
+        "src/moves/moveDraft.ts#readResolution",
+        "src/core/history/applyClauses.ts#applyClauses"
+      ],
+      "tests": [],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22520",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22520&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21421",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21421&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=11708",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=11708&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21419",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12950",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22521",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22521&request_locale=ja"
+      ],
+      "expected": "グラフレア③へのうさぎの処理時には、チェーンを作らずＰ①を適用でき、選択すると「合法」でうさぎの効果を無効にし、その後ネルヴェドを破壊して表側のＥＸデッキに置きます。グラフレアは残ります。辞退するとネルヴェドは残りグラフレアは破壊されます。メディウス①へのうららと、ＰゾーンのゼグレドのＰ①へのうさぎにはこの無効を適用できません。",
+      "officialExcerpt": {
+        "text": "①：「獄神」モンスターか「アルトメギア」モンスターの効果の発動にチェーンして相手が発動したモンスターの効果の処理時に、その効果を無効にできる。その後、このカードを破壊する。",
+        "supplement": "ペンデュラムゾーンに存在する「獄神」モンスターカードの効果の発動にチェーンして相手がモンスターの効果を発動した処理時には適用できません。"
+      },
+      "cardName": "獄神影獣－ネルヴェド",
+      "definitionItem": {
+        "konamiId": 22520,
+        "effectKey": "pendulum-negate",
+        "revision": "1",
+        "section": "procedure-ruling",
+        "item": "PendulumResponse"
+      },
+      "closingOwner": "T103"
+    },
+    {
+      "id": "C87.22138.FaceDownRelease",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#22138/discard-and-release@1",
+        "src/moves/procedureDraft.ts#walkSpecialProcedure",
+        "src/core/history/applyNode.ts#applyNode"
+      ],
+      "tests": [],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22138",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22138&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21420",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21421"
+      ],
+      "expected": "裏側守備のファインメルトを融合素材としてリリースでき、チェーンを作らない固有手順で「合法」です。裏側守備のレベル 5 のグラフレアは「条件を満たさない」です。このため、この手順で捨て札やリリースを確定しません。",
+      "officialExcerpt": "自分のモンスターゾーンに裏側表示で存在するモンスターをリリースすることもできます。",
+      "cardName": "神芸なる知恵の乙女",
+      "definitionItem": {
+        "konamiId": 22138,
+        "effectKey": "discard-and-release",
+        "revision": "1",
+        "section": "procedure-ruling",
+        "item": "FaceDownRelease"
+      },
+      "closingOwner": "T101"
+    },
+    {
+      "id": "C87.22138.ArtmageMaterialPermission",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#22138/discard-and-release@1",
+        "src/moves/procedureDraft.ts#walkSpecialProcedure",
+        "src/core/history/applyNode.ts#applyNode"
+      ],
+      "tests": [],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22138",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22138&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24243&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21468",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4007"
+      ],
+      "expected": "適用済みの試行は青眼の白龍を融合素材として「アルトメギア」扱いにでき、リリースによる固有手順を「合法」とします。②を適用していない対照の青眼の白龍は「条件を満たさない」です。",
+      "officialExcerpt": "「神芸なる知恵の乙女」の『●』の方法による特殊召喚は融合召喚としては扱いませんが、リリースするモンスターは融合素材として扱うためです。",
+      "cardName": "神芸なる知恵の乙女",
+      "definitionItem": {
+        "konamiId": 22138,
+        "effectKey": "discard-and-release",
+        "revision": "1",
+        "section": "procedure-ruling",
+        "item": "ArtmageMaterialPermission"
+      },
+      "closingOwner": "T101"
+    },
+    {
+      "id": "C87.22138.ReleaseProhibition",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#22138/discard-and-release@1",
+        "src/moves/procedureDraft.ts#walkSpecialProcedure",
+        "src/core/history/applyNode.ts#applyNode",
+        "src/core/catalog/definitions.ts#RestrictionDefinition"
+      ],
+      "tests": [],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22138",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22138&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=22839&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=15557",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22169",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=14530",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21420"
+      ],
+      "expected": "制限のない対照および「ワーニングポイント」の適用中は「合法」です。「禁じられた聖冠」と「ノーマテリア」の適用中は、リリース禁止により「条件を満たさない」です。許されない試行では捨て札・リリース・特殊召喚を確定しません。",
+      "officialExcerpt": {
+        "material": "以下のモンスターをテキストに記載された手順で特殊召喚する場合、”融合召喚の素材にできない”効果が適用されているモンスターを融合素材として使用できます。",
+        "release": "「禁じられた聖冠」「ノーマテリア」の場合『リリースできない』効果も適用されます"
+      },
+      "cardName": "神芸なる知恵の乙女",
+      "definitionItem": {
+        "konamiId": 22138,
+        "effectKey": "discard-and-release",
+        "revision": "1",
+        "section": "procedure-ruling",
+        "item": "ReleaseProhibition"
+      },
+      "closingOwner": "T101"
     }
   ],
   "findings": [
@@ -116948,7 +119999,8 @@
       "owner": "T94",
       "rowIds": [
         "B15.SpecialAttempt",
-        "B33"
+        "B33",
+        "C87.12786.OverlayRetry"
       ],
       "status": "open",
       "reproduction": "自分メインフェイズに適格なチューナーと非チューナー、空きエクストラモンスターゾーン、相手の発動できるセット済みの「神の宣告」を用意し、チェーンを作らないシンクロ召喚を選びます。応答しない対照は成功します。「神の宣告」を発動したい場合も、現行の直接記録と下書きは同じ手でモンスターを配置し、成功後の afterProcedure しか開きません。既存の F-BASIC-NEGATED-SUMMON は通常召喚のケースです。ここでは特殊召喚の試行から成否までを扱い、試行への応答分岐は T102、無効の後の蘇生判定は F-SUMMON-B15-Negated で扱います。",
@@ -119941,7 +122993,7 @@
     {
       "id": "F-C86.21423.fusion-summon.r2.Materials",
       "owner": "T101",
-      "rowIds": ["C86.21423.fusion-summon.r2","C86.21423.fusion-summon.r2.clause:verify-materials","C86.21423.fusion-summon.r2.clause:artmage-pair","C86.21423.fusion-summon.r2.clause:nerva-trio","C86.21423.fusion-summon.r2.clause:other-materials","C86.21423.fusion-summon.r2.activation"],
+      "rowIds": ["C86.21423.fusion-summon.r2","C86.21423.fusion-summon.r2.clause:verify-materials","C86.21423.fusion-summon.r2.clause:artmage-pair","C86.21423.fusion-summon.r2.clause:nerva-trio","C86.21423.fusion-summon.r2.clause:other-materials","C86.21423.fusion-summon.r2.activation","C87.21444.FusionMaterials"],
       "status": "open",
       "reproduction": "自分メインフェイズ１。自分のモンスターゾーンに表側の「アルトメギアの獄神獣」、裏側EXデッキの融合先は１枚だけで、②は未使用です。空きモンスターゾーンを用意します。融合先が「神芸獄徒 ディアクトロス」の場合は、手札の唯一の追加素材が「無垢なる者 メディウス」の盤面と「十二獣ラム」に替えた盤面で発動します。解決を比べる試行ではメディウスとラムを両方手札に残して発動し、獄神獣とメディウスを選ぶ対照と、獄神獣とラムを選ぶ試行を分けます。 融合先が「創獄神ネルヴァ」の場合は、獄神獣に加えて手札の「神芸学徒 グラフレア」「神芸学徒 リテラ」が揃う盤面と、リテラだけをラムに替えた盤面で発動します。解決で素材を選ぶ試行ではリテラとラムの両方を手札に残して適格な組がある状態で発動します。獄神獣とグラフレアに加え、リテラを選ぶ対照とラムを選ぶ試行を同じ融合先・行き先で比べます。 「その他」の素材指定を入力する枝は、自分の表側の獄神獣と手札の「神芸学徒 グラフレア」「神芸学徒 リテラ」、裏側EXデッキの「神芸なる知恵の乙女」を用意し、解決時にその枝を選びます。グラフレアだけを「無垢なる者 メディウス」に替える試行でもリテラが手札に残るため、乙女の融合召喚の発動条件は維持されます。",
       "expected": "メディウスまたは必要な３体目がいないため、用意した融合先を出す素材の組が一つもない盤面では、②の発動は「条件を満たさない」です。適格な組を選べる盤面では発動できます。解決では、ディアクトロスには獄神獣とメディウスを選び、ネルヴァには獄神獣を含めて３体の「アルトメギア」モンスターを選びます。どちらの組にもラムは選べません。 乙女に対しては２体の「アルトメギア」モンスターという本文の指定を適用し、メディウスはその２体には数えません。「その他」の入力からも融合先自身の素材指定を照合します。",
@@ -124169,11 +127221,20 @@
     {
       "id": "F-C86.22520.pendulum-negate.r1.Apply",
       "owner": "T103",
-      "rowIds": ["C86.22520.pendulum-negate.r1","C86.22520.pendulum-negate.r1.condition:2","C86.22520.pendulum-negate.r1.clause:negate-and-destroy","C86.22520.pendulum-negate.r1.condition:1"],
+      "rowIds": [
+        "C86.22520.pendulum-negate.r1",
+        "C86.22520.pendulum-negate.r1.condition:2",
+        "C86.22520.pendulum-negate.r1.clause:negate-and-destroy",
+        "C86.22520.pendulum-negate.r1.condition:1"
+      ],
       "status": "open",
       "reproduction": "自分のＰゾーンに未使用のネルヴェド、通常召喚後にモンスターゾーンでメディウス①を発動し、相手が手札から『灰流うらら』を応答する。相手の手札・Ｐゾーンの発動を混同しないため、自分のＰゾーンの『獄神影機－ゼグレド』のＰ効果に相手のモンスター効果が応じる試行も用意する。条件と解決の両方が未対応で適用の使用回数もない。",
-      "expected": "前者の相手リンクの処理時に１度だけ任意で無効にし、無効にしたらネルヴェドを破壊します。Ｐゾーンの例外では適用できません。",
-      "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22520","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22520&request_locale=ja"],
+      "expected": "メディウスは「獄神」でも「アルトメギア」でもないため、その①に直接チェーンしたうららにネルヴェドのＰ①は適用できません。Ｐゾーンのゼグレドへの応答にも適用できません。適用できる対照と現行の欠落は後継の指摘で扱います。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22520",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22520&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21419"
+      ],
       "observed": {
         "evaluator": "7",
         "basis": "メディウス①にチェーンした灰流うららの解決を、Ｐゾーンに表側のネルヴェドがある試行と墓地にある試行で比較しました。両経路とも灰流うららの効果でメディウス①を無効にし、ネルヴェドを破壊しませんでした。",
@@ -124257,6 +127318,18 @@
             }
           }
         ]
+      },
+      "rulingRevision": {
+        "previous": {
+          "expected": "前者の相手リンクの処理時に１度だけ任意で無効にし、無効にしたらネルヴェドを破壊します。Ｐゾーンの例外では適用できません。",
+          "sources": [
+            "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22520",
+            "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22520&request_locale=ja"
+          ]
+        },
+        "decision": ".haori/decisions.md:240",
+        "successorFinding": "F-C87.22520.PendulumResponse",
+        "reason": "メディウスは「獄神」でも「アルトメギア」でもないため、その①に直接チェーンしたうららにネルヴェドのＰ①は適用できません。"
       }
     },
     {
@@ -124359,7 +127432,7 @@
     {
       "id": "F-C86.22520.destroy-and-summon-nerva.r1.NervaLimit",
       "owner": "T101",
-      "rowIds": ["C86.22520.destroy-and-summon-nerva.r1","C86.22520.destroy-and-summon-nerva.r1.clause:summon-nerva","C86.22520.destroy-and-summon-nerva.r1.activation"],
+      "rowIds": ["C86.22520.destroy-and-summon-nerva.r1","C86.22520.destroy-and-summon-nerva.r1.clause:summon-nerva","C86.22520.destroy-and-summon-nerva.r1.activation","C87.21444.SummonLimit"],
       "status": "open",
       "reproduction": "自分の表側ネルヴェド①、デッキ残り３枚、裏側EXに別個体の『創獄神ネルヴァ』、合法な行き先あり。既にそのターンに同名の別個体を正規融合召喚した場合と未召喚の対照で発動を比べる。現在はどの効果もネルヴァのカード名の特殊召喚履歴を定義しない。",
       "expected": "同名をそのターンに出していれば、２枚目を出す効果の発動は「条件を満たさない」です。未召喚の対照では出せます。",
@@ -125161,11 +128234,23 @@
     {
       "id": "F-C86.22138.discard-and-release.r1.ProcedureData",
       "owner": "T101",
-      "rowIds": ["C86.22138.discard-and-release.r1","C86.22138.discard-and-release.r1.condition:1","C86.22138.discard-and-release.r1.clause:verify-tribute","C86.22138.discard-and-release.r1.clause:release-to-graveyard","C86.22138.discard-and-release.r1.clause:release-to-extra","C86.22138.discard-and-release.r1.clause:special-summon"],
+      "rowIds": [
+        "C86.22138.discard-and-release.r1",
+        "C86.22138.discard-and-release.r1.condition:1",
+        "C86.22138.discard-and-release.r1.clause:verify-tribute",
+        "C86.22138.discard-and-release.r1.clause:release-to-graveyard",
+        "C86.22138.discard-and-release.r1.clause:release-to-extra",
+        "C86.22138.discard-and-release.r1.clause:special-summon",
+        "C87.22138.HandRelease"
+      ],
       "status": "open",
       "reproduction": "裏側EXに乙女、手札に『アルトメギア・バーニッシュ－改変－』、表側の自分の場にレベル１０のネルヴェドを置き、改変を捨ててネルヴェドをリリースする。対照不適格試行は場の１枚を同テーマ・レベル４のグラフレアに替える。レベルとテーマ、融合素材としての扱いと融合召喚との区別・共通使用回数は未対応。",
-      "expected": "ネルヴェドの試行は正規の●による特殊召喚で融合召喚扱いではありません。レベル４の試行は「条件を満たさない」です。手札だけのリリースは印刷本文と補足の範囲の確認が必要です。",
-      "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22138","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22138&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24243&request_locale=ja"],
+      "expected": "ネルヴェドの試行は正規の●による特殊召喚で融合召喚扱いではありません。レベル４の試行は「条件を満たさない」です。適格なモンスターは手札または自分のモンスターゾーン（裏側表示を含む）からリリースできます。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22138",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22138&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24243&request_locale=ja"
+      ],
       "observed": {
         "evaluator": "7",
         "basis": "準備した発動前または解決前の盤面で、下書きと直接確定の結果を照合しました。",
@@ -125345,6 +128430,22 @@
             }
           }
         ]
+      },
+      "rulingRevision": {
+        "previous": {
+          "expected": "ネルヴェドの試行は正規の●による特殊召喚で融合召喚扱いではありません。レベル４の試行は「条件を満たさない」です。手札だけのリリースは印刷本文と補足の範囲の確認が必要です。",
+          "sources": [
+            "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22138",
+            "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22138&request_locale=ja",
+            "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24243&request_locale=ja"
+          ]
+        },
+        "decision": ".haori/decisions.md:240",
+        "authorDecision": ".haori/decisions.md:238",
+        "authorQuote": "手札からもできる",
+        "guidance": ".haori/decisions.md:239",
+        "reason": "カード本文に「手札・フィールド」とあり、公式補足は手札を除外していません。",
+        "successorFinding": "F-C87.22138.HandRelease"
       }
     },
     {
@@ -127838,6 +130939,957 @@
         "evaluator": "7",
         "probe": "test/rulesLedger/revisedResolution.probe.ts",
         "description": "置換なしの下書きと applyNode は手札の 1 枚とデッキの 3 枚をすべて墓地へ送り「合法」です。下書きにアトラクター適用状態を表現する機能はありません。同じ置換なしの盤面で未定義の除外先を指定する直接記録は send-hand の clause-operation-invalid（ルール上不可能）で拒否されます。適用ありの対照の実行結果ではありません。"
+      }
+    },
+    {
+      "id": "F-C87-21419.PrintedStats",
+      "owner": "T97",
+      "status": "open",
+      "rowIds": [
+        "C87.21419.PrintedStats"
+      ],
+      "reproduction": "公式カード詳細の CID 21419 を開き、「無垢なる者 メディウス」の攻撃力 1800・守備力 1800を確認します。同じ CID の生成済みカード行・著者定義を読み、カタログを組み立てて項目を調べます。",
+      "expected": "「無垢なる者 メディウス」の公式値は攻撃力 1800・守備力 1800です。該当する値を保持します。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21419",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21419&request_locale=ja"
+      ],
+      "observed": {
+        "evaluator": "7",
+        "description": "CardData と CardAttributes に印刷値の項目がなく、生成済み JSON と著者カタログの両方で取得できません。Ｘモンスターの印刷値「?」と項目欠落も区別できません。"
+      },
+      "officialExcerpt": "攻撃力 1800・守備力 1800"
+    },
+    {
+      "id": "F-C87-21423.PrintedStats",
+      "owner": "T97",
+      "status": "open",
+      "rowIds": [
+        "C87.21423.PrintedStats"
+      ],
+      "reproduction": "公式カード詳細の CID 21423 を開き、「アルトメギアの獄神獣」の攻撃力 300・守備力 200を確認します。同じ CID の生成済みカード行・著者定義を読み、カタログを組み立てて項目を調べます。",
+      "expected": "「アルトメギアの獄神獣」の公式値は攻撃力 300・守備力 200です。該当する値を保持します。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21423",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21423&request_locale=ja"
+      ],
+      "observed": {
+        "evaluator": "7",
+        "description": "CardData と CardAttributes に印刷値の項目がなく、生成済み JSON と著者カタログの両方で取得できません。Ｘモンスターの印刷値「?」と項目欠落も区別できません。"
+      },
+      "officialExcerpt": "攻撃力 300・守備力 200"
+    },
+    {
+      "id": "F-C87-21443.PrintedStats",
+      "owner": "T97",
+      "status": "open",
+      "rowIds": [
+        "C87.21443.PrintedStats"
+      ],
+      "reproduction": "公式カード詳細の CID 21443 を開き、「神芸獄徒 ディアクトロス」の攻撃力 2800・守備力 2500を確認します。同じ CID の生成済みカード行・著者定義を読み、カタログを組み立てて項目を調べます。",
+      "expected": "「神芸獄徒 ディアクトロス」の公式値は攻撃力 2800・守備力 2500です。該当する値を保持します。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21443",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21443&request_locale=ja"
+      ],
+      "observed": {
+        "evaluator": "7",
+        "description": "CardData と CardAttributes に印刷値の項目がなく、生成済み JSON と著者カタログの両方で取得できません。Ｘモンスターの印刷値「?」と項目欠落も区別できません。"
+      },
+      "officialExcerpt": "攻撃力 2800・守備力 2500"
+    },
+    {
+      "id": "F-C87-21465.Property",
+      "owner": "T97",
+      "status": "open",
+      "rowIds": [
+        "C87.21465.Property"
+      ],
+      "reproduction": "公式カード詳細の CID 21465 を開き、「神芸学都アルトメギア」のフィールド魔法を確認します。同じ CID の生成済みカード行・著者定義を読み、カタログを組み立てて項目を調べます。",
+      "expected": "「神芸学都アルトメギア」の公式値はフィールド魔法です。該当する値を保持します。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21465",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21465&request_locale=ja"
+      ],
+      "observed": {
+        "evaluator": "7",
+        "description": "カードデータ行の property は公式値と一致します。組み立て済み CardDefinition にサブタイプの項目がなく、効果定義や isCounterTrap を参照する個別用途以外には保持されません。"
+      },
+      "officialExcerpt": "フィールド魔法"
+    },
+    {
+      "id": "F-C87-21469.Property",
+      "owner": "T97",
+      "status": "open",
+      "rowIds": [
+        "C87.21469.Property"
+      ],
+      "reproduction": "公式カード詳細の CID 21469 を開き、「アルトメギア・バーニッシュ－改変－」の通常魔法を確認します。同じ CID の生成済みカード行・著者定義を読み、カタログを組み立てて項目を調べます。",
+      "expected": "「アルトメギア・バーニッシュ－改変－」の公式値は通常魔法です。該当する値を保持します。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21469",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21469&request_locale=ja"
+      ],
+      "observed": {
+        "evaluator": "7",
+        "description": "カードデータ行の property は公式値と一致します。組み立て済み CardDefinition にサブタイプの項目がなく、効果定義や isCounterTrap を参照する個別用途以外には保持されません。"
+      },
+      "officialExcerpt": "通常魔法"
+    },
+    {
+      "id": "F-C87-21421.PrintedStats",
+      "owner": "T97",
+      "status": "open",
+      "rowIds": [
+        "C87.21421.PrintedStats"
+      ],
+      "reproduction": "公式カード詳細の CID 21421 を開き、「神芸学徒 グラフレア」の攻撃力 2100・守備力 1500を確認します。同じ CID の生成済みカード行・著者定義を読み、カタログを組み立てて項目を調べます。",
+      "expected": "「神芸学徒 グラフレア」の公式値は攻撃力 2100・守備力 1500です。該当する値を保持します。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21421",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21421&request_locale=ja"
+      ],
+      "observed": {
+        "evaluator": "7",
+        "description": "CardData と CardAttributes に印刷値の項目がなく、生成済み JSON と著者カタログの両方で取得できません。Ｘモンスターの印刷値「?」と項目欠落も区別できません。"
+      },
+      "officialExcerpt": "攻撃力 2100・守備力 1500"
+    },
+    {
+      "id": "F-C87-21422.PrintedStats",
+      "owner": "T97",
+      "status": "open",
+      "rowIds": [
+        "C87.21422.PrintedStats"
+      ],
+      "reproduction": "公式カード詳細の CID 21422 を開き、「神芸学徒 リテラ」の攻撃力 400・守備力 1800を確認します。同じ CID の生成済みカード行・著者定義を読み、カタログを組み立てて項目を調べます。",
+      "expected": "「神芸学徒 リテラ」の公式値は攻撃力 400・守備力 1800です。該当する値を保持します。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21422",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21422&request_locale=ja"
+      ],
+      "observed": {
+        "evaluator": "7",
+        "description": "CardData と CardAttributes に印刷値の項目がなく、生成済み JSON と著者カタログの両方で取得できません。Ｘモンスターの印刷値「?」と項目欠落も区別できません。"
+      },
+      "officialExcerpt": "攻撃力 400・守備力 1800"
+    },
+    {
+      "id": "F-C87-21420.PrintedStats",
+      "owner": "T97",
+      "status": "open",
+      "rowIds": [
+        "C87.21420.PrintedStats"
+      ],
+      "reproduction": "公式カード詳細の CID 21420 を開き、「神芸学徒 ファインメルト」の攻撃力 2400・守備力 1500を確認します。同じ CID の生成済みカード行・著者定義を読み、カタログを組み立てて項目を調べます。",
+      "expected": "「神芸学徒 ファインメルト」の公式値は攻撃力 2400・守備力 1500です。該当する値を保持します。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21420",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21420&request_locale=ja"
+      ],
+      "observed": {
+        "evaluator": "7",
+        "description": "CardData と CardAttributes に印刷値の項目がなく、生成済み JSON と著者カタログの両方で取得できません。Ｘモンスターの印刷値「?」と項目欠落も区別できません。"
+      },
+      "officialExcerpt": "攻撃力 2400・守備力 1500"
+    },
+    {
+      "id": "F-C87-21486.Property",
+      "owner": "T97",
+      "status": "open",
+      "rowIds": [
+        "C87.21486.Property"
+      ],
+      "reproduction": "公式カード詳細の CID 21486 を開き、「アルトメギア・メセナ－覚醒－」の通常罠を確認します。同じ CID の生成済みカード行・著者定義を読み、カタログを組み立てて項目を調べます。",
+      "expected": "「アルトメギア・メセナ－覚醒－」の公式値は通常罠です。該当する値を保持します。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21486",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21486&request_locale=ja"
+      ],
+      "observed": {
+        "evaluator": "7",
+        "description": "カードデータ行の property は公式値と一致します。組み立て済み CardDefinition にサブタイプの項目がなく、効果定義や isCounterTrap を参照する個別用途以外には保持されません。"
+      },
+      "officialExcerpt": "通常罠"
+    },
+    {
+      "id": "F-C87-22520.PrintedStats",
+      "owner": "T97",
+      "status": "open",
+      "rowIds": [
+        "C87.22520.PrintedStats"
+      ],
+      "reproduction": "公式カード詳細の CID 22520 を開き、「獄神影獣－ネルヴェド」の攻撃力 300・守備力 200を確認します。同じ CID の生成済みカード行・著者定義を読み、カタログを組み立てて項目を調べます。",
+      "expected": "「獄神影獣－ネルヴェド」の公式値は攻撃力 300・守備力 200です。該当する値を保持します。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22520",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22520&request_locale=ja"
+      ],
+      "observed": {
+        "evaluator": "7",
+        "description": "CardData と CardAttributes に印刷値の項目がなく、生成済み JSON と著者カタログの両方で取得できません。Ｘモンスターの印刷値「?」と項目欠落も区別できません。"
+      },
+      "officialExcerpt": "攻撃力 300・守備力 200"
+    },
+    {
+      "id": "F-C87-22520.Scale",
+      "owner": "T97",
+      "status": "open",
+      "rowIds": [
+        "C87.22520.Scale"
+      ],
+      "reproduction": "公式カード詳細の CID 22520 を開き、「獄神影獣－ネルヴェド」のＰスケール 1を確認します。同じ CID の生成済みカード行・著者定義を読み、カタログを組み立てて項目を調べます。",
+      "expected": "「獄神影獣－ネルヴェド」の公式値はＰスケール 1です。該当する値を保持します。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22520",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22520&request_locale=ja"
+      ],
+      "observed": {
+        "evaluator": "7",
+        "description": "生成済み JSON、著者カタログ、CardData と CardAttributes のいずれにもＰスケールの項目がありません。"
+      },
+      "officialExcerpt": "Ｐスケール 1"
+    },
+    {
+      "id": "F-C87-22138.PrintedStats",
+      "owner": "T97",
+      "status": "open",
+      "rowIds": [
+        "C87.22138.PrintedStats"
+      ],
+      "reproduction": "公式カード詳細の CID 22138 を開き、「神芸なる知恵の乙女」の攻撃力 2400・守備力 1500を確認します。同じ CID の生成済みカード行・著者定義を読み、カタログを組み立てて項目を調べます。",
+      "expected": "「神芸なる知恵の乙女」の公式値は攻撃力 2400・守備力 1500です。該当する値を保持します。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22138",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22138&request_locale=ja"
+      ],
+      "observed": {
+        "evaluator": "7",
+        "description": "CardData と CardAttributes に印刷値の項目がなく、生成済み JSON と著者カタログの両方で取得できません。Ｘモンスターの印刷値「?」と項目欠落も区別できません。"
+      },
+      "officialExcerpt": "攻撃力 2400・守備力 1500"
+    },
+    {
+      "id": "F-C87-12950.PrintedStats",
+      "owner": "T97",
+      "status": "open",
+      "rowIds": [
+        "C87.12950.PrintedStats"
+      ],
+      "reproduction": "公式カード詳細の CID 12950 を開き、「灰流うらら」の攻撃力 0・守備力 1800を確認します。同じ CID の生成済みカード行・著者定義を読み、カタログを組み立てて項目を調べます。",
+      "expected": "「灰流うらら」の公式値は攻撃力 0・守備力 1800です。該当する値を保持します。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12950",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12950&request_locale=ja"
+      ],
+      "observed": {
+        "evaluator": "7",
+        "description": "CardData と CardAttributes に印刷値の項目がなく、生成済み JSON と著者カタログの両方で取得できません。Ｘモンスターの印刷値「?」と項目欠落も区別できません。"
+      },
+      "officialExcerpt": "攻撃力 0・守備力 1800"
+    },
+    {
+      "id": "F-C87-13631.Property",
+      "owner": "T97",
+      "status": "open",
+      "rowIds": [
+        "C87.13631.Property"
+      ],
+      "reproduction": "公式カード詳細の CID 13631 を開き、「無限泡影」の通常罠を確認します。同じ CID の生成済みカード行・著者定義を読み、カタログを組み立てて項目を調べます。",
+      "expected": "「無限泡影」の公式値は通常罠です。該当する値を保持します。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=13631",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=13631&request_locale=ja"
+      ],
+      "observed": {
+        "evaluator": "7",
+        "description": "カードデータ行の property は公式値と一致します。組み立て済み CardDefinition にサブタイプの項目がなく、効果定義や isCounterTrap を参照する個別用途以外には保持されません。"
+      },
+      "officialExcerpt": "通常罠"
+    },
+    {
+      "id": "F-C87-11708.PrintedStats",
+      "owner": "T97",
+      "status": "open",
+      "rowIds": [
+        "C87.11708.PrintedStats"
+      ],
+      "reproduction": "公式カード詳細の CID 11708 を開き、「幽鬼うさぎ」の攻撃力 0・守備力 1800を確認します。同じ CID の生成済みカード行・著者定義を読み、カタログを組み立てて項目を調べます。",
+      "expected": "「幽鬼うさぎ」の公式値は攻撃力 0・守備力 1800です。該当する値を保持します。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=11708",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=11708&request_locale=ja"
+      ],
+      "observed": {
+        "evaluator": "7",
+        "description": "CardData と CardAttributes に印刷値の項目がなく、生成済み JSON と著者カタログの両方で取得できません。Ｘモンスターの印刷値「?」と項目欠落も区別できません。"
+      },
+      "officialExcerpt": "攻撃力 0・守備力 1800"
+    },
+    {
+      "id": "F-C87-21444.PrintedStats",
+      "owner": "T97",
+      "status": "open",
+      "rowIds": [
+        "C87.21444.PrintedStats"
+      ],
+      "reproduction": "公式カード詳細の CID 21444 を開き、「創獄神ネルヴァ」の攻撃力 3300・守備力 3300を確認します。同じ CID の生成済みカード行・著者定義を読み、カタログを組み立てて項目を調べます。",
+      "expected": "「創獄神ネルヴァ」の公式値は攻撃力 3300・守備力 3300です。該当する値を保持します。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21444",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21444&request_locale=ja"
+      ],
+      "observed": {
+        "evaluator": "7",
+        "description": "CardData と CardAttributes に印刷値の項目がなく、生成済み JSON と著者カタログの両方で取得できません。Ｘモンスターの印刷値「?」と項目欠落も区別できません。"
+      },
+      "officialExcerpt": "攻撃力 3300・守備力 3300"
+    },
+    {
+      "id": "F-C87-9807.PrintedStats",
+      "owner": "T97",
+      "status": "open",
+      "rowIds": [
+        "C87.9807.PrintedStats"
+      ],
+      "reproduction": "公式カード詳細の CID 9807 を開き、「セイクリッド・シェラタン」の攻撃力 700・守備力 1900を確認します。同じ CID の生成済みカード行・著者定義を読み、カタログを組み立てて項目を調べます。",
+      "expected": "「セイクリッド・シェラタン」の公式値は攻撃力 700・守備力 1900です。該当する値を保持します。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9807",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=9807&request_locale=ja"
+      ],
+      "observed": {
+        "evaluator": "7",
+        "description": "CardData と CardAttributes に印刷値の項目がなく、生成済み JSON と著者カタログの両方で取得できません。Ｘモンスターの印刷値「?」と項目欠落も区別できません。"
+      },
+      "officialExcerpt": "攻撃力 700・守備力 1900"
+    },
+    {
+      "id": "F-C87-12749.PrintedStats",
+      "owner": "T97",
+      "status": "open",
+      "rowIds": [
+        "C87.12749.PrintedStats"
+      ],
+      "reproduction": "公式カード詳細の CID 12749 を開き、「十二獣モルモラット」の攻撃力 0・守備力 0を確認します。同じ CID の生成済みカード行・著者定義を読み、カタログを組み立てて項目を調べます。",
+      "expected": "「十二獣モルモラット」の公式値は攻撃力 0・守備力 0です。該当する値を保持します。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12749",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12749&request_locale=ja"
+      ],
+      "observed": {
+        "evaluator": "7",
+        "description": "CardData と CardAttributes に印刷値の項目がなく、生成済み JSON と著者カタログの両方で取得できません。Ｘモンスターの印刷値「?」と項目欠落も区別できません。"
+      },
+      "officialExcerpt": "攻撃力 0・守備力 0"
+    },
+    {
+      "id": "F-C87-12789.PrintedStats",
+      "owner": "T97",
+      "status": "open",
+      "rowIds": [
+        "C87.12789.PrintedStats"
+      ],
+      "reproduction": "公式カード詳細の CID 12789 を開き、「十二獣ワイルドボウ」の攻撃力 ?・守備力 ?を確認します。同じ CID の生成済みカード行・著者定義を読み、カタログを組み立てて項目を調べます。",
+      "expected": "「十二獣ワイルドボウ」の公式値は攻撃力 ?・守備力 ?です。該当する値を保持します。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12789",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12789&request_locale=ja"
+      ],
+      "observed": {
+        "evaluator": "7",
+        "description": "CardData と CardAttributes に印刷値の項目がなく、生成済み JSON と著者カタログの両方で取得できません。Ｘモンスターの印刷値「?」と項目欠落も区別できません。"
+      },
+      "officialExcerpt": "攻撃力 ?・守備力 ?"
+    },
+    {
+      "id": "F-C87-12786.PrintedStats",
+      "owner": "T97",
+      "status": "open",
+      "rowIds": [
+        "C87.12786.PrintedStats"
+      ],
+      "reproduction": "公式カード詳細の CID 12786 を開き、「十二獣ブルホーン」の攻撃力 ?・守備力 ?を確認します。同じ CID の生成済みカード行・著者定義を読み、カタログを組み立てて項目を調べます。",
+      "expected": "「十二獣ブルホーン」の公式値は攻撃力 ?・守備力 ?です。該当する値を保持します。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12786",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12786&request_locale=ja"
+      ],
+      "observed": {
+        "evaluator": "7",
+        "description": "CardData と CardAttributes に印刷値の項目がなく、生成済み JSON と著者カタログの両方で取得できません。Ｘモンスターの印刷値「?」と項目欠落も区別できません。"
+      },
+      "officialExcerpt": "攻撃力 ?・守備力 ?"
+    },
+    {
+      "id": "F-C87-12753.PrintedStats",
+      "owner": "T97",
+      "status": "open",
+      "rowIds": [
+        "C87.12753.PrintedStats"
+      ],
+      "reproduction": "公式カード詳細の CID 12753 を開き、「十二獣ラム」の攻撃力 400・守備力 2000を確認します。同じ CID の生成済みカード行・著者定義を読み、カタログを組み立てて項目を調べます。",
+      "expected": "「十二獣ラム」の公式値は攻撃力 400・守備力 2000です。該当する値を保持します。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12753",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12753&request_locale=ja"
+      ],
+      "observed": {
+        "evaluator": "7",
+        "description": "CardData と CardAttributes に印刷値の項目がなく、生成済み JSON と著者カタログの両方で取得できません。Ｘモンスターの印刷値「?」と項目欠落も区別できません。"
+      },
+      "officialExcerpt": "攻撃力 400・守備力 2000"
+    },
+    {
+      "id": "F-C87-21780.PrintedStats",
+      "owner": "T97",
+      "status": "open",
+      "rowIds": [
+        "C87.21780.PrintedStats"
+      ],
+      "reproduction": "公式カード詳細の CID 21780 を開き、「絢嵐たるスエン」の攻撃力 1600・守備力 400を確認します。同じ CID の生成済みカード行・著者定義を読み、カタログを組み立てて項目を調べます。",
+      "expected": "「絢嵐たるスエン」の公式値は攻撃力 1600・守備力 400です。該当する値を保持します。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21780",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21780&request_locale=ja"
+      ],
+      "observed": {
+        "evaluator": "7",
+        "description": "CardData と CardAttributes に印刷値の項目がなく、生成済み JSON と著者カタログの両方で取得できません。Ｘモンスターの印刷値「?」と項目欠落も区別できません。"
+      },
+      "officialExcerpt": "攻撃力 1600・守備力 400"
+    },
+    {
+      "id": "F-C87-22520.RenamedArchetype",
+      "owner": "T103",
+      "status": "open",
+      "rowIds": [
+        "C87.22520.RenamedArchetype"
+      ],
+      "reproduction": "表側「獄神影獣－ネルヴェド」１体だけを自分のモンスターゾーンに準備し、手札に「神芸学徒 リテラ」を置きます。対照は名称変更なし。試行では「ヒーロー・マスク」でデッキから「Ｅ・ＨＥＲＯ ネオス」を墓地へ送ってネルヴェドの名前を変更し、リテラ①の発動を比較します。",
+      "expected": "「ヒーロー・マスク」で「Ｅ・ＨＥＲＯ ネオス」として扱う間は「アルトメギア」カードとして数えず、適用終了後は元に戻します。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22520",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22520&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=19063&request_locale=ja"
+      ],
+      "observed": {
+        "evaluator": "7",
+        "description": "継続的な名前変更を記録する型がなく、同じ個体のテーマは静的な archetypes を参照します。名称変更側を表現できないため、その側の発動結果は未実行です。"
+      },
+      "officialExcerpt": "「Ｅ・ＨＥＲＯ ネオス」としてのみ扱われます。"
+    },
+    {
+      "id": "F-C87.21444.ExtraMethods",
+      "owner": "T101",
+      "status": "open",
+      "rowIds": [
+        "C87.21444.ExtraMethods"
+      ],
+      "reproduction": "自分メインフェイズ１。前のターンに融合召喚し「激流葬」で墓地へ送られた「創獄神ネルヴァ」と、「おろかな重葬」でＥＸから直接墓地へ送られた別のネルヴァを別々の盤面で準備します。手札の「死者蘇生」でそれぞれを対象にし、空いている自分のメイン枠に出します。このターンはネルヴァをまだ特殊召喚していません。",
+      "expected": "ネルヴァは融合召喚または固有の手順でのみＥＸから出せます。いずれかの正規手順で出した後に墓地・表側除外にある場合は他の効果でも特殊召喚できます。未正規の個体は蘇生できません。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21444",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21444&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=22839&request_locale=ja"
+      ],
+      "officialExcerpt": "エクストラデッキからの特殊召喚がこれらの方法に限られます。",
+      "observed": {
+        "evaluator": "7",
+        "description": "作成時に召喚方法の履歴を個体が保持せず、どちらの墓地状態も同じ入力になります。印刷上の方法制限を持つ効果・手順データもありません。定義を用意した蘇生で履歴を比較する検査は未実行です。"
+      }
+    },
+    {
+      "id": "F-C87.21444.TributeProcedure",
+      "owner": "T101",
+      "status": "open",
+      "rowIds": [
+        "C87.21444.TributeProcedure"
+      ],
+      "reproduction": "自分メインフェイズ１。特殊召喚回数未使用の裏側ＥＸのネルヴァ、表側の「神芸学徒 グラフレア」（ドラゴン族）、表側の「神芸学徒 リテラ」（魔法使い族）、裏側守備の「十二獣ラム」（獣戦士族）、空きＥＸ枠を準備します。３体をリリースし守備で出します。対照はラム１体を裏側の「無垢なる者 メディウス」に替えて種族の区別を維持、負例は裏側の同名リテラに替えて種族を重複させます。適用中の「ワーニングポイント」や「ノーマテリア」がある場合は、融合召喚素材禁止だけの場合とリリース禁止も含む場合を分けます。",
+      "expected": "自分のモンスターゾーンの種族の異なる３体を融合素材としてリリースし、ネルヴァをＥＸから守備表示で出す正規手順です。裏側も使えます。融合召喚・チェーンを作る発動として扱いません。『融合召喚の素材にできない』だけなら使用可能で、『融合素材にできない』または『リリースできない』は不可です。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21444",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21444&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=22839&request_locale=ja"
+      ],
+      "officialExcerpt": "『●』の方法による特殊召喚は融合召喚ではありません。ただし、この手順に使用するモンスターは融合素材としてリリースします。",
+      "observed": {
+        "evaluator": "7",
+        "description": "ネルヴァに手順定義がなく、通常の入力はこの召喚方法を提示しません。直接確定に種類・種族・素材用途を認可するカードの定義がなく、手順として照合できません。素材を使わない直接の特殊召喚（守備表示）を確定すると、この盤面で判定なしのまま配置されます。"
+      }
+    },
+    {
+      "id": "F-C87.21444.DestroyProtection",
+      "owner": "T103",
+      "status": "open",
+      "rowIds": [
+        "C87.21444.DestroyProtection"
+      ],
+      "reproduction": "自分メインフェイズ１。前のターンに正規融合召喚した表側ネルヴァを自分のモンスターゾーンに準備し、自分の手札から「ブラック・ホール」を解決します。表側の「神芸学都アルトメギア」を自分のフィールドゾーンに置く試行、相手だけのフィールドゾーンに置く試行、両方空の対照を別々に実行します。",
+      "expected": "ネルヴァ①はモンスターゾーンで表側表示の間、どちらかのフィールドゾーンにカードがあれば効果破壊を防ぎます。どちらも空ならこの効果による保護はありません。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21444",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21444&request_locale=ja"
+      ],
+      "officialExcerpt": "フィールドゾーンにカードが存在する限り、このカードは効果では破壊されない。",
+      "observed": {
+        "evaluator": "7",
+        "description": "準備した盤面でモンスターがネルヴァ１体だけとなるようにして「ブラック・ホール」の破壊を再現しました。フィールドゾーンに学都が自分だけ・相手だけ・いずれにもない３件とも下書きと applyNode はネルヴァを墓地へ移しました。直接確定で保護の診断はありません。"
+      }
+    },
+    {
+      "id": "F-C87.21444.EffectReplacement",
+      "owner": "T107",
+      "status": "open",
+      "rowIds": [
+        "C87.21444.EffectReplacement"
+      ],
+      "reproduction": "自分メインフェイズ１。前のターンに正規融合召喚した表側ネルヴァ、表側の「神芸学徒 グラフレア」と、自分のフィールドゾーンの表側の「神芸学都アルトメギア」がいます。グラフレア③で相手が前ターンにセットした「サイクロン」を対象とし、相手が応答しなかった機会で未使用のネルヴァ②を直接チェーンします。別試行では相手がサイクロンを発動し、学都を対象に先に応答します。解決時空の対照は、ネルヴァ②の解決直前までに相手場の最後の１枚を除いた準備状態を使います。空にする前の合法な発動を記録に残します。",
+      "expected": "自分の「アルトメギア」モンスターの発動に相手が応答しなかったときにネルヴァ②を直接チェーンでき、そのリンクの効果を相手フィールドの全カードの破壊に変更します。解決時の相手フィールドが空でも変更は行われます。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21444",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21444&request_locale=ja"
+      ],
+      "officialExcerpt": "この効果の処理時に相手フィールドにカードが存在しない場合でも、この効果は適用され",
+      "observed": {
+        "evaluator": "7",
+        "description": "ネルヴァ②の定義と既存リンクの効果を書き換える処理はありません。下書きでは定義済みの応答を入力できません。直接の定義参照も存在しません。"
+      }
+    },
+    {
+      "id": "F-C87.12789.RegularXyz",
+      "owner": "T98",
+      "status": "open",
+      "rowIds": [
+        "C87.12789.RegularXyz"
+      ],
+      "reproduction": "自分メインフェイズ１。裏側ＥＸの「十二獣ワイルドボウ」、空きＥＸ枠、自分場の表側レベル４の「十二獣モルモラット」「十二獣ラム」「無垢なる者 メディウス」「アレキサンドライドラゴン」「ライトロード・ビースト ウォルフ」を用意します。通常のＸ召喚経路を選ぶ対照、素材数だけを１体減らす試行、一方の素材だけをレベル３「神芸学徒 リテラ」に替える試行を比較します。代替手順には合法な表側「十二獣モルモラット」１体を使えます。",
+      "expected": "「十二獣ワイルドボウ」には正規の通常手順と重ねる代替手順があります。通常手順は表側レベル４の別個体ちょうど5体を使用します。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12789",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12789&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20001&request_locale=ja"
+      ],
+      "officialExcerpt": "レベル４モンスター×５",
+      "observed": {
+        "evaluator": "7",
+        "description": "walkProcedure は著者の overlay-procedure がある時点で通常手順へ進まないため、下書きの材料選択は１体だけです。定義なしの直接Ｘ召喚の素材数・レベルの共通検査もなく、通常手順を認可する定義が存在しません。 確認では通常候補５体、１体不足、１体だけレベル３の３件すべて下書きが draft-answer-invalid。直接確定は３件とも素材を動かし判定なしです。"
+      }
+    },
+    {
+      "id": "F-C87.12789.MaterialStats",
+      "owner": "T103",
+      "status": "open",
+      "rowIds": [
+        "C87.12789.MaterialStats"
+      ],
+      "reproduction": "自分メインフェイズ１、表側ワイルドボウに「十二獣モルモラット」（0／0）、「十二獣ラム」（400／2000）、「アレキサンドライドラゴン」（2000／100）の３枚を準備します。素材のラムを取り除く前後と、同じワイルドボウを効果無効にした対照で計算を比較します。",
+      "expected": "「十二獣ワイルドボウ」①は表側のモンスターゾーンで、自身の「十二獣」モンスター素材の元々の攻撃力と守備力をそれぞれ合算します。素材の追加・離脱や効果無効で値は変わります。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12789",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12789&request_locale=ja"
+      ],
+      "officialExcerpt": "それらの「十二獣」と名のついたモンスターの攻撃力・守備力は、それぞれの数値の合計分アップします。",
+      "observed": {
+        "evaluator": "7",
+        "description": "①の定義と攻撃力・守備力を計算する状態がありません。素材になったモルモラットとラムの印刷値が攻撃力・守備力に反映されません。"
+      }
+    },
+    {
+      "id": "F-C87.12786.RegularXyz",
+      "owner": "T98",
+      "status": "open",
+      "rowIds": [
+        "C87.12786.RegularXyz"
+      ],
+      "reproduction": "自分メインフェイズ１。裏側ＥＸの「十二獣ブルホーン」、空きＥＸ枠、自分場の表側レベル４の「十二獣モルモラット」「十二獣ラム」を用意します。通常のＸ召喚経路を選ぶ対照、素材数だけを１体減らす試行、一方の素材だけをレベル３「神芸学徒 リテラ」に替える試行を比較します。レベル４の「無垢なる者 メディウス」を加えて３体を選ぶ試行も行います。代替手順には合法な表側「十二獣モルモラット」１体を使えます。これは構築規制の検査と分けた準備盤面です。",
+      "expected": "「十二獣ブルホーン」には正規の通常手順と重ねる代替手順があります。通常手順は表側レベル４の別個体ちょうど2体を使用します。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12786",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12786&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20001&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20002&request_locale=ja"
+      ],
+      "officialExcerpt": "レベル４モンスター×２",
+      "observed": {
+        "evaluator": "7",
+        "description": "walkProcedure は著者の overlay-procedure がある時点で通常手順へ進まないため、下書きの材料選択は１体だけです。定義なしの直接Ｘ召喚の素材数・レベルの共通検査もなく、通常手順を認可する定義が存在しません。 確認では２体・３体・１体だけレベル３の３件が下書き draft-answer-invalid、適格なモルモラット１体は代替手順で確定しました。直接の定義なし確定は４件とも素材を動かし判定なしです。"
+      }
+    },
+    {
+      "id": "F-C87.12786.MaterialStats",
+      "owner": "T103",
+      "status": "open",
+      "rowIds": [
+        "C87.12786.MaterialStats"
+      ],
+      "reproduction": "自分メインフェイズ１。自分のモンスターゾーンに、正規Ｘ召喚済みでこのターンの②が未使用の表側「十二獣ブルホーン」を準備します。相手のモンスターゾーンには表側の「ブレイブアイズ・ペンデュラム・ドラゴン」があり、②が適用中で、攻撃力を 0 にする①は適用されていません。ブルホーンの素材が「十二獣ラビーナ」１枚だけの試行と、「アレキサンドライドラゴン」１枚だけの対照を用意します。どちらも自分のデッキに通常召喚可能な獣戦士族の「十二獣ラム」を１枚残します。ブルホーン②の発動宣言、唯一の素材を取り除くコスト、効果解決を順に比較します。",
+      "expected": "「十二獣ブルホーン」①は表側のモンスターゾーンで、自身の「十二獣」モンスター素材の元々の攻撃力と守備力をそれぞれ合算します。素材の追加・離脱や効果無効で値は変わります。Ｑ＆Ａ 20033 の盤面では、ラビーナが唯一の素材なら②の発動宣言時の攻撃力・守備力は 800 です。コストでラビーナを取り除いた後は攻撃力が 0 になりますが、ブレイブアイズ・ペンデュラム・ドラゴンによって発動した②は無効化されません。アレキサンドライドラゴンだけを素材に持つ対照は、印刷攻撃力「?」に①の加算がないため発動宣言時の攻撃力が 0 です。その場合はブレイブアイズ・ペンデュラム・ドラゴン②で発動したブルホーン②の効果が無効化されます。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12786",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12786&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20033&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12774",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12753"
+      ],
+      "officialExcerpt": "このカードがエクシーズ素材としている「十二獣」モンスターカードに記載されている数値の合計分アップします。",
+      "observed": {
+        "evaluator": "7",
+        "description": "①の定義と攻撃力・守備力を計算する状態がありません。ラビーナ１枚とアレキサンドライドラゴン１枚の準備盤面の両方で、下書きと applyNode は素材をコストで取り除き、②の発動を「自動判定未対応」で記録しました。両経路とも②の解決を「合法」として、デッキからラムを手札に加えました。発動宣言時に攻撃力が 0 の対照も無効化されない差を確認しました。"
+      }
+    },
+    {
+      "id": "F-C87.12753.Revive",
+      "owner": "T107",
+      "status": "open",
+      "rowIds": [
+        "C87.12753.Revive"
+      ],
+      "reproduction": "自分メインフェイズ１。表側「十二獣ラム」が「ブラック・ホール」で破壊され墓地へ送られた盤面に、先に墓地へ置いた「十二獣モルモラット」と別個体の「十二獣ラム」がいます。①の対象候補と直接の発動を比べます。表側除外に送られる試行は「マクロコスモス」適用中に同じ破壊を行い、モルモラットは事前に墓地へ置きます。負例ではブラック・ホールの代わりに「強制脱出装置」で戻します。",
+      "expected": "ラム①は戦闘・効果で破壊され最初に墓地または表側除外に置かれた場合に、同名以外の自分墓地の「十二獣」モンスター１体を対象に取って特殊召喚する任意の誘発効果です。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12753",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12753&request_locale=ja"
+      ],
+      "officialExcerpt": "破壊され、最初に送られたところで発動できます。",
+      "observed": {
+        "evaluator": "7",
+        "description": "ラムに定義がなく、どちらの破壊後も定義付き誘発の候補がありません。直接確定で照合する①も存在せず、手動処理でしか記録できません。"
+      }
+    },
+    {
+      "id": "F-C87.12753.MaterialGrant",
+      "owner": "T103",
+      "status": "open",
+      "rowIds": [
+        "C87.12753.MaterialGrant"
+      ],
+      "reproduction": "自分メインフェイズ１。後から付ける試行では、モルモラットに重ねて正規Ｘ召喚した表側「十二獣ドランシア」を対象に、前のターンにセットした自分の「十二獣の方合」①を解決し、デッキの「十二獣ラム」をその素材にします。元々の種族を比べる試行では、「十二獣ラビーナ」と「十二獣ラム」で表側「魁炎星王－ソウコ」を正規Ｘ召喚します。対照では同じレベル 4 の２体で、元々の種族が戦士族の「Ｎｏ．３９ 希望皇ホープ」を正規Ｘ召喚します。各盤面で相手が前のターンにセットした「デモンズ・チェーン」がそのＸモンスターを対象にして発動します。別試行ではソウコのＸ召喚前に、相手が前のターンにセットした「無限泡影」で表側のラムだけを無効にします。付与が終了する対照では、ドランシア②でラムをコストとして取り除き、自分の表側「神芸学都アルトメギア」を破壊した後、残りの素材を保ったまま同じ罠で対象にします。",
+      "expected": "ラムを素材に持つ元々の種族が獣戦士族のＸモンスターは『●』を得ます。Ｘ召喚時の素材か後から付けた素材かを問いません。素材が無効化されていた場合も得ます。付与元が離れた後は新たに発動できません。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12753",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12753&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12806",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12788",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=10407",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9575",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=8675",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=16363&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20000&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24111&request_locale=ja"
+      ],
+      "officialExcerpt": "『このカードを素材として持っている、元々の種族が獣戦士族のXモンスターは以下の効果を得る』そのものは効果として扱いません。",
+      "observed": {
+        "evaluator": "7",
+        "description": "素材が後から付いたドランシア、Ｘ召喚時から素材を持つソウコとホープについて、素材と相手の罠の対象を準備した盤面を比較しました。どの下書きにもラムによる応答候補はありません。ラムを付与元にした下書き外の版参照はどの盤面でも definition-missing（情報不足）でした。"
+      }
+    },
+    {
+      "id": "F-C87.12753.TrapNegation",
+      "owner": "T107",
+      "status": "open",
+      "rowIds": [
+        "C87.12753.TrapNegation"
+      ],
+      "reproduction": "自分メインフェイズ１。表側「十二獣ドランシア」にラムとモルモラットと「十二獣ヴァイパー」を素材として置きます。相手が前ターンにセットした「デモンズ・チェーン」でドランシアを対象にし、モルモラットを外す応答を試します。次に別の前ターンセット「強制脱出装置」が同じドランシアを対象としたとき、ヴァイパーを外して再度応答します。負例は最初の対象を自分の表側「神芸学徒 リテラ」に替える場合です。",
+      "expected": "ラムから得た『●』は宿主Ｘを対象とする相手の罠カードの発動か罠効果の発動に直接チェーンし、宿主の素材１つを取り除いてその発動を無効にします。同一チェーンでも各発動が適格なら複数回発動できます。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12753",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12753&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20118&request_locale=ja"
+      ],
+      "officialExcerpt": "同一チェーン上で複数回発動できます。",
+      "observed": {
+        "evaluator": "7",
+        "description": "ラムの『●』が未定義です。使うリンク、コスト、発動無効は下書きから定義として確定できず、applyNode にもこの効果として照合できる節がありません。"
+      }
+    },
+    {
+      "id": "F-C87.21780.SummonLimit",
+      "owner": "T101",
+      "status": "open",
+      "rowIds": [
+        "C87.21780.SummonLimit"
+      ],
+      "reproduction": "自分メインフェイズ１。手札に同名「絢嵐たるスエン」２体、空き枠、発動可能な相手のセット「神の宣告」、自分の墓地に「サイクロン」を用意します。１体目の特殊召喚を無効にした場合と応答せず成功した場合を別々に準備し、２体目を①で出せるか比較します。成功側ではデッキに別の「サイクロン」を用意して②を発動します。",
+      "expected": "スエン①による同名の手順はターンに成功１回です。無効にされた試行は回数を消費しません。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21780",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21780&request_locale=ja"
+      ],
+      "officialExcerpt": "この方法による特殊召喚が無効になった場合、このターンもう一度この方法で特殊召喚できます。",
+      "observed": {
+        "evaluator": "7",
+        "description": "固有手順の成功回数を記録する定義がなく、直接確定でも方法の成功や無効によって可否が分かれません。召喚を無効にする成功前の記録経路は B33 の指摘で扱います。"
+      }
+    },
+    {
+      "id": "F-C87.21780.HandProcedure",
+      "owner": "T101",
+      "status": "open",
+      "rowIds": [
+        "C87.21780.HandProcedure"
+      ],
+      "reproduction": "自分メインフェイズ１。未使用の手札の「絢嵐たるスエン」と空き枠を置きます。相手場は前ターンにセットした「強制脱出装置」１枚だけとし、自分墓地に「サイクロン」がある試行と自分墓地が空の試行を比較します。次に墓地を空に保ち、相手のセットだけを取り除きます。相手場の表側の「神芸学都アルトメギア」だけに変更する負例も比べます。",
+      "expected": "自分の墓地に「サイクロン」があるか、相手フィールドに魔法・罠がない場合に、スエンを手札からチェーンなしで特殊召喚できます。両方満たさなければ「条件を満たさない」です。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21780",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21780&request_locale=ja"
+      ],
+      "officialExcerpt": "この効果によって特殊召喚を行う際に、チェーンブロックは作られません。",
+      "observed": {
+        "evaluator": "7",
+        "description": "スエンには自分墓地または相手場を調べる手順定義がなく、下書きに専用の候補が出ません。直接確定ではこのカードの条件を照合する定義がありません。相手の場が空の準備盤面では、下書きが draft-no-candidate、定義なしの直接確定はスエンを出して判定なしでした。"
+      }
+    },
+    {
+      "id": "F-C87.21780.Search",
+      "owner": "T107",
+      "status": "open",
+      "rowIds": [
+        "C87.21780.Search"
+      ],
+      "reproduction": "自分メインフェイズ１。未使用の手札の「絢嵐たるスエン」を単独で通常召喚し、また別試行では①で手札から特殊召喚します。デッキに「サイクロン」「絢嵐たる見神」「十二獣ラム」を準備し、召喚直後の②で前２枚とラムの候補・選択を比べます。負例では手札から通常セットします。",
+      "expected": "召喚・特殊召喚に成功したスエン②は、自分のデッキから「絢嵐」魔法・罠または「サイクロン」を１枚加える任意誘発です。同名②の使用は１ターンに１度です。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21780",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21780&request_locale=ja"
+      ],
+      "officialExcerpt": "デッキから「絢嵐」魔法・罠カードか「サイクロン」１枚を手札に加える。",
+      "observed": {
+        "evaluator": "7",
+        "description": "スエン②の定義がなく、召喚成功時の下書きに誘発が出ず、直接記録が参照する名前・種類・枚数の節もありません。"
+      }
+    },
+    {
+      "id": "F-C87.21465.AdditionalOrder",
+      "owner": "T103",
+      "status": "open",
+      "rowIds": [
+        "C87.21465.AdditionalOrder",
+        "C86.21465.additional-normal-summon.r2",
+        "C86.21465.additional-normal-summon.r2.clause:additional-normal-summon",
+        "C86.21465.additional-normal-summon.r2.condition:1"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21465",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21465&request_locale=ja"
+      ],
+      "expected": "どちらの順番も２手とも「合法」です。学都①を先に適用した試行はメディウスの召喚後も通常召喚が１回残り、ラムを召喚して初めて０回になります。学都①による召喚にチェーンは作りません。",
+      "officialExcerpt": "通常召喚とこの効果による召喚が両方行える場合、どちらから先に行っても構いません。",
+      "reproduction": "自分メインフェイズ１、通常召喚と追加召喚はともに未使用、自分のフィールドゾーンに表側の「神芸学都アルトメギア」、手札に「無垢なる者 メディウス」と「十二獣ラム」、空きモンスターゾーン２枠。学都①を適用して先にメディウスを召喚し、応答を終えてラムを通常の召喚で出します。対照ではラムの通常召喚を先に行ってから学都①を使います。",
+      "observed": {
+        "evaluator": "7",
+        "description": "下書きには学都①を指定する欄がなく、直接確定にも同じ場面で追加枠を指定する記録がありません。両経路でそれぞれ実行すると、どちらの順番も１手目の通常召喚で通常枠が０、２手目は normal-summon-exhausted でした。"
+      }
+    },
+    {
+      "id": "F-C87.21465.SharedAdditional",
+      "owner": "T103",
+      "status": "open",
+      "rowIds": [
+        "C87.21465.SharedAdditional",
+        "C86.21465.additional-normal-summon.r2",
+        "C86.21465.additional-normal-summon.r2.clause:additional-normal-summon",
+        "C86.21465.additional-normal-summon.r2.condition:1"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21465",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21465&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9810",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=12842&request_locale=ja"
+      ],
+      "expected": "追加の通常召喚枠は両効果で共用します。ポルクス①で使用済みの試行は学都①を使えず「条件を満たさない」です。未使用の対照では、通常の召喚をすでに行っていても学都①でメディウスを召喚でき「合法」です。",
+      "officialExcerpt": "通常召喚に加えて召喚を行う効果が複数適用されている場合でも、そのターン中にはそれらの効果のうち1つしか適用できません。",
+      "reproduction": "自分メインフェイズ１。表側「神芸学都アルトメギア」があり、このターンの通常の召喚で出した表側の「セイクリッド・ポルクス」がいます。ポルクス①を使って手札から「セイクリッド・シェラタン」を召喚し、その①は発動しません。空き枠と手札の「無垢なる者 メディウス」を残し、学都①でメディウスの召喚を試します。対照はシェラタンを手札に残し、ポルクス①を使っていない同じ盤面です。",
+      "observed": {
+        "evaluator": "7",
+        "description": "ポルクスの通常召喚後、シェラタンを手札のままにした準備盤面と、ポルクス①で召喚済みとして場に置いた準備盤面を比較しました。追加枠の使用元を記録できず、両経路はどちらも normal-summon-exhausted でした。使用済みと未使用の区別は現行経路では成立しません。"
+      }
+    },
+    {
+      "id": "F-C87.22520.PendulumResponse",
+      "owner": "T103",
+      "status": "open",
+      "rowIds": [
+        "C87.22520.PendulumResponse",
+        "C86.22520.pendulum-negate.r1",
+        "C86.22520.pendulum-negate.r1.condition:1",
+        "C86.22520.pendulum-negate.r1.condition:2",
+        "C86.22520.pendulum-negate.r1.clause:negate-and-destroy"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22520",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22520&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21421",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21421&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=11708",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=11708&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21419",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12950",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22521",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22521&request_locale=ja"
+      ],
+      "expected": "グラフレア③へのうさぎの処理時には、チェーンを作らずＰ①を適用でき、選択すると「合法」でうさぎの効果を無効にし、その後ネルヴェドを破壊して表側のＥＸデッキに置きます。グラフレアは残ります。辞退するとネルヴェドは残りグラフレアは破壊されます。メディウス①へのうららと、ＰゾーンのゼグレドのＰ①へのうさぎにはこの無効を適用できません。",
+      "officialExcerpt": {
+        "text": "①：「獄神」モンスターか「アルトメギア」モンスターの効果の発動にチェーンして相手が発動したモンスターの効果の処理時に、その効果を無効にできる。その後、このカードを破壊する。",
+        "supplement": "ペンデュラムゾーンに存在する「獄神」モンスターカードの効果の発動にチェーンして相手がモンスターの効果を発動した処理時には適用できません。"
+      },
+      "reproduction": "自分メインフェイズ１、未使用の「獄神影獣－ネルヴェド」が自分のＰゾーン、表側の「神芸学徒 グラフレア」が自分のモンスターゾーン、前のターンにセットした「サイクロン」が相手の場、相手の手札に「幽鬼うさぎ」があります。サイクロンを対象にしたグラフレア③にうさぎを直接チェーンし、相手リンクの解決時にＰ①を使う試行と使わない試行を行います。テーマの対照は正規に通常召喚した「無垢なる者 メディウス」①（デッキに「アルトメギアの獄神獣」）に相手が手札の「灰流うらら」を直接チェーンした場合です。Ｐゾーン例外は別試行とし、自分のもう一方のＰゾーンに表側の「獄神影機－ゼグレド」、自分の手札に「アルトメギアの獄神獣」を置き、ゼグレドのＰ①へ相手が手札のうさぎを直接チェーンします。",
+      "observed": {
+        "evaluator": "7",
+        "description": "合法な先行リンクを準備し、手札誘発の発動と解決を記録しました。グラフレア③に応答したうさぎは下書き・直接確定とも binding-complete（合法）でグラフレアを墓地へ送り、Ｐゾーンのネルヴェドは残りました。適用する選択はありません。ネルヴェドが墓地にある対照でもグラフレアは破壊されます。別試行ではうららがメディウス①を無効にし、うさぎがゼグレドを表側ＥＸデッキに送りました。いずれもネルヴェドはＰゾーンに残りました。"
+      },
+      "rulingRevision": {
+        "supersedes": [
+          "F-C86.22520.pendulum-negate.r1.Apply"
+        ],
+        "decision": ".haori/decisions.md:240",
+        "reason": "メディウスは「獄神」でも「アルトメギア」でもないため、その①に直接チェーンしたうららにネルヴェドのＰ①は適用できません。"
+      }
+    },
+    {
+      "id": "F-C87.22138.FaceDownRelease",
+      "owner": "T101",
+      "status": "open",
+      "rowIds": [
+        "C87.22138.FaceDownRelease",
+        "C86.22138.discard-and-release.r1",
+        "C86.22138.discard-and-release.r1.clause:verify-tribute"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22138",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22138&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21420",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21421"
+      ],
+      "expected": "裏側守備のファインメルトを融合素材としてリリースでき、チェーンを作らない固有手順で「合法」です。裏側守備のレベル 5 のグラフレアは「条件を満たさない」です。このため、この手順で捨て札やリリースを確定しません。",
+      "officialExcerpt": "自分のモンスターゾーンに裏側表示で存在するモンスターをリリースすることもできます。",
+      "reproduction": "自分メインフェイズ１、同名の特殊召喚はこのターン未使用。裏側ＥＸデッキに「神芸なる知恵の乙女」、手札に「アルトメギア・バーニッシュ－改変－」、自分のモンスターゾーンに前のターンにセットした裏側守備の「神芸学徒 ファインメルト」（レベル 7）、空き召喚先を置きます。改変を捨ててファインメルトをリリースします。対照はリリース先の個体だけを同テーマでレベル 5 の「神芸学徒 グラフレア」に替えます。",
+      "observed": {
+        "evaluator": "7",
+        "description": "両経路とも裏側のファインメルトとレベル 5 のグラフレアを区別せず、改変を捨て、選んだモンスターを墓地に送り、procedure-not-evaluated（自動判定未対応）で特殊召喚を記録しました。T86 の再現欄のレベル 4 は公式値の 5 と異なります。"
+      }
+    },
+    {
+      "id": "F-C87.22138.ArtmageMaterialPermission",
+      "owner": "T101",
+      "status": "open",
+      "rowIds": [
+        "C87.22138.ArtmageMaterialPermission",
+        "C86.22138.discard-and-release.r1",
+        "C86.22138.discard-and-release.r1.clause:verify-tribute"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22138",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22138&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24243&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21468",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4007"
+      ],
+      "expected": "適用済みの試行は青眼の白龍を融合素材として「アルトメギア」扱いにでき、リリースによる固有手順を「合法」とします。②を適用していない対照の青眼の白龍は「条件を満たさない」です。",
+      "officialExcerpt": "「神芸なる知恵の乙女」の『●』の方法による特殊召喚は融合召喚としては扱いませんが、リリースするモンスターは融合素材として扱うためです。",
+      "reproduction": "自分メインフェイズ１、裏側ＥＸデッキに未使用の「神芸なる知恵の乙女」、手札に「アルトメギア・バーニッシュ－改変－」、自分のモンスターゾーンに表側の「青眼の白龍」（レベル 8）、空き召喚先を準備します。表側の「アルトメギア・ヴァンダリズム－襲撃－」②をその青眼の白龍に適用した盤面と、同じ襲撃を置いて②をまだ適用していない対照を使います。いずれも改変を捨て、同じ青眼の白龍を選ぶ手順です。",
+      "observed": {
+        "evaluator": "7",
+        "description": "襲撃②による融合素材に限ったテーマ扱いを現行の確定記録に保持できません。適用前の対照では下書きと applyNode の両方が青眼の白龍を墓地に送って乙女を出し、procedure-not-evaluated（自動判定未対応）でした。適用済み側の裁定は公式回答によります。"
+      }
+    },
+    {
+      "id": "F-C87.22138.ReleaseProhibition",
+      "owner": "T101",
+      "status": "open",
+      "rowIds": [
+        "C87.22138.ReleaseProhibition",
+        "C86.22138.discard-and-release.r1",
+        "C86.22138.discard-and-release.r1.clause:verify-tribute"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22138",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22138&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=22839&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=15557",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22169",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=14530",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21420"
+      ],
+      "expected": "制限のない対照および「ワーニングポイント」の適用中は「合法」です。「禁じられた聖冠」と「ノーマテリア」の適用中は、リリース禁止により「条件を満たさない」です。許されない試行では捨て札・リリース・特殊召喚を確定しません。",
+      "officialExcerpt": {
+        "material": "以下のモンスターをテキストに記載された手順で特殊召喚する場合、”融合召喚の素材にできない”効果が適用されているモンスターを融合素材として使用できます。",
+        "release": "「禁じられた聖冠」「ノーマテリア」の場合『リリースできない』効果も適用されます"
+      },
+      "reproduction": "自分メインフェイズ１、裏側ＥＸデッキに未使用の「神芸なる知恵の乙女」、手札に「アルトメギア・バーニッシュ－改変－」、自分のフィールドゾーンに表側の「神芸学都アルトメギア」、空きモンスターゾーンを準備します。手札の「神芸学徒 ファインメルト」（レベル 7）をその①で特殊召喚し、続くドローは行いません。別々の盤面で、相手が前のターンにセットした「ワーニングポイント」、前のターンにセットした「禁じられた聖冠」、または相手の場が空のときに手札から発動した「ノーマテリア」をファインメルトへ適用します。対照ではどの制限もありません。いずれも改変を捨て、ファインメルトを乙女の●のために選びます。",
+      "observed": {
+        "evaluator": "7",
+        "description": "制限なしと、ワーニングポイント・禁じられた聖冠から記録できる効果無効だけを持たせた準備盤面で、下書きと applyNode はいずれもファインメルトをリリースし、procedure-not-evaluated（自動判定未対応）で確定しました。ノーマテリアの制限はこの形式で表現できません。行き先を問わず『リリース』だけを止める制約も、『融合召喚の素材』だけを禁じる制約もないため、制約を適用した３盤面自体は未実行です。"
+      }
+    },
+    {
+      "id": "F-C87.22138.HandRelease",
+      "owner": "T101",
+      "status": "open",
+      "rowIds": [
+        "C87.22138.HandRelease",
+        "C86.22138.discard-and-release.r1",
+        "C86.22138.discard-and-release.r1.clause:verify-tribute"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22138",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22138&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24243&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=22839&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21420",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21421"
+      ],
+      "expected": "レベル 7 のファインメルトは手札からリリースでき、乙女の固有手順は「合法」です。レベル 5 のグラフレアは「条件を満たさない」です。手札からのリリースにも融合素材としての適格性が必要です。",
+      "officialExcerpt": {
+        "text": "自分の手札・フィールドのレベル７以上の「アルトメギア」モンスター１体をリリース",
+        "supplement": "『●』の方法で特殊召喚する際、自分のモンスターゾーンに存在する該当のモンスター1体をリリースします。",
+        "qa": "リリースするモンスターは融合素材として扱うためです。"
+      },
+      "rulingDecision": {
+        "date": "2026-12-05",
+        "location": ".haori/decisions.md:238",
+        "quote": "手札からもできる"
+      },
+      "reproduction": "自分メインフェイズ１、裏側ＥＸデッキに同ターン未使用の「神芸なる知恵の乙女」、手札に「アルトメギア・バーニッシュ－改変－」とレベル 7 の「神芸学徒 ファインメルト」、空き召喚先。自分の場にレベル 7 以上の「アルトメギア」モンスターはいません。改変を捨て、手札のファインメルトをリリースする試行と、手札の同じ位置をレベル 5 の「神芸学徒 グラフレア」に替えた試行を比べます。",
+      "observed": {
+        "evaluator": "7",
+        "description": "手札のファインメルトとレベル 5 のグラフレアは両経路とも墓地へのリリースと乙女の特殊召喚を記録し、procedure-not-evaluated（自動判定未対応）でした。"
+      },
+      "rulingRevision": {
+        "supersedes": [
+          "F-C86.22138.discard-and-release.r1.ProcedureData",
+          "C86.22138.discard-and-release.r1.clause:verify-tribute"
+        ],
+        "decision": ".haori/decisions.md:240",
+        "authorDecision": ".haori/decisions.md:238",
+        "authorQuote": "手札からもできる",
+        "guidance": ".haori/decisions.md:239",
+        "reason": "カード本文に「手札・フィールド」とあり、公式補足は手札を除外していません。"
+      }
+    },
+    {
+      "id": "F-C87.12786.OverlayRetry",
+      "owner": "T94",
+      "status": "open",
+      "rowIds": [
+        "C87.12786.OverlayRetry"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12786",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12786&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15005&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20001&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4861"
+      ],
+      "expected": "１回目を無効にされた試行では、別個体のブルホーンと適格素材が残っていれば同じターンの２回目も「合法」です。１回目が成功した対照では usage-limit-reached（条件を満たさない）で２回目を拒否し、ラムや２体目を動かしません。",
+      "officialExcerpt": "この方法での特殊召喚が無効になった場合、このターンもう一度この方法でエクシーズ召喚できます。",
+      "reproduction": "自分メインフェイズ１。裏側ＥＸデッキに「十二獣ブルホーン」２体、表側の自分のモンスターゾーンに「十二獣モルモラット」と「十二獣ラム」、相手に前ターンのセット済み「神の宣告」と十分なＬＰを用意します。モルモラットに１体目を重ねる召喚を神の宣告で無効にした後、ラムに２体目を同じ方法で重ねます。対照は神の宣告を使わず１体目が成功した後、同じラムに２体目を重ねる試行です。デッキの構築規制とは分けた準備盤面です。",
+      "observed": {
+        "evaluator": "7",
+        "description": "１体目は下書きと applyNode で消費数 1 になり、成功後の afterProcedure だけを開いたため、無効分岐そのものは作れません。準備盤面で１体目とその素材を墓地に置き成功消費を持たない場合は、両経路とも２体目を出して procedure-not-evaluated（自動判定未対応）でした。実際に１体目が成功した対照では両経路とも usage-limit-reached で２体目を拒否しました。"
       }
     }
   ]
