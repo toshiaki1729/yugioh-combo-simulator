@@ -108788,6 +108788,963 @@
           "title": "[C84.Complete.UndoBook] [C84.Complete.UndoSession] [C84.Complete.DeleteBranch] keeps a forked action and protects the baseline from deletion"
         }
       ]
+    },
+    {
+      "id": "V85.Query.Witness",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/core/history/queryResponseEligibility.ts#queryResponseEligibility",
+        "src/core/history/responseTrials.ts#tryResponse"
+      ],
+      "sources": [
+        "https://github.com/toshiaki1729/yugioh-combo-simulator/blob/339ebce0e323c1bef1a9c5994a4a582ce29e349c/docs/technical.md#L207",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12950"
+      ],
+      "expected": "can は記録した同じ窓で前提・節・対象・コストを結んだ確定が「合法」になる場合に返します。成功した節と応答先を返し、照会で元の盤面を変更しません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/responseParityAudit.test.ts",
+          "title": "[V85.Query.Witness] [V85.Condition.Resolution] records Ash at the Medius link and rejects a nonqualifying pinned resolution"
+        }
+      ]
+    },
+    {
+      "id": "V85.Query.Definition",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/core/history/responseBoard.ts#listLegalResponses",
+        "src/core/history/queryResponseEligibility.ts#queryResponseEligibility"
+      ],
+      "sources": [
+        "https://github.com/toshiaki1729/yugioh-combo-simulator/blob/339ebce0e323c1bef1a9c5994a4a582ce29e349c/docs/technical.md#L250"
+      ],
+      "expected": "問い合わせた効果の版が欠けると、照会は definition-missing を不足事実とする undecidable を返します。同じ版を参照する発動の確定は「情報不足」です。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/responseParityAudit.test.ts",
+          "title": "[V85.Query.Definition] reports the missing response pin separately from a known failure"
+        }
+      ]
+    },
+    {
+      "id": "V85.Query.Window",
+      "kind": "rule",
+      "ruleId": "B20",
+      "scope": "in",
+      "locations": [
+        "src/core/history/checkResponseWindow.ts#checkResponseWindow",
+        "src/core/history/responseBoard.ts#judgeRefusal"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "現在の窓と異なる窓 ID に対する照会は window-mismatch で cannot です。同じ設定で現在の窓への確定はでき、以前の窓への確定は拒否されます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/responseTrialAudit.test.ts",
+          "title": "[V85.Query.Window] [V85.Query.Timing] distinguishes a fixed valid window from the stale window and wrong opportunity"
+        }
+      ]
+    },
+    {
+      "id": "V85.Query.Timing",
+      "kind": "rule",
+      "ruleId": "B17",
+      "scope": "in",
+      "locations": [
+        "src/core/history/responseBinding.ts#checkActivationTiming",
+        "src/core/history/responseBoard.ts#checkResponseTiming"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "リンク専用の応答を召喚後の窓で選ぶと、照会と確定は effect-timing-invalid を返します。汎用の応答機会を持つ定義では同じ窓を使えます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/responseTrialAudit.test.ts",
+          "title": "[V85.Query.Window] [V85.Query.Timing] distinguishes a fixed valid window from the stale window and wrong opportunity"
+        }
+      ]
+    },
+    {
+      "id": "V85.Query.FixedPayment",
+      "kind": "rule",
+      "ruleId": "P22",
+      "scope": "in",
+      "locations": [
+        "src/core/history/responseBoard.ts#isDefiniteRefusal",
+        "src/core/history/responseTrials.ts#advanceResponseOperations"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?request_locale=ja&ope=5&fid=17349"
+      ],
+      "expected": "発動時に固定の LP を払える場合に支払いを含む試行を返します。残り LP が固定額に満たない場合は life-point-payment-invalid で cannot となり、照会・拒否ともに元の LP を変えません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/responseTrialAudit.test.ts",
+          "title": "[V85.Query.FixedPayment] distinguishes a payable fixed cost from an unaffordable payment"
+        }
+      ]
+    },
+    {
+      "id": "V85.Query.HiddenTarget",
+      "kind": "rule",
+      "ruleId": "B18",
+      "scope": "in",
+      "locations": [
+        "src/core/history/responseSelection.ts#selectResponseCards",
+        "src/core/history/responseTrials.ts#tryResponse",
+        "src/core/history/activationTargets.ts"
+      ],
+      "sources": [
+        "https://github.com/toshiaki1729/yugioh-combo-simulator/blob/339ebce0e323c1bef1a9c5994a4a582ce29e349c/docs/technical.md#L207",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "相手から見て手札にあると分からない個体を必要とする照会は hand-selection-unknown を返します。公開された同名個体で照会と確定が成立し、もう一方の非公開個体を選ぶ確定は「情報不足」です。個体の公開による対象照合を検証します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/responseTrialAudit.test.ts",
+          "title": "[V85.Query.HiddenTarget] requires a target the responder can distinguish and commits it after a reveal"
+        }
+      ]
+    },
+    {
+      "id": "V85.Condition.Resolution",
+      "kind": "rule",
+      "ruleId": "B19",
+      "scope": "in",
+      "locations": [
+        "src/core/history/respondedEffect.ts#evaluateRespondedEffect",
+        "src/core/history/evaluateConditions.ts#evaluateConditions"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12950",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?request_locale=ja&ope=5&fid=23996",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?request_locale=ja&ope=5&fid=24163"
+      ],
+      "expected": "灰流うららの照会と確定は、直前のメディウスのリンクに記録された版が対象の解決処理を含むかで決まります。現行版に処理がなく旧版にあれば can、旧版になく現行版にあれば cannot です。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/responseParityAudit.test.ts",
+          "title": "[V85.Query.Witness] [V85.Condition.Resolution] records Ash at the Medius link and rejects a nonqualifying pinned resolution"
+        }
+      ]
+    },
+    {
+      "id": "V85.Condition.FieldEffect",
+      "kind": "rule",
+      "ruleId": "B19",
+      "scope": "in",
+      "locations": [
+        "src/core/history/responseBinding.ts#matchesResponseFieldSource",
+        "src/core/history/responseBoard.ts#checkResponseTiming"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?request_locale=ja&ope=4&cid=11708",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?request_locale=ja&ope=5&fid=15063"
+      ],
+      "expected": "応答の発動機会に指定した場の登場を照合します。幽鬼うさぎは直前の効果を発動したモンスターが同じ登場で場に残る場合に発動でき、応答前に場を離れた場合は response-source-invalid で cannot です。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/responseParityAudit.test.ts",
+          "title": "[V85.Condition.FieldEffect] compares the same face-up occurrence before and after departure"
+        }
+      ]
+    },
+    {
+      "id": "V85.Condition.EmptyField",
+      "kind": "rule",
+      "ruleId": "B17",
+      "scope": "in",
+      "locations": [
+        "src/core/history/evaluateConditions.ts#evaluateConditions",
+        "src/core/history/responseBoard.ts#findResponse"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?request_locale=ja&ope=4&cid=13631"
+      ],
+      "expected": "無限泡影を手札から発動する側の場に裏側のカードが 1 枚あると cannot です。相手の場に発動時に選べる表側モンスターが 1 体いて、発動する側の場が空なら can です。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/responseParityAudit.test.ts",
+          "title": "[V85.Condition.EmptyField] [V85.Condition.Target] distinguishes the activating side and proves a specific Impermanence target"
+        }
+      ]
+    },
+    {
+      "id": "V85.Condition.Target",
+      "kind": "rule",
+      "ruleId": "P22",
+      "scope": "in",
+      "locations": [
+        "src/core/history/evaluateConditions.ts#evaluateConditions",
+        "src/core/history/activationTargets.ts"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?request_locale=ja&ope=4&cid=13631"
+      ],
+      "expected": "無限泡影は適格な表側モンスターを対象として発動できます。唯一の表側モンスターが既に効果無効なら cannot で、確定も「条件を満たさない」です。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/responseParityAudit.test.ts",
+          "title": "[V85.Condition.EmptyField] [V85.Condition.Target] distinguishes the activating side and proves a specific Impermanence target"
+        }
+      ]
+    },
+    {
+      "id": "V85.Condition.CounterTrap",
+      "kind": "rule",
+      "ruleId": "B19",
+      "scope": "in",
+      "locations": [
+        "src/core/history/respondedEffect.ts#evaluateRespondedEffect",
+        "src/core/history/responseBoard.ts#findResponse"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?request_locale=ja&ope=4&cid=13631"
+      ],
+      "expected": "ほかの発動条件を満たした無限泡影は直前の通常罠のカードの発動に応答できます。直前がカウンター罠なら cannot、種類が欠ければ trap-subtype-unknown で undecidable です。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/responseParityAudit.test.ts",
+          "title": "[V85.Condition.CounterTrap] compares a Normal Trap, a Counter Trap and a missing Trap subtype"
+        }
+      ]
+    },
+    {
+      "id": "V85.Condition.DamageStep",
+      "kind": "rule",
+      "ruleId": "B25",
+      "scope": "in",
+      "locations": [
+        "src/core/history/evaluateConditions.ts#evaluateConditions",
+        "src/core/history/responseBoard.ts#findResponse"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?request_locale=ja&ope=4&cid=13631",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?request_locale=ja&ope=4&cid=11708"
+      ],
+      "expected": "ダメージステップ外の条件はメインフェイズ 1 で成立します。ステップを区別できない準備盤面のバトルフェイズでは battle-step-unknown が付き、確定結果にも「情報不足」が付きます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/responseTrialAudit.test.ts",
+          "title": "[V85.Condition.DamageStep] verifies Main Phase 1 and treats an unspecified Battle Phase step as unknown"
+        }
+      ]
+    },
+    {
+      "id": "V85.Condition.Boolean",
+      "kind": "rule",
+      "ruleId": "B17",
+      "scope": "in",
+      "locations": [
+        "src/core/history/evaluateConditions.ts#evaluateConditions",
+        "src/core/history/activationConditions.ts#checkActivationConditions"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://github.com/toshiaki1729/yugioh-combo-simulator/blob/339ebce0e323c1bef1a9c5994a4a582ce29e349c/docs/technical.md#L207"
+      ],
+      "expected": "公開事実または本人が知る事実で、指定した在否、すべて、いずれかの条件を照合します。否定された条件を含む all は不成立になり、成立した条件を含む any は他の節が未確認でも成立します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/responseParityAudit.test.ts",
+          "title": "[V85.Condition.Boolean] [V85.Condition.Opaque] keeps core and draft outcomes for present, absent, all and any"
+        }
+      ]
+    },
+    {
+      "id": "V85.Condition.Opaque",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/core/history/evaluateConditions.ts#evaluateConditions",
+        "src/core/history/responseBoard.ts#judgeRefusal"
+      ],
+      "sources": [
+        "https://github.com/toshiaki1729/yugioh-combo-simulator/blob/339ebce0e323c1bef1a9c5994a4a582ce29e349c/docs/technical.md#L120"
+      ],
+      "expected": "未確認の条件が発動の可否を変え得ると activation-not-evaluated を示し、can を返しません。確定で「合法」は付きません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/responseParityAudit.test.ts",
+          "title": "[V85.Condition.Boolean] [V85.Condition.Opaque] keeps core and draft outcomes for present, absent, all and any"
+        }
+      ]
+    },
+    {
+      "id": "V85.Consumer.Aggregate",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/responseWarnings.ts#evaluateCard",
+        "src/moves/responseWarnings.ts#queryUnwarnedResponses"
+      ],
+      "sources": [
+        "https://github.com/toshiaki1729/yugioh-combo-simulator/blob/339ebce0e323c1bef1a9c5994a4a582ce29e349c/docs/technical.md#L424"
+      ],
+      "expected": "判定結果を効果ごとに保ちます。can と undecidable を持つカードは can、cannot と undecidable を持つカードは undecidable になります。候補がすべて cannot なら cannot、応答定義のない警戒対象は manual-only です。警戒対象と応答定義のないカードは警戒外照会から除きます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/responseParityAudit.test.ts",
+          "title": "[V85.Consumer.Aggregate] [C85.Consumer.Marks] [C85.Consumer.ForkGroups] groups each outcome at the same link and keeps name search available"
+        }
+      ]
+    },
+    {
+      "id": "C85.Consumer.Marks",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/responsePoints.ts#listBookResponsePoints",
+        "src/moves/responseWarnings.ts#listWarnedResponsePoints",
+        "src/ui/route/bookWorkspace.ts"
+      ],
+      "sources": [
+        "https://github.com/toshiaki1729/yugioh-combo-simulator/blob/339ebce0e323c1bef1a9c5994a4a582ce29e349c/docs/technical.md#L424"
+      ],
+      "expected": "開いた枝の窓ごとに警戒済みのカードを重複なく評価し、1 枚以上の can がある窓だけに撃てる印を付けます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/responseParityAudit.test.ts",
+          "title": "[V85.Consumer.Aggregate] [C85.Consumer.Marks] [C85.Consumer.ForkGroups] groups each outcome at the same link and keeps name search available"
+        }
+      ]
+    },
+    {
+      "id": "C85.Consumer.MarkText",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/ui/route/ResponsePointRow.tsx#ResponsePointRow"
+      ],
+      "sources": [
+        "https://github.com/toshiaki1729/yugioh-combo-simulator/blob/339ebce0e323c1bef1a9c5994a4a582ce29e349c/docs/technical.md#L424"
+      ],
+      "expected": "撃てる行には can のカード名を表示します。undecidable の理由は「確かめられない誘発」に表示し、cannot は行に含めません。分岐ボタンは撃てる印に依存しません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/responsePresentationAudit.test.tsx",
+          "title": "[C85.Consumer.MarkText] names the proven card, exposes the missing fact, and leaves the fork operable"
+        }
+      ]
+    },
+    {
+      "id": "C85.Consumer.ForkGroups",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/windowResponse.ts#listOpponentCardGroups",
+        "src/moves/windowResponse.ts#prepareWindowResponse",
+        "src/ui/route/ResponseCardOptions.tsx"
+      ],
+      "sources": [
+        "https://github.com/toshiaki1729/yugioh-combo-simulator/blob/339ebce0e323c1bef1a9c5994a4a582ce29e349c/docs/technical.md#L424"
+      ],
+      "expected": "警戒対象は判定にかかわらず「警戒している誘発」に重複なく出します。警戒外の can と undecidable はそれぞれ「定義のある誘発」と「確かめられない誘発」に出し、警戒外の cannot はどちらにも出しません。「名前で探す」から定義のないカードも手動処理へ進めます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/responseParityAudit.test.ts",
+          "title": "[V85.Consumer.Aggregate] [C85.Consumer.Marks] [C85.Consumer.ForkGroups] groups each outcome at the same link and keeps name search available"
+        }
+      ]
+    },
+    {
+      "id": "C85.Consumer.FollowUps",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/landingRecord.ts#recordRemainingEffects",
+        "src/moves/bookEditor.ts#recordBookLanding",
+        "src/moves/compareBookBranch.ts#compareBookBranch"
+      ],
+      "sources": [
+        "https://github.com/toshiaki1729/yugioh-combo-simulator/blob/339ebce0e323c1bef1a9c5994a4a582ce29e349c/docs/technical.md#L420"
+      ],
+      "expected": "記録にある発動機会で確認できた本人の応答を proven-at-window にします。未使用でもその窓で確認できない効果は unused-in-record とします。比較は各着地点に保存した分類を使います。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/responseTrialAudit.test.ts",
+          "title": "[C85.Consumer.FollowUps] preserves confirmed and unconfirmed effects with the recorded landing"
+        },
+        {
+          "file": "test/moves/responseHandDiscard.test.ts",
+          "title": "records the proven self response and reads the earlier landing classification verbatim [C85.Consumer.FollowUps]"
+        }
+      ]
+    },
+    {
+      "id": "V85.Layout.Oracle",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/core/state/layoutBounds.ts#collectLayouts",
+        "src/core/state/identityLayouts.ts#changeLayouts",
+        "src/core/history/responseKnowledge.ts#projectResponseKnowledge"
+      ],
+      "sources": [
+        "https://github.com/toshiaki1729/yugioh-combo-simulator/blob/339ebce0e323c1bef1a9c5994a4a582ce29e349c/docs/technical.md#L207"
+      ],
+      "expected": "手札 2 枠を含む割り当てを全列挙します。枠別候補が同じでも、条件が必ず成立する集合と、成立しない履歴を含む集合があります。2 通りの集合では自己視点の履歴を 2 件保持し、84 または 120 通りの集合では上限を超えて 0 件になります。成立しない履歴を含む集合の照会は undecidable です。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/responseLayoutAudit.test.ts",
+          "title": "[V85.Layout.Oracle] distinguishes universal hand eligibility from mixed histories with identical slot candidates"
+        }
+      ]
+    },
+    {
+      "id": "V85.Replay.PinnedDefinition",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/core/route/replayBranch.ts#replayBranch",
+        "src/core/operations/effectPlacement.ts#findEffectDefinition"
+      ],
+      "sources": [
+        "https://github.com/toshiaki1729/yugioh-combo-simulator/blob/339ebce0e323c1bef1a9c5994a4a582ce29e349c/docs/technical.md#L250"
+      ],
+      "expected": "現行定義に発動条件が加わっても、記録した版が previousEffects に残っていれば当時の盤面を再生します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/routeJudgmentAudit.test.ts",
+          "title": "[V85.Replay.PinnedDefinition] [V85.Rejudge.FirstBlock] [V85.Rejudge.Book] keeps the older response playable and reports the first new condition and its suffix"
+        }
+      ]
+    },
+    {
+      "id": "V85.Rejudge.FirstBlock",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/core/archive/rejudgeBranch.ts#compareResults",
+        "src/core/archive/rejudgeBranch.ts#rejudgeBranch"
+      ],
+      "sources": [
+        "https://github.com/toshiaki1729/yugioh-combo-simulator/blob/339ebce0e323c1bef1a9c5994a4a582ce29e349c/docs/technical.md#L236",
+        "https://github.com/toshiaki1729/yugioh-combo-simulator/blob/339ebce0e323c1bef1a9c5994a4a582ce29e349c/docs/technical.md#L250"
+      ],
+      "expected": "再判定は現行の効果定義を使い、初めて止まる手とその診断、および後続の awaitingRecheck を返します。後続は changed に数えず、古い判定と着地点を保持します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/routeJudgmentAudit.test.ts",
+          "title": "[V85.Replay.PinnedDefinition] [V85.Rejudge.FirstBlock] [V85.Rejudge.Book] keeps the older response playable and reports the first new condition and its suffix"
+        }
+      ]
+    },
+    {
+      "id": "V85.Rejudge.Book",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/bookArchive.ts#rejudgeBookRevision",
+        "src/moves/bookArchive.ts#viewBookRevision",
+        "src/moves/bookEditor.ts#openBookBranch"
+      ],
+      "sources": [
+        "https://github.com/toshiaki1729/yugioh-combo-simulator/blob/339ebce0e323c1bef1a9c5994a4a582ce29e349c/docs/technical.md#L387"
+      ],
+      "expected": "枝の版の再判定はコアの結果を返し、当時の履歴・着地点と影響のない分岐元の編集用盤面を保持します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/routeJudgmentAudit.test.ts",
+          "title": "[V85.Replay.PinnedDefinition] [V85.Rejudge.FirstBlock] [V85.Rejudge.Book] keeps the older response playable and reports the first new condition and its suffix"
+        }
+      ]
+    },
+    {
+      "id": "V85.Rejudge.Facts",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/core/archive/rejudgeBranch.ts#rejudgeBranch",
+        "src/core/judgment/checkSelector.ts#checkSelector"
+      ],
+      "sources": [
+        "https://github.com/toshiaki1729/yugioh-combo-simulator/blob/339ebce0e323c1bef1a9c5994a4a582ce29e349c/docs/technical.md#L236",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?request_locale=ja&ope=4&cid=13631"
+      ],
+      "expected": "再判定で唯一の対象が通常モンスターと確認されるなら、以前は「合法」だった無限泡影の発動を「条件を満たさない」と報告します。当時の表示は保持します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/routeJudgmentAudit.test.ts",
+          "title": "[V85.Rejudge.Facts] [V85.Recheck.Suffix] reports a newly disproved target and keeps the unaffected route readable"
+        }
+      ]
+    },
+    {
+      "id": "V85.Recheck.Suffix",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/core/route/recheckRevision.ts#recheckRevision",
+        "src/core/route/recheckRevision.ts#evaluateRevisionNode",
+        "src/moves/actionEdit.ts"
+      ],
+      "sources": [
+        "https://github.com/toshiaki1729/yugioh-combo-simulator/blob/339ebce0e323c1bef1a9c5994a4a582ce29e349c/docs/technical.md#L404"
+      ],
+      "expected": "再確認で失敗した手順だけに失敗の診断を記録し、そこから派生した後続の手順に awaiting-recheck と最初の失敗 ID を記録します。後続の操作は適用しません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/routeJudgmentAudit.test.ts",
+          "title": "[V85.Rejudge.Facts] [V85.Recheck.Suffix] reports a newly disproved target and keeps the unaffected route readable"
+        }
+      ]
+    },
+    {
+      "id": "V85.Replay.Isolation",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/core/route/readBranchPath.ts#readNodePath",
+        "src/core/route/replayBranch.ts#replayBranch",
+        "src/core/archive/rejudgeBranch.ts#rejudgeBranch"
+      ],
+      "sources": [
+        "https://github.com/toshiaki1729/yugioh-combo-simulator/blob/339ebce0e323c1bef1a9c5994a4a582ce29e349c/docs/technical.md#L219",
+        "https://github.com/toshiaki1729/yugioh-combo-simulator/blob/339ebce0e323c1bef1a9c5994a4a582ce29e349c/docs/technical.md#L387"
+      ],
+      "expected": "実行記録のフェイズが壊れた枝の再生・再判定は壊れた手順を示して止まります。当時の判定と着地点を閲覧でき、同じ窓から分岐した壊れていない別の枝は再生・再判定できます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/routeJudgmentAudit.test.ts",
+          "title": "[V85.Replay.Isolation] rejects a damaged executable only on its own branch and keeps its historical landing"
+        }
+      ]
+    },
+    {
+      "id": "V85.Query.WindowGuards",
+      "kind": "rule",
+      "ruleId": "B20",
+      "scope": "in",
+      "locations": [
+        "src/core/history/checkResponseWindow.ts#checkResponseWindow",
+        "src/core/history/responseBoard.ts#listLegalResponses"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "窓と履歴が合わない場合、別の誘発順が残る場合、決着済みの場合は、それぞれ invalid-link-window、trigger-order-invalid、duel-ended で cannot とし、同じ入力で確定も止まります。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/responseTrialAudit.test.ts",
+          "title": "[V85.Query.WindowGuards] stops at a recorded pending trigger, an inconsistent window, or a finished duel"
+        }
+      ]
+    },
+    {
+      "id": "V85.Condition.FieldDomain",
+      "kind": "rule",
+      "ruleId": "B19",
+      "scope": "in",
+      "locations": [
+        "src/core/history/respondedEffect.ts#evaluateRespondedEffect",
+        "src/core/history/evaluateConditions.ts#evaluateConditions"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?request_locale=ja&ope=4&cid=11708"
+      ],
+      "expected": "応答先が所定の領域で発動し、同じ登場を保つことを条件自体で照合します。発動機会のフィルタを無くしても、手札発動と、同じ個体が新しい登場として場に戻った場合は、ともに activation-condition-unmet で cannot です。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/responseParityAudit.test.ts",
+          "title": "[V85.Condition.FieldDomain] checks the activation zone and occurrence without the timing filter"
+        }
+      ]
+    },
+    {
+      "id": "V85.Rejudge.MissingDefinition",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/core/archive/rebindDefinitions.ts",
+        "src/core/archive/rejudgeBranch.ts#rejudgeBranch"
+      ],
+      "sources": [
+        "https://github.com/toshiaki1729/yugioh-combo-simulator/blob/339ebce0e323c1bef1a9c5994a4a582ce29e349c/docs/technical.md#L250"
+      ],
+      "expected": "現行定義を消して旧版だけ残した場合、記録版で再生でき、再判定は最初の発動を definition-missing の「情報不足」とします。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/routeJudgmentAudit.test.ts",
+          "title": "[V85.Rejudge.MissingDefinition] [V85.Rejudge.Opening] separates an empty route and a removed current definition"
+        }
+      ]
+    },
+    {
+      "id": "V85.Rejudge.Opening",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/bookArchive.ts#rejudgeBookRevision"
+      ],
+      "sources": [
+        "https://github.com/toshiaki1729/yugioh-combo-simulator/blob/339ebce0e323c1bef1a9c5994a4a582ce29e349c/docs/technical.md#L387"
+      ],
+      "expected": "初手だけで手順がない枝を再判定すると、変更・文言の変更・再確認待ち・手動の再確認はすべて空です。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/routeJudgmentAudit.test.ts",
+          "title": "[V85.Rejudge.MissingDefinition] [V85.Rejudge.Opening] separates an empty route and a removed current definition"
+        }
+      ]
+    },
+    {
+      "id": "V85.Layout.Cap",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/core/state/layoutBounds.ts#collectLayouts",
+        "src/core/state/identityLayouts.ts#changeLayouts"
+      ],
+      "sources": [
+        "https://github.com/toshiaki1729/yugioh-combo-simulator/blob/339ebce0e323c1bef1a9c5994a4a582ce29e349c/docs/technical.md#L207",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "すべての実現可能な履歴で同じ選択と発動条件が成立する 84 通りの集合と、成立しない履歴も含む 120 通りの集合を区別します。この例は追加の選択がないため、前者は can、後者は undecidable です。",
+      "tests": []
+    },
+    {
+      "id": "V85.Layout.JointCondition",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/core/history/responseKnowledge.ts#projectResponseKnowledge",
+        "src/core/history/evaluateConditions.ts#evaluateConditions"
+      ],
+      "sources": [
+        "https://github.com/toshiaki1729/yugioh-combo-simulator/blob/339ebce0e323c1bef1a9c5994a4a582ce29e349c/docs/technical.md#L207",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "A または B が手札にあるという発動条件は、個々の選択肢を枠別に判定してからまとめず、各履歴で条件全体を判定します。AD と CB のどちらでも成立するので前者は can、CD では成立しないので後者は undecidable です。",
+      "tests": []
+    },
+    {
+      "id": "V85.Query.KnownEmptyTarget",
+      "kind": "rule",
+      "ruleId": "P22",
+      "scope": "in",
+      "locations": [
+        "src/core/history/responseSelection.ts#selectResponseCards",
+        "src/core/history/responseBoard.ts#judgeRefusal"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=6980",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "必要な対象が存在しないことが分かっているなら cannot を返します。",
+      "tests": []
+    },
+    {
+      "id": "C85.Consumer.UnavailableGroup",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/responseWarnings.ts#queryUnwarnedResponses",
+        "src/moves/windowResponse.ts#listOpponentCardGroups"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=6980",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "対象が存在しないと分かる警戒外の誘発を「確かめられない誘発」に含めません。",
+      "tests": []
+    },
+    {
+      "id": "V85.Replay.PinnedFacts",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/core/route/replayBranch.ts#replayPath",
+        "src/core/judgment/checkSelector.ts#checkSelector"
+      ],
+      "sources": [
+        ".haori/project.md#compatibility-of-saved-data",
+        "https://github.com/toshiaki1729/yugioh-combo-simulator/blob/339ebce0e323c1bef1a9c5994a4a582ce29e349c/docs/technical.md#L233",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=13631&request_locale=ja"
+      ],
+      "expected": "再生は記録したカード事実と効果定義で当時の盤面を復元します。現在のカード事実による対象の不成立は再判定でだけ報告します。",
+      "tests": []
+    },
+    {
+      "id": "V85.Query.TrapMethod",
+      "kind": "rule",
+      "ruleId": "B17",
+      "scope": "in",
+      "locations": [
+        "src/core/history/trapHandMethod.ts#checkTrapHandMethod",
+        "src/core/history/responseBoard.ts#checkResponseTiming"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21486",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?request_locale=ja&ope=4&cid=13631",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "無限泡影と異なり、ほかに発動を許可する効果がない手札のメセナのカードの発動は trap-hand-method-excluded です。照会と確定で同じ理由を返します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/responseParityAudit.test.ts",
+          "title": "[V85.Query.TrapMethod] [V85.Query.SetTurn] distinguishes a hand method and the actual turn an explicit Trap was Set"
+        }
+      ]
+    },
+    {
+      "id": "V85.Query.SetTurn",
+      "kind": "rule",
+      "ruleId": "B17",
+      "scope": "in",
+      "locations": [
+        "src/core/history/responseBoard.ts#isDefiniteRefusal",
+        "src/core/history/responseTrials.ts#tryResponse"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?request_locale=ja&ope=4&cid=13631",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "明示したセット済みの無限泡影を手札の仮定に替えません。前のターンのセットなら can、同じターンまたは未来のターンなら cannot、セット時点が欠ければ undecidable です。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/responseParityAudit.test.ts",
+          "title": "[V85.Query.TrapMethod] [V85.Query.SetTurn] distinguishes a hand method and the actual turn an explicit Trap was Set"
+        }
+      ]
+    },
+    {
+      "id": "V85.Condition.DeckPresence",
+      "kind": "rule",
+      "ruleId": "P21",
+      "scope": "in",
+      "locations": [
+        "src/core/history/evaluateConditions.ts#evaluateDeck",
+        "src/core/state/queryDeckPresence.ts#queryDeckPresence"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://github.com/toshiaki1729/yugioh-combo-simulator/blob/339ebce0e323c1bef1a9c5994a4a582ce29e349c/docs/technical.md#L207"
+      ],
+      "expected": "登録済みデッキで特定名 1 枚の在否が分かる場合は照会と確定が一致します。未登録のデッキでは deck-presence-unknown が不足事実です。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/responseTrialAudit.test.ts",
+          "title": "[V85.Condition.DeckPresence] compares a known deck copy, an empty matching pool, and an unregistered deck"
+        }
+      ]
+    },
+    {
+      "id": "C85.Recheck.Editor",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/actionEdit.ts",
+        "src/moves/bookEditor.ts#openBookBranch",
+        "src/moves/bookArchive.ts#viewBookRevision"
+      ],
+      "sources": [
+        "https://github.com/toshiaki1729/yugioh-combo-simulator/blob/339ebce0e323c1bef1a9c5994a4a582ce29e349c/docs/technical.md#L404",
+        "https://github.com/toshiaki1729/yugioh-combo-simulator/blob/339ebce0e323c1bef1a9c5994a4a582ce29e349c/docs/technical.md#L406"
+      ],
+      "expected": "訂正後に後続のセットの移動元を確認できなくなった枝は、成り立つ最後の操作まで編集用に開きます。失敗した後続は閲覧でき、以前の版の記録は保持します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/routeJudgmentAudit.test.ts",
+          "title": "[C85.Recheck.Editor] keeps the prior revision and opens the changed route at the last valid action"
+        }
+      ]
+    },
+    {
+      "id": "V85.Condition.Summoned",
+      "kind": "rule",
+      "ruleId": "B17",
+      "scope": "in",
+      "locations": [
+        "src/core/history/evaluateConditions.ts#evaluateConditions",
+        "src/moves/windowResponse.ts#prepareWindowResponse"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=23557",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=8300"
+      ],
+      "expected": "誘発を積む必要がなく、ターンプレイヤーから相手に優先権を渡した同じ前提で、ジェスター・コンフィの特殊召喚の直後はナラカ①が発動できます。通常召喚の直後は「条件を満たさない」です。",
+      "tests": []
+    },
+    {
+      "id": "V85.Condition.RespondsTo",
+      "kind": "rule",
+      "ruleId": "B19",
+      "scope": "in",
+      "locations": [
+        "src/core/history/evaluateConditions.ts#evaluateConditions",
+        "src/core/history/responseBinding.ts#checkActivationTiming"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=7734&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4342",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4895"
+      ],
+      "expected": "ブラック・ホールのように場のカードを破壊する直前の発動には直接応答でき、成金ゴブリンには応答できません。破壊以外の移動もあるため、操作の種別だけでは①の条件を証明できません。",
+      "tests": []
+    },
+    {
+      "id": "V85.Query.InitialPriority",
+      "kind": "rule",
+      "ruleId": "B20",
+      "scope": "in",
+      "locations": [
+        "src/core/history/checkResponseWindow.ts#checkResponseWindow",
+        "src/core/history/responseBoard.ts#listLegalResponses",
+        "src/moves/responsePoints.ts#listBookResponsePoints",
+        "src/moves/windowResponse.ts#prepareWindowResponse"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24256&request_locale=ja"
+      ],
+      "expected": "バーニッシュでメセナを加えたチェーンの終了後、優先度 1・2 がない状態でターンプレイヤーがまだ優先権を渡していないなら、相手の無限泡影の照会は can を返さず、確定できません。優先権を渡した後は場が空の相手がグラフレアを対象に発動できます。",
+      "tests": []
+    },
+    {
+      "id": "V85.Query.SourceOriginals",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/core/history/queryResponseEligibility.ts#checkHandSourceOriginals",
+        "src/core/history/queryResponseEligibility.ts#decideResponse",
+        "src/core/history/responseKnowledge.ts#listResponseSourceBoards"
+      ],
+      "sources": [
+        "https://github.com/toshiaki1729/yugioh-combo-simulator/blob/339ebce0e323c1bef1a9c5994a4a582ce29e349c/docs/technical.md#L207"
+      ],
+      "expected": "同名の元個体 2 枚を指し得るドローの発動元を指定した場合、共通の発動が確定できれば can、全候補に同じ個体制約があれば cannot、片方だけなら元個体を確かめるまで undecidable とします。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/responseTrialAudit.test.ts",
+          "title": "[V85.Query.SourceOriginals] [V85.Query.DifferentOriginalRefusals] checks the same announced activation on the possible originals of a drawn source"
+        }
+      ]
+    },
+    {
+      "id": "V85.Query.UsageLimit",
+      "kind": "rule",
+      "ruleId": "B28",
+      "scope": "in",
+      "locations": [
+        "src/core/history/responseBoard.ts#isDefiniteRefusal",
+        "src/core/history/usageRules.ts#updateUsage"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12950"
+      ],
+      "expected": "灰流うららを同じプレイヤーがこのターンに使用済みなら、別の同名個体を仮定しても cannot を返します。コードは usage-limit-reached、missingFacts は空です。下書きからの確定と直接の確定も同じコードで拒否し、未使用の対照は同じ窓で確定できます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/responseParityAudit.test.ts",
+          "title": "[V85.Query.UsageLimit] distinguishes an unused Ash from another copy used by the same player this turn"
+        }
+      ]
+    },
+    {
+      "id": "V85.Query.HandPlacement",
+      "kind": "rule",
+      "ruleId": "B17",
+      "scope": "in",
+      "locations": [
+        "src/core/history/responseBoard.ts#checkResponseTiming",
+        "src/core/history/handActivationPlacement.ts#checkFixedHandPlacement"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "手札からの速攻魔法のカードの発動で、裏側への配置が必須なら cannot を返します。コードは hand-activation-placement、missingFacts は空です。下書きからの確定と直接の確定も同じコードで拒否し、表側への配置を指定した対照は確定できます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/responseTrialAudit.test.ts",
+          "title": "[V85.Query.HandPlacement] distinguishes mandatory face-up placement from a mandatory face-down placement"
+        }
+      ]
+    },
+    {
+      "id": "V85.Query.FaceDownSource",
+      "kind": "rule",
+      "ruleId": "B17",
+      "scope": "in",
+      "locations": [
+        "src/core/history/evaluateConditions.ts#checkMonsterSourceFace",
+        "src/core/history/responseBoard.ts#isDefiniteRefusal"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "場のモンスター効果の発動元が裏側で例外もない場合は cannot を返します。コードは activation-source-face-down、missingFacts は空です。同じ登場の表側表示は照会・確定・下書きで成立します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/responseTrialAudit.test.ts",
+          "title": "[V85.Query.FaceDownSource] keeps the same ordinary field effect unavailable only while its source is face-down"
+        }
+      ]
+    },
+    {
+      "id": "V85.Query.DifferentOriginalRefusals",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/core/history/queryResponseEligibility.ts#checkHandSourceOriginals"
+      ],
+      "sources": [
+        "https://github.com/toshiaki1729/yugioh-combo-simulator/blob/339ebce0e323c1bef1a9c5994a4a582ce29e349c/docs/technical.md#L207"
+      ],
+      "expected": "すべての元個体で発動できず、診断が一致しないときは cannot を返します。コードは response-originals-refused、missingFacts は空です。同じ診断で全個体が不成立の場合はその診断を返します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/responseTrialAudit.test.ts",
+          "title": "[V85.Query.SourceOriginals] [V85.Query.DifferentOriginalRefusals] checks the same announced activation on the possible originals of a drawn source"
+        }
+      ]
+    },
+    {
+      "id": "V85.Query.NameDeclaration",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/core/history/responseClauses.ts#buildResponseClause",
+        "src/core/history/responseBoard.ts#judgeRefusal",
+        "src/moves/recordEffect.ts"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://github.com/toshiaki1729/yugioh-combo-simulator/blob/339ebce0e323c1bef1a9c5994a4a582ce29e349c/docs/technical.md#L207"
+      ],
+      "expected": "照会の試算は発動時のカード名の宣言を生成しません。必須の declareName の選択に達すると activation-cost-unverified の undecidable を返します。実際に名前を指定した下書きとその記録の直接確定では「合法」になり得ます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/responseTrialAudit.test.ts",
+          "title": "[V85.Query.NameDeclaration] leaves the declaration unverified until the player supplies a name"
+        }
+      ]
+    },
+    {
+      "id": "V85.Query.SourceAliasCommit",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/core/history/checkResponseWindow.ts#checkResponseWindow",
+        "src/core/history/queryResponseEligibility.ts#checkHandSourceOriginals",
+        "src/core/operations/restrictions.ts#checkRestrictions",
+        "src/moves/moveDraft.ts#commitMoveDraft"
+      ],
+      "sources": [
+        "https://github.com/toshiaki1729/yugioh-combo-simulator/blob/339ebce0e323c1bef1a9c5994a4a582ce29e349c/docs/technical.md#L207"
+      ],
+      "expected": "ドロー結果 ID を発動元に指定した下書きと直接の確定で、元個体の発動制限と個体別の使用回数を照合します。一部の元個体だけが発動できなければ「情報不足」です。すべての元個体が発動できなければ、理由が同じ場合も異なる場合も「条件を満たさない」で拒否します。",
+      "tests": []
     }
   ],
   "findings": [
@@ -110244,7 +111201,8 @@
     {
       "id": "F-ACT-B20-InitialPriority",
       "rowIds": [
-        "B20.InitialPriority"
+        "B20.InitialPriority",
+        "V85.Query.InitialPriority"
       ],
       "owner": "T102",
       "status": "open",
@@ -112475,6 +113433,109 @@
       "sources": [
         "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=5432",
         "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4007"
+      ]
+    },
+    {
+      "id": "F-T85-LAYOUT-CORRELATION-PRUNED",
+      "rowIds": [
+        "V85.Layout.Cap"
+      ],
+      "owner": "T74",
+      "status": "open",
+      "reproduction": "responseLayoutAudit.test.ts の準備盤面を使います。手札 2 枠とデッキ 3 枠に「上級」「振り子」「罠」「フィールド魔法」「特殊召喚」を割り当て、上級または振り子が手札にあることだけを発動条件にします。120 通りすべての集合と、条件を満たす 84 通りだけの集合を作ります。両集合の各枠の候補と先頭の実際の割り当ては同じです。それぞれを project に渡すと、上限 12 を超えて self のレイアウトを捨て、同じ盤面と同じ undecidable を返します。120 通りのうち 36 通りでは条件不成立です。",
+      "expected": "すべての実現可能な履歴で同じ選択と発動条件が成立する 84 通りの集合と、成立しない履歴も含む 120 通りの集合を区別します。この例は追加の選択がないため、前者は can、後者は undecidable です。",
+      "sources": [
+        "https://github.com/toshiaki1729/yugioh-combo-simulator/blob/339ebce0e323c1bef1a9c5994a4a582ce29e349c/docs/technical.md#L207",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ]
+    },
+    {
+      "id": "F-T85-LAYOUT-CORRELATION-UNREAD",
+      "rowIds": [
+        "V85.Layout.JointCondition"
+      ],
+      "owner": "T74",
+      "status": "open",
+      "reproduction": "responseLayoutAudit.test.ts の同じ手札 2 枠とデッキ 3 枠を使い、twoUniversal と twoMixed を別々に project に渡します。A、B、C、D、E を順に「上級」「振り子」「罠」「フィールド魔法」「特殊召喚」とします。手札＋デッキの組を AD+CBE と CB+ADE にした場合と、AB+CDE と CD+ABE にした場合を比べます。枠ごとの候補は同じです。上限に達せず各履歴が残っていますが、両方の照会が undecidable になります。",
+      "expected": "A または B が手札にあるという発動条件は、個々の選択肢を枠別に判定してからまとめず、各履歴で条件全体を判定します。AD と CB のどちらでも成立するので前者は can、CD では成立しないので後者は undecidable です。",
+      "sources": [
+        "https://github.com/toshiaki1729/yugioh-combo-simulator/blob/339ebce0e323c1bef1a9c5994a4a582ce29e349c/docs/technical.md#L207",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ]
+    },
+    {
+      "id": "F-T85-KNOWN-EMPTY-TARGET",
+      "rowIds": [
+        "V85.Query.KnownEmptyTarget",
+        "C85.Consumer.UnavailableGroup"
+      ],
+      "owner": "T74",
+      "status": "open",
+      "reproduction": "メインフェイズ 1、無垢なる者 メディウス（21419）①の発動に対する応答で、メディウス側の墓地は空です。相手の手札にＤ．Ｄ．クロウ（6980）を仮定し、自身を捨てる必須コストと相手墓地のカード 1 枚を選ぶ必須の targets を定義します。照会は activation-cost-unverified で undecidable を返します。下書きで対象に墓地外のメディウスを選ぶ操作と同じ対象を指定した applyNode は selector-mismatch（「条件を満たさない」）です。メディウスが墓地へ移動済みという準備盤面に替え、ほかを変えずにそのメディウスを対象にすると照会は can、applyNode は「合法」です。",
+      "expected": "相手の墓地にカードがないという既知の事実で必須の対象が存在しないため、照会は cannot を返します。警戒外の「確かめられない誘発」へ含めません。適切な対象が一つあれば、コストとその対象が成立する確定を根拠に can を返せます。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=6980",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ]
+    },
+    {
+      "id": "F-T85-REPLAY-CARD-FACTS",
+      "rowIds": [
+        "V85.Replay.PinnedFacts"
+      ],
+      "owner": "T97",
+      "status": "open",
+      "reproduction": "routeJudgmentAudit.test.ts の savedResponse で、フィールドの無垢なる者 メディウス（21419）を対象に無限泡影（13631）を発動した枝を作り、解決・着地点までを JSON で保存します。新しいカタログではメディウスのカード情報の版だけ上げ、対象の分類を通常モンスターに差し替えて、事実の訂正を模擬します。無限泡影の効果定義の版と記録には触れません。replayBranch と rejudgeBranch はどちらも発動で activation-condition-unmet になります。無限泡影を記録しなかった兄弟の枝は開け、当時の着地点は閲覧できます。",
+      "expected": "再生は記録したカード事実と効果定義で当時の盤面を復元します。現在のカード事実による対象の不成立は再判定でだけ報告します。",
+      "sources": [
+        ".haori/project.md#compatibility-of-saved-data",
+        "https://github.com/toshiaki1729/yugioh-combo-simulator/blob/339ebce0e323c1bef1a9c5994a4a582ce29e349c/docs/technical.md#L233",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=13631&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-T85-SUMMONED-CONDITION",
+      "rowIds": [
+        "V85.Condition.Summoned"
+      ],
+      "owner": "T102",
+      "status": "open",
+      "reproduction": "メインフェイズ 1、ターンプレイヤーが手札のジェスター・コンフィ（8300）を空の自分モンスターゾーン枠 0 に表側攻撃表示で通常召喚した準備盤面と、同じカードを②の手順で同じ枠に特殊召喚した準備盤面を用意します。どちらもチェーンなし、積むべき誘発なし。ターンプレイヤーは優先度 3 の発動を見送り、相手に優先権を渡したことを両方の前提とします。現行の afterProcedure はこの優先権を別に記録しません。相手のモンスターゾーンは空で、相手の手札に未使用の緋ノ異解△ナラカ（23557）を仮定し、①に相手の特殊召喚を要求する summoned を付けます。両方とも照会は activation-not-evaluated の undecidable で、分岐の下書きと直接の applyNode は activation-not-evaluated の「自動判定未対応」で発動を記録します。",
+      "expected": "両方で同じ誘発順と優先権の前提を満たした上で、特殊召喚直後だけナラカ①の照会は can、発動は「合法」です。通常召喚直後は cannot、発動は「条件を満たさない」です。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=23557",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=8300"
+      ]
+    },
+    {
+      "id": "F-T85-RESPONDS-TO-CONDITION",
+      "rowIds": [
+        "V85.Condition.RespondsTo"
+      ],
+      "owner": "T102",
+      "status": "open",
+      "reproduction": "準備盤面のメインフェイズ 1 で、相手のモンスターゾーンに表側で未使用のスターダスト・ドラゴン（7734）を置きます。直前に自分が発動した通常魔法がブラック・ホール（4342）の場合と、デッキにカードが残った状態の成金ゴブリン（4895）の場合を用意します。①の定義に respondsTo（operations は move）と自身をリリースするコストを設定します。ブラック・ホールの解決には場の破壊をする move を、成金ゴブリンの解決にはドローを定義します。両方の照会で activation-not-evaluated の undecidable、発動下書きが complete、直接の applyNode も「自動判定未対応」でリリースを記録します。",
+      "expected": "ブラック・ホールのように場のカードを破壊する直前の発動には直接応答でき、成金ゴブリンには応答できません。破壊以外の移動もあるため、操作の種別だけでは①の条件を証明できません。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=7734&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4342",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4895"
+      ]
+    },
+    {
+      "id": "F-T85-SOURCE-ALIAS-RESTRICTION",
+      "rowIds": [
+        "V85.Query.SourceAliasCommit"
+      ],
+      "owner": "T74",
+      "status": "open",
+      "reproduction": "responseTrialAudit.test.ts の [V85.Query.SourceOriginals] [V85.Query.DifferentOriginalRefusals] と同じ合成盤面を使います。同名の「上級」（90006）2 枚のうち先頭をドロー結果 ID instance:drawn-source で記録します。本人の候補は両方、記録上の元個体は instance:main-cid-90006-1 だけです。次の 4 通りを比べます。(1) 両方の元個体を発動禁止にする時、照会は restriction-violated の cannot です。(2) 記録上の元個体だけを発動禁止にする時と、(3) もう一方だけを発動禁止にする時、照会はどちらも recorded-activation-unverified の undecidable です。(4) 記録上の元個体を発動禁止にし、もう一方は同じターンに個体別の使用回数を使い切った記録にすると、照会は response-originals-refused の cannot です。すべてで同じ結果 ID を発動元として選び、下書きに入力した後の commitMoveDraft と直接の applyNode を別々に実行すると、両方とも binding-complete の「合法」でリンクを追加します。制限なしの対照は照会が can で両方の確定が「合法」です。元個体の代わりに結果 ID 自体へ発動禁止を付けた対照は、照会が cannot で両方の確定が restriction-violated で止まります。",
+      "expected": "ドロー結果 ID を発動元にしても、元個体の発動制限と個体別の使用回数を、下書きからの確定と直接の確定の両方で照合します。一部の元個体だけが発動できない場合、確定の判定は「情報不足」です。すべての元個体が発動できない場合は、理由が同じでも異なっていても「条件を満たさない」で拒否します。",
+      "sources": [
+        "https://github.com/toshiaki1729/yugioh-combo-simulator/blob/339ebce0e323c1bef1a9c5994a4a582ce29e349c/docs/technical.md#L207",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
       ]
     }
   ]

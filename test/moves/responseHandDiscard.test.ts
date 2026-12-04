@@ -175,7 +175,7 @@ it('keeps a reserved card selectable as an ordinary target', () => {
     choices: [{ cards: [start.opening.hand[0].card.instanceId] }], operations: [] }] } });
 });
 
-it('records the proven self response and reads the earlier landing classification verbatim', () => {
+it('records the proven self response and reads the earlier landing classification verbatim [C85.Consumer.FollowUps]', () => {
   const editor = reservedOpening(0);
   const landed = valueOf(recordBookLanding(editor));
   const row = valueOf(getBookRevision(landed.book, landed.ref));
