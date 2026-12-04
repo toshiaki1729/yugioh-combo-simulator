@@ -112640,16 +112640,46 @@
       "id": "C86.21486.return-and-destroy.r1",
       "kind": "card",
       "scope": "in",
-      "locations": ["data/catalog/artmage.json#21486/return-and-destroy@1/definition","src/catalog/loadAuthoredCatalog.ts#loadAuthoredCatalog","src/core/operations/effectPlacement.ts#findEffectDefinition","src/core/history/bindClauses.ts#checkTiming","src/core/history/usageRules.ts#applyUsageRules","src/moves/effectCandidates.ts#listDraftEffects","src/core/archive/rejudgeBranch.ts#rejudgeBranch",".haori/decisions.md:231,234（2026-12-04）"],
-      "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21486","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21486&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17200&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15748&request_locale=ja"],
+      "locations": [
+        "data/catalog/artmage.json#21486/return-and-destroy@1/definition",
+        "src/catalog/loadAuthoredCatalog.ts#loadAuthoredCatalog",
+        "src/core/operations/effectPlacement.ts#findEffectDefinition",
+        "src/core/history/bindClauses.ts#checkTiming",
+        "src/core/history/usageRules.ts#applyUsageRules",
+        "src/moves/effectCandidates.ts#listDraftEffects",
+        "src/core/archive/rejudgeBranch.ts#rejudgeBranch",
+        ".haori/decisions.md:231,234（2026-12-04）"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21486",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21486&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17200&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15748&request_locale=ja"
+      ],
       "tests": [],
       "expected": "墓地で発動する罠の効果。ダメージステップ不可。 墓地の自身を除外でき、手札またはEXデッキに戻せる自分の表側「アルトメギア」モンスター１体を対象にでき、相手フィールドに破壊するカードが必要です。どちらに戻す対象でも、相手フィールドが空なら「条件を満たさない」です（P21・P24・P24.Mesena）。 発動時に自分のモンスター１体だけを対象に取ります。対象を本文で指定された手札またはEXデッキへ戻すのと同時に、解決時に選んだ相手フィールドのカード１枚を破壊します。選んだ対象が先に場を離れた場合は、選び直さず破壊も行いません。",
-      "definitionItem": {"konamiId":21486,"effectKey":"return-and-destroy","revision":"1","section":"effect","item":"definition"},
+      "definitionItem": {
+        "konamiId": 21486,
+        "effectKey": "return-and-destroy",
+        "revision": "1",
+        "section": "effect",
+        "item": "definition"
+      },
       "closingOwner": "T107",
-      "consumers": ["src/catalog/loadAuthoredCatalog.ts#loadAuthoredCatalog","src/core/operations/effectPlacement.ts#findEffectDefinition","src/core/history/bindClauses.ts#checkTiming","src/core/history/usageRules.ts#applyUsageRules","src/moves/effectCandidates.ts#listDraftEffects","src/core/archive/rejudgeBranch.ts#rejudgeBranch"],
+      "consumers": [
+        "src/catalog/loadAuthoredCatalog.ts#loadAuthoredCatalog",
+        "src/core/operations/effectPlacement.ts#findEffectDefinition",
+        "src/core/history/bindClauses.ts#checkTiming",
+        "src/core/history/usageRules.ts#applyUsageRules",
+        "src/moves/effectCandidates.ts#listDraftEffects",
+        "src/core/archive/rejudgeBranch.ts#rejudgeBranch"
+      ],
       "baselineDigest": "20a5ebf5a7bb0f91080d19d4195b26f6e939a5b7f5d5c3c5f13301989ba6175e",
       "cardName": "アルトメギア・メセナ－覚醒－",
-      "officialQaIndex": {"listed":0,"ids":[]},
+      "officialQaIndex": {
+        "listed": 0,
+        "ids": []
+      },
       "definitionCheck": {
         "timing": "墓地で発動する罠の効果。ダメージステップ不可。",
         "conditionsAndApplicability": "墓地の自身を除外でき、手札またはEXデッキに戻せる自分の表側「アルトメギア」モンスター１体を対象にでき、相手フィールドに破壊するカードが必要です。どちらに戻す対象でも、相手フィールドが空なら「条件を満たさない」です（P21・P24・P24.Mesena）。",
@@ -112658,11 +112688,52 @@
         "usage": "同名①②のどちらかをターンに１回使用する。",
         "usageAfterNegation": "使用を数える制限なので、発動無効と効果無効のいずれでも使用済みです（consumeOn: use）。"
       },
-      "baseline": {"printedLabel":"②","domain":"spellTrap","timing":{"phases":["draw","standby","main1","battle","main2","end"],"opportunity":"response"},"usage":[{"key":"mesena-use","scope":"cardName","period":"turn","limit":1,"reserveAt":"activation","consumeOn":"use"}],"evidenceIds":["card-21486","supplement-21486","md-application-21486"]},
+      "baseline": {
+        "printedLabel": "②",
+        "domain": "spellTrap",
+        "timing": {
+          "phases": [
+            "draw",
+            "standby",
+            "main1",
+            "battle",
+            "main2",
+            "end"
+          ],
+          "opportunity": "response"
+        },
+        "usage": [
+          {
+            "key": "mesena-use",
+            "scope": "cardName",
+            "period": "turn",
+            "limit": 1,
+            "reserveAt": "activation",
+            "consumeOn": "use"
+          }
+        ],
+        "evidenceIds": [
+          "card-21486",
+          "supplement-21486",
+          "md-application-21486"
+        ]
+      },
       "rulingEvidence": {
         "printedText": "そのモンスターを手札・ＥＸデッキに戻し、相手フィールドのカード１枚を破壊する。",
-        "authorQuote": "メセナは同時です。仮に、メセナ②が「手札に戻し、破壊する」効果の場合、フィールドがEXモンスターのみのときには発動できません。理由は、「手札に戻し」が達成できないからです。「手札に戻す。その後、破壊する」の場合は、手札に戻す処理まで行います。破壊は行われません。理由は、「手札に戻す」処理は行いますが、手札に戻っていないため「その後」が満たされないからです。",
-        "source": ".haori/decisions.md:231,234（2026-12-04）"
+        "mesenaQuote": "メセナは同時です。",
+        "mesenaSource": ".haori/decisions.md:231,234（2026-12-04）",
+        "authorQuote": "「発動できる」が「後段の効果は適用できない」に改めます。",
+        "source": ".haori/decisions.md:236",
+        "application": "メセナ②は本文が手札と EX デッキの両方を指定します。どちらに戻った場合も破壊と同時です。手札だけを指定する仮定の効果の裁定は更新されました。",
+        "officialSources": [
+          "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=22767&request_locale=ja",
+          "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23611&request_locale=ja"
+        ],
+        "previous": {
+          "printedText": "そのモンスターを手札・ＥＸデッキに戻し、相手フィールドのカード１枚を破壊する。",
+          "authorQuote": "メセナは同時です。仮に、メセナ②が「手札に戻し、破壊する」効果の場合、フィールドがEXモンスターのみのときには発動できません。理由は、「手札に戻し」が達成できないからです。「手札に戻す。その後、破壊する」の場合は、手札に戻す処理まで行います。破壊は行われません。理由は、「手札に戻す」処理は行いますが、手札に戻っていないため「その後」が満たされないからです。",
+          "source": ".haori/decisions.md:231,234（2026-12-04）"
+        }
       },
       "officialPrecedent": {
         "source": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15748&request_locale=ja",
@@ -112677,13 +112748,35 @@
       "id": "C86.21486.return-and-destroy.r1.activation",
       "kind": "card",
       "scope": "in",
-      "locations": ["data/catalog/artmage.json#21486/return-and-destroy@1/activation","src/core/history/activationConditions.ts#judgeActivationConditions","src/moves/effectCandidates.ts#listDraftEffects","src/moves/moveDraft.ts#commitMoveDraft","src/core/history/responseBoard.ts#listLegalResponses",".haori/decisions.md:231,234（2026-12-04）"],
-      "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21486","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21486&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15748&request_locale=ja"],
+      "locations": [
+        "data/catalog/artmage.json#21486/return-and-destroy@1/activation",
+        "src/core/history/activationConditions.ts#judgeActivationConditions",
+        "src/moves/effectCandidates.ts#listDraftEffects",
+        "src/moves/moveDraft.ts#commitMoveDraft",
+        "src/core/history/responseBoard.ts#listLegalResponses",
+        ".haori/decisions.md:231,234（2026-12-04）"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21486",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21486&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15748&request_locale=ja"
+      ],
       "tests": [],
       "expected": "墓地の自身を除外でき、手札またはEXデッキに戻せる自分の表側「アルトメギア」モンスター１体を対象にでき、相手フィールドに破壊するカードが必要です。どちらに戻す対象でも、相手フィールドが空なら「条件を満たさない」です（P21・P24・P24.Mesena）。 墓地で発動する罠の効果。ダメージステップ不可。",
-      "definitionItem": {"konamiId":21486,"effectKey":"return-and-destroy","revision":"1","section":"ruling","item":"activation"},
+      "definitionItem": {
+        "konamiId": 21486,
+        "effectKey": "return-and-destroy",
+        "revision": "1",
+        "section": "ruling",
+        "item": "activation"
+      },
       "closingOwner": "T91",
-      "consumers": ["src/core/history/activationConditions.ts#judgeActivationConditions","src/moves/effectCandidates.ts#listDraftEffects","src/moves/moveDraft.ts#commitMoveDraft","src/core/history/responseBoard.ts#listLegalResponses"],
+      "consumers": [
+        "src/core/history/activationConditions.ts#judgeActivationConditions",
+        "src/moves/effectCandidates.ts#listDraftEffects",
+        "src/moves/moveDraft.ts#commitMoveDraft",
+        "src/core/history/responseBoard.ts#listLegalResponses"
+      ],
       "activationRuling": {
         "classification": "optional",
         "timing": "墓地で発動する罠の効果。ダメージステップ不可。",
@@ -112703,8 +112796,20 @@
       },
       "rulingEvidence": {
         "printedText": "そのモンスターを手札・ＥＸデッキに戻し、相手フィールドのカード１枚を破壊する。",
-        "authorQuote": "メセナは同時です。仮に、メセナ②が「手札に戻し、破壊する」効果の場合、フィールドがEXモンスターのみのときには発動できません。理由は、「手札に戻し」が達成できないからです。「手札に戻す。その後、破壊する」の場合は、手札に戻す処理まで行います。破壊は行われません。理由は、「手札に戻す」処理は行いますが、手札に戻っていないため「その後」が満たされないからです。",
-        "source": ".haori/decisions.md:231,234（2026-12-04）"
+        "mesenaQuote": "メセナは同時です。",
+        "mesenaSource": ".haori/decisions.md:231,234（2026-12-04）",
+        "authorQuote": "「発動できる」が「後段の効果は適用できない」に改めます。",
+        "source": ".haori/decisions.md:236",
+        "application": "メセナ②は本文が手札と EX デッキの両方を指定します。どちらに戻った場合も破壊と同時です。手札だけを指定する仮定の効果の裁定は更新されました。",
+        "officialSources": [
+          "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=22767&request_locale=ja",
+          "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23611&request_locale=ja"
+        ],
+        "previous": {
+          "printedText": "そのモンスターを手札・ＥＸデッキに戻し、相手フィールドのカード１枚を破壊する。",
+          "authorQuote": "メセナは同時です。仮に、メセナ②が「手札に戻し、破壊する」効果の場合、フィールドがEXモンスターのみのときには発動できません。理由は、「手札に戻し」が達成できないからです。「手札に戻す。その後、破壊する」の場合は、手札に戻す処理まで行います。破壊は行われません。理由は、「手札に戻す」処理は行いますが、手札に戻っていないため「その後」が満たされないからです。",
+          "source": ".haori/decisions.md:231,234（2026-12-04）"
+        }
       },
       "officialPrecedent": {
         "source": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15748&request_locale=ja",
@@ -112776,20 +112881,59 @@
       "id": "C86.21486.return-and-destroy.r1.clause:return-and-destroy",
       "kind": "card",
       "scope": "in",
-      "locations": ["data/catalog/artmage.json#21486/return-and-destroy@1/return-and-destroy","src/core/history/bindClauses.ts#bindOutcome","src/core/history/applyClauses.ts#applyClauses","src/moves/clauseDraft.ts#walkClauses",".haori/decisions.md:231,234（2026-12-04）"],
-      "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21486","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21486&request_locale=ja"],
+      "locations": [
+        "data/catalog/artmage.json#21486/return-and-destroy@1/return-and-destroy",
+        "src/core/history/bindClauses.ts#bindOutcome",
+        "src/core/history/applyClauses.ts#applyClauses",
+        "src/moves/clauseDraft.ts#walkClauses",
+        ".haori/decisions.md:231,234（2026-12-04）"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21486",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21486&request_locale=ja"
+      ],
       "tests": [],
       "expected": "発動時に自分のモンスター１体だけを対象に取ります。対象を本文で指定された手札またはEXデッキへ戻すのと同時に、解決時に選んだ相手フィールドのカード１枚を破壊します。選んだ対象が先に場を離れた場合は、選び直さず破壊も行いません。",
-      "definitionItem": {"konamiId":21486,"effectKey":"return-and-destroy","revision":"1","section":"clause","item":"return-and-destroy"},
+      "definitionItem": {
+        "konamiId": 21486,
+        "effectKey": "return-and-destroy",
+        "revision": "1",
+        "section": "clause",
+        "item": "return-and-destroy"
+      },
       "closingOwner": "T107",
-      "consumers": ["src/core/history/bindClauses.ts#bindOutcome","src/core/history/applyClauses.ts#applyClauses","src/moves/clauseDraft.ts#walkClauses"],
+      "consumers": [
+        "src/core/history/bindClauses.ts#bindOutcome",
+        "src/core/history/applyClauses.ts#applyClauses",
+        "src/moves/clauseDraft.ts#walkClauses"
+      ],
       "baselineDigest": "c8f30e0e786d3a12b1fefe30ca958e8f32fdcf619477eb4fbda20289c5e9e94c",
       "unsupportedPassage": "そのモンスターを手札・ＥＸデッキに戻し、相手フィールドのカード１枚を破壊する。",
-      "baseline": {"key":"return-and-destroy","phase":"resolution","isMandatory":true,"choices":[],"capability":"unsupported","sourceText":"そのモンスターを手札・ＥＸデッキに戻し、相手フィールドのカード１枚を破壊する。","evidenceId":"card-21486"},
+      "baseline": {
+        "key": "return-and-destroy",
+        "phase": "resolution",
+        "isMandatory": true,
+        "choices": [],
+        "capability": "unsupported",
+        "sourceText": "そのモンスターを手札・ＥＸデッキに戻し、相手フィールドのカード１枚を破壊する。",
+        "evidenceId": "card-21486"
+      },
       "rulingEvidence": {
         "printedText": "そのモンスターを手札・ＥＸデッキに戻し、相手フィールドのカード１枚を破壊する。",
-        "authorQuote": "メセナは同時です。仮に、メセナ②が「手札に戻し、破壊する」効果の場合、フィールドがEXモンスターのみのときには発動できません。理由は、「手札に戻し」が達成できないからです。「手札に戻す。その後、破壊する」の場合は、手札に戻す処理まで行います。破壊は行われません。理由は、「手札に戻す」処理は行いますが、手札に戻っていないため「その後」が満たされないからです。",
-        "source": ".haori/decisions.md:231,234（2026-12-04）"
+        "mesenaQuote": "メセナは同時です。",
+        "mesenaSource": ".haori/decisions.md:231,234（2026-12-04）",
+        "authorQuote": "「発動できる」が「後段の効果は適用できない」に改めます。",
+        "source": ".haori/decisions.md:236",
+        "application": "メセナ②は本文が手札と EX デッキの両方を指定します。どちらに戻った場合も破壊と同時です。手札だけを指定する仮定の効果の裁定は更新されました。",
+        "officialSources": [
+          "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=22767&request_locale=ja",
+          "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23611&request_locale=ja"
+        ],
+        "previous": {
+          "printedText": "そのモンスターを手札・ＥＸデッキに戻し、相手フィールドのカード１枚を破壊する。",
+          "authorQuote": "メセナは同時です。仮に、メセナ②が「手札に戻し、破壊する」効果の場合、フィールドがEXモンスターのみのときには発動できません。理由は、「手札に戻し」が達成できないからです。「手札に戻す。その後、破壊する」の場合は、手札に戻す処理まで行います。破壊は行われません。理由は、「手札に戻す」処理は行いますが、手札に戻っていないため「その後」が満たされないからです。",
+          "source": ".haori/decisions.md:231,234（2026-12-04）"
+        }
       }
     },
     {
@@ -114954,6 +115098,619 @@
       "consumers": ["src/core/history/bindClauses.ts#bindOutcome","src/core/history/applyClauses.ts#applyClauses","src/moves/clauseDraft.ts#walkClauses"],
       "baselineDigest": "e9aad2395613c24843a61d334cf583dee8bac46d83989c0fd265cd340fb6d195",
       "baseline": {"key":"shuffle","phase":"resolution","isMandatory":true,"evidenceId":"shuffle-after-search","capability":"supported","action":{"kind":"shuffle","ruleDeck":"actor"},"choices":[],"requiresApplied":"add"}
+    },
+    {
+      "id": "P15.TextOrder",
+      "kind": "rule",
+      "ruleId": "P15",
+      "scope": "in",
+      "expected": "前段と後段を本文順に処理します。モンスターレリーフで対象を手札に戻した後に、手札からレベル 4 のモンスターを特殊召喚します。後段を前段より先に記録した解決を拒否します。",
+      "locations": [
+        "src/core/history/bindClauses.ts#bindOutcome",
+        "src/moves/clauseDraft.ts#walkClauses",
+        "test/rulesLedger/revisedRuleAudit.md"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=5497&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=5497&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=14027&request_locale=ja"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/revisedProcessing.test.ts",
+          "title": "[P15.TextOrder] [P15.HandReturnThen] returns a Main Deck monster before Monster Relief Special Summons a Level 4"
+        }
+      ]
+    },
+    {
+      "id": "P15.BlockOrder",
+      "kind": "rule",
+      "ruleId": "P15",
+      "scope": "in",
+      "expected": "条件を満たした別々の「●」は上から処理します。先の「●」だけ実行できなくても、次の「●」に進みます。調和ノ天救竜①は 6 体を見せて自身が解決時に手札にいなければ、自身を出さず、見せた S モンスターを墓地へ送ってから相手のモンスターを破壊します。",
+      "locations": [
+        "src/core/history/bindClauses.ts#bindOutcome",
+        "src/moves/clauseDraft.ts#walkClauses",
+        "test/rulesLedger/revisedRuleAudit.md"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=22533&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22533&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24286&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=19220&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=11833&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=17179&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15561&request_locale=ja"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/revisedProcessing.test.ts",
+          "title": "[P15.BlockOrder] continues to the next independent bullets when Harmonia is absent at resolution"
+        },
+        {
+          "file": "test/rulesLedger/revisedProcessing.test.ts",
+          "title": "[P15.BlockOrder] [P15.BlockReevaluation] permits the last search only after the earlier bullet removes the search restriction"
+        }
+      ]
+    },
+    {
+      "id": "P15.BlockReevaluation",
+      "kind": "rule",
+      "ruleId": "P15",
+      "scope": "in",
+      "expected": "後の「●」の可否は、先の処理後の盤面で照合します。揺れる眼差しで P ゾーンのカードを 4 枚破壊した後、ライオウが残る間はサーチできず、3 枚以上の「●」でライオウを除外した後なら 4 枚の「●」でサーチできます。",
+      "locations": [
+        "src/core/history/applyClauses.ts#applyClauses",
+        "src/moves/clauseDraft.ts#walkClauses",
+        "src/core/operations/restrictions.ts#getActiveRestrictions",
+        "test/rulesLedger/revisedRuleAudit.md"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=11850&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=11850&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=7397&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15561&request_locale=ja"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/revisedProcessing.test.ts",
+          "title": "[P15.BlockOrder] [P15.BlockReevaluation] permits the last search only after the earlier bullet removes the search restriction"
+        }
+      ]
+    },
+    {
+      "id": "P15.BlockDependency",
+      "kind": "rule",
+      "ruleId": "P15",
+      "scope": "in",
+      "expected": "同じ「●」内の依存条件も照合します。ＶＳ 裏螺旋流雪風①の 1 体以上の「●」では、実際に 400 ダメージを与えたときだけ後段の特殊召喚を選べます。",
+      "locations": [
+        "src/core/history/bindClauses.ts#bindOutcome",
+        "src/moves/clauseDraft.ts#walkClauses",
+        "test/rulesLedger/revisedRuleAudit.md"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=19220&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=19220&request_locale=ja"
+      ],
+      "tests": []
+    },
+    {
+      "id": "P15.JointEvents",
+      "kind": "rule",
+      "ruleId": "P15",
+      "scope": "in",
+      "expected": "「Aし、Bする。」で両方を同時とする処理では、同じ時点の出来事として記録します。公式補足で別の時点を指定するキャトルミューティレーションは区別します。同時扱いでも、ヴァリウス①やメセナ②のように、後段に前段の成功が必要な場合があります。",
+      "locations": [
+        "src/core/history/applyClauses.ts#applyClauses",
+        "src/moves/triggerDraft.ts#orderWindowTriggers",
+        "test/rulesLedger/revisedRuleAudit.md"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=18732&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=18732&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=6281&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=6281&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21486&request_locale=ja"
+      ],
+      "tests": []
+    },
+    {
+      "id": "P15.SequentialEvents",
+      "kind": "rule",
+      "ruleId": "P15",
+      "scope": "in",
+      "expected": "「Aする。その後、Bする。」で両方を行う場合は、A の後に B を別の時点で行います。B が最後に起きたとき、A の直後を求める任意の「時」の効果は発動できません。",
+      "locations": [
+        "src/core/history/applyClauses.ts#applyClauses",
+        "src/moves/triggerDraft.ts#orderWindowTriggers",
+        "src/core/history/evaluateConditions.ts#evaluateConditions",
+        "test/rulesLedger/revisedRuleAudit.md"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=17415&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=5497&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=17741&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23535&request_locale=ja"
+      ],
+      "tests": []
+    },
+    {
+      "id": "P15.HandReturnThen",
+      "kind": "rule",
+      "ruleId": "P15",
+      "scope": "in",
+      "expected": "モンスターレリーフで対象を手札に戻せば、手札からレベル 4 のモンスターを特殊召喚します。",
+      "locations": [
+        "src/core/history/applyClauses.ts#applyClauses",
+        "src/moves/clauseDraft.ts#walkClauses",
+        "test/rulesLedger/revisedRuleAudit.md"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=5497&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=5497&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=14027&request_locale=ja"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/revisedProcessing.test.ts",
+          "title": "[P15.TextOrder] [P15.HandReturnThen] returns a Main Deck monster before Monster Relief Special Summons a Level 4"
+        }
+      ]
+    },
+    {
+      "id": "P15.ReturnDestination",
+      "kind": "rule",
+      "ruleId": "P15",
+      "scope": "in",
+      "expected": "モンスターレリーフで融合モンスターを選んだ場合、裏側の EX デッキへ戻し、手札に戻せていないため特殊召喚しません。既知の盤面でこの結果を「合法」とします。",
+      "locations": [
+        "src/core/operations/moveRules.ts#checkMoveRules",
+        "src/core/history/bindClauses.ts#bindOutcome",
+        "src/moves/clauseDraft.ts#walkClauses",
+        "test/rulesLedger/revisedRuleAudit.md"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=5497&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=5497&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=14027&request_locale=ja"
+      ],
+      "tests": []
+    },
+    {
+      "id": "P15.HandOnlyJointActivation",
+      "kind": "rule",
+      "ruleId": "P15",
+      "scope": "in",
+      "expected": "融合モンスターのドラゴンメイド・ハスキーだけが対象候補の盤面でも、ドラゴンメイド・リラクゼーション①の「手札に戻し、」でハスキーを選んだ発動は「合法」です。",
+      "locations": [
+        "src/core/history/evaluateConditions.ts#evaluateConditions",
+        "src/core/history/activationTargets.ts#prepareClauseChoices",
+        "src/moves/effectCandidates.ts#listDraftEffects",
+        "test/rulesLedger/revisedRuleAudit.md"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=14769&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=14769&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=22767&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=17356&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=17356&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23611&request_locale=ja"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/revisedProcessing.test.ts",
+          "title": "[P15.HandOnlyJointActivation] [P15.HandOnlyJointTarget] accepts a Fusion target for Dragonmaid Downtime on both boards"
+        }
+      ],
+      "rulingRevision": {
+        "previous": {
+          "expected": "本人の裁定が示す仮定の「手札に戻し、破壊する」効果は、自分の場に手札へ戻せる対象がなく EX デッキ由来の対象だけなら「条件を満たさない」です。拒否時は発動元・対象・使用回数・チェーンを変更しません。",
+          "sources": [
+            "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=18732&request_locale=ja",
+            "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=18732&request_locale=ja",
+            "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17188&request_locale=ja",
+            "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15748&request_locale=ja"
+          ],
+          "decision": ".haori/decisions.md:234"
+        },
+        "authorQuote": "「発動できる」が「後段の効果は適用できない」に改めます。",
+        "decision": ".haori/decisions.md:236",
+        "resolutionRow": "P15.HandOnlyJointResolution"
+      }
+    },
+    {
+      "id": "P15.HandOnlyJointTarget",
+      "kind": "rule",
+      "ruleId": "P15",
+      "scope": "in",
+      "expected": "メインデッキ由来のドラゴンメイド・ナサリーも対象候補の盤面で、ドラゴンメイド・ハスキーを選んだドラゴンメイド・リラクゼーション①の発動は「合法」です。",
+      "locations": [
+        "src/core/history/evaluateConditions.ts#evaluateConditions",
+        "src/core/history/activationTargets.ts#prepareClauseChoices",
+        "test/rulesLedger/revisedRuleAudit.md"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=14769&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=14769&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=22767&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=17356&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=17356&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23611&request_locale=ja"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/revisedProcessing.test.ts",
+          "title": "[P15.HandOnlyJointActivation] [P15.HandOnlyJointTarget] accepts a Fusion target for Dragonmaid Downtime on both boards"
+        }
+      ],
+      "rulingRevision": {
+        "previous": {
+          "expected": "仮定の手札のみを指定する同時型で手札へ戻せる別の対象もいる場合、選んだ EX デッキ由来の対象だけで発動を成立させられるかは個別の根拠を要します。未確定の裁定として扱い、現行の「合法」を正しい裁定の証拠にしません。",
+          "sources": [
+            "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=17356&request_locale=ja",
+            "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=17356&request_locale=ja",
+            "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23611&request_locale=ja",
+            "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=18732&request_locale=ja",
+            "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=18732&request_locale=ja",
+            "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17188&request_locale=ja",
+            "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15748&request_locale=ja",
+            "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=5497&request_locale=ja",
+            "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=5497&request_locale=ja",
+            "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=14027&request_locale=ja"
+          ],
+          "decision": ".haori/decisions.md:234"
+        },
+        "authorQuote": "「発動できる」が「後段の効果は適用できない」に改めます。",
+        "decision": ".haori/decisions.md:236",
+        "resolutionRow": "P15.HandOnlyJointResolution"
+      }
+    },
+    {
+      "id": "P15.HandOnlyJointResolution",
+      "kind": "rule",
+      "ruleId": "P15",
+      "scope": "in",
+      "expected": "「手札に戻し、」で融合モンスターを選んだ場合、そのモンスターは裏側の EX デッキに戻ります。手札には戻らなかったため後段は行いません。対象の由来や相手のカードが判明している盤面で、この解決は「合法」です。",
+      "locations": [
+        "src/core/operations/moveRules.ts#checkMoveRules",
+        "src/core/history/bindClauses.ts#bindOutcome",
+        "src/moves/clauseDraft.ts#walkClauses",
+        "test/rulesLedger/revisedRuleAudit.md"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=14769&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=14769&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=22767&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=17356&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=17356&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23611&request_locale=ja"
+      ],
+      "tests": []
+    },
+    {
+      "id": "P15.MesenaNamedReturn",
+      "kind": "rule",
+      "ruleId": "P15",
+      "scope": "in",
+      "expected": "メセナ②の対象が手札または裏側の EX デッキに戻った場合、解決時に相手のカード 1 枚を選んで破壊します。発動時の対象は自分の 1 体です。",
+      "locations": [
+        "data/catalog/artmage.json#21486:return-and-destroy:r1",
+        "src/core/history/applyClauses.ts#applyClauses",
+        "src/moves/clauseDraft.ts#walkClauses",
+        "test/rulesLedger/revisedRuleAudit.md"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=21486&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21486&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=21486&request_locale=ae",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21841&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23423&request_locale=ja"
+      ],
+      "tests": []
+    },
+    {
+      "id": "P15.MesenaLostTarget",
+      "kind": "rule",
+      "ruleId": "P15",
+      "scope": "in",
+      "expected": "メセナ②の対象が先に場を離れた場合は帰還も破壊も行わず、その解決は「合法」です。先に別の効果で手札や EX デッキに戻った対象も同じです。帰還なしの破壊だけを記録する直接確定は拒否して盤面を変更しません。",
+      "locations": [
+        "data/catalog/artmage.json#21486:return-and-destroy:r1",
+        "src/core/history/applyClauses.ts#applyClauses",
+        "src/moves/clauseDraft.ts#walkClauses",
+        "test/rulesLedger/revisedRuleAudit.md"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=21486&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21486&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=21486&request_locale=ae",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21841&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23423&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23331&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=14769&request_locale=ja"
+      ],
+      "tests": []
+    },
+    {
+      "id": "P15.MesenaMandatoryTail",
+      "kind": "rule",
+      "ruleId": "P15",
+      "scope": "in",
+      "expected": "メセナ②で指定の行き先に戻し、破壊可能な相手カードが残るなら破壊を行います。手動の選択肢で省略できず、必須の破壊を操作なしの failed として直接確定することも拒否し、盤面を変更しません。",
+      "locations": [
+        "data/catalog/artmage.json#21486:return-and-destroy:r1",
+        "src/core/history/bindClauses.ts#bindOutcome",
+        "src/moves/clauseDraft.ts#walkClauses",
+        "test/rulesLedger/revisedRuleAudit.md"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=21486&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21486&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=21486&request_locale=ae",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21841&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23423&request_locale=ja"
+      ],
+      "tests": []
+    },
+    {
+      "id": "P15.MesenaOpponentGone",
+      "kind": "rule",
+      "ruleId": "P15",
+      "scope": "in",
+      "expected": "発動後、上のリンクで相手の場の唯一のカードが場を離れ、自分の対象が残る場合、メセナ②で指定先に戻し、破壊しません。既知の盤面で「合法」です。",
+      "locations": [
+        "data/catalog/artmage.json#21486:return-and-destroy:r1",
+        "src/core/history/applyClauses.ts#applyClauses",
+        "src/moves/clauseDraft.ts#walkClauses",
+        "test/rulesLedger/revisedRuleAudit.md"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=21486&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21486&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=21486&request_locale=ae",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21841&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23423&request_locale=ja"
+      ],
+      "tests": []
+    },
+    {
+      "id": "P15.MesenaLastEvent",
+      "kind": "rule",
+      "ruleId": "P15",
+      "scope": "in",
+      "expected": "メセナ②で帰還と破壊が両方起きれば、どちらの戻し先でも両方を最後の出来事として扱います。同じ帰還と破壊でも、帰還の「その後」に破壊だけが最後に起きれば、帰還直後を求める任意の「時」は発動できません。",
+      "locations": [
+        "data/catalog/artmage.json#21486:return-and-destroy:r1",
+        "src/moves/triggerDraft.ts#orderWindowTriggers",
+        "src/core/history/evaluateConditions.ts#evaluateConditions",
+        "test/rulesLedger/revisedRuleAudit.md"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21486&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=21486&request_locale=ae",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=14765&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=22768&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23535&request_locale=ja"
+      ],
+      "tests": []
+    },
+    {
+      "id": "B09.FusionMaterialOrder",
+      "kind": "rule",
+      "ruleId": "B09",
+      "scope": "in",
+      "expected": "融合素材を先に移動します。素材の移動によって空いたモンスターゾーンには融合モンスターを置けます。素材以外のモンスターで埋まったゾーンは使えません。",
+      "locations": [
+        "src/core/operations/applySummon.ts#applySummon",
+        "src/moves/draftActions.ts#buildSummon",
+        "test/rulesLedger/revisedRuleAudit.md"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=4837&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=4837&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=17415&request_locale=ja"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/revisedProcessing.test.ts",
+          "title": "[B09.FusionMaterialOrder] places the Fusion Monster in a zone vacated by its material"
+        }
+      ]
+    },
+    {
+      "id": "B09.RitualMaterialOrder",
+      "kind": "rule",
+      "ruleId": "B09",
+      "scope": "in",
+      "expected": "儀式のリリースを行った後に特殊召喚します。機械天使の絶対儀式で、適格なリリースによって空いた枠に儀式モンスターを置けます。",
+      "locations": [
+        "src/core/operations/applySummon.ts#applySummon",
+        "src/moves/draftActions.ts#buildSummon",
+        "test/rulesLedger/revisedRuleAudit.md"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=12790&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12790&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20162&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20163&request_locale=ja"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/revisedProcessing.test.ts",
+          "title": "[B09.RitualMaterialOrder] removes the Tribute before placing the Ritual Monster in its vacated zone"
+        }
+      ]
+    },
+    {
+      "id": "B09.FusionEventTiming",
+      "kind": "rule",
+      "ruleId": "B09",
+      "scope": "in",
+      "expected": "実際に融合素材を用いる場合、素材となる処理と融合召喚は別の時点です。融合とシェイレーン②は素材を処理し終えた後の召喚だけが最後に起きます。",
+      "locations": [
+        "src/core/operations/applySummon.ts#applySummon",
+        "src/moves/triggerDraft.ts#orderWindowTriggers",
+        "test/rulesLedger/revisedRuleAudit.md"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=4837&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=4837&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=17415&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=17415&request_locale=ja"
+      ],
+      "tests": []
+    },
+    {
+      "id": "B09.RitualEventTiming",
+      "kind": "rule",
+      "ruleId": "B09",
+      "scope": "in",
+      "expected": "儀式素材をリリースする場合、そのリリースと儀式召喚は別の時点です。",
+      "locations": [
+        "src/core/operations/applySummon.ts#applySummon",
+        "src/moves/triggerDraft.ts#orderWindowTriggers",
+        "test/rulesLedger/revisedRuleAudit.md"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=12790&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12790&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20162&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20163&request_locale=ja"
+      ],
+      "tests": [],
+      "previousScope": {
+        "expected": "儀式素材をリリースする場合、そのリリースと儀式召喚は別の時点です。機械天使の絶対儀式で代わりに墓地から戻す場合も、戻す処理と儀式召喚は別の時点です。",
+        "sources": [
+          "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=12790&request_locale=ja",
+          "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12790&request_locale=ja",
+          "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20162&request_locale=ja",
+          "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20163&request_locale=ja"
+        ]
+      }
+    },
+    {
+      "id": "B09.TreatedAsFusion",
+      "kind": "rule",
+      "ruleId": "B09",
+      "scope": "in",
+      "expected": "サラマンドラ・フュージョン③で、融合素材を使わずに極炎の剣士を特殊召喚し、融合召喚扱いとして記録します。融合召喚扱いの指定がない特殊召喚への書き換えを拒否します。",
+      "locations": [
+        "src/core/operations/applySummon.ts#applySummon",
+        "src/core/history/bindActions.ts",
+        "src/moves/draftActions.ts#buildSummon",
+        "test/rulesLedger/revisedRuleAudit.md"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=19730&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=19730&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=19727&request_locale=ja"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/revisedProcessing.test.ts",
+          "title": "[B09.TreatedAsFusion] records a material-free Special Summon as a Fusion Summon and checks its treatment"
+        }
+      ],
+      "previousScope": {
+        "expected": "サラマンドラ・フュージョン③で適用する特殊召喚は素材なしで融合召喚扱いです。融合素材を使う通常の融合手順や、融合扱いの指定がない特殊召喚と区別します。",
+        "sources": [
+          "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=19730&request_locale=ja",
+          "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=19730&request_locale=ja"
+        ]
+      }
+    },
+    {
+      "id": "B09.TreatedAsFusionTiming",
+      "kind": "rule",
+      "ruleId": "B09",
+      "scope": "in",
+      "expected": "サラマンドラ・フュージョン③で墓地送りと融合召喚扱いの特殊召喚が成立した場合、同時に行った扱いとします。",
+      "locations": [
+        "src/core/operations/applySummon.ts#applySummon",
+        "src/moves/triggerDraft.ts#orderWindowTriggers",
+        "test/rulesLedger/revisedRuleAudit.md"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=19730&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=19730&request_locale=ja"
+      ],
+      "tests": [],
+      "previousScope": {
+        "expected": "サラマンドラ・フュージョン③は装備先と自身の墓地送りに成功した場合に特殊召喚し、墓地送りと融合召喚扱いの特殊召喚を同時に行った扱いとします。",
+        "sources": [
+          "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=19730&request_locale=ja",
+          "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=19730&request_locale=ja"
+        ]
+      }
+    },
+    {
+      "id": "B09.TreatedAsFusionSendRequirement",
+      "kind": "rule",
+      "ruleId": "B09",
+      "scope": "in",
+      "expected": "サラマンドラ・フュージョン③の融合召喚扱いの特殊召喚には、装備先と自身の両方を墓地へ送る成功が必要です。いずれかの墓地送りが成立しない解決では、特殊召喚を行いません。",
+      "locations": [
+        "src/core/history/bindClauses.ts#bindOutcome",
+        "src/moves/clauseDraft.ts#walkClauses",
+        "test/rulesLedger/revisedRuleAudit.md"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=19730&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=19730&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=19727&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=12464&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12464&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=9352&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=9352&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17122&request_locale=ja"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/revisedProcessing.test.ts",
+          "title": "[B09.TreatedAsFusionSendRequirement] skips the Fusion-treated summon when either required send fails"
+        }
+      ]
+    },
+    {
+      "id": "B21.AlreadyPresent",
+      "kind": "rule",
+      "ruleId": "B21",
+      "scope": "in",
+      "expected": "サージ②は破壊の時点でサージが既に場にいる場合だけ発動できます。サージ①で自身の特殊召喚と別カードの破壊を同時に行った場合は発動できず、ウィスカ①でサージを先に出してそのサージを残したまま別のカードを破壊した場合は発動できます。",
+      "locations": [
+        "src/moves/triggerDraft.ts#orderWindowTriggers",
+        "src/core/history/evaluateConditions.ts#evaluateConditions",
+        "test/rulesLedger/revisedRuleAudit.md"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=22960&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22960&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=22959&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22959&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=12153&request_locale=ja"
+      ],
+      "tests": []
+    },
+    {
+      "id": "P15.SendReplaced",
+      "kind": "rule",
+      "ruleId": "P15",
+      "scope": "in",
+      "expected": "シェイレーン①で自身を特殊召喚し、手札のモンスターが墓地送りの置換で除外された場合、特殊召喚と除外を維持し、デッキから 3 枚を墓地へ送りません。",
+      "locations": [
+        "src/core/operations/moveRules.ts#checkMoveRules",
+        "src/core/history/bindClauses.ts#bindOutcome",
+        "src/moves/clauseDraft.ts#walkClauses",
+        "test/rulesLedger/revisedRuleAudit.md"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=17415&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=17415&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=14740&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23915&request_locale=ja"
+      ],
+      "tests": []
     }
   ],
   "findings": [
@@ -116482,7 +117239,13 @@
       "id": "F-ACT-B21-Simultaneous",
       "rowIds": [
         "B21.Simultaneous",
-        "P15.Simultaneous"
+        "P15.Simultaneous",
+        "P15.JointEvents",
+        "P15.SequentialEvents",
+        "P15.MesenaLastEvent",
+        "B09.FusionEventTiming",
+        "B09.RitualEventTiming",
+        "B09.TreatedAsFusionTiming"
       ],
       "owner": "T102",
       "status": "open",
@@ -116492,8 +117255,21 @@
         "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21424&request_locale=ja",
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=6542&request_locale=ja",
-        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23535&request_locale=ja"
-      ]
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23535&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=18732&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=6281&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=17415&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=4837&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12790&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=19730&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21486&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=21486&request_locale=ae",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=14765&request_locale=ja"
+      ],
+      "t118Evidence": {
+        "file": "test/rulesLedger/revisedResolution.probe.ts",
+        "description": "メセナ②の手札・EX デッキへの帰還をそれぞれ破壊と同時扱いとする場合と、帰還の後に破壊する対照を比較しました。下書きはすべてで同じ任意の「時」の監査用誘発を選べ、直接確定も全てでその誘発を保留し、発動は activation-not-evaluated（自動判定未対応）です。融合でペーテンとクリッターを素材とするスターヴ・ヴェノムの融合召喚と、機械天使の絶対儀式で同じ 2 体をリリースする弁天の儀式召喚を確定しました。いずれも素材が先に移動するので墓地のペーテンの任意の「時」は発動できませんが、下書きと applyNode はペーテンを保留誘発に記録し、発動と除外コストを activation-not-evaluated で確定します。サラマンドラ・フュージョン③の試験は素材なしの処理と盤面を確認しますが、その処理にも出来事の同時性を記録する項目がありません。"
+      }
     },
     {
       "id": "F-ACT-B22-Departed",
@@ -117315,15 +118091,31 @@
         "P26.OutcomeGrounding",
         "P15",
         "C84.Question.ClauseStatus",
-        "C84.Filter.FailedClause"
+        "C84.Filter.FailedClause",
+        "P15.MesenaMandatoryTail",
+        "P15.HandReturnThen"
       ],
       "owner": "T107",
       "status": "open",
       "reproduction": "P26 の引用テストの control と同じ、適格な発動済みの破壊対象が解決まで残り、無効・耐性・禁止が一切ない盤面を使います。下書きで clauseStatus: fail を選ぶと処理なしで確定できます。直接は同じ解決節を failed、operations: []、choices: []、code: clause-failed と有効な reason に替えても確定します。bindOutcome の canRecordFailure は move であることを見て許可し、対象への適用可能性を照合しません。対象がチェーン 2 で先に場を離れた対照では処理なしが正当です。",
       "expected": "対象が残る盤面ではその対象を破壊し、根拠のない不発節を拒否します。対象が先に場を離れた対照ではチェーンを解決し、破壊を適用しません。",
       "sources": [
-        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=7121&request_locale=ja"
-      ]
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=7121&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=21486&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21486&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=21486&request_locale=ae",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=5497&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=5497&request_locale=ja"
+      ],
+      "t118Evidence": {
+        "file": "test/rulesLedger/revisedResolution.probe.ts",
+        "description": "監査用定義で帰還と破壊を別節にし、帰還だけを適用して必須の破壊を操作なしの failed としました。グラフレアを手札へ戻す場合とディアクトロスを EX デッキへ戻す場合の双方を、下書きと直接確定が binding-unsupported（自動判定未対応）で受理し、破壊可能なデーモンの召喚が残りました。適法な発動後に上のリンクでデーモンの召喚が先に手札へ戻る対照は F-C86.21486.return-and-destroy.r1.HandReturn に記録しました。"
+      },
+      "t118Round2": {
+        "file": "test/rulesLedger/revisedResolution.probe.ts",
+        "expected": "デーモンの召喚が手札へ戻り、レベル 4 の特殊召喚が可能なので、根拠のない必須召喚の省略を両経路で拒否し、入力盤面を変えません。",
+        "description": "自分メインフェイズ 1。モンスターレリーフでデーモンの召喚を手札に戻した結果、そのモンスターがいた枠が空き、手札にはレベル 4 のアレキサンドライドラゴンが残ります。下書きの summon に fail を選ぶ入力と、summon を failed、operations: []、choices: [] とした直接確定を試します。両経路とも binding-unsupported（自動判定未対応）で確定し、両者とも手札に残ります。"
+      }
     },
     {
       "id": "F-APP-P26-BanishActivationMinimum",
@@ -123073,11 +123865,32 @@
     {
       "id": "F-C86.21486.return-and-destroy.r1.HandReturn",
       "owner": "T107",
-      "rowIds": ["C86.21486.return-and-destroy.r1","C86.21486.return-and-destroy.r1.clause:return-and-destroy","C86.21486.return-and-destroy.r1.clause:target"],
+      "rowIds": [
+        "C86.21486.return-and-destroy.r1",
+        "C86.21486.return-and-destroy.r1.clause:return-and-destroy",
+        "C86.21486.return-and-destroy.r1.clause:target",
+        "P15.MesenaNamedReturn",
+        "P15.MesenaLostTarget",
+        "P15.MesenaMandatoryTail",
+        "P15.MesenaOpponentGone"
+      ],
       "status": "open",
       "reproduction": "自分メインフェイズ１、墓地の未使用のメセナ②、自分の表側「神芸学徒 グラフレア」または正規融合召喚した表側の「神芸獄徒 ディアクトロス」、相手の表側「デーモンの召喚」を用意します。自分の該当モンスターを発動時に対象とし、解決で相手のデーモンの召喚を選びます。それぞれの対照では相手が前ターンにセットした「強制脱出装置」をチェーンし、先にその対象を手札またはEXデッキに戻します。 選択時点を確かめる別の試行では、ディアクトロスと相手の表側「デーモンの召喚」「アレキサンドライドラゴン」を用意します。発動時はディアクトロスだけを対象に取り、解決時に２枚のうちデーモンの召喚を選びます。同じ発動からアレキサンドライドラゴンを選ぶ対照も行います。現行では解決の自動選択がないため、手動処理でそれぞれの選択を入力し、同じ記録を直接確定にも渡します。",
       "expected": "メセナ②でグラフレアを手札またはディアクトロスをEXデッキに戻すと同時に、デーモンの召喚を破壊します。対象が先行リンクで場を離れた試行では、対象を戻す処理と破壊の両方を行いません。 相手の２枚から破壊する１枚を解決時に選びます。発動時にそのカードを指定せず、解決で選ばなかったもう１枚はフィールドに残ります。",
-      "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21486","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21486&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4028","https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9863"],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21486",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21486&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4028",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9863",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=21486&request_locale=ae",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21841&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=17048&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=17048&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23423&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=5914&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23331&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=14769&request_locale=ja"
+      ],
       "observed": {
         "evaluator": "7",
         "basis": "両方の対象を実際に選んで発動し、解決前に残る場合と先行リンクで離れた後の準備盤面を比較しました。双方の下書きと直接確定が未対応の節として処理し、戻しと破壊を自動で記録しません。 相手の２枚を残した試行では、両経路の発動記録が自分のディアクトロスだけを対象にしました。解決の下書きでは手動処理と説明だけを尋ね、自動のカード選択はありません。手動で指定した１枚が墓地へ行き、選ばなかった１枚は場に残りました。直接確定でも記録された手動処理を適用し、自動判定未対応でした。",
@@ -123332,8 +124145,25 @@
       },
       "rulingEvidence": {
         "printedText": "そのモンスターを手札・ＥＸデッキに戻し、相手フィールドのカード１枚を破壊する。",
-        "authorQuote": "メセナは同時です。仮に、メセナ②が「手札に戻し、破壊する」効果の場合、フィールドがEXモンスターのみのときには発動できません。理由は、「手札に戻し」が達成できないからです。「手札に戻す。その後、破壊する」の場合は、手札に戻す処理まで行います。破壊は行われません。理由は、「手札に戻す」処理は行いますが、手札に戻っていないため「その後」が満たされないからです。",
-        "source": ".haori/decisions.md:231,234（2026-12-04）"
+        "mesenaQuote": "メセナは同時です。",
+        "mesenaSource": ".haori/decisions.md:231,234（2026-12-04）",
+        "authorQuote": "「発動できる」が「後段の効果は適用できない」に改めます。",
+        "source": ".haori/decisions.md:236",
+        "application": "メセナ②は本文が手札と EX デッキの両方を指定します。どちらに戻った場合も破壊と同時です。手札だけを指定する仮定の効果の裁定は更新されました。",
+        "officialSources": [
+          "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=22767&request_locale=ja",
+          "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23611&request_locale=ja"
+        ],
+        "previous": {
+          "printedText": "そのモンスターを手札・ＥＸデッキに戻し、相手フィールドのカード１枚を破壊する。",
+          "authorQuote": "メセナは同時です。仮に、メセナ②が「手札に戻し、破壊する」効果の場合、フィールドがEXモンスターのみのときには発動できません。理由は、「手札に戻し」が達成できないからです。「手札に戻す。その後、破壊する」の場合は、手札に戻す処理まで行います。破壊は行われません。理由は、「手札に戻す」処理は行いますが、手札に戻っていないため「その後」が満たされないからです。",
+          "source": ".haori/decisions.md:231,234（2026-12-04）"
+        }
+      },
+      "t118Evidence": {
+        "file": "test/rulesLedger/revisedResolution.probe.ts",
+        "description": "強制脱出装置は各試行でメセナ②の発動前から該当するプレイヤーの魔法＆罠ゾーンにセットしてあります。チェーン 2 として発動し、対象を戻した後にメセナ②を解決します。適法な発動後にグラフレア・ディアクトロスをそれぞれ手札・裏側 EX デッキへ戻す場合、上のリンクの強制脱出装置で先に戻っている場合、既に墓地にいる場合、自分の強制脱出装置で唯一の相手カードが先に相手の手札へ戻る場合を実行しました。下書きと applyNode は正しい帰還・破壊または破壊なしをすべて binding-unsupported（自動判定未対応）で確定します。対象が先に離れた盤面で帰還なしの破壊を記録した場合も受理してデーモンの召喚を墓地に送ります。相手の場にデーモンの召喚が残る盤面で、帰還のみの failed または全処理を空にした failed も双方で受理します。全試行で入力盤面は不変でした。",
+        "expected": "帰還と破壊の成立、対象消失時の両段不適用、対象が残って相手の場だけ空になった場合の帰還のみは、すべて既知の盤面では「合法」です。対象不在の破壊や実行できる必須の破壊の省略は拒否します。"
       }
     },
     {
@@ -126618,16 +127448,40 @@
       "id": "F-C86.21486.return-and-destroy.r1.ExtraTargetEmptyField",
       "owner": "T91",
       "status": "open",
-      "rowIds": ["C86.21486.return-and-destroy.r1","C86.21486.return-and-destroy.r1.activation","C86.21486.return-and-destroy.r1.clause:banish"],
+      "rowIds": [
+        "C86.21486.return-and-destroy.r1",
+        "C86.21486.return-and-destroy.r1.activation",
+        "C86.21486.return-and-destroy.r1.clause:banish"
+      ],
       "reproduction": "自分メインフェイズ１。墓地の未使用の「アルトメギア・メセナ－覚醒－」と、自分のモンスターゾーンに正規融合召喚した表側の「神芸獄徒 ディアクトロス」を置きます。通常召喚成功直後の応答窓から、墓地のメセナ②を除外しディアクトロスを対象とする発動を、相手フィールドが空の場合と、表側の「デーモンの召喚」１体がいる場合で試します。同じ条件で自分の対象をメインデッキ由来の「神芸学徒 グラフレア」に替えた対照も試します。",
       "expected": "どちらの対象も本文が指定する行き先に戻せます。任意の効果の必須処理に必要な相手のカードがない場合は P21・P24 により発動が「条件を満たさない」です。拒否時はメセナの除外・使用回数・チェーンを確定しません。破壊できる相手のカードがいる対照では発動できます。",
-      "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21486","https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21443","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15748&request_locale=ja"],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21486",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21443",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15748&request_locale=ja"
+      ],
       "rulingEvidence": {
         "printedText": "そのモンスターを手札・ＥＸデッキに戻し、相手フィールドのカード１枚を破壊する。",
-        "authorQuote": "メセナは同時です。仮に、メセナ②が「手札に戻し、破壊する」効果の場合、フィールドがEXモンスターのみのときには発動できません。理由は、「手札に戻し」が達成できないからです。「手札に戻す。その後、破壊する」の場合は、手札に戻す処理まで行います。破壊は行われません。理由は、「手札に戻す」処理は行いますが、手札に戻っていないため「その後」が満たされないからです。",
-        "source": ".haori/decisions.md:231,234（2026-12-04）"
+        "mesenaQuote": "メセナは同時です。",
+        "mesenaSource": ".haori/decisions.md:231,234（2026-12-04）",
+        "authorQuote": "「発動できる」が「後段の効果は適用できない」に改めます。",
+        "source": ".haori/decisions.md:236",
+        "application": "メセナ②は本文が手札と EX デッキの両方を指定します。どちらに戻った場合も破壊と同時です。手札だけを指定する仮定の効果の裁定は更新されました。",
+        "officialSources": [
+          "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=22767&request_locale=ja",
+          "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23611&request_locale=ja"
+        ],
+        "previous": {
+          "printedText": "そのモンスターを手札・ＥＸデッキに戻し、相手フィールドのカード１枚を破壊する。",
+          "authorQuote": "メセナは同時です。仮に、メセナ②が「手札に戻し、破壊する」効果の場合、フィールドがEXモンスターのみのときには発動できません。理由は、「手札に戻し」が達成できないからです。「手札に戻す。その後、破壊する」の場合は、手札に戻す処理まで行います。破壊は行われません。理由は、「手札に戻す」処理は行いますが、手札に戻っていないため「その後」が満たされないからです。",
+          "source": ".haori/decisions.md:231,234（2026-12-04）"
+        }
       },
-      "ruleRows": ["P21","P24","P24.Mesena"],
+      "ruleRows": [
+        "P21",
+        "P24",
+        "P24.Mesena"
+      ],
       "observed": {
         "evaluator": "7",
         "basis": "同じ応答窓で対象の由来と相手のカードの有無を変えました。下書きと直接確定はいずれも相手フィールドが空の発動を「合法」とし、メセナの除外と対象を確定しました。",
@@ -126797,6 +127651,193 @@
           "P24"
         ],
         "basis": "公式 Q&A 15748（「イグナイト・バースト」）は、相手フィールドに必須の後段の候補がない場合に「効果の発動を行う事自体ができません。」としています。メセナ②の空の相手フィールドでの発動可否は P21・P24 と同じ原則で判断します。"
+      }
+    },
+    {
+      "id": "F-R118-BulletDamage",
+      "owner": "T107",
+      "status": "open",
+      "rowIds": [
+        "P15.BlockDependency"
+      ],
+      "reproduction": "自分メインフェイズ 1。前のターンにセットしたＶＳ 裏螺旋流雪風①を、手札の炎属性のＶＳ ラゼン 1 体を見せて発動します。1 体以上の「●」の必須 400 ダメージの節に、LP を変更する操作がない applied を記録し、続いて同じラゼンを特殊召喚する解決を試します。",
+      "expected": "400 ダメージが記録されていないのに、ダメージの節を適用済みとしてラゼンを特殊召喚する記録を拒否します。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=19220&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=19220&request_locale=ja"
+      ],
+      "observed": {
+        "evaluator": "7",
+        "probe": "test/rulesLedger/revisedResolution.probe.ts",
+        "description": "ダメージの節の applied に操作がなく、相手 LP は変わりません。下書きと applyNode はいずれもラゼンを手札から特殊召喚し、binding-unsupported（自動判定未対応）で確定します。"
+      },
+      "previousScope": {
+        "expected": "400 ダメージを与えられなかった解決は、ラゼンを手札に残すなら「合法」です。ダメージがないのに実施済みとしてラゼンを出す記録を許可しません。",
+        "sources": [
+          "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=19220&request_locale=ja",
+          "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=19220&request_locale=ja"
+        ]
+      }
+    },
+    {
+      "id": "F-R118-RedirectedReturn",
+      "owner": "T107",
+      "status": "open",
+      "rowIds": [
+        "P15.ReturnDestination",
+        "P15.HandOnlyJointResolution"
+      ],
+      "reproduction": "自分メインフェイズ 1。前のターンにセットしたモンスターレリーフ、適法に融合召喚済みの自分のＥ・ＨＥＲＯ フレイム・ウィングマン、手札のアレキサンドライドラゴンを用意します。フレイム・ウィングマンを適法に対象にして解決します。直接記録では裏側 EX デッキへ戻し、後段を skipped とします。対照は同じ手札で自分のデーモンの召喚を対象にします。",
+      "expected": "融合モンスターは裏側 EX デッキへ戻し、アレキサンドライドラゴンは手札に残る「合法」の解決です。対照ではデーモンの召喚が手札に戻り、レベル 4 を特殊召喚します。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=5497&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=5497&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=14027&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=14769&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=14769&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=22767&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=17356&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=17356&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23611&request_locale=ja"
+      ],
+      "observed": {
+        "evaluator": "7",
+        "probe": "test/rulesLedger/revisedResolution.probe.ts",
+        "description": "発動は両経路で受理。下書きは return-destination-invalid、applyNode は return の clause-operation-invalid（双方ルール上不可能）で拒否し、入力盤面は不変。メインデッキ由来の対照は引用テストで成功します。"
+      },
+      "t118Round2": {
+        "expected": "「手札に戻し、」で融合モンスターを選んだ場合、そのモンスターは裏側の EX デッキに戻ります。手札には戻らなかったため後段は行いません。対象の由来や相手のカードが判明している盤面で、この解決は「合法」です。",
+        "description": "同じドラゴンメイド・リラクゼーション①の第 2 の「●」でハスキーを選んだ後の解決を、融合のみの盤面とナサリーもいる盤面で試しました。下書きは return-destination-invalid、applyNode は裏側 EX デッキへの帰還と後段の skipped を return の clause-operation-invalid として拒否します。いずれも「ルール上不可能」で入力盤面は不変でした。対照でナサリーを選ぶとナサリーと相手の強制脱出装置がそれぞれの持ち主の手札に戻り、両経路とも「合法」です。",
+        "probe": "test/rulesLedger/revisedResolution.probe.ts",
+        "authorQuote": "「発動できる」が「後段の効果は適用できない」に改めます。",
+        "source": ".haori/decisions.md:236"
+      }
+    },
+    {
+      "id": "F-R118-HandOnlyActivation",
+      "owner": "T90",
+      "status": "closed",
+      "rowIds": [
+        "P15.HandOnlyJointActivation"
+      ],
+      "reproduction": "自分メインフェイズ 1。前のターンからセットしたドラゴンメイド・リラクゼーション、自分の表側のドラゴンメイド・ハスキー、相手のセットされた強制脱出装置を用意します。ナサリーを置かない盤面と追加した盤面で、2 つ目の「●」を選びハスキーを対象として発動します。混在する盤面ではナサリーを選ぶ対照も実行します。",
+      "expected": "融合モンスターのドラゴンメイド・ハスキーだけが対象候補の盤面でも、ドラゴンメイド・リラクゼーション①の「手札に戻し、」でハスキーを選んだ発動は「合法」です。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=14769&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=14769&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=22767&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=17356&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=17356&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23611&request_locale=ja"
+      ],
+      "observed": {
+        "evaluator": "7",
+        "description": "両方の盤面で下書きと applyNode が「合法」とし、選んだハスキーを発動時の対象として記録しました。混在の盤面でナサリーを選ぶ対照も「合法」です。解決の別の指摘は F-R118-RedirectedReturn に記録しました。"
+      },
+      "rulingRevision": {
+        "previous": {
+          "expected": "本人の 2026 年 12 月 4 日の裁定に従い、EX モンスターだけの盤面では「条件を満たさない」です。発動元の表側化とリンクを確定しません。対照の発動は「合法」です。",
+          "sources": [
+            "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=18732&request_locale=ja",
+            "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=18732&request_locale=ja",
+            "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17188&request_locale=ja",
+            "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15748&request_locale=ja"
+          ],
+          "decision": ".haori/decisions.md:234"
+        },
+        "authorQuote": "「発動できる」が「後段の効果は適用できない」に改めます。",
+        "decision": ".haori/decisions.md:236",
+        "resolutionRow": "P15.HandOnlyJointResolution"
+      },
+      "closingTest": {
+        "file": "test/rulesLedger/revisedProcessing.test.ts",
+        "title": "[P15.HandOnlyJointActivation] [P15.HandOnlyJointTarget] accepts a Fusion target for Dragonmaid Downtime on both boards"
+      }
+    },
+    {
+      "id": "F-R118-HandOnlyTargetQuestion",
+      "owner": "T90",
+      "status": "closed",
+      "rowIds": [
+        "P15.HandOnlyJointTarget"
+      ],
+      "reproduction": "自分メインフェイズ 1。前のターンからセットしたドラゴンメイド・リラクゼーション、自分の表側のドラゴンメイド・ハスキー、相手のセットされた強制脱出装置を用意します。ナサリーを置かない盤面と追加した盤面で、2 つ目の「●」を選びハスキーを対象として発動します。混在する盤面ではナサリーを選ぶ対照も実行します。",
+      "expected": "メインデッキ由来のドラゴンメイド・ナサリーも対象候補の盤面で、ドラゴンメイド・ハスキーを選んだドラゴンメイド・リラクゼーション①の発動は「合法」です。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=14769&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=14769&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=22767&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=17356&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=17356&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23611&request_locale=ja"
+      ],
+      "observed": {
+        "evaluator": "7",
+        "description": "両方の盤面で下書きと applyNode が「合法」とし、選んだハスキーを発動時の対象として記録しました。混在の盤面でナサリーを選ぶ対照も「合法」です。解決の別の指摘は F-R118-RedirectedReturn に記録しました。"
+      },
+      "rulingRevision": {
+        "previous": {
+          "expected": "混在盤面の発動時選択を直接扱う根拠を確認します。Q&A 23611 は別の効果の処理、17188 は置換、14027 は「その後」です。どちらへも戻す現行メセナの裁定もこの仮定の選択の根拠にはしません。",
+          "sources": [
+            "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23611&request_locale=ja",
+            "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=17356&request_locale=ja",
+            "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17188&request_locale=ja",
+            "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=18732&request_locale=ja",
+            "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=14027&request_locale=ja",
+            "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=5497&request_locale=ja"
+          ],
+          "decision": ".haori/decisions.md:234"
+        },
+        "authorQuote": "「発動できる」が「後段の効果は適用できない」に改めます。",
+        "decision": ".haori/decisions.md:236",
+        "resolutionRow": "P15.HandOnlyJointResolution"
+      },
+      "closingTest": {
+        "file": "test/rulesLedger/revisedProcessing.test.ts",
+        "title": "[P15.HandOnlyJointActivation] [P15.HandOnlyJointTarget] accepts a Fusion target for Dragonmaid Downtime on both boards"
+      }
+    },
+    {
+      "id": "F-R118-AlreadyPresent",
+      "owner": "T102",
+      "status": "open",
+      "rowIds": [
+        "B21.AlreadyPresent"
+      ],
+      "reproduction": "自分メインフェイズ 1。自分の手札にサージとウィスカ、相手のモンスターゾーンにデーモンの召喚、自分のデッキに別名のウィスカを用意します。A はサージ①の解決でデーモンの召喚の破壊とサージの特殊召喚が同時に起きます。B はウィスカ①の縮小定義を使い、サージを特殊召喚した後にデーモンの召喚を破壊します。B の発動前に必要な同ターンの自分のブリッツクリークによる破壊はこのプローブでは用意・検査せず、①の解決で起きた出来事に対する②の適用可否を調べます。",
+      "expected": "A ではサージが破壊時に既に存在していないので、サージ②を提示せず、直接の発動も「条件を満たさない」です。B ではサージ②を提示し、発動は「合法」です。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=22960&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22960&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=22959&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22959&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=12153&request_locale=ja"
+      ],
+      "observed": {
+        "evaluator": "7",
+        "probe": "test/rulesLedger/revisedResolution.probe.ts",
+        "description": "サージ②のサーチ先となる別名のウィスカをデッキに置き、サーチ節を定義しました。両盤面とも破壊と特殊召喚を記録し、下書きは双方を誘発順に選べます。applyNode も両方で保留誘発を 1 件記録します。続く②の発動は双方とも activation-not-evaluated（自動判定未対応）です。"
+      }
+    },
+    {
+      "id": "F-R118-SendReplacement",
+      "owner": "T103",
+      "status": "open",
+      "rowIds": [
+        "P15.SendReplaced"
+      ],
+      "reproduction": "自分メインフェイズ 1、手札はティアラメンツ・シェイレーンとアレキサンドライドラゴン、デッキはデーモンの召喚・クリッター・サイバー・プチ・エンジェルの 3 枚で、自分のモンスターゾーンは空です。墓地にディメンション・アトラクターを置きますが、その適用状態を現在の定義で用意できないため、置換なしの盤面で下書きと直接確定を試します。同じ盤面で手札の 1 枚の行き先だけを表側除外に変更した直接記録も試します。",
+      "expected": "適用中はシェイレーンを場に出し、アレキサンドライドラゴンを表側で除外し、デッキの 3 枚を残す「合法」の解決です。対照ではアレキサンドライドラゴンとデッキの 3 枚を墓地に送ります。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=17415&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=17415&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=14740&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23915&request_locale=ja"
+      ],
+      "observed": {
+        "evaluator": "7",
+        "probe": "test/rulesLedger/revisedResolution.probe.ts",
+        "description": "置換なしの下書きと applyNode は手札の 1 枚とデッキの 3 枚をすべて墓地へ送り「合法」です。下書きにアトラクター適用状態を表現する機能はありません。同じ置換なしの盤面で未定義の除外先を指定する直接記録は send-hand の clause-operation-invalid（ルール上不可能）で拒否されます。適用ありの対照の実行結果ではありません。"
       }
     }
   ]
