@@ -106091,6 +106091,2703 @@
       "sources": [],
       "tests": [],
       "role": "decider"
+    },
+    {
+      "id": "C84.Request.Procedure",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/moveDraft.ts#walkMove",
+        "src/core/history/applyNode.ts#applyNode",
+        "src/core/operations/applySummon.ts#applySummon"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "通常召喚とセットで選んだカードの種類、所在、表示形式、枠を照合します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerProcedures.test.ts",
+          "title": "[C84.Request.Procedure] [C84.Question.Source] [C84.Question.Slot] [C84.Filter.ProcedureKind] [C84.Filter.ProcedureLocation] [C84.Filter.ProcedureOccupiedSlot] [C84.Complete.Bare] checks Normal Summon and ordinary Set sources and occupied slots"
+        }
+      ]
+    },
+    {
+      "id": "C84.Request.Activation",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/moveDraft.ts#selectActivation",
+        "src/core/history/applyNode.ts#applyNode",
+        "src/core/history/checkSource.ts#checkSource"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "現在のコントローラーが発動元を選び、選択した効果の定義を固定します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerEffects.test.ts",
+          "title": "[C84.Request.Activation] [C84.Question.Effect] [C84.Filter.ActivationController] [C84.Complete.Activation] checks the source controller and pins the selected effect"
+        }
+      ]
+    },
+    {
+      "id": "C84.Request.ManualActivation",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/moveDraft.ts#walkMove",
+        "src/core/manual/playerDescribed.ts#checkPlayerDescription"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "発動元、コスト、説明を記録し、定義がない効果全体は自動判定未対応とします。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerManual.test.ts",
+          "title": "[C84.Request.ManualActivation] [C84.Question.ManualClause] [C84.Question.ManualNotes] [C84.Question.MoveCause] [C84.Question.MoveReason] [C84.Filter.ManualNotes] [C84.Filter.ManualPreview] [C84.Complete.ManualActivation] records a discarded hand cost as described and checks the reason, reservation, and evidence"
+        }
+      ]
+    },
+    {
+      "id": "C84.Request.ManualProcedure",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/describedDraft.ts#walkDescribedStart",
+        "src/core/manual/playerDescribed.ts#checkPlayerDescription"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "手順の開始時の個体を確認し、手動の操作列と根拠を記録します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerManual.test.ts",
+          "title": "[C84.Request.ManualProcedure] [C84.Complete.ManualProcedure] checks the source owner of a described hand procedure"
+        }
+      ]
+    },
+    {
+      "id": "C84.Request.SpecialProcedure",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/procedureDraft.ts#walkSpecialProcedure",
+        "src/core/history/bindClauses.ts#bindOutcome",
+        "src/core/operations/applySummon.ts#applySummon"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "特殊召喚手順に定められた所在から、召喚する本人を選びます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerProcedures.test.ts",
+          "title": "[C84.Request.SpecialProcedure] [C84.Filter.AuthoredProcedure] [C84.Filter.SpecialSource] [C84.Question.Position] [C84.Complete.AuthoredProcedure] binds the announced self-summon and its face-up form"
+        }
+      ]
+    },
+    {
+      "id": "C84.Request.WindowResponse",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/moveDraft.ts#reviewMove",
+        "src/core/history/checkResponseWindow.ts#checkResponseWindow",
+        "src/core/route/replayBranch.ts#forkBranch"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "指定した窓で相手の発動を確定し、元の枝の記録を保ちます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerBranches.test.ts",
+          "title": "[C84.Request.WindowResponse] [C84.Filter.WindowAnchor] [C84.Filter.ResponsePoint] [C84.Filter.ResponseGroups] [C84.Filter.WarnedEligibility] [C84.Filter.ResponseDefinition] [C84.Complete.WindowFork] commits a proven Ash response at the original window and leaves the baseline intact"
+        }
+      ]
+    },
+    {
+      "id": "C84.Request.Resolution",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/moveDraft.ts#readResolution",
+        "src/core/history/advanceLifecycle.ts#advanceLifecycle"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "未解決の最上位リンクを、そのリンクの発動者として解決します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerEffects.test.ts",
+          "title": "[C84.Request.Resolution] [C84.Filter.ResolveNewest] [C84.Complete.Resolution] [C84.Complete.Pass] [C84.Complete.CloseChain] resolves newest first and uses the acting player of each link"
+        }
+      ]
+    },
+    {
+      "id": "C84.Procedure.Normal",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/procedureDraft.ts#walkProcedure",
+        "src/moves/bareProcedures.ts#prepareBareProcedure",
+        "src/core/operations/applySummon.ts#applySummon",
+        "src/core/operations/relocateCard.ts#checkPlacement"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ],
+      "expected": "通常召喚は自分の手札から行い、レベルが要求する数をリリースします。",
+      "tests": []
+    },
+    {
+      "id": "C84.Procedure.MonsterSet",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/procedureDraft.ts#walkProcedure",
+        "src/moves/bareProcedures.ts#prepareBareProcedure",
+        "src/core/operations/applySummon.ts#applySummon",
+        "src/core/operations/relocateCard.ts#checkPlacement"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ],
+      "expected": "通常セットは裏側守備表示で行い、通常召喚の回数を使います。",
+      "tests": []
+    },
+    {
+      "id": "C84.Procedure.SpellTrapSet",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/procedureDraft.ts#walkProcedure",
+        "src/moves/bareProcedures.ts#prepareBareProcedure",
+        "src/core/operations/moveRules.ts#checkMoveRules",
+        "src/core/operations/relocateCard.ts#checkPlacement"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ],
+      "expected": "魔法・罠の通常セットは手札から所定の枠へ裏側表示で行います。",
+      "tests": []
+    },
+    {
+      "id": "C84.Procedure.Synchro",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/procedureDraft.ts#walkProcedure",
+        "src/moves/bareProcedures.ts#prepareBareProcedure",
+        "src/core/operations/applySummon.ts#applySummon",
+        "src/core/operations/relocateCard.ts#checkPlacement"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ],
+      "expected": "シンクロ召喚には指定されたチューナーを含む適格な素材を使います。",
+      "tests": []
+    },
+    {
+      "id": "C84.Procedure.Xyz",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/procedureDraft.ts#walkProcedure",
+        "src/moves/bareProcedures.ts#prepareBareProcedure",
+        "src/core/operations/applySummon.ts#applySummon",
+        "src/core/operations/relocateCard.ts#checkPlacement"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ],
+      "expected": "エクシーズ召喚には条件に合う体数とレベルの素材を使います。",
+      "tests": []
+    },
+    {
+      "id": "C84.Procedure.Link",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/procedureDraft.ts#walkProcedure",
+        "src/moves/bareProcedures.ts#prepareBareProcedure",
+        "src/core/operations/applySummon.ts#applySummon",
+        "src/core/operations/relocateCard.ts#checkPlacement"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ],
+      "expected": "リンク召喚には適格な素材と使用可能なエクストラモンスターゾーンまたはリンク先を使います。",
+      "tests": []
+    },
+    {
+      "id": "C84.Question.Source",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/procedureDraft.ts#walkProcedure",
+        "src/core/history/checkSource.ts#checkSource"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "通常召喚する自分の手札のモンスターを選びます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerProcedures.test.ts",
+          "title": "[C84.Request.Procedure] [C84.Question.Source] [C84.Question.Slot] [C84.Filter.ProcedureKind] [C84.Filter.ProcedureLocation] [C84.Filter.ProcedureOccupiedSlot] [C84.Complete.Bare] checks Normal Summon and ordinary Set sources and occupied slots"
+        }
+      ]
+    },
+    {
+      "id": "C84.Question.Effect",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/moveDraft.ts#selectActivation",
+        "src/core/history/activationConditions.ts#judgeActivationConditions"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "選択した発動効果の参照と版を記録します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerEffects.test.ts",
+          "title": "[C84.Request.Activation] [C84.Question.Effect] [C84.Filter.ActivationController] [C84.Complete.Activation] checks the source controller and pins the selected effect"
+        }
+      ]
+    },
+    {
+      "id": "C84.Question.Materials",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/procedureDraft.ts#walkProcedure",
+        "src/core/operations/applySummon.ts#applySummon"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "自分がコントロールするリリース可能な個体を選び、その個体が離れて空く枠も使えます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerProcedures.test.ts",
+          "title": "[C84.Question.Materials] [C84.Filter.ProcedureLeavingSlot] uses a legal Tribute to open an occupied slot"
+        }
+      ]
+    },
+    {
+      "id": "C84.Question.Slot",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/procedureDraft.ts#walkProcedure",
+        "src/core/operations/relocateCard.ts#checkPlacement"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "現在の配置と素材の移動を反映した枠から選びます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerProcedures.test.ts",
+          "title": "[C84.Request.Procedure] [C84.Question.Source] [C84.Question.Slot] [C84.Filter.ProcedureKind] [C84.Filter.ProcedureLocation] [C84.Filter.ProcedureOccupiedSlot] [C84.Complete.Bare] checks Normal Summon and ordinary Set sources and occupied slots"
+        }
+      ]
+    },
+    {
+      "id": "C84.Question.Position",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/draftPlacement.ts#pickMonsterForm",
+        "src/core/operations/relocateCard.ts#checkPlacement"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "指定した表示形式を記録し、リンクモンスターには守備表示を認めません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerProcedures.test.ts",
+          "title": "[C84.Request.SpecialProcedure] [C84.Filter.AuthoredProcedure] [C84.Filter.SpecialSource] [C84.Question.Position] [C84.Complete.AuthoredProcedure] binds the announced self-summon and its face-up form"
+        }
+      ]
+    },
+    {
+      "id": "C84.Question.Face",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/draftPlacement.ts#pickFace",
+        "src/core/operations/moveRules.ts#checkMoveRules"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "効果で除外するカードの表側または裏側を指定します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerOperations.test.ts",
+          "title": "[C84.Question.Face] [C84.Question.Operand] records the selected face on effect banishment and rejects a same-origin invalid destination"
+        }
+      ]
+    },
+    {
+      "id": "C84.Question.Cards",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/clauseDraft.ts#readChoice",
+        "src/core/history/activationTargets.ts#prepareClauseChoices"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "定義の枚数、所在、カードの条件を満たす個体を選びます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerEffects.test.ts",
+          "title": "[C84.Question.Cards] [C84.Filter.AnswerSelection] [C84.Filter.CostZone] [C84.Filter.Selector] binds a one-card discard to a current hand candidate and refuses a graveyard copy"
+        }
+      ]
+    },
+    {
+      "id": "C84.Question.Targets",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/clauseDraft.ts#readChoice",
+        "src/core/history/activationTargets.ts#recordActivationChoices"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=13631&request_locale=ja"
+      ],
+      "expected": "発動時の対象について、カードの所在とコントローラーを照合します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerEffects.test.ts",
+          "title": "[C84.Question.Targets] [C84.Filter.Targets] pins the selected opposing monster and refuses an otherwise matching friendly target"
+        }
+      ]
+    },
+    {
+      "id": "C84.Question.Option",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/clauseDraft.ts#readChoice",
+        "src/core/history/bindClauses.ts#bindOutcome"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "選択したキーを記録し、その選択に対応する節を処理します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerEffects.test.ts",
+          "title": "[C84.Question.Option] [C84.Filter.OptionGate] rejects an undeclared option and applies only its enabled clause"
+        }
+      ]
+    },
+    {
+      "id": "C84.Question.DeclareName",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/draftQuestions.ts#pickCardName",
+        "src/core/history/activationTargets.ts#prepareClauseChoices"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "宣言するカード名は定義が指定する条件を満たす必要があります。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerOperations.test.ts",
+          "title": "[C84.Question.DeclareName] [C84.Filter.NameDeclaration] binds an allowed declared name and refuses an excluded one"
+        }
+      ]
+    },
+    {
+      "id": "C84.Question.Operand",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/draftActions.ts#pickActionOperand",
+        "src/core/history/activationTargets.ts#prepareClauseChoices"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "操作を受ける個体を、その時点の所在から選びます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerOperations.test.ts",
+          "title": "[C84.Question.Face] [C84.Question.Operand] records the selected face on effect banishment and rejects a same-origin invalid destination"
+        }
+      ]
+    },
+    {
+      "id": "C84.Question.Host",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/draftPlacement.ts#pickHost",
+        "src/core/operations/relocateCard.ts#checkMaterialHost"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "エクシーズ素材の重ね先を、現在の個体と登場の組で記録します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerOperations.test.ts",
+          "title": "[C84.Question.Host] [C84.Filter.Host] binds material attachment to the selected live Xyz occurrence"
+        }
+      ]
+    },
+    {
+      "id": "C84.Question.Destination",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/manualOperations.ts#pickZone",
+        "src/core/operations/moveRules.ts#checkMoveRules"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "移動の理由に対応する行き先を選びます。相手のカードを手札に戻す場合は、持ち主の手札を指定できます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerManual.test.ts",
+          "title": "[C84.Complete.ManualResolution] [C84.Question.Destination] resolves a described chain, checks the destination, and closes the chain"
+        }
+      ]
+    },
+    {
+      "id": "C84.Question.Recipient",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/draftActions.ts#pickPlayer",
+        "src/core/operations/deckObservations.ts#applyReveal"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "公開する相手を選び、操作にそのプレイヤーを記録します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerOperations.test.ts",
+          "title": "[C84.Question.DrawMode] [C84.Question.DrawCard] [C84.Question.ObservedCard] [C84.Question.Recipient] [C84.Filter.TopCandidate] [C84.Filter.Observation] records a specified draw or observes a candidate of an unknown draw without inventing a card"
+        }
+      ]
+    },
+    {
+      "id": "C84.Question.Link",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/draftActions.ts#buildUnselected",
+        "src/core/operations/negatedCardActivation.ts#applyLinkNegation"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "無効化の対象に選べるのは、解決中の自身を除いた適格な未解決リンクです。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerOperations.test.ts",
+          "title": "[C84.Question.Link] excludes the resolving link from a multi-link operand question"
+        }
+      ]
+    },
+    {
+      "id": "C84.Question.SearchName",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/draftSearch.ts#pickDeckCards",
+        "src/core/state/confirmDeckSelection.ts#confirmDeckSelection"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "名前で選んだカードを、デッキに残っていると確認できる個体に結び付けます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerOperations.test.ts",
+          "title": "[C84.Question.SearchName] [C84.Filter.DeckOrigins] [C84.Filter.NamedDeckCopies] [C84.Filter.DirectDeckChoice] records a name-backed deck choice and rejects a hand instance"
+        }
+      ]
+    },
+    {
+      "id": "C84.Question.DrawMode",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/draftDeckTop.ts#pickDeckResult",
+        "src/core/operations/takeDeckTop.ts#takeOne"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "特定の個体を指定した結果と、候補集合を持つ不明な結果を区別します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerOperations.test.ts",
+          "title": "[C84.Question.DrawMode] [C84.Question.DrawCard] [C84.Question.ObservedCard] [C84.Question.Recipient] [C84.Filter.TopCandidate] [C84.Filter.Observation] records a specified draw or observes a candidate of an unknown draw without inventing a card"
+        }
+      ]
+    },
+    {
+      "id": "C84.Question.DrawCard",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/draftQuestions.ts#pickOriginalCard",
+        "src/core/operations/takeDeckTop.ts#takeOne"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "デッキの一番上にあり得る個体だけをドローの結果として指定します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerOperations.test.ts",
+          "title": "[C84.Question.DrawMode] [C84.Question.DrawCard] [C84.Question.ObservedCard] [C84.Question.Recipient] [C84.Filter.TopCandidate] [C84.Filter.Observation] records a specified draw or observes a candidate of an unknown draw without inventing a card"
+        }
+      ]
+    },
+    {
+      "id": "C84.Question.ObservedCard",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/draftQuestions.ts#pickOriginalCard",
+        "src/core/operations/deckObservations.ts#applyReveal"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "公開で判明した個体は、公開前の可能な個体の集合に含まれます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerOperations.test.ts",
+          "title": "[C84.Question.DrawMode] [C84.Question.DrawCard] [C84.Question.ObservedCard] [C84.Question.Recipient] [C84.Filter.TopCandidate] [C84.Filter.Observation] records a specified draw or observes a candidate of an unknown draw without inventing a card"
+        }
+      ]
+    },
+    {
+      "id": "C84.Question.ClauseStatus",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/clauseDraft.ts#chooseStatus",
+        "src/core/history/bindClauses.ts#bindOutcome"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "任意節は省略でき、適用できなかった節は解決時に実際に起こった結果を記録します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerEffects.test.ts",
+          "title": "[C84.Question.ClauseStatus] [C84.Filter.RequiresApplied] skips a dependent operation when its optional prerequisite was skipped"
+        }
+      ]
+    },
+    {
+      "id": "C84.Question.ManualNotes",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/manualDraft.ts#readManualProcessing",
+        "src/core/manual/recordManualProcessing.ts#recordManualProcessing"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "説明と根拠に空欄がなく、参照する出典が登録済みであることを確認します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerManual.test.ts",
+          "title": "[C84.Request.ManualActivation] [C84.Question.ManualClause] [C84.Question.ManualNotes] [C84.Question.MoveCause] [C84.Question.MoveReason] [C84.Filter.ManualNotes] [C84.Filter.ManualPreview] [C84.Complete.ManualActivation] records a discarded hand cost as described and checks the reason, reservation, and evidence"
+        }
+      ]
+    },
+    {
+      "id": "C84.Question.MoveReason",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/manualOperations.ts#moveCard",
+        "src/core/operations/moveRules.ts#checkMoveRules"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "捨てる処理は、捨てるカードの手札から墓地への移動として記録します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerManual.test.ts",
+          "title": "[C84.Request.ManualActivation] [C84.Question.ManualClause] [C84.Question.ManualNotes] [C84.Question.MoveCause] [C84.Question.MoveReason] [C84.Filter.ManualNotes] [C84.Filter.ManualPreview] [C84.Complete.ManualActivation] records a discarded hand cost as described and checks the reason, reservation, and evidence"
+        }
+      ]
+    },
+    {
+      "id": "C84.Question.MoveCause",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/manualOperations.ts#moveCard",
+        "src/core/operations/moveRules.ts#checkReservedInstance"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "発動時に払うコストと、効果の処理による移動を区別します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerManual.test.ts",
+          "title": "[C84.Request.ManualActivation] [C84.Question.ManualClause] [C84.Question.ManualNotes] [C84.Question.MoveCause] [C84.Question.MoveReason] [C84.Filter.ManualNotes] [C84.Filter.ManualPreview] [C84.Complete.ManualActivation] records a discarded hand cost as described and checks the reason, reservation, and evidence"
+        }
+      ]
+    },
+    {
+      "id": "C84.Question.SummonMethod",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/manualOperations.ts#summonCard",
+        "src/core/operations/applySummon.ts#applySummon"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "条件を満たすペンデュラム召喚を選び、同時の登場として記録できます。",
+      "tests": []
+    },
+    {
+      "id": "C84.Question.Amount",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/manualOperations.ts#buildManualOperation",
+        "src/core/operations/applyOperations.ts#applyPayment"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "支払う LP は正の整数で、現在の LP を超えない必要があります。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerManual.test.ts",
+          "title": "[C84.Question.Amount] [C84.Filter.LifePayment] [C84.Complete.ManualRemove] applies valid LP payment, rolls it back on removal, and rejects impossible amounts"
+        }
+      ]
+    },
+    {
+      "id": "C84.Question.PartialCards",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/draftActions.ts#applyDraftAction",
+        "src/core/history/bindClauses.ts#bindOutcome"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "ダブルマジックアームバインドの解決で使用可能な枠が 1 つなら、選んだ 1 体のコントロールを得て残る 1 体を破壊します。",
+      "tests": []
+    },
+    {
+      "id": "C84.Question.ManualClause",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/manualDraft.ts#walkManualList",
+        "src/core/manual/playerDescribed.ts#checkPlayerDescription"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "手動で記録した操作の所在、コスト、解決結果を照合します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerManual.test.ts",
+          "title": "[C84.Request.ManualActivation] [C84.Question.ManualClause] [C84.Question.ManualNotes] [C84.Question.MoveCause] [C84.Question.MoveReason] [C84.Filter.ManualNotes] [C84.Filter.ManualPreview] [C84.Complete.ManualActivation] records a discarded hand cost as described and checks the reason, reservation, and evidence"
+        }
+      ]
+    },
+    {
+      "id": "C84.Question.WindowTiming",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/describedDraft.ts#walkDescribedStart",
+        "src/core/history/advanceLifecycle.ts#advanceLifecycle"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "現在の窓に応答する発動と、パスの後に行う発動を区別します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerBranches.test.ts",
+          "title": "[C84.Question.WindowTiming] [C84.Filter.ActivationWindow] commits either a response at the fixed window or an open activation after a pass"
+        }
+      ]
+    },
+    {
+      "id": "C84.Question.TriggerOrder",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/triggerDraft.ts#orderWindowTriggers",
+        "src/core/history/advanceLifecycle.ts#advanceLifecycle"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24174&request_locale=ja"
+      ],
+      "expected": "同じ時点の誘発を選び、発動の契機、強制か任意か、公開状態に従って順を記録します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerBranches.test.ts",
+          "title": "[C84.Question.TriggerOrder] [C84.Filter.TriggerSummonEvent] [C84.Filter.PendingTrigger] [C84.Complete.TriggerOrder] offers the summoned Ratpier, excludes a Set, and requires it before another activation"
+        }
+      ]
+    },
+    {
+      "id": "C84.Question.AuxiliaryEffect",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/auxiliaryDraft.ts#includeSummonCheck",
+        "src/core/history/bindClauses.ts#checkCompleteness"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "融合素材の指定など、召喚するモンスターが要求する補助定義を照合します。",
+      "tests": []
+    },
+    {
+      "id": "C84.Filter.ProcedureKind",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/procedureChoices.ts#matchesProcedureSource",
+        "src/core/operations/applySummon.ts#applySummon"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "通常召喚にはモンスターを選びます。手札の魔法をモンスターとして通常召喚できません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerProcedures.test.ts",
+          "title": "[C84.Request.Procedure] [C84.Question.Source] [C84.Question.Slot] [C84.Filter.ProcedureKind] [C84.Filter.ProcedureLocation] [C84.Filter.ProcedureOccupiedSlot] [C84.Complete.Bare] checks Normal Summon and ordinary Set sources and occupied slots"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.ProcedureLocation",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/procedureChoices.ts#matchesProcedureSource",
+        "src/core/operations/applySummon.ts#applySummon"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "通常召喚の個体を手札から選びます。墓地にある同じ個体は選べません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerProcedures.test.ts",
+          "title": "[C84.Request.Procedure] [C84.Question.Source] [C84.Question.Slot] [C84.Filter.ProcedureKind] [C84.Filter.ProcedureLocation] [C84.Filter.ProcedureOccupiedSlot] [C84.Complete.Bare] checks Normal Summon and ordinary Set sources and occupied slots"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.ProcedureReservedSource",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/procedureChoices.ts#listProcedureCards",
+        "src/core/operations/moveRules.ts#checkReservedInstance"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "「使わない」手札は通常召喚に使えません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerProcedures.test.ts",
+          "title": "[C84.Filter.ProcedureReservedSource] preserves the reserved hand card on both entry paths"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.ProcedureMaterial",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/procedureChoices.ts#listProcedureMaterials",
+        "src/core/operations/applySummon.ts#applySummon"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "通常召喚のリリースには、自分がコントロールする適格なモンスターを使います。",
+      "tests": []
+    },
+    {
+      "id": "C84.Filter.TributeCount",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/procedureChoices.ts#getTributeCount",
+        "src/core/operations/applySummon.ts#applySummon"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "通常召喚とセットに必要なリリース数はレベルに従います。",
+      "tests": []
+    },
+    {
+      "id": "C84.Filter.PrintedTribute",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/procedureDraft.ts#walkProcedure",
+        "src/core/operations/applySummon.ts#applySummon"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "神獣王バルバロスは、明記された代替手順でリリースせずに通常召喚できます。",
+      "tests": []
+    },
+    {
+      "id": "C84.Filter.ProcedureLeavingSlot",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/procedureChoices.ts#listProcedureSlots",
+        "src/core/operations/relocateCard.ts#checkPlacement"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "必要なリリースで空く枠は使えます。同じリリースを行っても、別のモンスターが残る枠には召喚できません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerProcedures.test.ts",
+          "title": "[C84.Question.Materials] [C84.Filter.ProcedureLeavingSlot] uses a legal Tribute to open an occupied slot"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.ProcedureOccupiedSlot",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/procedureChoices.ts#listOpenFieldSlots",
+        "src/core/operations/relocateCard.ts#checkPlacement"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "操作で空かない占有枠は候補から外れ、その枠への直接入力も拒否します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerProcedures.test.ts",
+          "title": "[C84.Request.Procedure] [C84.Question.Source] [C84.Question.Slot] [C84.Filter.ProcedureKind] [C84.Filter.ProcedureLocation] [C84.Filter.ProcedureOccupiedSlot] [C84.Complete.Bare] checks Normal Summon and ordinary Set sources and occupied slots"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.ExtraPlacement",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/procedureChoices.ts#listProcedureSlots",
+        "src/core/operations/effectPlacement.ts#checkExtraPlacement"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/"
+      ],
+      "expected": "エクストラデッキのリンクモンスターをリンク先でないメインモンスターゾーンにリンク召喚できません。",
+      "tests": []
+    },
+    {
+      "id": "C84.Filter.ProcedureForms",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/procedureChoices.ts#listProcedurePositions",
+        "src/core/operations/relocateCard.ts#checkPlacement"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "通常セットは裏側守備表示で、リンク召喚は表側攻撃表示で行います。",
+      "tests": []
+    },
+    {
+      "id": "C84.Filter.SetZone",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/procedureChoices.ts#getSetZone",
+        "src/core/operations/relocateCard.ts#checkPlacement"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=263&request_locale=ja"
+      ],
+      "expected": "フィールド魔法はフィールドゾーンに、通常魔法は魔法＆罠ゾーンにセットします。",
+      "tests": []
+    },
+    {
+      "id": "C84.Filter.SetFieldReplacement",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/procedureChoices.ts#listProcedureSlots",
+        "src/core/operations/relocateCard.ts#checkPlacement"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=263&request_locale=ja"
+      ],
+      "expected": "自分のフィールドゾーンにカードがあっても、それを先に墓地へ送って新しいフィールド魔法をセットできます。",
+      "tests": []
+    },
+    {
+      "id": "C84.Filter.AuthoredProcedure",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/procedureDraft.ts#walkAuthoredProcedure",
+        "src/core/history/bindClauses.ts#bindOutcome"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "定義のある手順では、選んだ個体、手順の定義の版、適用した節を固定します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerProcedures.test.ts",
+          "title": "[C84.Request.SpecialProcedure] [C84.Filter.AuthoredProcedure] [C84.Filter.SpecialSource] [C84.Question.Position] [C84.Complete.AuthoredProcedure] binds the announced self-summon and its face-up form"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.SpecialSource",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/procedureDraft.ts#walkSpecialProcedure",
+        "src/core/history/bindClauses.ts#bindOutcome",
+        "src/core/operations/applySummon.ts#applySummon"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "定義が指定する所在から召喚する本人を選びます。定義に本人と明記した場合にも、その個体を照合できます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerProcedures.test.ts",
+          "title": "[C84.Request.SpecialProcedure] [C84.Filter.AuthoredProcedure] [C84.Filter.SpecialSource] [C84.Question.Position] [C84.Complete.AuthoredProcedure] binds the announced self-summon and its face-up form"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.ActivationController",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/moveDraft.ts#selectActivation",
+        "src/core/history/checkSource.ts#checkSource"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "フィールドの効果を発動するのは現在のコントローラーです。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerEffects.test.ts",
+          "title": "[C84.Request.Activation] [C84.Question.Effect] [C84.Filter.ActivationController] [C84.Complete.Activation] checks the source controller and pins the selected effect"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.ActivationHand",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/draftQuestions.ts#activationSourceCandidate",
+        "src/core/state/confirmDeckSelection.ts#confirmHandSource"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "「使わない」とした手札は発動元の候補で診断を出し、直接入力でも拒否します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerEffects.test.ts",
+          "title": "[C84.Filter.ActivationHand] refuses an otherwise identical reserved hand source"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.ActivationEffect",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/effectCandidates.ts#listDraftEffects",
+        "src/core/history/bindClauses.ts#checkTiming"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "発動を伴わない永続効果はリンクを作りません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerEffects.test.ts",
+          "title": "[C84.Filter.ActivationEffect] keeps continuous definitions out of the effect question"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.GrantSource",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/effectCandidates.ts#listDraftEffects",
+        "src/core/history/checkSource.ts#checkGrantSource"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "モルモラットが指定されたエクシーズモンスターの素材であるときに、付与された効果を発動できます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerBranches.test.ts",
+          "title": "[C84.Filter.GrantSource] offers Ratpier’s granted effect only through the host that has it as material"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.ActivationFaceUp",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/effectCandidates.ts#checkFaceUpActivation",
+        "src/core/history/finishLifecycle.ts#checkSetActivation"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "発動済みの表側の永続魔法は、空き枠に移すことによっても再発動できません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerEffects.test.ts",
+          "title": "[C84.Filter.ActivationFaceUp] [C84.Filter.SetActivationSlot] preserves the Set occurrence when activating and refuses the same face-up Spell"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.ActivationCondition",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/effectCandidates.ts#listDraftEffects",
+        "src/core/history/activationConditions.ts#checkActivationConditions"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "相手の表側モンスターを必要とする発動条件は、そのモンスターがいなければ満たしません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerEffects.test.ts",
+          "title": "[C84.Filter.ActivationCondition] keeps a disproved condition in the effect list with the matching core diagnostic"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.ActivationApplicability",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/moveDraft.ts#walkMove",
+        "src/core/history/activationConditions.ts#judgeActivationConditions"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "メセナ ② は、相手フィールドにカードが存在しない場合は発動できません。",
+      "tests": []
+    },
+    {
+      "id": "C84.Filter.ActivationWindow",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/activationWindow.ts#chooseActivationWindow",
+        "src/core/history/advanceLifecycle.ts#advanceLifecycle"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "応答する場合は選んだ窓を固定し、パス後の発動とは区別します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerBranches.test.ts",
+          "title": "[C84.Question.WindowTiming] [C84.Filter.ActivationWindow] commits either a response at the fixed window or an open activation after a pass"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.SetActivationSlot",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/draftPlacement.ts#pickActivationSlot",
+        "src/core/history/finishLifecycle.ts#checkSetActivation"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=263&request_locale=ja"
+      ],
+      "expected": "セットした魔法を発動する際は、同じ枠と登場を保ちます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerEffects.test.ts",
+          "title": "[C84.Filter.ActivationFaceUp] [C84.Filter.SetActivationSlot] preserves the Set occurrence when activating and refuses the same face-up Spell"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.PendulumPlacement",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/draftPlacement.ts#pickPlacement",
+        "src/core/operations/relocateCard.ts#checkPlacement"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "ペンデュラムスケールに使うのは魔法＆罠ゾーンの両端の枠です。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerManual.test.ts",
+          "title": "[C84.Filter.PendulumPlacement] accepts an end slot as a scale and refuses an ordinary middle slot"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.MonsterForm",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/draftPlacement.ts#pickMonsterForm",
+        "src/core/operations/relocateCard.ts#checkPlacement"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "リンクモンスターは守備表示になりません。",
+      "tests": []
+    },
+    {
+      "id": "C84.Filter.DestinationExtraFace",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/draftPlacement.ts#pickDestination",
+        "src/core/operations/moveRules.ts#checkMoveRules"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "場から墓地に送られるペンデュラムモンスターがエクストラデッキに加わる場合は表側表示で置きます。",
+      "tests": []
+    },
+    {
+      "id": "C84.Filter.Host",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/draftPlacement.ts#pickHost",
+        "src/core/operations/relocateCard.ts#checkMaterialHost"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "素材にするには、適格な重ね先が、その個体と登場の組で現在の場に存在する必要があります。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerOperations.test.ts",
+          "title": "[C84.Question.Host] [C84.Filter.Host] binds material attachment to the selected live Xyz occurrence"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.AnswerSelection",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/draftQuestions.ts#readSelection",
+        "src/core/history/bindClauses.ts#bindOutcome"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "選択可能な個数、候補の所属、個体の重複を照合します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerEffects.test.ts",
+          "title": "[C84.Question.Cards] [C84.Filter.AnswerSelection] [C84.Filter.CostZone] [C84.Filter.Selector] binds a one-card discard to a current hand candidate and refuses a graveyard copy"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.Selector",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/effectCandidates.ts#checkDraftSelector",
+        "src/core/history/activationTargets.ts#prepareClauseChoices"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "手札のコストに選ぶ個体は、領域と定義のカード条件の両方を満たします。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerEffects.test.ts",
+          "title": "[C84.Question.Cards] [C84.Filter.AnswerSelection] [C84.Filter.CostZone] [C84.Filter.Selector] binds a one-card discard to a current hand candidate and refuses a graveyard copy"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.Targets",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/clauseDraft.ts#readChoice",
+        "src/core/history/activationTargets.ts#recordActivationChoices"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "発動時に選択する対象の側、所在、条件を照合します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerEffects.test.ts",
+          "title": "[C84.Question.Targets] [C84.Filter.Targets] pins the selected opposing monster and refuses an otherwise matching friendly target"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.CostZone",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/clauseDraft.ts#readChoice",
+        "src/moves/draftActions.ts#pickActionOperand",
+        "src/core/history/activationTargets.ts#prepareClauseChoices"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "手札コストに、同じ名前でも墓地にいる個体は使えません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerEffects.test.ts",
+          "title": "[C84.Question.Cards] [C84.Filter.AnswerSelection] [C84.Filter.CostZone] [C84.Filter.Selector] binds a one-card discard to a current hand candidate and refuses a graveyard copy"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.FixedSource",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/clauseDraft.ts#readChoice",
+        "src/core/history/activationTargets.ts#prepareClauseChoices"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "発動直後の配置を参照する発動元が一意なら、その個体で選択を確定します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerEffects.test.ts",
+          "title": "[C84.Filter.FixedSource] binds an effect-source choice to the announcing copy"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.OptionGate",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/draftOptions.ts#getPlacementOption",
+        "src/moves/clauseDraft.ts#walkClause",
+        "src/core/history/bindClauses.ts#bindOutcome"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "選択したキーと一致する節だけが適用されます。発動元の配置が所在から一意に決まる場合は、その選択で配置します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerEffects.test.ts",
+          "title": "[C84.Question.Option] [C84.Filter.OptionGate] rejects an undeclared option and applies only its enabled clause"
+        },
+        {
+          "file": "test/rulesLedger/composerEffects.test.ts",
+          "title": "[C84.Filter.OptionGate] picks the mandatory placement for the current source zone"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.RequiresApplied",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/clauseDraft.ts#walkClause",
+        "src/core/history/bindClauses.ts#bindOutcome"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "先行節が適用されなければ、それを必要とする節も適用しません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerEffects.test.ts",
+          "title": "[C84.Question.ClauseStatus] [C84.Filter.RequiresApplied] skips a dependent operation when its optional prerequisite was skipped"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.FailedClause",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/clauseDraft.ts#chooseStatus",
+        "src/core/history/bindClauses.ts#bindOutcome"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "解決時に適格な破壊対象が残るなら、任意に破壊を不発にはできません。",
+      "tests": []
+    },
+    {
+      "id": "C84.Filter.RevealBound",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/clauseDraft.ts#bindAction",
+        "src/core/history/activationTargets.ts#checkBoundOperations"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "先行節から引き継いだ個体だけを、従属する公開処理の結果として記録します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerEffects.test.ts",
+          "title": "[C84.Filter.RevealBound] binds a later reveal to the card selected for that effect"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.NameDeclaration",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/draftQuestions.ts#pickCardName",
+        "src/core/history/activationTargets.ts#prepareClauseChoices"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "宣言したカード名は、宣言に対する定義の指定条件を満たします。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerOperations.test.ts",
+          "title": "[C84.Question.DeclareName] [C84.Filter.NameDeclaration] binds an allowed declared name and refuses an excluded one"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.DeckOrigins",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/draftSearch.ts#listSearchOrigins",
+        "src/core/state/confirmDeckSelection.ts#confirmDeckSelection"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "デッキから取るカードは、選択時にデッキにいると確認できる個体を使います。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerOperations.test.ts",
+          "title": "[C84.Question.SearchName] [C84.Filter.DeckOrigins] [C84.Filter.NamedDeckCopies] [C84.Filter.DirectDeckChoice] records a name-backed deck choice and rejects a hand instance"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.NamedDeckCopies",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/draftSearch.ts#chooseNamedCopies",
+        "src/moves/draftDeckCopies.ts#pickRegisteredCopies",
+        "src/core/state/queryDeckPresence.ts#queryDeckPresence"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "名前から選ぶ際は、その名前で現在のデッキに残る個体を見つけ、指定された範囲で記録します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerOperations.test.ts",
+          "title": "[C84.Question.SearchName] [C84.Filter.DeckOrigins] [C84.Filter.NamedDeckCopies] [C84.Filter.DirectDeckChoice] records a name-backed deck choice and rejects a hand instance"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.DirectDeckChoice",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/draftSearch.ts#pickDeckCards",
+        "src/moves/draftSearch.ts#confirmDirectSelection",
+        "src/core/state/confirmDeckSelection.ts#confirmHiddenSelection"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "選んだ個体が申告したプレイヤーのデッキにいることを照合します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerOperations.test.ts",
+          "title": "[C84.Question.SearchName] [C84.Filter.DeckOrigins] [C84.Filter.NamedDeckCopies] [C84.Filter.DirectDeckChoice] records a name-backed deck choice and rejects a hand instance"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.DeckIdentity",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/draftDeckIdentity.ts#offerDeckIdentity",
+        "src/core/history/applyPremises.ts#applyPremises"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "部分登録で確定していないカードを名前で選ぶには、条件に合う枠について明示的に仮定を記録します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerOperations.test.ts",
+          "title": "[C84.Filter.DeckIdentity] requires an explicit identity premise for an unregistered deck search"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.GroupedCopies",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/groupDeckCandidates.ts#groupDeckCandidates",
+        "src/core/operations/takeDeckTop.ts#takeOne"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "区別できない候補を表示上まとめても、選んだ個体を結果に記録します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerOperations.test.ts",
+          "title": "[C84.Filter.GroupedCopies] groups interchangeable top-deck rows while preserving each valid recorded copy"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.TopCandidate",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/draftDeckTop.ts#pickDeckResult",
+        "src/core/operations/takeDeckTop.ts#takeOne"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "デッキの一番上にあり得る候補だけを指定結果として選択できます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerOperations.test.ts",
+          "title": "[C84.Question.DrawMode] [C84.Question.DrawCard] [C84.Question.ObservedCard] [C84.Question.Recipient] [C84.Filter.TopCandidate] [C84.Filter.Observation] records a specified draw or observes a candidate of an unknown draw without inventing a card"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.Observation",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/draftActions.ts#buildReveal",
+        "src/core/operations/deckObservations.ts#applyReveal"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "公開された個体は、公開前に可能だった個体の集合に含まれます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerOperations.test.ts",
+          "title": "[C84.Question.DrawMode] [C84.Question.DrawCard] [C84.Question.ObservedCard] [C84.Question.Recipient] [C84.Filter.TopCandidate] [C84.Filter.Observation] records a specified draw or observes a candidate of an unknown draw without inventing a card"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.NegationLink",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/draftActions.ts#buildUnselected",
+        "src/core/operations/negatedCardActivation.ts#applyLinkNegation"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "応答先を指定する無効化は、指定された未解決リンクだけに適用します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerOperations.test.ts",
+          "title": "[C84.Filter.NegationLink] binds a defined negation to the pending link it answered"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.Auxiliary",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/auxiliaryDraft.ts#includeSummonCheck",
+        "src/core/history/bindClauses.ts#checkCompleteness"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "指定の融合素材を確認し、必要な補助定義を召喚と一緒に記録します。",
+      "tests": []
+    },
+    {
+      "id": "C84.Filter.FieldEntry",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/fieldEntryDraft.ts#walkFieldEntries",
+        "src/core/operations/fieldEntry.ts#checkFieldEntries"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "登場時に適用する節の版と、適用先になる個体の登場を記録します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerProcedures.test.ts",
+          "title": "[C84.Filter.FieldEntry] pins a mandatory field-entry effect and rejects a straight summon with the entry clause omitted"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.ResolveNewest",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/moveDraft.ts#readResolution",
+        "src/core/history/advanceLifecycle.ts#advanceLifecycle"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "未解決の古いリンクを、新しいリンクより先に解決できません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerEffects.test.ts",
+          "title": "[C84.Request.Resolution] [C84.Filter.ResolveNewest] [C84.Complete.Resolution] [C84.Complete.Pass] [C84.Complete.CloseChain] resolves newest first and uses the acting player of each link"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.ManualSource",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/describedDraft.ts#walkDescribedStart",
+        "src/core/manual/playerDescribed.ts#checkPlayerDescription"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "定義なしの場の効果でも、発動するのは現在のコントローラーです。",
+      "tests": []
+    },
+    {
+      "id": "C84.Filter.ManualKind",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/manualDraft.ts#walkManualList",
+        "src/core/operations/applyOperations.ts#applyOperations"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "定義なしの効果でも、適切な単位で無効化を記録できます。",
+      "tests": []
+    },
+    {
+      "id": "C84.Filter.ManualNotes",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/manualDraft.ts#acceptNotes",
+        "src/core/manual/recordManualProcessing.ts#recordManualProcessing"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "空白の説明や根拠、登録されていない出典を付けた記録を拒否します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerManual.test.ts",
+          "title": "[C84.Request.ManualActivation] [C84.Question.ManualClause] [C84.Question.ManualNotes] [C84.Question.MoveCause] [C84.Question.MoveReason] [C84.Filter.ManualNotes] [C84.Filter.ManualPreview] [C84.Complete.ManualActivation] records a discarded hand cost as described and checks the reason, reservation, and evidence"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.ManualPreview",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/manualPreview.ts#startManualPreview",
+        "src/core/operations/applyOperations.ts#applyOperations"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "手札コストの所在と使用予約を、プレビューと直接の確定で照合します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerManual.test.ts",
+          "title": "[C84.Request.ManualActivation] [C84.Question.ManualClause] [C84.Question.ManualNotes] [C84.Question.MoveCause] [C84.Question.MoveReason] [C84.Filter.ManualNotes] [C84.Filter.ManualPreview] [C84.Complete.ManualActivation] records a discarded hand cost as described and checks the reason, reservation, and evidence"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.ManualMoveZones",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/manualOperations.ts#manualSelector",
+        "src/moves/manualOperations.ts#moveCard",
+        "src/core/operations/moveRules.ts#checkMoveRules"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "相手が持ち主であるメインデッキのモンスターを手札に戻す場合、相手の手札へ戻す操作を選べます。",
+      "tests": []
+    },
+    {
+      "id": "C84.Filter.ManualMethods",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/manualOperations.ts#summonCard",
+        "src/core/operations/applySummon.ts#applySummon"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "有効なスケールでペンデュラム召喚が可能なら、その方法を選んで記録できます。",
+      "tests": []
+    },
+    {
+      "id": "C84.Filter.ManualMaterials",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/manualOperations.ts#summonCard",
+        "src/core/operations/applySummon.ts#applySummon"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "通常のシンクロ召喚では、相手がコントロールするモンスターを素材に選べません。",
+      "tests": []
+    },
+    {
+      "id": "C84.Filter.ManualDetach",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/manualOperations.ts#buildManualOperation",
+        "src/core/operations/applyOperations.ts#applyDetach"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "現在そのエクシーズモンスターの素材である個体だけを取り除けます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerOperations.test.ts",
+          "title": "[C84.Filter.ManualDetach] requires a current material and its exact host occurrence"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.UnknownOpponentDraw",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/draftDeckTop.ts#pickDeckResult",
+        "src/core/operations/takeDeckTop.ts#takeUnregisteredDraw"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "相手のデッキ枚数が未登録でも、結果が不明な相手のドローを記録できます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerOperations.test.ts",
+          "title": "[C84.Filter.UnknownOpponentDraw] records an unknown opponent draw without a registered deck"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.LifePayment",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/manualOperations.ts#buildManualOperation",
+        "src/core/operations/applyOperations.ts#applyPayment"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "支払いがゼロ以下、現在の LP を超える、または整数でない場合は拒否します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerManual.test.ts",
+          "title": "[C84.Question.Amount] [C84.Filter.LifePayment] [C84.Complete.ManualRemove] applies valid LP payment, rolls it back on removal, and rejects impossible amounts"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.ManualUsage",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/manualDraft.ts#walkManualList",
+        "src/core/manual/playerDescribed.ts#checkPlayerDescription"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "定義のない効果の発動や使用の回数を、後続で参照できる記録として残せます。",
+      "tests": []
+    },
+    {
+      "id": "C84.Filter.ManualRestriction",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/manualDraft.ts#walkManualList",
+        "src/core/manual/playerDescribed.ts#checkPlayerDescription"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "定義のない効果の発動で適用された制約を、後続の判定に持ち越せます。",
+      "tests": []
+    },
+    {
+      "id": "C84.Filter.ManualNegateActivation",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/manualDraft.ts#walkManualList",
+        "src/core/operations/negatedCardActivation.ts#applyLinkNegation"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "手動処理でも対象のリンクの発動を無効にできます。",
+      "tests": []
+    },
+    {
+      "id": "C84.Filter.ManualNegateEffect",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/manualDraft.ts#walkManualList",
+        "src/core/operations/negatedCardActivation.ts#applyLinkNegation"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "手動処理でも対象のリンクの効果を無効にできます。",
+      "tests": []
+    },
+    {
+      "id": "C84.Filter.ManualNegateInstance",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/manualDraft.ts#walkManualList",
+        "src/core/operations/applyOperations.ts#applyInstanceNegation"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "手動処理でも、対象の表側モンスターの登場に効果無効を適用できます。",
+      "tests": []
+    },
+    {
+      "id": "C84.Filter.ManualTrigger",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/triggerDraft.ts#listWindowTriggers",
+        "src/core/history/finishLifecycle.ts#finishLifecycle"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "同時に条件を満たした定義なしの誘発効果を、順序付きで記録できます。",
+      "tests": []
+    },
+    {
+      "id": "C84.Filter.TriggerSummonEvent",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/triggerDraft.ts#permitsSummonEvent",
+        "src/core/history/activationConditions.ts#judgeActivationConditions"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24174&request_locale=ja"
+      ],
+      "expected": "モルモラット ① は本人の通常召喚成功が契機です。セットや別個体の通常召喚では発動できません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerBranches.test.ts",
+          "title": "[C84.Question.TriggerOrder] [C84.Filter.TriggerSummonEvent] [C84.Filter.PendingTrigger] [C84.Complete.TriggerOrder] offers the summoned Ratpier, excludes a Set, and requires it before another activation"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.TriggerEligible",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/triggerDraft.ts#listWindowTriggers",
+        "src/moves/triggerDraft.ts#orderWindowTriggers",
+        "src/core/history/advanceLifecycle.ts#advanceLifecycle"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24174&request_locale=ja"
+      ],
+      "expected": "発動場所、条件を満たした時点、強制か任意かを照合し、発動すべき同時誘発を処理します。",
+      "tests": []
+    },
+    {
+      "id": "C84.Filter.TriggerFirstCondition",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/triggerDraft.ts#orderWindowTriggers",
+        "src/core/history/activationConditions.ts#checkActivationConditions"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24174&request_locale=ja"
+      ],
+      "expected": "最初に発動する誘発の条件がその時点で満たされるかを照合します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerBranches.test.ts",
+          "title": "[C84.Filter.TriggerFirstCondition] delays a trigger that requires an earlier monster link"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.PendingTrigger",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/moveDraft.ts#selectActivation",
+        "src/core/history/advanceLifecycle.ts#advanceLifecycle"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "順序が決まった誘発が残る間は、その順を飛ばして別の効果を発動できません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerBranches.test.ts",
+          "title": "[C84.Question.TriggerOrder] [C84.Filter.TriggerSummonEvent] [C84.Filter.PendingTrigger] [C84.Complete.TriggerOrder] offers the summoned Ratpier, excludes a Set, and requires it before another activation"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.ResponsePoint",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/responsePoints.ts#listBookResponsePoints",
+        "src/core/history/checkResponseWindow.ts#checkResponseWindow"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "相手が応答できる窓を列挙し、処理すべき誘発が残る窓は除きます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerBranches.test.ts",
+          "title": "[C84.Request.WindowResponse] [C84.Filter.WindowAnchor] [C84.Filter.ResponsePoint] [C84.Filter.ResponseGroups] [C84.Filter.WarnedEligibility] [C84.Filter.ResponseDefinition] [C84.Complete.WindowFork] commits a proven Ash response at the original window and leaves the baseline intact"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.WindowAnchor",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/windowResponse.ts#prepareWindowResponse",
+        "src/moves/responsePoints.ts#startWindowForkDraft",
+        "src/core/history/checkResponseWindow.ts#checkResponseWindow"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "別の窓を指定した応答を確定しません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerBranches.test.ts",
+          "title": "[C84.Request.WindowResponse] [C84.Filter.WindowAnchor] [C84.Filter.ResponsePoint] [C84.Filter.ResponseGroups] [C84.Filter.WarnedEligibility] [C84.Filter.ResponseDefinition] [C84.Complete.WindowFork] commits a proven Ash response at the original window and leaves the baseline intact"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.ResponseGroups",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/windowResponse.ts#listOpponentCardGroups",
+        "src/core/history/queryResponseEligibility.ts#queryResponseEligibility"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "警戒対象でない定義済みの誘発は、発動可能と確認できた群と確かめられない群を分け、不可能と確認できた場合は両方から除きます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerBranches.test.ts",
+          "title": "[C84.Request.WindowResponse] [C84.Filter.WindowAnchor] [C84.Filter.ResponsePoint] [C84.Filter.ResponseGroups] [C84.Filter.WarnedEligibility] [C84.Filter.ResponseDefinition] [C84.Complete.WindowFork] commits a proven Ash response at the original window and leaves the baseline intact"
+        },
+        {
+          "file": "test/rulesLedger/composerBranches.test.ts",
+          "title": "[C84.Filter.ResponseGroups] places an unconfirmed reply in the undecidable group"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.ResponseDefinition",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/windowResponse.ts#prepareWindowResponse",
+        "src/core/history/bindClauses.ts#checkTiming",
+        "src/core/history/checkResponseWindow.ts#checkResponseWindow"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "直前のリンクに対する応答だけが可能な効果を、召喚直後の窓では発動しません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerBranches.test.ts",
+          "title": "[C84.Request.WindowResponse] [C84.Filter.WindowAnchor] [C84.Filter.ResponsePoint] [C84.Filter.ResponseGroups] [C84.Filter.WarnedEligibility] [C84.Filter.ResponseDefinition] [C84.Complete.WindowFork] commits a proven Ash response at the original window and leaves the baseline intact"
+        },
+        {
+          "file": "test/rulesLedger/composerBranches.test.ts",
+          "title": "[C84.Filter.ResponseDefinition] excludes a link-only reply from a summon window when its other conditions are met"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.WarnedEligibility",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/responseWarnings.ts#listWarnedResponsePoints",
+        "src/core/history/queryResponseEligibility.ts#queryResponseEligibility"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "警戒対象の定義済み効果は、コアの照会結果が can のときだけマークします。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerBranches.test.ts",
+          "title": "[C84.Request.WindowResponse] [C84.Filter.WindowAnchor] [C84.Filter.ResponsePoint] [C84.Filter.ResponseGroups] [C84.Filter.WarnedEligibility] [C84.Filter.ResponseDefinition] [C84.Complete.WindowFork] commits a proven Ash response at the original window and leaves the baseline intact"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.ChoicePrefix",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/bookChoices.ts#prepareChoice",
+        "src/moves/choiceDraft.ts#guideChoiceDraft",
+        "src/core/route/replayBranch.ts#forkBranch"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "元の選択の出所と、元のノードの直前の盤面を照合します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerBranches.test.ts",
+          "title": "[C84.Filter.ChoiceAlternative] [C84.Filter.ChoicePrefix] [C84.Complete.ChoiceFork] chooses another search copy at the original link without changing the baseline"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.ChoiceAlternative",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/choiceDraft.ts#getAlternativeQuestion",
+        "src/core/route/replayBranch.ts#forkBranch"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "選び直した答えが元の答えと同じであれば、新しい選択分岐を確定しません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerBranches.test.ts",
+          "title": "[C84.Filter.ChoiceAlternative] [C84.Filter.ChoicePrefix] [C84.Complete.ChoiceFork] chooses another search copy at the original link without changing the baseline"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.EditPrefix",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/actionEdit.ts#startActionEdit",
+        "src/core/route/replayBranch.ts#replayBranch"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "編集する操作の直前まで再生して、同じ盤面から変更する手を入力します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerBranches.test.ts",
+          "title": "[C84.Complete.Replace] [C84.Complete.Insert] [C84.Filter.EditPrefix] [C84.Filter.EditPublish] replays the edited action, rechecks its suffix, and rejects a stale publication"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.EditPublish",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/actionEdit.ts#publishActionEdit",
+        "src/core/route/replayBranch.ts#replayBranch"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "プレビューの後に正本が変わった場合は、そのプレビューを公開しません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerBranches.test.ts",
+          "title": "[C84.Complete.Replace] [C84.Complete.Insert] [C84.Filter.EditPrefix] [C84.Filter.EditPublish] replays the edited action, rechecks its suffix, and rejects a stale publication"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.LandingPhase",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/routeArchive.ts#getLandingProblem",
+        "src/moves/routeArchive.ts#recordLanding",
+        "src/core/route/projectLanding.ts#projectLanding"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "確定済みの先端があり、チェーンや順序を記録した誘発が残っていない時点を着地点にできます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerBranches.test.ts",
+          "title": "[C84.Complete.Landing] [C84.Filter.LandingPhase] [C84.Filter.LandingEffects] separates an executable window response from an unused effect and an open chain"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.LandingEffects",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/landingRecord.ts#listLandingResources",
+        "src/moves/landingRecord.ts#recordRemainingEffects",
+        "src/core/history/queryResponseEligibility.ts#queryResponseEligibility"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "経路上の未使用と、その窓で発動可能と確認できた効果を区別し、発動しない効果と予約した手札は候補から除きます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerBranches.test.ts",
+          "title": "[C84.Complete.Landing] [C84.Filter.LandingPhase] [C84.Filter.LandingEffects] separates an executable window response from an unused effect and an open chain"
+        }
+      ]
+    },
+    {
+      "id": "C84.Complete.Bare",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/procedureDraft.ts#recordBareDraft",
+        "src/core/history/applyNode.ts#applyNode",
+        "src/core/operations/applySummon.ts#applySummon"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "通常召喚とセットの元の領域、行き先、表示形式を照合して確定します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerProcedures.test.ts",
+          "title": "[C84.Request.Procedure] [C84.Question.Source] [C84.Question.Slot] [C84.Filter.ProcedureKind] [C84.Filter.ProcedureLocation] [C84.Filter.ProcedureOccupiedSlot] [C84.Complete.Bare] checks Normal Summon and ordinary Set sources and occupied slots"
+        }
+      ]
+    },
+    {
+      "id": "C84.Complete.AuthoredProcedure",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/procedureDraft.ts#walkAuthoredProcedure",
+        "src/core/history/bindClauses.ts#bindOutcome",
+        "src/core/history/bindClauses.ts#checkCompleteness"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "召喚する個体、定義の版と節を固定し、手順と同じ操作列を確定します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerProcedures.test.ts",
+          "title": "[C84.Request.SpecialProcedure] [C84.Filter.AuthoredProcedure] [C84.Filter.SpecialSource] [C84.Question.Position] [C84.Complete.AuthoredProcedure] binds the announced self-summon and its face-up form"
+        }
+      ]
+    },
+    {
+      "id": "C84.Complete.Activation",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/recordEffect.ts#recordDefinedStep",
+        "src/core/history/applyNode.ts#applyNode",
+        "src/core/history/activationConditions.ts#judgeActivationConditions"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "選んだ発動効果と発動元を、発動前の盤面で照合します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerEffects.test.ts",
+          "title": "[C84.Request.Activation] [C84.Question.Effect] [C84.Filter.ActivationController] [C84.Complete.Activation] checks the source controller and pins the selected effect"
+        }
+      ]
+    },
+    {
+      "id": "C84.Complete.Resolution",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/moveDraft.ts#walkMove",
+        "src/core/history/applyNode.ts#applyNode",
+        "src/core/history/advanceLifecycle.ts#advanceLifecycle"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "未解決の最上位リンクを、そのリンクの発動者の処理として確定します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerEffects.test.ts",
+          "title": "[C84.Request.Resolution] [C84.Filter.ResolveNewest] [C84.Complete.Resolution] [C84.Complete.Pass] [C84.Complete.CloseChain] resolves newest first and uses the acting player of each link"
+        }
+      ]
+    },
+    {
+      "id": "C84.Complete.AuthoredManual",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/clauseDraft.ts#walkClause",
+        "src/core/manual/recordManualProcessing.ts#recordManualProcessing"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "未確認の節には手動処理の説明と根拠が必要です。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerEffects.test.ts",
+          "title": "[C84.Complete.AuthoredManual] keeps an unsupported authored passage manual and checks its notes"
+        }
+      ]
+    },
+    {
+      "id": "C84.Complete.ManualActivation",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/describedDraft.ts#recordDescribed",
+        "src/core/manual/playerDescribed.ts#checkPlayerDescription"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "記述した発動元とコストを確認し、効果全体は自動判定未対応とします。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerManual.test.ts",
+          "title": "[C84.Request.ManualActivation] [C84.Question.ManualClause] [C84.Question.ManualNotes] [C84.Question.MoveCause] [C84.Question.MoveReason] [C84.Filter.ManualNotes] [C84.Filter.ManualPreview] [C84.Complete.ManualActivation] records a discarded hand cost as described and checks the reason, reservation, and evidence"
+        }
+      ]
+    },
+    {
+      "id": "C84.Complete.ManualProcedure",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/describedDraft.ts#walkDescribedStart",
+        "src/core/manual/playerDescribed.ts#checkPlayerDescription"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "手順の開始時の個体と操作列を確認し、手動処理として残します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerManual.test.ts",
+          "title": "[C84.Request.ManualProcedure] [C84.Complete.ManualProcedure] checks the source owner of a described hand procedure"
+        }
+      ]
+    },
+    {
+      "id": "C84.Complete.ManualResolution",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/describedDraft.ts#walkDescribedResolution",
+        "src/core/manual/playerDescribed.ts#checkPlayerDescription",
+        "src/core/history/advanceLifecycle.ts#advanceLifecycle"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "記述したリンクを固定し、その解決で行った操作を照合します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerManual.test.ts",
+          "title": "[C84.Complete.ManualResolution] [C84.Question.Destination] resolves a described chain, checks the destination, and closes the chain"
+        }
+      ]
+    },
+    {
+      "id": "C84.Complete.ManualRemove",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/manualDraft.ts#walkManualList",
+        "src/core/operations/applyOperations.ts#applyOperations"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "入力中に最後の操作を外すと、その操作はプレビューと確定する記録の両方から外れます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerManual.test.ts",
+          "title": "[C84.Question.Amount] [C84.Filter.LifePayment] [C84.Complete.ManualRemove] applies valid LP payment, rolls it back on removal, and rejects impossible amounts"
+        }
+      ]
+    },
+    {
+      "id": "C84.Complete.Pass",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/recordEffect.ts#passWindow",
+        "src/core/history/advanceLifecycle.ts#advanceLifecycle"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "窓を閉じる最後のパスを記録し、その窓のリンクを解決できる状態にします。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerEffects.test.ts",
+          "title": "[C84.Request.Resolution] [C84.Filter.ResolveNewest] [C84.Complete.Resolution] [C84.Complete.Pass] [C84.Complete.CloseChain] resolves newest first and uses the acting player of each link"
+        }
+      ]
+    },
+    {
+      "id": "C84.Complete.CloseChain",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/recordEffect.ts#closeChain",
+        "src/core/history/advanceLifecycle.ts#advanceLifecycle"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "すべてのリンクを解決した後にチェーンを閉じます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerEffects.test.ts",
+          "title": "[C84.Request.Resolution] [C84.Filter.ResolveNewest] [C84.Complete.Resolution] [C84.Complete.Pass] [C84.Complete.CloseChain] resolves newest first and uses the acting player of each link"
+        }
+      ]
+    },
+    {
+      "id": "C84.Complete.TriggerOrder",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/triggerDraft.ts#orderWindowTriggers",
+        "src/core/history/finishLifecycle.ts#finishLifecycle"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "入力した誘発の順を操作の末尾に記録し、その順に発動します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerBranches.test.ts",
+          "title": "[C84.Question.TriggerOrder] [C84.Filter.TriggerSummonEvent] [C84.Filter.PendingTrigger] [C84.Complete.TriggerOrder] offers the summoned Ratpier, excludes a Set, and requires it before another activation"
+        }
+      ]
+    },
+    {
+      "id": "C84.Complete.WindowFork",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/bookEditor.ts#commitBookDraft",
+        "src/core/route/replayBranch.ts#forkBranch"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "選んだ窓で相手の発動を確定し、元の枝を保ちます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerBranches.test.ts",
+          "title": "[C84.Request.WindowResponse] [C84.Filter.WindowAnchor] [C84.Filter.ResponsePoint] [C84.Filter.ResponseGroups] [C84.Filter.WarnedEligibility] [C84.Filter.ResponseDefinition] [C84.Complete.WindowFork] commits a proven Ash response at the original window and leaves the baseline intact"
+        }
+      ]
+    },
+    {
+      "id": "C84.Complete.ChoiceFork",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/bookChoices.ts#commitChoiceFork",
+        "src/core/route/replayBranch.ts#forkBranch"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "元と異なる選択を確定し、選択の元と分岐点を記録します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerBranches.test.ts",
+          "title": "[C84.Filter.ChoiceAlternative] [C84.Filter.ChoicePrefix] [C84.Complete.ChoiceFork] chooses another search copy at the original link without changing the baseline"
+        }
+      ]
+    },
+    {
+      "id": "C84.Complete.Replace",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/actionEdit.ts#previewActionEdit",
+        "src/moves/actionEdit.ts#prepareActionEdit",
+        "src/core/route/replayBranch.ts#replayBranch"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "訂正した一手と再検証した後続を新しい版にまとめます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerBranches.test.ts",
+          "title": "[C84.Complete.Replace] [C84.Complete.Insert] [C84.Filter.EditPrefix] [C84.Filter.EditPublish] replays the edited action, rechecks its suffix, and rejects a stale publication"
+        }
+      ]
+    },
+    {
+      "id": "C84.Complete.Insert",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/actionEditPlan.ts#splitGroup",
+        "src/moves/actionEdit.ts#publishActionEdit",
+        "src/core/route/replayBranch.ts#replayBranch"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "挿入した一手を元の操作の直前に置き、後続とともに再生します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerBranches.test.ts",
+          "title": "[C84.Complete.Replace] [C84.Complete.Insert] [C84.Filter.EditPrefix] [C84.Filter.EditPublish] replays the edited action, rechecks its suffix, and rejects a stale publication"
+        }
+      ]
+    },
+    {
+      "id": "C84.Complete.Landing",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/bookEditor.ts#recordBookLanding",
+        "src/moves/routeArchive.ts#recordLanding",
+        "src/core/archive/readArchive.ts#readArchive",
+        "src/core/route/projectLanding.ts#projectLanding"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "実行済みの経路を再生し、新しい手を追加せずに着地点を記録します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerBranches.test.ts",
+          "title": "[C84.Complete.Landing] [C84.Filter.LandingPhase] [C84.Filter.LandingEffects] separates an executable window response from an unused effect and an open chain"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.OptionLabels",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/draftOptions.ts#describeDraftOptions",
+        "src/core/history/bindClauses.ts#bindOutcome"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=14876"
+      ],
+      "expected": "発動時に表明する選択肢は、表示名が重複しても、どの効果を選ぶか区別して記録できます。",
+      "tests": []
+    },
+    {
+      "id": "C84.Complete.NegatedDefined",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/clauseDraft.ts#walkClauses",
+        "src/core/history/advanceLifecycle.ts#classifyLinkResolution",
+        "src/core/history/applyClauses.ts#checkClause"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "効果が無効になったリンクは、まだ引けるカードがあってもドローの質問をせず、解決節を適用しません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerNegated.test.ts",
+          "title": "[C84.Complete.NegatedDefined] skips a defined draw when its link is negated"
+        }
+      ]
+    },
+    {
+      "id": "C84.Complete.NegatedDescribed",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/describedDraft.ts#walkDescribedResolution",
+        "src/core/history/advanceLifecycle.ts#classifyLinkResolution",
+        "src/core/history/applyClauses.ts#checkClause"
+      ],
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+      ],
+      "expected": "手動で説明した効果が無効になった場合も、解決の操作は入力せず、説明を添えて処理されなかったことを記録します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerNegated.test.ts",
+          "title": "[C84.Complete.NegatedDescribed] skips entry of a described draw when its link is negated"
+        }
+      ]
+    },
+    {
+      "id": "C84.Complete.BookAction",
+      "kind": "composer",
+      "scope": "partial",
+      "reason": "手そのものは applyNode で判定します。枝の停止、修復、公開単位には枝の記録も必要です。",
+      "locations": [
+        "src/moves/bookEditor.ts#commitBookAction",
+        "src/moves/bookEditor.ts#commitBookDraft",
+        "src/core/history/applyNode.ts#applyNode",
+        "src/core/route/replayBranch.ts#replayBranch"
+      ],
+      "sources": [
+        "https://github.com/toshiaki1729/yugioh-combo-simulator/blob/adebc7b70912b669d0c06d38ecb241b1941f6bcd/docs/technical.md#L386",
+        "https://github.com/toshiaki1729/yugioh-combo-simulator/blob/adebc7b70912b669d0c06d38ecb241b1941f6bcd/docs/technical.md#L442"
+      ],
+      "expected": "編集中の枝の現在の盤面に続く、ノードを持つ一つの操作だけを公開します。停止中の枝、分岐点より前を直す必要がある枝、直前の盤面とつながらない操作は公開しません。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerBranches.test.ts",
+          "title": "[C84.Complete.BookAction] publishes one legal action from the current branch tip"
+        }
+      ]
+    },
+    {
+      "id": "C84.Filter.ManualPosition",
+      "kind": "composer",
+      "scope": "in",
+      "locations": [
+        "src/moves/manualMessages.ts#manualMessages",
+        "src/moves/manualOperations.ts#moveCard",
+        "src/core/operations/moveRules.ts#checkMoveRules"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=5432"
+      ],
+      "expected": "月の書が対象とした表側表示モンスターを、同じ枠のまま裏側守備表示にする処理を手動で入力できます。",
+      "tests": []
+    },
+    {
+      "id": "C84.Complete.UndoBook",
+      "kind": "composer",
+      "scope": "partial",
+      "reason": "展開の記録を編集する条件です。applyNode でプレイヤーの手を確定する経路はありません。",
+      "locations": [
+        "src/moves/bookRemoval.ts#undoBookAction",
+        "src/core/route/replayBranch.ts#forkBranch",
+        "src/core/route/replayBranch.ts#replayBranch"
+      ],
+      "sources": [
+        "https://github.com/toshiaki1729/yugioh-combo-simulator/blob/adebc7b70912b669d0c06d38ecb241b1941f6bcd/docs/guide.md#L170",
+        "https://github.com/toshiaki1729/yugioh-combo-simulator/blob/adebc7b70912b669d0c06d38ecb241b1941f6bcd/docs/guide.md#L246-L250"
+      ],
+      "expected": "分岐点の手や他の枝と共有する手は取り消せません。共有していない最後の手は取り消せます。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerBranches.test.ts",
+          "title": "[C84.Complete.UndoBook] [C84.Complete.UndoSession] [C84.Complete.DeleteBranch] keeps a forked action and protects the baseline from deletion"
+        }
+      ]
+    },
+    {
+      "id": "C84.Complete.UndoSession",
+      "kind": "composer",
+      "scope": "partial",
+      "reason": "展開の記録を編集する条件です。applyNode でプレイヤーの手を確定する経路はありません。",
+      "locations": [
+        "src/moves/routeSession.ts#undoPlayerAction",
+        "src/core/route/replayBranch.ts#replayBranch"
+      ],
+      "sources": [
+        "https://github.com/toshiaki1729/yugioh-combo-simulator/blob/adebc7b70912b669d0c06d38ecb241b1941f6bcd/docs/guide.md#L170",
+        "https://github.com/toshiaki1729/yugioh-combo-simulator/blob/adebc7b70912b669d0c06d38ecb241b1941f6bcd/docs/technical.md#L386"
+      ],
+      "expected": "最後の操作のノードを外し、その操作の直前の盤面に戻します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerBranches.test.ts",
+          "title": "[C84.Complete.UndoBook] [C84.Complete.UndoSession] [C84.Complete.DeleteBranch] keeps a forked action and protects the baseline from deletion"
+        }
+      ]
+    },
+    {
+      "id": "C84.Complete.DeleteBranch",
+      "kind": "composer",
+      "scope": "partial",
+      "reason": "展開の記録を編集する条件です。applyNode でプレイヤーの手を確定する経路はありません。",
+      "locations": [
+        "src/moves/bookRemoval.ts#previewBookDeletion",
+        "src/moves/bookRemoval.ts#deleteBookBranch",
+        "src/core/route/replayBranch.ts#forkBranch"
+      ],
+      "sources": [
+        "https://github.com/toshiaki1729/yugioh-combo-simulator/blob/adebc7b70912b669d0c06d38ecb241b1941f6bcd/docs/guide.md#L250",
+        "https://github.com/toshiaki1729/yugioh-combo-simulator/blob/adebc7b70912b669d0c06d38ecb241b1941f6bcd/docs/technical.md#L386"
+      ],
+      "expected": "無誘発ルートの削除は拒否します。分岐した枝は削除でき、親の盤面を保持します。",
+      "tests": [
+        {
+          "file": "test/rulesLedger/composerBranches.test.ts",
+          "title": "[C84.Complete.UndoBook] [C84.Complete.UndoSession] [C84.Complete.DeleteBranch] keeps a forked action and protects the baseline from deletion"
+        }
+      ]
     }
   ],
   "findings": [
@@ -106398,7 +109095,9 @@
     {
       "id": "F-BASIC-TRIBUTE-COUNT",
       "rowIds": [
-        "B07.TributeCounts"
+        "B07.TributeCounts",
+        "C84.Procedure.Normal",
+        "C84.Filter.TributeCount"
       ],
       "owner": "T94",
       "status": "open",
@@ -106412,7 +109111,8 @@
     {
       "id": "F-BASIC-BARBAROS",
       "rowIds": [
-        "B07.PrintedAlternative"
+        "B07.PrintedAlternative",
+        "C84.Filter.PrintedTribute"
       ],
       "owner": "T94",
       "status": "open",
@@ -106427,7 +109127,8 @@
     {
       "id": "F-BASIC-SET-POSITION",
       "rowIds": [
-        "B07.SetPosition"
+        "B07.SetPosition",
+        "C84.Filter.ProcedureForms"
       ],
       "owner": "T94",
       "status": "open",
@@ -106506,7 +109207,10 @@
     {
       "id": "F-BASIC-LINK-DEFENSE",
       "rowIds": [
-        "B08.Link"
+        "B08.Link",
+        "C84.Question.Position",
+        "C84.Filter.ProcedureForms",
+        "C84.Filter.MonsterForm"
       ],
       "owner": "T99",
       "status": "open",
@@ -106537,7 +109241,8 @@
       "id": "F-BASIC-TRIBUTE-CONTROL",
       "rowIds": [
         "B05.ReleaseSet",
-        "B07.TributeCounts"
+        "B07.TributeCounts",
+        "C84.Filter.ProcedureMaterial"
       ],
       "owner": "T94",
       "status": "open",
@@ -106603,7 +109308,9 @@
     {
       "id": "F-SUMMON-B09-FusionRecipe",
       "rowIds": [
-        "B09.FusionRecipe"
+        "B09.FusionRecipe",
+        "C84.Question.AuxiliaryEffect",
+        "C84.Filter.Auxiliary"
       ],
       "owner": "T101",
       "status": "open",
@@ -106767,7 +109474,8 @@
     {
       "id": "F-SUMMON-B10-Tuner",
       "rowIds": [
-        "B10.Tuner"
+        "B10.Tuner",
+        "C84.Procedure.Synchro"
       ],
       "owner": "T98",
       "status": "open",
@@ -106844,7 +109552,8 @@
       "id": "F-SUMMON-B11-Count",
       "rowIds": [
         "B11.Count",
-        "X05.OrdinaryXyz"
+        "X05.OrdinaryXyz",
+        "C84.Procedure.Xyz"
       ],
       "owner": "T98",
       "status": "open",
@@ -107051,7 +109760,9 @@
       "id": "F-SUMMON-B14-Down-Link-UnlinkedMain",
       "rowIds": [
         "B14.Down.Link.UnlinkedMain",
-        "X05.Zones"
+        "X05.Zones",
+        "C84.Procedure.Link",
+        "C84.Filter.ExtraPlacement"
       ],
       "owner": "T99",
       "status": "open",
@@ -107076,7 +109787,9 @@
         "B14.Up.Xyz.ExtraZone",
         "B14.Up.Xyz.LinkedMain",
         "B14.Up.Pendulum.ExtraZone",
-        "B14.Up.Pendulum.LinkedMain"
+        "B14.Up.Pendulum.LinkedMain",
+        "C84.Question.SummonMethod",
+        "C84.Filter.ManualMethods"
       ],
       "owner": "T100",
       "status": "open",
@@ -107368,7 +110081,8 @@
     {
       "id": "F-ACT-B17-TriggerEvent",
       "rowIds": [
-        "B17.TriggerEvent"
+        "B17.TriggerEvent",
+        "C84.Filter.TriggerSummonEvent"
       ],
       "owner": "T102",
       "status": "open",
@@ -107466,7 +110180,8 @@
       "id": "F-ACT-B20-MandatoryOmission",
       "rowIds": [
         "B20.MandatoryOmission",
-        "B21.MandatoryWhen"
+        "B21.MandatoryWhen",
+        "C84.Filter.TriggerEligible"
       ],
       "owner": "T102",
       "status": "open",
@@ -107858,7 +110573,8 @@
     {
       "id": "F-B79-DescribedController",
       "rowIds": [
-        "B30.Described"
+        "B30.Described",
+        "C84.Filter.ManualSource"
       ],
       "owner": "T104",
       "status": "open",
@@ -108392,7 +111108,9 @@
       "id": "F-APP-P26-OutcomeGrounding",
       "rowIds": [
         "P26.OutcomeGrounding",
-        "P15"
+        "P15",
+        "C84.Question.ClauseStatus",
+        "C84.Filter.FailedClause"
       ],
       "owner": "T107",
       "status": "open",
@@ -108496,7 +111214,8 @@
     {
       "id": "F-APP-P24-Mesena",
       "rowIds": [
-        "P24.Mesena"
+        "P24.Mesena",
+        "C84.Filter.ActivationApplicability"
       ],
       "owner": "T91",
       "status": "open",
@@ -108541,7 +111260,8 @@
     {
       "id": "F-P81-PendulumReplacement",
       "rowIds": [
-        "P01.TreatmentAndPriority"
+        "P01.TreatmentAndPriority",
+        "C84.Filter.DestinationExtraFace"
       ],
       "owner": "T103",
       "status": "open",
@@ -108989,7 +111709,8 @@
     {
       "id": "F-P81-ControlOneVacancy",
       "rowIds": [
-        "P19"
+        "P19",
+        "C84.Question.PartialCards"
       ],
       "owner": "T104",
       "status": "open",
@@ -109430,7 +112151,8 @@
       "id": "F-T83-MONSTER-SET-METHOD",
       "owner": "T94",
       "rowIds": [
-        "V83.bindClauses.judgeBinding.return.2"
+        "V83.bindClauses.judgeBinding.return.2",
+        "C84.Procedure.MonsterSet"
       ],
       "reproduction": "getUnauthorizedProcedures() の wrongMonsterSet。先攻 main1・チェーンなし・両者の場は空・通常召喚残り 1 回。手札のジェネティック・ワーウルフを自分の枠 0 に裏側守備でセットする下書きの記録から、method だけ special に替えます。手札の他の札は岩石の巨兵、強欲な瓶、ブラック・マジシャン 2 枚、デッキは岩石の巨兵 2 枚。decodeExecutableNode と applyNode の commit は判定なしでセットを確定し、通常召喚を残します。下書きの通常セットは残り回数を 1 → 0 にします。罠セットの未束縛の移動は同じ helper の wrongTrapSet で再現し、F-BASIC-UNBOUND-FIELD-MOVE を参照します。",
       "expected": "効果の解決なしに裏側で行うこのセットは通常召喚の回数を使う手順です。特殊召喚として出した手を「ルール上不可能」とし、カードも残り回数も変えません。",
@@ -109520,6 +112242,239 @@
         ".haori/project.md#Activation-applicability",
         "test/rulesLedger/verdictUnjudged.test.ts",
         "src/core/history/activationConditions.ts#checkActivationConditions"
+      ]
+    },
+    {
+      "id": "F-C84-PROCEDURE-SOURCE-BINDING",
+      "rowIds": [
+        "C84.Filter.SpecialSource"
+      ],
+      "owner": "T94",
+      "status": "open",
+      "reproduction": "メインフェイズ 1、チェーンなしで、自分の場にモンスターがなく、相手の場に表側のアレキサンドライドラゴン（9863）が 1 体、自分の手札にサイバー・ドラゴン（6390）があり、自分のメインモンスターゾーン枠 1 は空いています。サイバー・ドラゴンに手順の節を定義し、phase を procedure、action を summon、method を special、selector を zones:[hand]、side:actor、relation:effectSource にします。specialProcedure で手札の本人を枠 1 の表側攻撃表示に選び、同じ版・節・個体を直接 applyNode にも渡します。発動リンクがないため本人を照合できず、両方が selector-fact-unknown（情報不足）になります。relation だけを外した対照では同じ個体を召喚できます。",
+      "expected": "本人が手札にあり、相手フィールドにのみモンスターが存在するなら、チェーンを作らず本人を特殊召喚できます。既知の個体を照合できずに情報不足としてはいけません。この盤面で本人を指定した手順は、下書きからの確定でも applyNode への直接入力でも「合法」です。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=6390",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9863"
+      ]
+    },
+    {
+      "id": "F-C84-DESCRIBED-USAGE",
+      "rowIds": [
+        "C84.Filter.ManualUsage"
+      ],
+      "owner": "T108",
+      "status": "open",
+      "reproduction": "自分のメインフェイズ 1、特殊召喚をしておらず、手札に強欲で謙虚な壺（8993）、デッキに幻獣王ガゼル（4753）が 3 枚あり、魔法＆罠ゾーンに空きがあります。壺の定義を用意せず、手札から手動で発動します。発動回数を入力する欄がありません。確定した同じ発動ノードにカード名の発動回数を消費する usageTransitions を 1 件追加して applyNode に渡すと、usage-transition-invalid が返ります。",
+      "expected": "定義がない効果全体は自動判定未対応です。同名カードの発動回数を構造化して記録し、同じターンの後続の発動に反映できます。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=8993",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=8993&request_locale=ja"
+      ]
+    },
+    {
+      "id": "F-C84-DESCRIBED-RESTRICTION",
+      "rowIds": [
+        "C84.Filter.ManualRestriction"
+      ],
+      "owner": "T108",
+      "status": "open",
+      "reproduction": "自分のメインフェイズ 1、特殊召喚をしておらず、手札に強欲で謙虚な壺（8993）とサイバー・ドラゴン（6390）、デッキに幻獣王ガゼル（4753）が 3 枚あります。自分の場にモンスターはおらず、相手の場に表側モンスターがいて、自分の場には空き枠があります。定義なしの壺を手動で発動します。操作一覧に制約がなく、発動ノードの配置操作に続けてそのターンの特殊召喚禁止を applyRestriction として入力すると、applyNode は description-restriction を返します。",
+      "expected": "発動したターンの特殊召喚禁止を手動の説明と一緒に記録でき、壺の発動が成立した後はサイバー・ドラゴンの特殊召喚を拒否します。壺の効果そのものは自動判定未対応のままです。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=8993",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=8993&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=6390"
+      ]
+    },
+    {
+      "id": "F-C84-DESCRIBED-NEGATE-EFFECT",
+      "rowIds": [
+        "C84.Question.ManualClause",
+        "C84.Filter.ManualKind",
+        "C84.Filter.ManualNegateEffect"
+      ],
+      "owner": "T108",
+      "status": "open",
+      "reproduction": "自分のメインフェイズ 1、特殊召喚をしておらず、デッキに幻獣王ガゼル（4753）が 3 枚あります。空き枠に強欲で謙虚な壺（8993）をチェーン 1 で発動します。相手は定義なしの灰流うらら（12950）を手札から捨て、チェーン 2 に発動します。解決の操作一覧に効果無効がなく、negateEffect と壺のリンク ID を付けた手動回答も draft-answer-invalid になります。最後のパスの後、同じ操作を持つ解決を applyNode に渡すと、自動判定未対応で確定し、リンク 1 は effectNegated になります。",
+      "expected": "灰流うららの解決でリンク 1 の効果を無効にできます。壺の発動自体は成立し、その効果を処理しません。下書きと applyNode の直接入力のどちらでも効果の無効を記録でき、定義のない灰流うららの解決は「自動判定未対応」です。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12950",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=8993"
+      ]
+    },
+    {
+      "id": "F-C84-DESCRIBED-NEGATE-ACTIVATION",
+      "rowIds": [
+        "C84.Filter.ManualKind",
+        "C84.Filter.ManualNegateActivation"
+      ],
+      "owner": "T108",
+      "status": "open",
+      "reproduction": "自分のメインフェイズ 1、墓地にクリッター（4054）があり、モンスターゾーンに空きがあります。死者蘇生（4842）をクリッター対象でチェーン 1 に発動します。相手は定義なしの屋敷わらし（13587）を手札から捨ててチェーン 2 に発動します。解決の操作一覧に発動無効がなく、negateActivation と死者蘇生のリンク ID を付けた手動回答も draft-answer-invalid になります。最後のパスの後、同じ操作を持つ解決を applyNode に渡すと、自動判定未対応で確定し、リンク 1 は activationNegated になります。",
+      "expected": "屋敷わらしの解決で死者蘇生の発動を無効にできます。クリッターは墓地に残ります。下書きと applyNode の直接入力のどちらでも発動の無効を記録でき、定義のない屋敷わらしの解決は「自動判定未対応」です。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=13587",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4842",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4054"
+      ]
+    },
+    {
+      "id": "F-C84-DESCRIBED-NEGATE-INSTANCE",
+      "rowIds": [
+        "C84.Filter.ManualKind",
+        "C84.Filter.ManualNegateInstance"
+      ],
+      "owner": "T108",
+      "status": "open",
+      "reproduction": "自分のメインフェイズ 1、自分のモンスターゾーンに表側のクリッター（4054）があり、特殊召喚をしておらず、デッキに幻獣王ガゼル（4753）が 3 枚あります。強欲で謙虚な壺（8993）をチェーン 1 で発動します。相手は定義なしのエフェクト・ヴェーラー（8933）を手札から墓地に送り、クリッターを対象にチェーン 2 に発動します。解決の操作一覧に個体の効果無効がなく、対象の登場への negateInstance を付けた手動回答も draft-answer-invalid になります。最後のパスの後に同じ操作を applyNode に渡すと、自動判定未対応で確定し、negatedEffects に 1 件が残ります。",
+      "expected": "解決時に相手の表側のモンスターゾーンに残るクリッターの効果を無効にし、ターン終了時までその登場に適用します。下書きと applyNode の直接入力のどちらでも対象の効果の無効を記録でき、定義のないエフェクト・ヴェーラーの解決は「自動判定未対応」です。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=8933",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=8933&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4054"
+      ]
+    },
+    {
+      "id": "F-C84-DESCRIBED-SIMULTANEOUS-TRIGGERS",
+      "rowIds": [
+        "C84.Question.TriggerOrder",
+        "C84.Filter.ManualTrigger"
+      ],
+      "owner": "T108",
+      "status": "open",
+      "reproduction": "自分のメインフェイズ 1、自分の場に定義なしのクリッター（4054）と黒き森のウィッチ（4580）が表側で存在し、デッキに幻獣王ガゼル（4753）が 3 枚あります。このターンは両方の誘発効果をまだ使っていません。ブラック・ホール（4342）を発動し、解決で両方を効果破壊する操作を手動記録します。両方が墓地へ移った後にチェーンを閉じても、triggerOrder の質問は出ず pendingTriggers は空です。",
+      "expected": "クリッターと黒き森のウィッチは同時にフィールドから墓地に送られるため、両方の強制誘発を自分が選んだ順で発動します。手動入力でもその順を記録できます。下書きと applyNode の直接入力のどちらでも同じ発動順を記録でき、その順で発動する定義のない各効果の判定は「自動判定未対応」です。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24174&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4054",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4580",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4342",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4753"
+      ]
+    },
+    {
+      "id": "F-C84-MANUAL-RETURN-TO-OTHER-HAND",
+      "rowIds": [
+        "C84.Question.Destination",
+        "C84.Filter.ManualMoveZones"
+      ],
+      "owner": "T108",
+      "status": "open",
+      "reproduction": "メインフェイズ 1、自分の魔法＆罠ゾーンにセットしたターンを過ぎた強制脱出装置（5914）があり、相手の場に相手所有の表側のクリッター（4054）がいます。クリッターを対象に強制脱出装置を手動発動します。解決で return を選ぶと行き先は deck と extra だけです。addToHand に替えるとクリッターは selector-mismatch になります。同じ解決で reason を return、to を相手手札とした操作を手動回答に入れるか、applyNode に直接渡すと、クリッターが相手の手札に戻ります。",
+      "expected": "強制脱出装置の対象のクリッターを持ち主である相手の手札に戻す操作を、通常の手動入力から記録できます。下書きからの確定と applyNode の直接入力のどちらでも同じ移動を記録でき、手動で説明した効果の解決は「自動判定未対応」です。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=5914",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4054"
+      ]
+    },
+    {
+      "id": "F-C84-SET-FIELD-SPELL-IN-SPELL-TRAP",
+      "rowIds": [
+        "C84.Procedure.SpellTrapSet",
+        "C84.Filter.SetZone"
+      ],
+      "owner": "T94",
+      "status": "open",
+      "reproduction": "自分のメインフェイズ 1、チェーンなしで手札にブラック・ガーデン（7904）があり、自分のフィールドゾーンと魔法＆罠ゾーンは空です。spellTrapSet の下書きでは自分のフィールドゾーンにセットします。完成した procedure で place / rule の操作の行き先だけを自分の魔法＆罠ゾーン枠 1 に替え、裏側のまま applyNode に渡すと、判定なしで確定します。",
+      "expected": "フィールド魔法を通常セットする場所はフィールドゾーンです。魔法＆罠ゾーンへの通常セットはルール上不可能です。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=263&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=7904"
+      ]
+    },
+    {
+      "id": "F-C84-SET-NORMAL-SPELL-IN-FIELD",
+      "rowIds": [
+        "C84.Procedure.SpellTrapSet",
+        "C84.Filter.SetZone"
+      ],
+      "owner": "T94",
+      "status": "open",
+      "reproduction": "自分のメインフェイズ 1、チェーンなしで手札に強欲で謙虚な壺（8993）があり、自分のフィールドゾーンと魔法＆罠ゾーンは空です。spellTrapSet の下書きは魔法＆罠ゾーンを提示します。完成した procedure で place / rule の操作の行き先だけを自分のフィールドゾーンに替え、裏側のまま applyNode に渡すと、判定なしで確定します。",
+      "expected": "通常魔法を通常セットする場所は魔法＆罠ゾーンです。フィールドゾーンへの通常セットはルール上不可能です。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf#page=3",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf#page=9",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=8993"
+      ]
+    },
+    {
+      "id": "F-C84-SET-REPLACES-FIELD-SPELL",
+      "rowIds": [
+        "C84.Filter.SetFieldReplacement"
+      ],
+      "owner": "T94",
+      "status": "open",
+      "reproduction": "自分のメインフェイズ 1、チェーンなしで、自分のフィールドゾーンにブラック・ガーデン（7904）が 1 枚、手札に 2 枚目があります。墓地への移動を変更する効果はありません。フィールドゾーンが空なら、下書きから 2 枚目をセットでき、得られたノードを applyNode に渡しても確定します。1 枚目が表側または裏側で存在する盤面では、下書きが draft-no-candidate を返し、同じセットノードを applyNode に渡すと field-slot-occupied になります。一方、直接入力の操作列の先頭に 1 枚目をルールで墓地に送る操作を足すと、両盤面で applyNode は確定します。",
+      "expected": "既存のフィールド魔法が表側でも裏側でも、古いカードをルールで墓地へ送って新しいフィールド魔法をセットできます。古いカードを墓地に送って新しいカードをセットする手順は、下書きからの確定でも同じ手順を applyNode に直接渡しても「合法」です。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=263&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=7473&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=7904"
+      ]
+    },
+    {
+      "id": "F-C84-FACE-UP-SPELL-REACTIVATION",
+      "rowIds": [
+        "C84.Filter.ActivationFaceUp"
+      ],
+      "owner": "T90",
+      "status": "open",
+      "reproduction": "自分のメインフェイズ 1、チェーンも応答窓もなく、自分の魔法＆罠ゾーン枠 3 に発動済みの補給部隊（11147）が表側で残り、枠 4 は空です。カードの発動に、発動元を spellTrap から同ゾーンへ置く place / rule の節を定義し、元の表示形式は指定しません。下書きは card-activation-face-up で拒否します。直接入力で同じ登場 ID を保ったまま枠 4 に移して発動するノードを applyNode に渡すと、合法になります。",
+      "expected": "発動済みで場に残っている表側の永続魔法は、枠を移す記録を添えてもカードの発動を繰り返せません。このカードの再発動は、下書きの判定でも applyNode への直接入力でも「ルール上不可能」です。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=11147"
+      ]
+    },
+    {
+      "id": "F-C84-OPTION-LABELS",
+      "rowIds": [
+        "C84.Filter.OptionLabels"
+      ],
+      "owner": "T92",
+      "status": "open",
+      "reproduction": "自分のメインフェイズ 1、チェーンなし、ライトニング・ストーム（14876）はこのターン未発動で、自分の場に表側カードがなく、手札にあります。相手の場に攻撃表示の青眼の白龍（4007）と、セットされた月の書（5432）が各 1 枚あり、破壊を妨げる効果はありません。発動元を手札から空き枠に置く節と、攻撃表示モンスターか魔法・罠かを選ぶ option を持つ検証用定義で、二つのキーに同じ表示名を付けます。下書きは draft-option-labels で止まります。表示名だけを分けると両方を選べます。その対照で作った発動ノードは、表示名が重複した定義のまま applyNode に直接渡しても、どちらのキーでも合法になります。",
+      "expected": "発動条件を満たすライトニング・ストームは、相手の攻撃表示モンスターを破壊する効果と、相手の魔法・罠を破壊する効果から一つを選んで発動できます。記録するキーが異なる両方の合法な宣言を入力できます。どちらのキーを選んだ発動も、下書きからの確定と applyNode への直接入力の両方で「合法」です。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=14876",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4007",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=5432"
+      ]
+    },
+    {
+      "id": "F-C84-MANUAL-SYNCHRO-CONTROLLER",
+      "rowIds": [
+        "C84.Filter.ManualMaterials"
+      ],
+      "owner": "T98",
+      "status": "open",
+      "reproduction": "メインフェイズ 1、チェーンなし。自分の表側のフレムベル・マジカル（7534、レベル 4 のチューナー）と、相手所有かつ相手がコントロールする表側のアレキサンドライドラゴン（9863、レベル 4 の非チューナー）が各 1 体います。素材を借りる効果はありません。裏側エクストラデッキのスターダスト・ドラゴン（7734、レベル 8）を発動元とする manualProcedure で summon、synchro、本人を選びます。両方が素材候補に出ます。2 体を各持ち主の墓地へ送って空のエクストラモンスターゾーン枠 0 に表側攻撃表示で出すと、下書きも同じノードの applyNode も自動判定未対応のまま盤面を更新します。対照では所有者を変えず、アレキサンドライドラゴンだけを自分がコントロールする枠に置きます。",
+      "expected": "通常のシンクロ召喚では、表側表示で自分がコントロールするモンスターを素材にします。相手がコントロールする場合は候補から除き、確定はルール上不可能です。相手所有でも自分がコントロールしている対照では素材にできます。",
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=7734",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=7534",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9863"
+      ]
+    },
+    {
+      "id": "F-C84-MANUAL-BOOK-OF-MOON",
+      "rowIds": [
+        "C84.Filter.ManualPosition"
+      ],
+      "owner": "T108",
+      "status": "open",
+      "reproduction": "自分のメインフェイズ 1、チェーンなし。手札に定義なしの月の書（5432）、相手のモンスターゾーン枠 0 に表側攻撃表示の青眼の白龍（4007）があり、表示形式変更を妨げる効果はありません。青眼の白龍を対象にしたことを手動の説明に書いて月の書を発動し、空いた魔法＆罠ゾーン枠に置きます。双方がパスした後の解決で move、place、青眼の白龍を選ぶと、行き先は spellTrap と fieldSpell だけで、手動操作一覧にも表示形式の変更がありません。手動解決ノードに元の枠と登場 ID を維持したまま face が down、position が defense の move / place / effect を添え、同じ盤面から applyNode に直接渡すと、自動判定未対応で同じ枠の青眼の白龍が裏側守備表示になります。",
+      "expected": "月の書が解決すると、対象の表側表示の青眼の白龍は元のモンスターゾーンで裏側守備表示になります。その操作を手動入力で記録できます。下書きからの確定と applyNode の直接入力のどちらでも同じ表示形式の変更を記録でき、定義のない月の書の解決は「自動判定未対応」です。",
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=5432",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4007"
       ]
     }
   ]
