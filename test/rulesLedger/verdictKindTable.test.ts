@@ -6,6 +6,7 @@ import { readBranchDeciders } from './verdictBranchDeciders';
 import { readVerdictProducers } from './verdictProducerInventory';
 import { makeVerdictProgram } from './verdictProgram';
 import examples from './verdictKindExamples.json';
+import handoff from './verdictHandoff.json';
 import { expectedFailureStatus } from './verdictMessageEvidence';
 import { readFixingCalls } from './verdictFixingCalls';
 import { producerKey, sourcePath } from './verdictProgram';
@@ -21,6 +22,7 @@ interface Kind {
   branch?: string;
   inputCodeSite?: string;
   scope: string;
+  owner: string;
   classification?: string;
   relatedEvidence?: { row: string; test: number }[];
   coverage: { mode: string }[];
@@ -209,8 +211,29 @@ it('keeps construction evidence distinct from a case at the fixing call', () => 
   const callers = kinds.filter(k => k.outcome.code === 'grant-source-missing' && k.relatedEvidence
     ?.some(link => link.row === grantRow));
   expect(callers.length).toBeGreaterThan(0);
-  expect(kinds.find(k => k.id === 'K83.ae705b7684649010f6d4')?.scope).toBe('unclassified');
+  const activation = kinds.find(k => k.id === 'K83.ae705b7684649010f6d4');
+  expect(activation).toMatchObject({ classification: 'reachable-play', coverage: expect.arrayContaining([
+    expect.objectContaining({ mode: 'replay', evaluator: '4' }),
+    expect.objectContaining({ mode: 'commit', evaluator: '7' }),
+    expect.objectContaining({ mode: 'replay', evaluator: '7' }),
+  ]) });
   expect(kinds.find(k => k.id === 'K83.85cebabf0835849cef63')?.classification).toBe('historical-behaviour');
+});
+
+it('traces binding-unsupported to the recorded judgment after destructuring the diagnostic', () => {
+  const source = 'V83.bindClauses.judgeBinding.failNode.1';
+  const successor = 'K83.cda9b7bb34af87215a7c';
+  expect(register.convertedCalls[source]).toEqual({ input: 'binding-unsupported', kinds: [successor] });
+  expect(kinds.filter(kind => (kind.callRow ?? kind.decisionRow) === source)).toEqual([]);
+  expect(kinds.find(kind => kind.id === successor)).toMatchObject({
+    sourceRows: [source], outcome: { channel: 'commit', disposition: 'judgment',
+      code: 'binding-unsupported', status: '自動判定未対応' },
+  });
+});
+
+it('leaves no binding, clause or condition kind pending after T111 reconciliation', () => {
+  expect(handoff.owners.T111).toEqual([]);
+  expect(kinds.filter(kind => kind.owner === 'T111' && kind.scope === 'unclassified')).toEqual([]);
 });
 
 it('counts the response trial and the annotation refusal at their public exits', () => {

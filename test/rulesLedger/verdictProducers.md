@@ -89,6 +89,10 @@ T110 は元の実装のコミットからの本番コード・判定用データ
 | `judgeBinding` の `pass`・`closeChain` と、それ以外の束縛なしの `endTurn` | 前二者はパスと終了時の片付けの記録です。正規のパス・チェーン終了では束縛がなく、直後の空の戻り値と結果が同じです。プレイヤーの一手の合法性と区別します。旧版で保存できたターン終了も別に扱います。 | T94（管理上の手順）、T106（ターン終了の入口） |
 | `routeSession.record`、`recheckRevision.revisionRecord`、`rejudgeBranch.compareResults`（`move-not-evaluated`／`replayed-without-judgment`） | 下書きの確定・訂正・再判定で、上で判定が付かなかった場合にフォールバックを表示します。元の手順の権限やルールを改めて確かめる処理はありません。 | T94（手順）、T110（下書き・訂正・再判定の整合） |
 | `applyOperations` の成功時の空の判定、`recheckManualNode`・`recheckManualCommitment` の照合結果 | 操作の仮適用と定義の照合可能性を表します。プレイヤーの一手として確定・合法とする入口ではありません。 | T108（手動の照合）、T110（入口の整合） |
+| `applyClauses` → `judgeBinding` の、対応済みの節が失敗した場合の `binding-unsupported` | `checkPresence` 以外の節で失敗を記録できる場合、照合できる操作だけを適用します。対応済みの節でも、宣言した失敗自体が正しいかはこの判定で確かめません。 | T107 |
+| `judgeActivationConditions` の版境界と `judgeBinding` の発動の判定 | 評価器 4 以前では条件を照合しません。条件つきの発動には `activation-not-evaluated` が残ります。現行版の確定や再判定は同じ入力でも条件を照合します。 | T110（互換） |
+
+束縛、前提、登場の版、条件の照合で返す中間結果は、その検査を通ったという意味です。未判定のプレイヤー操作と管理上の処理は上表の経路で区別します。T111 の実行例と残存箇所の照合は [発動条件・節・束縛の監査](historyBindingAudit.md) にあります。
 
 「情報不足」で止まる定義の参照、識別できない個体、出典が読めない場合と、適用そのものを判定していない場合は台帳で分けています。発動できるかの照会は `can`・`cannot`・`undecidable` を返します。照会自体の調査は T85 です。
 

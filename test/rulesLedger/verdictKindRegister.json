@@ -2258,7 +2258,10 @@
     "K83.response.source",
     "K83.response.window",
     "K83.string.invalid",
-    "K83.string.value"
+    "K83.string.value",
+    "K83.t111.permission.deck-presence-unknown",
+    "K83.t111.permission.trap-subtype-unknown",
+    "K83.t111.permission.responded-resolution-unknown"
   ],
   "retired": [
     {
@@ -3055,7 +3058,8 @@
       "reason": "src/core/history/applyNode.ts#evaluateNode の式は既存の結果の比較・転送・表示用の整形です。この式でコードや扱いを選びません。",
       "successors": [
         "K83.4c63620ddd0e9acd0529",
-        "K83.7622b2152db23f7d4778",
+        "K83.04440060992f47c42de9",
+        "K83.6ab4438039bd3f22691d",
         "K83.c0d186e5a91741e0302d",
         "K83.c6d6bc6b1aa549f669dd"
       ]
@@ -4454,7 +4458,7 @@
       "row": "V83.applyNode.evaluateNode.expression.Safa9c309349a947d",
       "reason": "src/core/history/applyNode.ts#evaluateNode の式は既存の結果の比較・転送・表示用の整形です。この式でコードや扱いを選びません。",
       "successors": [
-        "K83.f40d177134afcf7dee76"
+        "K83.cda9b7bb34af87215a7c"
       ]
     },
     {
@@ -4972,7 +4976,7 @@
       "row": "V83.replayBranch.replayPath.applyNode.Sfcab6e0f0fda9315",
       "reason": "src/core/route/replayBranch.ts#replayPath の式は既存の結果の比較・転送・表示用の整形です。この式でコードや扱いを選びません。",
       "successors": [
-        "K83.f40d177134afcf7dee76"
+        "K83.cda9b7bb34af87215a7c"
       ]
     },
     {
@@ -5230,7 +5234,7 @@
       "row": "V83.routeSession.preview.applyNode.S3f64def89c743cb1",
       "reason": "src/moves/routeSession.ts#preview の式は既存の結果の比較・転送・表示用の整形です。この式でコードや扱いを選びません。",
       "successors": [
-        "K83.f40d177134afcf7dee76"
+        "K83.cda9b7bb34af87215a7c"
       ]
     },
     {
@@ -5574,7 +5578,8 @@
       "reason": "src/core/history/applyNode.ts#evaluateNode の式は既存の結果の比較・転送・表示用の整形です。この式でコードや扱いを選びません。",
       "successors": [
         "K83.4c63620ddd0e9acd0529",
-        "K83.7622b2152db23f7d4778",
+        "K83.04440060992f47c42de9",
+        "K83.6ab4438039bd3f22691d",
         "K83.c0d186e5a91741e0302d",
         "K83.c6d6bc6b1aa549f669dd"
       ]
@@ -7247,7 +7252,7 @@
       "row": "V83.recheckRevision.evaluateRevisionNode.evaluateNode.S93f680f22f0a9d3c",
       "reason": "src/core/route/recheckRevision.ts#evaluateRevisionNode の式は既存の結果の比較・転送・表示用の整形です。この式でコードや扱いを選びません。",
       "successors": [
-        "K83.f40d177134afcf7dee76"
+        "K83.cda9b7bb34af87215a7c"
       ]
     },
     {
@@ -8377,7 +8382,7 @@
       "row": "V83.compareNodeJudgments.getFinding.expression.S3bdf9afddb58f6f1",
       "reason": "src/core/judgment/compareNodeJudgments.ts#getFinding の式は既存の結果の比較・転送・表示用の整形です。この式でコードや扱いを選びません。",
       "successors": [
-        "K83.f40d177134afcf7dee76"
+        "K83.cda9b7bb34af87215a7c"
       ]
     },
     {
@@ -8386,7 +8391,8 @@
       "reason": "診断は外側の判定に含まれます。",
       "successors": [
         "K83.4c63620ddd0e9acd0529",
-        "K83.7622b2152db23f7d4778",
+        "K83.04440060992f47c42de9",
+        "K83.6ab4438039bd3f22691d",
         "K83.c0d186e5a91741e0302d",
         "K83.c6d6bc6b1aa549f669dd"
       ]
@@ -8779,7 +8785,7 @@
       "row": "V83.replayBranch.forkBranch.evaluateNode.S628e30c78bd2592e",
       "reason": "src/core/route/replayBranch.ts#forkBranch の式は既存の結果の比較・転送・表示用の整形です。この式でコードや扱いを選びません。",
       "successors": [
-        "K83.f40d177134afcf7dee76"
+        "K83.cda9b7bb34af87215a7c"
       ]
     },
     {
@@ -8943,7 +8949,8 @@
       "reason": "この関数の内部では診断を構築します。個別の検査は呼び出し元で決まります。",
       "successors": [
         "K83.4c63620ddd0e9acd0529",
-        "K83.7622b2152db23f7d4778",
+        "K83.04440060992f47c42de9",
+        "K83.6ab4438039bd3f22691d",
         "K83.c0d186e5a91741e0302d",
         "K83.c6d6bc6b1aa549f669dd",
         "K83.f9c9f82072a78f80db58",
@@ -9993,7 +10000,7 @@
       "row": "V83.recheckRevision.evaluateRevisionNode.applyNode.S365d2fd5b70ce6cc",
       "reason": "src/core/route/recheckRevision.ts#evaluateRevisionNode の式は既存の結果の比較・転送・表示用の整形です。この式でコードや扱いを選びません。",
       "successors": [
-        "K83.f40d177134afcf7dee76"
+        "K83.cda9b7bb34af87215a7c"
       ]
     },
     {
@@ -10880,7 +10887,8 @@
       "reason": "src/core/judgment/compareNodeJudgments.ts#getFinding の式は既存の結果の比較・転送・表示用の整形です。この式でコードや扱いを選びません。",
       "successors": [
         "K83.4c63620ddd0e9acd0529",
-        "K83.7622b2152db23f7d4778",
+        "K83.04440060992f47c42de9",
+        "K83.6ab4438039bd3f22691d",
         "K83.c0d186e5a91741e0302d",
         "K83.c6d6bc6b1aa549f669dd"
       ]
@@ -11457,7 +11465,7 @@
       "row": "V83.historyMessages.failNode.object.1",
       "reason": "この関数の内部では診断を構築します。個別の検査は呼び出し元で決まります。",
       "successors": [
-        "K83.f40d177134afcf7dee76"
+        "K83.cda9b7bb34af87215a7c"
       ]
     },
     {
@@ -11482,7 +11490,8 @@
       "reason": "src/core/route/replayBranch.ts#replayPath の式は既存の結果の比較・転送・表示用の整形です。この式でコードや扱いを選びません。",
       "successors": [
         "K83.4c63620ddd0e9acd0529",
-        "K83.7622b2152db23f7d4778",
+        "K83.04440060992f47c42de9",
+        "K83.6ab4438039bd3f22691d",
         "K83.c0d186e5a91741e0302d",
         "K83.c6d6bc6b1aa549f669dd"
       ]
@@ -11695,6 +11704,23 @@
       "successors": [
         "K83.4bc14b6662e46d94933e"
       ]
+    },
+    {
+      "id": "K83.f40d177134afcf7dee76",
+      "row": "V83.bindClauses.judgeBinding.failNode.1",
+      "reason": "C14。failNode の status と diagnostic は同じ関数内で Judgment に組み直します。公開結果は K83.cda9b7bb34af87215a7c です。",
+      "successors": [
+        "K83.cda9b7bb34af87215a7c"
+      ]
+    },
+    {
+      "id": "K83.7622b2152db23f7d4778",
+      "row": "V83.bindingReferences.checkBindingReferences.failNode.3",
+      "reason": "failNode は定義不足の診断を構築します。公開結果は既存の判定と条件付きの拒否です。",
+      "successors": [
+        "K83.04440060992f47c42de9",
+        "K83.6ab4438039bd3f22691d"
+      ]
     }
   ],
   "inputCodeSites": [
@@ -11872,14 +11898,12 @@
     "V83.bindClauses.checkTiming.failUnknownFact.1": "31c33dcc8ab02730d73c",
     "V83.bindClauses.judgeBinding.describeActivation.1": "aa8fcf100d00610615e3",
     "V83.bindClauses.judgeBinding.describeBinding.1": "3bcdf1509808866a6697",
-    "V83.bindClauses.judgeBinding.failNode.1": "929a814c55d61bc6f02c",
     "V83.bindFieldEntries.bindFieldEntries.failNode.1": "1d5265b29b472f3fea29",
     "V83.bindFieldEntries.bindFieldEntries.failNode.2": "aca8e37eb563905697c1",
     "V83.bindFieldEntries.checkRestrictionSource.failNode.1": "c9ff56cc6493e3ebdbd5",
     "V83.bindFieldEntries.finishFieldEntries.failNode.1": "726eb1db4ebac4dea424",
     "V83.bindingReferences.checkBindingReferences.failNode.1": "f98e1a0f3ca024a46e08",
     "V83.bindingReferences.checkBindingReferences.failNode.2": "0b15a6eadbbdb2c05445",
-    "V83.bindingReferences.checkBindingReferences.failNode.3": "0eb719d5de09a7ed18e0",
     "V83.board.projectBoard.checkReservedInstance.Sbab1db6c8e257863": "d27861541be5a7368ae6",
     "V83.bookArchive.getBookArchive.refuseMove.S7877420f72ed3da2": "6e6b5caf7fd2be76f08f",
     "V83.bookArchive.readBookActionViews.refuseRecord.S301baf31ae1343a4": "c4c501663d1c005777b4",
@@ -19663,6 +19687,19 @@
       "input": "chain-open",
       "kinds": [
         "K83.b6ccbb8dcd702bb87cd7"
+      ]
+    },
+    "V83.bindClauses.judgeBinding.failNode.1": {
+      "input": "binding-unsupported",
+      "kinds": [
+        "K83.cda9b7bb34af87215a7c"
+      ]
+    },
+    "V83.bindingReferences.checkBindingReferences.failNode.3": {
+      "input": "definition-missing",
+      "kinds": [
+        "K83.04440060992f47c42de9",
+        "K83.6ab4438039bd3f22691d"
       ]
     }
   }

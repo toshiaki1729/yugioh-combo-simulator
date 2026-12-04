@@ -19261,8 +19261,8 @@
     {
       "id": "V83.activationConditions.checkActivationConditions.object.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）・下書き・queryResponseEligibilityです。生成条件は `result.kind === 'disproved'` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）・下書き・queryResponseEligibilityです。生成条件は `result.kind === 'disproved'` です。",
       "expected": "結果は「条件を満たさない」です。後段が受け取った診断の扱いに従います。拒否の経路は確定せず、試算・再判定の判定は当時の記録に上書きしません。",
       "locations": [
         "src/core/history/activationConditions.ts#checkActivationConditions (59)"
@@ -19270,7 +19270,16 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "requires a face-up monster source unless applicable card text permits the face-down source [V83.evaluateConditions.checkMonsterSourceFace.object.Sc5234ebac1fe2175] [V83.evaluateConditions.evaluateException.object.S1a190158bbe680bc] [V83.evaluateConditions.evaluateException.combine.Sd8e586cc68e79d2f] [V83.evaluateConditions.evaluateException.combine.S8bf5efc4883ae6a6] [V83.evaluateConditions.checkMonsterSourceFace.combine.S7e399d6150bfd063] [V83.evaluateConditions.checkMonsterSourceFace.combine.Sdd37c6fbe2c3d714] [V83.activationConditions.checkActivationConditions.object.1] [V83.activationConditions.judgeActivationConditions.object.1]"
+        },
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "checks positive and negative presence for the same source [V83.evaluateConditions.evaluatePresence.expression.S7f59d49053e5fea2] [V83.evaluateConditions.evaluatePresence.object.Sfb582635bced0a8e] [V83.evaluateConditions.evaluatePresence.expression.S7c3acda057b52e79] [V83.evaluateConditions.evaluatePresence.object.S6dc1078bc4251ccf] [V83.activationConditions.checkActivationConditions.object.1] [V83.activationConditions.judgeActivationConditions.object.1] [V83.evaluateConditions.evaluateConditions.combine.S8991b3c69d70ca46] [V83.activationConditions.judgeActivationConditions.expression.S039a7cd761a0b240]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -19320,20 +19329,28 @@
     {
       "id": "V83.activationConditions.checkActivationConditions.object.Sd72a399c68fa53e7",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "生成式は checkActivationConditions 内の object です。単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "生成式は checkActivationConditions 内の object です。",
       "locations": [
         "src/core/history/activationConditions.ts#checkActivationConditions (67)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "test/rulesLedger/verdictKinds.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "reports an unrecorded opposing hand, without confusing it with a known empty field [V83.evaluateConditions.evaluatePresence.object.Sd847018c31d22c80] [V83.activationConditions.checkActivationConditions.object.Sd72a399c68fa53e7] [V83.activationConditions.checkActivationConditions.object.3] [V83.activationConditions.judgeActivationConditions.expression.S18fab83eac9ef08d]"
+        }
+      ],
+      "role": "origin",
+      "expected": "条件の成否は確定しません。試算だけでは記録せず、他の検査が成立すれば未確認の判定を付けて記録します。"
     },
     {
       "id": "V83.activationConditions.checkActivationConditions.object.3",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）・下書き・queryResponseEligibilityです。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）・下書き・queryResponseEligibilityです。",
       "expected": "結果は「情報不足」です。後段が受け取った診断の扱いに従います。拒否の経路は確定せず、試算・再判定の判定は当時の記録に上書きしません。",
       "locations": [
         "src/core/history/activationConditions.ts#checkActivationConditions (73)"
@@ -19341,7 +19358,28 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "reports an unrecorded opposing hand, without confusing it with a known empty field [V83.evaluateConditions.evaluatePresence.object.Sd847018c31d22c80] [V83.activationConditions.checkActivationConditions.object.Sd72a399c68fa53e7] [V83.activationConditions.checkActivationConditions.object.3] [V83.activationConditions.judgeActivationConditions.expression.S18fab83eac9ef08d]"
+        },
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "reports missing selector facts even with known zone occupancy [V83.evaluateConditions.evaluatePresence.object.S549253fea0d6ffbe] [V83.evaluateConditions.evaluatePresence.object.S4e7602642fa904f8] [V83.evaluateConditions.evaluateConditions.combine.S8991b3c69d70ca46] [V83.activationConditions.checkActivationConditions.object.3] [V83.activationConditions.judgeActivationConditions.expression.S18fab83eac9ef08d]"
+        },
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "checks exact deck presence and separates missing facts from unsupported selector shapes [V83.evaluateConditions.evaluateDeck.object.S0c673333c28854b2] [V83.evaluateConditions.evaluateDeck.object.Sce30986b7f0d8f39] [V83.evaluateConditions.evaluateDeck.expression.S4922bfc47030a152] [V83.evaluateConditions.evaluateDeck.object.Sd090ecf60d5cd501] [V83.evaluateConditions.evaluateDeck.object.S15c7cef084b49a13] [V83.evaluateConditions.evaluateConditions.combine.S8991b3c69d70ca46] [V83.activationConditions.checkActivationConditions.object.3] [V83.activationConditions.judgeActivationConditions.expression.S18fab83eac9ef08d]"
+        },
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "distinguishes an unspecified Battle Phase step from Main Phase 1 [V83.evaluateConditions.evaluate.expression.Scce09cc80aa9093f] [V83.evaluateConditions.evaluate.object.S305c0e91ab8691d5] [V83.evaluateConditions.evaluateConditions.combine.S8991b3c69d70ca46] [V83.activationConditions.checkActivationConditions.object.3] [V83.activationConditions.judgeActivationConditions.expression.S18fab83eac9ef08d]"
+        },
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "uses the responded card type and pinned effect to report separate missing facts [V83.evaluateConditions.evaluateConditions.combine.S8991b3c69d70ca46] [V83.activationConditions.checkActivationConditions.object.3] [V83.activationConditions.judgeActivationConditions.expression.S18fab83eac9ef08d]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -19371,14 +19409,22 @@
     {
       "id": "V83.activationConditions.judgeActivationConditions.wrapper.Sfb1fee4a64b268e1",
       "kind": "verdict",
-      "scope": "unclassified",
+      "scope": "in",
       "reason": "関数内または呼び出し先で生成・選択する判定を追跡します。",
       "locations": [
         "src/core/history/activationConditions.ts#judgeActivationConditions (78)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "test/rulesLedger/verdictKinds.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "preserves the evaluator 4 activation bypass and checks the same condition in evaluator 5 [V83.activationConditions.judgeActivationConditions.wrapper.Sfb1fee4a64b268e1] [V83.bindClauses.isActivation.decider.S8da04bfb169fe838]"
+        }
+      ],
+      "role": "origin",
+      "expected": "旧版では条件を調べず「自動判定未対応」を返したまま再生します。"
     },
     {
       "id": "V83.activationConditions.judgeActivationConditions.comparison.1",
@@ -19458,20 +19504,28 @@
     {
       "id": "V83.activationConditions.judgeActivationConditions.expression.S039a7cd761a0b240",
       "kind": "verdict",
-      "scope": "unclassified",
+      "scope": "in",
       "reason": "診断または判定を組み立てる式です。",
       "locations": [
         "src/core/history/activationConditions.ts#judgeActivationConditions (97)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "test/rulesLedger/verdictKinds.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "checks positive and negative presence for the same source [V83.evaluateConditions.evaluatePresence.expression.S7f59d49053e5fea2] [V83.evaluateConditions.evaluatePresence.object.Sfb582635bced0a8e] [V83.evaluateConditions.evaluatePresence.expression.S7c3acda057b52e79] [V83.evaluateConditions.evaluatePresence.object.S6dc1078bc4251ccf] [V83.activationConditions.checkActivationConditions.object.1] [V83.activationConditions.judgeActivationConditions.object.1] [V83.evaluateConditions.evaluateConditions.combine.S8991b3c69d70ca46] [V83.activationConditions.judgeActivationConditions.expression.S039a7cd761a0b240]"
+        }
+      ],
+      "role": "origin",
+      "expected": "直接渡した記録を拒否し、盤面は変わりません。"
     },
     {
       "id": "V83.activationConditions.judgeActivationConditions.object.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）・下書き・queryResponseEligibilityです。生成条件は `result.kind === 'disproved'` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）・下書き・queryResponseEligibilityです。生成条件は `result.kind === 'disproved'` です。",
       "expected": "結果は「呼び出し元の判定を引き継ぐ」です。現在の入力を確定しません。",
       "locations": [
         "src/core/history/activationConditions.ts#judgeActivationConditions (98)"
@@ -19479,20 +19533,53 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "requires a face-up monster source unless applicable card text permits the face-down source [V83.evaluateConditions.checkMonsterSourceFace.object.Sc5234ebac1fe2175] [V83.evaluateConditions.evaluateException.object.S1a190158bbe680bc] [V83.evaluateConditions.evaluateException.combine.Sd8e586cc68e79d2f] [V83.evaluateConditions.evaluateException.combine.S8bf5efc4883ae6a6] [V83.evaluateConditions.checkMonsterSourceFace.combine.S7e399d6150bfd063] [V83.evaluateConditions.checkMonsterSourceFace.combine.Sdd37c6fbe2c3d714] [V83.activationConditions.checkActivationConditions.object.1] [V83.activationConditions.judgeActivationConditions.object.1]"
+        },
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "checks positive and negative presence for the same source [V83.evaluateConditions.evaluatePresence.expression.S7f59d49053e5fea2] [V83.evaluateConditions.evaluatePresence.object.Sfb582635bced0a8e] [V83.evaluateConditions.evaluatePresence.expression.S7c3acda057b52e79] [V83.evaluateConditions.evaluatePresence.object.S6dc1078bc4251ccf] [V83.activationConditions.checkActivationConditions.object.1] [V83.activationConditions.judgeActivationConditions.object.1] [V83.evaluateConditions.evaluateConditions.combine.S8991b3c69d70ca46] [V83.activationConditions.judgeActivationConditions.expression.S039a7cd761a0b240]"
+        }
+      ],
       "role": "origin"
     },
     {
       "id": "V83.activationConditions.judgeActivationConditions.expression.S18fab83eac9ef08d",
       "kind": "verdict",
-      "scope": "unclassified",
+      "scope": "in",
       "reason": "診断または判定を組み立てる式です。",
       "locations": [
         "src/core/history/activationConditions.ts#judgeActivationConditions (99)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "test/rulesLedger/verdictKinds.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "reports an unrecorded opposing hand, without confusing it with a known empty field [V83.evaluateConditions.evaluatePresence.object.Sd847018c31d22c80] [V83.activationConditions.checkActivationConditions.object.Sd72a399c68fa53e7] [V83.activationConditions.checkActivationConditions.object.3] [V83.activationConditions.judgeActivationConditions.expression.S18fab83eac9ef08d]"
+        },
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "reports missing selector facts even with known zone occupancy [V83.evaluateConditions.evaluatePresence.object.S549253fea0d6ffbe] [V83.evaluateConditions.evaluatePresence.object.S4e7602642fa904f8] [V83.evaluateConditions.evaluateConditions.combine.S8991b3c69d70ca46] [V83.activationConditions.checkActivationConditions.object.3] [V83.activationConditions.judgeActivationConditions.expression.S18fab83eac9ef08d]"
+        },
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "checks exact deck presence and separates missing facts from unsupported selector shapes [V83.evaluateConditions.evaluateDeck.object.S0c673333c28854b2] [V83.evaluateConditions.evaluateDeck.object.Sce30986b7f0d8f39] [V83.evaluateConditions.evaluateDeck.expression.S4922bfc47030a152] [V83.evaluateConditions.evaluateDeck.object.Sd090ecf60d5cd501] [V83.evaluateConditions.evaluateDeck.object.S15c7cef084b49a13] [V83.evaluateConditions.evaluateConditions.combine.S8991b3c69d70ca46] [V83.activationConditions.checkActivationConditions.object.3] [V83.activationConditions.judgeActivationConditions.expression.S18fab83eac9ef08d]"
+        },
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "distinguishes an unspecified Battle Phase step from Main Phase 1 [V83.evaluateConditions.evaluate.expression.Scce09cc80aa9093f] [V83.evaluateConditions.evaluate.object.S305c0e91ab8691d5] [V83.evaluateConditions.evaluateConditions.combine.S8991b3c69d70ca46] [V83.activationConditions.checkActivationConditions.object.3] [V83.activationConditions.judgeActivationConditions.expression.S18fab83eac9ef08d]"
+        },
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "uses the responded card type and pinned effect to report separate missing facts [V83.evaluateConditions.evaluateConditions.combine.S8991b3c69d70ca46] [V83.activationConditions.checkActivationConditions.object.3] [V83.activationConditions.judgeActivationConditions.expression.S18fab83eac9ef08d]"
+        }
+      ],
+      "role": "origin",
+      "expected": "条件の成否は確定しません。試算だけでは記録せず、他の検査が成立すれば未確認の判定を付けて記録します。"
     },
     {
       "id": "V83.activationConditions.judgeActivationConditions.object.2",
@@ -19940,8 +20027,8 @@
     {
       "id": "V83.activationTargets.checkActivationTargets.failNode.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `saved && choice?.kind === 'targets' && !choice.selector.zones.includes(saved.location.zone)` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `saved && choice?.kind === 'targets' && !choice.selector.zones.includes(saved.location.zone)` です。",
       "expected": "結果は「ルール上不可能」です。診断コードは `clause-choice-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/activationTargets.ts#checkActivationTargets (173)"
@@ -19949,7 +20036,12 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "verifies that resolution uses the occurrence selected at activation [V83.activationTargets.checkActivationTargets.failNode.1] [V83.activationTargets.checkActivationTargets.failNode.2] [V83.activationTargets.checkActivationTargets.failNode.3] [V83.applyClauses.prepareClauses.object.1]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -19967,8 +20059,8 @@
     {
       "id": "V83.activationTargets.checkActivationTargets.failNode.2",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `saved && !matchesTargetAfterMoves(saved.location, use, priorMoves)` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `saved && !matchesTargetAfterMoves(saved.location, use, priorMoves)` です。",
       "expected": "結果は「条件を満たさない」です。診断コードは `target-occurrence-mismatch` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/activationTargets.ts#checkActivationTargets (176)"
@@ -19976,7 +20068,12 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "verifies that resolution uses the occurrence selected at activation [V83.activationTargets.checkActivationTargets.failNode.1] [V83.activationTargets.checkActivationTargets.failNode.2] [V83.activationTargets.checkActivationTargets.failNode.3] [V83.applyClauses.prepareClauses.object.1]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -20019,8 +20116,8 @@
     {
       "id": "V83.activationTargets.checkActivationTargets.failNode.3",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。",
       "expected": "結果は「情報不足」です。診断コードは `target-occurrence-unknown` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/activationTargets.ts#checkActivationTargets (182)"
@@ -20028,7 +20125,12 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "verifies that resolution uses the occurrence selected at activation [V83.activationTargets.checkActivationTargets.failNode.1] [V83.activationTargets.checkActivationTargets.failNode.2] [V83.activationTargets.checkActivationTargets.failNode.3] [V83.applyClauses.prepareClauses.object.1]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -20110,8 +20212,8 @@
     {
       "id": "V83.activationTargets.checkBoundOperations.failNode.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `recipient !== (entry.action.recipient ?? 'actor') || unbound` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `recipient !== (entry.action.recipient ?? 'actor') || unbound` です。",
       "expected": "結果は「ルール上不可能」です。診断コードは `clause-operation-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/activationTargets.ts#checkBoundOperations (203)"
@@ -20119,7 +20221,12 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "rejects a changed draw recipient in a recorded resolution [V83.activationTargets.checkBoundOperations.failNode.1]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -20137,8 +20244,8 @@
     {
       "id": "V83.activationTargets.checkBoundOperations.failNode.2",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `entry.capability === 'supported' && !matchesRecordedAction( entry.action, operation, node.actor, catalog, definition, entry.key, respondedLink)` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `entry.capability === 'supported' && !matchesRecordedAction( entry.action, operation, node.actor, catalog, definition, entry.key, respondedLink)` です。",
       "expected": "結果は「ルール上不可能」です。診断コードは `clause-operation-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/activationTargets.ts#checkBoundOperations (208)"
@@ -20146,7 +20253,12 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "checks recorded mandatory clauses, their order and their outcomes [V83.bindClauses.checkCompleteness.failNode.1] [V83.bindClauses.checkCompleteness.wrapper.S9b4546b52f048fc9] [V83.bindClauses.bindOutcome.fail.2] [V83.bindClauses.bindOutcome.fail.3] [V83.bindClauses.bindOutcome.fail.4] [V83.bindClauses.bindOutcome.fail.7] [V83.bindClauses.bindOutcome.fail.13] [V83.bindClauses.bindOutcome.wrapper.S4d548be1d3ee2281] [V83.applyClauses.checkClause.failNode.1] [V83.applyClauses.checkClause.failNode.4] [V83.applyClauses.checkClause.wrapper.S8956484736ef5ce8] [V83.applyClauses.checkOpenActivation.wrapper.S9c4b5376a8165431] [V83.applyClauses.prepareClauses.wrapper.S9e645f32f46ece92] [V83.applyClauses.applyClauseOperations.wrapper.S5aa6052085649b97] [V83.activationTargets.checkBoundOperations.failNode.2]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -20990,14 +21102,22 @@
     {
       "id": "V83.applyClauses.checkClause.wrapper.S8956484736ef5ce8",
       "kind": "verdict",
-      "scope": "unclassified",
+      "scope": "in",
       "reason": "関数内または呼び出し先で生成・選択する判定を追跡します。",
       "locations": [
         "src/core/history/applyClauses.ts#checkClause (34)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "test/rulesLedger/verdictKinds.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "checks recorded mandatory clauses, their order and their outcomes [V83.bindClauses.checkCompleteness.failNode.1] [V83.bindClauses.checkCompleteness.wrapper.S9b4546b52f048fc9] [V83.bindClauses.bindOutcome.fail.2] [V83.bindClauses.bindOutcome.fail.3] [V83.bindClauses.bindOutcome.fail.4] [V83.bindClauses.bindOutcome.fail.7] [V83.bindClauses.bindOutcome.fail.13] [V83.bindClauses.bindOutcome.wrapper.S4d548be1d3ee2281] [V83.applyClauses.checkClause.failNode.1] [V83.applyClauses.checkClause.failNode.4] [V83.applyClauses.checkClause.wrapper.S8956484736ef5ce8] [V83.applyClauses.checkOpenActivation.wrapper.S9c4b5376a8165431] [V83.applyClauses.prepareClauses.wrapper.S9e645f32f46ece92] [V83.applyClauses.applyClauseOperations.wrapper.S5aa6052085649b97] [V83.activationTargets.checkBoundOperations.failNode.2]"
+        }
+      ],
+      "role": "origin",
+      "expected": "この検査を通過します。後段の検査を通った場合に記録できます。"
     },
     {
       "id": "V83.applyClauses.clause.decider.S51cc8106bf0a7cb8",
@@ -21014,8 +21134,8 @@
     {
       "id": "V83.applyClauses.checkClause.failNode.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「不正な入力」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `phase !== expected || (definition && definition.phase !== phase)` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `phase !== expected || (definition && definition.phase !== phase)` です。",
       "expected": "結果は「ルール上不可能」です。診断コードは `clause-phase-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/applyClauses.ts#checkClause (41)"
@@ -21023,14 +21143,19 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "checks recorded mandatory clauses, their order and their outcomes [V83.bindClauses.checkCompleteness.failNode.1] [V83.bindClauses.checkCompleteness.wrapper.S9b4546b52f048fc9] [V83.bindClauses.bindOutcome.fail.2] [V83.bindClauses.bindOutcome.fail.3] [V83.bindClauses.bindOutcome.fail.4] [V83.bindClauses.bindOutcome.fail.7] [V83.bindClauses.bindOutcome.fail.13] [V83.bindClauses.bindOutcome.wrapper.S4d548be1d3ee2281] [V83.applyClauses.checkClause.failNode.1] [V83.applyClauses.checkClause.failNode.4] [V83.applyClauses.checkClause.wrapper.S8956484736ef5ce8] [V83.applyClauses.checkOpenActivation.wrapper.S9c4b5376a8165431] [V83.applyClauses.prepareClauses.wrapper.S9e645f32f46ece92] [V83.applyClauses.applyClauseOperations.wrapper.S5aa6052085649b97] [V83.activationTargets.checkBoundOperations.failNode.2]"
+        }
+      ],
       "role": "origin"
     },
     {
       "id": "V83.applyClauses.checkClause.failNode.2",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `effect && (status === 'applied' || clause.operations.length) && !effect.timing.phases.includes(node.phase)` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `effect && (status === 'applied' || clause.operations.length) && !effect.timing.phases.includes(node.phase)` です。",
       "expected": "結果は「条件を満たさない」です。診断コードは `effect-timing-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/applyClauses.ts#checkClause (45)"
@@ -21043,7 +21168,12 @@
         "test/rulesLedger/ruleSnapshot.json#B19",
         "test/rulesLedger/ruleSnapshot.json#B20"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "checks clause and procedure phase restrictions at their two separate sites [V83.applyClauses.checkClause.failNode.2] [V83.bindClauses.checkTiming.failNode.2] [V83.bindClauses.checkTiming.wrapper.Se70b096b5e9430d0]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -21074,8 +21204,8 @@
     {
       "id": "V83.applyClauses.checkClause.failNode.3",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `phase === 'turnEnd' && (status !== 'applied' || clause.effect || clause.choices.length || clause.operations.some(op => op.kind !== 'expireRestriction'))` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `phase === 'turnEnd' && (status !== 'applied' || clause.effect || clause.choices.length || clause.operations.some(op => op.kind !== 'expireRestriction'))` です。",
       "expected": "結果は「ルール上不可能」です。診断コードは `clause-outcome-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/applyClauses.ts#checkClause (49)"
@@ -21083,7 +21213,12 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "refuses a non-expiry clause in a turn-end record [V83.applyClauses.checkClause.failNode.3]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -21137,8 +21272,8 @@
     {
       "id": "V83.applyClauses.checkClause.failNode.4",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `invalidResult || (negated && (!skipped || clause.choices.length > 0))` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `invalidResult || (negated && (!skipped || clause.choices.length > 0))` です。",
       "expected": "結果は「ルール上不可能」です。診断コードは `clause-outcome-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/applyClauses.ts#checkClause (58)"
@@ -21146,7 +21281,12 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "checks recorded mandatory clauses, their order and their outcomes [V83.bindClauses.checkCompleteness.failNode.1] [V83.bindClauses.checkCompleteness.wrapper.S9b4546b52f048fc9] [V83.bindClauses.bindOutcome.fail.2] [V83.bindClauses.bindOutcome.fail.3] [V83.bindClauses.bindOutcome.fail.4] [V83.bindClauses.bindOutcome.fail.7] [V83.bindClauses.bindOutcome.fail.13] [V83.bindClauses.bindOutcome.wrapper.S4d548be1d3ee2281] [V83.applyClauses.checkClause.failNode.1] [V83.applyClauses.checkClause.failNode.4] [V83.applyClauses.checkClause.wrapper.S8956484736ef5ce8] [V83.applyClauses.checkOpenActivation.wrapper.S9c4b5376a8165431] [V83.applyClauses.prepareClauses.wrapper.S9e645f32f46ece92] [V83.applyClauses.applyClauseOperations.wrapper.S5aa6052085649b97] [V83.activationTargets.checkBoundOperations.failNode.2]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -21227,8 +21367,8 @@
     {
       "id": "V83.applyClauses.checkClause.failNode.5",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「不正な入力」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `bindings?.length && bindings.every(entry => entry.phase !== phase)` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `bindings?.length && bindings.every(entry => entry.phase !== phase)` です。",
       "expected": "結果は「ルール上不可能」です。診断コードは `clause-phase-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/applyClauses.ts#checkClause (64)"
@@ -21236,20 +21376,41 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "limits each choice key to its recorded phase and checks the card bound to the link [V83.applyClauses.checkClause.failNode.5] [V83.bindClauses.checkTiming.failNode.1] [V83.bindClauses.checkTiming.failUnknownFact.1]"
+        }
+      ],
       "role": "origin"
     },
     {
       "id": "V83.applyClauses.applyClauseOperations.wrapper.S5aa6052085649b97",
       "kind": "verdict",
-      "scope": "unclassified",
+      "scope": "in",
       "reason": "関数内または呼び出し先で生成・選択する判定を追跡します。",
       "locations": [
         "src/core/history/applyClauses.ts#applyClauseOperations (70)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "test/rulesLedger/verdictKinds.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "checks recorded mandatory clauses, their order and their outcomes [V83.bindClauses.checkCompleteness.failNode.1] [V83.bindClauses.checkCompleteness.wrapper.S9b4546b52f048fc9] [V83.bindClauses.bindOutcome.fail.2] [V83.bindClauses.bindOutcome.fail.3] [V83.bindClauses.bindOutcome.fail.4] [V83.bindClauses.bindOutcome.fail.7] [V83.bindClauses.bindOutcome.fail.13] [V83.bindClauses.bindOutcome.wrapper.S4d548be1d3ee2281] [V83.applyClauses.checkClause.failNode.1] [V83.applyClauses.checkClause.failNode.4] [V83.applyClauses.checkClause.wrapper.S8956484736ef5ce8] [V83.applyClauses.checkOpenActivation.wrapper.S9c4b5376a8165431] [V83.applyClauses.prepareClauses.wrapper.S9e645f32f46ece92] [V83.applyClauses.applyClauseOperations.wrapper.S5aa6052085649b97] [V83.activationTargets.checkBoundOperations.failNode.2]"
+        },
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "keeps selector uncertainty on a recorded field target [V83.applyClauses.applyClauseOperations.wrapper.S5aa6052085649b97]"
+        },
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "applies a recorded discard replacement and keeps its applicability unverified [V83.applyClauses.applyClauseOperations.wrapper.S5aa6052085649b97]"
+        }
+      ],
+      "role": "origin",
+      "expected": "この検査を通過します。後段の検査を通った場合に記録できます。"
     },
     {
       "id": "V83.applyClauses.clause.decider.S51cc8106bf0a7cb8.D2",
@@ -21290,8 +21451,8 @@
     {
       "id": "V83.applyClauses.applyClauseOperations.failNode.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `!matchesPresence(state, clause, entry, link, respondedLink, node.id)` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `!matchesPresence(state, clause, entry, link, respondedLink, node.id)` です。",
       "expected": "結果は「ルール上不可能」です。診断コードは `clause-outcome-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/applyClauses.ts#applyClauseOperations (80)"
@@ -21299,7 +21460,12 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "checks a Continuous Spell presence result at resolution [V83.applyClauses.applyClauseOperations.failNode.1]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -21554,14 +21720,22 @@
     {
       "id": "V83.applyClauses.prepareClauses.wrapper.S9e645f32f46ece92",
       "kind": "verdict",
-      "scope": "unclassified",
+      "scope": "in",
       "reason": "関数内または呼び出し先で生成・選択する判定を追跡します。",
       "locations": [
         "src/core/history/applyClauses.ts#prepareClauses (121)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "test/rulesLedger/verdictKinds.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "checks recorded mandatory clauses, their order and their outcomes [V83.bindClauses.checkCompleteness.failNode.1] [V83.bindClauses.checkCompleteness.wrapper.S9b4546b52f048fc9] [V83.bindClauses.bindOutcome.fail.2] [V83.bindClauses.bindOutcome.fail.3] [V83.bindClauses.bindOutcome.fail.4] [V83.bindClauses.bindOutcome.fail.7] [V83.bindClauses.bindOutcome.fail.13] [V83.bindClauses.bindOutcome.wrapper.S4d548be1d3ee2281] [V83.applyClauses.checkClause.failNode.1] [V83.applyClauses.checkClause.failNode.4] [V83.applyClauses.checkClause.wrapper.S8956484736ef5ce8] [V83.applyClauses.checkOpenActivation.wrapper.S9c4b5376a8165431] [V83.applyClauses.prepareClauses.wrapper.S9e645f32f46ece92] [V83.applyClauses.applyClauseOperations.wrapper.S5aa6052085649b97] [V83.activationTargets.checkBoundOperations.failNode.2]"
+        }
+      ],
+      "role": "origin",
+      "expected": "この検査を通過します。後段の検査を通った場合に記録できます。"
     },
     {
       "id": "V83.applyClauses.prepareClauses.startBinding.Sa39b82f50d631b0b",
@@ -21698,8 +21872,8 @@
     {
       "id": "V83.applyClauses.prepareClauses.object.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `issue` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `issue` です。",
       "expected": "結果は「情報不足」です。後段が受け取った診断の扱いに従います。拒否の経路は確定せず、試算・再判定の判定は当時の記録に上書きしません。",
       "locations": [
         "src/core/history/applyClauses.ts#prepareClauses (149)"
@@ -21707,7 +21881,12 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "verifies that resolution uses the occurrence selected at activation [V83.activationTargets.checkActivationTargets.failNode.1] [V83.activationTargets.checkActivationTargets.failNode.2] [V83.activationTargets.checkActivationTargets.failNode.3] [V83.applyClauses.prepareClauses.object.1]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -21749,8 +21928,8 @@
     {
       "id": "V83.applyClauses.prepareClauses.object.2",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `issue?.status === '自動判定未対応'` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `issue?.status === '自動判定未対応'` です。",
       "expected": "結果は「自動判定未対応」です。ほかの照合を通った場合に記録できます。この生成箇所の判定範囲を越えて合法性を保証しません。",
       "locations": [
         "src/core/history/applyClauses.ts#prepareClauses (168)"
@@ -21758,7 +21937,12 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyPermissionAudit.test.ts",
+          "title": "separates automatic, uncertain and manual hand-activation permission [V83.permissionConditions.checkPermissionConditions.wrapper.S5f561499db77012e] [V83.permissionConditions.checkPermissionConditions.failNode.1] [V83.permissionConditions.checkPermissionConditions.failNode.2] [V83.permissionConditions.checkPermissionConditions.failNode.3] [V83.permissionConditions.checkPermissionConditions.object.1] [V83.applyClauses.prepareClauses.object.2]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -21776,14 +21960,22 @@
     {
       "id": "V83.applyClauses.checkOpenActivation.wrapper.S9c4b5376a8165431",
       "kind": "verdict",
-      "scope": "unclassified",
+      "scope": "in",
       "reason": "関数内または呼び出し先で生成・選択する判定を追跡します。",
       "locations": [
         "src/core/history/applyClauses.ts#checkOpenActivation (175)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "test/rulesLedger/verdictKinds.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "checks recorded mandatory clauses, their order and their outcomes [V83.bindClauses.checkCompleteness.failNode.1] [V83.bindClauses.checkCompleteness.wrapper.S9b4546b52f048fc9] [V83.bindClauses.bindOutcome.fail.2] [V83.bindClauses.bindOutcome.fail.3] [V83.bindClauses.bindOutcome.fail.4] [V83.bindClauses.bindOutcome.fail.7] [V83.bindClauses.bindOutcome.fail.13] [V83.bindClauses.bindOutcome.wrapper.S4d548be1d3ee2281] [V83.applyClauses.checkClause.failNode.1] [V83.applyClauses.checkClause.failNode.4] [V83.applyClauses.checkClause.wrapper.S8956484736ef5ce8] [V83.applyClauses.checkOpenActivation.wrapper.S9c4b5376a8165431] [V83.applyClauses.prepareClauses.wrapper.S9e645f32f46ece92] [V83.applyClauses.applyClauseOperations.wrapper.S5aa6052085649b97] [V83.activationTargets.checkBoundOperations.failNode.2]"
+        }
+      ],
+      "role": "origin",
+      "expected": "この検査を通過します。後段の検査を通った場合に記録できます。"
     },
     {
       "id": "V83.applyClauses.checkOpenActivation.usesResponseRules.1",
@@ -22044,8 +22236,8 @@
     {
       "id": "V83.applyClauses.applyClauses.object.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `intent === 'commit' && missing && (node.processing.mode === 'manual' || prepared.some(({ clause, entry }) => !entry && clause.status !== 'skipped' && ['activation', 'resolution', 'procedure'].includes(clause.phase)))` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `intent === 'commit' && missing && (node.processing.mode === 'manual' || prepared.some(({ clause, entry }) => !entry && clause.status !== 'skipped' && ['activation', 'resolution', 'procedure'].includes(clause.phase)))` です。",
       "expected": "結果は「呼び出し元の判定を引き継ぐ」です。現在の入力を確定しません。",
       "locations": [
         "src/core/history/applyClauses.ts#applyClauses (233)"
@@ -22053,7 +22245,12 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "distinguishes a conflicting pin from an unavailable definition [V83.bindingReferences.checkBindingReferences.failNode.2] [V83.bindingReferences.checkBindingReferences.object.1] [V83.applyClauses.applyClauses.object.1]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -22561,14 +22758,26 @@
     {
       "id": "V83.applyPremises.assumeAttributes.wrapper.S2f4be9596a577574",
       "kind": "verdict",
-      "scope": "unclassified",
+      "scope": "in",
       "reason": "関数内または呼び出し先で生成・選択する判定を追跡します。",
       "locations": [
         "src/core/history/applyPremises.ts#assumeAttributes (39)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "test/rulesLedger/verdictKinds.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyPremisesAudit.test.ts",
+          "title": "refines an anonymous card while rejecting missing, unsourced or incompatible attributes [V83.applyPremises.assumeAttributes.failNode.1] [V83.applyPremises.assumeAttributes.failNode.2] [V83.applyPremises.assumeAttributes.failNode.3] [V83.applyPremises.assumeAttributes.wrapper.S2f4be9596a577574]"
+        },
+        {
+          "file": "test/rulesLedger/historyPremisesAudit.test.ts",
+          "title": "preserves earlier list attributes when a compatible premise adds a value [V83.applyPremises.assumeAttributes.wrapper.S2f4be9596a577574]"
+        }
+      ],
+      "role": "origin",
+      "expected": "他の照合も成立すれば操作を記録できます。"
     },
     {
       "id": "V83.applyPremises.assumeAttributes.call.S0318c7c5e01a88ba",
@@ -22598,8 +22807,8 @@
     {
       "id": "V83.applyPremises.assumeAttributes.failNode.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `!card` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `!card` です。",
       "expected": "結果は「ルール上不可能」です。診断コードは `history-card-missing` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/applyPremises.ts#assumeAttributes (44)"
@@ -22607,7 +22816,12 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyPremisesAudit.test.ts",
+          "title": "refines an anonymous card while rejecting missing, unsourced or incompatible attributes [V83.applyPremises.assumeAttributes.failNode.1] [V83.applyPremises.assumeAttributes.failNode.2] [V83.applyPremises.assumeAttributes.failNode.3] [V83.applyPremises.assumeAttributes.wrapper.S2f4be9596a577574]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -22675,8 +22889,8 @@
     {
       "id": "V83.applyPremises.assumeAttributes.failNode.2",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `card.identity.kind !== 'anonymous' || !Object.keys(attributes).length || attributes.kinds?.length === 0 || !evidenceIds.length || evidenceIds.some(id => !catalog.evidence.some(source => source.id === id)) || matchCardAttributes(card.identity, attributes, catalog) === false` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `card.identity.kind !== 'anonymous' || !Object.keys(attributes).length || attributes.kinds?.length === 0 || !evidenceIds.length || evidenceIds.some(id => !catalog.evidence.some(source => source.id === id)) || matchCardAttributes(card.identity, attributes, catalog) === false` です。",
       "expected": "結果は「ルール上不可能」です。診断コードは `assumption-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/applyPremises.ts#assumeAttributes (49)"
@@ -22684,7 +22898,12 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyPremisesAudit.test.ts",
+          "title": "refines an anonymous card while rejecting missing, unsourced or incompatible attributes [V83.applyPremises.assumeAttributes.failNode.1] [V83.applyPremises.assumeAttributes.failNode.2] [V83.applyPremises.assumeAttributes.failNode.3] [V83.applyPremises.assumeAttributes.wrapper.S2f4be9596a577574]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -22714,8 +22933,8 @@
     {
       "id": "V83.applyPremises.assumeAttributes.failNode.3",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `needsMonster && refined.kinds && !refined.kinds.includes('monster')` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `needsMonster && refined.kinds && !refined.kinds.includes('monster')` です。",
       "expected": "結果は「ルール上不可能」です。診断コードは `assumption-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/applyPremises.ts#assumeAttributes (66)"
@@ -22723,7 +22942,12 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyPremisesAudit.test.ts",
+          "title": "refines an anonymous card while rejecting missing, unsourced or incompatible attributes [V83.applyPremises.assumeAttributes.failNode.1] [V83.applyPremises.assumeAttributes.failNode.2] [V83.applyPremises.assumeAttributes.failNode.3] [V83.applyPremises.assumeAttributes.wrapper.S2f4be9596a577574]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -22741,14 +22965,22 @@
     {
       "id": "V83.applyPremises.applyPremises.wrapper.Sa0fe78ccfd7d98b0",
       "kind": "verdict",
-      "scope": "unclassified",
+      "scope": "in",
       "reason": "関数内または呼び出し先で生成・選択する判定を追跡します。",
       "locations": [
         "src/core/history/applyPremises.ts#applyPremises (79)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "test/rulesLedger/verdictKinds.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyPremisesAudit.test.ts",
+          "title": "gates standalone deck assumptions by evaluator and checks their exact selection [V83.applyPremises.applyPremises.failNode.1] [V83.applyPremises.applyPremises.failNode.2] [V83.applyPremises.applyPremises.failNode.3] [V83.applyPremises.applyPremises.wrapper.Sa0fe78ccfd7d98b0]"
+        }
+      ],
+      "role": "origin",
+      "expected": "この検査を通過します。後段の検査を通った場合に記録できます。"
     },
     {
       "id": "V83.applyPremises.applyPremises.usesResponseRules.1",
@@ -22768,8 +23000,8 @@
     {
       "id": "V83.applyPremises.applyPremises.failNode.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「旧版の挙動」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `!usesResponseRules(node.versions.evaluator)` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「旧版の挙動」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `!usesResponseRules(node.versions.evaluator)` です。",
       "expected": "結果は「自動判定未対応」です。診断コードは `premise-unsupported` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/applyPremises.ts#applyPremises (84)"
@@ -22777,7 +23009,12 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyPremisesAudit.test.ts",
+          "title": "gates standalone deck assumptions by evaluator and checks their exact selection [V83.applyPremises.applyPremises.failNode.1] [V83.applyPremises.applyPremises.failNode.2] [V83.applyPremises.applyPremises.failNode.3] [V83.applyPremises.applyPremises.wrapper.Sa0fe78ccfd7d98b0]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -22795,8 +23032,8 @@
     {
       "id": "V83.applyPremises.applyPremises.failNode.2",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `premise.selection && !use` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `premise.selection && !use` です。",
       "expected": "結果は「ルール上不可能」です。診断コードは `deck-identity-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/applyPremises.ts#applyPremises (88)"
@@ -22804,7 +23041,12 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyPremisesAudit.test.ts",
+          "title": "gates standalone deck assumptions by evaluator and checks their exact selection [V83.applyPremises.applyPremises.failNode.1] [V83.applyPremises.applyPremises.failNode.2] [V83.applyPremises.applyPremises.failNode.3] [V83.applyPremises.applyPremises.wrapper.Sa0fe78ccfd7d98b0]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -22822,8 +23064,8 @@
     {
       "id": "V83.applyPremises.applyPremises.failNode.3",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `!next` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `!next` です。",
       "expected": "結果は「ルール上不可能」です。診断コードは `deck-identity-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/applyPremises.ts#applyPremises (92)"
@@ -22831,7 +23073,12 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyPremisesAudit.test.ts",
+          "title": "gates standalone deck assumptions by evaluator and checks their exact selection [V83.applyPremises.applyPremises.failNode.1] [V83.applyPremises.applyPremises.failNode.2] [V83.applyPremises.applyPremises.failNode.3] [V83.applyPremises.applyPremises.wrapper.Sa0fe78ccfd7d98b0]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -22849,8 +23096,8 @@
     {
       "id": "V83.applyPremises.applyPremises.failNode.4",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `owner === 'opponent' && location.zone !== 'hand'` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `owner === 'opponent' && location.zone !== 'hand'` です。",
       "expected": "結果は「自動判定未対応」です。診断コードは `premise-unsupported` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/applyPremises.ts#applyPremises (105)"
@@ -22858,7 +23105,12 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyPremisesAudit.test.ts",
+          "title": "enforces the location and uniqueness of an introduced opponent card [V83.applyPremises.applyPremises.failNode.4] [V83.applyPremises.applyPremises.failNode.5]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -22876,8 +23128,8 @@
     {
       "id": "V83.applyPremises.applyPremises.failNode.5",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「不正な入力」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `hasRecordedInstance(state, instanceId) || owner !== 'opponent' || location.zone !== 'hand' || location.player !== owner || identity.kind === 'unresolved'` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `hasRecordedInstance(state, instanceId) || owner !== 'opponent' || location.zone !== 'hand' || location.player !== owner || identity.kind === 'unresolved'` です。",
       "expected": "結果は「ルール上不可能」です。診断コードは `premise-card-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/applyPremises.ts#applyPremises (109)"
@@ -22885,20 +23137,33 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyPremisesAudit.test.ts",
+          "title": "enforces the location and uniqueness of an introduced opponent card [V83.applyPremises.applyPremises.failNode.4] [V83.applyPremises.applyPremises.failNode.5]"
+        }
+      ],
       "role": "origin"
     },
     {
       "id": "V83.applyPremises.applyRecordedDeckChoice.wrapper.S583838a963d8df01",
       "kind": "verdict",
-      "scope": "unclassified",
+      "scope": "in",
       "reason": "関数内または呼び出し先で生成・選択する判定を追跡します。",
       "locations": [
         "src/core/history/applyPremises.ts#applyRecordedDeckChoice (118)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "test/rulesLedger/verdictKinds.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyPremisesAudit.test.ts",
+          "title": "applies a deck assumption at its selected choice or operation [V83.applyPremises.applyRecordedDeckChoice.failNode.2] [V83.applyPremises.applyRecordedDeckChoice.wrapper.S583838a963d8df01] [V83.applyPremises.prepareRecordedOperands.failNode.1]"
+        }
+      ],
+      "role": "origin",
+      "expected": "この検査を通過します。後段の検査を通った場合に記録できます。"
     },
     {
       "id": "V83.applyPremises.clause.decider.S1b09e8fe88eeef81",
@@ -22964,8 +23229,8 @@
     {
       "id": "V83.applyPremises.applyRecordedDeckChoice.failNode.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `missing` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `missing` です。",
       "expected": "結果は「ルール上不可能」です。診断コードは `history-card-missing` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/applyPremises.ts#applyRecordedDeckChoice (126)"
@@ -22973,7 +23238,12 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyPremisesAudit.test.ts",
+          "title": "rejects an absent instance before recording an unbound choice origin [V83.applyPremises.applyRecordedDeckChoice.failNode.1]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -23100,8 +23370,8 @@
     {
       "id": "V83.applyPremises.applyRecordedDeckChoice.failNode.2",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `!next` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `!next` です。",
       "expected": "結果は「ルール上不可能」です。診断コードは `deck-identity-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/applyPremises.ts#applyRecordedDeckChoice (154)"
@@ -23109,7 +23379,12 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyPremisesAudit.test.ts",
+          "title": "applies a deck assumption at its selected choice or operation [V83.applyPremises.applyRecordedDeckChoice.failNode.2] [V83.applyPremises.applyRecordedDeckChoice.wrapper.S583838a963d8df01] [V83.applyPremises.prepareRecordedOperands.failNode.1]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -23199,8 +23474,8 @@
     {
       "id": "V83.applyPremises.prepareRecordedOperands.failNode.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `!next` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `!next` です。",
       "expected": "結果は「ルール上不可能」です。診断コードは `deck-identity-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/applyPremises.ts#prepareRecordedOperands (180)"
@@ -23208,7 +23483,12 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyPremisesAudit.test.ts",
+          "title": "applies a deck assumption at its selected choice or operation [V83.applyPremises.applyRecordedDeckChoice.failNode.2] [V83.applyPremises.applyRecordedDeckChoice.wrapper.S583838a963d8df01] [V83.applyPremises.prepareRecordedOperands.failNode.1]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -24073,14 +24353,22 @@
     {
       "id": "V83.bindClauses.checkTiming.wrapper.Se70b096b5e9430d0",
       "kind": "verdict",
-      "scope": "unclassified",
+      "scope": "in",
       "reason": "関数内または呼び出し先で生成・選択する判定を追跡します。",
       "locations": [
         "src/core/history/bindClauses.ts#checkTiming (81)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "test/rulesLedger/verdictKinds.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "checks clause and procedure phase restrictions at their two separate sites [V83.applyClauses.checkClause.failNode.2] [V83.bindClauses.checkTiming.failNode.2] [V83.bindClauses.checkTiming.wrapper.Se70b096b5e9430d0]"
+        }
+      ],
+      "role": "origin",
+      "expected": "他の照合も成立すれば操作を記録できます。"
     },
     {
       "id": "V83.bindClauses.isLegacy.decider.S1420bef72cfc0f3b",
@@ -24170,8 +24458,8 @@
     {
       "id": "V83.bindClauses.checkTiming.failNode.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `binding.phase === 'activation' && !link?.effect.kind && source && identity?.kind === 'known' && identity.konamiId !== link?.effect.konamiId` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `binding.phase === 'activation' && !link?.effect.kind && source && identity?.kind === 'known' && identity.konamiId !== link?.effect.konamiId` です。",
       "expected": "結果は「ルール上不可能」です。診断コードは `source-mismatch` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/bindClauses.ts#checkTiming (94)"
@@ -24179,7 +24467,12 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "limits each choice key to its recorded phase and checks the card bound to the link [V83.applyClauses.checkClause.failNode.5] [V83.bindClauses.checkTiming.failNode.1] [V83.bindClauses.checkTiming.failUnknownFact.1]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -24222,8 +24515,8 @@
     {
       "id": "V83.bindClauses.checkTiming.failNode.2",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `invalid` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `invalid` です。",
       "expected": "結果は「条件を満たさない」です。診断コードは `effect-timing-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/bindClauses.ts#checkTiming (99)"
@@ -24236,7 +24529,12 @@
         "test/rulesLedger/ruleSnapshot.json#B19",
         "test/rulesLedger/ruleSnapshot.json#B20"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "checks clause and procedure phase restrictions at their two separate sites [V83.applyClauses.checkClause.failNode.2] [V83.bindClauses.checkTiming.failNode.2] [V83.bindClauses.checkTiming.wrapper.Se70b096b5e9430d0]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -24302,8 +24600,8 @@
     {
       "id": "V83.bindClauses.checkTiming.failUnknownFact.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `source && identity?.kind !== 'known'` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `source && identity?.kind !== 'known'` です。",
       "expected": "結果は「情報不足」です。診断コードは `selector-fact-unknown` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/bindClauses.ts#checkTiming (119)"
@@ -24311,7 +24609,12 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "limits each choice key to its recorded phase and checks the card bound to the link [V83.applyClauses.checkClause.failNode.5] [V83.bindClauses.checkTiming.failNode.1] [V83.bindClauses.checkTiming.failUnknownFact.1]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -24341,14 +24644,26 @@
     {
       "id": "V83.bindClauses.bindOutcome.wrapper.S4d548be1d3ee2281",
       "kind": "verdict",
-      "scope": "unclassified",
+      "scope": "in",
       "reason": "関数内または呼び出し先で生成・選択する判定を追跡します。",
       "locations": [
         "src/core/history/bindClauses.ts#bindOutcome (126)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "test/rulesLedger/verdictKinds.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "checks recorded mandatory clauses, their order and their outcomes [V83.bindClauses.checkCompleteness.failNode.1] [V83.bindClauses.checkCompleteness.wrapper.S9b4546b52f048fc9] [V83.bindClauses.bindOutcome.fail.2] [V83.bindClauses.bindOutcome.fail.3] [V83.bindClauses.bindOutcome.fail.4] [V83.bindClauses.bindOutcome.fail.7] [V83.bindClauses.bindOutcome.fail.13] [V83.bindClauses.bindOutcome.wrapper.S4d548be1d3ee2281] [V83.applyClauses.checkClause.failNode.1] [V83.applyClauses.checkClause.failNode.4] [V83.applyClauses.checkClause.wrapper.S8956484736ef5ce8] [V83.applyClauses.checkOpenActivation.wrapper.S9c4b5376a8165431] [V83.applyClauses.prepareClauses.wrapper.S9e645f32f46ece92] [V83.applyClauses.applyClauseOperations.wrapper.S5aa6052085649b97] [V83.activationTargets.checkBoundOperations.failNode.2]"
+        },
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "keeps prepared field entry pins in replay and refuses missing or contradictory pins [V83.bindFieldEntries.bindFieldEntries.failNode.1] [V83.bindFieldEntries.bindFieldEntries.failNode.2] [V83.bindFieldEntries.finishFieldEntries.failNode.1] [V83.bindFieldEntries.finishFieldEntries.wrapper.Sb40a5a01ed90376a] [V83.bindFieldEntries.bindFieldEntries.wrapper.S4eed5ae8ede207c2] [V83.bindClauses.bindOutcome.fail.1] [V83.bindClauses.bindOutcome.wrapper.S4d548be1d3ee2281] [V83.bindFieldEntries.checkRestrictionSource.wrapper.S1f4939f391926630] [V83.bindFieldEntries.checkRestrictionSource.failNode.1]"
+        }
+      ],
+      "role": "origin",
+      "expected": "この検査を通過します。後段の検査を通った場合に記録できます。"
     },
     {
       "id": "V83.bindClauses.clause.decider.S26ab3c0be3b31878",
@@ -24416,8 +24731,8 @@
     {
       "id": "V83.bindClauses.bindOutcome.fail.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「不正な入力」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `!binding.references.missing && binding.groups.size && !isNormalSummon` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `!binding.references.missing && binding.groups.size && !isNormalSummon` です。",
       "expected": "結果は「ルール上不可能」です。診断コードは `clause-unbound` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/bindClauses.ts#bindOutcome (139)"
@@ -24425,14 +24740,19 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "keeps prepared field entry pins in replay and refuses missing or contradictory pins [V83.bindFieldEntries.bindFieldEntries.failNode.1] [V83.bindFieldEntries.bindFieldEntries.failNode.2] [V83.bindFieldEntries.finishFieldEntries.failNode.1] [V83.bindFieldEntries.finishFieldEntries.wrapper.Sb40a5a01ed90376a] [V83.bindFieldEntries.bindFieldEntries.wrapper.S4eed5ae8ede207c2] [V83.bindClauses.bindOutcome.fail.1] [V83.bindClauses.bindOutcome.wrapper.S4d548be1d3ee2281] [V83.bindFieldEntries.checkRestrictionSource.wrapper.S1f4939f391926630] [V83.bindFieldEntries.checkRestrictionSource.failNode.1]"
+        }
+      ],
       "role": "origin"
     },
     {
       "id": "V83.bindClauses.bindOutcome.fail.2",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「不正な入力」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `!entry || !group` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `!entry || !group` です。",
       "expected": "結果は「ルール上不可能」です。診断コードは `clause-unbound` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/bindClauses.ts#bindOutcome (144)"
@@ -24440,14 +24760,19 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "checks recorded mandatory clauses, their order and their outcomes [V83.bindClauses.checkCompleteness.failNode.1] [V83.bindClauses.checkCompleteness.wrapper.S9b4546b52f048fc9] [V83.bindClauses.bindOutcome.fail.2] [V83.bindClauses.bindOutcome.fail.3] [V83.bindClauses.bindOutcome.fail.4] [V83.bindClauses.bindOutcome.fail.7] [V83.bindClauses.bindOutcome.fail.13] [V83.bindClauses.bindOutcome.wrapper.S4d548be1d3ee2281] [V83.applyClauses.checkClause.failNode.1] [V83.applyClauses.checkClause.failNode.4] [V83.applyClauses.checkClause.wrapper.S8956484736ef5ce8] [V83.applyClauses.checkOpenActivation.wrapper.S9c4b5376a8165431] [V83.applyClauses.prepareClauses.wrapper.S9e645f32f46ece92] [V83.applyClauses.applyClauseOperations.wrapper.S5aa6052085649b97] [V83.activationTargets.checkBoundOperations.failNode.2]"
+        }
+      ],
       "role": "origin"
     },
     {
       "id": "V83.bindClauses.bindOutcome.fail.3",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「不正な入力」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `group.seen.has(key)` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `group.seen.has(key)` です。",
       "expected": "結果は「ルール上不可能」です。診断コードは `clause-repeated` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/bindClauses.ts#bindOutcome (145)"
@@ -24455,7 +24780,12 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "checks recorded mandatory clauses, their order and their outcomes [V83.bindClauses.checkCompleteness.failNode.1] [V83.bindClauses.checkCompleteness.wrapper.S9b4546b52f048fc9] [V83.bindClauses.bindOutcome.fail.2] [V83.bindClauses.bindOutcome.fail.3] [V83.bindClauses.bindOutcome.fail.4] [V83.bindClauses.bindOutcome.fail.7] [V83.bindClauses.bindOutcome.fail.13] [V83.bindClauses.bindOutcome.wrapper.S4d548be1d3ee2281] [V83.applyClauses.checkClause.failNode.1] [V83.applyClauses.checkClause.failNode.4] [V83.applyClauses.checkClause.wrapper.S8956484736ef5ce8] [V83.applyClauses.checkOpenActivation.wrapper.S9c4b5376a8165431] [V83.applyClauses.prepareClauses.wrapper.S9e645f32f46ece92] [V83.applyClauses.applyClauseOperations.wrapper.S5aa6052085649b97] [V83.activationTargets.checkBoundOperations.failNode.2]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -24473,8 +24803,8 @@
     {
       "id": "V83.bindClauses.bindOutcome.fail.4",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `position < group.lastIndex` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `position < group.lastIndex` です。",
       "expected": "結果は「ルール上不可能」です。診断コードは `clause-outcome-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/bindClauses.ts#bindOutcome (147)"
@@ -24482,7 +24812,12 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "checks recorded mandatory clauses, their order and their outcomes [V83.bindClauses.checkCompleteness.failNode.1] [V83.bindClauses.checkCompleteness.wrapper.S9b4546b52f048fc9] [V83.bindClauses.bindOutcome.fail.2] [V83.bindClauses.bindOutcome.fail.3] [V83.bindClauses.bindOutcome.fail.4] [V83.bindClauses.bindOutcome.fail.7] [V83.bindClauses.bindOutcome.fail.13] [V83.bindClauses.bindOutcome.wrapper.S4d548be1d3ee2281] [V83.applyClauses.checkClause.failNode.1] [V83.applyClauses.checkClause.failNode.4] [V83.applyClauses.checkClause.wrapper.S8956484736ef5ce8] [V83.applyClauses.checkOpenActivation.wrapper.S9c4b5376a8165431] [V83.applyClauses.prepareClauses.wrapper.S9e645f32f46ece92] [V83.applyClauses.applyClauseOperations.wrapper.S5aa6052085649b97] [V83.activationTargets.checkBoundOperations.failNode.2]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -24561,8 +24896,8 @@
     {
       "id": "V83.bindClauses.bindOutcome.fail.5",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `whenOption && priorApplied && !negated && options.length !== 1` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `whenOption && priorApplied && !negated && options.length !== 1` です。",
       "expected": "結果は「ルール上不可能」です。診断コードは `clause-choice-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/bindClauses.ts#bindOutcome (160)"
@@ -24570,7 +24905,12 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "refuses a gated outcome when its preceding option was never selected [V83.bindClauses.bindOutcome.fail.5]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -24613,8 +24953,8 @@
     {
       "id": "V83.bindClauses.bindOutcome.fail.6",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `!enabled && clause.status !== 'skipped'` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `!enabled && clause.status !== 'skipped'` です。",
       "expected": "結果は「ルール上不可能」です。診断コードは `clause-outcome-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/bindClauses.ts#bindOutcome (164)"
@@ -24622,14 +24962,19 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "checks recorded option choice shape, then the outcome the option enables [V83.bindClauses.bindOutcome.fail.6] [V83.bindClauses.bindOutcome.fail.9] [V83.bindClauses.bindOutcome.fail.11] [V83.bindClauses.bindOutcome.fail.15]"
+        }
+      ],
       "role": "origin"
     },
     {
       "id": "V83.bindClauses.bindOutcome.fail.7",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `clause.status === 'skipped' && enabled && entry.isMandatory && (!resolution || resolution === 'normal')` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `clause.status === 'skipped' && enabled && entry.isMandatory && (!resolution || resolution === 'normal')` です。",
       "expected": "結果は「ルール上不可能」です。診断コードは `clause-outcome-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/bindClauses.ts#bindOutcome (166)"
@@ -24637,7 +24982,12 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "checks recorded mandatory clauses, their order and their outcomes [V83.bindClauses.checkCompleteness.failNode.1] [V83.bindClauses.checkCompleteness.wrapper.S9b4546b52f048fc9] [V83.bindClauses.bindOutcome.fail.2] [V83.bindClauses.bindOutcome.fail.3] [V83.bindClauses.bindOutcome.fail.4] [V83.bindClauses.bindOutcome.fail.7] [V83.bindClauses.bindOutcome.fail.13] [V83.bindClauses.bindOutcome.wrapper.S4d548be1d3ee2281] [V83.applyClauses.checkClause.failNode.1] [V83.applyClauses.checkClause.failNode.4] [V83.applyClauses.checkClause.wrapper.S8956484736ef5ce8] [V83.applyClauses.checkOpenActivation.wrapper.S9c4b5376a8165431] [V83.applyClauses.prepareClauses.wrapper.S9e645f32f46ece92] [V83.applyClauses.applyClauseOperations.wrapper.S5aa6052085649b97] [V83.activationTargets.checkBoundOperations.failNode.2]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -24655,8 +25005,8 @@
     {
       "id": "V83.bindClauses.bindOutcome.fail.8",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `clause.status === 'failed' && enabled && !canRecordFailure(entry, binding.isLegacyReplay)` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `clause.status === 'failed' && enabled && !canRecordFailure(entry, binding.isLegacyReplay)` です。",
       "expected": "結果は「ルール上不可能」です。診断コードは `clause-outcome-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/bindClauses.ts#bindOutcome (168)"
@@ -24664,7 +25014,12 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "binds the claimed search result, choice quantity and prerequisite rule shuffle [V83.bindClauses.bindOutcome.fail.8] [V83.bindClauses.bindOutcome.fail.10] [V83.bindClauses.bindOutcome.fail.12] [V83.bindClauses.bindOutcome.fail.14]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -24682,8 +25037,8 @@
     {
       "id": "V83.bindClauses.bindOutcome.fail.9",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `typeof result === 'object'` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `typeof result === 'object'` です。",
       "expected": "結果は「ルール上不可能」です。診断コードは `clause-choice-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/bindClauses.ts#bindOutcome (171)"
@@ -24691,14 +25046,19 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "checks recorded option choice shape, then the outcome the option enables [V83.bindClauses.bindOutcome.fail.6] [V83.bindClauses.bindOutcome.fail.9] [V83.bindClauses.bindOutcome.fail.11] [V83.bindClauses.bindOutcome.fail.15]"
+        }
+      ],
       "role": "origin"
     },
     {
       "id": "V83.bindClauses.bindOutcome.fail.10",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `result === 'quantity'` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `result === 'quantity'` です。",
       "expected": "結果は「ルール上不可能」です。診断コードは `clause-quantity-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/bindClauses.ts#bindOutcome (172)"
@@ -24706,14 +25066,19 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "binds the claimed search result, choice quantity and prerequisite rule shuffle [V83.bindClauses.bindOutcome.fail.8] [V83.bindClauses.bindOutcome.fail.10] [V83.bindClauses.bindOutcome.fail.12] [V83.bindClauses.bindOutcome.fail.14]"
+        }
+      ],
       "role": "origin"
     },
     {
       "id": "V83.bindClauses.bindOutcome.fail.11",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `result === 'choice'` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `result === 'choice'` です。",
       "expected": "結果は「ルール上不可能」です。診断コードは `clause-choice-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/bindClauses.ts#bindOutcome (173)"
@@ -24721,7 +25086,12 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "checks recorded option choice shape, then the outcome the option enables [V83.bindClauses.bindOutcome.fail.6] [V83.bindClauses.bindOutcome.fail.9] [V83.bindClauses.bindOutcome.fail.11] [V83.bindClauses.bindOutcome.fail.15]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -24791,8 +25161,8 @@
     {
       "id": "V83.bindClauses.bindOutcome.fail.12",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `count === 'outcome'` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `count === 'outcome'` です。",
       "expected": "結果は「ルール上不可能」です。診断コードは `clause-outcome-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/bindClauses.ts#bindOutcome (179)"
@@ -24800,14 +25170,19 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "binds the claimed search result, choice quantity and prerequisite rule shuffle [V83.bindClauses.bindOutcome.fail.8] [V83.bindClauses.bindOutcome.fail.10] [V83.bindClauses.bindOutcome.fail.12] [V83.bindClauses.bindOutcome.fail.14]"
+        }
+      ],
       "role": "origin"
     },
     {
       "id": "V83.bindClauses.bindOutcome.fail.13",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `count === 'quantity'` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `count === 'quantity'` です。",
       "expected": "結果は「ルール上不可能」です。診断コードは `clause-quantity-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/bindClauses.ts#bindOutcome (180)"
@@ -24815,14 +25190,19 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "checks recorded mandatory clauses, their order and their outcomes [V83.bindClauses.checkCompleteness.failNode.1] [V83.bindClauses.checkCompleteness.wrapper.S9b4546b52f048fc9] [V83.bindClauses.bindOutcome.fail.2] [V83.bindClauses.bindOutcome.fail.3] [V83.bindClauses.bindOutcome.fail.4] [V83.bindClauses.bindOutcome.fail.7] [V83.bindClauses.bindOutcome.fail.13] [V83.bindClauses.bindOutcome.wrapper.S4d548be1d3ee2281] [V83.applyClauses.checkClause.failNode.1] [V83.applyClauses.checkClause.failNode.4] [V83.applyClauses.checkClause.wrapper.S8956484736ef5ce8] [V83.applyClauses.checkOpenActivation.wrapper.S9c4b5376a8165431] [V83.applyClauses.prepareClauses.wrapper.S9e645f32f46ece92] [V83.applyClauses.applyClauseOperations.wrapper.S5aa6052085649b97] [V83.activationTargets.checkBoundOperations.failNode.2]"
+        }
+      ],
       "role": "origin"
     },
     {
       "id": "V83.bindClauses.bindOutcome.fail.14",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `count === 'choice'` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `count === 'choice'` です。",
       "expected": "結果は「ルール上不可能」です。診断コードは `clause-choice-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/bindClauses.ts#bindOutcome (181)"
@@ -24830,14 +25210,19 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "binds the claimed search result, choice quantity and prerequisite rule shuffle [V83.bindClauses.bindOutcome.fail.8] [V83.bindClauses.bindOutcome.fail.10] [V83.bindClauses.bindOutcome.fail.12] [V83.bindClauses.bindOutcome.fail.14]"
+        }
+      ],
       "role": "origin"
     },
     {
       "id": "V83.bindClauses.bindOutcome.fail.15",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `count` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `count` です。",
       "expected": "結果は「ルール上不可能」です。診断コードは `clause-operation-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/bindClauses.ts#bindOutcome (182)"
@@ -24845,20 +25230,33 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "checks recorded option choice shape, then the outcome the option enables [V83.bindClauses.bindOutcome.fail.6] [V83.bindClauses.bindOutcome.fail.9] [V83.bindClauses.bindOutcome.fail.11] [V83.bindClauses.bindOutcome.fail.15]"
+        }
+      ],
       "role": "origin"
     },
     {
       "id": "V83.bindClauses.checkCompleteness.wrapper.S9b4546b52f048fc9",
       "kind": "verdict",
-      "scope": "unclassified",
+      "scope": "in",
       "reason": "関数内または呼び出し先で生成・選択する判定を追跡します。",
       "locations": [
         "src/core/history/bindClauses.ts#checkCompleteness (190)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "test/rulesLedger/verdictKinds.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "checks recorded mandatory clauses, their order and their outcomes [V83.bindClauses.checkCompleteness.failNode.1] [V83.bindClauses.checkCompleteness.wrapper.S9b4546b52f048fc9] [V83.bindClauses.bindOutcome.fail.2] [V83.bindClauses.bindOutcome.fail.3] [V83.bindClauses.bindOutcome.fail.4] [V83.bindClauses.bindOutcome.fail.7] [V83.bindClauses.bindOutcome.fail.13] [V83.bindClauses.bindOutcome.wrapper.S4d548be1d3ee2281] [V83.applyClauses.checkClause.failNode.1] [V83.applyClauses.checkClause.failNode.4] [V83.applyClauses.checkClause.wrapper.S8956484736ef5ce8] [V83.applyClauses.checkOpenActivation.wrapper.S9c4b5376a8165431] [V83.applyClauses.prepareClauses.wrapper.S9e645f32f46ece92] [V83.applyClauses.applyClauseOperations.wrapper.S5aa6052085649b97] [V83.activationTargets.checkBoundOperations.failNode.2]"
+        }
+      ],
+      "role": "origin",
+      "expected": "この検査を通過します。後段の検査を通った場合に記録できます。"
     },
     {
       "id": "V83.bindClauses.checkCompleteness.call.Sc8d938284e0b6ffe",
@@ -24888,8 +25286,8 @@
     {
       "id": "V83.bindClauses.checkCompleteness.failNode.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `missing` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `missing` です。",
       "expected": "結果は「ルール上不可能」です。診断コードは `clause-missing` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/bindClauses.ts#checkCompleteness (194)"
@@ -24897,7 +25295,12 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "checks recorded mandatory clauses, their order and their outcomes [V83.bindClauses.checkCompleteness.failNode.1] [V83.bindClauses.checkCompleteness.wrapper.S9b4546b52f048fc9] [V83.bindClauses.bindOutcome.fail.2] [V83.bindClauses.bindOutcome.fail.3] [V83.bindClauses.bindOutcome.fail.4] [V83.bindClauses.bindOutcome.fail.7] [V83.bindClauses.bindOutcome.fail.13] [V83.bindClauses.bindOutcome.wrapper.S4d548be1d3ee2281] [V83.applyClauses.checkClause.failNode.1] [V83.applyClauses.checkClause.failNode.4] [V83.applyClauses.checkClause.wrapper.S8956484736ef5ce8] [V83.applyClauses.checkOpenActivation.wrapper.S9c4b5376a8165431] [V83.applyClauses.prepareClauses.wrapper.S9e645f32f46ece92] [V83.applyClauses.applyClauseOperations.wrapper.S5aa6052085649b97] [V83.activationTargets.checkBoundOperations.failNode.2]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -24951,8 +25354,8 @@
     {
       "id": "V83.bindClauses.judgeBinding.object.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `binding.handMethod` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `binding.handMethod` です。",
       "expected": "結果は「情報不足（手札発動の方法）」です。後段が受け取った診断の扱いに従います。拒否の経路は確定せず、試算・再判定の判定は当時の記録に上書きしません。",
       "locations": [
         "src/core/history/bindClauses.ts#judgeBinding (210)"
@@ -24960,7 +25363,12 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "records an ambiguous Trap hand activation and preserves the pinned replay behavior [V83.bindClauses.judgeBinding.object.1]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -25063,14 +25471,30 @@
     {
       "id": "V83.bindClauses.isActivation.decider.S8da04bfb169fe838",
       "kind": "verdict",
-      "scope": "unclassified",
+      "scope": "in",
       "reason": "判定の種類または判定を返す条件を選ぶ定義です。",
       "locations": [
         "src/core/history/bindClauses.ts#isActivation (222)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "decider"
+      "sources": [
+        "test/rulesLedger/historyBindingAudit.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "preserves the evaluator 4 activation bypass and checks the same condition in evaluator 5 [V83.activationConditions.judgeActivationConditions.wrapper.Sfb1fee4a64b268e1] [V83.bindClauses.isActivation.decider.S8da04bfb169fe838]"
+        },
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "records unconfirmed current trigger timing without claiming activation was verified [V83.bindClauses.isActivation.decider.S8da04bfb169fe838]"
+        },
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "records current auxiliary and premise conditions as unverified at activation [V83.bindClauses.isActivation.decider.S8da04bfb169fe838]"
+        }
+      ],
+      "role": "decider",
+      "expected": "発動の条件を評価しない評価器 4 の再生、または評価器 7 で誘発の時点や補助定義・前提の条件を確かめられない場合は、「自動判定未対応」（`activation-not-evaluated`）を発動の判定として記録します。評価器 5 では同じ本体条件の再生で、不成立を検出します。"
     },
     {
       "id": "V83.bindClauses.hasTargets.decider.Sbfc9a27cc751363f",
@@ -25293,16 +25717,26 @@
     {
       "id": "V83.bindClauses.judgeBinding.object.2",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `entry.capability === 'unsupported' || (clause.status === 'failed' && entry.action.kind !== 'checkPresence')` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `entry.capability === 'unsupported' || (clause.status === 'failed' && entry.action.kind !== 'checkPresence')` です。",
       "expected": "結果は「自動判定未対応」です。ほかの照合を通った場合に記録できます。この生成箇所の判定範囲を越えて合法性を保証しません。",
       "locations": [
         "src/core/history/bindClauses.ts#judgeBinding (241)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=7121&request_locale=ja"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "records manual resolution with binding-unsupported as a judgment [V83.bindClauses.judgeBinding.object.2]"
+        },
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "records a supported destruction that fails because the target left the field [V83.bindClauses.judgeBinding.object.2]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -25326,14 +25760,22 @@
     {
       "id": "V83.bindFieldEntries.bindFieldEntries.wrapper.S4eed5ae8ede207c2",
       "kind": "verdict",
-      "scope": "unclassified",
+      "scope": "in",
       "reason": "関数内または呼び出し先で生成・選択する判定を追跡します。",
       "locations": [
         "src/core/history/bindFieldEntries.ts#bindFieldEntries (17)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "test/rulesLedger/verdictKinds.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "keeps prepared field entry pins in replay and refuses missing or contradictory pins [V83.bindFieldEntries.bindFieldEntries.failNode.1] [V83.bindFieldEntries.bindFieldEntries.failNode.2] [V83.bindFieldEntries.finishFieldEntries.failNode.1] [V83.bindFieldEntries.finishFieldEntries.wrapper.Sb40a5a01ed90376a] [V83.bindFieldEntries.bindFieldEntries.wrapper.S4eed5ae8ede207c2] [V83.bindClauses.bindOutcome.fail.1] [V83.bindClauses.bindOutcome.wrapper.S4d548be1d3ee2281] [V83.bindFieldEntries.checkRestrictionSource.wrapper.S1f4939f391926630] [V83.bindFieldEntries.checkRestrictionSource.failNode.1]"
+        }
+      ],
+      "role": "origin",
+      "expected": "この検査を通過し、他の検査も通れば記録できます。"
     },
     {
       "id": "V83.bindFieldEntries.versions.decider.Se901e97a72d7cd9d",
@@ -25386,8 +25828,8 @@
     {
       "id": "V83.bindFieldEntries.bindFieldEntries.failNode.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `!effect` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `!effect` です。",
       "expected": "結果は「情報不足」です。診断コードは `definition-missing` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/bindFieldEntries.ts#bindFieldEntries (33)"
@@ -25395,7 +25837,12 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "keeps prepared field entry pins in replay and refuses missing or contradictory pins [V83.bindFieldEntries.bindFieldEntries.failNode.1] [V83.bindFieldEntries.bindFieldEntries.failNode.2] [V83.bindFieldEntries.finishFieldEntries.failNode.1] [V83.bindFieldEntries.finishFieldEntries.wrapper.Sb40a5a01ed90376a] [V83.bindFieldEntries.bindFieldEntries.wrapper.S4eed5ae8ede207c2] [V83.bindClauses.bindOutcome.fail.1] [V83.bindClauses.bindOutcome.wrapper.S4d548be1d3ee2281] [V83.bindFieldEntries.checkRestrictionSource.wrapper.S1f4939f391926630] [V83.bindFieldEntries.checkRestrictionSource.failNode.1]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -25463,8 +25910,8 @@
     {
       "id": "V83.bindFieldEntries.bindFieldEntries.failNode.2",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `effects.some(effect => !effect)` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `effects.some(effect => !effect)` です。",
       "expected": "結果は「情報不足」です。診断コードは `definition-missing` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/bindFieldEntries.ts#bindFieldEntries (53)"
@@ -25472,7 +25919,12 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "keeps prepared field entry pins in replay and refuses missing or contradictory pins [V83.bindFieldEntries.bindFieldEntries.failNode.1] [V83.bindFieldEntries.bindFieldEntries.failNode.2] [V83.bindFieldEntries.finishFieldEntries.failNode.1] [V83.bindFieldEntries.finishFieldEntries.wrapper.Sb40a5a01ed90376a] [V83.bindFieldEntries.bindFieldEntries.wrapper.S4eed5ae8ede207c2] [V83.bindClauses.bindOutcome.fail.1] [V83.bindClauses.bindOutcome.wrapper.S4d548be1d3ee2281] [V83.bindFieldEntries.checkRestrictionSource.wrapper.S1f4939f391926630] [V83.bindFieldEntries.checkRestrictionSource.failNode.1]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -25552,14 +26004,22 @@
     {
       "id": "V83.bindFieldEntries.finishFieldEntries.wrapper.Sb40a5a01ed90376a",
       "kind": "verdict",
-      "scope": "unclassified",
+      "scope": "in",
       "reason": "関数内または呼び出し先で生成・選択する判定を追跡します。",
       "locations": [
         "src/core/history/bindFieldEntries.ts#finishFieldEntries (75)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "test/rulesLedger/verdictKinds.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "keeps prepared field entry pins in replay and refuses missing or contradictory pins [V83.bindFieldEntries.bindFieldEntries.failNode.1] [V83.bindFieldEntries.bindFieldEntries.failNode.2] [V83.bindFieldEntries.finishFieldEntries.failNode.1] [V83.bindFieldEntries.finishFieldEntries.wrapper.Sb40a5a01ed90376a] [V83.bindFieldEntries.bindFieldEntries.wrapper.S4eed5ae8ede207c2] [V83.bindClauses.bindOutcome.fail.1] [V83.bindClauses.bindOutcome.wrapper.S4d548be1d3ee2281] [V83.bindFieldEntries.checkRestrictionSource.wrapper.S1f4939f391926630] [V83.bindFieldEntries.checkRestrictionSource.failNode.1]"
+        }
+      ],
+      "role": "origin",
+      "expected": "この検査を通過します。後段の検査を通った場合に記録できます。"
     },
     {
       "id": "V83.bindFieldEntries.finishFieldEntries.checkFieldEntries.S088ffc99b0267509",
@@ -25636,8 +26096,8 @@
     {
       "id": "V83.bindFieldEntries.finishFieldEntries.failNode.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「不正な入力」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `!matchesRecord(node.fieldEntryOccurrences, checked.fieldEntryOccurrences) || !matchesRecord(node.fieldEntryDefinitions, checked.fieldEntryDefinitions)` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `!matchesRecord(node.fieldEntryOccurrences, checked.fieldEntryOccurrences) || !matchesRecord(node.fieldEntryDefinitions, checked.fieldEntryDefinitions)` です。",
       "expected": "結果は「ルール上不可能」です。診断コードは `definition-pin-mismatch` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/bindFieldEntries.ts#finishFieldEntries (86)"
@@ -25645,20 +26105,33 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "keeps prepared field entry pins in replay and refuses missing or contradictory pins [V83.bindFieldEntries.bindFieldEntries.failNode.1] [V83.bindFieldEntries.bindFieldEntries.failNode.2] [V83.bindFieldEntries.finishFieldEntries.failNode.1] [V83.bindFieldEntries.finishFieldEntries.wrapper.Sb40a5a01ed90376a] [V83.bindFieldEntries.bindFieldEntries.wrapper.S4eed5ae8ede207c2] [V83.bindClauses.bindOutcome.fail.1] [V83.bindClauses.bindOutcome.wrapper.S4d548be1d3ee2281] [V83.bindFieldEntries.checkRestrictionSource.wrapper.S1f4939f391926630] [V83.bindFieldEntries.checkRestrictionSource.failNode.1]"
+        }
+      ],
       "role": "origin"
     },
     {
       "id": "V83.bindFieldEntries.checkRestrictionSource.wrapper.S1f4939f391926630",
       "kind": "verdict",
-      "scope": "unclassified",
+      "scope": "in",
       "reason": "関数内または呼び出し先で生成・選択する判定を追跡します。",
       "locations": [
         "src/core/history/bindFieldEntries.ts#checkRestrictionSource (92)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "test/rulesLedger/verdictKinds.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "keeps prepared field entry pins in replay and refuses missing or contradictory pins [V83.bindFieldEntries.bindFieldEntries.failNode.1] [V83.bindFieldEntries.bindFieldEntries.failNode.2] [V83.bindFieldEntries.finishFieldEntries.failNode.1] [V83.bindFieldEntries.finishFieldEntries.wrapper.Sb40a5a01ed90376a] [V83.bindFieldEntries.bindFieldEntries.wrapper.S4eed5ae8ede207c2] [V83.bindClauses.bindOutcome.fail.1] [V83.bindClauses.bindOutcome.wrapper.S4d548be1d3ee2281] [V83.bindFieldEntries.checkRestrictionSource.wrapper.S1f4939f391926630] [V83.bindFieldEntries.checkRestrictionSource.failNode.1]"
+        }
+      ],
+      "role": "origin",
+      "expected": "この検査を通過し、他の検査も通れば記録できます。"
     },
     {
       "id": "V83.bindFieldEntries.identity.decider.S40d33ed93b13724a",
@@ -25712,8 +26185,8 @@
     {
       "id": "V83.bindFieldEntries.checkRestrictionSource.failNode.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `ref && identity?.kind === 'known' && ref.konamiId !== identity.konamiId` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `ref && identity?.kind === 'known' && ref.konamiId !== identity.konamiId` です。",
       "expected": "結果は「ルール上不可能」です。診断コードは `source-mismatch` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/bindFieldEntries.ts#checkRestrictionSource (102)"
@@ -25721,7 +26194,12 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "keeps prepared field entry pins in replay and refuses missing or contradictory pins [V83.bindFieldEntries.bindFieldEntries.failNode.1] [V83.bindFieldEntries.bindFieldEntries.failNode.2] [V83.bindFieldEntries.finishFieldEntries.failNode.1] [V83.bindFieldEntries.finishFieldEntries.wrapper.Sb40a5a01ed90376a] [V83.bindFieldEntries.bindFieldEntries.wrapper.S4eed5ae8ede207c2] [V83.bindClauses.bindOutcome.fail.1] [V83.bindClauses.bindOutcome.wrapper.S4d548be1d3ee2281] [V83.bindFieldEntries.checkRestrictionSource.wrapper.S1f4939f391926630] [V83.bindFieldEntries.checkRestrictionSource.failNode.1]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -26106,8 +26584,8 @@
     {
       "id": "V83.bindingReferences.checkBindingReferences.failNode.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `'kind' in trigger.effect && trigger.effect.kind === 'playerDescribed'` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `'kind' in trigger.effect && trigger.effect.kind === 'playerDescribed'` です。",
       "expected": "結果は「ルール上不可能」です。診断コードは `trigger-order-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/bindingReferences.ts#checkBindingReferences (104)"
@@ -26120,7 +26598,12 @@
         "test/rulesLedger/ruleSnapshot.json#B19",
         "test/rulesLedger/ruleSnapshot.json#B20"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "rejects a player-described effect in trigger order at both input boundaries [V83.bindingReferences.checkBindingReferences.failNode.1]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -26163,8 +26646,8 @@
     {
       "id": "V83.bindingReferences.checkBindingReferences.failNode.2",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「不正な入力」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `references.some(({ ref: other }) => ref.konamiId === other.konamiId && ref.effectKey === other.effectKey && ref.domain === other.domain && (ref.revision !== other.revision || ref.printedLabel !== other.printedLabel))` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `references.some(({ ref: other }) => ref.konamiId === other.konamiId && ref.effectKey === other.effectKey && ref.domain === other.domain && (ref.revision !== other.revision || ref.printedLabel !== other.printedLabel))` です。",
       "expected": "結果は「ルール上不可能」です。診断コードは `definition-pin-mismatch` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/bindingReferences.ts#checkBindingReferences (115)"
@@ -26172,7 +26655,12 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "distinguishes a conflicting pin from an unavailable definition [V83.bindingReferences.checkBindingReferences.failNode.2] [V83.bindingReferences.checkBindingReferences.object.1] [V83.applyClauses.applyClauses.object.1]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -26230,8 +26718,8 @@
     {
       "id": "V83.bindingReferences.checkBindingReferences.object.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `missing` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `missing` です。",
       "expected": "結果は「情報不足」です。後段が受け取った診断の扱いに従います。拒否の経路は確定せず、試算・再判定の判定は当時の記録に上書きしません。",
       "locations": [
         "src/core/history/bindingReferences.ts#checkBindingReferences (121)"
@@ -26239,7 +26727,12 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyBindingAudit.test.ts",
+          "title": "distinguishes a conflicting pin from an unavailable definition [V83.bindingReferences.checkBindingReferences.failNode.2] [V83.bindingReferences.checkBindingReferences.object.1] [V83.applyClauses.applyClauses.object.1]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -30131,14 +30624,22 @@
     {
       "id": "V83.evaluateConditions.combine.expression.S8d37cd5d899ea827",
       "kind": "verdict",
-      "scope": "unclassified",
+      "scope": "in",
       "reason": "診断または判定を組み立てる式です。",
       "locations": [
         "src/core/history/evaluateConditions.ts#combine (28)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "test/rulesLedger/verdictKinds.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "separates false and unknown for all and any [V83.evaluateConditions.combine.expression.S5f3bc3a0bbc11662] [V83.evaluateConditions.combine.expression.S8d37cd5d899ea827] [V83.evaluateConditions.combine.object.Se9600797fda28be1]"
+        }
+      ],
+      "role": "origin",
+      "expected": "条件式の判定を発動の可否に使います。"
     },
     {
       "id": "V83.evaluateConditions.unknown.decider.Sac90f071a79b12e0",
@@ -30205,26 +30706,42 @@
     {
       "id": "V83.evaluateConditions.combine.expression.S5f3bc3a0bbc11662",
       "kind": "verdict",
-      "scope": "unclassified",
+      "scope": "in",
       "reason": "診断または判定を組み立てる式です。",
       "locations": [
         "src/core/history/evaluateConditions.ts#combine (32)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "test/rulesLedger/verdictKinds.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "separates false and unknown for all and any [V83.evaluateConditions.combine.expression.S5f3bc3a0bbc11662] [V83.evaluateConditions.combine.expression.S8d37cd5d899ea827] [V83.evaluateConditions.combine.object.Se9600797fda28be1]"
+        }
+      ],
+      "role": "origin",
+      "expected": "条件式の判定を発動の可否に使います。"
     },
     {
       "id": "V83.evaluateConditions.combine.object.Se9600797fda28be1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "生成式は combine 内の object です。単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "生成式は combine 内の object です。",
       "locations": [
         "src/core/history/evaluateConditions.ts#combine (32)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "test/rulesLedger/verdictKinds.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "separates false and unknown for all and any [V83.evaluateConditions.combine.expression.S5f3bc3a0bbc11662] [V83.evaluateConditions.combine.expression.S8d37cd5d899ea827] [V83.evaluateConditions.combine.object.Se9600797fda28be1]"
+        }
+      ],
+      "role": "origin",
+      "expected": "条件式の判定を発動の可否に使います。"
     },
     {
       "id": "V83.evaluateConditions.mustFlipSource.decider.Sde3245488d7a4f21",
@@ -30426,14 +30943,22 @@
     {
       "id": "V83.evaluateConditions.evaluateException.combine.Sd8e586cc68e79d2f",
       "kind": "verdict",
-      "scope": "unclassified",
+      "scope": "in",
       "reason": "判定を生成する関数または選択条件に使う関数の呼び出しです。",
       "locations": [
         "src/core/history/evaluateConditions.ts#evaluateException (66)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "test/rulesLedger/verdictKinds.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "requires a face-up monster source unless applicable card text permits the face-down source [V83.evaluateConditions.checkMonsterSourceFace.object.Sc5234ebac1fe2175] [V83.evaluateConditions.evaluateException.object.S1a190158bbe680bc] [V83.evaluateConditions.evaluateException.combine.Sd8e586cc68e79d2f] [V83.evaluateConditions.evaluateException.combine.S8bf5efc4883ae6a6] [V83.evaluateConditions.checkMonsterSourceFace.combine.S7e399d6150bfd063] [V83.evaluateConditions.checkMonsterSourceFace.combine.Sdd37c6fbe2c3d714] [V83.activationConditions.checkActivationConditions.object.1] [V83.activationConditions.judgeActivationConditions.object.1]"
+        }
+      ],
+      "role": "origin",
+      "expected": "裏側発動を許可する選択肢が成立したときだけ適用し、適用に必要な未確認の条件を判定に残します。"
     },
     {
       "id": "V83.evaluateConditions.evaluateException.call.S6304fef5e012b85f",
@@ -30451,14 +30976,22 @@
     {
       "id": "V83.evaluateConditions.evaluateException.combine.S8bf5efc4883ae6a6",
       "kind": "verdict",
-      "scope": "unclassified",
+      "scope": "in",
       "reason": "判定を生成する関数または選択条件に使う関数の呼び出しです。",
       "locations": [
         "src/core/history/evaluateConditions.ts#evaluateException (68)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "test/rulesLedger/verdictKinds.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "requires a face-up monster source unless applicable card text permits the face-down source [V83.evaluateConditions.checkMonsterSourceFace.object.Sc5234ebac1fe2175] [V83.evaluateConditions.evaluateException.object.S1a190158bbe680bc] [V83.evaluateConditions.evaluateException.combine.Sd8e586cc68e79d2f] [V83.evaluateConditions.evaluateException.combine.S8bf5efc4883ae6a6] [V83.evaluateConditions.checkMonsterSourceFace.combine.S7e399d6150bfd063] [V83.evaluateConditions.checkMonsterSourceFace.combine.Sdd37c6fbe2c3d714] [V83.activationConditions.checkActivationConditions.object.1] [V83.activationConditions.judgeActivationConditions.object.1]"
+        }
+      ],
+      "role": "origin",
+      "expected": "裏側発動を許可する選択肢が成立したときだけ適用し、適用に必要な未確認の条件を判定に残します。"
     },
     {
       "id": "V83.evaluateConditions.evaluateException.evaluate.S96a471666640fa10",
@@ -30489,26 +31022,42 @@
     {
       "id": "V83.evaluateConditions.evaluateException.object.S1a190158bbe680bc",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "生成式は evaluateException 内の object です。単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "生成式は evaluateException 内の object です。",
       "locations": [
         "src/core/history/evaluateConditions.ts#evaluateException (74)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "test/rulesLedger/verdictKinds.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "requires a face-up monster source unless applicable card text permits the face-down source [V83.evaluateConditions.checkMonsterSourceFace.object.Sc5234ebac1fe2175] [V83.evaluateConditions.evaluateException.object.S1a190158bbe680bc] [V83.evaluateConditions.evaluateException.combine.Sd8e586cc68e79d2f] [V83.evaluateConditions.evaluateException.combine.S8bf5efc4883ae6a6] [V83.evaluateConditions.checkMonsterSourceFace.combine.S7e399d6150bfd063] [V83.evaluateConditions.checkMonsterSourceFace.combine.Sdd37c6fbe2c3d714] [V83.activationConditions.checkActivationConditions.object.1] [V83.activationConditions.judgeActivationConditions.object.1]"
+        }
+      ],
+      "role": "origin",
+      "expected": "裏側発動を許可する選択肢が成立したときだけ適用し、適用に必要な未確認の条件を判定に残します。"
     },
     {
       "id": "V83.evaluateConditions.checkMonsterSourceFace.combine.Sdd37c6fbe2c3d714",
       "kind": "verdict",
-      "scope": "unclassified",
+      "scope": "in",
       "reason": "判定を生成する関数または選択条件に使う関数の呼び出しです。",
       "locations": [
         "src/core/history/evaluateConditions.ts#checkMonsterSourceFace (76)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "test/rulesLedger/verdictKinds.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "requires a face-up monster source unless applicable card text permits the face-down source [V83.evaluateConditions.checkMonsterSourceFace.object.Sc5234ebac1fe2175] [V83.evaluateConditions.evaluateException.object.S1a190158bbe680bc] [V83.evaluateConditions.evaluateException.combine.Sd8e586cc68e79d2f] [V83.evaluateConditions.evaluateException.combine.S8bf5efc4883ae6a6] [V83.evaluateConditions.checkMonsterSourceFace.combine.S7e399d6150bfd063] [V83.evaluateConditions.checkMonsterSourceFace.combine.Sdd37c6fbe2c3d714] [V83.activationConditions.checkActivationConditions.object.1] [V83.activationConditions.judgeActivationConditions.object.1]"
+        }
+      ],
+      "role": "origin",
+      "expected": "裏側発動を許可する選択肢が成立したときだけ適用し、適用に必要な未確認の条件を判定に残します。"
     },
     {
       "id": "V83.evaluateConditions.checkMonsterSourceFace.call.S9546e1f53b959c3a",
@@ -30526,14 +31075,26 @@
     {
       "id": "V83.evaluateConditions.checkMonsterSourceFace.combine.S7e399d6150bfd063",
       "kind": "verdict",
-      "scope": "unclassified",
+      "scope": "in",
       "reason": "判定を生成する関数または選択条件に使う関数の呼び出しです。",
       "locations": [
         "src/core/history/evaluateConditions.ts#checkMonsterSourceFace (77)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "test/rulesLedger/verdictKinds.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "requires a face-up monster source unless applicable card text permits the face-down source [V83.evaluateConditions.checkMonsterSourceFace.object.Sc5234ebac1fe2175] [V83.evaluateConditions.evaluateException.object.S1a190158bbe680bc] [V83.evaluateConditions.evaluateException.combine.Sd8e586cc68e79d2f] [V83.evaluateConditions.evaluateException.combine.S8bf5efc4883ae6a6] [V83.evaluateConditions.checkMonsterSourceFace.combine.S7e399d6150bfd063] [V83.evaluateConditions.checkMonsterSourceFace.combine.Sdd37c6fbe2c3d714] [V83.activationConditions.checkActivationConditions.object.1] [V83.activationConditions.judgeActivationConditions.object.1]"
+        },
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "preserves an independent requirement after face-down permission is established [V83.evaluateConditions.checkMonsterSourceFace.combine.S7e399d6150bfd063]"
+        }
+      ],
+      "role": "origin",
+      "expected": "裏側発動を許可する選択肢が成立したときだけ適用し、適用に必要な未確認の条件を判定に残します。"
     },
     {
       "id": "V83.evaluateConditions.checkMonsterSourceFace.call.S090a8eddf6cd81e9",
@@ -30586,14 +31147,22 @@
     {
       "id": "V83.evaluateConditions.checkMonsterSourceFace.object.Sc5234ebac1fe2175",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "生成式は checkMonsterSourceFace 内の object です。単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "生成式は checkMonsterSourceFace 内の object です。",
       "locations": [
         "src/core/history/evaluateConditions.ts#checkMonsterSourceFace (81)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "test/rulesLedger/verdictKinds.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "requires a face-up monster source unless applicable card text permits the face-down source [V83.evaluateConditions.checkMonsterSourceFace.object.Sc5234ebac1fe2175] [V83.evaluateConditions.evaluateException.object.S1a190158bbe680bc] [V83.evaluateConditions.evaluateException.combine.Sd8e586cc68e79d2f] [V83.evaluateConditions.evaluateException.combine.S8bf5efc4883ae6a6] [V83.evaluateConditions.checkMonsterSourceFace.combine.S7e399d6150bfd063] [V83.evaluateConditions.checkMonsterSourceFace.combine.Sdd37c6fbe2c3d714] [V83.activationConditions.checkActivationConditions.object.1] [V83.activationConditions.judgeActivationConditions.object.1]"
+        }
+      ],
+      "role": "origin",
+      "expected": "裏側の発動元について例外が成立しない場合は発動を確定できません。"
     },
     {
       "id": "V83.evaluateConditions.findHiddenZone.decider.S2dd07829c06fcb83",
@@ -30709,8 +31278,8 @@
     {
       "id": "V83.evaluateConditions.evaluateDeck.object.S0c673333c28854b2",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode・下書き・応答照会での発動条件の評価 です。生成条件は selector.zones.length !== 1 || selector.side === 'either' || selector.konamiIds?.length !== 1 || selector.relation || selector.face || selector.attributes || selector.excludedKonamiIds || selector.forEffectNegation です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode・下書き・応答照会での発動条件の評価 です。生成条件は selector.zones.length !== 1 || selector.side === 'either' || selector.konamiIds?.length !== 1 || selector.relation || selector.face || selector.attributes || selector.excludedKonamiIds || selector.forEffectNegation です。",
       "expected": "activation-not-evaluated を扱います。条件の照合で「自動判定未対応」に合流します。",
       "locations": [
         "src/core/history/evaluateConditions.ts#evaluateDeck (103)"
@@ -30718,20 +31287,33 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "checks exact deck presence and separates missing facts from unsupported selector shapes [V83.evaluateConditions.evaluateDeck.object.S0c673333c28854b2] [V83.evaluateConditions.evaluateDeck.object.Sce30986b7f0d8f39] [V83.evaluateConditions.evaluateDeck.expression.S4922bfc47030a152] [V83.evaluateConditions.evaluateDeck.object.Sd090ecf60d5cd501] [V83.evaluateConditions.evaluateDeck.object.S15c7cef084b49a13] [V83.evaluateConditions.evaluateConditions.combine.S8991b3c69d70ca46] [V83.activationConditions.checkActivationConditions.object.3] [V83.activationConditions.judgeActivationConditions.expression.S18fab83eac9ef08d]"
+        }
+      ],
       "role": "origin"
     },
     {
       "id": "V83.evaluateConditions.evaluateDeck.object.Sce30986b7f0d8f39",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "生成式は evaluateDeck 内の object です。単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "生成式は evaluateDeck 内の object です。",
       "locations": [
         "src/core/history/evaluateConditions.ts#evaluateDeck (106)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "test/rulesLedger/verdictKinds.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "checks exact deck presence and separates missing facts from unsupported selector shapes [V83.evaluateConditions.evaluateDeck.object.S0c673333c28854b2] [V83.evaluateConditions.evaluateDeck.object.Sce30986b7f0d8f39] [V83.evaluateConditions.evaluateDeck.expression.S4922bfc47030a152] [V83.evaluateConditions.evaluateDeck.object.Sd090ecf60d5cd501] [V83.evaluateConditions.evaluateDeck.object.S15c7cef084b49a13] [V83.evaluateConditions.evaluateConditions.combine.S8991b3c69d70ca46] [V83.activationConditions.checkActivationConditions.object.3] [V83.activationConditions.judgeActivationConditions.expression.S18fab83eac9ef08d]"
+        }
+      ],
+      "role": "origin",
+      "expected": "条件の成否は確定しません。試算だけでは記録せず、他の検査が成立すれば未確認の判定を付けて記録します。"
     },
     {
       "id": "V83.evaluateConditions.other.decider.Se31994e5443aeb74",
@@ -30772,38 +31354,62 @@
     {
       "id": "V83.evaluateConditions.evaluateDeck.object.S15c7cef084b49a13",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "生成式は evaluateDeck 内の object です。単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "生成式は evaluateDeck 内の object です。",
       "locations": [
         "src/core/history/evaluateConditions.ts#evaluateDeck (112)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "test/rulesLedger/verdictKinds.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "checks exact deck presence and separates missing facts from unsupported selector shapes [V83.evaluateConditions.evaluateDeck.object.S0c673333c28854b2] [V83.evaluateConditions.evaluateDeck.object.Sce30986b7f0d8f39] [V83.evaluateConditions.evaluateDeck.expression.S4922bfc47030a152] [V83.evaluateConditions.evaluateDeck.object.Sd090ecf60d5cd501] [V83.evaluateConditions.evaluateDeck.object.S15c7cef084b49a13] [V83.evaluateConditions.evaluateConditions.combine.S8991b3c69d70ca46] [V83.activationConditions.checkActivationConditions.object.3] [V83.activationConditions.judgeActivationConditions.expression.S18fab83eac9ef08d]"
+        }
+      ],
+      "role": "origin",
+      "expected": "条件の成否は確定しません。試算だけでは記録せず、他の検査が成立すれば未確認の判定を付けて記録します。"
     },
     {
       "id": "V83.evaluateConditions.evaluateDeck.expression.S4922bfc47030a152",
       "kind": "verdict",
-      "scope": "unclassified",
+      "scope": "in",
       "reason": "診断または判定を組み立てる式です。",
       "locations": [
         "src/core/history/evaluateConditions.ts#evaluateDeck (115)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "test/rulesLedger/verdictKinds.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "checks exact deck presence and separates missing facts from unsupported selector shapes [V83.evaluateConditions.evaluateDeck.object.S0c673333c28854b2] [V83.evaluateConditions.evaluateDeck.object.Sce30986b7f0d8f39] [V83.evaluateConditions.evaluateDeck.expression.S4922bfc47030a152] [V83.evaluateConditions.evaluateDeck.object.Sd090ecf60d5cd501] [V83.evaluateConditions.evaluateDeck.object.S15c7cef084b49a13] [V83.evaluateConditions.evaluateConditions.combine.S8991b3c69d70ca46] [V83.activationConditions.checkActivationConditions.object.3] [V83.activationConditions.judgeActivationConditions.expression.S18fab83eac9ef08d]"
+        }
+      ],
+      "role": "origin",
+      "expected": "デッキにカードがある場合とない場合を区別して、条件が成立すれば記録できます。"
     },
     {
       "id": "V83.evaluateConditions.evaluateDeck.object.Sd090ecf60d5cd501",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "生成式は evaluateDeck 内の object です。単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "生成式は evaluateDeck 内の object です。",
       "locations": [
         "src/core/history/evaluateConditions.ts#evaluateDeck (115)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "test/rulesLedger/verdictKinds.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "checks exact deck presence and separates missing facts from unsupported selector shapes [V83.evaluateConditions.evaluateDeck.object.S0c673333c28854b2] [V83.evaluateConditions.evaluateDeck.object.Sce30986b7f0d8f39] [V83.evaluateConditions.evaluateDeck.expression.S4922bfc47030a152] [V83.evaluateConditions.evaluateDeck.object.Sd090ecf60d5cd501] [V83.evaluateConditions.evaluateDeck.object.S15c7cef084b49a13] [V83.evaluateConditions.evaluateConditions.combine.S8991b3c69d70ca46] [V83.activationConditions.checkActivationConditions.object.3] [V83.activationConditions.judgeActivationConditions.expression.S18fab83eac9ef08d]"
+        }
+      ],
+      "role": "origin",
+      "expected": "デッキにカードがある場合とない場合を区別して、条件が成立すれば記録できます。"
     },
     {
       "id": "V83.evaluateConditions.evaluateConditions.wrapper.S196098b7462b2e82",
@@ -31008,14 +31614,27 @@
     {
       "id": "V83.evaluateConditions.evaluate.object.Sbed97a3c40ac829c",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "生成式は evaluate 内の object です。単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "生成式は evaluate 内の object です。",
       "locations": [
         "src/core/history/evaluateConditions.ts#evaluate (146)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "test/rulesLedger/verdictKinds.md",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24148&request_locale=ja"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "uses the acting player for a no-cards condition [V83.evaluateConditions.evaluate.object.Sbed97a3c40ac829c]"
+        },
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "excludes a still-placed card pending chain-close disposal from a no-cards condition [V83.evaluateConditions.evaluate.object.Sbed97a3c40ac829c]"
+        }
+      ],
+      "role": "origin",
+      "expected": "コントローラーを区別し、発動を無効にされた魔法・罠カードは、チェーン終了時の処分を待つ間もフィールドに存在するカードとして数えません。条件を満たすなら発動を確定できます。"
     },
     {
       "id": "V83.evaluateConditions.evaluate.call.Sd0d5a1a2701aa1f4",
@@ -31090,14 +31709,22 @@
     {
       "id": "V83.evaluateConditions.evaluate.evaluate.S18271c0c009b7189",
       "kind": "verdict",
-      "scope": "unclassified",
+      "scope": "in",
       "reason": "判定を生成する関数または選択条件に使う関数の呼び出しです。",
       "locations": [
         "src/core/history/evaluateConditions.ts#evaluate (153)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "test/rulesLedger/verdictKinds.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "uses the referenced target selector with a known, absent or unidentified target [V83.evaluateConditions.evaluate.evaluate.S18271c0c009b7189]"
+        }
+      ],
+      "role": "origin",
+      "expected": "照会で成否を返す段階です。他の検査を通った手だけが記録されます。"
     },
     {
       "id": "V83.evaluateConditions.evaluate.usesResponseRules.2",
@@ -31117,26 +31744,42 @@
     {
       "id": "V83.evaluateConditions.evaluate.expression.Scce09cc80aa9093f",
       "kind": "verdict",
-      "scope": "unclassified",
+      "scope": "in",
       "reason": "診断または判定を組み立てる式です。",
       "locations": [
         "src/core/history/evaluateConditions.ts#evaluate (157)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "test/rulesLedger/verdictKinds.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "distinguishes an unspecified Battle Phase step from Main Phase 1 [V83.evaluateConditions.evaluate.expression.Scce09cc80aa9093f] [V83.evaluateConditions.evaluate.object.S305c0e91ab8691d5] [V83.evaluateConditions.evaluateConditions.combine.S8991b3c69d70ca46] [V83.activationConditions.checkActivationConditions.object.3] [V83.activationConditions.judgeActivationConditions.expression.S18fab83eac9ef08d]"
+        }
+      ],
+      "role": "origin",
+      "expected": "照会で成否を返す段階です。他の検査を通った手だけが記録されます。"
     },
     {
       "id": "V83.evaluateConditions.evaluate.object.S305c0e91ab8691d5",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "生成式は evaluate 内の object です。単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "生成式は evaluate 内の object です。",
       "locations": [
         "src/core/history/evaluateConditions.ts#evaluate (158)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "test/rulesLedger/verdictKinds.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "distinguishes an unspecified Battle Phase step from Main Phase 1 [V83.evaluateConditions.evaluate.expression.Scce09cc80aa9093f] [V83.evaluateConditions.evaluate.object.S305c0e91ab8691d5] [V83.evaluateConditions.evaluateConditions.combine.S8991b3c69d70ca46] [V83.activationConditions.checkActivationConditions.object.3] [V83.activationConditions.judgeActivationConditions.expression.S18fab83eac9ef08d]"
+        }
+      ],
+      "role": "origin",
+      "expected": "試算は未確認を返します。確定で残る場合は未確認の判定が付きます。"
     },
     {
       "id": "V83.evaluateConditions.evaluate.expression.S88c30d43eedc87df",
@@ -31239,14 +31882,22 @@
     {
       "id": "V83.evaluateConditions.evaluatePresence.object.S549253fea0d6ffbe",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "生成式は evaluatePresence 内の object です。単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "生成式は evaluatePresence 内の object です。",
       "locations": [
         "src/core/history/evaluateConditions.ts#evaluatePresence (174)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "test/rulesLedger/verdictKinds.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "reports missing selector facts even with known zone occupancy [V83.evaluateConditions.evaluatePresence.object.S549253fea0d6ffbe] [V83.evaluateConditions.evaluatePresence.object.S4e7602642fa904f8] [V83.evaluateConditions.evaluateConditions.combine.S8991b3c69d70ca46] [V83.activationConditions.checkActivationConditions.object.3] [V83.activationConditions.judgeActivationConditions.expression.S18fab83eac9ef08d]"
+        }
+      ],
+      "role": "origin",
+      "expected": "条件の成否は確定しません。試算だけでは記録せず、他の検査が成立すれば未確認の判定を付けて記録します。"
     },
     {
       "id": "V83.evaluateConditions.evaluatePresence.call.S3137744ee43ec2e8",
@@ -31337,26 +31988,42 @@
     {
       "id": "V83.evaluateConditions.evaluatePresence.expression.S7f59d49053e5fea2",
       "kind": "verdict",
-      "scope": "unclassified",
+      "scope": "in",
       "reason": "診断または判定を組み立てる式です。",
       "locations": [
         "src/core/history/evaluateConditions.ts#evaluatePresence (181)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "test/rulesLedger/verdictKinds.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "checks positive and negative presence for the same source [V83.evaluateConditions.evaluatePresence.expression.S7f59d49053e5fea2] [V83.evaluateConditions.evaluatePresence.object.Sfb582635bced0a8e] [V83.evaluateConditions.evaluatePresence.expression.S7c3acda057b52e79] [V83.evaluateConditions.evaluatePresence.object.S6dc1078bc4251ccf] [V83.activationConditions.checkActivationConditions.object.1] [V83.activationConditions.judgeActivationConditions.object.1] [V83.evaluateConditions.evaluateConditions.combine.S8991b3c69d70ca46] [V83.activationConditions.judgeActivationConditions.expression.S039a7cd761a0b240]"
+        }
+      ],
+      "role": "origin",
+      "expected": "この検査を通過します。後段の検査を通った場合に記録できます。"
     },
     {
       "id": "V83.evaluateConditions.evaluatePresence.object.Sfb582635bced0a8e",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "生成式は evaluatePresence 内の object です。単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "生成式は evaluatePresence 内の object です。",
       "locations": [
         "src/core/history/evaluateConditions.ts#evaluatePresence (181)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "test/rulesLedger/verdictKinds.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "checks positive and negative presence for the same source [V83.evaluateConditions.evaluatePresence.expression.S7f59d49053e5fea2] [V83.evaluateConditions.evaluatePresence.object.Sfb582635bced0a8e] [V83.evaluateConditions.evaluatePresence.expression.S7c3acda057b52e79] [V83.evaluateConditions.evaluatePresence.object.S6dc1078bc4251ccf] [V83.activationConditions.checkActivationConditions.object.1] [V83.activationConditions.judgeActivationConditions.object.1] [V83.evaluateConditions.evaluateConditions.combine.S8991b3c69d70ca46] [V83.activationConditions.judgeActivationConditions.expression.S039a7cd761a0b240]"
+        }
+      ],
+      "role": "origin",
+      "expected": "発動条件を満たさないため発動は確定しません。"
     },
     {
       "id": "V83.evaluateConditions.evaluatePresence.call.Sc3d0cb33f18ff322",
@@ -31386,14 +32053,22 @@
     {
       "id": "V83.evaluateConditions.evaluatePresence.object.S4e7602642fa904f8",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "生成式は evaluatePresence 内の object です。単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "生成式は evaluatePresence 内の object です。",
       "locations": [
         "src/core/history/evaluateConditions.ts#evaluatePresence (185)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "test/rulesLedger/verdictKinds.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "reports missing selector facts even with known zone occupancy [V83.evaluateConditions.evaluatePresence.object.S549253fea0d6ffbe] [V83.evaluateConditions.evaluatePresence.object.S4e7602642fa904f8] [V83.evaluateConditions.evaluateConditions.combine.S8991b3c69d70ca46] [V83.activationConditions.checkActivationConditions.object.3] [V83.activationConditions.judgeActivationConditions.expression.S18fab83eac9ef08d]"
+        }
+      ],
+      "role": "origin",
+      "expected": "条件の成否は確定しません。試算だけでは記録せず、他の検査が成立すれば未確認の判定を付けて記録します。"
     },
     {
       "id": "V83.evaluateConditions.evaluatePresence.findHiddenZone.S5bf5d6c716a60d4d",
@@ -31410,50 +32085,98 @@
     {
       "id": "V83.evaluateConditions.evaluatePresence.object.Sd847018c31d22c80",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "生成式は evaluatePresence 内の object です。単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "生成式は evaluatePresence 内の object です。",
       "locations": [
         "src/core/history/evaluateConditions.ts#evaluatePresence (190)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "test/rulesLedger/verdictKinds.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "reports an unrecorded opposing hand, without confusing it with a known empty field [V83.evaluateConditions.evaluatePresence.object.Sd847018c31d22c80] [V83.activationConditions.checkActivationConditions.object.Sd72a399c68fa53e7] [V83.activationConditions.checkActivationConditions.object.3] [V83.activationConditions.judgeActivationConditions.expression.S18fab83eac9ef08d]"
+        }
+      ],
+      "role": "origin",
+      "expected": "条件の成否は確定しません。試算だけでは記録せず、他の検査が成立すれば未確認の判定を付けて記録します。"
     },
     {
       "id": "V83.evaluateConditions.evaluatePresence.expression.S7c3acda057b52e79",
       "kind": "verdict",
-      "scope": "unclassified",
+      "scope": "in",
       "reason": "診断または判定を組み立てる式です。",
       "locations": [
         "src/core/history/evaluateConditions.ts#evaluatePresence (192)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "test/rulesLedger/verdictKinds.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "checks positive and negative presence for the same source [V83.evaluateConditions.evaluatePresence.expression.S7f59d49053e5fea2] [V83.evaluateConditions.evaluatePresence.object.Sfb582635bced0a8e] [V83.evaluateConditions.evaluatePresence.expression.S7c3acda057b52e79] [V83.evaluateConditions.evaluatePresence.object.S6dc1078bc4251ccf] [V83.activationConditions.checkActivationConditions.object.1] [V83.activationConditions.judgeActivationConditions.object.1] [V83.evaluateConditions.evaluateConditions.combine.S8991b3c69d70ca46] [V83.activationConditions.judgeActivationConditions.expression.S039a7cd761a0b240]"
+        }
+      ],
+      "role": "origin",
+      "expected": "この検査を通過します。後段の検査を通った場合に記録できます。"
     },
     {
       "id": "V83.evaluateConditions.evaluatePresence.object.S6dc1078bc4251ccf",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "生成式は evaluatePresence 内の object です。単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "生成式は evaluatePresence 内の object です。",
       "locations": [
         "src/core/history/evaluateConditions.ts#evaluatePresence (192)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "test/rulesLedger/verdictKinds.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "checks positive and negative presence for the same source [V83.evaluateConditions.evaluatePresence.expression.S7f59d49053e5fea2] [V83.evaluateConditions.evaluatePresence.object.Sfb582635bced0a8e] [V83.evaluateConditions.evaluatePresence.expression.S7c3acda057b52e79] [V83.evaluateConditions.evaluatePresence.object.S6dc1078bc4251ccf] [V83.activationConditions.checkActivationConditions.object.1] [V83.activationConditions.judgeActivationConditions.object.1] [V83.evaluateConditions.evaluateConditions.combine.S8991b3c69d70ca46] [V83.activationConditions.judgeActivationConditions.expression.S039a7cd761a0b240]"
+        }
+      ],
+      "role": "origin",
+      "expected": "発動条件を満たさないため発動は確定しません。"
     },
     {
       "id": "V83.evaluateConditions.evaluateConditions.combine.S8991b3c69d70ca46",
       "kind": "verdict",
-      "scope": "unclassified",
+      "scope": "in",
       "reason": "判定を生成する関数または選択条件に使う関数の呼び出しです。",
       "locations": [
         "src/core/history/evaluateConditions.ts#evaluateConditions (194)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "test/rulesLedger/verdictKinds.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "checks positive and negative presence for the same source [V83.evaluateConditions.evaluatePresence.expression.S7f59d49053e5fea2] [V83.evaluateConditions.evaluatePresence.object.Sfb582635bced0a8e] [V83.evaluateConditions.evaluatePresence.expression.S7c3acda057b52e79] [V83.evaluateConditions.evaluatePresence.object.S6dc1078bc4251ccf] [V83.activationConditions.checkActivationConditions.object.1] [V83.activationConditions.judgeActivationConditions.object.1] [V83.evaluateConditions.evaluateConditions.combine.S8991b3c69d70ca46] [V83.activationConditions.judgeActivationConditions.expression.S039a7cd761a0b240]"
+        },
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "reports missing selector facts even with known zone occupancy [V83.evaluateConditions.evaluatePresence.object.S549253fea0d6ffbe] [V83.evaluateConditions.evaluatePresence.object.S4e7602642fa904f8] [V83.evaluateConditions.evaluateConditions.combine.S8991b3c69d70ca46] [V83.activationConditions.checkActivationConditions.object.3] [V83.activationConditions.judgeActivationConditions.expression.S18fab83eac9ef08d]"
+        },
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "checks exact deck presence and separates missing facts from unsupported selector shapes [V83.evaluateConditions.evaluateDeck.object.S0c673333c28854b2] [V83.evaluateConditions.evaluateDeck.object.Sce30986b7f0d8f39] [V83.evaluateConditions.evaluateDeck.expression.S4922bfc47030a152] [V83.evaluateConditions.evaluateDeck.object.Sd090ecf60d5cd501] [V83.evaluateConditions.evaluateDeck.object.S15c7cef084b49a13] [V83.evaluateConditions.evaluateConditions.combine.S8991b3c69d70ca46] [V83.activationConditions.checkActivationConditions.object.3] [V83.activationConditions.judgeActivationConditions.expression.S18fab83eac9ef08d]"
+        },
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "distinguishes an unspecified Battle Phase step from Main Phase 1 [V83.evaluateConditions.evaluate.expression.Scce09cc80aa9093f] [V83.evaluateConditions.evaluate.object.S305c0e91ab8691d5] [V83.evaluateConditions.evaluateConditions.combine.S8991b3c69d70ca46] [V83.activationConditions.checkActivationConditions.object.3] [V83.activationConditions.judgeActivationConditions.expression.S18fab83eac9ef08d]"
+        },
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "uses the responded card type and pinned effect to report separate missing facts [V83.evaluateConditions.evaluateConditions.combine.S8991b3c69d70ca46] [V83.activationConditions.checkActivationConditions.object.3] [V83.activationConditions.judgeActivationConditions.expression.S18fab83eac9ef08d]"
+        }
+      ],
+      "role": "origin",
+      "expected": "この検査を通過します。後段の検査を通った場合に記録できます。"
     },
     {
       "id": "V83.evaluateConditions.evaluateConditions.call.S3f84948179bbf2a4",
@@ -31486,14 +32209,22 @@
     {
       "id": "V83.evaluateConditions.evaluateConditions.object.Sa4303132567f117e",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "生成式は evaluateConditions 内の object です。単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "生成式は evaluateConditions 内の object です。",
       "locations": [
         "src/core/history/evaluateConditions.ts#evaluateConditions (200)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "test/rulesLedger/verdictKinds.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "reports a missing source-location fact only at the direct input boundary [V83.evaluateConditions.evaluateConditions.object.Sa4303132567f117e]"
+        }
+      ],
+      "role": "origin",
+      "expected": "検査に必要な事実がないため条件は未確認です。"
     },
     {
       "id": "V83.evaluateConditions.evaluateConditions.checkMonsterSourceFace.Sc0c5488d435d3089",
@@ -34566,14 +35297,22 @@
     {
       "id": "V83.permissionConditions.checkPermissionConditions.wrapper.S5f561499db77012e",
       "kind": "verdict",
-      "scope": "unclassified",
+      "scope": "in",
       "reason": "関数内または呼び出し先で生成・選択する判定を追跡します。",
       "locations": [
         "src/core/history/permissionConditions.ts#checkPermissionConditions (10)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "test/rulesLedger/verdictKinds.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyPermissionAudit.test.ts",
+          "title": "separates automatic, uncertain and manual hand-activation permission [V83.permissionConditions.checkPermissionConditions.wrapper.S5f561499db77012e] [V83.permissionConditions.checkPermissionConditions.failNode.1] [V83.permissionConditions.checkPermissionConditions.failNode.2] [V83.permissionConditions.checkPermissionConditions.failNode.3] [V83.permissionConditions.checkPermissionConditions.object.1] [V83.applyClauses.prepareClauses.object.2]"
+        }
+      ],
+      "role": "origin",
+      "expected": "この検査を通過し、他の検査も通れば記録できます。"
     },
     {
       "id": "V83.permissionConditions.checkPermissionConditions.findEffectDefinition.Sea90467dc51afb46",
@@ -34602,8 +35341,8 @@
     {
       "id": "V83.permissionConditions.checkPermissionConditions.failNode.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `result.kind === 'disproved'` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `result.kind === 'disproved'` です。",
       "expected": "結果は「条件を満たさない」です。診断コードは `permission-condition-unmet` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/permissionConditions.ts#checkPermissionConditions (19)"
@@ -34611,14 +35350,19 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyPermissionAudit.test.ts",
+          "title": "separates automatic, uncertain and manual hand-activation permission [V83.permissionConditions.checkPermissionConditions.wrapper.S5f561499db77012e] [V83.permissionConditions.checkPermissionConditions.failNode.1] [V83.permissionConditions.checkPermissionConditions.failNode.2] [V83.permissionConditions.checkPermissionConditions.failNode.3] [V83.permissionConditions.checkPermissionConditions.object.1] [V83.applyClauses.prepareClauses.object.2]"
+        }
+      ],
       "role": "origin"
     },
     {
       "id": "V83.permissionConditions.checkPermissionConditions.failNode.2",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `result.cause === 'hidden'` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `result.cause === 'hidden'` です。",
       "expected": "結果は「情報不足」です。診断コードは `permission-zone-unknown` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/permissionConditions.ts#checkPermissionConditions (20)"
@@ -34626,14 +35370,19 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyPermissionAudit.test.ts",
+          "title": "separates automatic, uncertain and manual hand-activation permission [V83.permissionConditions.checkPermissionConditions.wrapper.S5f561499db77012e] [V83.permissionConditions.checkPermissionConditions.failNode.1] [V83.permissionConditions.checkPermissionConditions.failNode.2] [V83.permissionConditions.checkPermissionConditions.failNode.3] [V83.permissionConditions.checkPermissionConditions.object.1] [V83.applyClauses.prepareClauses.object.2]"
+        }
+      ],
       "role": "origin"
     },
     {
       "id": "V83.permissionConditions.checkPermissionConditions.failNode.3",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `result.cause === 'unsupported'` です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。生成条件は `result.cause === 'unsupported'` です。",
       "expected": "結果は「自動判定未対応」です。診断コードは `permission-condition-manual` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
       "locations": [
         "src/core/history/permissionConditions.ts#checkPermissionConditions (22)"
@@ -34641,14 +35390,19 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyPermissionAudit.test.ts",
+          "title": "separates automatic, uncertain and manual hand-activation permission [V83.permissionConditions.checkPermissionConditions.wrapper.S5f561499db77012e] [V83.permissionConditions.checkPermissionConditions.failNode.1] [V83.permissionConditions.checkPermissionConditions.failNode.2] [V83.permissionConditions.checkPermissionConditions.failNode.3] [V83.permissionConditions.checkPermissionConditions.object.1] [V83.applyClauses.prepareClauses.object.2]"
+        }
+      ],
       "role": "origin"
     },
     {
       "id": "V83.permissionConditions.checkPermissionConditions.object.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。この箇所を単独で確かめる実行証拠は未登録です。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの確定です。",
       "expected": "結果は「情報不足」です。後段が受け取った診断の扱いに従います。拒否の経路は確定せず、試算・再判定の判定は当時の記録に上書きしません。",
       "locations": [
         "src/core/history/permissionConditions.ts#checkPermissionConditions (23)"
@@ -34656,7 +35410,12 @@
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/historyPermissionAudit.test.ts",
+          "title": "separates automatic, uncertain and manual hand-activation permission [V83.permissionConditions.checkPermissionConditions.wrapper.S5f561499db77012e] [V83.permissionConditions.checkPermissionConditions.failNode.1] [V83.permissionConditions.checkPermissionConditions.failNode.2] [V83.permissionConditions.checkPermissionConditions.failNode.3] [V83.permissionConditions.checkPermissionConditions.object.1] [V83.applyClauses.prepareClauses.object.2]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -120748,7 +121507,8 @@
       "id": "F-APP-P21-DeckAttributes",
       "rowIds": [
         "P21.DeckAttributes",
-        "C86.9807.search-on-normal-summon.r1"
+        "C86.9807.search-on-normal-summon.r1",
+        "V83.evaluateConditions.evaluateDeck.object.S0c673333c28854b2"
       ],
       "owner": "T89",
       "status": "open",
@@ -120762,7 +121522,8 @@
     {
       "id": "F-APP-P21-DeckMinimum",
       "rowIds": [
-        "P21.DeckMinimum"
+        "P21.DeckMinimum",
+        "V83.evaluateConditions.evaluateDeck.object.Sce30986b7f0d8f39"
       ],
       "owner": "T89",
       "status": "open",
@@ -122285,7 +123046,8 @@
       "id": "F-T83-UNREAD-ACTIVATION-ATTRIBUTION",
       "rowIds": [
         "V83.evaluateConditions.checkMonsterSourceFace.object.S737f5e3cd5ec58c6",
-        "V83.activationConditions.checkActivationConditions.object.2"
+        "V83.activationConditions.checkActivationConditions.object.2",
+        "V83.activationConditions.judgeActivationConditions.expression.S18fab83eac9ef08d"
       ],
       "owner": "T90",
       "status": "open",
