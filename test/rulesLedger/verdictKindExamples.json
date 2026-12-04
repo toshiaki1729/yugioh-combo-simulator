@@ -1,0 +1,216 @@
+[
+  {
+    "id": "K83.replacement.move",
+    "decisionRow": "V83.operationMessages.failOperation.object.1",
+    "callRow": "V83.moveRules.checkDiscardReplacement.failOperation.1",
+    "owner": "T112",
+    "outcome": {
+      "channel": "operation",
+      "disposition": "refused",
+      "code": "move-action-invalid",
+      "status": "ルール上不可能"
+    }
+  },
+  {
+    "id": "K83.replacement.missing",
+    "decisionRow": "V83.operationMessages.failOperation.object.1",
+    "callRow": "V83.moveRules.checkDiscardReplacement.failOperation.2",
+    "owner": "T112",
+    "outcome": {
+      "channel": "operation",
+      "disposition": "refused",
+      "code": "replacement-evidence-missing",
+      "status": "情報不足"
+    }
+  },
+  {
+    "id": "K83.replacement.ambiguous",
+    "decisionRow": "V83.operationMessages.failOperation.object.1",
+    "callRow": "V83.moveRules.checkDiscardReplacement.failOperation.3",
+    "owner": "T112",
+    "outcome": {
+      "channel": "operation",
+      "disposition": "refused",
+      "code": "replacement-evidence-missing",
+      "status": "情報不足"
+    }
+  },
+  {
+    "id": "K83.replacement.destination",
+    "decisionRow": "V83.operationMessages.failOperation.object.1",
+    "callRow": "V83.moveRules.checkDiscardReplacement.failOperation.4",
+    "owner": "T112",
+    "outcome": {
+      "channel": "operation",
+      "disposition": "refused",
+      "code": "replacement-mismatch",
+      "status": "ルール上不可能"
+    }
+  },
+  {
+    "id": "K83.replacement.clear",
+    "decisionRow": "V83.moveRules.checkDiscardReplacement.wrapper.S6a5b903de19ef1c7",
+    "owner": "T112",
+    "outcome": {
+      "channel": "operation",
+      "disposition": "empty"
+    }
+  },
+  {
+    "id": "K83.reservation.material",
+    "decisionRow": "V83.moveRules.checkReservedInstance.failOperation.1",
+    "callRow": "V83.moveRules.checkReservedCost.checkReservedInstance.Sde376567a4a3995d",
+    "owner": "T112",
+    "outcome": {
+      "channel": "operation",
+      "disposition": "refused",
+      "code": "reserved-summon-material",
+      "status": "条件を満たさない"
+    }
+  },
+  {
+    "id": "K83.reservation.cost",
+    "decisionRow": "V83.moveRules.checkReservedInstance.failOperation.1",
+    "callRow": "V83.moveRules.checkReservedCost.checkReservedInstance.S6142c4faa29ef04b",
+    "owner": "T112",
+    "outcome": {
+      "channel": "operation",
+      "disposition": "refused",
+      "code": "reserved-hand-cost",
+      "status": "条件を満たさない"
+    }
+  },
+  {
+    "id": "K83.reservation.choice",
+    "decisionRow": "V83.moveRules.checkReservedInstance.failOperation.1",
+    "callRow": "V83.moveRules.checkReservedHandChoice.checkReservedInstance.S8120dca6a7a0052d",
+    "owner": "T112",
+    "outcome": {
+      "channel": "operation",
+      "disposition": "refused",
+      "code": "reserved-hand-choice",
+      "status": "条件を満たさない"
+    }
+  },
+  {
+    "id": "K83.reservation.clear",
+    "decisionRow": "V83.moveRules.checkReservedInstance.wrapper.Sde7e6416f915a21a",
+    "owner": "T112",
+    "outcome": {
+      "channel": "reservation",
+      "disposition": "empty"
+    }
+  },
+  {
+    "id": "K83.board.reserved",
+    "decisionRow": "V83.moveRules.checkReservedInstance.failOperation.1",
+    "callRow": "V83.board.projectBoard.checkReservedInstance.Sbab1db6c8e257863",
+    "owner": "T117",
+    "outcome": {
+      "channel": "board.use",
+      "disposition": "reserved"
+    },
+    "suppliedCode": "reserved-hand-choice",
+    "evidence": {
+      "row": "V83.board.projectBoard.checkReservedInstance.Sbab1db6c8e257863",
+      "file": "test/rulesLedger/verdictWrapper.test.ts",
+      "title": "[V83.board.projectBoard.checkReservedInstance.Sbab1db6c8e257863] marks only the reserved hand copy in the board projection"
+    }
+  },
+  {
+    "id": "K83.board.available",
+    "decisionRow": "V83.moveRules.checkReservedInstance.wrapper.Sde7e6416f915a21a",
+    "callRow": "V83.board.projectBoard.checkReservedInstance.Sbab1db6c8e257863",
+    "owner": "T117",
+    "outcome": {
+      "channel": "board.use",
+      "disposition": "available"
+    },
+    "suppliedCode": "reserved-hand-choice",
+    "evidence": {
+      "row": "V83.board.projectBoard.checkReservedInstance.Sbab1db6c8e257863",
+      "file": "test/rulesLedger/verdictWrapper.test.ts",
+      "title": "[V83.board.projectBoard.checkReservedInstance.Sbab1db6c8e257863] marks only the reserved hand copy in the board projection"
+    }
+  },
+  {
+    "id": "K83.response.window",
+    "decisionRow": "V83.responseBoard.judgeRefusal.object.S690c5dc86b56114a",
+    "callRow": "V83.responseBoard.listLegalResponses.judgeRefusal.Sfd8bfe37ec9933c7",
+    "owner": "T115",
+    "outcome": {
+      "channel": "trial",
+      "disposition": "cannot",
+      "code": "window-mismatch"
+    },
+    "deciderRows": [
+      "V83.responseBoard.isDefiniteRefusal.decider.Sc674500e48bd08d5",
+      "V83.responseBoard.judgeRefusal.isDefiniteRefusal.S30401fa915448ad8"
+    ]
+  },
+  {
+    "id": "K83.response.source",
+    "decisionRow": "V83.responseBoard.judgeRefusal.object.S2dad9f0c484577fe",
+    "callRow": "V83.responseBoard.listLegalResponses.judgeRefusal.S1fd0461cb06409db",
+    "owner": "T115",
+    "outcome": {
+      "channel": "trial",
+      "disposition": "undecidable",
+      "code": "activation-cost-unverified"
+    },
+    "deciderRows": [
+      "V83.responseBoard.isDefiniteRefusal.decider.Sc674500e48bd08d5",
+      "V83.responseBoard.judgeRefusal.isDefiniteRefusal.S30401fa915448ad8"
+    ]
+  },
+  {
+    "id": "K83.response.definition",
+    "decisionRow": "V83.responseBoard.judgeRefusal.object.S2dad9f0c484577fe",
+    "callRow": "V83.responseBoard.listLegalResponses.judgeRefusal.S4148efa2e946355a",
+    "owner": "T115",
+    "outcome": {
+      "channel": "trial",
+      "disposition": "undecidable",
+      "code": "definition-missing"
+    },
+    "deciderRows": []
+  },
+  {
+    "id": "K83.string.value",
+    "decisionRow": "V83.decoder.readString.wrapper.S9a5911a6f724a404",
+    "owner": "T116",
+    "outcome": {
+      "channel": "decode",
+      "disposition": "value"
+    }
+  },
+  {
+    "id": "K83.string.invalid",
+    "decisionRow": "V83.messages.fail.object.S7cd53eba2a600c04",
+    "callRow": "V83.decoder.readString.fail.1",
+    "owner": "T116",
+    "outcome": {
+      "channel": "decode",
+      "disposition": "refused",
+      "code": "invalid-string"
+    }
+  },
+  {
+    "id": "K83.binding.administrative",
+    "decisionRow": "V83.bindClauses.judgeBinding.return.1",
+    "owner": "T111",
+    "outcome": {
+      "channel": "commit",
+      "disposition": "administrative"
+    }
+  },
+  {
+    "id": "K83.binding.unchecked",
+    "decisionRow": "V83.bindClauses.judgeBinding.return.2",
+    "owner": "T111",
+    "outcome": {
+      "channel": "commit",
+      "disposition": "unchecked"
+    }
+  }
+]

@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { checkVerdictHandoff } from './checkVerdictHandoff.mjs';
 
 const directory = new URL('../test/rulesLedger/', import.meta.url);
 const repo = fileURLToPath(new URL('../', import.meta.url));
@@ -68,6 +69,9 @@ function indexRows(rows, rules, errors) {
       continue;
     }
     indexed.set(id, row);
+    if (kind === 'verdict' && !['origin', 'relay', 'decider'].includes(row.role)) {
+      errors.push(`verdict-role: ${id}`);
+    }
     if ((kind === 'rule' && !rules.entries.has(ruleId))
       || (rules.entries.has(id) && (kind !== 'rule' || id !== ruleId))) {
       errors.push(`row-rule: ${id} -> ${ruleId}`);
@@ -117,12 +121,13 @@ function indexFindings(findings, rows, errors) {
   return open;
 }
 
-function checkCitations(report, rows, aliases, errors) {
+function checkCitations(report, rows, aliases, errors, kinds) {
   if (!report?.success || !Array.isArray(report.testResults) || !report.numPassedTests) {
     errors.push('vitest-report');
     return;
   }
   const seen = new Set();
+  const passed = new Set();
   const reported = new Map();
   const tests = report.testResults.flatMap(results => {
     const file = relative(repo, results.name).replaceAll('\\', '/');
@@ -131,6 +136,7 @@ function checkCitations(report, rows, aliases, errors) {
   for (const { file, title, status } of tests) {
     const key = testKey({ file, title });
     reported.set(key, (reported.get(key) ?? 0) + 1);
+    if (status === 'passed') passed.add(key);
     for (const [, id] of title.matchAll(/\[([A-Z][A-Z0-9]*(?:[.:-][A-Za-z0-9]+)*)\]/gu)) {
       const row = rows.get(aliases.get(id) ?? id);
       const at = `${id} -> ${file} -> ${title}`;
@@ -139,6 +145,11 @@ function checkCitations(report, rows, aliases, errors) {
       else if (!row.tests.some(test => testKey(test) === key)) {
         errors.push(`citation-unlisted: ${at}`);
       } else seen.add(JSON.stringify([row.id, key]));
+    }
+  }
+  for (const { id, row, witness } of kinds) {
+    if (witness && (!passed.has(testKey(witness)) || reported.get(testKey(witness)) !== 1)) {
+      errors.push(`kind-witness-missing: ${id ?? row} -> ${witness.file} -> ${witness.title}`);
     }
   }
   for (const row of rows.values()) {
@@ -155,30 +166,60 @@ function checkCitations(report, rows, aliases, errors) {
 }
 
 /** 台帳の参照を照合し、実行結果があれば引用したテストの合格も確かめる。 */
-export function checkRulesLedger(snapshot, ledger, report) {
+export function checkRulesLedger(snapshot, ledger, report, verdictHandoff, audit) {
   const errors = [];
   const rules = indexRules(snapshot, errors);
   if (!Array.isArray(ledger?.rows) || !Array.isArray(ledger.findings)) {
     return { errors: [...errors, 'ledger-format'], unclassified: 0 };
   }
   const rows = indexRows(ledger.rows, rules, errors);
+  if (!audit && (verdictHandoff || ledger.rows.some(row => row.kind === 'verdict'))) {
+    const baseline = readVerdictAudit();
+    if (verdictHandoff || baseline.evidence.some(entry => rows.has(entry.row))) {
+      audit = baseline;
+      const file = new URL('verdictHandoff.json', directory);
+      verdictHandoff ??= JSON.parse(readFileSync(file, 'utf8'));
+    }
+  }
+  errors.push(...checkVerdictHandoff(rows, ledger.findings, verdictHandoff, audit));
   const open = indexFindings(ledger.findings, rows, errors);
-  for (const { id, scope, tests } of rows.values()) {
-    if ((scope === 'in' || scope === 'partial') && !tests.length && !open.has(id)) {
+  for (const { id, kind, role, scope, tests } of rows.values()) {
+    const needsEvidence = kind !== 'verdict' || role === 'origin';
+    const needsCase = needsEvidence && (scope === 'in' || scope === 'partial');
+    if (needsCase && !tests.length && !open.has(id)) {
       errors.push(`row-without-test-or-finding: ${id}`);
     }
   }
-  if (report !== undefined) checkCitations(report, rows, rules.aliases, errors);
-  const unclassified = [...rows.values()].filter(row => row.scope === 'unclassified').length;
+  if (report !== undefined) {
+    const cited = [...(audit?.kinds ?? []), ...(audit?.inputCodeSites ?? []),
+      ...(audit?.retired ?? [])];
+    checkCitations(report, rows, rules.aliases, errors, cited);
+  }
+  const otherRows = [...rows.values()].filter(row => row.kind !== 'verdict');
+  const unclassified = [...otherRows, ...(audit?.kinds ?? [])]
+    .filter(item => item.scope === 'unclassified').length;
   return { errors, unclassified };
+}
+
+// 同じ台帳を単体検査する場合も、分類済みの根拠の消失を検出する。
+/** 種類表の照合に必要な、独立して保存した台帳と引き継ぎ時点の記録を読む。 */
+export function readVerdictAudit() {
+  const read = name => JSON.parse(readFileSync(new URL(name, directory), 'utf8'));
+  const register = read('verdictKindRegister.json');
+  return { ...register, kinds: read('verdictKinds.json'), evidence: read('verdictEvidence.json'),
+    classes: read('verdictResiduals.json').classes };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const snapshot = JSON.parse(readFileSync(new URL('ruleSnapshot.json', directory), 'utf8'));
   const ledger = JSON.parse(readFileSync(new URL('ledger.json', directory), 'utf8'));
+  const handoffFile = new URL('verdictHandoff.json', directory);
+  const verdictHandoff = JSON.parse(readFileSync(handoffFile, 'utf8'));
   const report = process.argv[2] && JSON.parse(readFileSync(process.argv[2], 'utf8'));
-  const { errors, unclassified } = checkRulesLedger(snapshot, ledger, report ?? null);
-  console.log(`ルール台帳の未分類の行は ${unclassified} 件です。`);
+  const audit = readVerdictAudit();
+  const result = checkRulesLedger(snapshot, ledger, report ?? null, verdictHandoff, audit);
+  const { errors, unclassified } = result;
+  console.log(`ルール台帳の未分類の項目は ${unclassified} 件です。`);
   if (errors.length) {
     console.error(`ルール台帳の照合に失敗しました。\n${errors.join('\n')}`);
     process.exitCode = 1;

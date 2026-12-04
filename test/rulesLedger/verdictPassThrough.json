@@ -1,0 +1,36 @@
+{
+  "sourceCommit": "34c2e903b8af725cb9aa43f7972a59f66762f5cd",
+  "groups": [
+    {
+      "reason": "質問に表示する見出し・動詞・枚数の書式を選ぶ箇所です。表示する語句を替えても選択できる手と判定は同じです。",
+      "ids": [
+        "V83.manualScreenMessages.manualScreenMessages.decider.Sbf7845b9c42d00ae",
+        "V83.manualScreenMessages.module.decider.Sa494c1b10ae253bb",
+        "V83.manualScreenMessages.module.countRange.S449838e0efa52008",
+        "V83.questionMessages.sourceLegends.decider.Sa376fe10e47b4bc8",
+        "V83.questionMessages.countRange.decider.Sd95a4925c58295d8",
+        "V83.questionMessages.moveVerbs.decider.S6ef19a1502287d4f",
+        "V83.questionMessages.summonVerbs.decider.S1dde1141f70d6015",
+        "V83.questionMessages.questionMessages.decider.S699b3a4e1b8a4f19",
+        "V83.questionMessages.module.countRange.S0e8fbdd7b279ef2e",
+        "V83.questionMessages.module.countRange.S0e8fbdd7b279ef2e.D2",
+        "V83.questionMessages.module.countRange.Sc222a068993a9798",
+        "V83.questionMessages.module.countRange.S6f32e2868b787903",
+        "V83.questionMessages.module.countRange.S6caa77c6e57869f5",
+        "V83.questionMessages.module.countRange.S6caa77c6e57869f5.D2",
+        "V83.questionMessages.module.decider.S4d4825e2999c25a4",
+        "V83.questionMessages.module.countRange.Sc222a068993a9798.D2"
+      ]
+    },
+    {
+      "reason": "計算済みの判定・診断・節を一覧に追記する箇所です。判定値と扱いは追加前に決まっています。",
+      "ids": [
+        "V83.checkArchiveIndex.checkParentCycles.write.Sbeb10be646e1e763",
+        "V83.readArchive.readArchive.write.S85ea4366039af38b",
+        "V83.replayBranch.replayPath.write.Sb1c28e0cb53695a5",
+        "V83.replayBranch.forkBranch.write.S09f191570685038b",
+        "V83.choicePrefix.prepareClauseWalk.write.Sbaf1d33f3ea98c8c"
+      ]
+    }
+  ]
+}
