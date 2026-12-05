@@ -46663,18 +46663,24 @@
     {
       "id": "V83.applyOperations.applyDetach.failOperation.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `location?.zone !== 'material' || !matchesOccurrence(location.host, host)` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `material-not-attached` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。操作の確定・再生・再判定および手動操作の試算で、記録した操作に対する検査を行います。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（material-not-attached）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/applyOperations.ts#applyDetach (58)"
       ],
       "sources": [
         "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
         "test/rulesLedger/ruleSnapshot.json#B11",
-        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+        "test/rulesLedger/ruleSnapshot.json#P02"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationPreviewAudit.test.ts",
+          "title": "rejects orphaned Xyz material at the end of preview and permits explicit disposal [V83.applyOperations.checkRemainingMaterials.wrapper.S99935409dadcd3bf] [V83.applyOperations.checkRemainingMaterials.failOperation.1] [V83.applyOperations.applyDetach.failOperation.1]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -46704,14 +46710,23 @@
     {
       "id": "V83.applyOperations.applyInstanceNegation.wrapper.S70e5dc2c9ec0ac9d",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "関数内または呼び出し先で生成・選択する判定を追跡します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。操作の確定・再生・再判定および手動操作の試算で、記録した操作に対する検査を行います。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
       "locations": [
         "src/core/operations/applyOperations.ts#applyInstanceNegation (66)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#P07"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationMoveAudit.test.ts",
+          "title": "marks negation only on a pending link and on the matching face-up occurrence [V83.negatedCardActivation.applyLinkNegation.wrapper.S56bf0215a9c9620e] [V83.negatedCardActivation.applyLinkNegation.failOperation.1] [V83.applyOperations.applyInstanceNegation.wrapper.S70e5dc2c9ec0ac9d] [V83.applyOperations.applyInstanceNegation.failOperation.1] [V83.applyOperations.applyInstanceNegation.failOperation.2]"
+        }
+      ],
+      "role": "origin",
+      "expected": "判定なし。この検査を通ります。操作列だけでは一手の合法性は確定しません。"
     },
     {
       "id": "V83.applyOperations.location.decider.Sa69aed3940d4376b",
@@ -46765,16 +46780,23 @@
     {
       "id": "V83.applyOperations.applyInstanceNegation.failOperation.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `!location || !isField(location) || location.face !== 'up' || location.occurrenceId !== occurrence.occurrenceId` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `negation-source-missing` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。操作の確定・再生・再判定および手動操作の試算で、記録した操作に対する検査を行います。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（negation-source-missing）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/applyOperations.ts#applyInstanceNegation (73)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#P07"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationMoveAudit.test.ts",
+          "title": "marks negation only on a pending link and on the matching face-up occurrence [V83.negatedCardActivation.applyLinkNegation.wrapper.S56bf0215a9c9620e] [V83.negatedCardActivation.applyLinkNegation.failOperation.1] [V83.applyOperations.applyInstanceNegation.wrapper.S70e5dc2c9ec0ac9d] [V83.applyOperations.applyInstanceNegation.failOperation.1] [V83.applyOperations.applyInstanceNegation.failOperation.2]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -46792,32 +46814,46 @@
     {
       "id": "V83.applyOperations.applyInstanceNegation.failOperation.2",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `findPendingDisposal(state, { instanceId: occurrence.instanceId, location })` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `negated-card-disposal` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。操作の確定・再生・再判定および手動操作の試算で、記録した操作に対する検査を行います。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（negated-card-disposal）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/applyOperations.ts#applyInstanceNegation (76)"
       ],
       "sources": [
         "docs/technical.md",
-        "test/rulesLedger/ruleSnapshot.json#B19",
-        "test/rulesLedger/ruleSnapshot.json#B21",
-        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#P07"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationMoveAudit.test.ts",
+          "title": "marks negation only on a pending link and on the matching face-up occurrence [V83.negatedCardActivation.applyLinkNegation.wrapper.S56bf0215a9c9620e] [V83.negatedCardActivation.applyLinkNegation.failOperation.1] [V83.applyOperations.applyInstanceNegation.wrapper.S70e5dc2c9ec0ac9d] [V83.applyOperations.applyInstanceNegation.failOperation.1] [V83.applyOperations.applyInstanceNegation.failOperation.2]"
+        }
+      ],
       "role": "origin"
     },
     {
       "id": "V83.applyOperations.applyPayment.wrapper.S20ba6bfe4c770f82",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "関数内または呼び出し先で生成・選択する判定を追跡します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。操作の確定・再生・再判定および手動操作の試算で、記録した操作に対する検査を行います。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
       "locations": [
         "src/core/operations/applyOperations.ts#applyPayment (82)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#P04",
+        "test/rulesLedger/ruleSnapshot.json#P22"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationPreviewAudit.test.ts",
+          "title": "previews a payment against the payer’s LP and refuses further operations at zero LP [V83.applyOperations.applyPayment.wrapper.S20ba6bfe4c770f82] [V83.applyOperations.reduceOperation.failOperation.1]"
+        }
+      ],
+      "role": "origin",
+      "expected": "判定なし。この検査を通ります。操作列だけでは一手の合法性は確定しません。"
     },
     {
       "id": "V83.applyOperations.payer.decider.S036aa5c64c65b158",
@@ -46856,14 +46892,23 @@
     {
       "id": "V83.applyOperations.applyDeclaration.wrapper.S0db4cb3ed7d5097a",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "関数内または呼び出し先で生成・選択する判定を追跡します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。操作の確定・再生・再判定および手動操作の試算で、記録した操作に対する検査を行います。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
       "locations": [
         "src/core/operations/applyOperations.ts#applyDeclaration (92)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "docs/technical.md",
+        "test/rulesLedger/ruleSnapshot.json#P16"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationPreviewAudit.test.ts",
+          "title": "requires a declaration actor and phase and records only the actor’s declaration [V83.applyOperations.applyDeclaration.wrapper.S0db4cb3ed7d5097a] [V83.applyOperations.applyDeclaration.failOperation.2]"
+        }
+      ],
+      "role": "origin",
+      "expected": "判定なし。この検査を通ります。操作列だけでは一手の合法性は確定しません。"
     },
     {
       "id": "V83.applyOperations.applyDeclaration.failOperation.1",
@@ -46888,18 +46933,23 @@
     {
       "id": "V83.applyOperations.applyDeclaration.failOperation.2",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `player !== actor` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「条件を満たさない」です。診断コードは `selector-mismatch` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。操作の確定・再生・再判定および手動操作の試算で、記録した操作に対する検査を行います。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「条件を満たさない」（selector-mismatch）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/applyOperations.ts#applyDeclaration (96)"
       ],
       "sources": [
         "docs/technical.md",
-        "test/rulesLedger/ruleSnapshot.json#B18",
-        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#P16"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationPreviewAudit.test.ts",
+          "title": "requires a declaration actor and phase and records only the actor’s declaration [V83.applyOperations.applyDeclaration.wrapper.S0db4cb3ed7d5097a] [V83.applyOperations.applyDeclaration.failOperation.2]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -46917,19 +46967,23 @@
     {
       "id": "V83.applyOperations.reduceOperation.failOperation.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `state.players.self.lifePoints === 0 || state.players.opponent.lifePoints === 0` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `duel-ended` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。操作の確定・再生・再判定および手動操作の試算で、記録した操作に対する検査を行います。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（duel-ended）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/applyOperations.ts#reduceOperation (104)"
       ],
       "sources": [
         "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
         "docs/technical.md",
-        "test/rulesLedger/ruleSnapshot.json#B02",
-        "test/rulesLedger/ruleSnapshot.json#B18"
+        "test/rulesLedger/ruleSnapshot.json#B02"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationPreviewAudit.test.ts",
+          "title": "previews a payment against the payer’s LP and refuses further operations at zero LP [V83.applyOperations.applyPayment.wrapper.S20ba6bfe4c770f82] [V83.applyOperations.reduceOperation.failOperation.1]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -47115,16 +47169,23 @@
     {
       "id": "V83.applyOperations.reduceOperation.failOperation.2",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「不正な入力」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `!actor || !context?.phase` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「自動判定未対応」です。診断コードは `operation-unsupported` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。操作の確定・再生・再判定および手動操作の試算で、記録した操作に対する検査を行います。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「自動判定未対応」（operation-unsupported）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/applyOperations.ts#reduceOperation (132)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B02"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationRestrictionAudit.test.ts",
+          "title": "checks the restriction issuer, prior occurrence, activation link and duration [V83.applyOperations.reduceOperation.failOperation.2] [V83.restrictions.startRestriction.invalid.1] [V83.restrictions.startRestriction.invalid.2] [V83.restrictions.startRestriction.invalid.3] [V83.restrictions.startRestriction.invalid.4] [V83.restrictions.startRestriction.wrapper.S3469eac769c5f44e]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -47270,31 +47331,43 @@
     {
       "id": "V83.applyOperations.describeReplacement.failOperation.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「自動判定未対応」です。診断コードは `replacement-not-evaluated` です。ほかの照合を通った場合に記録できます。この生成箇所の判定範囲を越えて合法性を保証しません。",
+      "scope": "in",
+      "reason": "C13。構築した status と diagnostic を同じ関数内で Judgment に組み直します。",
+      "expected": "この呼び出しは拒否を返しません。公開の判定は K83.4eb5b9e85d653b537050 に記録します。",
       "locations": [
         "src/core/operations/applyOperations.ts#describeReplacement (158)"
       ],
       "sources": [
         "docs/technical.md"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationPreviewAudit.test.ts",
+          "title": "returns the replacement diagnostic as an accepted preview judgment [V83.applyOperations.describeReplacement.object.1] [V83.applyOperations.describeReplacement.failOperation.1] [V83.applyOperations.applyOperations.wrapper.Sb2a451afbcd5eb2b]"
+        }
+      ],
       "role": "origin"
     },
     {
       "id": "V83.applyOperations.describeReplacement.object.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「呼び出し元の判定を引き継ぐ」です。後段が受け取った診断の扱いに従います。拒否の経路は確定せず、試算・再判定の判定は当時の記録に上書きしません。",
+      "scope": "partial",
+      "reason": "到達区分は「到達可能なプレイ」です。applyNode の確定・再生・再判定と applyOperations の試算で、置換の根拠を付けた判定を作ります。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「自動判定未対応」（replacement-not-evaluated）。他の照合を満たせば判定を付けて記録できます。未確認の効果自体は合法と判断しません。",
       "locations": [
         "src/core/operations/applyOperations.ts#describeReplacement (160)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "test/rulesLedger/ledger.json#F-C86.12950.quick-response.r4.DiscardReplacement",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23815&request_locale=ja"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationPreviewAudit.test.ts",
+          "title": "returns the replacement diagnostic as an accepted preview judgment [V83.applyOperations.describeReplacement.object.1] [V83.applyOperations.describeReplacement.failOperation.1] [V83.applyOperations.applyOperations.wrapper.Sb2a451afbcd5eb2b]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -47312,14 +47385,24 @@
     {
       "id": "V83.applyOperations.checkRemainingMaterials.wrapper.S99935409dadcd3bf",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "関数内または呼び出し先で生成・選択する判定を追跡します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。操作の確定・再生・再判定および手動操作の試算で、記録した操作に対する検査を行います。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
       "locations": [
         "src/core/operations/applyOperations.ts#checkRemainingMaterials (166)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B11",
+        "test/rulesLedger/ruleSnapshot.json#P02"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationPreviewAudit.test.ts",
+          "title": "rejects orphaned Xyz material at the end of preview and permits explicit disposal [V83.applyOperations.checkRemainingMaterials.wrapper.S99935409dadcd3bf] [V83.applyOperations.checkRemainingMaterials.failOperation.1] [V83.applyOperations.applyDetach.failOperation.1]"
+        }
+      ],
+      "role": "origin",
+      "expected": "判定なし。この検査を通ります。操作列だけでは一手の合法性は確定しません。"
     },
     {
       "id": "V83.applyOperations.checkRemainingMaterials.call.Sb2bdc964eb265fc4",
@@ -47361,16 +47444,24 @@
     {
       "id": "V83.applyOperations.checkRemainingMaterials.failOperation.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `orphan` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `material-host-left` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。操作の確定・再生・再判定および手動操作の試算で、記録した操作に対する検査を行います。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（material-host-left）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/applyOperations.ts#checkRemainingMaterials (171)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B11",
+        "test/rulesLedger/ruleSnapshot.json#P02"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationPreviewAudit.test.ts",
+          "title": "rejects orphaned Xyz material at the end of preview and permits explicit disposal [V83.applyOperations.checkRemainingMaterials.wrapper.S99935409dadcd3bf] [V83.applyOperations.checkRemainingMaterials.failOperation.1] [V83.applyOperations.applyDetach.failOperation.1]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -47400,28 +47491,48 @@
     {
       "id": "V83.applyOperations.getPreviewEffectLink.wrapper.S58706b2460ee5e5a",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "関数内または呼び出し先で生成・選択する判定を追跡します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。手動操作の試算だけで、発動または未無効の解決に結び付くリンクを調べます。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
       "locations": [
         "src/core/operations/applyOperations.ts#getPreviewEffectLink (176)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B19"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationPreviewAudit.test.ts",
+          "title": "separates an activation preview from a preview with the wrong clause phase [V83.applyOperations.getPreviewEffectLink.failNode.1] [V83.applyOperations.getPreviewEffectLink.wrapper.S58706b2460ee5e5a]"
+        },
+        {
+          "file": "test/rulesLedger/operationPreviewAudit.test.ts",
+          "title": "uses an opposing resolving link for the reserved hand exception, but never a negated link [V83.applyOperations.getPreviewEffectLink.wrapper.S58706b2460ee5e5a] [V83.moveRules.checkReservedHandChoice.wrapper.S7aa9da4fb99e6460] [V83.moveRules.checkOpeningReservations.wrapper.Sd8954fea2e45e0e2] [V83.moveRules.checkReservedCost.wrapper.S1fc9765113afd2b1]"
+        }
+      ],
+      "role": "origin",
+      "expected": "該当する検査から拒否を返しません。"
     },
     {
       "id": "V83.applyOperations.getPreviewEffectLink.failNode.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「不正な入力」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `activation && phase && phase !== 'activation'` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `clause-phase-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。手動操作の試算だけで、発動または未無効の解決に結び付くリンクを調べます。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（clause-phase-invalid）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/applyOperations.ts#getPreviewEffectLink (179)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B19"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationPreviewAudit.test.ts",
+          "title": "separates an activation preview from a preview with the wrong clause phase [V83.applyOperations.getPreviewEffectLink.failNode.1] [V83.applyOperations.getPreviewEffectLink.wrapper.S58706b2460ee5e5a]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -47512,14 +47623,29 @@
     {
       "id": "V83.applyOperations.applyOperations.wrapper.Sb2a451afbcd5eb2b",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "関数内または呼び出し先で生成・選択する判定を追跡します。",
+      "scope": "partial",
+      "reason": "到達区分は「到達可能なプレイ」です。操作列の試算結果です。手動の下書きが使い、確定・再生は同じ操作を各節に束縛して適用します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
       "locations": [
         "src/core/operations/applyOperations.ts#applyOperations (201)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "test/rulesLedger/ledger.json#F-B79-DormantBattleProtection",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21421&request_locale=ja",
+        "test/rulesLedger/ledger.json#F-C86.12950.quick-response.r4.DiscardReplacement",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23815&request_locale=ja"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationPreviewAudit.test.ts",
+          "title": "returns the replacement diagnostic as an accepted preview judgment [V83.applyOperations.describeReplacement.object.1] [V83.applyOperations.describeReplacement.failOperation.1] [V83.applyOperations.applyOperations.wrapper.Sb2a451afbcd5eb2b]"
+        },
+        {
+          "file": "test/rulesLedger/operationPreviewAudit.test.ts",
+          "title": "returns the field entry diagnostic as a judgment and replays its pinned record [V83.fieldEntry.judgeFieldEntries.object.1] [V83.fieldEntry.judgeFieldEntries.failOperation.1] [V83.applyOperations.applyOperations.wrapper.Sb2a451afbcd5eb2b] [V83.fieldEntry.judgeFieldEntries.wrapper.S9e58d8207a459ab6] [V83.fieldEntry.checkFieldEntries.failOperation.1]"
+        }
+      ],
+      "role": "origin",
+      "expected": "操作の試算盤面を返します。「自動判定未対応」（field-entry-unsupported）。他の照合を満たせば判定を付けて記録できます。未確認の効果自体は合法と判断しません。「自動判定未対応」（replacement-not-evaluated）。他の照合を満たせば判定を付けて記録できます。未確認の効果自体は合法と判断しません。"
     },
     {
       "id": "V83.applyOperations.refuse.wrapper.Sd1a4528d523addf3",
@@ -47783,14 +47909,23 @@
     {
       "id": "V83.applyShuffle.applyShuffle.wrapper.S6471fd69b277ffd7",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "関数内または呼び出し先で生成・選択する判定を追跡します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。シャッフルの記録を解決・試算で読みます。標本の順序を外部へ公開する処理はありません。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
       "locations": [
         "src/core/operations/applyShuffle.ts#applyShuffle (10)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B05"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationDeckAudit.test.ts",
+          "title": "checks shuffle inventories, outcome shapes and the private recorded order [V83.applyShuffle.applyShuffle.wrapper.S6471fd69b277ffd7] [V83.applyShuffle.applyShuffle.invalid.1] [V83.applyShuffle.applyShuffle.invalid.2] [V83.applyShuffle.applyShuffle.invalid.3] [V83.applyShuffle.applyShuffle.invalid.5] [V83.applyShuffle.applyShuffle.failDeckOperation.1]"
+        }
+      ],
+      "role": "origin",
+      "expected": "判定なし。この検査を通ります。操作列だけでは一手の合法性は確定しません。"
     },
     {
       "id": "V83.applyShuffle.applyShuffle.call.S4e4ce167e4a84daa",
@@ -47832,19 +47967,23 @@
     {
       "id": "V83.applyShuffle.applyShuffle.failDeckOperation.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `count === null` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「情報不足」です。診断コードは `deck-size-unknown` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。シャッフルの記録を解決・試算で読みます。標本の順序を外部へ公開する処理はありません。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「情報不足」（deck-size-unknown）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/applyShuffle.ts#applyShuffle (17)"
       ],
       "sources": [
         "docs/technical.md",
-        "test/rulesLedger/ruleSnapshot.json#B02",
-        "test/rulesLedger/ruleSnapshot.json#B06",
-        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B05"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationDeckAudit.test.ts",
+          "title": "checks shuffle inventories, outcome shapes and the private recorded order [V83.applyShuffle.applyShuffle.wrapper.S6471fd69b277ffd7] [V83.applyShuffle.applyShuffle.invalid.1] [V83.applyShuffle.applyShuffle.invalid.2] [V83.applyShuffle.applyShuffle.invalid.3] [V83.applyShuffle.applyShuffle.invalid.5] [V83.applyShuffle.applyShuffle.failDeckOperation.1]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -47889,16 +48028,23 @@
     {
       "id": "V83.applyShuffle.applyShuffle.invalid.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `count !== slots.length || (order && (ids.length !== count || new Set(ids).size !== count))` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `shuffle-order-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。シャッフルの記録を解決・試算で読みます。標本の順序を外部へ公開する処理はありません。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（shuffle-order-invalid）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/applyShuffle.ts#applyShuffle (21)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B05"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationDeckAudit.test.ts",
+          "title": "checks shuffle inventories, outcome shapes and the private recorded order [V83.applyShuffle.applyShuffle.wrapper.S6471fd69b277ffd7] [V83.applyShuffle.applyShuffle.invalid.1] [V83.applyShuffle.applyShuffle.invalid.2] [V83.applyShuffle.applyShuffle.invalid.3] [V83.applyShuffle.applyShuffle.invalid.5] [V83.applyShuffle.applyShuffle.failDeckOperation.1]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -47929,31 +48075,45 @@
     {
       "id": "V83.applyShuffle.applyShuffle.invalid.2",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `outcome === 'unknown' && order && (order.knownTop.length || order.knownBottom.length || slots.some(i => !ids.includes(state.cards[i].instanceId)))` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `shuffle-order-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。シャッフルの記録を解決・試算で読みます。標本の順序を外部へ公開する処理はありません。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（shuffle-order-invalid）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/applyShuffle.ts#applyShuffle (24)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B05"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationDeckAudit.test.ts",
+          "title": "checks shuffle inventories, outcome shapes and the private recorded order [V83.applyShuffle.applyShuffle.wrapper.S6471fd69b277ffd7] [V83.applyShuffle.applyShuffle.invalid.1] [V83.applyShuffle.applyShuffle.invalid.2] [V83.applyShuffle.applyShuffle.invalid.3] [V83.applyShuffle.applyShuffle.invalid.5] [V83.applyShuffle.applyShuffle.failDeckOperation.1]"
+        }
+      ],
       "role": "origin"
     },
     {
       "id": "V83.applyShuffle.applyShuffle.invalid.3",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `outcome === 'sampled' && operation.order.unordered.length > 1` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `shuffle-order-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。シャッフルの記録を解決・試算で読みます。標本の順序を外部へ公開する処理はありません。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（shuffle-order-invalid）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/applyShuffle.ts#applyShuffle (25)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B05"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationDeckAudit.test.ts",
+          "title": "checks shuffle inventories, outcome shapes and the private recorded order [V83.applyShuffle.applyShuffle.wrapper.S6471fd69b277ffd7] [V83.applyShuffle.applyShuffle.invalid.1] [V83.applyShuffle.applyShuffle.invalid.2] [V83.applyShuffle.applyShuffle.invalid.3] [V83.applyShuffle.applyShuffle.invalid.5] [V83.applyShuffle.applyShuffle.failDeckOperation.1]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -48107,16 +48267,23 @@
     {
       "id": "V83.applyShuffle.applyShuffle.invalid.4",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `!reset` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `shuffle-order-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。シャッフルの記録を解決・試算で読みます。標本の順序を外部へ公開する処理はありません。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（shuffle-order-invalid）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/applyShuffle.ts#applyShuffle (32)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B05"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationDeckAudit.test.ts",
+          "title": "rejects a shuffle without a feasible starting assignment [V83.applyShuffle.applyShuffle.invalid.4]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -48194,31 +48361,45 @@
     {
       "id": "V83.applyShuffle.applyShuffle.failOperation.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `!ok && state.limitedViews?.includes('actual') && mayOccupySlot(state, id, eligible)` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「情報不足」です。診断コードは `layout-history-unknown` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。シャッフルの記録を解決・試算で読みます。標本の順序を外部へ公開する処理はありません。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「情報不足」（layout-history-unknown）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/applyShuffle.ts#applyShuffle (42)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B05"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationDeckAudit.test.ts",
+          "title": "distinguishes a discarded deck assignment from a concrete impossibility [V83.applyShuffle.applyShuffle.failOperation.1] [V83.takeDeckTop.failMissingOutcome.failOperation.2] [V83.takeDeckTop.failMissingOutcome.failOperation.1] [V83.takeDeckTop.takeOne.failMissingOutcome.1]"
+        }
+      ],
       "role": "origin"
     },
     {
       "id": "V83.applyShuffle.applyShuffle.invalid.5",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `!ok` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `shuffle-order-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。シャッフルの記録を解決・試算で読みます。標本の順序を外部へ公開する処理はありません。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（shuffle-order-invalid）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/applyShuffle.ts#applyShuffle (44)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B05"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationDeckAudit.test.ts",
+          "title": "checks shuffle inventories, outcome shapes and the private recorded order [V83.applyShuffle.applyShuffle.wrapper.S6471fd69b277ffd7] [V83.applyShuffle.applyShuffle.invalid.1] [V83.applyShuffle.applyShuffle.invalid.2] [V83.applyShuffle.applyShuffle.invalid.3] [V83.applyShuffle.applyShuffle.invalid.5] [V83.applyShuffle.applyShuffle.failDeckOperation.1]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -48308,34 +48489,47 @@
     {
       "id": "V83.applySummon.checkMonsterTreatment.failOperation.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `!clause || clause.capability === 'unsupported'` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「情報不足」です。診断コードは `monster-treatment-unconfirmed` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。召喚を適用する節と操作試算で、効果によるモンスター扱いの記録を照合します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「情報不足」（monster-treatment-unconfirmed）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/applySummon.ts#checkMonsterTreatment (28)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B03",
+        "test/rulesLedger/ruleSnapshot.json#B14"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationSummonAudit.test.ts",
+          "title": "binds Spell or Trap monster treatment to its clause, origin, identity and live link [V83.applySummon.checkSummon.failOperation.4] [V83.applySummon.checkMonsterTreatment.failOperation.1] [V83.applySummon.checkMonsterTreatment.failOperation.2] [V83.applySummon.checkMonsterTreatment.failOperation.3] [V83.effectPlacement.checkDirectedSelector.failOperation.1] [V83.effectPlacement.checkDirectedSelector.failOperation.2]"
+        }
+      ],
       "role": "origin"
     },
     {
       "id": "V83.applySummon.checkMonsterTreatment.failOperation.2",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `action.kind !== 'summon' || action.asMonster !== 'effect' || !action.selector.zones.includes(card.location.zone)` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `summon-type-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。召喚を適用する節と操作試算で、効果によるモンスター扱いの記録を照合します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（summon-type-invalid）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/applySummon.ts#checkMonsterTreatment (33)"
       ],
       "sources": [
         "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
         "docs/technical.md",
-        "test/rulesLedger/ruleSnapshot.json#B07",
-        "test/rulesLedger/ruleSnapshot.json#B15"
+        "test/rulesLedger/ruleSnapshot.json#B03",
+        "test/rulesLedger/ruleSnapshot.json#B14"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationSummonAudit.test.ts",
+          "title": "binds Spell or Trap monster treatment to its clause, origin, identity and live link [V83.applySummon.checkSummon.failOperation.4] [V83.applySummon.checkMonsterTreatment.failOperation.1] [V83.applySummon.checkMonsterTreatment.failOperation.2] [V83.applySummon.checkMonsterTreatment.failOperation.3] [V83.effectPlacement.checkDirectedSelector.failOperation.1] [V83.effectPlacement.checkDirectedSelector.failOperation.2]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -48365,32 +48559,52 @@
     {
       "id": "V83.applySummon.checkMonsterTreatment.failOperation.3",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `failure?.status === '条件を満たさない'` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `summon-type-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。召喚を適用する節と操作試算で、効果によるモンスター扱いの記録を照合します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（summon-type-invalid）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/applySummon.ts#checkMonsterTreatment (38)"
       ],
       "sources": [
         "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
         "docs/technical.md",
-        "test/rulesLedger/ruleSnapshot.json#B07",
-        "test/rulesLedger/ruleSnapshot.json#B15"
+        "test/rulesLedger/ruleSnapshot.json#B03",
+        "test/rulesLedger/ruleSnapshot.json#B14"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationSummonAudit.test.ts",
+          "title": "binds Spell or Trap monster treatment to its clause, origin, identity and live link [V83.applySummon.checkSummon.failOperation.4] [V83.applySummon.checkMonsterTreatment.failOperation.1] [V83.applySummon.checkMonsterTreatment.failOperation.2] [V83.applySummon.checkMonsterTreatment.failOperation.3] [V83.effectPlacement.checkDirectedSelector.failOperation.1] [V83.effectPlacement.checkDirectedSelector.failOperation.2]"
+        }
+      ],
       "role": "origin"
     },
     {
       "id": "V83.applySummon.checkSummon.wrapper.Sc57cc7ecb201be15",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "関数内または呼び出し先で生成・選択する判定を追跡します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。召喚・セットの確定、再生、再判定と、節の操作の試算が召喚元と召喚方法を照合します。下書きまたは手順の確定と、試算を確かめました。",
       "locations": [
         "src/core/operations/applySummon.ts#checkSummon (43)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B07",
+        "test/rulesLedger/ruleSnapshot.json#B10",
+        "test/rulesLedger/ruleSnapshot.json#B11",
+        "test/rulesLedger/ruleSnapshot.json#B12",
+        "test/rulesLedger/ruleSnapshot.json#B13",
+        "test/rulesLedger/ruleSnapshot.json#B14",
+        "test/rulesLedger/ruleSnapshot.json#B15"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationSummonAudit.test.ts",
+          "title": "preserves the source, tribute location and Normal Summon allowance [V83.applySummon.applySummon.wrapper.Sadba8d7b3e95718f] [V83.applySummon.checkSummon.wrapper.Sc57cc7ecb201be15] [V83.applySummon.applySummon.failOperation.2] [V83.applySummon.applySummon.failOperation.3] [V83.applySummon.checkSummon.failOperation.1] [V83.applySummon.checkSummon.failOperation.2] [V83.applySummon.checkSummon.failOperation.8]"
+        }
+      ],
+      "role": "origin",
+      "expected": "判定なし。この検査を通ります。操作列だけでは一手の合法性は確定しません。"
     },
     {
       "id": "V83.applySummon.checkSummon.call.S427abb37795bc4ea",
@@ -48432,33 +48646,57 @@
     {
       "id": "V83.applySummon.checkSummon.failOperation.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `!source || !matchesLocation(source.location, card.location)` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `instance-not-in-origin` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。召喚・セットの確定、再生、再判定と、節の操作の試算が召喚元と召喚方法を照合します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（instance-not-in-origin）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/applySummon.ts#checkSummon (48)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B07",
+        "test/rulesLedger/ruleSnapshot.json#B10",
+        "test/rulesLedger/ruleSnapshot.json#B11",
+        "test/rulesLedger/ruleSnapshot.json#B12",
+        "test/rulesLedger/ruleSnapshot.json#B13",
+        "test/rulesLedger/ruleSnapshot.json#B14",
+        "test/rulesLedger/ruleSnapshot.json#B15"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationSummonAudit.test.ts",
+          "title": "preserves the source, tribute location and Normal Summon allowance [V83.applySummon.applySummon.wrapper.Sadba8d7b3e95718f] [V83.applySummon.checkSummon.wrapper.Sc57cc7ecb201be15] [V83.applySummon.applySummon.failOperation.2] [V83.applySummon.applySummon.failOperation.3] [V83.applySummon.checkSummon.failOperation.1] [V83.applySummon.checkSummon.failOperation.2] [V83.applySummon.checkSummon.failOperation.8]"
+        }
+      ],
       "role": "origin"
     },
     {
       "id": "V83.applySummon.checkSummon.failOperation.2",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `card.location.zone === 'side'` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `side-deck-in-duel` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。召喚・セットの確定、再生、再判定と、節の操作の試算が召喚元と召喚方法を照合します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（side-deck-in-duel）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/applySummon.ts#checkSummon (50)"
       ],
       "sources": [
         "docs/technical.md",
-        "test/rulesLedger/ruleSnapshot.json#B01",
-        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B07",
+        "test/rulesLedger/ruleSnapshot.json#B10",
+        "test/rulesLedger/ruleSnapshot.json#B11",
+        "test/rulesLedger/ruleSnapshot.json#B12",
+        "test/rulesLedger/ruleSnapshot.json#B13",
+        "test/rulesLedger/ruleSnapshot.json#B14",
+        "test/rulesLedger/ruleSnapshot.json#B15"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationSummonAudit.test.ts",
+          "title": "preserves the source, tribute location and Normal Summon allowance [V83.applySummon.applySummon.wrapper.Sadba8d7b3e95718f] [V83.applySummon.checkSummon.wrapper.Sc57cc7ecb201be15] [V83.applySummon.applySummon.failOperation.2] [V83.applySummon.applySummon.failOperation.3] [V83.applySummon.checkSummon.failOperation.1] [V83.applySummon.checkSummon.failOperation.2] [V83.applySummon.checkSummon.failOperation.8]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -48532,9 +48770,9 @@
     {
       "id": "V83.applySummon.checkSummon.failOperation.4",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `method !== 'special' && (operation.asMonster || treatedAs)` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `summon-type-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。下書きと復号では作れない組み合わせを、試算の入口に直接渡した事例です。",
+      "expected": "method が special 以外の操作に asMonster または treatedAs を付けた記録を拒否します。試算に直接渡した場合は summon-type-invalid（「ルール上不可能」）です。",
       "locations": [
         "src/core/operations/applySummon.ts#checkSummon (60)"
       ],
@@ -48542,9 +48780,19 @@
         "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
         "docs/technical.md",
         "test/rulesLedger/ruleSnapshot.json#B07",
+        "test/rulesLedger/ruleSnapshot.json#B10",
+        "test/rulesLedger/ruleSnapshot.json#B11",
+        "test/rulesLedger/ruleSnapshot.json#B12",
+        "test/rulesLedger/ruleSnapshot.json#B13",
+        "test/rulesLedger/ruleSnapshot.json#B14",
         "test/rulesLedger/ruleSnapshot.json#B15"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationSummonAudit.test.ts",
+          "title": "binds Spell or Trap monster treatment to its clause, origin, identity and live link [V83.applySummon.checkSummon.failOperation.4] [V83.applySummon.checkMonsterTreatment.failOperation.1] [V83.applySummon.checkMonsterTreatment.failOperation.2] [V83.applySummon.checkMonsterTreatment.failOperation.3] [V83.effectPlacement.checkDirectedSelector.failOperation.1] [V83.effectPlacement.checkDirectedSelector.failOperation.2]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -48649,9 +48897,9 @@
     {
       "id": "V83.applySummon.checkSummon.failOperation.7",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `card.location.zone !== 'extra' || card.location.face !== 'up'` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `summon-location-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。適切なスケールと空きのエクストラモンスターゾーンを用意し、デッキ内の表示形式だけを変えて操作試算しました。",
+      "expected": "ペンデュラム召喚で、表側表示のエクストラデッキの個体は適格な行き先へ置けます。裏側表示からの試みは summon-location-invalid（「ルール上不可能」）です。",
       "locations": [
         "src/core/operations/applySummon.ts#checkSummon (82)"
       ],
@@ -48659,13 +48907,23 @@
         "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
         "docs/technical.md",
         "test/rulesLedger/ruleSnapshot.json#B07",
-        "test/rulesLedger/ruleSnapshot.json#B09",
         "test/rulesLedger/ruleSnapshot.json#B10",
         "test/rulesLedger/ruleSnapshot.json#B11",
         "test/rulesLedger/ruleSnapshot.json#B12",
-        "test/rulesLedger/ruleSnapshot.json#B14"
+        "test/rulesLedger/ruleSnapshot.json#B13",
+        "test/rulesLedger/ruleSnapshot.json#B14",
+        "test/rulesLedger/ruleSnapshot.json#B15",
+        "https://www.yugioh-card.com/japan/howto/masterrule2020/",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12911",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12855",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=11784"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationSummonAudit.test.ts",
+          "title": "allows a face-up Extra Deck Pendulum source and rejects a face-down source [V83.applySummon.checkSummon.failOperation.7]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -48684,17 +48942,29 @@
     {
       "id": "V83.applySummon.checkSummon.failOperation.8",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `isEligible === undefined` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「情報不足」です。診断コードは `summon-type-unknown` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。召喚・セットの確定、再生、再判定と、節の操作の試算が召喚元と召喚方法を照合します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「情報不足」（summon-type-unknown）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/applySummon.ts#checkSummon (86)"
       ],
       "sources": [
         "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
-        "docs/technical.md"
+        "docs/technical.md",
+        "test/rulesLedger/ruleSnapshot.json#B07",
+        "test/rulesLedger/ruleSnapshot.json#B10",
+        "test/rulesLedger/ruleSnapshot.json#B11",
+        "test/rulesLedger/ruleSnapshot.json#B12",
+        "test/rulesLedger/ruleSnapshot.json#B13",
+        "test/rulesLedger/ruleSnapshot.json#B14",
+        "test/rulesLedger/ruleSnapshot.json#B15"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationSummonAudit.test.ts",
+          "title": "preserves the source, tribute location and Normal Summon allowance [V83.applySummon.applySummon.wrapper.Sadba8d7b3e95718f] [V83.applySummon.checkSummon.wrapper.Sc57cc7ecb201be15] [V83.applySummon.applySummon.failOperation.2] [V83.applySummon.applySummon.failOperation.3] [V83.applySummon.checkSummon.failOperation.1] [V83.applySummon.checkSummon.failOperation.2] [V83.applySummon.checkSummon.failOperation.8]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -48796,14 +49066,27 @@
     {
       "id": "V83.applySummon.applySummon.wrapper.Sadba8d7b3e95718f",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "関数内または呼び出し先で生成・選択する判定を追跡します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。召喚・セットの確定、再生、再判定と、節の操作の試算が素材と登場を適用します。下書きまたは手順の確定と、試算を確かめました。",
       "locations": [
         "src/core/operations/applySummon.ts#applySummon (113)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B07",
+        "test/rulesLedger/ruleSnapshot.json#B10",
+        "test/rulesLedger/ruleSnapshot.json#B11",
+        "test/rulesLedger/ruleSnapshot.json#B12",
+        "test/rulesLedger/ruleSnapshot.json#B14"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationSummonAudit.test.ts",
+          "title": "preserves the source, tribute location and Normal Summon allowance [V83.applySummon.applySummon.wrapper.Sadba8d7b3e95718f] [V83.applySummon.checkSummon.wrapper.Sc57cc7ecb201be15] [V83.applySummon.applySummon.failOperation.2] [V83.applySummon.applySummon.failOperation.3] [V83.applySummon.checkSummon.failOperation.1] [V83.applySummon.checkSummon.failOperation.2] [V83.applySummon.checkSummon.failOperation.8]"
+        }
+      ],
+      "role": "origin",
+      "expected": "判定なし。この検査を通ります。操作列だけでは一手の合法性は確定しません。"
     },
     {
       "id": "V83.applySummon.selection.decider.S2690df002f8e9593",
@@ -48893,7 +49176,7 @@
       "id": "V83.applySummon.applySummon.checkReservedInstance.Sb241ddef776b774d",
       "kind": "verdict",
       "scope": "in",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyOperation → applySummon（下書きの一時盤面） です。",
+      "reason": "到達区分は「到達可能なプレイ」です。applyOperation から applySummon に渡した操作で素材の予約を照合します。applyNode の確定では checkOpeningReservations の前置検査が先に拒否するため、この箇所の証拠は試算です。",
       "expected": "対象の個体を「使わない」と指定している場合、'reserved-summon-material'（「条件を満たさない」）を返します。予約した素材の位置で停止し、呼び出し元は一時盤面を破棄し確定しません。applyNode の確定入口では前置検査もあります。",
       "locations": [
         "src/core/operations/applySummon.ts#applySummon (127)"
@@ -48988,24 +49271,35 @@
     {
       "id": "V83.applySummon.applySummon.failOperation.2",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `!current || !matchesLocation(current.location, material.card.location)` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `instance-not-in-origin` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。召喚・セットの確定、再生、再判定と、節の操作の試算が素材と登場を適用します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（instance-not-in-origin）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/applySummon.ts#applySummon (136)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B07",
+        "test/rulesLedger/ruleSnapshot.json#B10",
+        "test/rulesLedger/ruleSnapshot.json#B11",
+        "test/rulesLedger/ruleSnapshot.json#B12",
+        "test/rulesLedger/ruleSnapshot.json#B14"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationSummonAudit.test.ts",
+          "title": "preserves the source, tribute location and Normal Summon allowance [V83.applySummon.applySummon.wrapper.Sadba8d7b3e95718f] [V83.applySummon.checkSummon.wrapper.Sc57cc7ecb201be15] [V83.applySummon.applySummon.failOperation.2] [V83.applySummon.applySummon.failOperation.3] [V83.applySummon.checkSummon.failOperation.1] [V83.applySummon.checkSummon.failOperation.2] [V83.applySummon.checkSummon.failOperation.8]"
+        }
+      ],
       "role": "origin"
     },
     {
       "id": "V83.applySummon.applySummon.failOperation.3",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `!permitsMaterial(operation, material, evaluator)` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `summon-material-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。召喚・セットの確定、再生、再判定と、節の操作の試算が素材と登場を適用します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（summon-material-invalid）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/applySummon.ts#applySummon (139)"
       ],
@@ -49013,12 +49307,17 @@
         "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
         "docs/technical.md",
         "test/rulesLedger/ruleSnapshot.json#B07",
-        "test/rulesLedger/ruleSnapshot.json#B09",
         "test/rulesLedger/ruleSnapshot.json#B10",
         "test/rulesLedger/ruleSnapshot.json#B11",
-        "test/rulesLedger/ruleSnapshot.json#B12"
+        "test/rulesLedger/ruleSnapshot.json#B12",
+        "test/rulesLedger/ruleSnapshot.json#B14"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationSummonAudit.test.ts",
+          "title": "preserves the source, tribute location and Normal Summon allowance [V83.applySummon.applySummon.wrapper.Sadba8d7b3e95718f] [V83.applySummon.checkSummon.wrapper.Sc57cc7ecb201be15] [V83.applySummon.applySummon.failOperation.2] [V83.applySummon.applySummon.failOperation.3] [V83.applySummon.checkSummon.failOperation.1] [V83.applySummon.checkSummon.failOperation.2] [V83.applySummon.checkSummon.failOperation.8]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -49665,14 +49964,27 @@
     {
       "id": "V83.deckObservations.selectLocatedInstance.wrapper.S4f44dfe9800bb663",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "関数内または呼び出し先で生成・選択する判定を追跡します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。移動・召喚の確定・再生・再判定と操作の試算で、個体と所在を照合します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
       "locations": [
         "src/core/operations/deckObservations.ts#selectLocatedInstance (29)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B05"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationDeckAudit.test.ts",
+          "title": "resolves a deck operand and refuses relocation if a required observer assignment contradicts it [V83.deckObservations.selectLocatedInstance.wrapper.S4f44dfe9800bb663] [V83.relocateCard.commitLocation.failOperation.1]"
+        },
+        {
+          "file": "test/rulesLedger/operationMoveAudit.test.ts",
+          "title": "rejects a stale origin, side-deck access, unchanged location and a foreign graveyard [V83.relocateCard.relocateCard.failOperation.1] [V83.relocateCard.relocateCard.failOperation.2] [V83.relocateCard.relocateCard.failOperation.3] [V83.relocateCard.relocateCard.failOperation.5] [V83.relocateCard.commitLocation.wrapper.S381b1e1cc26b68d3] [V83.deckObservations.selectLocatedInstance.wrapper.S4f44dfe9800bb663] [V83.relocateCard.relocateCard.failOperation.4]"
+        }
+      ],
+      "role": "origin",
+      "expected": "該当する検査から拒否を返しません。"
     },
     {
       "id": "V83.deckObservations.selectLocatedInstance.call.S106f26a50c118994",
@@ -49947,44 +50259,67 @@
     {
       "id": "V83.deckObservations.selectLocatedInstance.failOperation.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `state.limitedViews?.includes('actual') && mayOccupySlot(state, instanceId, slots)` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「情報不足」です。診断コードは `layout-history-unknown` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。移動・召喚の確定・再生・再判定と操作の試算で、個体と所在を照合します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「情報不足」（layout-history-unknown）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/deckObservations.ts#selectLocatedInstance (51)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B05"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationDeckAudit.test.ts",
+          "title": "distinguishes a missing capped history from an impossible reveal or hand move [V83.deckObservations.applyReveal.failOperation.1] [V83.deckObservations.applyReveal.failOperation.4] [V83.deckObservations.selectLocatedInstance.failOperation.1] [V83.deckObservations.selectLocatedInstance.failOperation.2]"
+        }
+      ],
       "role": "origin"
     },
     {
       "id": "V83.deckObservations.selectLocatedInstance.failOperation.2",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `slot === undefined` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `instance-not-in-origin` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。移動・召喚の確定・再生・再判定と操作の試算で、個体と所在を照合します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（instance-not-in-origin）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/deckObservations.ts#selectLocatedInstance (53)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B05"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationDeckAudit.test.ts",
+          "title": "distinguishes a missing capped history from an impossible reveal or hand move [V83.deckObservations.applyReveal.failOperation.1] [V83.deckObservations.applyReveal.failOperation.4] [V83.deckObservations.selectLocatedInstance.failOperation.1] [V83.deckObservations.selectLocatedInstance.failOperation.2]"
+        }
+      ],
       "role": "origin"
     },
     {
       "id": "V83.deckObservations.applyReveal.wrapper.Sae8449a1df0e4e9f",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "関数内または呼び出し先で生成・選択する判定を追跡します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。公開の確定・再生・再判定と操作試算で、個体・所在・公開先と観測を照合します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
       "locations": [
         "src/core/operations/deckObservations.ts#applyReveal (59)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B05"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationDeckAudit.test.ts",
+          "title": "carries an observed draw to only its recipient and distinguishes absence from conflicting observation [V83.deckObservations.applyReveal.wrapper.Sae8449a1df0e4e9f] [V83.deckObservations.applyReveal.failOperation.2] [V83.deckObservations.applyReveal.failOperation.3] [V83.deckObservations.applyReveal.failOperation.5]"
+        }
+      ],
+      "role": "origin",
+      "expected": "判定なし。この検査を通ります。操作列だけでは一手の合法性は確定しません。"
     },
     {
       "id": "V83.deckObservations.sources.decider.S653a46c8a4f567ba",
@@ -50284,31 +50619,45 @@
     {
       "id": "V83.deckObservations.applyReveal.failOperation.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `!possible.length && limited && mayOccupySlot(state, instanceId, slots)` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「情報不足」です。診断コードは `layout-history-unknown` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。公開の確定・再生・再判定と操作試算で、個体・所在・公開先と観測を照合します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「情報不足」（layout-history-unknown）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/deckObservations.ts#applyReveal (85)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B05"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationDeckAudit.test.ts",
+          "title": "distinguishes a missing capped history from an impossible reveal or hand move [V83.deckObservations.applyReveal.failOperation.1] [V83.deckObservations.applyReveal.failOperation.4] [V83.deckObservations.selectLocatedInstance.failOperation.1] [V83.deckObservations.selectLocatedInstance.failOperation.2]"
+        }
+      ],
       "role": "origin"
     },
     {
       "id": "V83.deckObservations.applyReveal.failOperation.2",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `!possible.length` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `instance-not-in-origin` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。公開の確定・再生・再判定と操作試算で、個体・所在・公開先と観測を照合します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（instance-not-in-origin）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/deckObservations.ts#applyReveal (87)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B05"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationDeckAudit.test.ts",
+          "title": "carries an observed draw to only its recipient and distinguishes absence from conflicting observation [V83.deckObservations.applyReveal.wrapper.Sae8449a1df0e4e9f] [V83.deckObservations.applyReveal.failOperation.2] [V83.deckObservations.applyReveal.failOperation.3] [V83.deckObservations.applyReveal.failOperation.5]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -50388,16 +50737,23 @@
     {
       "id": "V83.deckObservations.applyReveal.failOperation.3",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `!observedInstanceId && ids.size !== 1` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「情報不足」です。診断コードは `observation-missing` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。公開の確定・再生・再判定と操作試算で、個体・所在・公開先と観測を照合します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「情報不足」（observation-missing）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/deckObservations.ts#applyReveal (95)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B05"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationDeckAudit.test.ts",
+          "title": "carries an observed draw to only its recipient and distinguishes absence from conflicting observation [V83.deckObservations.applyReveal.wrapper.Sae8449a1df0e4e9f] [V83.deckObservations.applyReveal.failOperation.2] [V83.deckObservations.applyReveal.failOperation.3] [V83.deckObservations.applyReveal.failOperation.5]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -50609,31 +50965,45 @@
     {
       "id": "V83.deckObservations.applyReveal.failOperation.4",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `!ok && limited && (!original || instanceId === observed) && mayOccupySlot(state, observed, slots)` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「情報不足」です。診断コードは `layout-history-unknown` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。公開の確定・再生・再判定と操作試算で、個体・所在・公開先と観測を照合します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「情報不足」（layout-history-unknown）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/deckObservations.ts#applyReveal (117)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B05"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationDeckAudit.test.ts",
+          "title": "distinguishes a missing capped history from an impossible reveal or hand move [V83.deckObservations.applyReveal.failOperation.1] [V83.deckObservations.applyReveal.failOperation.4] [V83.deckObservations.selectLocatedInstance.failOperation.1] [V83.deckObservations.selectLocatedInstance.failOperation.2]"
+        }
+      ],
       "role": "origin"
     },
     {
       "id": "V83.deckObservations.applyReveal.failOperation.5",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `!ok` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `observation-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。公開の確定・再生・再判定と操作試算で、個体・所在・公開先と観測を照合します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（observation-invalid）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/deckObservations.ts#applyReveal (119)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B05"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationDeckAudit.test.ts",
+          "title": "carries an observed draw to only its recipient and distinguishes absence from conflicting observation [V83.deckObservations.applyReveal.wrapper.Sae8449a1df0e4e9f] [V83.deckObservations.applyReveal.failOperation.2] [V83.deckObservations.applyReveal.failOperation.3] [V83.deckObservations.applyReveal.failOperation.5]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -51607,9 +51977,9 @@
     {
       "id": "V83.effectPlacement.checkDirectedSelector.failOperation.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `selector.relation === 'effectSource' && effect.domain !== 'granted' && card.identity.kind === 'known' && card.identity.konamiId !== effect.konamiId` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「条件を満たさない」です。診断コードは `selector-mismatch` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。効果によるモンスター扱いとエクストラモンスターゾーンへの例外移動の根拠を照合します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「条件を満たさない」（selector-mismatch）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/effectPlacement.ts#checkDirectedSelector (40)"
       ],
@@ -51618,7 +51988,12 @@
         "test/rulesLedger/ruleSnapshot.json#B18",
         "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationSummonAudit.test.ts",
+          "title": "binds Spell or Trap monster treatment to its clause, origin, identity and live link [V83.applySummon.checkSummon.failOperation.4] [V83.applySummon.checkMonsterTreatment.failOperation.1] [V83.applySummon.checkMonsterTreatment.failOperation.2] [V83.applySummon.checkMonsterTreatment.failOperation.3] [V83.effectPlacement.checkDirectedSelector.failOperation.1] [V83.effectPlacement.checkDirectedSelector.failOperation.2]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -51636,9 +52011,9 @@
     {
       "id": "V83.effectPlacement.checkDirectedSelector.failOperation.2",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `link && !matchesRecord(effect, link.effect)` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「条件を満たさない」です。診断コードは `selector-mismatch` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。効果によるモンスター扱いとエクストラモンスターゾーンへの例外移動の根拠を照合します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「条件を満たさない」（selector-mismatch）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/effectPlacement.ts#checkDirectedSelector (43)"
       ],
@@ -51647,7 +52022,12 @@
         "test/rulesLedger/ruleSnapshot.json#B18",
         "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationSummonAudit.test.ts",
+          "title": "binds Spell or Trap monster treatment to its clause, origin, identity and live link [V83.applySummon.checkSummon.failOperation.4] [V83.applySummon.checkMonsterTreatment.failOperation.1] [V83.applySummon.checkMonsterTreatment.failOperation.2] [V83.applySummon.checkMonsterTreatment.failOperation.3] [V83.effectPlacement.checkDirectedSelector.failOperation.1] [V83.effectPlacement.checkDirectedSelector.failOperation.2]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -51716,16 +52096,25 @@
     {
       "id": "V83.effectPlacement.checkExtraPlacement.invalid.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `!placement || (placement.actor && link && placement.actor !== link.actor)` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `move-action-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。操作の確定・再生・試算でエクストラモンスターゾーンへの効果による移動を照合します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（move-action-invalid）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/effectPlacement.ts#checkExtraPlacement (56)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B03",
+        "test/rulesLedger/ruleSnapshot.json#B04",
+        "test/rulesLedger/ruleSnapshot.json#B14"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationSummonAudit.test.ts",
+          "title": "requires Extra Monster Zone placement to cite an eligible live effect [V83.effectPlacement.checkExtraPlacement.invalid.1] [V83.effectPlacement.checkExtraPlacement.invalid.2] [V83.effectPlacement.checkExtraPlacement.invalid.3] [V83.effectPlacement.checkExtraPlacement.invalid.4]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -51743,31 +52132,49 @@
     {
       "id": "V83.effectPlacement.checkExtraPlacement.invalid.2",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `clause?.capability !== 'supported'` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `move-action-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。操作の確定・再生・試算でエクストラモンスターゾーンへの効果による移動を照合します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（move-action-invalid）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/effectPlacement.ts#checkExtraPlacement (58)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B03",
+        "test/rulesLedger/ruleSnapshot.json#B04",
+        "test/rulesLedger/ruleSnapshot.json#B14"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationSummonAudit.test.ts",
+          "title": "requires Extra Monster Zone placement to cite an eligible live effect [V83.effectPlacement.checkExtraPlacement.invalid.1] [V83.effectPlacement.checkExtraPlacement.invalid.2] [V83.effectPlacement.checkExtraPlacement.invalid.3] [V83.effectPlacement.checkExtraPlacement.invalid.4]"
+        }
+      ],
       "role": "origin"
     },
     {
       "id": "V83.effectPlacement.checkExtraPlacement.invalid.3",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `action.kind !== 'move' || action.to !== 'extraMonster' || action.reason !== 'place' || action.cause !== 'effect'` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `move-action-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。操作の確定・再生・試算でエクストラモンスターゾーンへの効果による移動を照合します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（move-action-invalid）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/effectPlacement.ts#checkExtraPlacement (61)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B03",
+        "test/rulesLedger/ruleSnapshot.json#B04",
+        "test/rulesLedger/ruleSnapshot.json#B14"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationSummonAudit.test.ts",
+          "title": "requires Extra Monster Zone placement to cite an eligible live effect [V83.effectPlacement.checkExtraPlacement.invalid.1] [V83.effectPlacement.checkExtraPlacement.invalid.2] [V83.effectPlacement.checkExtraPlacement.invalid.3] [V83.effectPlacement.checkExtraPlacement.invalid.4]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -51785,16 +52192,25 @@
     {
       "id": "V83.effectPlacement.checkExtraPlacement.invalid.4",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `failure?.status === '条件を満たさない'` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `move-action-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。操作の確定・再生・試算でエクストラモンスターゾーンへの効果による移動を照合します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（move-action-invalid）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/effectPlacement.ts#checkExtraPlacement (64)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B03",
+        "test/rulesLedger/ruleSnapshot.json#B04",
+        "test/rulesLedger/ruleSnapshot.json#B14"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationSummonAudit.test.ts",
+          "title": "requires Extra Monster Zone placement to cite an eligible live effect [V83.effectPlacement.checkExtraPlacement.invalid.1] [V83.effectPlacement.checkExtraPlacement.invalid.2] [V83.effectPlacement.checkExtraPlacement.invalid.3] [V83.effectPlacement.checkExtraPlacement.invalid.4]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -52525,14 +52941,23 @@
     {
       "id": "V83.fieldEntry.judgeFieldEntries.wrapper.S9e58d8207a459ab6",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "関数内または呼び出し先で生成・選択する判定を追跡します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。applyNode の確定・再生・再判定と applyOperations の試算で、登場時の未確認の効果を示します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
       "locations": [
         "src/core/operations/fieldEntry.ts#judgeFieldEntries (128)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "docs/technical.md",
+        "test/rulesLedger/ruleSnapshot.json#B17"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationPreviewAudit.test.ts",
+          "title": "returns the field entry diagnostic as a judgment and replays its pinned record [V83.fieldEntry.judgeFieldEntries.object.1] [V83.fieldEntry.judgeFieldEntries.failOperation.1] [V83.applyOperations.applyOperations.wrapper.Sb2a451afbcd5eb2b] [V83.fieldEntry.judgeFieldEntries.wrapper.S9e58d8207a459ab6] [V83.fieldEntry.checkFieldEntries.failOperation.1]"
+        }
+      ],
+      "role": "origin",
+      "expected": "判定なし。この検査を通ります。操作列だけでは一手の合法性は確定しません。"
     },
     {
       "id": "V83.fieldEntry.index.decider.S6003e2cdaa8de031",
@@ -52574,16 +52999,22 @@
     {
       "id": "V83.fieldEntry.judgeFieldEntries.failOperation.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「自動判定未対応」です。診断コードは `field-entry-unsupported` です。ほかの照合を通った場合に記録できます。この生成箇所の判定範囲を越えて合法性を保証しません。",
+      "scope": "in",
+      "reason": "C13。構築した status と diagnostic を同じ関数内で Judgment に組み直します。",
+      "expected": "この呼び出しは拒否を返しません。公開の判定は K83.02b1d62592298ade8e8e に記録します。",
       "locations": [
         "src/core/operations/fieldEntry.ts#judgeFieldEntries (133)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "test/rulesLedger/ruleSnapshot.json#B17"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationPreviewAudit.test.ts",
+          "title": "returns the field entry diagnostic as a judgment and replays its pinned record [V83.fieldEntry.judgeFieldEntries.object.1] [V83.fieldEntry.judgeFieldEntries.failOperation.1] [V83.applyOperations.applyOperations.wrapper.Sb2a451afbcd5eb2b] [V83.fieldEntry.judgeFieldEntries.wrapper.S9e58d8207a459ab6] [V83.fieldEntry.checkFieldEntries.failOperation.1]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -52601,16 +53032,24 @@
     {
       "id": "V83.fieldEntry.judgeFieldEntries.object.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「呼び出し元の判定を引き継ぐ」です。後段が受け取った診断の扱いに従います。拒否の経路は確定せず、試算・再判定の判定は当時の記録に上書きしません。",
+      "scope": "partial",
+      "reason": "到達区分は「到達可能なプレイ」です。applyNode の確定・再生・再判定と applyOperations の試算で、登場時の未確認の効果を示します。下書きまたは手順の確定と、試算を確かめました。",
+      "expected": "「自動判定未対応」（field-entry-unsupported）。他の照合を満たせば判定を付けて記録できます。未確認の効果自体は合法と判断しません。",
       "locations": [
         "src/core/operations/fieldEntry.ts#judgeFieldEntries (135)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "test/rulesLedger/ledger.json#F-B79-DormantBattleProtection",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21421&request_locale=ja",
+        "test/rulesLedger/ruleSnapshot.json#B17"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationPreviewAudit.test.ts",
+          "title": "returns the field entry diagnostic as a judgment and replays its pinned record [V83.fieldEntry.judgeFieldEntries.object.1] [V83.fieldEntry.judgeFieldEntries.failOperation.1] [V83.applyOperations.applyOperations.wrapper.Sb2a451afbcd5eb2b] [V83.fieldEntry.judgeFieldEntries.wrapper.S9e58d8207a459ab6] [V83.fieldEntry.checkFieldEntries.failOperation.1]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -52679,14 +53118,24 @@
     {
       "id": "V83.fieldEntry.checkFieldEntries.wrapper.S29b2bfe9b2d55413",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "関数内または呼び出し先で生成・選択する判定を追跡します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。applyNode の確定・再生・再判定と applyOperations の手動操作試算で、登場に必要な記録を照合します。下書きまたは手順の確定と、試算を確かめました。",
       "locations": [
         "src/core/operations/fieldEntry.ts#checkFieldEntries (146)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B17",
+        "test/rulesLedger/ruleSnapshot.json#P25"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationRestrictionAudit.test.ts",
+          "title": "requires a newly entered card’s continuous restriction at the committed occurrence [V83.fieldEntry.applyWithFieldEntries.failMissingEntry.1] [V83.fieldEntry.applyWithFieldEntries.wrapper.S7bed7b7e537ccb8a] [V83.fieldEntry.checkFieldEntries.failMissingEntry.1] [V83.fieldEntry.checkFieldEntries.wrapper.S29b2bfe9b2d55413]"
+        }
+      ],
+      "role": "origin",
+      "expected": "判定なし。この検査を通ります。操作列だけでは一手の合法性は確定しません。"
     },
     {
       "id": "V83.fieldEntry.checkFieldEntries.getMissingEntries.S69ec721040beb038",
@@ -52703,16 +53152,24 @@
     {
       "id": "V83.fieldEntry.checkFieldEntries.failMissingEntry.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `value` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `field-entry-missing` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。applyNode の確定・再生・再判定と applyOperations の手動操作試算で、登場に必要な記録を照合します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（field-entry-missing）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/fieldEntry.ts#checkFieldEntries (149)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B17",
+        "test/rulesLedger/ruleSnapshot.json#P25"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationRestrictionAudit.test.ts",
+          "title": "requires a newly entered card’s continuous restriction at the committed occurrence [V83.fieldEntry.applyWithFieldEntries.failMissingEntry.1] [V83.fieldEntry.applyWithFieldEntries.wrapper.S7bed7b7e537ccb8a] [V83.fieldEntry.checkFieldEntries.failMissingEntry.1] [V83.fieldEntry.checkFieldEntries.wrapper.S29b2bfe9b2d55413]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -52742,16 +53199,24 @@
     {
       "id": "V83.fieldEntry.checkFieldEntries.failOperation.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「不正な入力」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `context?.archived && !matchesRecord(context.archived, context.records)` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `field-entry-record-mismatch` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。applyNode の再生では保存済みの登場記録を照合します。確定と applyOperations の試算では保存済みの登場記録を渡さないため、この照合による拒否は出ません。",
+      "expected": "評価器 7 の再生で登場の記録が保存済みの内容と合わなければ、field-entry-record-mismatch（「ルール上不可能」）で拒否します。",
       "locations": [
         "src/core/operations/fieldEntry.ts#checkFieldEntries (153)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B17",
+        "test/rulesLedger/ruleSnapshot.json#P25"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationPreviewAudit.test.ts",
+          "title": "returns the field entry diagnostic as a judgment and replays its pinned record [V83.fieldEntry.judgeFieldEntries.object.1] [V83.fieldEntry.judgeFieldEntries.failOperation.1] [V83.applyOperations.applyOperations.wrapper.Sb2a451afbcd5eb2b] [V83.fieldEntry.judgeFieldEntries.wrapper.S9e58d8207a459ab6] [V83.fieldEntry.checkFieldEntries.failOperation.1]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -52781,14 +53246,28 @@
     {
       "id": "V83.fieldEntry.applyWithFieldEntries.wrapper.S7bed7b7e537ccb8a",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "関数内または呼び出し先で生成・選択する判定を追跡します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。操作の確定・再生と試算で、登場時から有効な制約とその記録を照合します。下書きまたは手順の確定と、試算を確かめました。",
       "locations": [
         "src/core/operations/fieldEntry.ts#applyWithFieldEntries (160)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B17",
+        "test/rulesLedger/ruleSnapshot.json#P25"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationRestrictionAudit.test.ts",
+          "title": "requires a newly entered card’s continuous restriction at the committed occurrence [V83.fieldEntry.applyWithFieldEntries.failMissingEntry.1] [V83.fieldEntry.applyWithFieldEntries.wrapper.S7bed7b7e537ccb8a] [V83.fieldEntry.checkFieldEntries.failMissingEntry.1] [V83.fieldEntry.checkFieldEntries.wrapper.S29b2bfe9b2d55413]"
+        },
+        {
+          "file": "test/rulesLedger/operationRestrictionAudit.test.ts",
+          "title": "applies a provisional field-entry restriction to the other player before the next operation [V83.restrictions.checkRestrictions.failOperation.2] [V83.fieldEntry.applyWithFieldEntries.wrapper.S7bed7b7e537ccb8a]"
+        }
+      ],
+      "role": "origin",
+      "expected": "先に登場したカードの制約を次の移動に適用します。相手に適用する制約なら、登場させた側の移動を許し、相手の同じ移動を拒否します。"
     },
     {
       "id": "V83.fieldEntry.missing.decider.S408e509ae8a3cb0b",
@@ -52953,16 +53432,24 @@
     {
       "id": "V83.fieldEntry.applyWithFieldEntries.failMissingEntry.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `!current || !isRestrictionSource(current.location, rule)` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `field-entry-missing` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。操作の確定・再生と試算で、登場時から有効な制約とその記録を照合します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（field-entry-missing）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/fieldEntry.ts#applyWithFieldEntries (178)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B17",
+        "test/rulesLedger/ruleSnapshot.json#P25"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationRestrictionAudit.test.ts",
+          "title": "requires a newly entered card’s continuous restriction at the committed occurrence [V83.fieldEntry.applyWithFieldEntries.failMissingEntry.1] [V83.fieldEntry.applyWithFieldEntries.wrapper.S7bed7b7e537ccb8a] [V83.fieldEntry.checkFieldEntries.failMissingEntry.1] [V83.fieldEntry.checkFieldEntries.wrapper.S29b2bfe9b2d55413]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -53088,14 +53575,22 @@
     {
       "id": "V83.moveRules.checkReservedCost.wrapper.S1fc9765113afd2b1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "関数内または呼び出し先で生成・選択する判定を追跡します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。素材・コストを含む節の確定・再生と手動操作の試算で、初手の使用設定を確認します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
       "locations": [
         "src/core/operations/moveRules.ts#checkReservedCost (41)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationPreviewAudit.test.ts",
+          "title": "uses an opposing resolving link for the reserved hand exception, but never a negated link [V83.applyOperations.getPreviewEffectLink.wrapper.S58706b2460ee5e5a] [V83.moveRules.checkReservedHandChoice.wrapper.S7aa9da4fb99e6460] [V83.moveRules.checkOpeningReservations.wrapper.Sd8954fea2e45e0e2] [V83.moveRules.checkReservedCost.wrapper.S1fc9765113afd2b1]"
+        }
+      ],
+      "role": "origin",
+      "expected": "判定なし。この検査を通ります。操作列だけでは一手の合法性は確定しません。"
     },
     {
       "id": "V83.moveRules.issue.decider.S80f2fe41330fd725",
@@ -53174,14 +53669,22 @@
     {
       "id": "V83.moveRules.checkReservedHandChoice.wrapper.S7aa9da4fb99e6460",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "関数内または呼び出し先で生成・選択する判定を追跡します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。発動元、召喚・素材・配置の確定と再生、手動操作の試算で初手の使用設定を調べます。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
       "locations": [
         "src/core/operations/moveRules.ts#checkReservedHandChoice (63)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationPreviewAudit.test.ts",
+          "title": "uses an opposing resolving link for the reserved hand exception, but never a negated link [V83.applyOperations.getPreviewEffectLink.wrapper.S58706b2460ee5e5a] [V83.moveRules.checkReservedHandChoice.wrapper.S7aa9da4fb99e6460] [V83.moveRules.checkOpeningReservations.wrapper.Sd8954fea2e45e0e2] [V83.moveRules.checkReservedCost.wrapper.S1fc9765113afd2b1]"
+        }
+      ],
+      "role": "origin",
+      "expected": "該当する検査から拒否を返しません。"
     },
     {
       "id": "V83.moveRules.checkReservedHandChoice.comparison.1",
@@ -53268,14 +53771,22 @@
     {
       "id": "V83.moveRules.checkOpeningReservations.wrapper.Sd8954fea2e45e0e2",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "関数内または呼び出し先で生成・選択する判定を追跡します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。節の実行前に applyNode と applyOperations が、記録する操作列の手札と素材の使用設定を照合します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
       "locations": [
         "src/core/operations/moveRules.ts#checkOpeningReservations (76)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationPreviewAudit.test.ts",
+          "title": "uses an opposing resolving link for the reserved hand exception, but never a negated link [V83.applyOperations.getPreviewEffectLink.wrapper.S58706b2460ee5e5a] [V83.moveRules.checkReservedHandChoice.wrapper.S7aa9da4fb99e6460] [V83.moveRules.checkOpeningReservations.wrapper.Sd8954fea2e45e0e2] [V83.moveRules.checkReservedCost.wrapper.S1fc9765113afd2b1]"
+        }
+      ],
+      "role": "origin",
+      "expected": "判定なし。この検査を通ります。操作列だけでは一手の合法性は確定しません。"
     },
     {
       "id": "V83.moveRules.checkOpeningReservations.checkReservedCost.Sacd5f7c791a344a4",
@@ -53624,14 +54135,38 @@
     {
       "id": "V83.moveRules.checkMoveRules.wrapper.S48ac8a60e6241650",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "関数内または呼び出し先で生成・選択する判定を追跡します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。操作の確定・再生・試算と、下書きの行き先の絞り込みで移動の理由と行き先を照合します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
       "locations": [
         "src/core/operations/moveRules.ts#checkMoveRules (120)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B13",
+        "test/rulesLedger/ruleSnapshot.json#B30",
+        "test/rulesLedger/ruleSnapshot.json#B32",
+        "test/rulesLedger/ruleSnapshot.json#P18"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationMoveAudit.test.ts",
+          "title": "classifies the move reason and Pendulum placement against the recorded origin [V83.moveRules.checkMoveRules.failOperation.1] [V83.moveRules.checkMoveRules.failOperation.10] [V83.moveRules.checkMoveRules.failOperation.3] [V83.moveRules.checkMoveRules.wrapper.S48ac8a60e6241650]"
+        },
+        {
+          "file": "test/rulesLedger/operationMoveAudit.test.ts",
+          "title": "allows the negating operation and chain-close disposal only at their own milestone [V83.negatedCardActivation.checkDisposalOperation.wrapper.Sa37437cf3f7bff4b] [V83.negatedCardActivation.checkDisposalOperation.failOperation.1] [V83.moveRules.checkMoveRules.failOperation.9] [V83.moveRules.checkMoveRules.failOperation.8] [V83.moveRules.checkMoveRules.wrapper.S48ac8a60e6241650]"
+        },
+        {
+          "file": "test/rulesLedger/operationMoveAudit.test.ts",
+          "title": "requires a field Pendulum card sent toward the graveyard to enter the face-up Extra Deck [V83.moveRules.checkMoveRules.failOperation.11] [V83.moveRules.checkMoveRules.failOperation.2] [V83.moveRules.checkMoveRules.failOperation.12] [V83.moveRules.checkMoveRules.failOperation.7] [V83.moveRules.checkMoveRules.wrapper.S48ac8a60e6241650]"
+        },
+        {
+          "file": "test/rulesLedger/operationMoveAudit.test.ts",
+          "title": "requires an Extra Deck monster to return face-down and preserves unknown source facts [V83.moveRules.checkMoveRules.failOperation.4] [V83.moveRules.checkMoveRules.failOperation.5] [V83.moveRules.checkMoveRules.wrapper.S48ac8a60e6241650] [V83.moveRules.checkMoveRules.failOperation.6]"
+        }
+      ],
+      "role": "origin",
+      "expected": "該当する検査から拒否を返しません。"
     },
     {
       "id": "V83.moveRules.checkMoveRules.checkDiscardReplacement.S8bce2511992da0bf",
@@ -53660,16 +54195,63 @@
     {
       "id": "V83.moveRules.checkMoveRules.failOperation.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `!permitsMove(reason, from, to, cause)` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `move-action-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。評価器 7 で、移動理由・移動元・行き先・原因の全 14,580 組を分類し、別記の差異・根拠未確認の 115 組を除く 14,465 組を検査します。理由による拒否、後続の行き先の判定、前置のサイドデッキ・ＥＸモンスターゾーンの拒否をコードで区別します。移動理由は checkMoveRules、前置の拒否と個別の代表例は applyOperations を使って照合します。効果や召喚そのものの成立は試算の対象外です。下書きの行き先の絞り込みと確定・再生からも呼ばれます。",
+      "expected": "移動元と行き先が記録した理由に合わなければ、move-action-invalid（「ルール上不可能」）で拒否します。捨てる操作は手札から行うため、同じ個体がモンスターゾーンにいる場合は拒否します。",
       "locations": [
         "src/core/operations/moveRules.ts#checkMoveRules (129)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B13",
+        "test/rulesLedger/ruleSnapshot.json#B30",
+        "test/rulesLedger/ruleSnapshot.json#B32",
+        "test/rulesLedger/ruleSnapshot.json#P18",
+        "test/rulesLedger/ruleSnapshot.json#P04",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=6941",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=19833",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12967",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=7617&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=16092",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=5560&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23815&request_locale=ja",
+        "test/rulesLedger/ruleSnapshot.json#B04",
+        "test/rulesLedger/ruleSnapshot.json#B07",
+        "test/rulesLedger/ruleSnapshot.json#B09",
+        "test/rulesLedger/ruleSnapshot.json#B11",
+        "test/rulesLedger/ruleSnapshot.json#B14",
+        "test/rulesLedger/ruleSnapshot.json#B16",
+        "test/rulesLedger/ruleSnapshot.json#P01",
+        "test/rulesLedger/ruleSnapshot.json#P02",
+        "test/rulesLedger/ruleSnapshot.json#P06",
+        "test/rulesLedger/ruleSnapshot.json#P19",
+        "test/rulesLedger/ruleSnapshot.json#X07",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12934&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23996&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=7085&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20754&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=20245&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=13435",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=6869&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=62&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=21715&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=19155&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=17254&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=21603&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=19140&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23241&request_locale=ja"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationMoveAudit.test.ts",
+          "title": "classifies the move reason and Pendulum placement against the recorded origin [V83.moveRules.checkMoveRules.failOperation.1] [V83.moveRules.checkMoveRules.failOperation.10] [V83.moveRules.checkMoveRules.failOperation.3] [V83.moveRules.checkMoveRules.wrapper.S48ac8a60e6241650]"
+        },
+        {
+          "file": "test/rulesLedger/operationMoveAudit.test.ts",
+          "title": "checks accepted origins and destinations for each intrinsic move reason [V83.moveRules.checkMoveRules.failOperation.1]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -53712,17 +54294,26 @@
     {
       "id": "V83.moveRules.checkMoveRules.failOperation.2",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `isPendulum === undefined` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「情報不足」です。診断コードは `pendulum-type-unknown` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。操作の確定・再生・試算と、下書きの行き先の絞り込みで移動の理由と行き先を照合します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「情報不足」（pendulum-type-unknown）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/moveRules.ts#checkMoveRules (135)"
       ],
       "sources": [
         "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
-        "docs/technical.md"
+        "docs/technical.md",
+        "test/rulesLedger/ruleSnapshot.json#B13",
+        "test/rulesLedger/ruleSnapshot.json#B30",
+        "test/rulesLedger/ruleSnapshot.json#B32",
+        "test/rulesLedger/ruleSnapshot.json#P18"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationMoveAudit.test.ts",
+          "title": "requires a field Pendulum card sent toward the graveyard to enter the face-up Extra Deck [V83.moveRules.checkMoveRules.failOperation.11] [V83.moveRules.checkMoveRules.failOperation.2] [V83.moveRules.checkMoveRules.failOperation.12] [V83.moveRules.checkMoveRules.failOperation.7] [V83.moveRules.checkMoveRules.wrapper.S48ac8a60e6241650]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -53740,17 +54331,26 @@
     {
       "id": "V83.moveRules.checkMoveRules.failOperation.3",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `!isPendulum` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `pendulum-scale-type-invalid`、`extra-deck-destination-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。操作の確定・再生・試算と、下書きの行き先の絞り込みで移動の理由と行き先を照合します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（extra-deck-destination-invalid）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。「ルール上不可能」（pendulum-scale-type-invalid）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/moveRules.ts#checkMoveRules (138)"
       ],
       "sources": [
         "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
-        "docs/technical.md"
+        "docs/technical.md",
+        "test/rulesLedger/ruleSnapshot.json#B13",
+        "test/rulesLedger/ruleSnapshot.json#B30",
+        "test/rulesLedger/ruleSnapshot.json#B32",
+        "test/rulesLedger/ruleSnapshot.json#P18"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationMoveAudit.test.ts",
+          "title": "classifies the move reason and Pendulum placement against the recorded origin [V83.moveRules.checkMoveRules.failOperation.1] [V83.moveRules.checkMoveRules.failOperation.10] [V83.moveRules.checkMoveRules.failOperation.3] [V83.moveRules.checkMoveRules.wrapper.S48ac8a60e6241650]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -53793,31 +54393,51 @@
     {
       "id": "V83.moveRules.checkMoveRules.failOperation.4",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `isExtra === undefined` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「情報不足」です。診断コードは `extra-deck-type-unknown` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。操作の確定・再生・試算と、下書きの行き先の絞り込みで移動の理由と行き先を照合します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「情報不足」（extra-deck-type-unknown）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/moveRules.ts#checkMoveRules (146)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B13",
+        "test/rulesLedger/ruleSnapshot.json#B30",
+        "test/rulesLedger/ruleSnapshot.json#B32",
+        "test/rulesLedger/ruleSnapshot.json#P18"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationMoveAudit.test.ts",
+          "title": "requires an Extra Deck monster to return face-down and preserves unknown source facts [V83.moveRules.checkMoveRules.failOperation.4] [V83.moveRules.checkMoveRules.failOperation.5] [V83.moveRules.checkMoveRules.wrapper.S48ac8a60e6241650] [V83.moveRules.checkMoveRules.failOperation.6]"
+        }
+      ],
       "role": "origin"
     },
     {
       "id": "V83.moveRules.checkMoveRules.failOperation.5",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `isExtra !== (to.zone === 'extra') || (to.zone === 'extra' && to.face !== 'down')` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `return-destination-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。操作の確定・再生・試算と、下書きの行き先の絞り込みで移動の理由と行き先を照合します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（return-destination-invalid）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/moveRules.ts#checkMoveRules (148)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B13",
+        "test/rulesLedger/ruleSnapshot.json#B30",
+        "test/rulesLedger/ruleSnapshot.json#B32",
+        "test/rulesLedger/ruleSnapshot.json#P18"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationMoveAudit.test.ts",
+          "title": "requires an Extra Deck monster to return face-down and preserves unknown source facts [V83.moveRules.checkMoveRules.failOperation.4] [V83.moveRules.checkMoveRules.failOperation.5] [V83.moveRules.checkMoveRules.wrapper.S48ac8a60e6241650] [V83.moveRules.checkMoveRules.failOperation.6]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -53848,16 +54468,26 @@
     {
       "id": "V83.moveRules.checkMoveRules.failOperation.6",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `isExtra === undefined` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「情報不足」です。診断コードは `extra-deck-type-unknown` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。操作の確定・再生・試算と、下書きの行き先の絞り込みで移動の理由と行き先を照合します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「情報不足」（extra-deck-type-unknown）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/moveRules.ts#checkMoveRules (156)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B13",
+        "test/rulesLedger/ruleSnapshot.json#B30",
+        "test/rulesLedger/ruleSnapshot.json#B32",
+        "test/rulesLedger/ruleSnapshot.json#P18"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationMoveAudit.test.ts",
+          "title": "requires an Extra Deck monster to return face-down and preserves unknown source facts [V83.moveRules.checkMoveRules.failOperation.4] [V83.moveRules.checkMoveRules.failOperation.5] [V83.moveRules.checkMoveRules.wrapper.S48ac8a60e6241650] [V83.moveRules.checkMoveRules.failOperation.6]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -53875,18 +54505,26 @@
     {
       "id": "V83.moveRules.checkMoveRules.failOperation.7",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `!isField(from)` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `extra-deck-destination-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。操作の確定・再生・試算と、下書きの行き先の絞り込みで移動の理由と行き先を照合します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（extra-deck-destination-invalid）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/moveRules.ts#checkMoveRules (158)"
       ],
       "sources": [
         "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
         "test/rulesLedger/ruleSnapshot.json#B13",
-        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+        "test/rulesLedger/ruleSnapshot.json#B30",
+        "test/rulesLedger/ruleSnapshot.json#B32",
+        "test/rulesLedger/ruleSnapshot.json#P18"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationMoveAudit.test.ts",
+          "title": "requires a field Pendulum card sent toward the graveyard to enter the face-up Extra Deck [V83.moveRules.checkMoveRules.failOperation.11] [V83.moveRules.checkMoveRules.failOperation.2] [V83.moveRules.checkMoveRules.failOperation.12] [V83.moveRules.checkMoveRules.failOperation.7] [V83.moveRules.checkMoveRules.wrapper.S48ac8a60e6241650]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -53904,36 +54542,51 @@
     {
       "id": "V83.moveRules.checkMoveRules.failOperation.8",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `to.zone === 'extra'` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `extra-deck-destination-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。操作の確定・再生・試算と、下書きの行き先の絞り込みで移動の理由と行き先を照合します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（extra-deck-destination-invalid）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/moveRules.ts#checkMoveRules (161)"
       ],
       "sources": [
         "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
         "test/rulesLedger/ruleSnapshot.json#B13",
-        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+        "test/rulesLedger/ruleSnapshot.json#B30",
+        "test/rulesLedger/ruleSnapshot.json#B32",
+        "test/rulesLedger/ruleSnapshot.json#P18"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationMoveAudit.test.ts",
+          "title": "allows the negating operation and chain-close disposal only at their own milestone [V83.negatedCardActivation.checkDisposalOperation.wrapper.Sa37437cf3f7bff4b] [V83.negatedCardActivation.checkDisposalOperation.failOperation.1] [V83.moveRules.checkMoveRules.failOperation.9] [V83.moveRules.checkMoveRules.failOperation.8] [V83.moveRules.checkMoveRules.wrapper.S48ac8a60e6241650]"
+        }
+      ],
       "role": "origin"
     },
     {
       "id": "V83.moveRules.checkMoveRules.failOperation.9",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `state && findPendingDisposal(state, card)` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `negated-card-disposal` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。操作の確定・再生・試算と、下書きの行き先の絞り込みで移動の理由と行き先を照合します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（negated-card-disposal）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/moveRules.ts#checkMoveRules (166)"
       ],
       "sources": [
         "docs/technical.md",
-        "test/rulesLedger/ruleSnapshot.json#B19",
-        "test/rulesLedger/ruleSnapshot.json#B21",
-        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B13",
+        "test/rulesLedger/ruleSnapshot.json#B30",
+        "test/rulesLedger/ruleSnapshot.json#B32",
+        "test/rulesLedger/ruleSnapshot.json#P18"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationMoveAudit.test.ts",
+          "title": "allows the negating operation and chain-close disposal only at their own milestone [V83.negatedCardActivation.checkDisposalOperation.wrapper.Sa37437cf3f7bff4b] [V83.negatedCardActivation.checkDisposalOperation.failOperation.1] [V83.moveRules.checkMoveRules.failOperation.9] [V83.moveRules.checkMoveRules.failOperation.8] [V83.moveRules.checkMoveRules.wrapper.S48ac8a60e6241650]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -53952,64 +54605,101 @@
     {
       "id": "V83.moveRules.checkMoveRules.failOperation.10",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `isPendulum === undefined` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「情報不足」です。診断コードは `pendulum-type-unknown` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。操作の確定・再生・試算と、下書きの行き先の絞り込みで移動の理由と行き先を照合します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「情報不足」（pendulum-type-unknown）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/moveRules.ts#checkMoveRules (169)"
       ],
       "sources": [
         "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
-        "docs/technical.md"
+        "docs/technical.md",
+        "test/rulesLedger/ruleSnapshot.json#B13",
+        "test/rulesLedger/ruleSnapshot.json#B30",
+        "test/rulesLedger/ruleSnapshot.json#B32",
+        "test/rulesLedger/ruleSnapshot.json#P18"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationMoveAudit.test.ts",
+          "title": "classifies the move reason and Pendulum placement against the recorded origin [V83.moveRules.checkMoveRules.failOperation.1] [V83.moveRules.checkMoveRules.failOperation.10] [V83.moveRules.checkMoveRules.failOperation.3] [V83.moveRules.checkMoveRules.wrapper.S48ac8a60e6241650]"
+        }
+      ],
       "role": "origin"
     },
     {
       "id": "V83.moveRules.checkMoveRules.failOperation.11",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `isPendulum && !(to.zone === 'extra' && to.face === 'up')` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `pendulum-must-enter-extra` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。操作の確定・再生・試算と、下書きの行き先の絞り込みで移動の理由と行き先を照合します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（pendulum-must-enter-extra）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/moveRules.ts#checkMoveRules (171)"
       ],
       "sources": [
         "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
         "docs/technical.md",
-        "test/rulesLedger/ruleSnapshot.json#B13"
+        "test/rulesLedger/ruleSnapshot.json#B13",
+        "test/rulesLedger/ruleSnapshot.json#B30",
+        "test/rulesLedger/ruleSnapshot.json#B32",
+        "test/rulesLedger/ruleSnapshot.json#P18"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationMoveAudit.test.ts",
+          "title": "requires a field Pendulum card sent toward the graveyard to enter the face-up Extra Deck [V83.moveRules.checkMoveRules.failOperation.11] [V83.moveRules.checkMoveRules.failOperation.2] [V83.moveRules.checkMoveRules.failOperation.12] [V83.moveRules.checkMoveRules.failOperation.7] [V83.moveRules.checkMoveRules.wrapper.S48ac8a60e6241650]"
+        }
+      ],
       "role": "origin"
     },
     {
       "id": "V83.moveRules.checkMoveRules.failOperation.12",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `!isPendulum && to.zone === 'extra'` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `extra-deck-destination-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。操作の確定・再生・試算と、下書きの行き先の絞り込みで移動の理由と行き先を照合します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（extra-deck-destination-invalid）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/moveRules.ts#checkMoveRules (174)"
       ],
       "sources": [
         "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
         "test/rulesLedger/ruleSnapshot.json#B13",
-        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+        "test/rulesLedger/ruleSnapshot.json#B30",
+        "test/rulesLedger/ruleSnapshot.json#B32",
+        "test/rulesLedger/ruleSnapshot.json#P18"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationMoveAudit.test.ts",
+          "title": "requires a field Pendulum card sent toward the graveyard to enter the face-up Extra Deck [V83.moveRules.checkMoveRules.failOperation.11] [V83.moveRules.checkMoveRules.failOperation.2] [V83.moveRules.checkMoveRules.failOperation.12] [V83.moveRules.checkMoveRules.failOperation.7] [V83.moveRules.checkMoveRules.wrapper.S48ac8a60e6241650]"
+        }
+      ],
       "role": "origin"
     },
     {
       "id": "V83.negatedCardActivation.applyLinkNegation.wrapper.S56bf0215a9c9620e",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "関数内または呼び出し先で生成・選択する判定を追跡します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。無効にする効果の解決と操作試算で、未解決リンクを特定して状態を変えます。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
       "locations": [
         "src/core/operations/negatedCardActivation.ts#applyLinkNegation (11)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B19",
+        "test/rulesLedger/ruleSnapshot.json#B31",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=6352&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24148&request_locale=ja"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationMoveAudit.test.ts",
+          "title": "marks negation only on a pending link and on the matching face-up occurrence [V83.negatedCardActivation.applyLinkNegation.wrapper.S56bf0215a9c9620e] [V83.negatedCardActivation.applyLinkNegation.failOperation.1] [V83.applyOperations.applyInstanceNegation.wrapper.S70e5dc2c9ec0ac9d] [V83.applyOperations.applyInstanceNegation.failOperation.1] [V83.applyOperations.applyInstanceNegation.failOperation.2]"
+        }
+      ],
+      "role": "origin",
+      "expected": "判定なし。この検査を通ります。操作列だけでは一手の合法性は確定しません。"
     },
     {
       "id": "V83.negatedCardActivation.applyLinkNegation.call.S2d7c1f8c000f15da",
@@ -54039,19 +54729,26 @@
     {
       "id": "V83.negatedCardActivation.applyLinkNegation.failOperation.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `!chain || target?.status !== 'pending'` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `pending-link-missing` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。無効にする効果の解決と操作試算で、未解決リンクを特定して状態を変えます。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（pending-link-missing）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/negatedCardActivation.ts#applyLinkNegation (17)"
       ],
       "sources": [
         "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
         "test/rulesLedger/ruleSnapshot.json#B19",
-        "test/rulesLedger/ruleSnapshot.json#B21",
-        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+        "test/rulesLedger/ruleSnapshot.json#B31",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=6352&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24148&request_locale=ja"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationMoveAudit.test.ts",
+          "title": "marks negation only on a pending link and on the matching face-up occurrence [V83.negatedCardActivation.applyLinkNegation.wrapper.S56bf0215a9c9620e] [V83.negatedCardActivation.applyLinkNegation.failOperation.1] [V83.applyOperations.applyInstanceNegation.wrapper.S70e5dc2c9ec0ac9d] [V83.applyOperations.applyInstanceNegation.failOperation.1] [V83.applyOperations.applyInstanceNegation.failOperation.2]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -54181,14 +54878,26 @@
     {
       "id": "V83.negatedCardActivation.checkDisposalOperation.wrapper.Sa37437cf3f7bff4b",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "関数内または呼び出し先で生成・選択する判定を追跡します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。操作の確定・再生・再判定と試算で、発動を無効にされた登場に許される処分だけを通します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
       "locations": [
         "src/core/operations/negatedCardActivation.ts#checkDisposalOperation (55)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B19",
+        "test/rulesLedger/ruleSnapshot.json#B31",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=6352&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24148&request_locale=ja"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationMoveAudit.test.ts",
+          "title": "allows the negating operation and chain-close disposal only at their own milestone [V83.negatedCardActivation.checkDisposalOperation.wrapper.Sa37437cf3f7bff4b] [V83.negatedCardActivation.checkDisposalOperation.failOperation.1] [V83.moveRules.checkMoveRules.failOperation.9] [V83.moveRules.checkMoveRules.failOperation.8] [V83.moveRules.checkMoveRules.wrapper.S48ac8a60e6241650]"
+        }
+      ],
+      "role": "origin",
+      "expected": "該当する検査から拒否を返しません。"
     },
     {
       "id": "V83.negatedCardActivation.checkDisposalOperation.call.Sd393a6699e1d5403",
@@ -54291,19 +55000,26 @@
     {
       "id": "V83.negatedCardActivation.checkDisposalOperation.failOperation.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `pending && !permitsDisposition(operation, pending.disposalNode === nodeId, isChainClose)` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `negated-card-disposal` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。操作の確定・再生・再判定と試算で、発動を無効にされた登場に許される処分だけを通します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（negated-card-disposal）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/negatedCardActivation.ts#checkDisposalOperation (63)"
       ],
       "sources": [
         "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
         "test/rulesLedger/ruleSnapshot.json#B19",
-        "test/rulesLedger/ruleSnapshot.json#B21",
-        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+        "test/rulesLedger/ruleSnapshot.json#B31",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=6352&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24148&request_locale=ja"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationMoveAudit.test.ts",
+          "title": "allows the negating operation and chain-close disposal only at their own milestone [V83.negatedCardActivation.checkDisposalOperation.wrapper.Sa37437cf3f7bff4b] [V83.negatedCardActivation.checkDisposalOperation.failOperation.1] [V83.moveRules.checkMoveRules.failOperation.9] [V83.moveRules.checkMoveRules.failOperation.8] [V83.moveRules.checkMoveRules.wrapper.S48ac8a60e6241650]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -55871,14 +56587,24 @@
     {
       "id": "V83.relocateCard.checkPlacement.wrapper.S942de8bc03876c50",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "関数内または呼び出し先で生成・選択する判定を追跡します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。操作の確定・再生・再判定および手動操作の試算で、記録した操作に対する検査を行います。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
       "locations": [
         "src/core/operations/relocateCard.ts#checkPlacement (31)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B04",
+        "test/rulesLedger/ruleSnapshot.json#B08"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationMoveAudit.test.ts",
+          "title": "requires the same field occurrence and prohibits reusing an occurrence that left [V83.relocateCard.checkPlacement.wrapper.S942de8bc03876c50] [V83.relocateCard.checkPlacement.failOperation.2]"
+        }
+      ],
+      "role": "origin",
+      "expected": "該当する検査から拒否を返しません。"
     },
     {
       "id": "V83.relocateCard.checkPlacement.isValidPlacement.S12aa2b724acbadd6",
@@ -56059,29 +56785,47 @@
     {
       "id": "V83.relocateCard.checkPlacement.failOperation.2",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `field-occurrence-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。操作の確定・再生・再判定および手動操作の試算で、記録した操作に対する検査を行います。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（field-occurrence-invalid）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/relocateCard.ts#checkPlacement (46)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B04",
+        "test/rulesLedger/ruleSnapshot.json#B08"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationMoveAudit.test.ts",
+          "title": "requires the same field occurrence and prohibits reusing an occurrence that left [V83.relocateCard.checkPlacement.wrapper.S942de8bc03876c50] [V83.relocateCard.checkPlacement.failOperation.2]"
+        }
+      ],
       "role": "origin"
     },
     {
       "id": "V83.relocateCard.checkMaterialHost.wrapper.Sefa5d17b4fe1f098",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "関数内または呼び出し先で生成・選択する判定を追跡します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。操作の確定・再生・再判定および手動操作の試算で、記録した操作に対する検査を行います。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
       "locations": [
         "src/core/operations/relocateCard.ts#checkMaterialHost (51)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B11",
+        "test/rulesLedger/ruleSnapshot.json#P02"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationSummonAudit.test.ts",
+          "title": "requires the matching Xyz material host, type and occurrence [V83.relocateCard.checkMaterialHost.failOperation.1] [V83.relocateCard.checkMaterialHost.failOperation.2] [V83.relocateCard.checkMaterialHost.failOperation.3] [V83.relocateCard.checkMaterialHost.failOperation.4] [V83.relocateCard.checkMaterialHost.wrapper.Sefa5d17b4fe1f098]"
+        }
+      ],
+      "role": "origin",
+      "expected": "判定なし。この検査を通ります。操作列だけでは一手の合法性は確定しません。"
     },
     {
       "id": "V83.relocateCard.isIncoming.decider.S9a655d41bcf8741b",
@@ -56122,18 +56866,24 @@
     {
       "id": "V83.relocateCard.checkMaterialHost.failOperation.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `material === host.instanceId || !(isIncoming || hasMaterialHost(state, host))` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `material-host-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。操作の確定・再生・再判定および手動操作の試算で、記録した操作に対する検査を行います。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（material-host-invalid）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/relocateCard.ts#checkMaterialHost (57)"
       ],
       "sources": [
         "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
         "test/rulesLedger/ruleSnapshot.json#B11",
-        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+        "test/rulesLedger/ruleSnapshot.json#P02"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationSummonAudit.test.ts",
+          "title": "requires the matching Xyz material host, type and occurrence [V83.relocateCard.checkMaterialHost.failOperation.1] [V83.relocateCard.checkMaterialHost.failOperation.2] [V83.relocateCard.checkMaterialHost.failOperation.3] [V83.relocateCard.checkMaterialHost.failOperation.4] [V83.relocateCard.checkMaterialHost.wrapper.Sefa5d17b4fe1f098]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -56164,18 +56914,24 @@
     {
       "id": "V83.relocateCard.checkMaterialHost.failOperation.2",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `!card` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `material-host-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。操作の確定・再生・再判定および手動操作の試算で、記録した操作に対する検査を行います。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（material-host-invalid）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/relocateCard.ts#checkMaterialHost (60)"
       ],
       "sources": [
         "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
         "test/rulesLedger/ruleSnapshot.json#B11",
-        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+        "test/rulesLedger/ruleSnapshot.json#P02"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationSummonAudit.test.ts",
+          "title": "requires the matching Xyz material host, type and occurrence [V83.relocateCard.checkMaterialHost.failOperation.1] [V83.relocateCard.checkMaterialHost.failOperation.2] [V83.relocateCard.checkMaterialHost.failOperation.3] [V83.relocateCard.checkMaterialHost.failOperation.4] [V83.relocateCard.checkMaterialHost.wrapper.Sefa5d17b4fe1f098]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -56206,33 +56962,47 @@
     {
       "id": "V83.relocateCard.checkMaterialHost.failOperation.3",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `isXyz === undefined` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「情報不足」です。診断コードは `material-host-type-unknown` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。操作の確定・再生・再判定および手動操作の試算で、記録した操作に対する検査を行います。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「情報不足」（material-host-type-unknown）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/relocateCard.ts#checkMaterialHost (62)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B11",
+        "test/rulesLedger/ruleSnapshot.json#P02"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationSummonAudit.test.ts",
+          "title": "requires the matching Xyz material host, type and occurrence [V83.relocateCard.checkMaterialHost.failOperation.1] [V83.relocateCard.checkMaterialHost.failOperation.2] [V83.relocateCard.checkMaterialHost.failOperation.3] [V83.relocateCard.checkMaterialHost.failOperation.4] [V83.relocateCard.checkMaterialHost.wrapper.Sefa5d17b4fe1f098]"
+        }
+      ],
       "role": "origin"
     },
     {
       "id": "V83.relocateCard.checkMaterialHost.failOperation.4",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `!isXyz` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `material-host-type-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。操作の確定・再生・再判定および手動操作の試算で、記録した操作に対する検査を行います。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（material-host-type-invalid）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/relocateCard.ts#checkMaterialHost (63)"
       ],
       "sources": [
         "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
         "test/rulesLedger/ruleSnapshot.json#B11",
-        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+        "test/rulesLedger/ruleSnapshot.json#P02"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationSummonAudit.test.ts",
+          "title": "requires the matching Xyz material host, type and occurrence [V83.relocateCard.checkMaterialHost.failOperation.1] [V83.relocateCard.checkMaterialHost.failOperation.2] [V83.relocateCard.checkMaterialHost.failOperation.3] [V83.relocateCard.checkMaterialHost.failOperation.4] [V83.relocateCard.checkMaterialHost.wrapper.Sefa5d17b4fe1f098]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -56274,14 +57044,29 @@
     {
       "id": "V83.relocateCard.commitLocation.wrapper.S381b1e1cc26b68d3",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "関数内または呼び出し先で生成・選択する判定を追跡します。",
+      "scope": "in",
+      "reason": "移動操作の試算を確認しました。相手のデッキからのドローと戻す操作で、両方のプレイヤーの残り枚数、記録上の順序と見えている順序を照合しました。",
       "locations": [
-        "src/core/operations/relocateCard.ts#commitLocation (103)"
+        "src/core/operations/relocateCard.ts#commitLocation (103)",
+        "src/core/operations/relocateCard.ts#updateDeck (79)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B05",
+        "test/rulesLedger/ruleSnapshot.json#B30"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationMoveAudit.test.ts",
+          "title": "rejects a stale origin, side-deck access, unchanged location and a foreign graveyard [V83.relocateCard.relocateCard.failOperation.1] [V83.relocateCard.relocateCard.failOperation.2] [V83.relocateCard.relocateCard.failOperation.3] [V83.relocateCard.relocateCard.failOperation.5] [V83.relocateCard.commitLocation.wrapper.S381b1e1cc26b68d3] [V83.deckObservations.selectLocatedInstance.wrapper.S4f44dfe9800bb663] [V83.relocateCard.relocateCard.failOperation.4]"
+        },
+        {
+          "file": "test/rulesLedger/operationDeckAudit.test.ts",
+          "title": "changes only the affected player’s deck count and knowledge on a draw and return [V83.relocateCard.commitLocation.wrapper.S381b1e1cc26b68d3]"
+        }
+      ],
+      "role": "origin",
+      "expected": "移動でデッキを出入りする場合は、そのデッキの残り枚数と順序の情報を更新します。もう一方のプレイヤーのデッキ情報は変わりません。"
     },
     {
       "id": "V83.relocateCard.commitLocation.isField.Sc073cf86604611ac",
@@ -56454,16 +57239,24 @@
     {
       "id": "V83.relocateCard.commitLocation.failOperation.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `!observeInstances(state, moved, card.possibleInstances.actual, knownTo)` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `observation-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。操作の確定・再生・再判定および手動操作の試算で、記録した操作に対する検査を行います。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（observation-invalid）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/relocateCard.ts#commitLocation (152)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B05",
+        "test/rulesLedger/ruleSnapshot.json#B30"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationDeckAudit.test.ts",
+          "title": "resolves a deck operand and refuses relocation if a required observer assignment contradicts it [V83.deckObservations.selectLocatedInstance.wrapper.S4f44dfe9800bb663] [V83.relocateCard.commitLocation.failOperation.1]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -56554,33 +57347,51 @@
     {
       "id": "V83.relocateCard.relocateCard.failOperation.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `!card || !matchesLocation(card.location, source.location)` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `instance-not-in-origin` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。操作の確定・再生・再判定および手動操作の試算で、記録した操作に対する検査を行います。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（instance-not-in-origin）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/relocateCard.ts#relocateCard (177)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B01",
+        "test/rulesLedger/ruleSnapshot.json#B04",
+        "test/rulesLedger/ruleSnapshot.json#B30",
+        "test/rulesLedger/ruleSnapshot.json#B32"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationMoveAudit.test.ts",
+          "title": "rejects a stale origin, side-deck access, unchanged location and a foreign graveyard [V83.relocateCard.relocateCard.failOperation.1] [V83.relocateCard.relocateCard.failOperation.2] [V83.relocateCard.relocateCard.failOperation.3] [V83.relocateCard.relocateCard.failOperation.5] [V83.relocateCard.commitLocation.wrapper.S381b1e1cc26b68d3] [V83.deckObservations.selectLocatedInstance.wrapper.S4f44dfe9800bb663] [V83.relocateCard.relocateCard.failOperation.4]"
+        }
+      ],
       "role": "origin"
     },
     {
       "id": "V83.relocateCard.relocateCard.failOperation.2",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `card.location.zone === 'side' || to.zone === 'side'` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `side-deck-in-duel` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。操作の確定・再生・再判定および手動操作の試算で、記録した操作に対する検査を行います。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（side-deck-in-duel）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/relocateCard.ts#relocateCard (180)"
       ],
       "sources": [
         "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
         "test/rulesLedger/ruleSnapshot.json#B01",
-        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+        "test/rulesLedger/ruleSnapshot.json#B04",
+        "test/rulesLedger/ruleSnapshot.json#B30",
+        "test/rulesLedger/ruleSnapshot.json#B32"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationMoveAudit.test.ts",
+          "title": "rejects a stale origin, side-deck access, unchanged location and a foreign graveyard [V83.relocateCard.relocateCard.failOperation.1] [V83.relocateCard.relocateCard.failOperation.2] [V83.relocateCard.relocateCard.failOperation.3] [V83.relocateCard.relocateCard.failOperation.5] [V83.relocateCard.commitLocation.wrapper.S381b1e1cc26b68d3] [V83.deckObservations.selectLocatedInstance.wrapper.S4f44dfe9800bb663] [V83.relocateCard.relocateCard.failOperation.4]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -56610,16 +57421,26 @@
     {
       "id": "V83.relocateCard.relocateCard.failOperation.3",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `matchesLocation(card.location, to)` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `location-unchanged` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。操作の確定・再生・再判定および手動操作の試算で、記録した操作に対する検査を行います。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（location-unchanged）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/relocateCard.ts#relocateCard (185)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B01",
+        "test/rulesLedger/ruleSnapshot.json#B04",
+        "test/rulesLedger/ruleSnapshot.json#B30",
+        "test/rulesLedger/ruleSnapshot.json#B32"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationMoveAudit.test.ts",
+          "title": "rejects a stale origin, side-deck access, unchanged location and a foreign graveyard [V83.relocateCard.relocateCard.failOperation.1] [V83.relocateCard.relocateCard.failOperation.2] [V83.relocateCard.relocateCard.failOperation.3] [V83.relocateCard.relocateCard.failOperation.5] [V83.relocateCard.commitLocation.wrapper.S381b1e1cc26b68d3] [V83.deckObservations.selectLocatedInstance.wrapper.S4f44dfe9800bb663] [V83.relocateCard.relocateCard.failOperation.4]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -56709,35 +57530,51 @@
     {
       "id": "V83.relocateCard.relocateCard.failOperation.4",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `!isTransfer && !card.owner` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「情報不足」です。診断コードは `card-owner-unknown` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。操作の確定・再生・再判定および手動操作の試算で、記録した操作に対する検査を行います。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「情報不足」（card-owner-unknown）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/relocateCard.ts#relocateCard (206)"
       ],
       "sources": [
         "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B01",
+        "test/rulesLedger/ruleSnapshot.json#B04",
         "test/rulesLedger/ruleSnapshot.json#B30",
-        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+        "test/rulesLedger/ruleSnapshot.json#B32"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationMoveAudit.test.ts",
+          "title": "rejects a stale origin, side-deck access, unchanged location and a foreign graveyard [V83.relocateCard.relocateCard.failOperation.1] [V83.relocateCard.relocateCard.failOperation.2] [V83.relocateCard.relocateCard.failOperation.3] [V83.relocateCard.relocateCard.failOperation.5] [V83.relocateCard.commitLocation.wrapper.S381b1e1cc26b68d3] [V83.deckObservations.selectLocatedInstance.wrapper.S4f44dfe9800bb663] [V83.relocateCard.relocateCard.failOperation.4]"
+        }
+      ],
       "role": "origin"
     },
     {
       "id": "V83.relocateCard.relocateCard.failOperation.5",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `!isTransfer` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `destination-owner-mismatch` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。操作の確定・再生・再判定および手動操作の試算で、記録した操作に対する検査を行います。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（destination-owner-mismatch）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/relocateCard.ts#relocateCard (207)"
       ],
       "sources": [
         "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B01",
+        "test/rulesLedger/ruleSnapshot.json#B04",
         "test/rulesLedger/ruleSnapshot.json#B30",
-        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+        "test/rulesLedger/ruleSnapshot.json#B32"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationMoveAudit.test.ts",
+          "title": "rejects a stale origin, side-deck access, unchanged location and a foreign graveyard [V83.relocateCard.relocateCard.failOperation.1] [V83.relocateCard.relocateCard.failOperation.2] [V83.relocateCard.relocateCard.failOperation.3] [V83.relocateCard.relocateCard.failOperation.5] [V83.relocateCard.commitLocation.wrapper.S381b1e1cc26b68d3] [V83.deckObservations.selectLocatedInstance.wrapper.S4f44dfe9800bb663] [V83.relocateCard.relocateCard.failOperation.4]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -56926,14 +57763,24 @@
     {
       "id": "V83.restrictions.checkRestrictions.wrapper.S6c38b981e464c1d2",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "関数内または呼び出し先で生成・選択する判定を追跡します。",
+      "scope": "in",
+      "reason": "制約の照合結果を一つに決める出口を T112 で追記しました。手動操作の試算で確認しました。",
       "locations": [
         "src/core/operations/restrictions.ts#checkRestrictions (54)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "relay"
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B17",
+        "test/rulesLedger/ruleSnapshot.json#P25"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationRestrictionAudit.test.ts",
+          "title": "preserves an unresolved restriction only when no definite ban decides the move [V83.restrictions.checkRestrictions.wrapper.S6c38b981e464c1d2]"
+        }
+      ],
+      "role": "relay",
+      "expected": "禁止に合うと確かめられた場合は「条件を満たさない」です。不明な制約だけが残る場合は「情報不足」を返します。禁止に合わないか例外に合う場合は、制約から拒否を返しません。"
     },
     {
       "id": "V83.restrictions.checkRestrictions.call.S29db800765af3571",
@@ -56963,16 +57810,24 @@
     {
       "id": "V83.restrictions.checkRestrictions.failOperation.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `!card` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `instance-not-in-origin` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。発動・移動・召喚の確定、再生、再判定、操作試算、応答照会が有効な制約を照合します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（instance-not-in-origin）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/restrictions.ts#checkRestrictions (58)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B17",
+        "test/rulesLedger/ruleSnapshot.json#P25"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationRestrictionAudit.test.ts",
+          "title": "applies an active restriction only to the affected actor and reports a missing operand [V83.restrictions.checkRestrictions.failOperation.1] [V83.restrictions.checkRestrictions.failOperation.2]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -57125,29 +57980,67 @@
     {
       "id": "V83.restrictions.checkRestrictions.failOperation.2",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `!unknown` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「条件を満たさない」です。診断コードは `restriction-violated` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。移動・召喚・発動の確定または試算で制約を照合します。移動の操作試算、リンク召喚の下書き・確定・試算、発動の下書き・確定を確認しました。準備盤面の試験用制約で特殊召喚全体と融合召喚だけの指定を比較しました。融合召喚扱いの有無は、効果の解決で行う召喚操作だけを試算しました。応答照会・再生・再判定での最終結果は、この事例では確認していません。",
+      "expected": "適用先のプレイヤーが禁止された移動・召喚・発動を行う場合、restriction-violated（「条件を満たさない」）を返します。リンク召喚は「特殊召喚」の禁止に含まれ、「融合召喚」の禁止だけなら含まれません。融合召喚扱いの特殊召喚は「融合召喚」の禁止に含まれます。",
       "locations": [
         "src/core/operations/restrictions.ts#checkRestrictions (74)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B17",
+        "test/rulesLedger/ruleSnapshot.json#P25",
+        "test/rulesLedger/ruleSnapshot.json#B12",
+        "test/rulesLedger/ruleSnapshot.json#B14",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=6960",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=13034",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=16255",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=5249",
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4021"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationRestrictionAudit.test.ts",
+          "title": "applies an active restriction only to the affected actor and reports a missing operand [V83.restrictions.checkRestrictions.failOperation.1] [V83.restrictions.checkRestrictions.failOperation.2]"
+        },
+        {
+          "file": "test/rulesLedger/operationRestrictionAudit.test.ts",
+          "title": "checks a Special Summon restriction against a Link Summon and Fusion treatment [V83.restrictions.checkRestrictions.failOperation.2]"
+        },
+        {
+          "file": "test/rulesLedger/operationRestrictionAudit.test.ts",
+          "title": "applies an activation restriction through the draft and direct commit [V83.restrictions.checkRestrictions.failOperation.2]"
+        },
+        {
+          "file": "test/rulesLedger/operationRestrictionAudit.test.ts",
+          "title": "applies a provisional field-entry restriction to the other player before the next operation [V83.restrictions.checkRestrictions.failOperation.2] [V83.fieldEntry.applyWithFieldEntries.wrapper.S7bed7b7e537ccb8a]"
+        }
+      ],
       "role": "origin"
     },
     {
       "id": "V83.restrictions.startRestriction.wrapper.S3469eac769c5f44e",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "関数内または呼び出し先で生成・選択する判定を追跡します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。制約を始める節の確定・再生・試算で、発生元と手順の段階を照合します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
       "locations": [
         "src/core/operations/restrictions.ts#startRestriction (81)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B17",
+        "test/rulesLedger/ruleSnapshot.json#B29",
+        "test/rulesLedger/ruleSnapshot.json#P25"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationRestrictionAudit.test.ts",
+          "title": "checks the restriction issuer, prior occurrence, activation link and duration [V83.applyOperations.reduceOperation.failOperation.2] [V83.restrictions.startRestriction.invalid.1] [V83.restrictions.startRestriction.invalid.2] [V83.restrictions.startRestriction.invalid.3] [V83.restrictions.startRestriction.invalid.4] [V83.restrictions.startRestriction.wrapper.S3469eac769c5f44e]"
+        }
+      ],
+      "role": "origin",
+      "expected": "判定なし。この検査を通ります。操作列だけでは一手の合法性は確定しません。"
     },
     {
       "id": "V83.restrictions.startRestriction.call.S7901a7638d7a8ffe",
@@ -57265,16 +58158,25 @@
     {
       "id": "V83.restrictions.startRestriction.invalid.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `!card || !hasPlayer || rule.startsAt !== nodeId || state.restrictions.some(r => r.id === rule.id)` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `restriction-record-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。制約を始める節の確定・再生・試算で、発生元と手順の段階を照合します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（restriction-record-invalid）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/restrictions.ts#startRestriction (93)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B17",
+        "test/rulesLedger/ruleSnapshot.json#B29",
+        "test/rulesLedger/ruleSnapshot.json#P25"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationRestrictionAudit.test.ts",
+          "title": "checks the restriction issuer, prior occurrence, activation link and duration [V83.applyOperations.reduceOperation.failOperation.2] [V83.restrictions.startRestriction.invalid.1] [V83.restrictions.startRestriction.invalid.2] [V83.restrictions.startRestriction.invalid.3] [V83.restrictions.startRestriction.invalid.4] [V83.restrictions.startRestriction.wrapper.S3469eac769c5f44e]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -57414,16 +58316,25 @@
     {
       "id": "V83.restrictions.startRestriction.invalid.2",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `!isField(entry) || (definition.sourceZones && !isRestrictionSource(entry, definition)) || !matchesLocation(card.location, entry) || before.some(({ location }) => isField(location) && location.occurrenceId === entry.occurrenceId && isRestrictionSource(location, definition)) || state.restrictions.some(rule => isField(rule.source.location) && rule.source.location.occurrenceId === entry.occurrenceId && matchesRecord(rule.definition, definition))` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `restriction-record-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。制約を始める節の確定・再生・試算で、発生元と手順の段階を照合します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（restriction-record-invalid）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/restrictions.ts#startRestriction (105)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B17",
+        "test/rulesLedger/ruleSnapshot.json#B29",
+        "test/rulesLedger/ruleSnapshot.json#P25"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationRestrictionAudit.test.ts",
+          "title": "checks the restriction issuer, prior occurrence, activation link and duration [V83.applyOperations.reduceOperation.failOperation.2] [V83.restrictions.startRestriction.invalid.1] [V83.restrictions.startRestriction.invalid.2] [V83.restrictions.startRestriction.invalid.3] [V83.restrictions.startRestriction.invalid.4] [V83.restrictions.startRestriction.wrapper.S3469eac769c5f44e]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -57453,16 +58364,25 @@
     {
       "id": "V83.restrictions.startRestriction.invalid.3",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `phase !== milestone || !linkSource || linkSource.instanceId !== source.instanceId || !matchesLocation(linkSource.location, source.location)` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `restriction-record-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。制約を始める節の確定・再生・試算で、発生元と手順の段階を照合します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（restriction-record-invalid）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/restrictions.ts#startRestriction (110)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B17",
+        "test/rulesLedger/ruleSnapshot.json#B29",
+        "test/rulesLedger/ruleSnapshot.json#P25"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationRestrictionAudit.test.ts",
+          "title": "checks the restriction issuer, prior occurrence, activation link and duration [V83.applyOperations.reduceOperation.failOperation.2] [V83.restrictions.startRestriction.invalid.1] [V83.restrictions.startRestriction.invalid.2] [V83.restrictions.startRestriction.invalid.3] [V83.restrictions.startRestriction.invalid.4] [V83.restrictions.startRestriction.wrapper.S3469eac769c5f44e]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -57492,43 +58412,72 @@
     {
       "id": "V83.restrictions.startRestriction.invalid.4",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `!isField(card.location) || !isField(source.location) || card.location.occurrenceId !== source.location.occurrenceId || (definition.duration === 'whileFaceUp' && card.location.face !== 'up')` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `restriction-record-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。制約を始める節の確定・再生・試算で、発生元と手順の段階を照合します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（restriction-record-invalid）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/restrictions.ts#startRestriction (115)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B17",
+        "test/rulesLedger/ruleSnapshot.json#B29",
+        "test/rulesLedger/ruleSnapshot.json#P25"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationRestrictionAudit.test.ts",
+          "title": "checks the restriction issuer, prior occurrence, activation link and duration [V83.applyOperations.reduceOperation.failOperation.2] [V83.restrictions.startRestriction.invalid.1] [V83.restrictions.startRestriction.invalid.2] [V83.restrictions.startRestriction.invalid.3] [V83.restrictions.startRestriction.invalid.4] [V83.restrictions.startRestriction.wrapper.S3469eac769c5f44e]"
+        }
+      ],
       "role": "origin"
     },
     {
       "id": "V83.restrictions.expireRestriction.wrapper.Sfc151b694979484a",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "関数内または呼び出し先で生成・選択する判定を追跡します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。チェーン終了・ターン終了の確定と再生および操作の試算で失効の時点を照合します。ターン終了は現行の入力画面の範囲外です。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
       "locations": [
         "src/core/operations/restrictions.ts#expireRestriction (121)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B26",
+        "test/rulesLedger/ruleSnapshot.json#B29",
+        "test/rulesLedger/ruleSnapshot.json#P26"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationRestrictionAudit.test.ts",
+          "title": "expires a recorded restriction only at its prescribed milestone [V83.restrictions.expireRestriction.failOperation.1] [V83.restrictions.expireRestriction.failOperation.2] [V83.restrictions.expireRestriction.wrapper.Sfc151b694979484a]"
+        }
+      ],
+      "role": "origin",
+      "expected": "判定なし。この検査を通ります。操作列だけでは一手の合法性は確定しません。"
     },
     {
       "id": "V83.restrictions.expireRestriction.failOperation.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「不正な入力」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `!phase` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「自動判定未対応」です。診断コードは `operation-unsupported` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。チェーン終了・ターン終了の確定と再生および操作の試算で失効の時点を照合します。ターン終了は現行の入力画面の範囲外です。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「自動判定未対応」（operation-unsupported）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/restrictions.ts#expireRestriction (123)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B26",
+        "test/rulesLedger/ruleSnapshot.json#B29",
+        "test/rulesLedger/ruleSnapshot.json#P26"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationRestrictionAudit.test.ts",
+          "title": "expires a recorded restriction only at its prescribed milestone [V83.restrictions.expireRestriction.failOperation.1] [V83.restrictions.expireRestriction.failOperation.2] [V83.restrictions.expireRestriction.wrapper.Sfc151b694979484a]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -57620,16 +58569,25 @@
     {
       "id": "V83.restrictions.expireRestriction.failOperation.2",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `!expired` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `restriction-record-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。チェーン終了・ターン終了の確定と再生および操作の試算で失効の時点を照合します。ターン終了は現行の入力画面の範囲外です。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（restriction-record-invalid）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/restrictions.ts#expireRestriction (131)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B26",
+        "test/rulesLedger/ruleSnapshot.json#B29",
+        "test/rulesLedger/ruleSnapshot.json#P26"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationRestrictionAudit.test.ts",
+          "title": "expires a recorded restriction only at its prescribed milestone [V83.restrictions.expireRestriction.failOperation.1] [V83.restrictions.expireRestriction.failOperation.2] [V83.restrictions.expireRestriction.wrapper.Sfc151b694979484a]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -57793,19 +58751,23 @@
     {
       "id": "V83.takeDeckTop.failMissingOutcome.failOperation.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `!state.limitedViews?.includes('actual')` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `deck-outcome-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。ドローとデッキ上から除外した結果を照合し、候補が存在しない場合と保持した割り当てで確定できない場合を区別します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（deck-outcome-invalid）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/takeDeckTop.ts#failMissingOutcome (37)"
       ],
       "sources": [
         "docs/technical.md",
-        "test/rulesLedger/ruleSnapshot.json#B02",
-        "test/rulesLedger/ruleSnapshot.json#B06",
-        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B05"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationDeckAudit.test.ts",
+          "title": "distinguishes a discarded deck assignment from a concrete impossibility [V83.applyShuffle.applyShuffle.failOperation.1] [V83.takeDeckTop.failMissingOutcome.failOperation.2] [V83.takeDeckTop.failMissingOutcome.failOperation.1] [V83.takeDeckTop.takeOne.failMissingOutcome.1]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -57933,16 +58895,27 @@
     {
       "id": "V83.takeDeckTop.failMissingOutcome.failOperation.2",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「情報不足 / ルール上不可能」です。診断コードは `layout-history-unknown`、`deck-outcome-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。ドローとデッキ上から除外した結果を照合し、候補が存在しない場合と保持した割り当てで確定できない場合を区別します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「情報不足」（layout-history-unknown）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。「ルール上不可能」（deck-outcome-invalid）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/takeDeckTop.ts#failMissingOutcome (44)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B05"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationDeckAudit.test.ts",
+          "title": "distinguishes a discarded deck assignment from a concrete impossibility [V83.applyShuffle.applyShuffle.failOperation.1] [V83.takeDeckTop.failMissingOutcome.failOperation.2] [V83.takeDeckTop.failMissingOutcome.failOperation.1] [V83.takeDeckTop.takeOne.failMissingOutcome.1]"
+        },
+        {
+          "file": "test/rulesLedger/operationDeckAudit.test.ts",
+          "title": "distinguishes a deck candidate from a feasible top card [V83.takeDeckTop.takeOne.failMissingOutcome.2] [V83.takeDeckTop.failMissingOutcome.failOperation.2]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -58120,19 +59093,24 @@
     {
       "id": "V83.takeDeckTop.takeOne.failOperation.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `outcome.kind === 'unknown' && (existing >= 0 || layouts.some(layout => [...layout.domains, ...layout.bindings].some(row => row.includes(id))))` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `result-id-used` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。ドロー・デッキ上からの除外の確定・再生・再判定と操作試算で、結果の候補を照合します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（result-id-used）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/takeDeckTop.ts#takeOne (59)"
       ],
       "sources": [
         "docs/technical.md",
-        "test/rulesLedger/ruleSnapshot.json#B02",
-        "test/rulesLedger/ruleSnapshot.json#B06",
-        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B05",
+        "test/rulesLedger/ruleSnapshot.json#B06"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationDeckAudit.test.ts",
+          "title": "checks result identities before moving any draw or banish result [V83.takeDeckTop.takeResults.wrapper.Sfd69f14eb36dbc4d] [V83.takeDeckTop.takeOne.failOperation.1] [V83.takeDeckTop.takeOne.failOperation.2] [V83.takeDeckTop.takeOne.failMissingOutcome.1] [V83.takeDeckTop.takeOne.failMissingOutcome.2]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -58200,19 +59178,24 @@
     {
       "id": "V83.takeDeckTop.takeOne.failOperation.2",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `new Set(ids).size !== ids.length` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `deck-outcome-invalid` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。ドロー・デッキ上からの除外の確定・再生・再判定と操作試算で、結果の候補を照合します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（deck-outcome-invalid）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/takeDeckTop.ts#takeOne (63)"
       ],
       "sources": [
         "docs/technical.md",
-        "test/rulesLedger/ruleSnapshot.json#B02",
-        "test/rulesLedger/ruleSnapshot.json#B06",
-        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B05",
+        "test/rulesLedger/ruleSnapshot.json#B06"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationDeckAudit.test.ts",
+          "title": "checks result identities before moving any draw or banish result [V83.takeDeckTop.takeResults.wrapper.Sfd69f14eb36dbc4d] [V83.takeDeckTop.takeOne.failOperation.1] [V83.takeDeckTop.takeOne.failOperation.2] [V83.takeDeckTop.takeOne.failMissingOutcome.1] [V83.takeDeckTop.takeOne.failMissingOutcome.2]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -58243,16 +59226,28 @@
     {
       "id": "V83.takeDeckTop.takeOne.failMissingOutcome.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `ids.some(candidate => !available.has(candidate))` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「呼び出し元の判定を引き継ぐ」です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "保持した割り当ての山札一覧に指定の個体がありません。候補表の上界には残っているため、操作試算で情報不足になります。",
+      "expected": "保持した割り当てと、保持しきれなかった候補表の上界を照合します。上界でも成立しない指定は deck-outcome-invalid（「ルール上不可能」）を返し、上界では成立し得る指定は layout-history-unknown（「情報不足」）を返します。",
       "locations": [
         "src/core/operations/takeDeckTop.ts#takeOne (65)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B05",
+        "test/rulesLedger/ruleSnapshot.json#B06"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationDeckAudit.test.ts",
+          "title": "checks result identities before moving any draw or banish result [V83.takeDeckTop.takeResults.wrapper.Sfd69f14eb36dbc4d] [V83.takeDeckTop.takeOne.failOperation.1] [V83.takeDeckTop.takeOne.failOperation.2] [V83.takeDeckTop.takeOne.failMissingOutcome.1] [V83.takeDeckTop.takeOne.failMissingOutcome.2]"
+        },
+        {
+          "file": "test/rulesLedger/operationDeckAudit.test.ts",
+          "title": "distinguishes a discarded deck assignment from a concrete impossibility [V83.applyShuffle.applyShuffle.failOperation.1] [V83.takeDeckTop.failMissingOutcome.failOperation.2] [V83.takeDeckTop.failMissingOutcome.failOperation.1] [V83.takeDeckTop.takeOne.failMissingOutcome.1]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -58270,16 +59265,28 @@
     {
       "id": "V83.takeDeckTop.takeOne.failMissingOutcome.2",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `slot === undefined` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「呼び出し元の判定を引き継ぐ」です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "保持した割り当ての山札一覧に指定の個体があります。保持した一案の先頭には合いませんが、先頭の枠の候補表には残っているため、操作試算で情報不足になります。",
+      "expected": "保持した割り当てと、保持しきれなかった候補表の上界を照合します。上界でも成立しない指定は deck-outcome-invalid（「ルール上不可能」）を返し、上界では成立し得る指定は layout-history-unknown（「情報不足」）を返します。",
       "locations": [
         "src/core/operations/takeDeckTop.ts#takeOne (74)"
       ],
       "sources": [
-        "docs/technical.md"
+        "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B05",
+        "test/rulesLedger/ruleSnapshot.json#B06"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationDeckAudit.test.ts",
+          "title": "checks result identities before moving any draw or banish result [V83.takeDeckTop.takeResults.wrapper.Sfd69f14eb36dbc4d] [V83.takeDeckTop.takeOne.failOperation.1] [V83.takeDeckTop.takeOne.failOperation.2] [V83.takeDeckTop.takeOne.failMissingOutcome.1] [V83.takeDeckTop.takeOne.failMissingOutcome.2]"
+        },
+        {
+          "file": "test/rulesLedger/operationDeckAudit.test.ts",
+          "title": "distinguishes a deck candidate from a feasible top card [V83.takeDeckTop.takeOne.failMissingOutcome.2] [V83.takeDeckTop.failMissingOutcome.failOperation.2]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -58356,19 +59363,24 @@
     {
       "id": "V83.takeDeckTop.takeUnregisteredDraw.failOperation.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `hasRecordedInstance(state, result.resultId)` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「ルール上不可能」です。診断コードは `result-id-used` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「不正な入力」です。相手の未登録デッキからのドローを確定・再生・再判定・試算する際に結果 ID と候補を照合します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「ルール上不可能」（result-id-used）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/takeDeckTop.ts#takeUnregisteredDraw (94)"
       ],
       "sources": [
         "docs/technical.md",
-        "test/rulesLedger/ruleSnapshot.json#B02",
-        "test/rulesLedger/ruleSnapshot.json#B06",
-        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B05",
+        "test/rulesLedger/ruleSnapshot.json#B06"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationDeckAudit.test.ts",
+          "title": "applies the evaluator 6 boundary only to unknown opponent draws and refuses reused IDs [V83.takeDeckTop.takeResults.failDeckOperation.1] [V83.takeDeckTop.takeUnregisteredDraw.failOperation.1]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -58410,14 +59422,24 @@
     {
       "id": "V83.takeDeckTop.takeResults.wrapper.Sfd69f14eb36dbc4d",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "関数内または呼び出し先で生成・選択する判定を追跡します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。ドロー・デッキ上からの除外の解決と試算で、デッキの枚数と版を照合します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
       "locations": [
         "src/core/operations/takeDeckTop.ts#takeResults (110)"
       ],
-      "sources": [],
-      "tests": [],
-      "role": "origin"
+      "sources": [
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+        "test/rulesLedger/ruleSnapshot.json#B02",
+        "test/rulesLedger/ruleSnapshot.json#B06"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationDeckAudit.test.ts",
+          "title": "checks result identities before moving any draw or banish result [V83.takeDeckTop.takeResults.wrapper.Sfd69f14eb36dbc4d] [V83.takeDeckTop.takeOne.failOperation.1] [V83.takeDeckTop.takeOne.failOperation.2] [V83.takeDeckTop.takeOne.failMissingOutcome.1] [V83.takeDeckTop.takeOne.failMissingOutcome.2]"
+        }
+      ],
+      "role": "origin",
+      "expected": "判定なし。この検査を通ります。操作列だけでは一手の合法性は確定しません。"
     },
     {
       "id": "V83.takeDeckTop.count.decider.S25a1e8ca02704e66",
@@ -58449,19 +59471,24 @@
     {
       "id": "V83.takeDeckTop.takeResults.failDeckOperation.1",
       "kind": "verdict",
-      "scope": "unclassified",
-      "reason": "到達区分は「到達可能なプレイ」です。呼び出し元は applyNode（確定・再生・再判定）と下書きの操作試算です。生成条件は `count === null && (player !== 'opponent' || operation.kind !== 'draw' || !usesResponseRules(evaluator))` です。この箇所を単独で確かめる実行証拠は未登録です。",
-      "expected": "結果は「情報不足」です。診断コードは `deck-size-unknown` です。この診断を拒否として返す経路では確定しません。元の盤面を保持します。",
+      "scope": "in",
+      "reason": "到達区分は「到達可能なプレイ」です。ドロー・デッキ上からの除外の解決と試算で、デッキの枚数と版を照合します。引用した事例は試算または個別の検査を対象とします。他の入口の最終結果はこの事例では未確認です。",
+      "expected": "「情報不足」（deck-size-unknown）。この入力では操作を確定できません。拒否時に試算前の盤面は変わりません。",
       "locations": [
         "src/core/operations/takeDeckTop.ts#takeResults (115)"
       ],
       "sources": [
         "docs/technical.md",
+        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
         "test/rulesLedger/ruleSnapshot.json#B02",
-        "test/rulesLedger/ruleSnapshot.json#B06",
-        "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+        "test/rulesLedger/ruleSnapshot.json#B06"
       ],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/operationDeckAudit.test.ts",
+          "title": "applies the evaluator 6 boundary only to unknown opponent draws and refuses reused IDs [V83.takeDeckTop.takeResults.failDeckOperation.1] [V83.takeDeckTop.takeUnregisteredDraw.failOperation.1]"
+        }
+      ],
       "role": "origin"
     },
     {
@@ -121156,7 +122183,9 @@
         "C86.21421.battle-protection.r2",
         "C86.21422.prevent-battle-damage.r2",
         "C86.21421.battle-protection.r2.condition:1",
-        "C86.21422.prevent-battle-damage.r2.condition:1"
+        "C86.21422.prevent-battle-damage.r2.condition:1",
+        "V83.fieldEntry.judgeFieldEntries.object.1",
+        "V83.applyOperations.applyOperations.wrapper.Sb2a451afbcd5eb2b"
       ],
       "owner": "T107",
       "status": "open",
@@ -129602,11 +130631,26 @@
     {
       "id": "F-C86.12950.quick-response.r4.DiscardReplacement",
       "owner": "T103",
-      "rowIds": ["C86.12950.quick-response.r4","C86.12950.quick-response.r4.clause:hand-cost","C86.12950.quick-response.r4.activation"],
+      "rowIds": [
+        "C86.12950.quick-response.r4",
+        "C86.12950.quick-response.r4.clause:hand-cost",
+        "C86.12950.quick-response.r4.activation",
+        "V83.applyOperations.applyOperations.wrapper.Sb2a451afbcd5eb2b",
+        "V83.applyOperations.describeReplacement.object.1"
+      ],
       "status": "open",
       "reproduction": "自分のターン、適用中の『マクロコスモス』が存在し、自分は『おろかな埋葬』を発動し、相手が手札の『灰流うらら』で直接応じる。対照はマクロコスモスを除いた同じ応答。現行の定義は捨て先を墓地に固定する。",
       "expected": "捨てるコストは支払え、マクロコスモス下ではうららが表側で除外されます。墓地に送るコストとは区別します。",
-      "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12950","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12950&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20543&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20546&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23996&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24162&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24163&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23815&request_locale=ja"],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12950",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12950&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20543&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20546&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23996&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24162&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24163&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23815&request_locale=ja"
+      ],
       "observed": {
         "evaluator": "7",
         "basis": "準備した発動前または解決前の盤面で、下書きと直接確定の結果を照合しました。",
@@ -132652,6 +133696,86 @@
       "observed": {
         "evaluator": "7",
         "description": "１体目は下書きと applyNode で消費数 1 になり、成功後の afterProcedure だけを開いたため、無効分岐そのものは作れません。準備盤面で１体目とその素材を墓地に置き成功消費を持たない場合は、両経路とも２体目を出して procedure-not-evaluated（自動判定未対応）でした。実際に１体目が成功した対照では両経路とも usage-limit-reached で２体目を拒否しました。"
+      }
+    },
+    {
+      "id": "F-T112-MOVE-TRIBUTE-ZONES",
+      "owner": "T108",
+      "status": "open",
+      "rowIds": [
+        "V83.moveRules.checkMoveRules.failOperation.1"
+      ],
+      "sources": [
+        "test/rulesLedger/ruleSnapshot.json#B07",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=6869&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12934&request_locale=ja"
+      ],
+      "expected": "通常のリリースではフィールド魔法やＰゾーンのＰカードを使えません。真竜導士マジェスティＭの手順が指定する永続魔法・永続罠はこの禁止と区別します。",
+      "reproduction": "operationMoveAudit.test.ts の F-T112-MOVE-TRIBUTE-ZONES の事例。評価器 7 の準備盤面で、フィールドゾーンのフィールド魔法（試験 CID 90004）を表側・裏側それぞれで墓地へ、Ｐゾーンに表側で置いたＰモンスター（試験 CID 90008）を表側ＥＸデッキへ、release、cause cost で操作試算します。非モンスターをリリースできる個別の処理は指定しません。紙の期待で拒否を主張するテストは現行の不足を期待失敗として実行します。",
+      "observed": {
+        "evaluator": "7",
+        "description": "３件とも applyOperations が成功し、指定先にカードが移ります。"
+      }
+    },
+    {
+      "id": "F-T112-MOVE-EX-DESTRUCTION-AUTHORITY",
+      "owner": "T108",
+      "status": "open",
+      "rowIds": [
+        "V83.moveRules.checkMoveRules.failOperation.1"
+      ],
+      "sources": [
+        "test/rulesLedger/ruleSnapshot.json#B32",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23996&request_locale=ja"
+      ],
+      "expected": "Q&A 23996 はメインデッキのカードを破壊する効果を示します。ＥＸデッキ内を破壊する個別処理については、表側・裏側それぞれで公式の根拠を確認するまで可否を保留します。",
+      "reproduction": "評価器 7 で、表側ＥＸデッキのＰモンスター（試験 CID 90008）と裏側ＥＸデッキのＸモンスター（試験 CID 90103）を、別々に destroy、cause effect で墓地に移します。対照は Q&A 23996 が確認するメインデッキの破壊です。",
+      "observed": {
+        "evaluator": "7",
+        "description": "checkMoveRules は表側・裏側とも拒否を返しません。公式のカード本文に即したＥＸデッキ内の例を確認できていません。"
+      }
+    },
+    {
+      "id": "F-T112-MOVE-RETURN-ZONE-AUTHORITY",
+      "owner": "T104",
+      "status": "open",
+      "rowIds": [
+        "V83.moveRules.checkMoveRules.failOperation.1"
+      ],
+      "sources": [
+        "test/rulesLedger/ruleSnapshot.json#P19",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=20245&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20754&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=19140&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23241&request_locale=ja"
+      ],
+      "expected": "一時除外を終えるときは効果が指定する処理と、除外前の所在・表示形式を確認します。聖騎士と聖剣の巨城は次のスタンバイフェイズにフィールドゾーンへ表側で戻り、そこにカードがあれば墓地へ置きます。フィールドゾーンへ裏側で戻る処理とＰゾーンへ戻る処理は、根拠が確認できるまで保留します。",
+      "reproduction": "評価器 7 で除外の表裏と、フィールドゾーンの裏側またはＰゾーンの表側を組み合わせ、return の行き先に指定します。対照は、聖騎士と聖剣の巨城の公式補足・Q&A 23241 に従い、表側で一時除外されたフィールド魔法を空のフィールドゾーンへ表側で戻す試算と、亜空間物質回送装置③で表側の自身が一時除外から魔法＆罠ゾーンへ戻る処理です。",
+      "observed": {
+        "evaluator": "7",
+        "description": "移動理由の検査は保留した全組を通します。Ｐゾーンでは後続のＰモンスター属性も検査します。空のフィールドゾーンへの表側の帰還の試算は成功します。"
+      }
+    },
+    {
+      "id": "F-T112-MOVE-ADD-TO-HAND-EXTRA-REDIRECT",
+      "owner": "T107",
+      "status": "open",
+      "rowIds": [
+        "V83.moveRules.checkMoveRules.failOperation.1"
+      ],
+      "sources": [
+        "test/rulesLedger/ruleSnapshot.json#P18",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=62&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=21715&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=19155&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=17254&request_locale=ja",
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=21603&request_locale=ja"
+      ],
+      "expected": "手札に加える効果で選べる融合・Ｓ・Ｘ・リンクモンスターは、その持ち主の裏側ＥＸデッキへ戻ります。聖光の宣告者では実際に手札に加わらないため、続く手札１枚をデッキへ戻す処理を行いません。根拠を確認した移動元は墓地、表側・裏側の除外、Ｘ素材です。表側ＥＸデッキの融合・Ｓ・Ｘ／Ｐモンスターは Q&A 21603 の処理で選べません。場から手札に戻す効果は addToHand の事例に数えません。",
+      "reproduction": "評価器 7 の準備盤面で、選択できるＸモンスター（試験 CID 90103）を墓地・表側除外・裏側除外・Ｘ素材に１枚ずつ置き、addToHand、cause effect、所有者の裏側ＥＸデッキを行き先に指定して applyOperations します。墓地は聖光の宣告者、表側除外はトリックスター・デビルフィニウム、裏側除外はホルスの先導－ハーピ、Ｘ素材はオーバーレイ・ネットワークの裁定が認める移動元です。効果の解決全体ではなく移動操作を試算します。",
+      "observed": {
+        "evaluator": "7",
+        "description": "４件の試算は移動理由の検査で move-action-invalid になります。紙の期待を検査する４件は期待失敗として実行します。"
       }
     }
   ]

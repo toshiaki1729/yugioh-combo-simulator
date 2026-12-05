@@ -236,6 +236,27 @@ it('leaves no binding, clause or condition kind pending after T111 reconciliatio
   expect(kinds.filter(kind => kind.owner === 'T111' && kind.scope === 'unclassified')).toEqual([]);
 });
 
+it('leaves no operation kind pending after T112 reconciliation', () => {
+  expect(handoff.owners.T112).toEqual([]);
+  expect(kinds.filter(kind => kind.owner === 'T112' && kind.scope === 'unclassified')).toEqual([]);
+});
+
+it('traces the two C13 diagnostic constructors to accepted operation judgments', () => {
+  for (const [constructor, retired, successor, code] of [
+    ['V83.applyOperations.describeReplacement.failOperation.1', 'K83.caf3f3fe7b65db8c71db',
+      'K83.4eb5b9e85d653b537050', 'replacement-not-evaluated'],
+    ['V83.fieldEntry.judgeFieldEntries.failOperation.1', 'K83.c8d90b078b124dbdd1d8',
+      'K83.02b1d62592298ade8e8e', 'field-entry-unsupported'],
+  ]) {
+    expect(register.convertedCalls[constructor]).toEqual({ input: code, kinds: [successor] });
+    expect(kinds.some(kind => kind.id === retired)).toBe(false);
+    expect(kinds.find(kind => kind.id === successor)).toMatchObject({
+      sourceRows: [constructor], outcome: { channel: 'operation', disposition: 'judgment',
+        code, status: '自動判定未対応' },
+    });
+  }
+});
+
 it('counts the response trial and the annotation refusal at their public exits', () => {
   const operands = ['V83.responseBoard.listLegalResponses.failNode.1', 'V83.responseBoard.listLegalResponses.failNode.2'];
   for (const [i, publicId] of ['K83.response.source', 'K83.response.definition'].entries()) {
