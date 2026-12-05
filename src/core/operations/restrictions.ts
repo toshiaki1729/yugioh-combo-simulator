@@ -1,5 +1,5 @@
 import type { Catalog, RestrictionDefinition, SummonMethod } from '../catalog/definitions';
-import type { NodeId, Player } from '../identifiers';
+import type { InstanceId, NodeId, Player } from '../identifiers';
 import { matchesRecord } from '../decoding/recordEquality';
 import { checkSelector } from '../judgment/checkSelector';
 import { findPendingDisposal } from './negatedCardActivation';
@@ -7,9 +7,13 @@ import type { GameState } from '../state/gameState';
 import { isField, matchesLocation } from '../state/locations';
 import type { ActiveRestriction } from './operations';
 import { isRestrictionSource } from './fieldEntry';
-import { failOperation } from './operationMessages';
+import { failOperation, failUnknownFact } from './operationMessages';
 import type { ClauseOutcome } from '../history/history';
 import type { LocatedCard } from '../state/cards';
+import { getConcealedSlotIdentity, listCopyAlternatives, selectsConcealedSlot }
+  from '../state/copyAlternatives';
+import { getRuleLayouts } from '../state/identityLayouts';
+import { isEvaluatorAtLeast } from '../history/history';
 
 /** 場に残る間の制約は発生元の登場を確かめ、場の継続効果の適用先は現在の支配者から求める。 */
 export function getActiveRestrictions(state: GameState) {
@@ -52,23 +56,66 @@ export function matchesSummonMethod(methods: readonly SummonMethod[], method?: S
 
 /** 禁止条件に合っても、例外のどれかに合えばその操作を行える。 */
 export function checkRestrictions(state: GameState, catalog: Catalog, actor: Player,
-  source: LocatedCard, action: RestrictionDefinition['action'], _evaluator: string,
+  source: LocatedCard, action: RestrictionDefinition['action'], evaluator: string,
   method?: SummonMethod, treatedAs?: SummonMethod) {
   const card = state.cards.find(entry => entry.instanceId === source.instanceId);
   if (!card) return failOperation('instance-not-in-origin', source.instanceId);
+  const active = getActiveRestrictions(state).filter(rule =>
+    rule.player === actor && rule.definition.action === action);
+  if (!isEvaluatorAtLeast(evaluator, '7')) {
+    return checkRestrictionsForCopy(state, catalog, card, active, method, treatedAs);
+  }
+  if (!active.length) return;
+  const references = new Set(active.filter(({ definition }) =>
+    [definition.forbidden, ...definition.exceptAny ?? []].some(selector =>
+      selector.relation === 'effectSource' || selector.relation === 'itsMaterial'))
+    .map(rule => rule.source.instanceId));
+  const failures = listCopyAlternatives(state, actor, source, references)
+    .map(({ aliases, identity }) => checkRestrictionsForCopy(state, catalog,
+      identity ? { ...card, identity } : card, active, method, treatedAs, aliases));
+  if (failures.every(issue => issue?.status === '条件を満たさない')) {
+    if (failures.length === 1 || getRuleLayouts(state, actor).length) return failures[0];
+    const fixed = active.filter(rule => (!selectsConcealedSlot(card, actor)
+      && rule.source.instanceId === card.instanceId)
+      || !references.has(rule.source.instanceId));
+    const issue = checkRestrictionsForCopy(state, catalog, card, fixed, method, treatedAs);
+    if (issue) return issue;
+  }
+  const uncertain = failures.find(issue => issue?.status === '情報不足');
+  if (uncertain) return uncertain;
+  const isMixed = failures.some(issue => issue);
+  if (!references.size) {
+    const identity = isMixed && getConcealedSlotIdentity(state, actor, card);
+    const aggregate = checkRestrictionsForCopy(state, catalog, identity ? { ...card, identity }
+      : card, active, method, treatedAs);
+    if (aggregate?.status === '情報不足') return aggregate;
+  }
+  if (isMixed) {
+    return failUnknownFact(source.instanceId, 'copyRestriction', ['card', 'instanceId']);
+  }
+}
+
+/** 一つの配置で確認できる発生元を使って制約を照合する。 */
+export function checkRestrictionsForCopy(state: GameState, catalog: Catalog,
+  card: GameState['cards'][number], rules: readonly ActiveRestriction[],
+  method?: SummonMethod, treatedAs?: SummonMethod, aliases?: ReadonlySet<InstanceId>) {
   let uncertain;
-  for (const rule of getActiveRestrictions(state)) {
+  for (const rule of rules) {
     const def = rule.definition;
-    if (rule.player !== actor || def.action !== action) continue;
     if (def.action === 'summon' && def.methods && !matchesSummonMethod(def.methods, method,
       treatedAs)) {
       continue;
     }
+    const source = aliases?.has(rule.source.instanceId)
+      ? { ...rule.source, instanceId: card.instanceId } : rule.source;
+    const matchesCopy = (selector: typeof def.forbidden) => selector.relation !== 'effectSource'
+      || !aliases || aliases.has(rule.source.instanceId);
+    if (!matchesCopy(def.forbidden)) continue;
     const test = (selector: typeof def.forbidden) =>
-      checkSelector(state, selector, card, catalog, rule.player, rule.source);
+      checkSelector(state, selector, card, catalog, rule.player, source);
     const forbidden = test(def.forbidden);
     if (forbidden?.status === '条件を満たさない') continue;
-    const exceptions = (def.exceptAny ?? []).map(test);
+    const exceptions = (def.exceptAny ?? []).filter(matchesCopy).map(test);
     if (exceptions.some(result => !result)) continue;
     const unknown = forbidden ?? exceptions.find(result => result?.status === '情報不足');
     if (!unknown) return failOperation('restriction-violated', card.instanceId);

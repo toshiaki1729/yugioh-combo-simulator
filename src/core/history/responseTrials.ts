@@ -5,7 +5,7 @@ import type { OperationFailure } from '../operations/operationMessages';
 import type { GameState } from '../state/gameState';
 import type { ChainLink, ResponseWindow } from './chain';
 import { CURRENT_EVALUATOR_VERSION, type ClauseOutcome, type ExecutableNode } from './history';
-import { buildResponseClause, type ResponseTrialChoices } from './responseClauses';
+import { buildResponseClauses, type ResponseTrialChoices } from './responseClauses';
 import { failResponse, responseMessages } from './responseMessages';
 import { couldBeReservedHandCard, listHandDiscardPayments } from './responseSelection';
 import { checkPaymentRestrictions, listPaymentIdentityBoards } from './responseKnowledge';
@@ -94,14 +94,17 @@ function* prepareResponse(state: GameState, link: ChainLink, rows: readonly Effe
   }
   for (const payment of payments?.cards ?? [undefined]) {
     const binding = { entry, bindings: new Set(trial.bindings) };
-    const row = buildResponseClause(state, entry, catalog, link, local, earlier, binding, payment);
-    if (!row.ok) {
-      yield { trial: binding, prepared: row };
-      continue;
+    for (const row of buildResponseClauses(state, entry, catalog, link, local, earlier, binding,
+      payment)) {
+      if (!row.ok) yield { trial: binding, prepared: row };
+      else yield* continueResponse(row.clause, binding);
     }
-    const next = advanceResponseOperations(state, row.clause.operations, link, catalog);
+  }
+
+  function* continueResponse(clause: ClauseOutcome, binding: ResponseTrialChoices) {
+    const next = advanceResponseOperations(state, clause.operations, link, catalog);
     if (!next.ok) yield { trial: binding, prepared: next };
-    else yield* prepareResponse(next.value, link, rows, catalog, options, [...clauses, row.clause],
+    else yield* prepareResponse(next.value, link, rows, catalog, options, [...clauses, clause],
       binding);
   }
 }
@@ -138,13 +141,12 @@ function* prepareFixedPayment(boards: GameState[], link: ChainLink, rows: readon
 /** 選ぶ側が指定できる支払いを固定し、どのカード名でも照合する同じ発動記録を作る。 */
 export function* preparePaymentTrials(state: GameState, link: ChainLink,
   rows: readonly EffectClause[], catalog: Catalog) {
-  if (state.limitedViews?.length) return;
   for (const entry of rows) {
     if (!entry.isMandatory) continue;
     const payments = listHandDiscardPayments(state, entry, catalog, link);
     if (!payments?.ok) continue;
     for (const card of payments.cards) {
-      const boards = [...listPaymentIdentityBoards(state, link.actor, card.instanceId)];
+      const boards = [...listPaymentIdentityBoards(state, link.actor, [card])];
       if (boards.length < 2) continue;
       yield* prepareFixedPayment(boards, link, rows, catalog, entry.key, card);
     }

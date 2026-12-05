@@ -112,7 +112,7 @@ it('keeps a known opening source and discard eligible after unrelated draw histo
     source: { instanceId: sourceId, location: handLocation }, definition: { key: 'own', action: 'move',
       starts: 'activation', duration: 'endOfTurn', forbidden: { ...hand, relation: 'effectSource' } } } as const] };
   expect(queryResponseEligibility(limited, limited.window!, reference(effect), catalog,
-    { player: 'self', source }).kind).toBe('undecidable');
+    { player: 'self', source }).kind).toBe('can');
 });
 
 it.each([
@@ -189,8 +189,10 @@ it.each([
     expect(answer.kind).toBe('undecidable');
     expect(query({ ...state, limitedViews: ['self'] }).kind).toBe('undecidable');
     expect(queryAndRecord(editor, effect, sourceId).status).not.toBe('proven-at-window');
-    if (actual === used) {
-      expect(answer.missingFacts).toContainEqual(expect.objectContaining({ code: 'recorded-activation-unverified' }));
+    if (actual === used && !reservesFirst) {
+      expect(answer.missingFacts).toContainEqual(expect.objectContaining({
+        code: 'selector-fact-unknown', factKey: 'copyUsage',
+      }));
     }
     if (actual === free) {
       const reveal = manual(session, [{ kind: 'reveal', card: source, observedInstanceId: actual, toPlayer: 'self' }]);

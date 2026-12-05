@@ -36,6 +36,8 @@ export interface GameState {
   layouts?: Record<Player | 'actual', readonly IdentityLayout[]>;
   /** 上限に達した視点では、各枠の候補は安全側の範囲。実際の履歴だけは検証用に一案残す。 */
   limitedViews?: readonly (Player | 'actual')[];
+  /** 縮約した視点で、判定に必要な候補の組を保持する。 */
+  ruleLayouts?: Partial<Record<Player, readonly IdentityLayout[]>>;
   /** 割り当てを縮約しても、結果 ID が指す個体の持ち主は変わらない。 */
   resultOwners?: readonly { resultId: InstanceId; owner: Player }[];
   cards: readonly (Omit<CardInstance, 'owner'> & { owner: Player | null;

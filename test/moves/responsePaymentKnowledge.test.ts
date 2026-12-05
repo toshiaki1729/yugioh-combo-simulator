@@ -1,8 +1,12 @@
 import { expect, it } from 'vitest';
-import { queryResponseEligibility, type EffectDefinition, type Player } from '../../src/core';
-import { listWarnedResponsePoints, startWindowForkDraft } from '../../src/moves';
+import { applyNode, introduceHandCard, queryResponseEligibility, type EffectDefinition,
+  type Player } from '../../src/core';
+import { evaluateNode } from '../../src/core/history/applyNode';
+import { commitMoveDraft, listWarnedResponsePoints, startWindowForkDraft } from '../../src/moves';
 import { valueOf } from '../core/helpers/branchRoute';
-import { clause, definition, hand, question, reference, selectorChoice, withEffects } from './draftScene';
+import { activation, clause as outcome } from '../core/helpers/historyNodes';
+import { inspectAction } from './chainScene';
+import { clause, definition, hand, question, reference, select, selectorChoice, withEffects } from './draftScene';
 import { scene } from './scene';
 import { complete, fromSession, manual, pay } from './selectionScene';
 
@@ -198,6 +202,57 @@ it('permits a blind discard when its identity does not affect activation', () =>
     const { state, catalog } = observeDraw(effect, index, 'self').session;
     const answer = queryResponseEligibility(state, state.window!, effect, catalog, { player: 'opponent' });
     expect(answer).toMatchObject({ kind: 'can', facts: { clauses: [{ operations: [{ card: { instanceId: drawId } }] }] } });
+  }
+});
+
+it('checks a submitted target against what the player knew before disclosing the payment [V83.hiddenPaymentBinding.checkHiddenPaymentBinding.failUnknownFact.S3b9afc7575a236ec]', () => {
+  const effect = definition([otherDiscard, target], { timing, konamiId: 90007 });
+  for (const [index, viewer] of [[0, 'self'], [1, 'self'], [0, 'opponent']] as const) {
+    const { session } = observeDraw(effect, index, viewer);
+    const source = { instanceId: 'instance:reply', location: { zone: 'hand', player: 'opponent' },
+      owner: 'opponent', identity: { kind: 'known', konamiId: effect.konamiId } } as const;
+    const state = { ...session.state };
+    introduceHandCard(state, source);
+    const snapshot = structuredClone(state);
+    const node = activation(state, 'know-payment', source, 'opponent');
+    const pin = reference(effect);
+    const executable = { ...node, versions: { ...node.versions, definitions: [pin] },
+      lifecycle: { ...node.lifecycle, link: { ...node.lifecycle.link, effect: pin } },
+      clauses: [outcome('discard', 'activation', { kind: 'move', reason: 'discard', cause: 'cost',
+        card: { instanceId: drawId, location: { zone: 'hand', player: 'self' } },
+        to: { zone: 'graveyard', player: 'self' } }),
+      { ...outcome('target', 'activation'), choices: [
+        { kind: 'targets', choiceKey: 'chosen', cards: [drawId] } as const,
+      ] }] };
+    const result = applyNode(state, executable, session.catalog);
+    const rechecked = evaluateNode(state, executable, session.catalog, 'rejudge',
+      undefined, undefined, () => undefined);
+    const answer = queryResponseEligibility(state, state.window!, pin, session.catalog,
+      { player: 'opponent', source });
+    const draftSession = { ...session, state };
+    const draft = inspectAction(draftSession, { kind: 'activation', source: source.instanceId,
+      actor: 'opponent' }, prompt => {
+      if (prompt.kind === 'operand' || prompt.kind === 'targets') {
+        const candidate = prompt.candidates.find(row => row.card?.instanceId === drawId);
+        return select(candidate?.id ?? drawId);
+      }
+    });
+    const committed = commitMoveDraft(draftSession, draft.draft);
+    if (viewer === 'opponent') {
+      expect(answer.kind).toBe('can');
+      expect(result).toMatchObject({ ok: true, judgment: { status: '合法' } });
+      expect(committed).toMatchObject({ kind: 'complete' });
+    } else {
+      expect(answer.kind).toBe('undecidable');
+      expect(result).toMatchObject({ ok: false, status: '情報不足',
+        diagnostic: { code: 'selector-fact-unknown', factKey: 'conditionCards' } });
+      expect(committed.kind).toBe('refusal');
+      if (index === 0) {
+        expect(rechecked).toMatchObject({ ok: false, status: '情報不足',
+          diagnostic: { factKey: 'conditionCards' } });
+      }
+    }
+    expect(state).toEqual(snapshot);
   }
 });
 

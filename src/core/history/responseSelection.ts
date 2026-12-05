@@ -4,10 +4,12 @@ import type { LocatedCard } from '../state/cards';
 import { checkReservedInstance } from '../operations/moveRules';
 import type { GameState } from '../state/gameState';
 import type { ChainLink } from './chain';
+import { CURRENT_EVALUATOR_VERSION } from './history';
 import { failResponse, responseMessages } from './responseMessages';
 import { listSelectionCards } from '../state/hiddenSelectionCandidates';
-import { confirmHiddenSelection, couldSelectSameCard, getHiddenOrigin }
+import { confirmHiddenSelection, getHiddenOrigin }
   from '../state/confirmDeckSelection';
+import { listCopyAlternatives } from '../state/copyAlternatives';
 import { checkSelectedCard } from './selectedCard';
 import { findHiddenZone } from './evaluateConditions';
 import { getActivationSource, getRespondedLink } from './responseBinding';
@@ -17,8 +19,10 @@ type Card = GameState['cards'][number];
 
 /** 選ぶ側の知識で、この手札が予約した個体である可能性を調べる。 */
 export function couldBeReservedHandCard(state: GameState, card: LocatedCard, actor: Player) {
-  return card.location.zone === 'hand'
-    && state.reserved.some(id => couldSelectSameCard(state, card.instanceId, id, actor));
+  const reserved = new Set(state.reserved);
+  return card.location.zone === 'hand' && reserved.size > 0
+    && listCopyAlternatives(state, actor, card, reserved)
+      .some(({ aliases }) => state.reserved.some(id => aliases.has(id)));
 }
 
 /** 手札の発動元を使えると確かめられないときは、その個体と名前を診断に残す。 */
@@ -46,7 +50,8 @@ function listResponseCandidates(state: GameState, selector: Selector, catalog: C
     }
     const origin = getHiddenOrigin(location);
     let issue = checkSelectedCard(state, selector, card.instanceId, catalog, link.actor,
-      link.source, origin ? card : undefined, undefined, trigger, !!origin);
+      link.source, origin ? card : undefined, undefined, trigger, !!origin,
+      CURRENT_EVALUATOR_VERSION);
     if (!issue && discard && discard !== selector) {
       issue = checkSelectedCard(state, discard, card.instanceId, catalog, link.actor,
         link.source, card, undefined, trigger, true);
@@ -88,29 +93,42 @@ export function listHandDiscardPayments(state: GameState, entry: EffectClause, c
 /** 選ぶ側が所在を確かめられる個体から、指定枚数を同時に選ぶ。 */
 export function selectResponseCards(state: GameState, selector: Selector, minimum: number,
   catalog: Catalog, link: ChainLink, requiresSource = false) {
+  const first = chooseResponseCards(state, selector, minimum, minimum, catalog, link,
+    requiresSource).next();
+  return first.done ? first.value : { ok: true as const, cards: first.value };
+}
+
+/** 同じ選択を別の配置でも試せるよう、成立する候補の組を順に返す。 */
+export function* chooseResponseCards(state: GameState, selector: Selector, minimum: number,
+  maximum: number, catalog: Catalog, link: ChainLink, requiresSource = false):
+  Generator<Card[], OperationFailure> {
   const { selected, possible } = listResponseCandidates(state, selector, catalog, link,
     requiresSource);
   const hidden = !requiresSource && !selector.relation
     && findHiddenZone(state, selector, link.actor);
   const count = requiresSource && selected.length ? Math.max(1, minimum) : minimum;
   if (selected.length >= count) {
-    const cards = distinctTargets(0, []);
-    return cards ? { ok: true, cards } as const : failResponse('activation-target-unknown');
+    for (let size = count; size <= Math.min(selected.length, Math.max(count, maximum)); size++) {
+      yield* distinctTargets(0, [], size);
+    }
+    return failResponse('activation-target-unknown');
   }
   if (selected.length + possible.length >= count) return possible[0];
   return failResponse(hidden ? 'activation-target-unknown' : 'activation-target-missing');
 
-  function distinctTargets(start: number, chosen: Card[]): Card[] | undefined {
-    if (chosen.length === count) return chosen;
-    for (let i = start; i <= selected.length - (count - chosen.length); i++) {
+  function* distinctTargets(start: number, chosen: Card[], size: number): Generator<Card[]> {
+    if (chosen.length === size) {
+      yield chosen;
+      return;
+    }
+    for (let i = start; i <= selected.length - (size - chosen.length); i++) {
       const next = [...chosen, selected[i]];
       if (chosen.length && next.some(card => ['hand', 'deck'].includes(card.location.zone))) {
         const origins = next.map(card => getHiddenOrigin(card.location));
         if (!confirmHiddenSelection(state, origins, next.map(card => card.instanceId),
           catalog, link.actor).ok) continue;
       }
-      const result = distinctTargets(i + 1, next);
-      if (result) return result;
+      yield* distinctTargets(i + 1, next, size);
     }
   }
 }

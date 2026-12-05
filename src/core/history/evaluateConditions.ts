@@ -8,7 +8,8 @@ import type { LocatedCard, Location } from '../state/cards';
 import type { GameState } from '../state/gameState';
 import { isField } from '../state/locations';
 import { queryDeckPresence } from '../state/queryDeckPresence';
-import { usesResponseRules } from './history';
+import { isEvaluatorAtLeast, usesResponseRules } from './history';
+import { evaluatePresenceLayouts } from './hiddenConditionLayouts';
 import { findPendingDisposal } from '../operations/negatedCardActivation';
 import { responseMessages } from './responseMessages';
 import { evaluateRespondedEffect } from './respondedEffect';
@@ -131,18 +132,35 @@ export function evaluateConditions(state: GameState, catalog: Catalog,
     if (!location.zone) missingSourceFact = 'zone';
     else if (fieldSource && face !== 'up' && face !== 'down') missingSourceFact = 'face';
   }
-  function evaluate(condition: Condition): Verdict {
+  function evaluate(condition: Condition, board = state, checksJoint = true): Verdict {
     if (condition.kind === 'all' || condition.kind === 'any') {
-      return combine(condition.kind, condition.conditions.map(evaluate));
+      const result = combine(condition.kind,
+        condition.conditions.map(child => evaluate(child, board, checksJoint)));
+      if (condition.kind !== 'any' || !checksJoint || !isEvaluatorAtLeast(evaluator, '7')) {
+        return result;
+      }
+      let joint: Verdict | undefined;
+      for (const possible of evaluatePresenceLayouts(board, actor, condition,
+        view => evaluate(condition, view, false))) {
+        if (possible.kind === 'undecidable') return possible;
+        if (joint && joint.kind !== possible.kind) {
+          return result.kind === 'undecidable' ? result
+            : { kind: 'undecidable', cause: 'fact',
+              finding: failUnknownFact(source.instanceId, 'conditionCards', ['konamiIds'])
+                .diagnostic };
+        }
+        joint = possible;
+      }
+      return joint ?? result;
     }
     if (usesResponseRules(evaluator)) {
       if (condition.kind === 'respondedResolution' || condition.kind === 'respondedFieldEffect'
         || condition.kind === 'outsideCounterTrapResponse') {
-        return evaluateRespondedEffect(state, catalog, condition);
+        return evaluateRespondedEffect(board, catalog, condition);
       }
       if (condition.kind === 'controlsNoCards') {
-        const occupied = state.cards.some(card => isField(card.location)
-          && card.location.controller === actor && !findPendingDisposal(state, card));
+        const occupied = board.cards.some(card => isField(card.location)
+          && card.location.controller === actor && !findPendingDisposal(board, card));
         return { kind: occupied ? 'disproved' : 'satisfied' };
       }
       if (condition.kind === 'targetAvailable') {
@@ -150,7 +168,8 @@ export function evaluateConditions(state: GameState, catalog: Catalog,
           && entry.key === condition.clauseKey);
         const choice = clause?.choices.find(entry => entry.key === condition.choiceKey);
         if (choice?.kind !== 'targets') return { kind: 'undecidable', cause: 'unsupported' };
-        return evaluate({ kind: 'present', selector: choice.selector, minimum: choice.minimum });
+        return evaluatePresence({ kind: 'present', selector: choice.selector,
+          minimum: choice.minimum }, board);
       }
     }
     if (condition.kind === 'outsideDamageStep' && usesResponseRules(evaluator)) {
@@ -161,19 +180,19 @@ export function evaluateConditions(state: GameState, catalog: Catalog,
     if (condition.kind !== 'present' && condition.kind !== 'absent') {
       return { kind: 'undecidable', cause: 'unsupported' };
     }
-    return evaluatePresence(condition);
+    return evaluatePresence(condition, board);
   }
-  function evaluatePresence(condition: PresenceCondition): Verdict {
+  function evaluatePresence(condition: PresenceCondition, board: GameState): Verdict {
     const { selector } = condition;
     if (usesResponseRules(evaluator) && selector.zones.includes('deck')) {
-      return evaluateDeck(state, catalog, actor, condition);
+      return evaluateDeck(board, catalog, actor, condition);
     }
     if (activation && selector.relation === 'declaredName'
       && activation.declaredName === undefined) {
       const issue = failUnknownFact(source.instanceId, 'declaredName', ['declaredName']);
       return { kind: 'undecidable', cause: 'fact', finding: issue.diagnostic };
     }
-    const checks = state.cards.map(card => checkSelector(state, selector, card, catalog, actor,
+    const checks = board.cards.map(card => checkSelector(board, selector, card, catalog, actor,
       source, activation?.declaredName, activation?.triggerSource, missingSourceFact));
     const minimum = condition.kind === 'present' ? condition.minimum : 1;
     const confirmed = checks.filter(issue => !issue).length;
@@ -186,12 +205,12 @@ export function evaluateConditions(state: GameState, catalog: Catalog,
     }
     if (selector.relation !== 'effectSource' && selector.relation !== 'itsMaterial'
       && !(selector.relation === 'triggerSource' && activation)) {
-      const zone = findHiddenZone(state, selector, actor);
+      const zone = findHiddenZone(board, selector, actor);
       if (zone) return { kind: 'undecidable', cause: 'hidden', zone };
     }
     return condition.kind === 'absent' ? { kind: 'satisfied' } : { kind: 'disproved', selector };
   }
-  const conditions = combine('all', definition.conditions.map(evaluate));
+  const conditions = combine('all', definition.conditions.map(condition => evaluate(condition)));
   if (conditions.kind === 'disproved') return conditions;
   if (checksSource) {
     if (missingSourceFact) {

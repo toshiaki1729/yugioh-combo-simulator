@@ -19654,7 +19654,7 @@
       ],
       "sources": [],
       "tests": [],
-      "role": "relay"
+      "role": "decider"
     },
     {
       "id": "V83.activationTargets.prepareClauseChoices.observe.Sbbabb838abc0fccb",
@@ -40247,7 +40247,7 @@
       ],
       "sources": [],
       "tests": [],
-      "role": "origin"
+      "role": "relay"
     },
     {
       "id": "V83.responseSelection.selectResponseCards.listResponseCandidates.Se4ede21278ca2b73",
@@ -40416,7 +40416,7 @@
       ],
       "sources": [],
       "tests": [],
-      "role": "decider"
+      "role": "relay"
     },
     {
       "id": "V83.responseSelection.distinctTargets.distinctTargets.S6432614d270da686",
@@ -47068,7 +47068,7 @@
       ],
       "sources": [],
       "tests": [],
-      "role": "relay"
+      "role": "decider"
     },
     {
       "id": "V83.applyOperations.reduceOperation.applySummon.Sbb35fc9c46788325",
@@ -48879,7 +48879,7 @@
       "sources": [],
       "tests": [],
       "role": "decider",
-      "callee": "src/core/state/cardProperties.ts#hasType:29"
+      "callee": "src/core/state/cardProperties.ts#hasType:42"
     },
     {
       "id": "V83.applySummon.checkSummon.call.S81c9d035701a49a0",
@@ -48892,7 +48892,7 @@
       "sources": [],
       "tests": [],
       "role": "decider",
-      "callee": "src/core/state/cardProperties.ts#hasType:29"
+      "callee": "src/core/state/cardProperties.ts#hasType:42"
     },
     {
       "id": "V83.applySummon.checkSummon.failOperation.7",
@@ -48937,7 +48937,7 @@
       "sources": [],
       "tests": [],
       "role": "decider",
-      "callee": "src/core/state/cardProperties.ts#hasType:29"
+      "callee": "src/core/state/cardProperties.ts#hasType:42"
     },
     {
       "id": "V83.applySummon.checkSummon.failOperation.8",
@@ -54289,7 +54289,7 @@
       "sources": [],
       "tests": [],
       "role": "decider",
-      "callee": "src/core/state/cardProperties.ts#hasType:29"
+      "callee": "src/core/state/cardProperties.ts#hasType:42"
     },
     {
       "id": "V83.moveRules.checkMoveRules.failOperation.2",
@@ -54388,7 +54388,7 @@
       "sources": [],
       "tests": [],
       "role": "decider",
-      "callee": "src/core/state/cardProperties.ts#hasType:29"
+      "callee": "src/core/state/cardProperties.ts#hasType:42"
     },
     {
       "id": "V83.moveRules.checkMoveRules.failOperation.4",
@@ -54463,7 +54463,7 @@
       "sources": [],
       "tests": [],
       "role": "decider",
-      "callee": "src/core/state/cardProperties.ts#hasType:29"
+      "callee": "src/core/state/cardProperties.ts#hasType:42"
     },
     {
       "id": "V83.moveRules.checkMoveRules.failOperation.6",
@@ -54600,7 +54600,7 @@
       "sources": [],
       "tests": [],
       "role": "decider",
-      "callee": "src/core/state/cardProperties.ts#hasType:29"
+      "callee": "src/core/state/cardProperties.ts#hasType:42"
     },
     {
       "id": "V83.moveRules.checkMoveRules.failOperation.10",
@@ -56945,7 +56945,7 @@
       "sources": [],
       "tests": [],
       "role": "decider",
-      "callee": "src/core/state/cardProperties.ts#hasType:29"
+      "callee": "src/core/state/cardProperties.ts#hasType:42"
     },
     {
       "id": "V83.relocateCard.checkMaterialHost.readCardProperties.Se6276eed233552d6",
@@ -65924,7 +65924,7 @@
       "sources": [],
       "tests": [],
       "role": "decider",
-      "callee": "src/core/state/cardProperties.ts#hasType:29"
+      "callee": "src/core/state/cardProperties.ts#hasType:42"
     },
     {
       "id": "V83.assumeDeckIdentity.listDeckIdentityCandidates.readCardProperties.S54b03d27a460d426",
@@ -85250,7 +85250,7 @@
       "sources": [],
       "tests": [],
       "role": "decider",
-      "callee": "src/core/state/cardProperties.ts#hasType:29"
+      "callee": "src/core/state/cardProperties.ts#hasType:42"
     },
     {
       "id": "V83.draftActions.buildSummon.readCardProperties.Sd6c270b23972cf4c",
@@ -87665,7 +87665,7 @@
       "sources": [],
       "tests": [],
       "role": "decider",
-      "callee": "src/core/state/cardProperties.ts#hasType:29"
+      "callee": "src/core/state/cardProperties.ts#hasType:42"
     },
     {
       "id": "V83.draftPlacement.pickMonsterForm.readCardProperties.S7d71f1bbff27d19a",
@@ -87798,7 +87798,7 @@
       "sources": [],
       "tests": [],
       "role": "decider",
-      "callee": "src/core/state/cardProperties.ts#hasType:29"
+      "callee": "src/core/state/cardProperties.ts#hasType:42"
     },
     {
       "id": "V83.draftPlacement.pickPlacement.readCardProperties.Sf307e0d43199e8d2",
@@ -91650,7 +91650,7 @@
       "sources": [],
       "tests": [],
       "role": "decider",
-      "callee": "src/core/state/cardProperties.ts#hasType:29"
+      "callee": "src/core/state/cardProperties.ts#hasType:42"
     },
     {
       "id": "V83.goalKnowledge.projectGoalKnowledge.readCardProperties.S2e7309f2876e95aa",
@@ -91760,7 +91760,7 @@
       "sources": [],
       "tests": [],
       "role": "decider",
-      "callee": "src/core/state/cardProperties.ts#hasType:29"
+      "callee": "src/core/state/cardProperties.ts#hasType:42"
     },
     {
       "id": "V83.goalKnowledge.canNameGoalSource.readCardProperties.Sa4d93f0b8e5384a6",
@@ -102121,7 +102121,7 @@
       "sources": [],
       "tests": [],
       "role": "decider",
-      "callee": "src/core/state/cardProperties.ts#hasType:29"
+      "callee": "src/core/state/cardProperties.ts#hasType:42"
     },
     {
       "id": "V83.summonMaterials.getReleasedMaterialDestination.readCardProperties.S3fbe64ce9f088a9f",
@@ -110980,7 +110980,7 @@
       "tests": [
         {
           "file": "test/rulesLedger/responseLayoutAudit.test.ts",
-          "title": "[V85.Layout.Oracle] distinguishes universal hand eligibility from mixed histories with identical slot candidates"
+          "title": "[V85.Layout.Oracle] [V85.Layout.Cap] [V85.Layout.JointCondition] distinguishes universal hand eligibility from mixed histories with identical slot candidates [V83.evaluateConditions.evaluate.failUnknownFact.S25c4304707c5f8a6]"
         }
       ]
     },
@@ -111194,7 +111194,12 @@
         "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
       ],
       "expected": "すべての実現可能な履歴で同じ選択と発動条件が成立する 84 通りの集合と、成立しない履歴も含む 120 通りの集合を区別します。この例は追加の選択がないため、前者は can、後者は undecidable です。",
-      "tests": []
+      "tests": [
+        {
+          "file": "test/rulesLedger/responseLayoutAudit.test.ts",
+          "title": "[V85.Layout.Oracle] [V85.Layout.Cap] [V85.Layout.JointCondition] distinguishes universal hand eligibility from mixed histories with identical slot candidates [V83.evaluateConditions.evaluate.failUnknownFact.S25c4304707c5f8a6]"
+        }
+      ]
     },
     {
       "id": "V85.Layout.JointCondition",
@@ -111209,7 +111214,12 @@
         "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
       ],
       "expected": "A または B が手札にあるという発動条件は、個々の選択肢を枠別に判定してからまとめず、各履歴で条件全体を判定します。AD と CB のどちらでも成立するので前者は can、CD では成立しないので後者は undecidable です。",
-      "tests": []
+      "tests": [
+        {
+          "file": "test/rulesLedger/responseLayoutAudit.test.ts",
+          "title": "[V85.Layout.Oracle] [V85.Layout.Cap] [V85.Layout.JointCondition] distinguishes universal hand eligibility from mixed histories with identical slot candidates [V83.evaluateConditions.evaluate.failUnknownFact.S25c4304707c5f8a6]"
+        }
+      ]
     },
     {
       "id": "V85.Query.KnownEmptyTarget",
@@ -111225,7 +111235,12 @@
         "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
       ],
       "expected": "必要な対象が存在しないことが分かっているなら cannot を返します。",
-      "tests": []
+      "tests": [
+        {
+          "file": "test/rulesLedger/responseParityAudit.test.ts",
+          "title": "[V85.Query.KnownEmptyTarget] [C85.Consumer.UnavailableGroup] leaves Crow out when the opposing graveyard is empty [V83.responseTargets.findMissingRequiredTarget.failResponse.S2dc850164f58abca]"
+        }
+      ]
     },
     {
       "id": "C85.Consumer.UnavailableGroup",
@@ -111240,7 +111255,12 @@
         "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
       ],
       "expected": "対象が存在しないと分かる警戒外の誘発を「確かめられない誘発」に含めません。",
-      "tests": []
+      "tests": [
+        {
+          "file": "test/rulesLedger/responseParityAudit.test.ts",
+          "title": "[V85.Query.KnownEmptyTarget] [C85.Consumer.UnavailableGroup] leaves Crow out when the opposing graveyard is empty [V83.responseTargets.findMissingRequiredTarget.failResponse.S2dc850164f58abca]"
+        }
+      ]
     },
     {
       "id": "V85.Replay.PinnedFacts",
@@ -111412,7 +111432,7 @@
       "tests": [
         {
           "file": "test/rulesLedger/responseTrialAudit.test.ts",
-          "title": "[V85.Query.SourceOriginals] [V85.Query.DifferentOriginalRefusals] checks the same announced activation on the possible originals of a drawn source"
+          "title": "[V85.Query.SourceOriginals] [V85.Query.DifferentOriginalRefusals] [V85.Query.SourceAliasCommit] checks the same announced activation on the possible originals of a drawn source [V83.activationCopyFacts.checkActivationCopyFacts.failNode.S6d6efa967f8638b8] [V83.activationCopyFacts.checkActivationCopyFacts.failNode.Sdd79ffe64d169ec5] [V83.activationCopyFacts.checkActivationCopyFacts.failUnknownFact.S6194cb6e1005c4fc] [V83.activationCopyFacts.checkActivationCopyFacts.failUnknownFact.Sbea5e61e6e355db8] [V83.copyUsage.checkCopyUsage.failNode.S7951bfa70d989238] [V83.copyUsage.checkCopyUsage.failUnknownFact.Sbe8acbf187feb616]"
         }
       ]
     },
@@ -111491,7 +111511,7 @@
       "tests": [
         {
           "file": "test/rulesLedger/responseTrialAudit.test.ts",
-          "title": "[V85.Query.SourceOriginals] [V85.Query.DifferentOriginalRefusals] checks the same announced activation on the possible originals of a drawn source"
+          "title": "[V85.Query.SourceOriginals] [V85.Query.DifferentOriginalRefusals] [V85.Query.SourceAliasCommit] checks the same announced activation on the possible originals of a drawn source [V83.activationCopyFacts.checkActivationCopyFacts.failNode.S6d6efa967f8638b8] [V83.activationCopyFacts.checkActivationCopyFacts.failNode.Sdd79ffe64d169ec5] [V83.activationCopyFacts.checkActivationCopyFacts.failUnknownFact.S6194cb6e1005c4fc] [V83.activationCopyFacts.checkActivationCopyFacts.failUnknownFact.Sbea5e61e6e355db8] [V83.copyUsage.checkCopyUsage.failNode.S7951bfa70d989238] [V83.copyUsage.checkCopyUsage.failUnknownFact.Sbe8acbf187feb616]"
         }
       ]
     },
@@ -111530,7 +111550,12 @@
         "https://github.com/toshiaki1729/yugioh-combo-simulator/blob/339ebce0e323c1bef1a9c5994a4a582ce29e349c/docs/technical.md#L207"
       ],
       "expected": "ドロー結果 ID を発動元に指定した下書きと直接の確定で、元個体の発動制限と個体別の使用回数を照合します。一部の元個体だけが発動できなければ「情報不足」です。すべての元個体が発動できなければ、理由が同じ場合も異なる場合も「条件を満たさない」で拒否します。",
-      "tests": []
+      "tests": [
+        {
+          "file": "test/rulesLedger/responseTrialAudit.test.ts",
+          "title": "[V85.Query.SourceOriginals] [V85.Query.DifferentOriginalRefusals] [V85.Query.SourceAliasCommit] checks the same announced activation on the possible originals of a drawn source [V83.activationCopyFacts.checkActivationCopyFacts.failNode.S6d6efa967f8638b8] [V83.activationCopyFacts.checkActivationCopyFacts.failNode.Sdd79ffe64d169ec5] [V83.activationCopyFacts.checkActivationCopyFacts.failUnknownFact.S6194cb6e1005c4fc] [V83.activationCopyFacts.checkActivationCopyFacts.failUnknownFact.Sbea5e61e6e355db8] [V83.copyUsage.checkCopyUsage.failNode.S7951bfa70d989238] [V83.copyUsage.checkCopyUsage.failUnknownFact.Sbe8acbf187feb616]"
+        }
+      ]
     },
     {
       "id": "C86.21419.on-summon.r3",
@@ -120548,7 +120573,480 @@
         "item": "ReleaseProhibition"
       },
       "closingOwner": "T101"
-    }
+    },
+    {"id":"V83.activationCopyFacts.checkActivationCopyFacts.call.S01b763e2cf4dbe7e","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/activationCopyFacts.ts#checkActivationCopyFacts (28)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.activationCopyFacts.checkActivationCopyFacts.call.S1f8571b36351a1a5","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/activationCopyFacts.ts#checkActivationCopyFacts (14)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.activationCopyFacts.checkActivationCopyFacts.call.S20d986fda8d56cbb","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/activationCopyFacts.ts#checkActivationCopyFacts (32)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.activationCopyFacts.checkActivationCopyFacts.call.S22b3a33dbf441834","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/activationCopyFacts.ts#checkActivationCopyFacts (16)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.activationCopyFacts.checkActivationCopyFacts.call.S3d156cefece78c37","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/activationCopyFacts.ts#checkActivationCopyFacts (45)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.activationCopyFacts.checkActivationCopyFacts.call.S52973e983f78f919","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/activationCopyFacts.ts#checkActivationCopyFacts (39)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.activationCopyFacts.checkActivationCopyFacts.call.S9f6506581d15c100","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/activationCopyFacts.ts#checkActivationCopyFacts (37)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.activationCopyFacts.checkActivationCopyFacts.call.Sa5e4f477db7ab8ed","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/activationCopyFacts.ts#checkActivationCopyFacts (18)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.activationCopyFacts.checkActivationCopyFacts.checkRestrictionsForCopy.S8caf868f02f9ccab","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/activationCopyFacts.ts#checkActivationCopyFacts (30)"],"sources":[],"tests":[],"role":"relay"},
+    {"id":"V83.activationCopyFacts.checkActivationCopyFacts.decider.S053660fa2c909c16","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/activationCopyFacts.ts#checkActivationCopyFacts (37)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.activationCopyFacts.checkActivationCopyFacts.decider.S228fdd290e33e8ab","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/activationCopyFacts.ts#checkActivationCopyFacts (16)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.activationCopyFacts.checkActivationCopyFacts.decider.S5d64fa6381823fc6","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/activationCopyFacts.ts#checkActivationCopyFacts (32)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.activationCopyFacts.checkActivationCopyFacts.decider.S79012f5218455fda","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/activationCopyFacts.ts#checkActivationCopyFacts (14)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.activationCopyFacts.checkActivationCopyFacts.decider.S7e39aed05cf3d696","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/activationCopyFacts.ts#checkActivationCopyFacts (39)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.activationCopyFacts.checkActivationCopyFacts.decider.Scca2a0f4ef6be442","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/activationCopyFacts.ts#checkActivationCopyFacts (18)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.activationCopyFacts.checkActivationCopyFacts.decider.Scfaf7bad6a043d5d","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/activationCopyFacts.ts#checkActivationCopyFacts (45)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.activationCopyFacts.checkActivationCopyFacts.failNode.S6d6efa967f8638b8","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/history/activationCopyFacts.ts#checkActivationCopyFacts (41)"],"sources":[],"tests":[{"file":"test/rulesLedger/responseTrialAudit.test.ts","title":"[V85.Query.SourceOriginals] [V85.Query.DifferentOriginalRefusals] [V85.Query.SourceAliasCommit] checks the same announced activation on the possible originals of a drawn source [V83.activationCopyFacts.checkActivationCopyFacts.failNode.S6d6efa967f8638b8] [V83.activationCopyFacts.checkActivationCopyFacts.failNode.Sdd79ffe64d169ec5] [V83.activationCopyFacts.checkActivationCopyFacts.failUnknownFact.S6194cb6e1005c4fc] [V83.activationCopyFacts.checkActivationCopyFacts.failUnknownFact.Sbea5e61e6e355db8] [V83.copyUsage.checkCopyUsage.failNode.S7951bfa70d989238] [V83.copyUsage.checkCopyUsage.failUnknownFact.Sbe8acbf187feb616]"}],"role":"origin"},
+    {"id":"V83.activationCopyFacts.checkActivationCopyFacts.failNode.Sdd79ffe64d169ec5","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/history/activationCopyFacts.ts#checkActivationCopyFacts (33)"],"sources":[],"tests":[{"file":"test/rulesLedger/responseTrialAudit.test.ts","title":"[V85.Query.SourceOriginals] [V85.Query.DifferentOriginalRefusals] [V85.Query.SourceAliasCommit] checks the same announced activation on the possible originals of a drawn source [V83.activationCopyFacts.checkActivationCopyFacts.failNode.S6d6efa967f8638b8] [V83.activationCopyFacts.checkActivationCopyFacts.failNode.Sdd79ffe64d169ec5] [V83.activationCopyFacts.checkActivationCopyFacts.failUnknownFact.S6194cb6e1005c4fc] [V83.activationCopyFacts.checkActivationCopyFacts.failUnknownFact.Sbea5e61e6e355db8] [V83.copyUsage.checkCopyUsage.failNode.S7951bfa70d989238] [V83.copyUsage.checkCopyUsage.failUnknownFact.Sbe8acbf187feb616]"}],"role":"origin"},
+    {"id":"V83.activationCopyFacts.checkActivationCopyFacts.failUnknownFact.S6194cb6e1005c4fc","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/history/activationCopyFacts.ts#checkActivationCopyFacts (47)"],"sources":[],"tests":[{"file":"test/rulesLedger/responseTrialAudit.test.ts","title":"[V85.Query.SourceOriginals] [V85.Query.DifferentOriginalRefusals] [V85.Query.SourceAliasCommit] checks the same announced activation on the possible originals of a drawn source [V83.activationCopyFacts.checkActivationCopyFacts.failNode.S6d6efa967f8638b8] [V83.activationCopyFacts.checkActivationCopyFacts.failNode.Sdd79ffe64d169ec5] [V83.activationCopyFacts.checkActivationCopyFacts.failUnknownFact.S6194cb6e1005c4fc] [V83.activationCopyFacts.checkActivationCopyFacts.failUnknownFact.Sbea5e61e6e355db8] [V83.copyUsage.checkCopyUsage.failNode.S7951bfa70d989238] [V83.copyUsage.checkCopyUsage.failUnknownFact.Sbe8acbf187feb616]"}],"role":"origin"},
+    {"id":"V83.activationCopyFacts.checkActivationCopyFacts.failUnknownFact.Sbea5e61e6e355db8","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/history/activationCopyFacts.ts#checkActivationCopyFacts (46)"],"sources":[],"tests":[{"file":"test/rulesLedger/responseTrialAudit.test.ts","title":"[V85.Query.SourceOriginals] [V85.Query.DifferentOriginalRefusals] [V85.Query.SourceAliasCommit] checks the same announced activation on the possible originals of a drawn source [V83.activationCopyFacts.checkActivationCopyFacts.failNode.S6d6efa967f8638b8] [V83.activationCopyFacts.checkActivationCopyFacts.failNode.Sdd79ffe64d169ec5] [V83.activationCopyFacts.checkActivationCopyFacts.failUnknownFact.S6194cb6e1005c4fc] [V83.activationCopyFacts.checkActivationCopyFacts.failUnknownFact.Sbea5e61e6e355db8] [V83.copyUsage.checkCopyUsage.failNode.S7951bfa70d989238] [V83.copyUsage.checkCopyUsage.failUnknownFact.Sbe8acbf187feb616]"}],"role":"origin"},
+    {"id":"V83.activationCopyFacts.checkActivationCopyFacts.findEffectDefinition.Sd5d79569e71e34a2","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/activationCopyFacts.ts#checkActivationCopyFacts (16)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.activationCopyFacts.checkActivationCopyFacts.getActiveRestrictions.S1c0729987f4844ae","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/activationCopyFacts.ts#checkActivationCopyFacts (22)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.activationCopyFacts.checkActivationCopyFacts.getInstanceUsages.S1d6975fc354b271e","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/activationCopyFacts.ts#checkActivationCopyFacts (19)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.activationCopyFacts.checkActivationCopyFacts.getRuleLayouts.S2ffaa8d36b8877ab","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/activationCopyFacts.ts#checkActivationCopyFacts (15)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.activationCopyFacts.checkActivationCopyFacts.hasUsedCopyLimit.S642df3a5523bb64c","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/activationCopyFacts.ts#checkActivationCopyFacts (32)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.activationCopyFacts.checkActivationCopyFacts.listCopyAlternatives.S4b64247948634e3d","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/activationCopyFacts.ts#checkActivationCopyFacts (26)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.activationCopyFacts.checkActivationCopyFacts.wrapper.S797978a30f99b95c","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/history/activationCopyFacts.ts#checkActivationCopyFacts (13)"],"sources":[],"tests":[],"role":"origin"},
+    {"id":"V83.activationCopyFacts.checkActivationCopyFacts.wrapper.Sba928d4defec167e","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/activationCopyFacts.ts#checkActivationCopyFacts (28)"],"sources":[],"tests":[],"role":"relay"},
+    {"id":"V83.activationCopyFacts.first.decider.S7f41a4cdabda2c40","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/activationCopyFacts.ts#first (38)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.activationCopyFacts.policies.decider.S27fa79ad6553d21d","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/activationCopyFacts.ts#policies (16)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.activationCopyFacts.usage.decider.S3f783e7e2f1ec316","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/activationCopyFacts.ts#usage (45)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.advanceLifecycle.checkActivation.checkActivationCopyFacts.S5e977b34bdbb0e05","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/advanceLifecycle.ts#checkActivation (76)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.advanceLifecycle.checkActivation.checkReservedHandChoice.S69675d2ac135346f","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/advanceLifecycle.ts#checkActivation (72)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.advanceLifecycle.checkActivation.isEvaluatorAtLeast.Sd04432f792f8eab9","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/advanceLifecycle.ts#checkActivation (75)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.advanceLifecycle.checkSources.checkReservedInstance.S97b90a6057cd179d","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/history/advanceLifecycle.ts#checkSources (30)"],"sources":[],"tests":[{"file":"test/moves/copyReservationCommit.test.ts","title":"refuses an indistinguishable reserved original as a source, a cost or a material [V83.advanceLifecycle.checkSources.checkReservedInstance.S97b90a6057cd179d] [V83.moveRules.checkReservedCost.checkReservedInstance.S70496d7752693329]"}],"role":"origin"},
+    {"id":"V83.advanceLifecycle.checkSources.confirmHandSource.S5bd42de8bdb633ef","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/advanceLifecycle.ts#checkSources (40)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.advanceLifecycle.checkSources.expression.S4aa1f76ddae7d508","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/advanceLifecycle.ts#checkSources (32)"],"sources":[],"tests":[],"role":"relay"},
+    {"id":"V83.advanceLifecycle.checkSources.expression.Sfafa356a632789bc","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/history/advanceLifecycle.ts#checkSources (32)"],"sources":[],"tests":[],"role":"origin"},
+    {"id":"V83.advanceLifecycle.checkSources.isEvaluatorAtLeast.Sc76a23dd4dbfce24","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/advanceLifecycle.ts#checkSources (29)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.advanceLifecycle.reserved.decider.S0595a8a33987648f","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/advanceLifecycle.ts#reserved (72)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.advanceLifecycle.reserved.decider.S21911c7f798d16d1","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/advanceLifecycle.ts#reserved (30)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.applyClauses.applyClauseOperations.checkActionSelector.S59173dcaff19748a","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/applyClauses.ts#applyClauseOperations (99)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.applyClauses.applyClauseOperations.checkReservedCost.Saef61f6298965bf1","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/applyClauses.ts#applyClauseOperations (95)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.applyClauses.prepareClauses.checkOpeningReservations.Sfb8d1d35f3344c0b","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/applyClauses.ts#prepareClauses (139)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.applyNode.evaluateNode.checkHiddenPaymentBinding.S35d11b8b6d44244d","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/applyNode.ts#evaluateNode (121)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.applyNode.evaluateNode.isEvaluatorAtLeast.S5a8ea9de84052bae","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/applyNode.ts#evaluateNode (120)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.applyNode.evaluateNode.observe.Sd5b7c838c8743ec3","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/applyNode.ts#evaluateNode (116)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.applyNode.evaluateNode.reduceNode.S1a9ac194e7721ecf","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/applyNode.ts#evaluateNode (114)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.applyNode.evaluateNode.reduceNode.Saf72dbeec6ae52f4","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/applyNode.ts#evaluateNode (122)"],"sources":[],"tests":[],"role":"relay"},
+    {"id":"V83.applyNode.evaluateNode.wrapper.S625b7d933123ae68","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/applyNode.ts#evaluateNode (122)"],"sources":[],"tests":[],"role":"relay"},
+    {"id":"V83.applyNode.result.decider.S03bd8afaa184ad3b","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/applyNode.ts#result (123)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.applyNode.unknown.decider.S71a6c488074cdad4","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/applyNode.ts#unknown (120)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.applyOperations.reduceOperation.observeOrdinarySet.S5f6afc3796ecd9e2","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/operations/applyOperations.ts#reduceOperation (120)"],"sources":[],"tests":[],"role":"relay"},
+    {"id":"V83.applyPremises.applyRecordedDeckChoice.confirmRecordedDeckChoices.S0cbe5bcf7a483533","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/applyPremises.ts#applyRecordedDeckChoice (160)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.applyPremises.applyRecordedDeckChoice.confirmRecordedDeckChoices.Sdd1adf814a984311","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/applyPremises.ts#applyRecordedDeckChoice (144)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.applyPremises.confirmed.decider.S0105a5fc7979d368","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/applyPremises.ts#confirmed (144)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.applyPremises.prepareRecordedOperands.confirmOperationOperands.S385fe23fc653c3b1","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/applyPremises.ts#prepareRecordedOperands (187)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.applyPremises.selected.decider.S04cf0948446100d6","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/applyPremises.ts#selected (160)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.applySummon.applySummon.checkReservedInstance.S62e7032d14890268","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/operations/applySummon.ts#applySummon (128)"],"sources":[],"tests":[],"role":"origin"},
+    {"id":"V83.applySummon.applySummon.isEvaluatorAtLeast.Safd8deb1de404add","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/applySummon.ts#applySummon (129)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.applySummon.reserved.decider.Sd5ba1344d978c0cb","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/applySummon.ts#reserved (128)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.bindActions.checkActionSelector.checkSelectedCard.S5b20f1b05efa7b98","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/history/bindActions.ts#checkActionSelector (191)"],"sources":[],"tests":[],"role":"origin"},
+    {"id":"V83.bindActions.checkActionSelector.wrapper.S3f7401360058b887","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/history/bindActions.ts#checkActionSelector (185)"],"sources":[],"tests":[],"role":"origin"},
+    {"id":"V83.cardProperties.definition.decider.Sa8dd856289d81fd5","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/cardProperties.ts#definition (17)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.cardProperties.getKnownSpellTrapSetZone.call.S4a133da58c53aa59","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/state/cardProperties.ts#getKnownSpellTrapSetZone (25)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.cardProperties.getKnownSpellTrapSetZone.call.S4f0d6c6086031d62","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/state/cardProperties.ts#getKnownSpellTrapSetZone (18)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.cardProperties.getKnownSpellTrapSetZone.decider.S0adcfb0d604c77d5","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/cardProperties.ts#getKnownSpellTrapSetZone (18)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.cardProperties.getKnownSpellTrapSetZone.decider.S981076eef92dba4c","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/cardProperties.ts#getKnownSpellTrapSetZone (16)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.cardProperties.getKnownSpellTrapSetZone.decider.Sc4c767599f54ee95","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/cardProperties.ts#getKnownSpellTrapSetZone (25)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.cardProperties.kinds.decider.S3871adc0f45fa3bd","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/cardProperties.ts#kinds (23)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.confirmDeckSelection.canBeAbsent.decider.Sc58c37535ad8e332","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#canBeAbsent (134)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.confirmDeckSelection.candidates.decider.Sdc0189ff5b57d103","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#candidates (58)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.confirmDeckSelection.code.decider.Sd9613888f93d1992","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#code (182)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.confirmDeckSelection.confirmCopy.call.Saf72bea5f782b863","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#confirmCopy (137)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.confirmDeckSelection.confirmCopy.call.Sb861ab51f0289402","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#confirmCopy (134)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.confirmDeckSelection.confirmCopy.decider.S387ce0ac7c4fec99","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#confirmCopy (137)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.confirmDeckSelection.confirmCopy.getDeckSelectionIdentity.S29c9acf4954a9bd5","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#confirmCopy (119)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.confirmDeckSelection.confirmCopy.getSelectionLayouts.Sd295a33aeadfcadc","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#confirmCopy (135)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.confirmDeckSelection.confirmCopy.getSelectionSlots.S7a4876549ef9dcfc","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#confirmCopy (112)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.confirmDeckSelection.confirmCopy.wrapper.See7fd02969e26374","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#confirmCopy (106)"],"sources":[],"tests":[],"role":"origin"},
+    {"id":"V83.confirmDeckSelection.confirmHandSource.confirmHiddenSelection.Sf3e551a71da38347","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#confirmHandSource (222)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.confirmDeckSelection.confirmHandSource.failUnknownFact.S151e7c65cf0497e2","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#confirmHandSource (224)"],"sources":[],"tests":[],"role":"origin"},
+    {"id":"V83.confirmDeckSelection.confirmHandSource.getDeckSelectionIdentity.S2ee0fb03fadcb419","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#confirmHandSource (223)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.confirmDeckSelection.confirmHandSource.wrapper.S68694b3b9c42b272","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#confirmHandSource (218)"],"sources":[],"tests":[],"role":"origin"},
+    {"id":"V83.confirmDeckSelection.confirmHiddenSelection.confirmCopy.S23e6e502014752c0","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#confirmHiddenSelection (169)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.confirmDeckSelection.confirmHiddenSelection.couldSelectSameCard.S6e70b3ed85b67aac","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#confirmHiddenSelection (181)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.confirmDeckSelection.confirmHiddenSelection.couldSelectSameCard.Se5cd0fa96afd356e","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#confirmHiddenSelection (180)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.confirmDeckSelection.confirmHiddenSelection.failOperation.S38d91df4b6ad636f","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#confirmHiddenSelection (183)"],"sources":[],"tests":[],"role":"origin"},
+    {"id":"V83.confirmDeckSelection.confirmHiddenSelection.wrapper.S25d35e0904880034","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#confirmHiddenSelection (161)"],"sources":[],"tests":[],"role":"origin"},
+    {"id":"V83.confirmDeckSelection.confirmRecordedDeckChoices.confirmHiddenSelection.S6676b1f7da65e97c","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#confirmRecordedDeckChoices (205)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.confirmDeckSelection.confirmRecordedDeckChoices.wrapper.S51ed52e2696fa8f5","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#confirmRecordedDeckChoices (201)"],"sources":[],"tests":[],"role":"origin"},
+    {"id":"V83.confirmDeckSelection.couldSelectSameCard.call.Sa38fce4853cb3dbb","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#couldSelectSameCard (89)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.confirmDeckSelection.couldSelectSameCard.call.Sab4c17cc834c928a","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#couldSelectSameCard (83)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.confirmDeckSelection.couldSelectSameCard.decider.S24d66ac5d0711b94","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#couldSelectSameCard (89)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.confirmDeckSelection.couldSelectSameCard.decider.S5b39dd065ea4c5df","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#couldSelectSameCard (83)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.confirmDeckSelection.couldSelectSameCard.decider.Sb24d92e400e05dc5","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#couldSelectSameCard (73)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.confirmDeckSelection.couldSelectSameCard.getSelectionLayouts.S8324f3d09498b9f8","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#couldSelectSameCard (79)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.confirmDeckSelection.couldSelectSameCard.getSelectionSlots.S6a4b79346c0070cb","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#couldSelectSameCard (82)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.confirmDeckSelection.couldSelectSameCard.getSelectionSlots.S9a0cf1bfab48e6fd","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#couldSelectSameCard (81)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.confirmDeckSelection.getDeckSelectionIdentity.call.S3674f11f27943f26","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#getDeckSelectionIdentity (59)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.confirmDeckSelection.getDeckSelectionIdentity.call.S6e73a684f75adeef","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#getDeckSelectionIdentity (60)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.confirmDeckSelection.getDeckSelectionIdentity.decider.S0c1515cd335ea3e7","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#getDeckSelectionIdentity (59)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.confirmDeckSelection.getDeckSelectionIdentity.decider.S3db7ff26d7a0cb2e","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#getDeckSelectionIdentity (51)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.confirmDeckSelection.getDeckSelectionIdentity.decider.S8c43431b90e32790","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#getDeckSelectionIdentity (60)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.confirmDeckSelection.getDeckSelectionIdentity.getSelectionLayouts.S802dc014fcdd5053","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#getDeckSelectionIdentity (57)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.confirmDeckSelection.getDeckSelectionIdentity.getSelectionSlots.S00fafaa55b2d6f31","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#getDeckSelectionIdentity (59)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.confirmDeckSelection.getSelectionLayouts.decider.Sa91cbc5d99c906e9","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#getSelectionLayouts (45)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.confirmDeckSelection.getSelectionLayouts.getLayouts.S9c59b1e37dbf3f0f","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#getSelectionLayouts (47)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.confirmDeckSelection.getSelectionLayouts.getRuleLayouts.Sedb6851fc9f35dd7","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#getSelectionLayouts (46)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.confirmDeckSelection.getSelectionLayouts.isEvaluatorAtLeast.Sdcff9bc5dc49c9c9","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#getSelectionLayouts (46)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.confirmDeckSelection.getSelectionSlots.call.S0612e34dd8cd320b","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#getSelectionSlots (23)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.confirmDeckSelection.getSelectionSlots.call.S08396e902c196408","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#getSelectionSlots (27)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.confirmDeckSelection.getSelectionSlots.call.S450cde4cfac8da97","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#getSelectionSlots (26)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.confirmDeckSelection.getSelectionSlots.decider.S3a3faee2e3fb0417","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#getSelectionSlots (18)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.confirmDeckSelection.getSelectionSlots.decider.S54ae9138a1cd9d05","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#getSelectionSlots (23)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.confirmDeckSelection.getSelectionSlots.decider.S5d0cbbad22f567cd","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#getSelectionSlots (27)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.confirmDeckSelection.getSelectionSlots.decider.Sf01e39800cf49a1a","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#getSelectionSlots (26)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.confirmDeckSelection.getSelectionSlots.getSelectionLayouts.Se7a83e2c4871b53e","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#getSelectionSlots (21)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.confirmDeckSelection.identity.decider.S3084a2bb7e357c88","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#identity (119)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.confirmDeckSelection.layouts.decider.Sfcdba983a05f67f9","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#layouts (136)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.confirmDeckSelection.result.decider.S265badb08c93a86b","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/confirmDeckSelection.ts#result (222)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.copyAlternatives.alternatives.decider.S6ca5ac8a41b609f6","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/copyAlternatives.ts#alternatives (84)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.copyAlternatives.bound.decider.S99c1d5f6bfb62df7","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/copyAlternatives.ts#bound (13)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.copyAlternatives.candidates.decider.S237aee1db22ad4a9","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/copyAlternatives.ts#candidates (31)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.copyAlternatives.choices.decider.Sa36a64565b493757","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/copyAlternatives.ts#choices (51)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.copyAlternatives.concealed.decider.Sef1d9ebe4213db06","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/copyAlternatives.ts#concealed (46)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.copyAlternatives.direct.decider.Sd42e3b325dca055e","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/copyAlternatives.ts#direct (44)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.copyAlternatives.getConcealedSlotIdentity.call.Sc1f981624352ac92","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/state/copyAlternatives.ts#getConcealedSlotIdentity (32)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.copyAlternatives.getConcealedSlotIdentity.decider.S6ab38776ff1c32b7","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/copyAlternatives.ts#getConcealedSlotIdentity (32)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.copyAlternatives.getConcealedSlotIdentity.decider.S8300af006c7f36f0","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/copyAlternatives.ts#getConcealedSlotIdentity (25)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.copyAlternatives.getConcealedSlotIdentity.getCandidates.S32988cc75a3abcb7","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/copyAlternatives.ts#getConcealedSlotIdentity (34)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.copyAlternatives.getConcealedSlotIdentity.getReferencedSlot.S715bda2afb713fe5","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/copyAlternatives.ts#getConcealedSlotIdentity (33)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.copyAlternatives.getConcealedSlotIdentity.getRuleLayouts.S517c1193e16e1be4","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/copyAlternatives.ts#getConcealedSlotIdentity (30)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.copyAlternatives.getConcealedSlotIdentity.selectsConcealedSlot.S4e00d9b4db61304a","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/copyAlternatives.ts#getConcealedSlotIdentity (27)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.copyAlternatives.getReferencedSlot.call.Se8dfe85a921a1cfe","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/state/copyAlternatives.ts#getReferencedSlot (13)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.copyAlternatives.getReferencedSlot.decider.S06967f44f98dc2ed","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/copyAlternatives.ts#getReferencedSlot (13)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.copyAlternatives.getReferencedSlot.decider.S0e2f9c839e39626b","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/copyAlternatives.ts#getReferencedSlot (12)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.copyAlternatives.identity.decider.Sfa523981a8b4bc05","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/copyAlternatives.ts#identity (86)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.copyAlternatives.listCopyAlternatives.call.S129d52945678bf70","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/state/copyAlternatives.ts#listCopyAlternatives (69)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.copyAlternatives.listCopyAlternatives.call.S13809cd3efd015b8","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/state/copyAlternatives.ts#listCopyAlternatives (44)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.copyAlternatives.listCopyAlternatives.call.S1edab5d00f2e8e8a","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/state/copyAlternatives.ts#listCopyAlternatives (42)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.copyAlternatives.listCopyAlternatives.call.Sf574d8c375eaad67","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/state/copyAlternatives.ts#listCopyAlternatives (88)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.copyAlternatives.listCopyAlternatives.couldSelectSameCard.S736cc5fa1d8877cb","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/copyAlternatives.ts#listCopyAlternatives (78)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.copyAlternatives.listCopyAlternatives.decider.S3962e5b604914f7a","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/copyAlternatives.ts#listCopyAlternatives (69)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.copyAlternatives.listCopyAlternatives.decider.S6575d8f641e8d434","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/copyAlternatives.ts#listCopyAlternatives (39)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.copyAlternatives.listCopyAlternatives.decider.S82e7f4c1969596a1","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/copyAlternatives.ts#listCopyAlternatives (43)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.copyAlternatives.listCopyAlternatives.decider.S9e9e9f0a4339fc64","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/copyAlternatives.ts#listCopyAlternatives (44)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.copyAlternatives.listCopyAlternatives.decider.See7f541afdc174e1","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/copyAlternatives.ts#listCopyAlternatives (88)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.copyAlternatives.listCopyAlternatives.getCandidates.Sc00fab7cfbd8177c","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/copyAlternatives.ts#listCopyAlternatives (69)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.copyAlternatives.listCopyAlternatives.getReferencedSlot.Sb6dbbf3acd542f51","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/copyAlternatives.ts#listCopyAlternatives (54)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.copyAlternatives.listCopyAlternatives.getRuleLayouts.Sb320bd70fb8b6079","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/copyAlternatives.ts#listCopyAlternatives (52)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.copyAlternatives.listCopyAlternatives.getSelectionSlots.S15325dc980f7c768","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/copyAlternatives.ts#listCopyAlternatives (77)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.copyAlternatives.listCopyAlternatives.matchesLocation.S339b75d34b888aaf","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/copyAlternatives.ts#listCopyAlternatives (79)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.copyAlternatives.listCopyAlternatives.matchesLocation.S5841a7d48aa8ca4f","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/copyAlternatives.ts#listCopyAlternatives (45)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.copyAlternatives.listCopyAlternatives.matchesLocation.Se79e6422420402a4","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/copyAlternatives.ts#listCopyAlternatives (56)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.copyAlternatives.listCopyAlternatives.selectsConcealedSlot.Scdd25c156a0870c1","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/copyAlternatives.ts#listCopyAlternatives (46)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.copyAlternatives.namesOriginal.decider.Scd83ed51bab71f38","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/copyAlternatives.ts#namesOriginal (50)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.copyAlternatives.observed.decider.S4c427d7dff01f75c","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/copyAlternatives.ts#observed (85)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.copyAlternatives.possible.decider.S378f2b6d40b51ec6","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/copyAlternatives.ts#possible (74)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.copyAlternatives.selected.decider.S385ee3702c70b3a5","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/copyAlternatives.ts#selected (54)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.copyAlternatives.selectsConcealedSlot.decider.S112e6c7a78aa49ff","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/copyAlternatives.ts#selectsConcealedSlot (18)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.copyAlternatives.slot.decider.S3e4fc10d7949b480","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/copyAlternatives.ts#slot (28)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.copyAlternatives.sources.decider.Sd43e1545838da66c","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/copyAlternatives.ts#sources (42)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.copyUsage.checkCopyUsage.call.S5e33335dbe2c91b4","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/copyUsage.ts#checkCopyUsage (34)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.copyUsage.checkCopyUsage.decider.S7e9ca5d2c9153fa7","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/copyUsage.ts#checkCopyUsage (34)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.copyUsage.checkCopyUsage.failNode.S7951bfa70d989238","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/history/copyUsage.ts#checkCopyUsage (36)"],"sources":[],"tests":[{"file":"test/rulesLedger/responseTrialAudit.test.ts","title":"[V85.Query.SourceOriginals] [V85.Query.DifferentOriginalRefusals] [V85.Query.SourceAliasCommit] checks the same announced activation on the possible originals of a drawn source [V83.activationCopyFacts.checkActivationCopyFacts.failNode.S6d6efa967f8638b8] [V83.activationCopyFacts.checkActivationCopyFacts.failNode.Sdd79ffe64d169ec5] [V83.activationCopyFacts.checkActivationCopyFacts.failUnknownFact.S6194cb6e1005c4fc] [V83.activationCopyFacts.checkActivationCopyFacts.failUnknownFact.Sbea5e61e6e355db8] [V83.copyUsage.checkCopyUsage.failNode.S7951bfa70d989238] [V83.copyUsage.checkCopyUsage.failUnknownFact.Sbe8acbf187feb616]"}],"role":"origin"},
+    {"id":"V83.copyUsage.checkCopyUsage.failUnknownFact.Sbe8acbf187feb616","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/history/copyUsage.ts#checkCopyUsage (39)"],"sources":[],"tests":[{"file":"test/rulesLedger/responseTrialAudit.test.ts","title":"[V85.Query.SourceOriginals] [V85.Query.DifferentOriginalRefusals] [V85.Query.SourceAliasCommit] checks the same announced activation on the possible originals of a drawn source [V83.activationCopyFacts.checkActivationCopyFacts.failNode.S6d6efa967f8638b8] [V83.activationCopyFacts.checkActivationCopyFacts.failNode.Sdd79ffe64d169ec5] [V83.activationCopyFacts.checkActivationCopyFacts.failUnknownFact.S6194cb6e1005c4fc] [V83.activationCopyFacts.checkActivationCopyFacts.failUnknownFact.Sbea5e61e6e355db8] [V83.copyUsage.checkCopyUsage.failNode.S7951bfa70d989238] [V83.copyUsage.checkCopyUsage.failUnknownFact.Sbe8acbf187feb616]"}],"role":"origin"},
+    {"id":"V83.copyUsage.checkCopyUsage.getInstanceUsages.Sf4bca1220359a2de","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/copyUsage.ts#checkCopyUsage (30)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.copyUsage.checkCopyUsage.hasUsedCopyLimit.S585a296203c38092","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/copyUsage.ts#checkCopyUsage (34)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.copyUsage.checkCopyUsage.isEvaluatorAtLeast.S8369850b15c9ab9b","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/copyUsage.ts#checkCopyUsage (29)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.copyUsage.checkCopyUsage.listCopyAlternatives.S912dc629b272f90c","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/copyUsage.ts#checkCopyUsage (32)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.copyUsage.checkCopyUsage.wrapper.Sa9e94e9e37f88c0c","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/history/copyUsage.ts#checkCopyUsage (26)"],"sources":[],"tests":[],"role":"origin"},
+    {"id":"V83.copyUsage.getInstanceUsages.call.S0183c13c1389bb59","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/copyUsage.ts#getInstanceUsages (12)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.copyUsage.getInstanceUsages.decider.S7cc91cd418c4d970","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/copyUsage.ts#getInstanceUsages (12)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.copyUsage.getInstanceUsages.decider.Sdbe4bb71ebf2a9a3","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/copyUsage.ts#getInstanceUsages (11)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.copyUsage.hasUsedCopyLimit.call.S7b93144143b731d4","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/copyUsage.ts#hasUsedCopyLimit (21)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.copyUsage.hasUsedCopyLimit.decider.Saa00c53b3c90bf64","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/copyUsage.ts#hasUsedCopyLimit (19)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.copyUsage.hasUsedCopyLimit.decider.Sb04e2c487ab23aae","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/copyUsage.ts#hasUsedCopyLimit (21)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.deckSelectionOrigins.checkNonDeckOrigin.confirmHiddenSelection.S14db0a56d08a317d","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/history/deckSelectionOrigins.ts#checkNonDeckOrigin (66)"],"sources":[],"tests":[],"role":"origin"},
+    {"id":"V83.deckSelectionOrigins.confirmOperationOperands.confirmHiddenSelection.S87e96741d26811d0","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/deckSelectionOrigins.ts#confirmOperationOperands (18)"],"sources":[],"tests":[],"role":"relay"},
+    {"id":"V83.deckSelectionOrigins.confirmOperationOperands.wrapper.Sc2b380fda410e5cf","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/deckSelectionOrigins.ts#confirmOperationOperands (14)"],"sources":[],"tests":[],"role":"relay"},
+    {"id":"V83.decodeDefinitions.module.object.S86233e34183782db","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/catalog/decodeDefinitions.ts#module (213)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.decodeDefinitions.module.optional.S8282ab9069b2eabc","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/catalog/decodeDefinitions.ts#module (216)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.decodeGameState.checkRuleLayouts.call.Sd263aeffe30d0a6f","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/state/decodeGameState.ts#checkRuleLayouts (142)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.decodeGameState.checkRuleLayouts.call.Se99561c98b6a4652","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/state/decodeGameState.ts#checkRuleLayouts (143)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.decodeGameState.checkRuleLayouts.checkLayout.S033daaa4a0e669cb","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/decodeGameState.ts#checkRuleLayouts (140)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.decodeGameState.checkRuleLayouts.decider.S69ccc35626e51e47","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/decodeGameState.ts#checkRuleLayouts (142)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.decodeGameState.checkRuleLayouts.decider.Se0ea62c047608e34","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/decodeGameState.ts#checkRuleLayouts (143)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.decodeGameState.checkRuleLayouts.fail.S4061ca721ad66e3a","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/state/decodeGameState.ts#checkRuleLayouts (144)"],"sources":[],"tests":[{"file":"test/rulesLedger/responseLayoutAudit.test.ts","title":"validates retained player layouts and their candidate bounds on decode [V83.decodeGameState.checkRuleLayouts.fail.S4061ca721ad66e3a] [V83.decodeGameState.checkRuleLayouts.fail.S4753b55d5a4e89e1]"}],"role":"origin"},
+    {"id":"V83.decodeGameState.checkRuleLayouts.fail.S4753b55d5a4e89e1","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/state/decodeGameState.ts#checkRuleLayouts (137)"],"sources":[],"tests":[{"file":"test/rulesLedger/responseLayoutAudit.test.ts","title":"validates retained player layouts and their candidate bounds on decode [V83.decodeGameState.checkRuleLayouts.fail.S4061ca721ad66e3a] [V83.decodeGameState.checkRuleLayouts.fail.S4753b55d5a4e89e1]"}],"role":"origin"},
+    {"id":"V83.decodeGameState.checkRuleLayouts.getCandidates.S5fa2b1e11f8994df","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/decodeGameState.ts#checkRuleLayouts (143)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.decodeGameState.checkRuleLayouts.wrapper.Sef1ec7d3fc603a9c","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/state/decodeGameState.ts#checkRuleLayouts (130)"],"sources":[],"tests":[],"role":"origin"},
+    {"id":"V83.decodeGameState.decodeGameState.checkRuleLayouts.S451f9ec518add8b1","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/decodeGameState.ts#decodeGameState (169)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.decodeGameState.decodeGameState.fail.S1009121b91d346d6","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/state/decodeGameState.ts#decodeGameState (161)"],"sources":[],"tests":[],"role":"origin"},
+    {"id":"V83.decodeGameState.invalid.decider.S0976832e1cda8ee8","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/decodeGameState.ts#invalid (140)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.decodeGameState.layouts.decider.S08a01a79ef4634fb","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/decodeGameState.ts#layouts (133)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.decodeGameState.module.object.Sc2d3011110b49949","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/decodeGameState.ts#module (56)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.decodeGameState.module.object.Sccf4c90bae49f427","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/decodeGameState.ts#module (62)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.decodeGameState.module.optional.S04775640de67849d","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/decodeGameState.ts#module (62)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.decodeGameState.module.optional.S187e1366fca3383b","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/decodeGameState.ts#module (62)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.decodeGameState.module.optional.S53373b16d2aa8856","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/decodeGameState.ts#module (62)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.effectCandidates.checkDraftSelector.checkSelector.S7c4f5db6cd7d1b36","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/moves/effectCandidates.ts#checkDraftSelector (162)"],"sources":[],"tests":[],"role":"relay"},
+    {"id":"V83.effectCandidates.checkDraftSelector.getConcealedSlotIdentity.Sd0222e8442ee537b","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/moves/effectCandidates.ts#checkDraftSelector (155)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.effectCandidates.checkDraftSelector.getUnrevealedPaymentIdentity.Saebfc13fcaf70c50","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/moves/effectCandidates.ts#checkDraftSelector (159)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.evaluateConditions.evaluate.call.S2b16132cfbebed28","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/evaluateConditions.ts#evaluate (138)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.evaluateConditions.evaluate.call.S454e11ee1a0df443","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/evaluateConditions.ts#evaluate (162)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.evaluateConditions.evaluate.combine.Se3458dd6153c8d71","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/evaluateConditions.ts#evaluate (137)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.evaluateConditions.evaluate.decider.S334d7abfb01cb6da","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/evaluateConditions.ts#evaluate (162)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.evaluateConditions.evaluate.evaluate.Sbf62b038733face7","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/evaluateConditions.ts#evaluate (144)"],"sources":[],"tests":[],"role":"relay"},
+    {"id":"V83.evaluateConditions.evaluate.evaluate.Scaed0f38ac440338","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/evaluateConditions.ts#evaluate (138)"],"sources":[],"tests":[],"role":"relay"},
+    {"id":"V83.evaluateConditions.evaluate.evaluatePresence.S4acadada7c176c8d","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/evaluateConditions.ts#evaluate (183)"],"sources":[],"tests":[],"role":"relay"},
+    {"id":"V83.evaluateConditions.evaluate.evaluatePresence.Sd9cca36cd128080a","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/history/evaluateConditions.ts#evaluate (171)"],"sources":[],"tests":[],"role":"origin"},
+    {"id":"V83.evaluateConditions.evaluate.evaluatePresenceLayouts.S8e384ba69842cac8","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/evaluateConditions.ts#evaluate (143)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.evaluateConditions.evaluate.evaluateRespondedEffect.Sf8d7edd50a196088","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/evaluateConditions.ts#evaluate (159)"],"sources":[],"tests":[],"role":"relay"},
+    {"id":"V83.evaluateConditions.evaluate.failUnknownFact.S25c4304707c5f8a6","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/history/evaluateConditions.ts#evaluate (149)"],"sources":[],"tests":[{"file":"test/rulesLedger/responseLayoutAudit.test.ts","title":"[V85.Layout.Oracle] [V85.Layout.Cap] [V85.Layout.JointCondition] distinguishes universal hand eligibility from mixed histories with identical slot candidates [V83.evaluateConditions.evaluate.failUnknownFact.S25c4304707c5f8a6]"}],"role":"origin"},
+    {"id":"V83.evaluateConditions.evaluate.findPendingDisposal.S91fe83ee8c25c8a9","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/evaluateConditions.ts#evaluate (163)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.evaluateConditions.evaluate.isEvaluatorAtLeast.S34ca75b650e54e3a","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/evaluateConditions.ts#evaluate (139)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.evaluateConditions.evaluate.object.S5d67ccf9042cb115","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/history/evaluateConditions.ts#evaluate (148)"],"sources":[],"tests":[],"role":"origin"},
+    {"id":"V83.evaluateConditions.evaluate.wrapper.S53b35555a2401f61","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/evaluateConditions.ts#evaluate (144)"],"sources":[],"tests":[],"role":"relay"},
+    {"id":"V83.evaluateConditions.evaluate.wrapper.S716f64091c7da500","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/evaluateConditions.ts#evaluate (138)"],"sources":[],"tests":[],"role":"relay"},
+    {"id":"V83.evaluateConditions.evaluate.wrapper.Se9711ddab15f1b52","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/evaluateConditions.ts#evaluate (135)"],"sources":[],"tests":[],"role":"relay"},
+    {"id":"V83.evaluateConditions.evaluateConditions.call.S2ef0ddf10e7c4b81","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/evaluateConditions.ts#evaluateConditions (213)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.evaluateConditions.evaluateConditions.combine.S9fed74954c5763cf","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/history/evaluateConditions.ts#evaluateConditions (213)"],"sources":[],"tests":[],"role":"origin"},
+    {"id":"V83.evaluateConditions.evaluateConditions.evaluate.S396a33feda6eea88","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/evaluateConditions.ts#evaluateConditions (213)"],"sources":[],"tests":[],"role":"relay"},
+    {"id":"V83.evaluateConditions.evaluateConditions.wrapper.S1bf71d622a5c004c","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/evaluateConditions.ts#evaluateConditions (213)"],"sources":[],"tests":[],"role":"relay"},
+    {"id":"V83.evaluateConditions.evaluatePresence.call.S303557bd05bddb12","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/evaluateConditions.ts#evaluatePresence (195)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.evaluateConditions.evaluatePresence.checkSelector.Sceab1db2d5e5e94e","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/evaluateConditions.ts#evaluatePresence (195)"],"sources":[],"tests":[],"role":"relay"},
+    {"id":"V83.evaluateConditions.evaluatePresence.evaluateDeck.S777c66dec7f515ed","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/evaluateConditions.ts#evaluatePresence (188)"],"sources":[],"tests":[],"role":"relay"},
+    {"id":"V83.evaluateConditions.evaluatePresence.findHiddenZone.S63d6387a8f81c5db","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/evaluateConditions.ts#evaluatePresence (208)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.evaluateConditions.evaluatePresence.wrapper.S779ad99a6b0ceec1","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/evaluateConditions.ts#evaluatePresence (195)"],"sources":[],"tests":[],"role":"relay"},
+    {"id":"V83.evaluateConditions.evaluatePresence.wrapper.Sd061f02fdfee6a09","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/evaluateConditions.ts#evaluatePresence (185)"],"sources":[],"tests":[],"role":"relay"},
+    {"id":"V83.evaluateConditions.occupied.decider.Sc7bf3705a327c1fe","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/evaluateConditions.ts#occupied (162)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.hiddenConditionLayouts.evaluateLayout.evaluate.Sab1da04b11eab431","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/hiddenConditionLayouts.ts#evaluateLayout (53)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.hiddenConditionLayouts.evaluateLayout.evaluateLayout.S5cc2e3604485bb1f","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/hiddenConditionLayouts.ts#evaluateLayout (70)"],"sources":[],"tests":[],"role":"relay"},
+    {"id":"V83.hiddenConditionLayouts.evaluateLayout.pruneCandidates.S440df54593deadc0","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/hiddenConditionLayouts.ts#evaluateLayout (69)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.hiddenConditionLayouts.evaluateLayout.wrapper.Sce908fe595229ca4","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/hiddenConditionLayouts.ts#evaluateLayout (41)"],"sources":[],"tests":[],"role":"relay"},
+    {"id":"V83.hiddenConditionLayouts.evaluatePresenceLayouts.evaluateLayout.S64de33f57b19e6d0","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/hiddenConditionLayouts.ts#evaluatePresenceLayouts (39)"],"sources":[],"tests":[],"role":"relay"},
+    {"id":"V83.hiddenConditionLayouts.evaluatePresenceLayouts.getCandidates.S1c6a3bfc0812a87f","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/hiddenConditionLayouts.ts#evaluatePresenceLayouts (34)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.hiddenConditionLayouts.evaluatePresenceLayouts.getLayouts.S1b61a0d8ef362f36","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/hiddenConditionLayouts.ts#evaluatePresenceLayouts (32)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.hiddenConditionLayouts.evaluatePresenceLayouts.getPresenceSlots.S5a6bea499018a4b4","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/hiddenConditionLayouts.ts#evaluatePresenceLayouts (29)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.hiddenConditionLayouts.evaluatePresenceLayouts.getRuleLayouts.S2526fe32fd3acaea","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/hiddenConditionLayouts.ts#evaluatePresenceLayouts (31)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.hiddenConditionLayouts.evaluatePresenceLayouts.pruneCandidates.S38a53566c1d15df1","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/hiddenConditionLayouts.ts#evaluatePresenceLayouts (33)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.hiddenConditionLayouts.evaluatePresenceLayouts.wrapper.S45c60af8ea53b14c","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/hiddenConditionLayouts.ts#evaluatePresenceLayouts (27)"],"sources":[],"tests":[],"role":"relay"},
+    {"id":"V83.hiddenConditionLayouts.getPresenceSlots.call.S271195cd4b1058ae","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/hiddenConditionLayouts.ts#getPresenceSlots (11)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.hiddenConditionLayouts.getPresenceSlots.call.Sc4867ae92ef244b9","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/hiddenConditionLayouts.ts#getPresenceSlots (17)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.hiddenConditionLayouts.getPresenceSlots.decider.S4986f9a920e6eb82","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/hiddenConditionLayouts.ts#getPresenceSlots (9)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.hiddenConditionLayouts.getPresenceSlots.decider.S8b6c159e1fb4a4de","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/hiddenConditionLayouts.ts#getPresenceSlots (17)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.hiddenConditionLayouts.getPresenceSlots.decider.Sfac69af01d090590","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/hiddenConditionLayouts.ts#getPresenceSlots (11)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.hiddenConditionLayouts.getPresenceSlots.getPresenceSlots.S39628465a453dee7","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/hiddenConditionLayouts.ts#getPresenceSlots (11)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.hiddenConditionLayouts.groups.decider.Sc2d20af0c0612081","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/hiddenConditionLayouts.ts#groups (60)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.hiddenConditionLayouts.layouts.decider.S353acf4678d46320","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/hiddenConditionLayouts.ts#layouts (35)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.hiddenConditionLayouts.matchesSide.decider.Sa6109208ff46ca99","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/hiddenConditionLayouts.ts#matchesSide (20)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.hiddenConditionLayouts.owner.decider.S7a68ced3661cebdf","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/hiddenConditionLayouts.ts#owner (18)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.hiddenConditionLayouts.player.decider.Sf1aeaece43538033","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/hiddenConditionLayouts.ts#player (19)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.hiddenConditionLayouts.slots.decider.S169b2a860d381148","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/hiddenConditionLayouts.ts#slots (29)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.hiddenConditionLayouts.upperBound.decider.S4194ca1ad6e2518b","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/hiddenConditionLayouts.ts#upperBound (33)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.hiddenConditionLayouts.witness.decider.S52179cb70578ea16","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/hiddenConditionLayouts.ts#witness (32)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.hiddenPaymentBinding.checkHiddenPaymentBinding.call.S33c7c446f9d93b6c","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/hiddenPaymentBinding.ts#checkHiddenPaymentBinding (35)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.hiddenPaymentBinding.checkHiddenPaymentBinding.call.S384298d752563fc5","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/hiddenPaymentBinding.ts#checkHiddenPaymentBinding (32)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.hiddenPaymentBinding.checkHiddenPaymentBinding.call.S96e03277ef6b98ce","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/hiddenPaymentBinding.ts#checkHiddenPaymentBinding (32)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.hiddenPaymentBinding.checkHiddenPaymentBinding.call.Sbd2a42a9fcb44b13","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/hiddenPaymentBinding.ts#checkHiddenPaymentBinding (35)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.hiddenPaymentBinding.checkHiddenPaymentBinding.decider.S41526e21b844cadb","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/hiddenPaymentBinding.ts#checkHiddenPaymentBinding (35)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.hiddenPaymentBinding.checkHiddenPaymentBinding.decider.S6a2ef79bc49cf187","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/hiddenPaymentBinding.ts#checkHiddenPaymentBinding (35)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.hiddenPaymentBinding.checkHiddenPaymentBinding.decider.Sd7a13314ba863d82","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/hiddenPaymentBinding.ts#checkHiddenPaymentBinding (32)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.hiddenPaymentBinding.checkHiddenPaymentBinding.decider.Se6d188b2cb4f010b","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/hiddenPaymentBinding.ts#checkHiddenPaymentBinding (32)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.hiddenPaymentBinding.checkHiddenPaymentBinding.failUnknownFact.S3b9afc7575a236ec","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/history/hiddenPaymentBinding.ts#checkHiddenPaymentBinding (55)"],"sources":[],"tests":[{"file":"test/moves/responsePaymentKnowledge.test.ts","title":"checks a submitted target against what the player knew before disclosing the payment [V83.hiddenPaymentBinding.checkHiddenPaymentBinding.failUnknownFact.S3b9afc7575a236ec]"}],"role":"origin"},
+    {"id":"V83.hiddenPaymentBinding.checkHiddenPaymentBinding.findEffectDefinition.Se8a233a5f13544ff","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/hiddenPaymentBinding.ts#checkHiddenPaymentBinding (31)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.hiddenPaymentBinding.checkHiddenPaymentBinding.getUnrevealedPaymentIdentity.S4aa6c6efa1c53015","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/hiddenPaymentBinding.ts#checkHiddenPaymentBinding (37)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.hiddenPaymentBinding.checkHiddenPaymentBinding.listPaymentIdentityBoards.Sb2bbc7d180b6bcf6","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/hiddenPaymentBinding.ts#checkHiddenPaymentBinding (42)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.hiddenPaymentBinding.checkHiddenPaymentBinding.run.S5a8af37478bdea8d","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/hiddenPaymentBinding.ts#checkHiddenPaymentBinding (46)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.hiddenPaymentBinding.checkHiddenPaymentBinding.run.Sef6520ca633481ee","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/hiddenPaymentBinding.ts#checkHiddenPaymentBinding (49)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.hiddenPaymentBinding.checkHiddenPaymentBinding.valid.S965b487c8ed86b54","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/hiddenPaymentBinding.ts#checkHiddenPaymentBinding (46)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.hiddenPaymentBinding.checkHiddenPaymentBinding.valid.Sb37963de5ab334ff","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/hiddenPaymentBinding.ts#checkHiddenPaymentBinding (41)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.hiddenPaymentBinding.checkHiddenPaymentBinding.valid.Sc11c60684123b266","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/hiddenPaymentBinding.ts#checkHiddenPaymentBinding (49)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.hiddenPaymentBinding.checkHiddenPaymentBinding.wrapper.S35a142ee73a59fd0","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/history/hiddenPaymentBinding.ts#checkHiddenPaymentBinding (27)"],"sources":[],"tests":[],"role":"origin"},
+    {"id":"V83.hiddenPaymentBinding.getUnrevealedPaymentIdentity.call.S0df96d6c8895c3b7","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/hiddenPaymentBinding.ts#getUnrevealedPaymentIdentity (21)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.hiddenPaymentBinding.getUnrevealedPaymentIdentity.call.S48ef72b5530fd161","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/hiddenPaymentBinding.ts#getUnrevealedPaymentIdentity (16)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.hiddenPaymentBinding.getUnrevealedPaymentIdentity.call.Sef7afffe0adf0613","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/hiddenPaymentBinding.ts#getUnrevealedPaymentIdentity (21)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.hiddenPaymentBinding.getUnrevealedPaymentIdentity.decider.S1a5dcb545eeaccc6","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/hiddenPaymentBinding.ts#getUnrevealedPaymentIdentity (21)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.hiddenPaymentBinding.getUnrevealedPaymentIdentity.decider.S3f7e96051303c13e","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/hiddenPaymentBinding.ts#getUnrevealedPaymentIdentity (22)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.hiddenPaymentBinding.getUnrevealedPaymentIdentity.decider.S494843a96a70b1e4","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/hiddenPaymentBinding.ts#getUnrevealedPaymentIdentity (16)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.hiddenPaymentBinding.getUnrevealedPaymentIdentity.decider.S8ca0daa6b8999e2e","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/hiddenPaymentBinding.ts#getUnrevealedPaymentIdentity (15)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.hiddenPaymentBinding.getUnrevealedPaymentIdentity.getConcealedSlotIdentity.S40c0717fe20c3f65","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/hiddenPaymentBinding.ts#getUnrevealedPaymentIdentity (18)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.hiddenPaymentBinding.getUnrevealedPaymentIdentity.getDeckSelectionIdentity.S005305179287fb29","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/hiddenPaymentBinding.ts#getUnrevealedPaymentIdentity (19)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.hiddenPaymentBinding.identity.decider.Sd8b619360eedb04f","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/hiddenPaymentBinding.ts#identity (18)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.hiddenPaymentBinding.isRecordedLegal.decider.Sc5f4437a1f67f3f1","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/hiddenPaymentBinding.ts#isRecordedLegal (41)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.hiddenPaymentBinding.possible.decider.Sa10a8be865642e71","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/hiddenPaymentBinding.ts#possible (21)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.hiddenPaymentBinding.valid.decider.S17bc0c961562178c","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/hiddenPaymentBinding.ts#valid (40)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.history.isEvaluatorAtLeast.decider.Sbc037157c3ad342a","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/history.ts#isEvaluatorAtLeast (44)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.historyMessages.module.message.S97930b255976948a","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/historyMessages.ts#module (70)"],"sources":[],"tests":[{"file":"test/rulesLedger/verdictMessages.test.ts","title":"[V83.historyMessages.module.message.S97930b255976948a] preserves the diagnostic contract for response-originals-refused"}],"role":"decider"},
+    {"id":"V83.identityLayouts.changeLayouts.change.S032d90b472923133.D2","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/state/identityLayouts.ts#changeLayouts (97)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.identityLayouts.changeLayouts.getRuleLayouts.S9bbbd0bd2474bf68","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/identityLayouts.ts#changeLayouts (96)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.identityLayouts.getRuleLayouts.decider.S98bb0c02a388bd4e","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/identityLayouts.ts#getRuleLayouts (74)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.identityLayouts.getRuleLayouts.getLayouts.S466809161cc07e75","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/identityLayouts.ts#getRuleLayouts (76)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.layoutBounds.retainRuleLayouts.getLayoutStructure.S78d652042f9af2e8","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/layoutBounds.ts#retainRuleLayouts (73)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.layoutBounds.retainRuleLayouts.pruneCandidates.S98df919d34cf4ea2","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/layoutBounds.ts#retainRuleLayouts (71)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.moveRules.checkOpeningReservations.checkReservedCost.S3fa36e9a9d66d1a9","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/moveRules.ts#checkOpeningReservations (91)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.moveRules.checkOpeningReservations.wrapper.S5346f31691e03e8f","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/operations/moveRules.ts#checkOpeningReservations (88)"],"sources":[],"tests":[],"role":"origin"},
+    {"id":"V83.moveRules.checkReservedCost.checkReservedHandChoice.S6c7dc33dbdb79f26","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/operations/moveRules.ts#checkReservedCost (69)"],"sources":[],"tests":[],"role":"relay"},
+    {"id":"V83.moveRules.checkReservedCost.checkReservedInstance.S1f95e14b3576c948","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/operations/moveRules.ts#checkReservedCost (49)"],"sources":[],"tests":[],"role":"origin"},
+    {"id":"V83.moveRules.checkReservedCost.checkReservedInstance.S70496d7752693329","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/operations/moveRules.ts#checkReservedCost (62)"],"sources":[],"tests":[{"file":"test/moves/copyReservationCommit.test.ts","title":"refuses an indistinguishable reserved original as a source, a cost or a material [V83.advanceLifecycle.checkSources.checkReservedInstance.S97b90a6057cd179d] [V83.moveRules.checkReservedCost.checkReservedInstance.S70496d7752693329]"}],"role":"origin"},
+    {"id":"V83.moveRules.checkReservedCost.checkReservedInstance.Sfdb23a84690ccda0","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/operations/moveRules.ts#checkReservedCost (56)"],"sources":[],"tests":[],"role":"origin"},
+    {"id":"V83.moveRules.checkReservedCost.isEvaluatorAtLeast.S8bd57c5c9609d69f","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/moveRules.ts#checkReservedCost (46)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.moveRules.checkReservedCost.wrapper.Sbad99015a0eeb83f","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/operations/moveRules.ts#checkReservedCost (43)"],"sources":[],"tests":[],"role":"origin"},
+    {"id":"V83.moveRules.checkReservedHandChoice.checkReservedInstance.S18db54ef4a97d854","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/operations/moveRules.ts#checkReservedHandChoice (82)"],"sources":[],"tests":[],"role":"origin"},
+    {"id":"V83.moveRules.checkReservedHandChoice.isEvaluatorAtLeast.S83a337649801b2ce","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/moveRules.ts#checkReservedHandChoice (83)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.moveRules.checkReservedHandChoice.wrapper.S290e064d50e2b9ba","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/operations/moveRules.ts#checkReservedHandChoice (74)"],"sources":[],"tests":[],"role":"origin"},
+    {"id":"V83.moveRules.checkReservedInstance.call.S36139f146b41be08","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/operations/moveRules.ts#checkReservedInstance (106)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.moveRules.checkReservedInstance.call.Sb08dc478f37c4707","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/operations/moveRules.ts#checkReservedInstance (106)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.moveRules.checkReservedInstance.decider.S5a4506ddb178110b","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/moveRules.ts#checkReservedInstance (106)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.moveRules.checkReservedInstance.decider.Sc0f7d1b02222cbe0","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/moveRules.ts#checkReservedInstance (106)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.moveRules.checkReservedInstance.failOperation.S9b63a68be9d3417a","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/operations/moveRules.ts#checkReservedInstance (107)"],"sources":[],"tests":[],"role":"origin"},
+    {"id":"V83.moveRules.checkReservedInstance.listCopyAlternatives.S86608dc5d9501e9c","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/moveRules.ts#checkReservedInstance (104)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.moveRules.checkReservedInstance.wrapper.S1fa78c83c362e3d1","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/operations/moveRules.ts#checkReservedInstance (98)"],"sources":[],"tests":[],"role":"origin"},
+    {"id":"V83.moveRules.issue.decider.S24ce86bcda734042","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/moveRules.ts#issue (49)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.moveRules.usesActorView.decider.Sbae1dcf7269df467","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/moveRules.ts#usesActorView (46)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.operationMessages.facts.decider.S6779edbee512317e","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/operationMessages.ts#facts (8)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.procedureChoices.getSetZone.getKnownSpellTrapSetZone.Saa7a845be8c7a00d","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/moves/procedureChoices.ts#getSetZone (58)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.queryResponseEligibility.checkHandSourceOriginals.call.S76ad83fb66ed79dc","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/queryResponseEligibility.ts#checkHandSourceOriginals (47)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.queryResponseEligibility.checkHandSourceOriginals.decider.Sc9f9971bcf461196","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/queryResponseEligibility.ts#checkHandSourceOriginals (47)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.queryResponseEligibility.checkHandSourceOriginals.tryResponse.S2826bf0314ff49ef","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/queryResponseEligibility.ts#checkHandSourceOriginals (47)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.queryResponseEligibility.checkHandSourceOriginals.tryResponse.S9a4f03976fcf0562","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/queryResponseEligibility.ts#checkHandSourceOriginals (70)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.relocateCard.checkCostBeforeReveal.call.Sa9e59b30894e95ed","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/operations/relocateCard.ts#checkCostBeforeReveal (221)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.relocateCard.checkCostBeforeReveal.checkRestrictions.S377424f3aea0d4cb","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/operations/relocateCard.ts#checkCostBeforeReveal (223)"],"sources":[],"tests":[],"role":"origin"},
+    {"id":"V83.relocateCard.checkCostBeforeReveal.decider.Sb3381a49cef8d5c0","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/relocateCard.ts#checkCostBeforeReveal (221)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.relocateCard.checkCostBeforeReveal.isEvaluatorAtLeast.S6c1860fd52309a4c","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/relocateCard.ts#checkCostBeforeReveal (220)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.relocateCard.checkCostBeforeReveal.matchesLocation.S8492ffe24cee490b","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/relocateCard.ts#checkCostBeforeReveal (222)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.relocateCard.checkCostBeforeReveal.wrapper.S7ff04908e7cda5b1","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/operations/relocateCard.ts#checkCostBeforeReveal (218)"],"sources":[],"tests":[],"role":"origin"},
+    {"id":"V83.relocateCard.relocateCard.checkCostBeforeReveal.Sb6b5ca0f64c63e31","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/relocateCard.ts#relocateCard (172)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.relocateCard.selection.decider.Sb36d0ae2473b080b","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/relocateCard.ts#selection (172)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseBoard.findResponse.findMissingRequiredTarget.S769ca091ab63aeae","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseBoard.ts#findResponse (139)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseBoard.findResponse.judgeRefusal.S37fb7a34f0e73826","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/history/responseBoard.ts#findResponse (140)"],"sources":[],"tests":[],"role":"origin"},
+    {"id":"V83.responseClauses.bindChoices.bindChoices.S28a615549ff31717","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/responseClauses.ts#bindChoices (151)"],"sources":[],"tests":[],"role":"relay"},
+    {"id":"V83.responseClauses.bindChoices.bindChoices.Sfc88e56152448690","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/responseClauses.ts#bindChoices (163)"],"sources":[],"tests":[],"role":"relay"},
+    {"id":"V83.responseClauses.bindChoices.bindResponseOperations.S268f129eaff8a838","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/responseClauses.ts#bindChoices (144)"],"sources":[],"tests":[],"role":"relay"},
+    {"id":"V83.responseClauses.bindChoices.failResponse.Sb97296fa18763fdc","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/history/responseClauses.ts#bindChoices (156)"],"sources":[],"tests":[],"role":"origin"},
+    {"id":"V83.responseClauses.bindChoices.failResponse.Sbcca6381534ab466","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/history/responseClauses.ts#bindChoices (149)"],"sources":[],"tests":[],"role":"origin"},
+    {"id":"V83.responseClauses.bindChoices.selectCards.S51115477f80f8e50","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseClauses.ts#bindChoices (159)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseClauses.bindChoices.wrapper.S4e077dafd872bc21","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/responseClauses.ts#bindChoices (140)"],"sources":[],"tests":[],"role":"relay"},
+    {"id":"V83.responseClauses.bindResponseOperations.buildMove.S5bb115fb416d143b","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseClauses.ts#bindResponseOperations (183)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseClauses.bindResponseOperations.call.S400f0973ed454449","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/responseClauses.ts#bindResponseOperations (180)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.responseClauses.bindResponseOperations.call.S411e10f5cdb24197","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/responseClauses.ts#bindResponseOperations (181)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.responseClauses.bindResponseOperations.decider.Sde4d4879ea61e168","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseClauses.ts#bindResponseOperations (180)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseClauses.bindResponseOperations.decider.Sf6c9a53f32c40c83","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseClauses.ts#bindResponseOperations (181)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseClauses.bindResponseOperations.failResponse.S2dc058de1ed17ae9","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/history/responseClauses.ts#bindResponseOperations (186)"],"sources":[],"tests":[],"role":"origin"},
+    {"id":"V83.responseClauses.bindResponseOperations.wrapper.S74796d5828a20c69","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/history/responseClauses.ts#bindResponseOperations (168)"],"sources":[],"tests":[],"role":"origin"},
+    {"id":"V83.responseClauses.buildResponseClauses.bindChoices.Sc32f317d29c3c6e2","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/responseClauses.ts#buildResponseClauses (138)"],"sources":[],"tests":[],"role":"relay"},
+    {"id":"V83.responseClauses.buildResponseClauses.failResponse.Scc0a6070b95e295a","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/history/responseClauses.ts#buildResponseClauses (133)"],"sources":[],"tests":[],"role":"origin"},
+    {"id":"V83.responseClauses.buildResponseClauses.wrapper.S2575c266201bbaf8","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/responseClauses.ts#buildResponseClauses (127)"],"sources":[],"tests":[],"role":"relay"},
+    {"id":"V83.responseClauses.choice.decider.S490928ffacf11969","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseClauses.ts#choice (142)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseClauses.recordCards.getHiddenOrigin.Sd9225e57333537be","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseClauses.ts#recordCards (41)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseClauses.selectCards.chooseResponseCards.Sd5ed8c49147d2be8","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseClauses.ts#selectCards (33)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseClauses.selectCards.wrapper.Sfcef574e10fe94ba","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/responseClauses.ts#selectCards (20)"],"sources":[],"tests":[],"role":"relay"},
+    {"id":"V83.responseKnowledge.board.decider.S6ea702ab26fbc4ab","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseKnowledge.ts#board (182)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseKnowledge.board.decider.Sf9344396bc3cfdcb","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseKnowledge.ts#board (91)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseKnowledge.direct.decider.S5db143a60173fc53","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseKnowledge.ts#direct (200)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseKnowledge.domains.decider.Sbc2746fcd4805ab6","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseKnowledge.ts#domains (216)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseKnowledge.groups.decider.S9c8770e7c95a8658","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseKnowledge.ts#groups (207)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseKnowledge.layouts.decider.Sddb7d6930a531011","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseKnowledge.ts#layouts (90)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseKnowledge.listHandOriginalBoards.getRuleLayouts.Sc1c26f254a4c16b2","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseKnowledge.ts#listHandOriginalBoards (84)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseKnowledge.listHandOriginalBoards.locateOriginals.S074d4d80070429e2","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseKnowledge.ts#listHandOriginalBoards (85)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseKnowledge.listHandOriginalBoards.pruneCandidates.S9de9283c959a2e40","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseKnowledge.ts#listHandOriginalBoards (87)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseKnowledge.listPaymentIdentityBoards.decider.Sbd3c776cec20084c","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseKnowledge.ts#listPaymentIdentityBoards (173)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseKnowledge.listPaymentIdentityBoards.getRuleLayouts.S0d9e8305141b2ff8","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseKnowledge.ts#listPaymentIdentityBoards (175)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseKnowledge.listPaymentIdentityBoards.splitPayments.Sd05a836b1da4b22c","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseKnowledge.ts#listPaymentIdentityBoards (181)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseKnowledge.payment.decider.S69ba24b3313cd036","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseKnowledge.ts#payment (194)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseKnowledge.slot.decider.S3a8fa6a5a5282dd1","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseKnowledge.ts#slot (201)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseKnowledge.splitPayments.call.Sfaa04eaaa8d50e00","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/responseKnowledge.ts#splitPayments (200)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.responseKnowledge.splitPayments.decider.S6225866d720ed983","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseKnowledge.ts#splitPayments (192)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseKnowledge.splitPayments.decider.S74f592cd1402515a","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseKnowledge.ts#splitPayments (200)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseKnowledge.splitPayments.getReferencedSlot.S2f67844b132bd237","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseKnowledge.ts#splitPayments (201)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseKnowledge.splitPayments.pruneCandidates.S0d6f5fa3e55ee2ed","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseKnowledge.ts#splitPayments (216)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseKnowledge.splitPayments.splitPayments.S82921a87a0ec1eb9","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseKnowledge.ts#splitPayments (218)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseSelection.chooseResponseCards.failResponse.Se1be19d07d07cfb1","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/history/responseSelection.ts#chooseResponseCards (114)"],"sources":[],"tests":[],"role":"origin"},
+    {"id":"V83.responseSelection.chooseResponseCards.failResponse.Sfe103b1ed54f499d","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/history/responseSelection.ts#chooseResponseCards (117)"],"sources":[],"tests":[],"role":"origin"},
+    {"id":"V83.responseSelection.chooseResponseCards.findHiddenZone.Sa07b51989579695c","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseSelection.ts#chooseResponseCards (108)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseSelection.chooseResponseCards.listResponseCandidates.S795f0c87b10f8a9b","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseSelection.ts#chooseResponseCards (105)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseSelection.chooseResponseCards.wrapper.Scfcf4828cf390643","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/responseSelection.ts#chooseResponseCards (102)"],"sources":[],"tests":[],"role":"relay"},
+    {"id":"V83.responseSelection.couldBeReservedHandCard.call.S80580622d97c63bd","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/responseSelection.ts#couldBeReservedHandCard (25)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.responseSelection.couldBeReservedHandCard.call.Sf1f55025acd54e81","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/responseSelection.ts#couldBeReservedHandCard (24)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.responseSelection.couldBeReservedHandCard.decider.S01f60cb8f1847a8b","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseSelection.ts#couldBeReservedHandCard (25)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseSelection.couldBeReservedHandCard.listCopyAlternatives.Scf2c051c0c66ecd2","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseSelection.ts#couldBeReservedHandCard (24)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseSelection.listResponseCandidates.checkSelectedCard.Sab8f4ebd8572f3b9","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/history/responseSelection.ts#listResponseCandidates (52)"],"sources":[],"tests":[],"role":"origin"},
+    {"id":"V83.responseSelection.reserved.decider.Sbe0b0c4ee05c73bc","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseSelection.ts#reserved (22)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseSelection.selectResponseCards.chooseResponseCards.S5e5d2fa87f3317c9","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseSelection.ts#selectResponseCards (96)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseTargets.canChangeTargetZone.call.S296b7a565178b8f5","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/responseTargets.ts#canChangeTargetZone (18)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.responseTargets.canChangeTargetZone.call.S51047a0f30b9c5ac","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/responseTargets.ts#canChangeTargetZone (21)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.responseTargets.canChangeTargetZone.call.S6bab0687ff5b60e2","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/responseTargets.ts#canChangeTargetZone (15)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.responseTargets.canChangeTargetZone.decider.S15af5dfc4905109c","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseTargets.ts#canChangeTargetZone (15)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseTargets.canChangeTargetZone.decider.S5ac743a89c7edd7a","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseTargets.ts#canChangeTargetZone (9)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseTargets.canChangeTargetZone.decider.S8c6b158dbdf7170d","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseTargets.ts#canChangeTargetZone (21)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseTargets.canChangeTargetZone.decider.S9dcd5b2e5f5d7d27","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseTargets.ts#canChangeTargetZone (18)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseTargets.changesOrigin.decider.Se1be8e8b1a8b3779","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseTargets.ts#changesOrigin (15)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseTargets.earlierCanMove.decider.S2ad98f709b14f2e4","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseTargets.ts#earlierCanMove (33)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseTargets.findMissingRequiredTarget.call.S7154f1040d06e3ac","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/responseTargets.ts#findMissingRequiredTarget (33)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.responseTargets.findMissingRequiredTarget.call.Sc57dcd7c9608e018","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/responseTargets.ts#findMissingRequiredTarget (38)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.responseTargets.findMissingRequiredTarget.canChangeTargetZone.Sca387a2b87df5853","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseTargets.ts#findMissingRequiredTarget (34)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseTargets.findMissingRequiredTarget.checkSelector.S19af671704f0dfc8","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseTargets.ts#findMissingRequiredTarget (40)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseTargets.findMissingRequiredTarget.decider.S003d510646d8fce6","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseTargets.ts#findMissingRequiredTarget (33)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseTargets.findMissingRequiredTarget.decider.Sa52d3f6c12b10f31","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseTargets.ts#findMissingRequiredTarget (38)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseTargets.findMissingRequiredTarget.failResponse.S2dc850164f58abca","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/history/responseTargets.ts#findMissingRequiredTarget (45)"],"sources":[],"tests":[{"file":"test/rulesLedger/responseParityAudit.test.ts","title":"[V85.Query.KnownEmptyTarget] [C85.Consumer.UnavailableGroup] leaves Crow out when the opposing graveyard is empty [V83.responseTargets.findMissingRequiredTarget.failResponse.S2dc850164f58abca]"}],"role":"origin"},
+    {"id":"V83.responseTargets.findMissingRequiredTarget.findHiddenZone.S5e2ec381f71e3ab7","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseTargets.ts#findMissingRequiredTarget (35)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseTargets.findMissingRequiredTarget.getConcealedSlotIdentity.S23cf0d5a2d9d947f","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseTargets.ts#findMissingRequiredTarget (39)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseTargets.findMissingRequiredTarget.wrapper.S635d5f2b8370ad7f","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/history/responseTargets.ts#findMissingRequiredTarget (26)"],"sources":[],"tests":[],"role":"origin"},
+    {"id":"V83.responseTargets.issue.decider.S9ed345d0cf302d27","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseTargets.ts#issue (40)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseTargets.owner.decider.S575ddb16ea083e81","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseTargets.ts#owner (18)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseTrials.boards.decider.Se447760ad85a58d7","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseTrials.ts#boards (149)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseTrials.continueResponse.advanceResponseOperations.S16f130aa1d969759","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseTrials.ts#continueResponse (105)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseTrials.continueResponse.prepareResponse.Sa36d6a97d631d646","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/responseTrials.ts#continueResponse (107)"],"sources":[],"tests":[],"role":"relay"},
+    {"id":"V83.responseTrials.continueResponse.wrapper.S663b9ba421d45800","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/responseTrials.ts#continueResponse (104)"],"sources":[],"tests":[],"role":"relay"},
+    {"id":"V83.responseTrials.preparePaymentTrials.listPaymentIdentityBoards.S11bc192c71fca098","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseTrials.ts#preparePaymentTrials (149)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseTrials.prepareResponse.buildResponseClauses.Sc868c44891082783","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/responseTrials.ts#prepareResponse (97)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.responseTrials.prepareResponse.continueResponse.Sd3797057804f1d17","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/responseTrials.ts#prepareResponse (100)"],"sources":[],"tests":[],"role":"relay"},
+    {"id":"V83.restrictions.checkRestrictions.call.S144b5c5d7b4b5fe2","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/operations/restrictions.ts#checkRestrictions (84)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.restrictions.checkRestrictions.call.S1eeea3981da00c9e","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/operations/restrictions.ts#checkRestrictions (70)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.restrictions.checkRestrictions.call.S48ae880fd7b77934","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/operations/restrictions.ts#checkRestrictions (63)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.restrictions.checkRestrictions.call.S4ff7d7cdbc9513c7","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/operations/restrictions.ts#checkRestrictions (76)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.restrictions.checkRestrictions.call.Sb72b69917f1b9a64","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/operations/restrictions.ts#checkRestrictions (73)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.restrictions.checkRestrictions.call.Sb829201a29be928c","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/operations/restrictions.ts#checkRestrictions (69)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.restrictions.checkRestrictions.checkRestrictionsForCopy.S0912134e53501e15","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/restrictions.ts#checkRestrictions (89)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.restrictions.checkRestrictions.checkRestrictionsForCopy.S8f3e9e828b2ff372","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/operations/restrictions.ts#checkRestrictions (74)"],"sources":[],"tests":[],"role":"relay"},
+    {"id":"V83.restrictions.checkRestrictions.checkRestrictionsForCopy.Sce407ab7e3dd98b3","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/operations/restrictions.ts#checkRestrictions (66)"],"sources":[],"tests":[],"role":"relay"},
+    {"id":"V83.restrictions.checkRestrictions.checkRestrictionsForCopy.Sf1919e8cdaa19c50","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/restrictions.ts#checkRestrictions (81)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.restrictions.checkRestrictions.decider.S00cccab45bb8ad19","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/restrictions.ts#checkRestrictions (63)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.restrictions.checkRestrictions.decider.S17b747a4f50a5cec","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/restrictions.ts#checkRestrictions (70)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.restrictions.checkRestrictions.decider.S2464fe05d2fc431d","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/restrictions.ts#checkRestrictions (76)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.restrictions.checkRestrictions.decider.S55fd1ffc09abb0c2","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/restrictions.ts#checkRestrictions (69)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.restrictions.checkRestrictions.decider.S7c08230cee1b856b","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/restrictions.ts#checkRestrictions (84)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.restrictions.checkRestrictions.failUnknownFact.S8ed07b5c7ee433a2","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/operations/restrictions.ts#checkRestrictions (94)"],"sources":[],"tests":[{"file":"test/moves/hiddenCostParity.test.ts","title":"checks each blind discard restriction against the identity and aliases of the same assignment [V83.restrictions.checkRestrictions.failUnknownFact.S8ed07b5c7ee433a2]"}],"role":"origin"},
+    {"id":"V83.restrictions.checkRestrictions.getActiveRestrictions.Sf6f6752aaefd9fa6","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/restrictions.ts#checkRestrictions (63)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.restrictions.checkRestrictions.getConcealedSlotIdentity.Sb45f03462427869d","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/restrictions.ts#checkRestrictions (88)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.restrictions.checkRestrictions.getRuleLayouts.S1057ed9ae607fe22","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/restrictions.ts#checkRestrictions (77)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.restrictions.checkRestrictions.isEvaluatorAtLeast.S433abbea7b90e38a","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/restrictions.ts#checkRestrictions (65)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.restrictions.checkRestrictions.listCopyAlternatives.S2b0e73100d73e190","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/restrictions.ts#checkRestrictions (73)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.restrictions.checkRestrictions.selectsConcealedSlot.S7ab67bb86b60b0f0","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/restrictions.ts#checkRestrictions (78)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.restrictions.checkRestrictions.wrapper.S0ee7d001785fdcb0","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/operations/restrictions.ts#checkRestrictions (58)"],"sources":[],"tests":[],"role":"origin"},
+    {"id":"V83.restrictions.checkRestrictions.wrapper.Sd3da02d118766065","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/operations/restrictions.ts#checkRestrictions (74)"],"sources":[],"tests":[],"role":"relay"},
+    {"id":"V83.restrictions.checkRestrictionsForCopy.call.S1134cd88883d208a","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/operations/restrictions.ts#checkRestrictionsForCopy (119)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.restrictions.checkRestrictionsForCopy.call.S367745c054b13f8d","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/operations/restrictions.ts#checkRestrictionsForCopy (120)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.restrictions.checkRestrictionsForCopy.call.S56e5cfa0d4ada525","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/operations/restrictions.ts#checkRestrictionsForCopy (118)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.restrictions.checkRestrictionsForCopy.call.Sc027c38fa0cc518f","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/operations/restrictions.ts#checkRestrictionsForCopy (118)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.restrictions.checkRestrictionsForCopy.decider.S80f1edb0833a5994","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/restrictions.ts#checkRestrictionsForCopy (120)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.restrictions.checkRestrictionsForCopy.decider.Sdf819a03d2d9ca84","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/restrictions.ts#checkRestrictionsForCopy (119)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.restrictions.checkRestrictionsForCopy.failOperation.S1f3aade05fe898a3","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/operations/restrictions.ts#checkRestrictionsForCopy (121)"],"sources":[],"tests":[],"role":"origin"},
+    {"id":"V83.restrictions.checkRestrictionsForCopy.matchesCopy.S86539b2898ee417b","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/restrictions.ts#checkRestrictionsForCopy (113)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.restrictions.checkRestrictionsForCopy.matchesSummonMethod.Sa32ee02ae44ad402","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/restrictions.ts#checkRestrictionsForCopy (105)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.restrictions.checkRestrictionsForCopy.test.S015fc2f82358553f","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/restrictions.ts#checkRestrictionsForCopy (116)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.restrictions.checkRestrictionsForCopy.wrapper.Sa81e456163d9bf81","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/operations/restrictions.ts#checkRestrictionsForCopy (99)"],"sources":[],"tests":[],"role":"relay"},
+    {"id":"V83.restrictions.isMixed.decider.Sdfcfa95cb29d48a2","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/restrictions.ts#isMixed (86)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.restrictions.matchesCopy.decider.S954077e7e4336353","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/restrictions.ts#matchesCopy (111)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.restrictions.matchesCopy.decider.Scd4321a81242b0b7","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/restrictions.ts#matchesCopy (111)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.restrictions.references.decider.Sf4ad72863c62a46e","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/restrictions.ts#references (69)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.restrictions.test.checkSelector.S148d429a7dc79e37","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/operations/restrictions.ts#test (115)"],"sources":[],"tests":[],"role":"relay"},
+    {"id":"V83.restrictions.test.decider.S5ab86c029b655de2","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/restrictions.ts#test (114)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.restrictions.test.wrapper.Sb98455d742c47770","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/operations/restrictions.ts#test (114)"],"sources":[],"tests":[],"role":"relay"},
+    {"id":"V83.restrictions.unknown.decider.S5ca87a91d400036e","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/restrictions.ts#unknown (120)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.selectedCard.checkChoiceSelectors.checkSelectedCard.S926dab1b023aca41","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/selectedCard.ts#checkChoiceSelectors (81)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.selectedCard.checkSelectedCard.checkSelector.S147f1d4a4ff2755c","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/selectedCard.ts#checkSelectedCard (41)"],"sources":[],"tests":[],"role":"relay"},
+    {"id":"V83.selectedCard.checkSelectedCard.getConcealedSlotIdentity.S0d6af38996d0f991","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/selectedCard.ts#checkSelectedCard (32)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.selectedCard.checkSelectedCard.getDeckSelectionIdentity.S06647169cf1d2d34","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/selectedCard.ts#checkSelectedCard (26)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.selectedCard.checkSelectedCard.isEvaluatorAtLeast.Sdf8e77cdfb064778","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/selectedCard.ts#checkSelectedCard (31)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.selectedCard.checkSelectedCard.wrapper.S5d940c42dca42186","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/history/selectedCard.ts#checkSelectedCard (21)"],"sources":[],"tests":[],"role":"relay"},
+    {"id":"V83.setKnowledge.observeOrdinarySet.call.Sd40f62e19603609f","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/operations/setKnowledge.ts#observeOrdinarySet (21)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
+    {"id":"V83.setKnowledge.observeOrdinarySet.decider.S18c91418e3d083e1","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/setKnowledge.ts#observeOrdinarySet (21)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.setKnowledge.observeOrdinarySet.failOperation.Sdcf1df07726d62c4","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/operations/setKnowledge.ts#observeOrdinarySet (29)"],"sources":[],"tests":[{"file":"test/moves/hiddenCostParity.test.ts","title":"refuses an ordinary Set when its public observation contradicts the recorded view [V83.setKnowledge.observeOrdinarySet.failOperation.Sdcf1df07726d62c4]"}],"role":"origin"},
+    {"id":"V83.setKnowledge.observeOrdinarySet.getKnownSpellTrapSetZone.S822b61e5b99e8346","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/setKnowledge.ts#observeOrdinarySet (24)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.setKnowledge.observeOrdinarySet.isEvaluatorAtLeast.S31c1120b257d04c7","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/setKnowledge.ts#observeOrdinarySet (16)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.setKnowledge.observeOrdinarySet.observeInstances.S7c41e4f029553a03","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/setKnowledge.ts#observeOrdinarySet (28)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.setKnowledge.observeOrdinarySet.readCardProperties.S29c791382078a1a2","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/setKnowledge.ts#observeOrdinarySet (26)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.setKnowledge.observeOrdinarySet.readCardProperties.S31259d051606b68d","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/setKnowledge.ts#observeOrdinarySet (22)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.setKnowledge.observeOrdinarySet.wrapper.Sa683e1f37cda8691","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/operations/setKnowledge.ts#observeOrdinarySet (12)"],"sources":[],"tests":[],"role":"origin"},
+    {"id":"V83.usageRules.applyUsageRules.checkCopyUsage.S169c6a7be6dcf5e3","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/usageRules.ts#applyUsageRules (217)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.usageRules.failure.decider.S8fc847f4d845c76d","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/usageRules.ts#failure (217)"],"sources":[],"tests":[],"role":"decider"}
   ],
   "findings": [
     {
@@ -124328,13 +124826,17 @@
         "V85.Layout.Cap"
       ],
       "owner": "T74",
-      "status": "open",
+      "status": "closed",
       "reproduction": "responseLayoutAudit.test.ts の準備盤面を使います。手札 2 枠とデッキ 3 枠に「上級」「振り子」「罠」「フィールド魔法」「特殊召喚」を割り当て、上級または振り子が手札にあることだけを発動条件にします。120 通りすべての集合と、条件を満たす 84 通りだけの集合を作ります。両集合の各枠の候補と先頭の実際の割り当ては同じです。それぞれを project に渡すと、上限 12 を超えて self のレイアウトを捨て、同じ盤面と同じ undecidable を返します。120 通りのうち 36 通りでは条件不成立です。",
       "expected": "すべての実現可能な履歴で同じ選択と発動条件が成立する 84 通りの集合と、成立しない履歴も含む 120 通りの集合を区別します。この例は追加の選択がないため、前者は can、後者は undecidable です。",
       "sources": [
         "https://github.com/toshiaki1729/yugioh-combo-simulator/blob/339ebce0e323c1bef1a9c5994a4a582ce29e349c/docs/technical.md#L207",
         "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
-      ]
+      ],
+      "closingTest": {
+        "file": "test/rulesLedger/responseLayoutAudit.test.ts",
+        "title": "[V85.Layout.Oracle] [V85.Layout.Cap] [V85.Layout.JointCondition] distinguishes universal hand eligibility from mixed histories with identical slot candidates [V83.evaluateConditions.evaluate.failUnknownFact.S25c4304707c5f8a6]"
+      }
     },
     {
       "id": "F-T85-LAYOUT-CORRELATION-UNREAD",
@@ -124342,13 +124844,17 @@
         "V85.Layout.JointCondition"
       ],
       "owner": "T74",
-      "status": "open",
+      "status": "closed",
       "reproduction": "responseLayoutAudit.test.ts の同じ手札 2 枠とデッキ 3 枠を使い、twoUniversal と twoMixed を別々に project に渡します。A、B、C、D、E を順に「上級」「振り子」「罠」「フィールド魔法」「特殊召喚」とします。手札＋デッキの組を AD+CBE と CB+ADE にした場合と、AB+CDE と CD+ABE にした場合を比べます。枠ごとの候補は同じです。上限に達せず各履歴が残っていますが、両方の照会が undecidable になります。",
       "expected": "A または B が手札にあるという発動条件は、個々の選択肢を枠別に判定してからまとめず、各履歴で条件全体を判定します。AD と CB のどちらでも成立するので前者は can、CD では成立しないので後者は undecidable です。",
       "sources": [
         "https://github.com/toshiaki1729/yugioh-combo-simulator/blob/339ebce0e323c1bef1a9c5994a4a582ce29e349c/docs/technical.md#L207",
         "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
-      ]
+      ],
+      "closingTest": {
+        "file": "test/rulesLedger/responseLayoutAudit.test.ts",
+        "title": "[V85.Layout.Oracle] [V85.Layout.Cap] [V85.Layout.JointCondition] distinguishes universal hand eligibility from mixed histories with identical slot candidates [V83.evaluateConditions.evaluate.failUnknownFact.S25c4304707c5f8a6]"
+      }
     },
     {
       "id": "F-T85-KNOWN-EMPTY-TARGET",
@@ -124357,13 +124863,17 @@
         "C85.Consumer.UnavailableGroup"
       ],
       "owner": "T74",
-      "status": "open",
+      "status": "closed",
       "reproduction": "メインフェイズ 1、無垢なる者 メディウス（21419）①の発動に対する応答で、メディウス側の墓地は空です。相手の手札にＤ．Ｄ．クロウ（6980）を仮定し、自身を捨てる必須コストと相手墓地のカード 1 枚を選ぶ必須の targets を定義します。照会は activation-cost-unverified で undecidable を返します。下書きで対象に墓地外のメディウスを選ぶ操作と同じ対象を指定した applyNode は selector-mismatch（「条件を満たさない」）です。メディウスが墓地へ移動済みという準備盤面に替え、ほかを変えずにそのメディウスを対象にすると照会は can、applyNode は「合法」です。",
       "expected": "相手の墓地にカードがないという既知の事実で必須の対象が存在しないため、照会は cannot を返します。警戒外の「確かめられない誘発」へ含めません。適切な対象が一つあれば、コストとその対象が成立する確定を根拠に can を返せます。",
       "sources": [
         "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=6980",
         "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
-      ]
+      ],
+      "closingTest": {
+        "file": "test/rulesLedger/responseParityAudit.test.ts",
+        "title": "[V85.Query.KnownEmptyTarget] [C85.Consumer.UnavailableGroup] leaves Crow out when the opposing graveyard is empty [V83.responseTargets.findMissingRequiredTarget.failResponse.S2dc850164f58abca]"
+      }
     },
     {
       "id": "F-T85-REPLAY-CARD-FACTS",
@@ -124417,13 +124927,17 @@
         "V85.Query.SourceAliasCommit"
       ],
       "owner": "T74",
-      "status": "open",
+      "status": "closed",
       "reproduction": "responseTrialAudit.test.ts の [V85.Query.SourceOriginals] [V85.Query.DifferentOriginalRefusals] と同じ合成盤面を使います。同名の「上級」（90006）2 枚のうち先頭をドロー結果 ID instance:drawn-source で記録します。本人の候補は両方、記録上の元個体は instance:main-cid-90006-1 だけです。次の 4 通りを比べます。(1) 両方の元個体を発動禁止にする時、照会は restriction-violated の cannot です。(2) 記録上の元個体だけを発動禁止にする時と、(3) もう一方だけを発動禁止にする時、照会はどちらも recorded-activation-unverified の undecidable です。(4) 記録上の元個体を発動禁止にし、もう一方は同じターンに個体別の使用回数を使い切った記録にすると、照会は response-originals-refused の cannot です。すべてで同じ結果 ID を発動元として選び、下書きに入力した後の commitMoveDraft と直接の applyNode を別々に実行すると、両方とも binding-complete の「合法」でリンクを追加します。制限なしの対照は照会が can で両方の確定が「合法」です。元個体の代わりに結果 ID 自体へ発動禁止を付けた対照は、照会が cannot で両方の確定が restriction-violated で止まります。",
       "expected": "ドロー結果 ID を発動元にしても、元個体の発動制限と個体別の使用回数を、下書きからの確定と直接の確定の両方で照合します。一部の元個体だけが発動できない場合、確定の判定は「情報不足」です。すべての元個体が発動できない場合は、理由が同じでも異なっていても「条件を満たさない」で拒否します。",
       "sources": [
         "https://github.com/toshiaki1729/yugioh-combo-simulator/blob/339ebce0e323c1bef1a9c5994a4a582ce29e349c/docs/technical.md#L207",
         "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
-      ]
+      ],
+      "closingTest": {
+        "file": "test/rulesLedger/responseTrialAudit.test.ts",
+        "title": "[V85.Query.SourceOriginals] [V85.Query.DifferentOriginalRefusals] [V85.Query.SourceAliasCommit] checks the same announced activation on the possible originals of a drawn source [V83.activationCopyFacts.checkActivationCopyFacts.failNode.S6d6efa967f8638b8] [V83.activationCopyFacts.checkActivationCopyFacts.failNode.Sdd79ffe64d169ec5] [V83.activationCopyFacts.checkActivationCopyFacts.failUnknownFact.S6194cb6e1005c4fc] [V83.activationCopyFacts.checkActivationCopyFacts.failUnknownFact.Sbea5e61e6e355db8] [V83.copyUsage.checkCopyUsage.failNode.S7951bfa70d989238] [V83.copyUsage.checkCopyUsage.failUnknownFact.Sbe8acbf187feb616]"
+      }
     },
     {
       "id": "F-C86.21419.on-summon.r3.Pool",

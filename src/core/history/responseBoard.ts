@@ -16,6 +16,7 @@ import { failResponse } from './responseMessages';
 import { checkActivationTiming, getActivationSource, getRespondedLink } from './responseBinding';
 import { checkFixedHandPlacement } from './handActivationPlacement';
 import { checkTrapHandMethod } from './trapHandMethod';
+import { findMissingRequiredTarget } from './responseTargets';
 
 type RefusalStage = 'window' | 'timing' | 'source' | 'conditions' | 'cost' | 'commit';
 type TrialFailure = { ok: false; kind: 'cannot' | 'undecidable'; diagnostic: Diagnostic;
@@ -50,6 +51,7 @@ function isDefiniteRefusal(code: string, stage: RefusalStage, link: ChainLink,
     case 'response-source-invalid': return stage === 'timing';
     case 'usage-limit-reached': return stage === 'commit';
     case 'activation-condition-unmet': return stage === 'conditions' || stage === 'commit';
+    case 'activation-target-missing': return stage === 'conditions';
     case 'activation-source-face-down': return stage === 'conditions';
     case 'set-turn-invalid':
     case 'future-set-turn': return stage === 'commit' && isField(link.source.location);
@@ -134,6 +136,8 @@ function* findResponse(state: GameState, window: ResponseWindow, link: ChainLink
     return judgeRefusal({ ok: false, diagnostic: conditions.finding, status: conditions.status },
       'conditions', link, unbound);
   }
+  const missingTarget = findMissingRequiredTarget(state, rows, link, catalog);
+  if (missingTarget) return judgeRefusal(missingTarget, 'conditions', link, unbound);
   let unknown: TrialFailure | undefined;
   for (const { trial, prepared } of prepareResponses(state, link, rows, catalog)) {
     const result = prepared.ok

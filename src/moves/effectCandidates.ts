@@ -1,4 +1,5 @@
 import { confirmHandSource, confirmHiddenSelection, getDeckSelectionIdentity, listSelectionCards,
+  getConcealedSlotIdentity, getUnrevealedPaymentIdentity,
   projectHandSource,
   checkActivationConditions, checkSelector, findEffectDefinition, isCardActivation,
   findPendingDisposal, getActivationSource, getRespondedLink, type ChainLink,
@@ -151,8 +152,15 @@ export function checkDraftSelector(frame: SelectorFrame, selector: Selector,
       frame.session.catalog, frame.actor, frame.source, declared, card);
   }
   const trigger = getActivationSource(frame.state, getRespondedLink(frame.state, frame.link));
-  return checkSelector(frame.state, selector, card, frame.session.catalog, frame.actor,
-    frame.source, declared, trigger ?? null);
+  let identity = getConcealedSlotIdentity(frame.state, frame.actor, card);
+  if (frame.link?.committedAt === frame.step.id && frame.operations.some(operation =>
+    operation.kind === 'move' && operation.cause === 'cost'
+      && operation.card.instanceId === card.instanceId)) {
+    identity = getUnrevealedPaymentIdentity(frame.step.state, frame.actor, card.instanceId)
+      ?? identity;
+  }
+  return checkSelector(frame.state, selector, identity ? { ...card, identity } : card,
+    frame.session.catalog, frame.actor, frame.source, declared, trigger ?? null);
 }
 
 /** 盤面の枠と、指定領域にあると分かる個体を入力の候補にする。 */

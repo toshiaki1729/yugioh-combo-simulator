@@ -1,10 +1,11 @@
 import { expect, it } from 'vitest';
-import { applyNode, queryResponseEligibility, type GameState, type InstanceId } from '../../src/core';
+import { applyNode, decodeGameState, queryResponseEligibility, type GameState, type InstanceId } from '../../src/core';
 import { changeLayouts, getLayouts } from '../../src/core/state/identityLayouts';
 import { projectCandidates } from '../../src/core/state/layoutBounds';
 import { activation } from '../core/helpers/historyNodes';
 import { definition, reference, withEffects } from '../moves/draftScene';
 import { scene } from '../moves/scene';
+import { confirm, inspectAction } from '../moves/chainScene';
 
 function permutations<T>(values: readonly T[]): T[][] {
   if (!values.length) return [[]];
@@ -12,7 +13,7 @@ function permutations<T>(values: readonly T[]): T[][] {
     .map(tail => [value, ...tail]));
 }
 
-it('[V85.Layout.Oracle] distinguishes universal hand eligibility from mixed histories with identical slot candidates', () => {
+it('[V85.Layout.Oracle] [V85.Layout.Cap] [V85.Layout.JointCondition] distinguishes universal hand eligibility from mixed histories with identical slot candidates [V83.evaluateConditions.evaluate.failUnknownFact.S25c4304707c5f8a6]', () => {
   const effect = definition([], { timing: { phases: ['main1'], opportunity: 'response' },
     conditions: [{ kind: 'any', conditions: [90006, 90008].map(konamiId => ({
       kind: 'present', minimum: 1, selector: { side: 'actor', zones: ['hand'], konamiIds: [konamiId] },
@@ -82,10 +83,52 @@ it('[V85.Layout.Oracle] distinguishes universal hand eligibility from mixed hist
   expect(verdict(exactBoard(universal[0])).kind).toBe('can');
   expect(verdict(exactBoard(mixed.find(row => !qualifies(row))!))).toMatchObject({ kind: 'cannot',
     code: 'activation-condition-unmet', missingFacts: [] });
-  project(twoUniversal, 2);
-  project(universal, 0);
-  for (const [assignments, retainedLayouts] of [[twoMixed, 2], [mixed, 0]] as const) {
-    expect(verdict(project(assignments, retainedLayouts))).toMatchObject({ kind: 'undecidable',
-      missingFacts: [expect.objectContaining({ code: 'selector-fact-unknown' })] });
+  for (const [assignments, retainedLayouts] of [[twoUniversal, 2], [universal, 0]] as const) {
+    const board = project(assignments, retainedLayouts);
+    expect(verdict(board)).toMatchObject({ kind: 'can', missingFacts: [] });
+    const decoded = decodeGameState(JSON.parse(JSON.stringify(board)));
+    expect(decoded.ok).toBe(true);
+    if (decoded.ok) expect(verdict(decoded.value).kind).toBe('can');
+    expect(applyNode(board, node, catalog)).toMatchObject({ ok: true, judgment: { status: '合法' } });
+    const session = { ...initial, state: board };
+    const draft = inspectAction(session, { kind: 'activation', source: source.instanceId });
+    const { executable, historical } = confirm(session, draft.draft).nodes.at(-1)!;
+    expect(historical.judgment.status).toBe('合法');
+    expect(applyNode(board, executable, catalog, 'replay')).toMatchObject({
+      ok: true, judgment: { status: '合法' },
+    });
   }
+  for (const [assignments, retainedLayouts] of [[twoMixed, 2], [mixed, 0]] as const) {
+    const state = project(assignments, retainedLayouts);
+    expect(verdict(state)).toMatchObject({ kind: 'undecidable',
+      missingFacts: [expect.objectContaining({ code: 'selector-fact-unknown' })] });
+    expect(applyNode(state, node, catalog)).toMatchObject({
+      ok: true, judgment: { status: '情報不足' },
+    });
+    const session = { ...initial, state };
+    const draft = inspectAction(session, { kind: 'activation', source: source.instanceId });
+    expect(confirm(session, draft.draft).nodes.at(-1)?.historical.judgment.status).toBe('情報不足');
+  }
+});
+
+it('validates retained player layouts and their candidate bounds on decode [V83.decodeGameState.checkRuleLayouts.fail.S4061ca721ad66e3a] [V83.decodeGameState.checkRuleLayouts.fail.S4753b55d5a4e89e1]', () => {
+  const { state } = scene();
+  const layout = getLayouts(state, 'actual')[0];
+  const cards = state.cards.map((card, slot) => ({ ...card, possibleInstances: {
+    actual: layout.domains[slot], self: layout.domains[slot], opponent: layout.domains[slot],
+  } }));
+  const saved = { ...state, cards, layouts: { actual: [layout], self: [], opponent: [layout] },
+    limitedViews: ['self'], ruleLayouts: { self: [layout] } };
+  expect(decodeGameState(saved).ok).toBe(true);
+  expect(decodeGameState({ ...saved, layouts: undefined })).toMatchObject({
+    ok: false, diagnostic: { code: 'invalid-identity-layout', path: ['layouts'] },
+  });
+  expect(decodeGameState({ ...saved, ruleLayouts: { self: [] } })).toMatchObject({
+    ok: false, diagnostic: { code: 'invalid-identity-layout', path: ['ruleLayouts', 'self'] },
+  });
+  const domains = [...layout.domains];
+  [domains[0], domains[1]] = [domains[1], domains[0]];
+  expect(decodeGameState({ ...saved, ruleLayouts: { self: [{ ...layout, domains }] } }))
+    .toMatchObject({ ok: false, diagnostic: { code: 'invalid-identity-layout',
+      path: ['ruleLayouts', 'self', 0, 'domains'] } });
 });

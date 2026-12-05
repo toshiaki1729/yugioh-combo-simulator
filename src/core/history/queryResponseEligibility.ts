@@ -31,20 +31,22 @@ function createQueryLink(state: GameState, source: LocatedCard, actor: Player,
 function checkHandSourceOriginals(boards: GameState[], recorded: GameState, window: ResponseWindow,
   link: ChainLink, definition: EffectDefinition, catalog: Catalog, aggregate: TrialResult,
   reservation: ReturnType<typeof checkResponseSourceReservation>): TrialResult {
-  let shared: Map<string, ClauseOutcome[]> | undefined;
+  let shared: ClauseOutcome[][] | undefined;
   const refusals: Extract<TrialResult, { ok: false }>[] = [];
   let isBlockedForEveryOriginal = boards.length > 0;
   for (const board of boards) {
-    const available = new Map<string, ClauseOutcome[]>();
     const trials = listLegalResponses(board, window, link, definition, catalog, board, board);
-    let step = trials.next();
+    const step = trials.next();
     const hasActivation = !step.done;
-    while (!step.done) {
-      const key = JSON.stringify(step.value);
-      if (!shared || shared.has(key)) available.set(key, step.value);
-      step = trials.next();
+    if (!shared) {
+      shared = [];
+      for (let candidate = step; !candidate.done; candidate = trials.next()) {
+        shared.push(candidate.value);
+      }
+    } else {
+      shared = shared.filter(clauses => tryResponse(board, window, link, definition, catalog,
+        clauses, []).ok);
     }
-    shared = available;
     if (!hasActivation && step.value.kind === 'cannot') refusals.push(step.value);
     else if (!couldBeReservedHandCard(board, link.source, link.actor)) {
       isBlockedForEveryOriginal = false;
@@ -64,7 +66,7 @@ function checkHandSourceOriginals(boards: GameState[], recorded: GameState, wind
     if (sharedLimit) return sharedLimit;
   }
   if (!reservation) {
-    for (const clauses of shared?.values() ?? []) {
+    for (const clauses of shared ?? []) {
       if (tryResponse(recorded, window, link, definition, catalog, clauses, []).ok) {
         return { ok: true, clauses };
       }

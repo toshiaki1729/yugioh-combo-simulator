@@ -8,7 +8,9 @@ import { findEffectDefinition } from './effectPlacement';
 import { failOperation } from './operationMessages';
 import type { RecordedOperation } from './operations';
 import type { ChainLink } from '../history/chain';
-import { CURRENT_EVALUATOR_VERSION } from '../history/history';
+import type { Player } from '../identifiers';
+import { CURRENT_EVALUATOR_VERSION, isEvaluatorAtLeast } from '../history/history';
+import { listCopyAlternatives } from '../state/copyAlternatives';
 
 const handChoiceRuleVersion = 4;
 
@@ -39,53 +41,73 @@ function permitsMove(reason: MoveReason, from: Location, to: Location, cause?: M
 
 /** 手札コストや素材の条件が不明でも、使用しないと決めた個体は選べない。 */
 export function checkReservedCost(state: GameState, operation: RecordedOperation,
-  link?: ChainLink, evaluator?: string) {
+  link?: ChainLink, evaluator = CURRENT_EVALUATOR_VERSION,
+  actor = link?.actor ?? state.turnPlayer) {
+  const usesActorView = isEvaluatorAtLeast(evaluator, '7');
   if (operation.kind === 'summon') {
     for (const [index, { card }] of operation.materials.entries()) {
       const issue = checkReservedInstance(state, card.instanceId, ['materials', index, 'card'],
-        'reserved-summon-material');
+        'reserved-summon-material', usesActorView ? { actor, card } : undefined);
       if (issue) return issue;
     }
   }
   if (operation.kind === 'move' && operation.cause === 'cost'
-    && operation.card.location.zone === 'hand') {
-    return checkReservedInstance(state, operation.card.instanceId, ['card'], 'reserved-hand-cost');
+    && (operation.card.location.zone === 'hand' || usesActorView)) {
+    return checkReservedInstance(state, operation.card.instanceId, ['card'], 'reserved-hand-cost',
+      usesActorView ? { actor, card: operation.card } : undefined);
+  }
+  if (usesActorView && (operation.kind === 'attach' || (operation.kind === 'move'
+    && (operation.reason === 'material' || operation.cause === 'summonMaterial')))
+    && operation.card.location.zone !== 'hand') {
+    return checkReservedInstance(state, operation.card.instanceId, ['card'],
+      'reserved-summon-material', { actor, card: operation.card });
   }
   if (operation.kind === 'summon' || operation.kind === 'attach'
     || (operation.kind === 'move' && (operation.reason === 'place'
       || operation.reason === 'material' || operation.cause === 'summonMaterial'))) {
     const effectLink = operation.kind === 'move' && operation.cause === 'effect' ? link : undefined;
-    return checkReservedHandChoice(state, operation.card, evaluator, ['card'], effectLink);
+    return checkReservedHandChoice(state, operation.card, evaluator, ['card'], effectLink, actor);
   }
 }
 
 /** 初手で使わないと決めた手札でも、相手の効果で動くことはある。 */
 export function checkReservedHandChoice(state: GameState, card: LocatedCard,
   evaluator = CURRENT_EVALUATOR_VERSION, path: readonly (string | number)[],
-  effectLink?: ChainLink) {
+  effectLink?: ChainLink, actor = effectLink?.actor ?? state.turnPlayer) {
   if (Number(evaluator) >= handChoiceRuleVersion && card.location.zone === 'hand') {
     if (effectLink) {
       const owner = state.cards.find(entry => entry.instanceId === card.instanceId)?.owner;
       if (owner && owner !== effectLink.actor) return;
     }
-    return checkReservedInstance(state, card.instanceId, path, 'reserved-hand-choice');
+    return checkReservedInstance(state, card.instanceId, path, 'reserved-hand-choice',
+      isEvaluatorAtLeast(evaluator, '7') ? { actor, card } : undefined);
   }
 }
 
 /** コストや召喚素材の移動前に、元の個体が初手で予約されていないか調べる。 */
 export function checkOpeningReservations(state: GameState,
-  operations: readonly RecordedOperation[], link?: ChainLink, evaluator?: string) {
+  operations: readonly RecordedOperation[], link?: ChainLink, evaluator?: string, actor?: Player) {
   for (const [index, operation] of operations.entries()) {
-    const issue = checkReservedCost(state, operation, link, evaluator);
+    const issue = checkReservedCost(state, operation, link, evaluator, actor);
     if (issue) return { ...issue, diagnostic: { ...issue.diagnostic,
       path: [index, ...issue.diagnostic.path] } };
   }
 }
 
-/** 抽選後の枠でも、元の個体がすべて予約済みなら使用できない。 */
+/** 選ぶ側が予約済みの個体と区別できない札は使用できない。 */
 export function checkReservedInstance(state: GameState, id: LocatedCard['instanceId'],
   path: readonly (string | number)[],
-  code: 'reserved-hand-cost' | 'reserved-summon-material' | 'reserved-hand-choice') {
+  code: 'reserved-hand-cost' | 'reserved-summon-material' | 'reserved-hand-choice',
+  selection?: { actor: Player; card: LocatedCard }) {
+  if (!state.reserved.length) return;
+  if (selection) {
+    const alternatives = listCopyAlternatives(state, selection.actor, selection.card,
+      new Set(state.reserved));
+    if (alternatives.some(({ aliases }) => state.reserved.some(id => aliases.has(id)))) {
+      return failOperation(code, id, path);
+    }
+    return;
+  }
   const candidates = state.cards.find(card => card.instanceId === id)?.possibleInstances?.actual;
   if (state.reserved.includes(id) || (candidates?.length
     && candidates.every(candidate => state.reserved.includes(candidate)))) {

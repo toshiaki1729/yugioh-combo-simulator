@@ -13,6 +13,7 @@ import { checkReservedInstance } from './moveRules';
 import { checkRestrictions } from './restrictions';
 import type { Player } from '../identifiers';
 import { relocateCard } from './relocateCard';
+import { isEvaluatorAtLeast } from '../history/history';
 
 type Summon = Extract<RecordedOperation, { kind: 'summon' }>;
 const minimumSynchroMaterials = 2;
@@ -125,7 +126,8 @@ export function applySummon(state: GameState, operation: Summon, catalog: Catalo
   for (const [index, material] of materials.entries()) {
     const path = ['materials', index];
     const reserved = checkReservedInstance(state, material.card.instanceId, [...path, 'card'],
-      'reserved-summon-material');
+      'reserved-summon-material', isEvaluatorAtLeast(evaluator, '7')
+        ? { actor, card: material.card } : undefined);
     if (reserved) return reserved;
     if (used.has(material.card.instanceId)) {
       return failOperation('summon-material-invalid', material.card.instanceId, path);

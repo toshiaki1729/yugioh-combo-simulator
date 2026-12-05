@@ -5,11 +5,12 @@ import { matchesRecord } from '../decoding/recordEquality';
 import type { GameState, IdentityLayout } from '../state/gameState';
 import type { LocatedCard } from '../state/cards';
 import { nameSelectedSlot } from '../operations/deckOrder';
-import { getLayouts, projectCards, projectOrders } from '../state/identityLayouts';
+import { getLayouts, getRuleLayouts, projectCards, projectOrders } from '../state/identityLayouts';
 import { getCandidates, pruneCandidates } from '../state/instanceAssignments';
 import { projectCandidates } from '../state/layoutBounds';
 import { collectReferencedInstances } from '../state/deckCopyExchange';
 import { couldSelectSameCard } from '../state/confirmDeckSelection';
+import { getReferencedSlot } from '../state/copyAlternatives';
 import { checkRestrictions, getActiveRestrictions } from '../operations/restrictions';
 import { CURRENT_EVALUATOR_VERSION, type ClauseOutcome } from './history';
 import { failResponse } from './responseMessages';
@@ -80,8 +81,7 @@ function* locateOriginals(layout: IdentityLayout, id: InstanceId, direct: number
 function* listHandOriginalBoards(state: GameState, actor: Player, card: LocatedCard,
   isOriginal: boolean) {
   const direct = state.cards.findIndex(row => row.instanceId === card.instanceId);
-  if (state.limitedViews?.includes(actor)) return;
-  for (const layout of getLayouts(state, actor)) {
+  for (const layout of getRuleLayouts(state, actor)) {
     const assignments = locateOriginals(layout, card.instanceId, direct, isOriginal);
     for (const { slot, original } of assignments) {
       const domains = pruneCandidates(layout.domains.map((ids, i) =>
@@ -89,6 +89,7 @@ function* listHandOriginalBoards(state: GameState, actor: Player, card: LocatedC
       if (!domains) continue;
       const layouts = [{ ...layout, domains }];
       const board = { ...state, players: { ...state.players }, limitedViews: undefined,
+        ruleLayouts: undefined,
         layouts: { actual: layouts, self: layouts, opponent: layouts } };
       projectCards(board, { actual: domains, self: domains, opponent: domains });
       if (slot !== direct) nameSelectedSlot(board, slot, card.instanceId, [slot, direct]);
@@ -168,33 +169,53 @@ export function hasKnownCompactedBindings(state: GameState, actor: Player, sourc
   });
 }
 
-/** 支払い前の知識を保ち、選んだ手札の名前ごとに成り立つ盤面を試算する。 */
-export function* listPaymentIdentityBoards(state: GameState, player: Player, payment: InstanceId) {
-  const layouts = getLayouts(state, player);
+/** 支払いがすべて同じ配置にある状態で、各支払いの名前を確かめる。 */
+export function* listPaymentIdentityBoards(state: GameState, player: Player,
+  payments: readonly LocatedCard[]) {
+  const layouts = getRuleLayouts(state, player);
+  if (!layouts.length) return;
+  const sources = new Map((state.identitySources ?? state.cards)
+    .map(card => [card.instanceId, card.identity]));
   const known = projectCandidates(layouts);
-  const sources = new Map(state.identitySources?.map(card => [card.instanceId, card.identity]));
-  const direct = state.cards.findIndex(card => card.instanceId === payment);
   for (const layout of layouts) {
-    const bound = layout.bindings.findIndex(ids => ids.includes(payment));
-    const slot = bound >= 0 ? bound : direct;
+    for (const actual of splitPayments(layout, 0)) {
+      const board = { ...state, players: { ...state.players }, limitedViews: undefined,
+        ruleLayouts: undefined, layouts: { actual: [actual],
+          self: layouts, opponent: layouts } };
+      projectCards(board, { actual: actual.domains, self: known, opponent: known });
+      projectOrders(board, 'self');
+      projectOrders(board, 'opponent');
+      yield board;
+    }
+  }
+
+  function* splitPayments(layout: IdentityLayout, index: number):
+    Generator<IdentityLayout> {
+    const payment = payments[index];
+    if (!payment) {
+      yield layout;
+      return;
+    }
+    const { instanceId } = payment;
+    const direct = state.cards.findIndex(card => card.instanceId === instanceId);
+    const slot = getReferencedSlot(layout, instanceId, direct);
+    if (slot < 0) return;
+    // 試算の間だけ、記録した操作の ID で同じ枠を動かせるようにする。
+    const bindings = layout.bindings[slot].includes(instanceId) ? layout.bindings
+      : layout.bindings.map((row, i) =>
+      i === slot ? [...row, instanceId] : row);
     const groups = new Map<number | InstanceId, InstanceId[]>();
     for (const id of layout.domains[slot] ?? []) {
       const identity = sources.get(id);
       const key = identity?.kind === 'known' ? identity.konamiId : id;
-      const group = groups.get(key);
-      if (group) group.push(id);
-      else groups.set(key, [id]);
+      const group = groups.get(key) ?? [];
+      group.push(id);
+      groups.set(key, group);
     }
     for (const group of groups.size > 1 ? groups.values() : [undefined]) {
       const domains = group ? pruneCandidates(layout.domains.map((ids, i) =>
         i === slot ? group : ids)) : layout.domains;
-      if (!domains) continue;
-      const board = { ...state, players: { ...state.players },
-        layouts: { actual: [{ ...layout, domains }], self: layouts, opponent: layouts } };
-      projectCards(board, { actual: domains, self: known, opponent: known });
-      projectOrders(board, 'self');
-      projectOrders(board, 'opponent');
-      yield board;
+      if (domains) yield* splitPayments({ ...layout, domains, bindings }, index + 1);
     }
   }
 }

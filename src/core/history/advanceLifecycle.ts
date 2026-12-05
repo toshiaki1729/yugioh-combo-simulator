@@ -7,13 +7,14 @@ import type { ChainLink, ChainState, LinkResolution }
   from './chain';
 import type { Catalog } from '../catalog/definitions';
 import { checkResponseWindow, matchesWindow, matchesTrigger } from './checkResponseWindow';
-import { usesResponseRules } from './history';
+import { isEvaluatorAtLeast, usesResponseRules } from './history';
 import type { ExecutableNode, LifecyclePoint } from './history';
 import { failNode } from './historyMessages';
 import { confirmHandSource } from '../state/confirmDeckSelection';
 import { checkSource } from './checkSource';
-import { checkReservedHandChoice } from '../operations/moveRules';
+import { checkReservedHandChoice, checkReservedInstance } from '../operations/moveRules';
 import { hasValidLinkWindow } from './checkLinkWindow';
+import { checkActivationCopyFacts } from './activationCopyFacts';
 
 export { matchesWindow } from './checkResponseWindow';
 
@@ -25,13 +26,19 @@ function checkSources(state: GameState, node: LifecycleNode, link: ChainLink, ca
     const source = link[field];
     if (!source) continue;
     const path = ['lifecycle', 'link', field];
+    if (isEvaluatorAtLeast(node.versions.evaluator, '7') && source.location.zone !== 'hand') {
+      const reserved = checkReservedInstance(state, source.instanceId, path, 'reserved-hand-choice',
+        { actor: node.actor, card: source });
+      if (reserved) return { ...reserved, diagnostic: { ...reserved.diagnostic, nodeId: node.id } };
+    }
     if (source.location.zone === 'hand' && usesResponseRules(node.versions.evaluator)) {
       if (field === 'source' && source.location.player !== link.actor) {
         return failNode('source-mismatch', node.id, path, source.instanceId);
       }
       const named = (field === 'grantSource' || link.effect.domain !== 'granted')
         && Boolean(link.effect.konamiId);
-      const result = confirmHandSource(state, source, catalog, link.actor, named);
+      const result = confirmHandSource(state, source, catalog, link.actor, named,
+        node.versions.evaluator);
       if (!result.ok) {
         return { ...result, diagnostic: { ...result.diagnostic, nodeId: node.id, path } };
       }
@@ -63,8 +70,12 @@ function checkActivation(state: GameState, node: LifecycleNode,
     return failNode('trigger-order-invalid', node.id, ['lifecycle', 'link']);
   }
   const reserved = checkReservedHandChoice(state, link.source, node.versions.evaluator,
-    ['lifecycle', 'link', 'source']);
+    ['lifecycle', 'link', 'source'], undefined, node.actor);
   if (reserved) return { ...reserved, diagnostic: { ...reserved.diagnostic, nodeId: node.id } };
+  if (isEvaluatorAtLeast(node.versions.evaluator, '7')) {
+    const issue = checkActivationCopyFacts(state, link, catalog);
+    if (issue) return issue;
+  }
   const sourceIssue = checkSources(state, node, link, catalog);
   if (sourceIssue || !response) return sourceIssue;
   const issue = checkResponseWindow(state, response, node.actor, catalog, link.source,

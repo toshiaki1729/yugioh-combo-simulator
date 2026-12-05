@@ -203,7 +203,7 @@ it('distinguishes a possible Quick-Play hand permission from a proven timing ref
   expect(query(summoned, fieldOnly, 'opponent')).toMatchObject({ kind: 'cannot', code: 'response-source-invalid' });
 });
 
-it('reports an untried earlier choice when it could change the refusal of a later cost', () => {
+it('tries a different earlier choice when it supplies the later cost', () => {
   const { state } = summonStarter();
   const def = definition(99101, 'later', { clauses: [{ ...clauseBase, key: 'pick',
     choices: [{ kind: 'cards', key: 'payment', minimum: 1, maximum: 1,
@@ -212,7 +212,10 @@ it('reports an untried earlier choice when it could change the refusal of a late
       action: { kind: 'move', selector: inHand, reason: 'discard', cause: 'cost', to: 'graveyard' } }] });
   const { catalog, query } = setup(def);
   expect(queryResponseEligibility(state, state.window!, def, catalog, { player: 'self' }))
-    .toMatchObject({ kind: 'undecidable', missingFacts: [{ code: 'activation-cost-unverified', detail: 'payment' }] });
+    .toMatchObject({ kind: 'can', facts: { clauses: [
+      { choices: [{ cards: ['instance:response-query'] }] },
+      { operations: [{ card: { instanceId: 'instance:response-query' } }] },
+    ] } });
   expect(query(state).kind).toBe('can');
 });
 
@@ -355,14 +358,14 @@ it('keeps definite window, activation, and payment refusals next to an unrelated
   }
 });
 
-it('retains an empty card selection as a binding when a later clause fails', () => {
+it('reports a missing mandatory target despite an earlier empty selection', () => {
   const { state } = summonStarter();
   const def = definition(99101, 'empty', { clauses: [{ ...clauseBase, key: 'pick',
     choices: [{ kind: 'cards', key: 'payment', minimum: 0, maximum: 1,
       selector: { side: 'actor', zones: ['monster'] } }], action: { kind: 'choose' } },
     { ...clauseBase, key: 'target', action: { kind: 'choose' }, choices: [{
       kind: 'targets', key: 'monster', selector: { side: 'actor', zones: ['monster'] }, minimum: 1, maximum: 1 }] }] });
-  expect(setup(def).query(state)).toMatchObject({ kind: 'undecidable', missingFacts: [{ detail: 'payment' }] });
+  expect(setup(def).query(state)).toMatchObject({ kind: 'cannot', code: 'activation-target-missing' });
 });
 
 it('uses the same target test for existence and the actual choice, retaining undecidable choices', () => {
@@ -384,7 +387,7 @@ it('uses the same target test for existence and the actual choice, retaining und
   };
   const empty = { ...board, cards: board.cards.map(row => row.location.zone === 'monster'
     ? { ...row, location: { zone: 'graveyard' as const, player: 'self' as const } } : row) };
-  expect(query(empty)).toMatchObject({ kind: 'undecidable', missingFacts: [{ detail: 'pick' }] });
+  expect(query(empty)).toMatchObject({ kind: 'cannot', code: 'activation-target-missing' });
   expect(query(board)).toMatchObject({ kind: 'undecidable', code: 'selector-fact-unknown' });
   expect(queryResponseEligibility(board, board.window!, def, known, opponent).kind).toBe('can');
   expect(applyNode(board, makeTarget(board.cards[0].instanceId), known)).toMatchObject({ ok: true, judgment: { status: '合法' } });

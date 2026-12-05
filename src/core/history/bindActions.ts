@@ -184,12 +184,13 @@ export function matchesRecordedAction(action: ClauseAction, operation: Operation
 /** 操作の直前の盤面で、処理する個体と発動元を照合する。 */
 export function checkActionSelector(state: GameState, action: ClauseAction, operation: Operation,
   catalog: Catalog, actor: Player, link?: ChainLink, declaredName?: number,
-  triggerSource?: LocatedCard | null, useDeckKnowledge = false) {
+  triggerSource?: LocatedCard | null, useDeckKnowledge = false, evaluator?: string) {
   const id = getOperationSubject(operation);
   if (id && 'selector' in action) {
     const origin = 'card' in operation ? operation.card : undefined;
     const failure = checkSelectedCard(state, action.selector, id, catalog, actor, link?.source,
-      origin, declaredName, triggerSource, useDeckKnowledge && operation.kind !== 'reveal');
+      origin, declaredName, triggerSource, useDeckKnowledge && operation.kind !== 'reveal',
+      operation.kind === 'reveal' ? undefined : evaluator);
     if (failure) {
       let field = 'card';
       if (operation.kind === 'detach') field = 'material';

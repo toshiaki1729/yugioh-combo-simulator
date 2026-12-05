@@ -23,6 +23,7 @@ import { applySummon } from './applySummon';
 import { failOperation, type OperationFailure } from './operationMessages';
 import type { RecordedOperation } from './operations';
 import { checkMaterialHost, hasMaterialHost, relocateCard } from './relocateCard';
+import { observeOrdinarySet } from './setKnowledge';
 
 type OperationFrame = Omit<OperationContext, 'catalog'> & {
   grantsSetTurnActivation?: boolean; confirmedViewer?: Player };
@@ -115,7 +116,9 @@ function reduceOperation(state: GameState, operation: RecordedOperation, catalog
     case 'move': return relocateCard(state, operation.card, operation.to, operation.reason, catalog,
       { ...operation, link, actor: actor ?? state.turnPlayer, evaluator,
         grantsSetTurnActivation: context?.grantsSetTurnActivation,
-        confirmedViewer: context?.confirmedViewer });
+        confirmedViewer: context?.confirmedViewer })
+      ?? observeOrdinarySet(state, operation, catalog, actor ?? state.turnPlayer, evaluator,
+        context?.phase);
     case 'summon': return applySummon(state, operation, catalog, evaluator, link, actor);
     case 'attach':
       return applyAttach(state, operation, catalog, actor ?? state.turnPlayer, evaluator);

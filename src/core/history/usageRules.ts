@@ -10,6 +10,7 @@ import type { UsageCommitment, UsageSubject, UsageTransition } from '../operatio
 import type { ChainLink, LinkResolution } from './chain';
 import type { ExecutableNode } from './history';
 import { failNode } from './historyMessages';
+import { checkCopyUsage } from './copyUsage';
 
 function getSubject(state: GameState, node: Pick<ExecutableNode, 'actor'>,
   policy: Pick<UsagePolicy, 'key' | 'scope' | 'groupKey'>, effect: EffectReference,
@@ -213,8 +214,9 @@ export function applyUsageRules(state: GameState, node: ExecutableNode, catalog:
       if (invalid) return failNode('usage-transition-invalid', node.id, [...at, invalid.index]);
       records.forEach(use => used.add(use.index));
       if (!expected.length) continue;
-      const failure = updateUsage(state, expected[0].subject, commitment, policy,
-        expected.map(record => record.transition), node);
+      const failure = checkCopyUsage(state, node, source, policy)
+        ?? updateUsage(state, expected[0].subject, commitment, policy,
+          expected.map(record => record.transition), node);
       if (failure) return failure;
     }
   }

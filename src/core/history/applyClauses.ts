@@ -92,11 +92,13 @@ function applyClauseOperations(state: GameState, node: ExecutableNode, index: nu
       if (!confirmed.ok) return locateFailure(confirmed, node, clause, path);
       Object.assign(state, confirmed.value);
     }
-    const reserved = checkReservedCost(state, operation, binding.link, node.versions.evaluator);
+    const reserved = checkReservedCost(state, operation, binding.link, node.versions.evaluator,
+      node.actor);
     if (reserved) return locateFailure(reserved, node, clause, path);
     if (entry?.capability === 'supported' && !cleanup.has(operation)) {
       const issue = checkActionSelector(state, entry.action, operation, catalog, node.actor, link,
-        declaredName, triggerSource, usesResponseRules(node.versions.evaluator));
+        declaredName, triggerSource, usesResponseRules(node.versions.evaluator),
+        node.versions.evaluator);
       if (issue) return locateFailure(issue, node, clause, path);
     }
     const mismatch = checkRestrictionSource(state, operation, clause, link, node, path);
@@ -135,7 +137,7 @@ function prepareClauses(state: GameState, node: ExecutableNode, catalog: Catalog
       ?? bindOutcome(node, index, binding, definition, entry, cleanup, resolution);
     if (failure) return failure;
     const reserved = checkOpeningReservations(state, clause.operations, binding.link,
-      node.versions.evaluator);
+      node.versions.evaluator, node.actor);
     if (reserved) return locateFailure(reserved, node, clause, ['clauses', index, 'operations']);
     const group = definition && binding.groups.get(definition);
     const activation = group?.activation;

@@ -14,6 +14,7 @@ import { checkMoveRules } from './moveRules';
 import { findPendingDisposal } from './negatedCardActivation';
 import { checkRestrictions } from './restrictions';
 import { failOperation, failPlacement } from './operationMessages';
+import { isEvaluatorAtLeast } from '../history/history';
 
 type StateCard = GameState['cards'][number];
 type Move = Extract<RecordedOperation, { kind: 'move' }>;
@@ -161,16 +162,16 @@ export function relocateCard(
   options: MoveOptions & { incomingHost?: FieldOccurrence;
     link?: ChainLink; actor: Player; evaluator: string },
 ) {
-  const isPrivate = to.zone === 'hand' || to.zone === 'deck'
-    || ('face' in to && to.face === 'down');
+  const isHidden = to.zone === 'hand' || to.zone === 'deck' || ('face' in to && to.face === 'down');
   const holder = isField(to) ? to.controller : 'player' in to && to.player;
-  const viewers: Player[] = isPrivate ? [] : ['self', 'opponent'];
-  if (isPrivate && holder) viewers.push(holder);
+  const viewers: Player[] = isHidden ? [] : ['self', 'opponent'];
+  if (isHidden && holder) viewers.push(holder);
   if (options.confirmedViewer && !viewers.includes(options.confirmedViewer)) {
     viewers.push(options.confirmedViewer);
   }
-  const selection = reason !== 'summon' && !options.isDeckTop
-    && selectLocatedInstance(state, source, viewers);
+  const selection = checkCostBeforeReveal(state, source, catalog, options)
+    ?? (reason !== 'summon' && !options.isDeckTop
+      && selectLocatedInstance(state, source, viewers));
   if (selection) return selection;
   const card = state.cards.find(entry => entry.instanceId === source.instanceId);
   if (!card || !matchesLocation(card.location, source.location)) {
@@ -212,4 +213,13 @@ export function relocateCard(
     if (failure) return failure;
   }
   return commitLocation(state, card, to, options);
+}
+
+function checkCostBeforeReveal(state: GameState, source: LocatedCard, catalog: Catalog,
+  options: MoveOptions & { actor: Player; evaluator: string }) {
+  if (isEvaluatorAtLeast(options.evaluator, '7') && options.cause === 'cost'
+    && state.cards.some(card => card.instanceId === source.instanceId
+      && matchesLocation(card.location, source.location))) {
+    return checkRestrictions(state, catalog, options.actor, source, 'move', options.evaluator);
+  }
 }

@@ -4,6 +4,7 @@ import type { Selector } from '../catalog/definitions';
 import type { Location } from '../state/cards';
 import type { LinkResolution } from './chain';
 import type { OperationFailure } from '../operations/operationMessages';
+import { responseMessages } from './responseMessages';
 
 const zones: Record<Location['zone'], string> = {
   hand: '手札', deck: 'デッキ', extra: 'エクストラデッキ', side: 'サイドデッキ',
@@ -66,6 +67,7 @@ const messages = {
   'turn-end-invalid': () => 'この手順でターンを終了できません。手番と未処理の応答を確認してください。',
   'usage-transition-invalid': () => 'この手順で使用回数を変更できません。使った効果と、回数を数えるタイミングを確認してください。',
   'usage-limit-reached': () => 'この効果は使用回数の上限に達しています。',
+  'response-originals-refused': () => responseMessages['response-originals-refused'],
   'definition-pin-mismatch': () => 'この効果の定義の版が、この手順に記録した版と一致しません。',
   'procedure-not-evaluated': () => 'この手順で召喚の条件を満たすかどうかは、自動で判定していません。',
   'binding-complete': () => 'この手順の選択と処理が効果の定義に合っています。',
@@ -137,7 +139,8 @@ export function failNode(
     || code === 'trap-hand-method-unknown'
     || code === 'set-turn-unknown' || code === 'permission-zone-unknown') status = '情報不足';
   if (code === 'effect-timing-invalid' || code === 'target-occurrence-mismatch'
-    || code === 'usage-limit-reached' || code === 'declaration-repeated'
+     || code === 'usage-limit-reached' || code === 'response-originals-refused'
+      || code === 'declaration-repeated'
     || code === 'permission-condition-unmet' || code === 'set-turn-invalid'
     || code === 'response-source-invalid' || code === 'hand-activation-placement'
     || code === 'trap-hand-method-excluded') {

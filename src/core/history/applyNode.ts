@@ -3,7 +3,7 @@ import type { Diagnostic, Judgment } from '../judgment/judgment';
 import { failOperation, type OperationFailure } from '../operations/operationMessages';
 import type { GameState } from '../state/gameState';
 import type { CardNameResolver } from './activationConditions';
-import { CURRENT_EVALUATOR_VERSION } from './history';
+import { CURRENT_EVALUATOR_VERSION, isEvaluatorAtLeast } from './history';
 import type { LinkResolution } from './chain';
 import type { ClauseOutcome, ExecutableNode } from './history';
 import { advanceLifecycle } from './advanceLifecycle';
@@ -16,6 +16,7 @@ import { describeNegation, failNode } from './historyMessages';
 import { nameDiagnosticCard } from '../judgment/nameDiagnosticCard';
 import { checkRecordedHandPlacement } from './handActivationPlacement';
 import { hasUnverifiedResolution } from './trapHandMethod';
+import { checkHiddenPaymentBinding } from './hiddenPaymentBinding';
 
 /** 当時の判定に上書きせず、解決結果と再判定を呼び出し元へ返す。 */
 type AppliedNode = {
@@ -109,7 +110,17 @@ export function evaluateNode(state: GameState, node: ExecutableNode, catalog: Ca
   if (intent !== 'replay') {
     node = { ...node, versions: { ...node.versions, evaluator: CURRENT_EVALUATOR_VERSION } };
   }
-  const result = reduceNode(state, node, catalog, intent, shared, getName, observe);
+  let originRefused = false;
+  const recorded = reduceNode(state, node, catalog, intent, shared, getName,
+    observe && ((...choice) => {
+      const issue = observe(...choice);
+      originRefused = issue !== undefined;
+      return issue;
+    }));
+  const unknown = !originRefused && isEvaluatorAtLeast(node.versions.evaluator, '7')
+    ? checkHiddenPaymentBinding(state, node, catalog, recorded,
+      board => reduceNode(board, node, catalog, intent, shared, getName)) : undefined;
+  const result = unknown ?? recorded;
   if (result.ok) {
     if (!result.judgment) return result;
     const finding = nameDiagnosticCard(result.judgment.finding, result.value, catalog, getName);

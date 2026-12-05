@@ -70,7 +70,7 @@ it('queries both revisions at every frozen zoodiac baseline window', () => {
 });
 
 it('queries the empty monster zone after the zoodiac Ogre branch', () => {
-  expect(queryWindows(zoodiac.archive, 'branch:ogre')).toContain('window:after-send-after-ogre N?N NNN');
+  expect(queryWindows(zoodiac.archive, 'branch:ogre')).toContain('window:after-send-after-ogre NNN NNN');
 });
 
 it('keeps missing link semantics and hidden target types undecidable at the Medius fork', () => {

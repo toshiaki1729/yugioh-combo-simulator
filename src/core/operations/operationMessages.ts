@@ -9,6 +9,8 @@ const facts: Record<string, string> = {
   zone: 'カードの所在',
   handActivationSource: '手札を離れたカードと発動したカードが同じ 1 枚かどうか',
   side: 'どちらのプレイヤーの側にあるか', face: '表側か裏側か', konamiIds: 'カード名',
+  copyUsage: '選んだ個体の使用回数', copyRestriction: '選んだ個体に適用される制約',
+  conditionCards: '発動条件に関わるカードの組み合わせ',
   kinds: 'カードの種類', monsterTypes: 'モンスターの種類', hasCompleteMonsterTypes: 'モンスターの種類',
   archetypes: '属するテーマ', race: '種族', attribute: '属性', level: 'レベル', rank: 'ランク',
   linkArrows: 'リンクマーカー', effectSource: '効果の発動元', triggerSource: '誘発のきっかけになったカード',

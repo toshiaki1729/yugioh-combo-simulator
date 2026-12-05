@@ -12,10 +12,11 @@ import type { ClauseOutcome } from './history';
 
 /** 抽選結果と公開は観測。移動・召喚・素材には、その操作の直前で選択の裏付けが要る。 */
 export function confirmOperationOperands(state: GameState, operation: RecordedOperation,
-  catalog: Catalog, actor: Player) {
+  catalog: Catalog, actor: Player, evaluator?: string) {
   const cards = operation.kind === 'reveal' ? [] : getLocatedOperands(operation);
   const origins = cards.map(card => getHiddenOrigin(card.location));
-  return confirmHiddenSelection(state, origins, cards.map(card => card.instanceId), catalog, actor);
+  return confirmHiddenSelection(state, origins, cards.map(card => card.instanceId), catalog, actor,
+    evaluator);
 }
 
 /** 移動後の操作が指す所在を、節の冒頭で選んだ時点の所在として使わない。 */
@@ -63,7 +64,7 @@ function checkNonDeckOrigin(state: GameState, id: InstanceId, actor: Player,
   if (inDeck.length === slots.length) return failOperation('instance-not-in-origin', id);
   if (!inDeck.length) return;
   if (hand && catalog && confirmHiddenSelection(state, [{ zone: 'hand', player: hand }], [id],
-    catalog, actor).ok) return;
+    catalog, actor, '6').ok) return;
   return failOperation('deck-choice-origin-unknown', id);
 }
 

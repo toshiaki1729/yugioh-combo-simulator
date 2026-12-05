@@ -4,16 +4,39 @@ import ledger from './ledger.json';
 import auditedDigests from './verdictProducerDigests.json';
 import retired from './verdictRetiredIds.json';
 import passThrough from './verdictPassThrough.json';
+import reconciliation from './verdictT74Reconciliation.json';
 import { readVerdictProducers, reconcileVerdictProducers } from './verdictProducerInventory';
 
-const active = ledger.rows.filter(row => row.kind === 'verdict');
-const excluded = passThrough.groups.flatMap(group => group.ids);
+const superseded = new Set(reconciliation.supersededRows);
+const active = ledger.rows.filter(row => row.kind === 'verdict' && !superseded.has(row.id));
+const excluded = passThrough.groups.flatMap(group => group.ids).filter(id => !superseded.has(id));
 const ids = new Set([...active.map(row => row.id), ...excluded]);
 vi.setConfig({ testTimeout: 90_000 });
 
 it('reconciles the verdict inventory with the current sources and ledger', () => {
   const sites = readVerdictProducers();
   expect(reconcileVerdictProducers(sites, ids, auditedDigests)).toEqual([]);
+  const replacements = Object.entries(reconciliation.replacements);
+  const retirements = Object.entries(reconciliation.retirements);
+  expect([...replacements.map(([id]) => id), ...retirements.map(([id]) => id)].sort())
+    .toEqual([...superseded].sort());
+  expect(superseded.size).toBe(reconciliation.supersededRows.length);
+  const historicalIds = new Set([
+    ...ledger.rows.filter(row => row.kind === 'verdict').map(row => row.id),
+    ...passThrough.groups.flatMap(group => group.ids),
+  ]);
+  for (const id of superseded) {
+    expect(historicalIds.has(id), id).toBe(true);
+    expect(sites.has(id), id).toBe(false);
+  }
+  for (const [id, successor] of replacements) {
+    expect(sites.has(successor) && ids.has(successor), id).toBe(true);
+  }
+  for (const [id, { file, anchor, reason }] of retirements) {
+    expect(reason.trim(), id).not.toBe('');
+    expect(anchor.trim(), id).not.toBe('');
+    expect(readFileSync(file, 'utf8'), id).toContain(anchor);
+  }
   expect(new Set(retired.ids).size).toBe(retired.ids.length);
   expect(retired.ids.filter(id => ids.has(id))).toEqual([]);
   expect(new Set(excluded).size).toBe(excluded.length);
@@ -39,14 +62,14 @@ it('matches the wrapper definitions and call counts from the independent source 
   const sites = [...readVerdictProducers().values()];
   // 呼び出し数は rg とソースの目視確認から写しています。
   const calls = {
-    checkReservedInstance: { applySummon: 1, moveRules: 3, responseSelection: 1,
+    checkReservedInstance: { advanceLifecycle: 1, applySummon: 1, moveRules: 4, responseSelection: 1,
       board: 1, choiceDraft: 1, draftQuestions: 1, groupDeckCandidates: 1,
       procedureChoices: 2, procedureDraft: 2, routeArchive: 1, triggerDraft: 1 },
     failRoute: { archiveSharedLandings: 1, checkArchiveIndex: 1, createRouteArchive: 8,
       rejudgeBranch: 1, checkChoiceBindings: 3, readBranchPath: 4, recheckRevision: 1,
       replayBranch: 4, revisionPlan: 3, revisionScope: 1 },
     failResponse: { queryResponseEligibility: 1, responseBoard: 2, responseClauses: 11,
-      responseKnowledge: 1, responseSelection: 3, responseTrials: 4 },
+      responseKnowledge: 1, responseSelection: 3, responseTargets: 1, responseTrials: 4 },
   };
   for (const [name, expected] of Object.entries(calls)) {
     const counts = new Map<string, number>();
@@ -56,13 +79,13 @@ it('matches the wrapper definitions and call counts from the independent source 
     }
     expect(Object.fromEntries(counts)).toEqual(expected);
   }
-  for (const [file, owner, name] of [
-    ['src/core/operations/moveRules.ts', 'checkReservedInstance', 'failOperation'],
-    ['src/core/route/routeMessages.ts', 'failRoute', 'object'],
-    ['src/core/history/responseMessages.ts', 'failResponse', 'object'],
-  ]) {
+  for (const [file, owner, name, count] of [
+    ['src/core/operations/moveRules.ts', 'checkReservedInstance', 'failOperation', 2],
+    ['src/core/route/routeMessages.ts', 'failRoute', 'object', 1],
+    ['src/core/history/responseMessages.ts', 'failResponse', 'object', 1],
+  ] as const) {
     expect(sites.filter(site => site.file === file && site.owner === owner && site.name === name))
-      .toHaveLength(1);
+      .toHaveLength(count);
   }
 });
 
@@ -83,7 +106,7 @@ it('matches condition results and response message keys from the independent sou
     ['checkMonsterSourceFace', "'activation-source-face-down'"],
     ['evaluateDeck', 'activation-not-evaluated'], ['evaluateDeck', "'hidden'"],
     ['evaluateDeck', "'fact'"], ['evaluateDeck', 'disproved'],
-    ['evaluate', 'disproved'], ['evaluate', 'activation-not-evaluated'],
+    ['evaluate', "'fact'"], ['evaluate', 'disproved'], ['evaluate', 'activation-not-evaluated'],
     ['evaluate', "'battle-step-unknown'"], ['evaluate', 'activation-not-evaluated'],
     ['evaluatePresence', "'fact'"], ['evaluatePresence', 'disproved'],
     ['evaluatePresence', "'fact'"], ['evaluatePresence', "'hidden'"],
@@ -232,7 +255,8 @@ it('reports the inverted predecessor guard without renaming the reservation prod
   const changed = source.replaceAll('\r\n', '\n').replace(original, 'if (!effectLink) {\n      const owner');
   expect(changed).toContain('if (!effectLink) {\n      const owner');
   const sites = readVerdictProducers(new Map([[file, changed]]));
-  expect(sites.get('V83.moveRules.checkReservedHandChoice.checkReservedInstance.S8120dca6a7a0052d'))
+  expect(sites.get(reconciliation.replacements[
+    'V83.moveRules.checkReservedHandChoice.checkReservedInstance.S8120dca6a7a0052d']))
     .toBeDefined();
   const errors = reconcileVerdictProducers(sites, ids, auditedDigests);
   expect(errors.filter(error => error.startsWith('changed-verdicts:'))).toEqual([`changed-verdicts: ${file}`]);

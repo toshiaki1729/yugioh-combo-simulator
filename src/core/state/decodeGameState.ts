@@ -59,6 +59,7 @@ const readState: Decoder<GameState> = object({
   cards: uniqueArray(stateCard, card => card.instanceId, ['instanceId']),
   layouts: optional(object({ actual: layouts, self: layouts, opponent: layouts })),
   limitedViews: optional(uniqueArray(literals('actual', 'self', 'opponent'), view => view)),
+  ruleLayouts: optional(object({ self: optional(layouts), opponent: optional(layouts) })),
   resultOwners: optional(uniqueArray(object({ resultId: instanceId, owner: player }),
     entry => entry.resultId, ['resultId'])),
   identitySources: optional(uniqueArray(decodeCardInstance,
@@ -126,6 +127,26 @@ function checkProjection(state: GameState, view: View, originals: ReadonlySet<st
   }
 }
 
+function checkRuleLayouts(state: GameState, originals: ReadonlySet<string>,
+  issued: ReadonlySet<string>, path: RecordPath) {
+  for (const player of ['self', 'opponent'] as const) {
+    const layouts = state.ruleLayouts?.[player];
+    if (!layouts) continue;
+    const at = [...path, 'ruleLayouts', player];
+    if (!state.limitedViews?.includes(player) || !layouts.length) {
+      return fail('invalid-identity-layout', at);
+    }
+    for (const [index, layout] of layouts.entries()) {
+      const invalid = checkLayout(state, layout, originals, issued, [...at, index]);
+      if (invalid) return invalid;
+      if (layout.domains.some((domain, slot) =>
+        domain.some(id => !getCandidates(state.cards[slot], player).includes(id)))) {
+        return fail('invalid-identity-layout', [...at, index, 'domains']);
+      }
+    }
+  }
+}
+
 /** 割り当てを読み戻す時点で、各候補が少なくとも一つの完全な割り当てに含まれるか確かめる。 */
 const decodeGameState: Decoder<GameState> = (input, path = []) => {
   const result = readState(input, path);
@@ -136,7 +157,7 @@ const decodeGameState: Decoder<GameState> = (input, path = []) => {
   if (future >= 0) return fail('future-set-turn', [...path, 'cards', future, 'setTurn']);
   if (!hasValidLinkWindow(state)) return fail('invalid-link-window', [...path, 'window']);
   const { layouts, cards, identitySources } = state;
-  if (!layouts && (state.limitedViews?.length || state.resultOwners?.length)) {
+  if (!layouts && (state.limitedViews?.length || state.resultOwners?.length || state.ruleLayouts)) {
     return fail('invalid-identity-layout', [...path, 'layouts']);
   }
   if (!layouts && !cards.some(card => card.possibleInstances)) return result;
@@ -145,6 +166,8 @@ const decodeGameState: Decoder<GameState> = (input, path = []) => {
     return fail('invalid-identity-layout', [...path, 'identitySources']);
   }
   const issued = new Set(layouts?.actual[0]?.bindings.flat());
+  const invalidRules = checkRuleLayouts(state, originals, issued, path);
+  if (invalidRules) return invalidRules;
   for (const view of ['actual', 'self', 'opponent'] as const) {
     const entries = layouts?.[view] ?? [];
     const limited = state.limitedViews?.includes(view);
@@ -171,6 +194,9 @@ const decodeGameState: Decoder<GameState> = (input, path = []) => {
       const compact = collectLayouts(state, view, entries, false, layout => [layout]);
       if (compact.limited && view === 'actual') retainResultOwners(state, entries);
       if (compact.limited) state.limitedViews = [...state.limitedViews ?? [], view];
+      if (compact.limited && view !== 'actual') {
+        state.ruleLayouts = { ...state.ruleLayouts, [view]: entries };
+      }
       layouts[view] = compact.limited && view !== 'actual' ? [] : compact.layouts;
     }
   }

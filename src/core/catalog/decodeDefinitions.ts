@@ -213,8 +213,8 @@ const effects = uniqueArray(decodeEffectDefinition, effectIdentity, ['effectKey'
 const card = object({
   konamiId: readPositive, name: readString, aliases: strings, attributes: decodeCardAttributes,
   isQuickPlaySpell: optional(readBoolean), isCounterTrap: optional(readBoolean),
-  revision: readString, effects, previousEffects: optional(effects),
-  evidenceIds: strings,
+  isFieldSpell: optional(readBoolean),
+  revision: readString, effects, previousEffects: optional(effects), evidenceIds: strings,
 });
 
 /** カードに収録された各効果の参照が、このカードを指すことを確かめる。 */

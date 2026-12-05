@@ -12,6 +12,19 @@ export function getKnownCardName(catalog: Catalog, konamiId: number, fallback?: 
 /** 手札やメインデッキに戻す場合も、裏側のエクストラデッキに戻る種類。 */
 export const extraDeckTypes = ['fusion', 'synchro', 'xyz', 'link'] as const;
 
+/** 分類が分かる魔法・罠の通常のセット先を返す。 */
+export function getKnownSpellTrapSetZone(identity: CardIdentity, catalog: Catalog) {
+  const definition = identity.kind === 'known'
+    ? catalog.cards.find(card => card.konamiId === identity.konamiId) : undefined;
+  if (definition?.isFieldSpell !== undefined) {
+    return definition.isFieldSpell ? 'fieldSpell' : 'spellTrap';
+  }
+  if (definition?.isQuickPlaySpell) return 'spellTrap';
+  const kinds = identity.kind === 'anonymous' ? identity.attributes.kinds
+    : definition?.attributes.kinds;
+  if (kinds?.length && kinds.every(kind => kind === 'trap')) return 'spellTrap';
+}
+
 /** 無名枠では、分かっている種類に含まれないだけでは否定できない。 */
 export function readCardProperties(identity: CardIdentity, catalog: Catalog) {
   let attributes: CardAttributes | undefined;

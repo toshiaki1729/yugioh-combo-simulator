@@ -141,7 +141,8 @@ export function applyRecordedDeckChoice(state: GameState, node: ExecutableNode, 
     registered = { ...choice, fromDeck: choice.cards.map((id, i) => assumed.has(id)
       ? null : getChoiceDeckPlayer(choice.fromDeck, i) ?? null) };
   }
-  const confirmed = confirmRecordedDeckChoices(state, [registered], catalog, node.actor);
+  const confirmed = confirmRecordedDeckChoices(state, [registered], catalog, node.actor,
+    node.versions.evaluator);
   if (!confirmed.ok) {
     return locateFailure(confirmed, node, clause, path);
   }
@@ -156,7 +157,8 @@ export function applyRecordedDeckChoice(state: GameState, node: ExecutableNode, 
     state = next;
   }
   if (premises.length) {
-    const selected = confirmRecordedDeckChoices(state, [choice], catalog, node.actor);
+    const selected = confirmRecordedDeckChoices(state, [choice], catalog, node.actor,
+      node.versions.evaluator);
     if (!selected.ok) return locateFailure(selected, node, clause, path);
     state = selected.value;
   }
@@ -183,6 +185,6 @@ export function prepareRecordedOperands(state: GameState, node: ExecutableNode, 
     premises.push(premise);
   }
   const result = confirmOperationOperands(state, node.clauses[index].operations[offset],
-    catalog, node.actor);
+    catalog, node.actor, node.versions.evaluator);
   return result.ok ? { ...result, premises } : result;
 }

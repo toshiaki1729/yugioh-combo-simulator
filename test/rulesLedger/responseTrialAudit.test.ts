@@ -1,6 +1,8 @@
 import { expect, it } from 'vitest';
 import { applyNode, applyOperations, getExpectedUsageTransitions, queryResponseEligibility, type Catalog, type Condition,
   type EffectDefinition, type GameState, type InstanceId, type LocatedCard, type Player } from '../../src/core';
+import { checkCopyUsage } from '../../src/core/history/copyUsage';
+import { checkRestrictions } from '../../src/core/operations/restrictions';
 import { commitMoveDraft, recordBookLanding, getBookRevision } from '../../src/moves';
 import { valueOf } from '../core/helpers/branchRoute';
 import { activation, clause as outcome } from '../core/helpers/historyNodes';
@@ -60,7 +62,7 @@ it('[V85.Query.HiddenTarget] requires a target the responder can distinguish and
   expect(draft.read).toMatchObject({ kind: 'complete' });
 });
 
-it('[V85.Query.SourceOriginals] [V85.Query.DifferentOriginalRefusals] checks the same announced activation on the possible originals of a drawn source', () => {
+it('[V85.Query.SourceOriginals] [V85.Query.DifferentOriginalRefusals] [V85.Query.SourceAliasCommit] checks the same announced activation on the possible originals of a drawn source [V83.activationCopyFacts.checkActivationCopyFacts.failNode.S6d6efa967f8638b8] [V83.activationCopyFacts.checkActivationCopyFacts.failNode.Sdd79ffe64d169ec5] [V83.activationCopyFacts.checkActivationCopyFacts.failUnknownFact.S6194cb6e1005c4fc] [V83.activationCopyFacts.checkActivationCopyFacts.failUnknownFact.Sbea5e61e6e355db8] [V83.copyUsage.checkCopyUsage.failNode.S7951bfa70d989238] [V83.copyUsage.checkCopyUsage.failUnknownFact.Sbe8acbf187feb616]', () => {
   const policy = { key: 'once-per-instance', scope: 'instance', period: 'turn', limit: 1,
     reserveAt: 'activation', consumeOn: 'use' } as const;
   const effect = definition([], { timing, konamiId: 90006, usage: [policy] });
@@ -84,27 +86,66 @@ it('[V85.Query.SourceOriginals] [V85.Query.DifferentOriginalRefusals] checks the
   } as const);
   const usedSecond = { turn: state.turn, consumed: 1, reservations: [],
     subject: { scope: 'instance', player: 'self', instanceId: second, policyKey: policy.key } } as const;
+  const usedFirst = { ...usedSecond, subject: { ...usedSecond.subject, instanceId: first } };
+  const checking = activation(state, 'copy-usage', source);
+  expect(checkCopyUsage({ ...state, usages: [usedSecond] }, checking, source, policy))
+    .toMatchObject({ status: '情報不足', diagnostic: { factKey: 'copyUsage' } });
+  expect(checkCopyUsage({ ...state, usages: [usedFirst, usedSecond] }, checking, source, policy))
+    .toMatchObject({ status: '条件を満たさない', diagnostic: { code: 'usage-limit-reached' } });
   function query(restricted: InstanceId[], usages: GameState['usages'] = []) {
     const board = { ...state, restrictions: restricted.map(isRestricted), usages };
     const snapshot = structuredClone(board);
     const answer = queryResponseEligibility(board, board.window!, reference(effect), catalog,
       { player: 'self', source });
+    if (restricted.length || usages.length) {
+      const isUniversal = restricted.length === 2 || usages.length === 2
+        || (restricted.includes(first) && usages.length);
+      const status = isUniversal ? '条件を満たさない' : '情報不足';
+      expect(direct(board, source, effect, catalog, 'self')).toMatchObject({ ok: false, status });
+      const session = { ...editor.session, state: board };
+      const draft = inspectAction(session, { kind: 'activation', source: source.instanceId });
+      expect(commitMoveDraft(session, draft.draft)).toMatchObject({
+        kind: 'refusal', diagnostic: { status },
+      });
+    }
     expect(board).toEqual(snapshot);
     return answer;
   }
   expect(query([])).toMatchObject({ kind: 'can', code: 'response-available', facts: { assumedInHand: false } });
   expect(direct(state, source, effect, catalog, 'self')).toMatchObject({ ok: true, judgment: { status: '合法' } });
   expect(query([first, second])).toMatchObject({ kind: 'cannot', code: 'restriction-violated', missingFacts: [] });
-  expect(query([first])).toMatchObject({ kind: 'undecidable', code: 'recorded-activation-unverified',
-    missingFacts: [{ code: 'recorded-activation-unverified', detail: source.instanceId }] });
-  expect(query([second])).toMatchObject({ kind: 'undecidable', code: 'recorded-activation-unverified',
-    missingFacts: [{ code: 'recorded-activation-unverified', detail: source.instanceId }] });
+  for (const original of [first, second]) {
+    expect(query([original])).toMatchObject({ kind: 'undecidable', code: 'selector-fact-unknown',
+      missingFacts: [{ code: 'selector-fact-unknown', factKey: 'copyRestriction',
+        detail: source.instanceId }] });
+  }
+  expect(query([], [usedSecond])).toMatchObject({ kind: 'undecidable', code: 'selector-fact-unknown',
+    missingFacts: [{ code: 'selector-fact-unknown', factKey: 'copyUsage' }] });
+  expect(query([], [usedFirst, usedSecond])).toMatchObject({
+    kind: 'cannot', code: 'usage-limit-reached', missingFacts: [],
+  });
+  const limitTwo = { ...effect, usage: [{ ...policy, limit: 2 }] };
+  const revised = withEffects(initial, limitTwo).catalog;
+  const once = { ...state, usages: [usedSecond] };
+  expect(queryResponseEligibility(once, once.window!, limitTwo, revised,
+    { player: 'self', source }).kind).toBe('can');
+  expect(direct({ ...once, restrictions: [isRestricted(first)] }, source, limitTwo, revised, 'self'))
+    .toMatchObject({ ok: false, status: '情報不足', diagnostic: { factKey: 'copyRestriction' } });
   expect(query([first], [usedSecond])).toMatchObject({
     kind: 'cannot', code: 'response-originals-refused', missingFacts: [],
   });
   const pinned = { ...state, restrictions: [isRestricted(source.instanceId)] };
   expect(direct(pinned, source, effect, catalog, 'self')).toMatchObject({
     ok: false, status: '条件を満たさない', diagnostic: { code: 'restriction-violated' },
+  });
+  const firstOnly = isRestricted(first);
+  const bound = { ...firstOnly, definition: { ...firstOnly.definition,
+    forbidden: { zones: ['hand'], side: 'actor' } as const,
+    exceptAny: [firstOnly.definition.forbidden] } };
+  const compacted = { ...state, layouts: { ...state.layouts!, self: [] },
+    limitedViews: ['self'] as const, restrictions: [bound, isRestricted(second)] };
+  expect(checkRestrictions(compacted, catalog, 'self', source, 'activate', '7')).toMatchObject({
+    status: '情報不足', diagnostic: { factKey: 'copyRestriction' },
   });
 });
 

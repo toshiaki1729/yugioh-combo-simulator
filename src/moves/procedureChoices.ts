@@ -1,5 +1,6 @@
 import {
   EXTRA_MONSTER_ZONE_COUNT, MAIN_MONSTER_ZONE_COUNT, SPELL_TRAP_ZONE_COUNT, readCardProperties,
+  getKnownSpellTrapSetZone,
   checkReservedInstance, sharesSlot, type FieldSlot, type GameState, type InstanceId, type Player,
 } from '../core';
 import type { RouteSession } from './routeSession';
@@ -54,6 +55,8 @@ export function getTributeCount(session: RouteSession, card: Card) {
 
 /** フィールド魔法のセット先はカードデータの分類で決まる。 */
 export function getSetZone(session: RouteSession, card: Card) {
+  const zone = getKnownSpellTrapSetZone(card.identity, session.catalog);
+  if (zone) return zone;
   const data = card.identity.kind === 'known' ? session.getCard(card.identity.konamiId) : undefined;
   return data?.kinds[0] === 'spell' && data.property === 'field' ? 'fieldSpell' : 'spellTrap';
 }

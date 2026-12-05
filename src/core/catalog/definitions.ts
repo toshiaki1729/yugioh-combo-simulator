@@ -16,6 +16,7 @@ export interface CardDefinition {
   name: string;
   aliases: readonly string[];
   isQuickPlaySpell?: boolean;
+  isFieldSpell?: boolean;
   isCounterTrap?: boolean;
   attributes: CardAttributes;
   revision: string;
