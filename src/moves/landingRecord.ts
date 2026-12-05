@@ -59,7 +59,8 @@ export function recordLandingFacts(goals: RouteGoals, landing: Landing, state: G
     && (card.identity.kind !== 'known'
       || (card.location.zone === 'banished' && card.location.player === null)));
   const knowledge = needsKnowledge
-    ? projectGoalKnowledge(state, opening, catalog, landing.viewer ?? 'self') : undefined;
+    ? projectGoalKnowledge(state, opening, catalog, landing.viewer ?? 'self',
+      path.at(-1)?.versions.evaluator) : undefined;
   const definition = readGoalRevision(goals);
   const effects = recordRemainingEffects(listLandingResources(landing), state, catalog, path);
   return { ...(knowledge && { knowledge }), effects,

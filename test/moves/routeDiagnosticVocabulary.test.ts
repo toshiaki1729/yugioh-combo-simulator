@@ -28,12 +28,14 @@ const historyCodes = [
   'history-card-missing', 'source-mismatch', 'premise-card-invalid', 'premise-unsupported',
   'clause-phase-invalid', 'clause-outcome-invalid', 'activation-not-evaluated', 'clause-applied',
   'link-activation-negated', 'link-effect-negated', 'instance-effects-negated',
+  'response-originals-refused',
 ] as const;
 const operationCodes = [
   'deck-selection-unknown', 'deck-choice-origin-unknown', 'hand-selection-unknown', 'hand-choice-origin-unknown',
   'field-entry-unsupported', 'field-entry-record-mismatch', 'field-entry-missing',
   'restriction-violated', 'restriction-record-invalid', 'selector-fact-unknown',
-  'selector-mismatch', 'reserved-summon-material', 'reserved-hand-cost', 'reserved-hand-choice',
+  'selector-mismatch', 'declaration-name-replaced', 'reserved-summon-material',
+  'reserved-hand-cost', 'reserved-hand-choice',
   'replacement-mismatch', 'replacement-not-evaluated', 'layout-history-unknown',
   'placement-selector-unknown', 'card-owner-unknown', 'pending-link-missing',
   'negated-card-disposal', 'negation-source-missing', 'deck-size-unknown', 'deck-count-invalid', 'shuffle-order-invalid',

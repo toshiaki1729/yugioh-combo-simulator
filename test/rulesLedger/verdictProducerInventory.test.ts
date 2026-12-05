@@ -5,9 +5,10 @@ import auditedDigests from './verdictProducerDigests.json';
 import retired from './verdictRetiredIds.json';
 import passThrough from './verdictPassThrough.json';
 import reconciliation from './verdictT74Reconciliation.json';
+import deckReconciliation from './verdictT88Reconciliation.json';
 import { readVerdictProducers, reconcileVerdictProducers } from './verdictProducerInventory';
 
-const superseded = new Set(reconciliation.supersededRows);
+const superseded = new Set([...reconciliation.supersededRows, ...deckReconciliation.supersededRows]);
 const active = ledger.rows.filter(row => row.kind === 'verdict' && !superseded.has(row.id));
 const excluded = passThrough.groups.flatMap(group => group.ids).filter(id => !superseded.has(id));
 const ids = new Set([...active.map(row => row.id), ...excluded]);
@@ -16,11 +17,11 @@ vi.setConfig({ testTimeout: 90_000 });
 it('reconciles the verdict inventory with the current sources and ledger', () => {
   const sites = readVerdictProducers();
   expect(reconcileVerdictProducers(sites, ids, auditedDigests)).toEqual([]);
-  const replacements = Object.entries(reconciliation.replacements);
+  const replacements = Object.entries({ ...reconciliation.replacements, ...deckReconciliation.replacements });
   const retirements = Object.entries(reconciliation.retirements);
   expect([...replacements.map(([id]) => id), ...retirements.map(([id]) => id)].sort())
     .toEqual([...superseded].sort());
-  expect(superseded.size).toBe(reconciliation.supersededRows.length);
+  expect(superseded.size).toBe(reconciliation.supersededRows.length + deckReconciliation.supersededRows.length);
   const historicalIds = new Set([
     ...ledger.rows.filter(row => row.kind === 'verdict').map(row => row.id),
     ...passThrough.groups.flatMap(group => group.ids),

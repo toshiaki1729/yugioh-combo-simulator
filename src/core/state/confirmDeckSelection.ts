@@ -121,7 +121,8 @@ function confirmCopy(state: GameState, { player, zone }: HiddenOrigin, id: Insta
     && catalog.cards.find(card => card.konamiId === identity.konamiId)?.name;
   if (!seen.some(i => slots.has(i))) {
     const presence = zone === 'deck' && seen.length && identity.kind === 'known'
-      && queryDeckPresence(state, identity.konamiId, catalog, player, viewer).presence;
+      && queryDeckPresence(state, identity.konamiId, catalog, player, viewer,
+        undefined, [], evaluator).presence;
     if (presence === 'absent' && identity.kind === 'known') {
       return failAbsentDeckCard(player, identity.konamiId, name || undefined);
     }
@@ -142,7 +143,7 @@ function confirmCopy(state: GameState, { player, zone }: HiddenOrigin, id: Insta
   if (canBeAbsent || copies.size < 2) {
     if (zone === 'deck' && identity.kind === 'known') {
       const presence = queryDeckPresence(state, identity.konamiId, catalog, player,
-        viewer, undefined, [...previous]);
+        viewer, undefined, [...previous], evaluator);
       if (presence.presence === 'undetermined') {
         return { ok: false, status: presence.status, diagnostic: presence.diagnostic };
       }

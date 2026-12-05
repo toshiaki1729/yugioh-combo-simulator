@@ -1,4 +1,5 @@
 import type { NegationPeriod, Phase } from '../catalog/definitions';
+import type { RulesContext } from '../catalog/evidence';
 import type { DeckRegistration } from '../deck/deck';
 import type { ChainState, OrderedTrigger, ResponseWindow } from '../history/chain';
 import type { ChainId, InstanceId, LinkId, NodeId, OccurrenceId, Player, WindowId }
@@ -29,6 +30,7 @@ export interface IdentityLayout {
 
 /** 盤面は両者の個体につき現在地を一つだけ持つ。履歴から導く値。 */
 export interface GameState {
+  rulesContext?: RulesContext;
   turn: number;
   turnPlayer: Player;
   phase: Phase;

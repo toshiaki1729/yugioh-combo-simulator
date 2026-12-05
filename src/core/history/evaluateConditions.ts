@@ -96,7 +96,7 @@ export function findHiddenZone(state: GameState, selector: Selector, actor: Play
 }
 
 function evaluateDeck(state: GameState, catalog: Catalog, actor: Player,
-  condition: PresenceCondition): Verdict {
+  condition: PresenceCondition, evaluator: string): Verdict {
   const { selector } = condition;
   if (selector.zones.length !== 1 || selector.side === 'either' || selector.konamiIds?.length !== 1
     || selector.relation || selector.face || selector.attributes || selector.excludedKonamiIds
@@ -108,7 +108,8 @@ function evaluateDeck(state: GameState, catalog: Catalog, actor: Player,
   }
   const other = actor === 'self' ? 'opponent' : 'self';
   const player = selector.side === 'actor' ? actor : other;
-  const result = queryDeckPresence(state, selector.konamiIds[0], catalog, player, actor);
+  const result = queryDeckPresence(state, selector.konamiIds[0], catalog, player, actor,
+    undefined, [], evaluator);
   if (result.presence === 'undetermined') {
     return { kind: 'undecidable', cause: 'fact', finding: result.diagnostic };
   }
@@ -185,7 +186,7 @@ export function evaluateConditions(state: GameState, catalog: Catalog,
   function evaluatePresence(condition: PresenceCondition, board: GameState): Verdict {
     const { selector } = condition;
     if (usesResponseRules(evaluator) && selector.zones.includes('deck')) {
-      return evaluateDeck(board, catalog, actor, condition);
+      return evaluateDeck(board, catalog, actor, condition, evaluator);
     }
     if (activation && selector.relation === 'declaredName'
       && activation.declaredName === undefined) {
@@ -193,7 +194,7 @@ export function evaluateConditions(state: GameState, catalog: Catalog,
       return { kind: 'undecidable', cause: 'fact', finding: issue.diagnostic };
     }
     const checks = board.cards.map(card => checkSelector(board, selector, card, catalog, actor,
-      source, activation?.declaredName, activation?.triggerSource, missingSourceFact));
+      source, activation?.declaredName, activation?.triggerSource, missingSourceFact, evaluator));
     const minimum = condition.kind === 'present' ? condition.minimum : 1;
     const confirmed = checks.filter(issue => !issue).length;
     if (confirmed >= minimum) {

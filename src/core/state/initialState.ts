@@ -63,6 +63,7 @@ export function createInitialState(opening: Opening): GameState {
   const main = hidden.map(card => card.instanceId);
   return {
     turn: FIRST_TURN, turnPlayer: 'self', phase: 'main1',
+    ...(opening.rulesContext && { rulesContext: opening.rulesContext }),
     players: { self: createSelfState(opening), opponent: createOpponentState() },
     cards: cards.map(card => hidden.includes(card) ? { ...card, possibleInstances: {
       actual: [card.instanceId], self: [card.instanceId], opponent: main,

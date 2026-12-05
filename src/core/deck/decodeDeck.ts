@@ -1,14 +1,15 @@
 import { decodeRulesContext } from '../catalog/decodeEvidence';
 import type { Decoder, RecordPath } from '../decoding/decoder';
 import {
-  array, byPresence, literals, object, readCount, readPositive, readString, variants,
+  array, byPresence, literals, object, optional, readCount, readPositive, readString, variants,
 } from '../decoding/decoder';
 import { fail } from '../decoding/messages';
 import { handUse } from '../decoding/vocabulary';
 import { decodeCardAttributes, decodeCardInstance } from '../state/decodeCards';
 import type { DeckReference, DeckRegistration, DeckVersion, Opening } from './deck';
 
-import { DEFAULT_COPY_LIMIT } from './deck';
+import type { RulesContext } from '../catalog/evidence';
+import { findRuleNameGroup, getCopyLimit } from './copyRules';
 const sections = ['main', 'extra', 'side'] as const;
 
 function deckSections<T>(decode: Decoder<T>) {
@@ -28,7 +29,7 @@ const registrations = {
 };
 
 function checkEntries(
-  registration: DeckRegistration, path: RecordPath, limits?: ReadonlyMap<number, number>,
+  registration: DeckRegistration, path: RecordPath, context?: RulesContext,
 ) {
   const totals = new Map<number, number>();
   for (const section of sections) {
@@ -40,10 +41,11 @@ function checkEntries(
         return fail('duplicate-id', [...position, 'konamiId'], String(entry.konamiId));
       }
       seen.add(entry.konamiId);
-      const sum = (totals.get(entry.konamiId) ?? 0) + entry.copies;
-      totals.set(entry.konamiId, sum);
-      const maximum = limits?.get(entry.konamiId) ?? DEFAULT_COPY_LIMIT;
-      if (limits && sum > maximum) {
+      const name = findRuleNameGroup(context, entry.konamiId)?.nameId ?? entry.konamiId;
+      const sum = (totals.get(name) ?? 0) + entry.copies;
+      totals.set(name, sum);
+      const maximum = getCopyLimit(context, entry.konamiId);
+      if (context && sum > maximum) {
         return fail('copy-limit-exceeded', [...position, 'copies'], String(maximum));
       }
     }
@@ -65,8 +67,7 @@ const decodeDeckVersion: Decoder<DeckVersion> = (input, path = []) => {
   const result = version(input, path);
   if (!result.ok) return result;
   const deck = result.value;
-  const limits = new Map(deck.context.copyLimits?.map(rule => [rule.konamiId, rule.maximum]));
-  const invalid = checkEntries(deck, path, limits);
+  const invalid = checkEntries(deck, path, deck.context);
   if (invalid) return invalid;
   const sum = deck.entries.main.reduce((total, entry) => total + entry.copies, 0);
   if (sum > deck.mainTotal || (deck.registration === 'full' && sum !== deck.mainTotal)) {
@@ -77,6 +78,7 @@ const decodeDeckVersion: Decoder<DeckVersion> = (input, path = []) => {
 
 const opening = object({
   id: readString, deck: decodeDeckReference, registeredDeck: decodeDeckRegistration,
+  rulesContext: optional(decodeRulesContext),
   method: literals('specified', 'sampled'),
   hand: array(object({ card: decodeCardInstance, use: handUse })),
   remaining: deckSections(decodeCardInstance),

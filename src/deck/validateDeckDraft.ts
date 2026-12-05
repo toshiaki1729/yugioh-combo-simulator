@@ -1,7 +1,8 @@
 import type { createCardDb } from '../carddb';
+import { findRuleNameGroup, getCopyLimit, type RulesContext } from '../core';
 import type { DeckDraft } from './deckDraft';
 import { deckMessages } from './deckMessages';
-import { deckLimits, getAllowedSections, type DeckSection } from './deckRules';
+import { deckLimits, getAllowedSections, getDeckRulesContext, type DeckSection } from './deckRules';
 import { isValidCount } from './deckTotals';
 
 const messages = deckMessages.problems;
@@ -29,7 +30,8 @@ function countForLimits(
   return Number.isFinite(copies) && copies > 0 && !Number.isInteger(copies) ? 1 : 0;
 }
 
-function checkNamedEntries(draft: DeckDraft, getCard: CardLookup, problems: DeckProblem[]) {
+function checkNamedEntries(draft: DeckDraft, getCard: CardLookup, problems: DeckProblem[],
+  context: RulesContext) {
   const groups = new Map<string, { copies: number; section: DeckSection; konamiId: number }>();
   const totals = { main: 0, extra: 0, side: 0 };
   for (const section of ['main', 'extra', 'side'] as const) {
@@ -57,16 +59,18 @@ function checkNamedEntries(draft: DeckDraft, getCard: CardLookup, problems: Deck
         problems.push({ ...location, code, reason: messages[code](name, section) });
       }
       if (count > 0) {
-        const group = groups.get(name) ?? { ...location, copies: 0 };
+        const ruleName = findRuleNameGroup(context, konamiId)?.name ?? name;
+        const group = groups.get(ruleName) ?? { ...location, copies: 0 };
         group.copies += count;
-        groups.set(name, group);
+        groups.set(ruleName, group);
       }
     }
   }
   for (const [name, { copies, section, konamiId }] of groups) {
-    if (copies > deckLimits.maximumSameName) {
+    const maximum = getCopyLimit(context, konamiId);
+    if (copies > maximum) {
       const code = 'same-name-limit';
-      problems.push({ section, konamiId, code, reason: messages[code](name, copies) });
+      problems.push({ section, konamiId, code, reason: messages[code](name, copies, maximum) });
     }
   }
   return totals;
@@ -98,9 +102,10 @@ function checkSizes(
 }
 
 /** 登録途中の入力も受け取り、訂正が必要な箇所をまとめて返す。 */
-export function validateDeckDraft(draft: DeckDraft, getCard: CardLookup): DeckProblem[] {
+export function validateDeckDraft(draft: DeckDraft, getCard: CardLookup,
+  context = getDeckRulesContext(draft.format)): DeckProblem[] {
   const problems: DeckProblem[] = [];
-  const totals = checkNamedEntries(draft, getCard, problems);
+  const totals = checkNamedEntries(draft, getCard, problems, context);
   for (const [slotIndex, slot] of draft.kindSlots.entries()) {
     const location = { section: 'main', slotIndex } as const;
     const label = deckMessages.slot(slotIndex);

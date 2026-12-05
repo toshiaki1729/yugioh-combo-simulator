@@ -190,7 +190,7 @@ export function checkActionSelector(state: GameState, action: ClauseAction, oper
     const origin = 'card' in operation ? operation.card : undefined;
     const failure = checkSelectedCard(state, action.selector, id, catalog, actor, link?.source,
       origin, declaredName, triggerSource, useDeckKnowledge && operation.kind !== 'reveal',
-      operation.kind === 'reveal' ? undefined : evaluator);
+      evaluator, operation.kind === 'reveal');
     if (failure) {
       let field = 'card';
       if (operation.kind === 'detach') field = 'material';

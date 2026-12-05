@@ -57,18 +57,18 @@ export function* prepareClauseWalk(frame: EffectFrame, pending?: ChainState['lin
       yield* applyPreviewOperation(frame, op, entry);
     }
   }
+  const catalog = frame.session.catalog;
   for (const premise of shared) {
     if (premise.kind !== 'assumeDeckIdentity' || premise.selection?.choiceKey !== undefined
       || locateDeckIdentitySelection(node, premise)?.offset !== undefined
       || frame.identityPremises.includes(premise)) continue;
-    const state = assumeDeckIdentity(frame.state, premise, frame.session.catalog);
+    const state = assumeDeckIdentity(frame.state, premise, catalog, node.versions.evaluator);
     if (!state) return yield* stopDraft(draftProblem(frame, 'draft-answer-invalid'));
     rememberPremise(premise);
     frame.state = state;
   }
   const position = entries.findIndex(entry => entry.key === fork.clause.clauseKey
     && entry.choices.some(row => row.key === fork.choice.choiceKey));
-  const catalog = frame.session.catalog;
   if (position < 0 || (fork.clause.effect
     && findEffectDefinition(catalog, fork.clause.effect) !== frame.effect)) return context;
   const prefix = node.clauses.slice(0, forkIndex);

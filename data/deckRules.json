@@ -1,0 +1,1052 @@
+{
+  "list": "yaml-yugi-ocg-791667cf60699e88a7893a51019f48e829f9499eff88e96d84d84eb8e0321e47",
+  "listEvidence": {
+    "source": "https://dawnbrandbots.github.io/yaml-yugi/cards.json",
+    "fetchedOn": "2026-11-28",
+    "effectiveDate": "2026-10-01",
+    "officialSource": "https://www.yugioh-card.com/japan/event/limitregulation/?list=202610"
+  },
+  "copyLimits": [
+    {
+      "konamiId": 4023,
+      "maximum": 1
+    },
+    {
+      "konamiId": 4024,
+      "maximum": 1
+    },
+    {
+      "konamiId": 4025,
+      "maximum": 1
+    },
+    {
+      "konamiId": 4026,
+      "maximum": 1
+    },
+    {
+      "konamiId": 4027,
+      "maximum": 1
+    },
+    {
+      "konamiId": 4095,
+      "maximum": 0
+    },
+    {
+      "konamiId": 4426,
+      "maximum": 0
+    },
+    {
+      "konamiId": 4518,
+      "maximum": 0
+    },
+    {
+      "konamiId": 4678,
+      "maximum": 1
+    },
+    {
+      "konamiId": 4812,
+      "maximum": 0
+    },
+    {
+      "konamiId": 4821,
+      "maximum": 1
+    },
+    {
+      "konamiId": 4842,
+      "maximum": 1
+    },
+    {
+      "konamiId": 4844,
+      "maximum": 0
+    },
+    {
+      "konamiId": 4851,
+      "maximum": 0
+    },
+    {
+      "konamiId": 4861,
+      "maximum": 1
+    },
+    {
+      "konamiId": 4885,
+      "maximum": 0
+    },
+    {
+      "konamiId": 4891,
+      "maximum": 1
+    },
+    {
+      "konamiId": 4900,
+      "maximum": 0
+    },
+    {
+      "konamiId": 4901,
+      "maximum": 0
+    },
+    {
+      "konamiId": 4907,
+      "maximum": 0
+    },
+    {
+      "konamiId": 4910,
+      "maximum": 0
+    },
+    {
+      "konamiId": 4911,
+      "maximum": 0
+    },
+    {
+      "konamiId": 4960,
+      "maximum": 0
+    },
+    {
+      "konamiId": 4966,
+      "maximum": 1
+    },
+    {
+      "konamiId": 5008,
+      "maximum": 1
+    },
+    {
+      "konamiId": 5123,
+      "maximum": 0
+    },
+    {
+      "konamiId": 5127,
+      "maximum": 0
+    },
+    {
+      "konamiId": 5195,
+      "maximum": 0
+    },
+    {
+      "konamiId": 5236,
+      "maximum": 1
+    },
+    {
+      "konamiId": 5328,
+      "maximum": 1
+    },
+    {
+      "konamiId": 5371,
+      "maximum": 0
+    },
+    {
+      "konamiId": 5389,
+      "maximum": 0
+    },
+    {
+      "konamiId": 5399,
+      "maximum": 0
+    },
+    {
+      "konamiId": 5406,
+      "maximum": 0
+    },
+    {
+      "konamiId": 5433,
+      "maximum": 0
+    },
+    {
+      "konamiId": 5446,
+      "maximum": 0
+    },
+    {
+      "konamiId": 5474,
+      "maximum": 1
+    },
+    {
+      "konamiId": 5477,
+      "maximum": 0
+    },
+    {
+      "konamiId": 5537,
+      "maximum": 1
+    },
+    {
+      "konamiId": 5605,
+      "maximum": 0
+    },
+    {
+      "konamiId": 5622,
+      "maximum": 1
+    },
+    {
+      "konamiId": 5657,
+      "maximum": 0
+    },
+    {
+      "konamiId": 5671,
+      "maximum": 0
+    },
+    {
+      "konamiId": 5724,
+      "maximum": 0
+    },
+    {
+      "konamiId": 5740,
+      "maximum": 1
+    },
+    {
+      "konamiId": 5846,
+      "maximum": 1
+    },
+    {
+      "konamiId": 5868,
+      "maximum": 0
+    },
+    {
+      "konamiId": 5906,
+      "maximum": 0
+    },
+    {
+      "konamiId": 5945,
+      "maximum": 0
+    },
+    {
+      "konamiId": 6078,
+      "maximum": 0
+    },
+    {
+      "konamiId": 6161,
+      "maximum": 1
+    },
+    {
+      "konamiId": 6444,
+      "maximum": 0
+    },
+    {
+      "konamiId": 6458,
+      "maximum": 0
+    },
+    {
+      "konamiId": 6654,
+      "maximum": 0
+    },
+    {
+      "konamiId": 6708,
+      "maximum": 0
+    },
+    {
+      "konamiId": 6885,
+      "maximum": 0
+    },
+    {
+      "konamiId": 6901,
+      "maximum": 1
+    },
+    {
+      "konamiId": 7386,
+      "maximum": 0
+    },
+    {
+      "konamiId": 7435,
+      "maximum": 0
+    },
+    {
+      "konamiId": 7445,
+      "maximum": 2
+    },
+    {
+      "konamiId": 7570,
+      "maximum": 1
+    },
+    {
+      "konamiId": 7601,
+      "maximum": 0
+    },
+    {
+      "konamiId": 7652,
+      "maximum": 0
+    },
+    {
+      "konamiId": 7673,
+      "maximum": 1
+    },
+    {
+      "konamiId": 7916,
+      "maximum": 1
+    },
+    {
+      "konamiId": 7934,
+      "maximum": 1
+    },
+    {
+      "konamiId": 8085,
+      "maximum": 0
+    },
+    {
+      "konamiId": 8102,
+      "maximum": 0
+    },
+    {
+      "konamiId": 8159,
+      "maximum": 0
+    },
+    {
+      "konamiId": 8197,
+      "maximum": 1
+    },
+    {
+      "konamiId": 8318,
+      "maximum": 0
+    },
+    {
+      "konamiId": 8440,
+      "maximum": 0
+    },
+    {
+      "konamiId": 8472,
+      "maximum": 0
+    },
+    {
+      "konamiId": 8515,
+      "maximum": 1
+    },
+    {
+      "konamiId": 8602,
+      "maximum": 1
+    },
+    {
+      "konamiId": 8733,
+      "maximum": 0
+    },
+    {
+      "konamiId": 9008,
+      "maximum": 2
+    },
+    {
+      "konamiId": 9153,
+      "maximum": 0
+    },
+    {
+      "konamiId": 9256,
+      "maximum": 1
+    },
+    {
+      "konamiId": 9279,
+      "maximum": 1
+    },
+    {
+      "konamiId": 9455,
+      "maximum": 1
+    },
+    {
+      "konamiId": 9554,
+      "maximum": 1
+    },
+    {
+      "konamiId": 9742,
+      "maximum": 0
+    },
+    {
+      "konamiId": 9778,
+      "maximum": 1
+    },
+    {
+      "konamiId": 9821,
+      "maximum": 0
+    },
+    {
+      "konamiId": 9860,
+      "maximum": 0
+    },
+    {
+      "konamiId": 10007,
+      "maximum": 0
+    },
+    {
+      "konamiId": 10216,
+      "maximum": 1
+    },
+    {
+      "konamiId": 10354,
+      "maximum": 0
+    },
+    {
+      "konamiId": 10992,
+      "maximum": 0
+    },
+    {
+      "konamiId": 11159,
+      "maximum": 0
+    },
+    {
+      "konamiId": 11195,
+      "maximum": 0
+    },
+    {
+      "konamiId": 11296,
+      "maximum": 0
+    },
+    {
+      "konamiId": 11344,
+      "maximum": 0
+    },
+    {
+      "konamiId": 11384,
+      "maximum": 1
+    },
+    {
+      "konamiId": 11518,
+      "maximum": 0
+    },
+    {
+      "konamiId": 11529,
+      "maximum": 2
+    },
+    {
+      "konamiId": 11651,
+      "maximum": 0
+    },
+    {
+      "konamiId": 11840,
+      "maximum": 1
+    },
+    {
+      "konamiId": 11932,
+      "maximum": 0
+    },
+    {
+      "konamiId": 12070,
+      "maximum": 1
+    },
+    {
+      "konamiId": 12074,
+      "maximum": 0
+    },
+    {
+      "konamiId": 12080,
+      "maximum": 0
+    },
+    {
+      "konamiId": 12108,
+      "maximum": 0
+    },
+    {
+      "konamiId": 12337,
+      "maximum": 1
+    },
+    {
+      "konamiId": 12412,
+      "maximum": 0
+    },
+    {
+      "konamiId": 12433,
+      "maximum": 1
+    },
+    {
+      "konamiId": 12668,
+      "maximum": 1
+    },
+    {
+      "konamiId": 12749,
+      "maximum": 2
+    },
+    {
+      "konamiId": 12786,
+      "maximum": 0
+    },
+    {
+      "konamiId": 12800,
+      "maximum": 2
+    },
+    {
+      "konamiId": 12801,
+      "maximum": 1
+    },
+    {
+      "konamiId": 12900,
+      "maximum": 0
+    },
+    {
+      "konamiId": 12950,
+      "maximum": 2
+    },
+    {
+      "konamiId": 12960,
+      "maximum": 0
+    },
+    {
+      "konamiId": 12978,
+      "maximum": 1
+    },
+    {
+      "konamiId": 13077,
+      "maximum": 0
+    },
+    {
+      "konamiId": 13163,
+      "maximum": 0
+    },
+    {
+      "konamiId": 13447,
+      "maximum": 1
+    },
+    {
+      "konamiId": 13507,
+      "maximum": 1
+    },
+    {
+      "konamiId": 13508,
+      "maximum": 0
+    },
+    {
+      "konamiId": 13597,
+      "maximum": 0
+    },
+    {
+      "konamiId": 13619,
+      "maximum": 0
+    },
+    {
+      "konamiId": 13622,
+      "maximum": 1
+    },
+    {
+      "konamiId": 13671,
+      "maximum": 2
+    },
+    {
+      "konamiId": 13674,
+      "maximum": 1
+    },
+    {
+      "konamiId": 13824,
+      "maximum": 0
+    },
+    {
+      "konamiId": 13836,
+      "maximum": 0
+    },
+    {
+      "konamiId": 14128,
+      "maximum": 0
+    },
+    {
+      "konamiId": 14130,
+      "maximum": 0
+    },
+    {
+      "konamiId": 14144,
+      "maximum": 2
+    },
+    {
+      "konamiId": 14314,
+      "maximum": 0
+    },
+    {
+      "konamiId": 14496,
+      "maximum": 0
+    },
+    {
+      "konamiId": 14627,
+      "maximum": 1
+    },
+    {
+      "konamiId": 14740,
+      "maximum": 0
+    },
+    {
+      "konamiId": 14932,
+      "maximum": 0
+    },
+    {
+      "konamiId": 14944,
+      "maximum": 0
+    },
+    {
+      "konamiId": 15034,
+      "maximum": 0
+    },
+    {
+      "konamiId": 15035,
+      "maximum": 0
+    },
+    {
+      "konamiId": 15277,
+      "maximum": 0
+    },
+    {
+      "konamiId": 15529,
+      "maximum": 0
+    },
+    {
+      "konamiId": 15756,
+      "maximum": 1
+    },
+    {
+      "konamiId": 16256,
+      "maximum": 1
+    },
+    {
+      "konamiId": 17066,
+      "maximum": 1
+    },
+    {
+      "konamiId": 17381,
+      "maximum": 1
+    },
+    {
+      "konamiId": 17414,
+      "maximum": 1
+    },
+    {
+      "konamiId": 17415,
+      "maximum": 1
+    },
+    {
+      "konamiId": 17416,
+      "maximum": 1
+    },
+    {
+      "konamiId": 17444,
+      "maximum": 0
+    },
+    {
+      "konamiId": 17451,
+      "maximum": 0
+    },
+    {
+      "konamiId": 17462,
+      "maximum": 2
+    },
+    {
+      "konamiId": 17472,
+      "maximum": 0
+    },
+    {
+      "konamiId": 17603,
+      "maximum": 1
+    },
+    {
+      "konamiId": 17604,
+      "maximum": 1
+    },
+    {
+      "konamiId": 17605,
+      "maximum": 0
+    },
+    {
+      "konamiId": 17606,
+      "maximum": 0
+    },
+    {
+      "konamiId": 17762,
+      "maximum": 1
+    },
+    {
+      "konamiId": 17764,
+      "maximum": 1
+    },
+    {
+      "konamiId": 17765,
+      "maximum": 1
+    },
+    {
+      "konamiId": 17768,
+      "maximum": 0
+    },
+    {
+      "konamiId": 17769,
+      "maximum": 1
+    },
+    {
+      "konamiId": 18153,
+      "maximum": 1
+    },
+    {
+      "konamiId": 18727,
+      "maximum": 1
+    },
+    {
+      "konamiId": 19027,
+      "maximum": 1
+    },
+    {
+      "konamiId": 19149,
+      "maximum": 1
+    },
+    {
+      "konamiId": 19188,
+      "maximum": 1
+    },
+    {
+      "konamiId": 19196,
+      "maximum": 1
+    },
+    {
+      "konamiId": 19467,
+      "maximum": 2
+    },
+    {
+      "konamiId": 19859,
+      "maximum": 1
+    },
+    {
+      "konamiId": 19900,
+      "maximum": 1
+    },
+    {
+      "konamiId": 19901,
+      "maximum": 1
+    },
+    {
+      "konamiId": 19932,
+      "maximum": 0
+    },
+    {
+      "konamiId": 20037,
+      "maximum": 1
+    },
+    {
+      "konamiId": 20196,
+      "maximum": 1
+    },
+    {
+      "konamiId": 20240,
+      "maximum": 1
+    },
+    {
+      "konamiId": 20282,
+      "maximum": 1
+    },
+    {
+      "konamiId": 20555,
+      "maximum": 2
+    },
+    {
+      "konamiId": 20572,
+      "maximum": 1
+    },
+    {
+      "konamiId": 20574,
+      "maximum": 1
+    },
+    {
+      "konamiId": 20575,
+      "maximum": 1
+    },
+    {
+      "konamiId": 20584,
+      "maximum": 1
+    },
+    {
+      "konamiId": 20585,
+      "maximum": 0
+    },
+    {
+      "konamiId": 21058,
+      "maximum": 1
+    },
+    {
+      "konamiId": 21160,
+      "maximum": 1
+    },
+    {
+      "konamiId": 21358,
+      "maximum": 1
+    },
+    {
+      "konamiId": 21361,
+      "maximum": 1
+    },
+    {
+      "konamiId": 21362,
+      "maximum": 1
+    },
+    {
+      "konamiId": 21371,
+      "maximum": 1
+    },
+    {
+      "konamiId": 21376,
+      "maximum": 2
+    },
+    {
+      "konamiId": 21377,
+      "maximum": 1
+    },
+    {
+      "konamiId": 21433,
+      "maximum": 1
+    },
+    {
+      "konamiId": 21790,
+      "maximum": 1
+    },
+    {
+      "konamiId": 21955,
+      "maximum": 1
+    },
+    {
+      "konamiId": 21956,
+      "maximum": 1
+    },
+    {
+      "konamiId": 21961,
+      "maximum": 1
+    },
+    {
+      "konamiId": 22089,
+      "maximum": 2
+    },
+    {
+      "konamiId": 22116,
+      "maximum": 1
+    },
+    {
+      "konamiId": 22117,
+      "maximum": 1
+    },
+    {
+      "konamiId": 22531,
+      "maximum": 1
+    },
+    {
+      "konamiId": 22565,
+      "maximum": 1
+    },
+    {
+      "konamiId": 22743,
+      "maximum": 1
+    },
+    {
+      "konamiId": 23161,
+      "maximum": 1
+    }
+  ],
+  "ruleNameGroups": [
+    {
+      "nameId": 4068,
+      "name": "ハーピィ・レディ",
+      "aliases": [
+        {
+          "konamiId": 5239,
+          "retainsPrintedName": false,
+          "passage": "このカード名はルール上「ハーピィ・レディ」として扱う。",
+          "source": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=5239&request_locale=ja"
+        },
+        {
+          "konamiId": 6186,
+          "retainsPrintedName": false,
+          "passage": "このカードのカード名は「ハーピィ・レディ」として扱う。",
+          "source": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=6186&request_locale=ja"
+        },
+        {
+          "konamiId": 6187,
+          "retainsPrintedName": false,
+          "passage": "このカードのカード名は「ハーピィ・レディ」として扱う。",
+          "source": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=6187&request_locale=ja"
+        },
+        {
+          "konamiId": 6188,
+          "retainsPrintedName": false,
+          "passage": "このカードのカード名は「ハーピィ・レディ」として扱う。",
+          "source": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=6188&request_locale=ja"
+        }
+      ]
+    },
+    {
+      "nameId": 4340,
+      "name": "海",
+      "aliases": [
+        {
+          "konamiId": 5387,
+          "retainsPrintedName": false,
+          "passage": "このカード名はルール上「海」として扱う。",
+          "source": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=5387&request_locale=ja"
+        },
+        {
+          "konamiId": 10279,
+          "retainsPrintedName": false,
+          "passage": "このカードのカード名は「海」として扱う。",
+          "source": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=10279&request_locale=ja"
+        },
+        {
+          "konamiId": 12970,
+          "retainsPrintedName": false,
+          "passage": "このカードのカード名はルール上「海」として扱う。",
+          "source": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12970&request_locale=ja"
+        },
+        {
+          "konamiId": 15293,
+          "retainsPrintedName": false,
+          "passage": "このカード名はルール上「海」として扱う。",
+          "source": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=15293&request_locale=ja"
+        }
+      ]
+    },
+    {
+      "nameId": 4370,
+      "name": "カオス・ソルジャー",
+      "samePrintedName": true,
+      "aliases": [
+        {
+          "konamiId": 19092,
+          "retainsPrintedName": true,
+          "passage": "カオス・ソルジャー",
+          "source": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=19092&request_locale=ja"
+        }
+      ]
+    },
+    {
+      "nameId": 4708,
+      "name": "ハングリーバーガー",
+      "aliases": [
+        {
+          "konamiId": 21440,
+          "retainsPrintedName": false,
+          "passage": "このカード名はルール上「ハングリーバーガー」として扱う。",
+          "source": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21440&request_locale=ja"
+        }
+      ]
+    },
+    {
+      "nameId": 4837,
+      "name": "融合",
+      "aliases": [
+        {
+          "konamiId": 11504,
+          "retainsPrintedName": false,
+          "passage": "このカードのカード名はルール上「融合」として扱う。",
+          "source": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=11504&request_locale=ja"
+        }
+      ]
+    },
+    {
+      "nameId": 6481,
+      "name": "ウォーター・ドラゴン",
+      "aliases": [
+        {
+          "konamiId": 21623,
+          "retainsPrintedName": false,
+          "passage": "このカード名はルール上「ウォーター・ドラゴン」として扱う。",
+          "source": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21623&request_locale=ja"
+        }
+      ]
+    },
+    {
+      "nameId": 6768,
+      "name": "Ｎ・アクア・ドルフィン",
+      "aliases": [
+        {
+          "konamiId": 7174,
+          "retainsPrintedName": true,
+          "passage": "このカード名はルール上「Ｎ・アクア・ドルフィン」としても扱う。",
+          "source": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=7174&request_locale=ja"
+        }
+      ]
+    },
+    {
+      "nameId": 6771,
+      "name": "Ｎ・グロー・モス",
+      "aliases": [
+        {
+          "konamiId": 7441,
+          "retainsPrintedName": true,
+          "passage": "このカード名はルール上「Ｎ・グロー・モス」としても扱う。",
+          "source": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=7441&request_locale=ja"
+        }
+      ]
+    },
+    {
+      "nameId": 9801,
+      "name": "クリムゾン・ブレーダー",
+      "aliases": [
+        {
+          "konamiId": 22546,
+          "retainsPrintedName": false,
+          "passage": "このカード名はルール上「クリムゾン・ブレーダー」として扱う。",
+          "source": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22546&request_locale=ja"
+        }
+      ]
+    },
+    {
+      "nameId": 9914,
+      "name": "ＣＮｏ．３９ 希望皇ホープレイ",
+      "aliases": [
+        {
+          "konamiId": 16000,
+          "retainsPrintedName": false,
+          "passage": "このカード名はルール上「ＣＮｏ．３９ 希望皇ホープレイ」として扱う。",
+          "source": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=16000&request_locale=ja"
+        },
+        {
+          "konamiId": 16421,
+          "retainsPrintedName": false,
+          "passage": "このカード名はルール上「ＣＮｏ．３９ 希望皇ホープレイ」として扱う。",
+          "source": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=16421&request_locale=ja"
+        }
+      ]
+    },
+    {
+      "nameId": 12953,
+      "name": "覇王龍ズァーク",
+      "aliases": [
+        {
+          "konamiId": 19172,
+          "retainsPrintedName": false,
+          "passage": "このカード名はルール上「覇王龍ズァーク」として扱う。",
+          "source": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=19172&request_locale=ja"
+        }
+      ]
+    },
+    {
+      "nameId": 13927,
+      "name": "転生炎獣ヒートライオ",
+      "aliases": [
+        {
+          "konamiId": 23859,
+          "retainsPrintedName": false,
+          "passage": "このカード名はルール上「転生炎獣ヒートライオ」として扱う。",
+          "source": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=23859&request_locale=ja"
+        }
+      ]
+    },
+    {
+      "nameId": 13938,
+      "name": "転生炎獣の聖域",
+      "aliases": [
+        {
+          "konamiId": 23873,
+          "retainsPrintedName": false,
+          "passage": "このカード名はルール上「転生炎獣の聖域」として扱う。",
+          "source": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=23873&request_locale=ja"
+        }
+      ]
+    },
+    {
+      "nameId": 14667,
+      "name": "海晶乙女クリスタルハート",
+      "aliases": [
+        {
+          "konamiId": 24018,
+          "retainsPrintedName": false,
+          "passage": "このカード名はルール上「海晶乙女クリスタルハート」として扱う。",
+          "source": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=24018&request_locale=ja"
+        }
+      ]
+    },
+    {
+      "nameId": 15245,
+      "name": "アルバスの落胤",
+      "aliases": [
+        {
+          "konamiId": 22127,
+          "retainsPrintedName": false,
+          "passage": "このカード名はルール上「アルバスの落胤」として扱う。",
+          "source": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22127&request_locale=ja"
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "Unlimited": 14162,
+    "Forbidden": 94,
+    "Limited": 95,
+    "Not yet released": 83,
+    "missing": 23,
+    "Semi-Limited": 13
+  }
+}

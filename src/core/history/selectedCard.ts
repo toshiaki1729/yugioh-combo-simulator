@@ -21,14 +21,16 @@ import { matchesLocation } from '../state/locations';
 export function checkSelectedCard(state: GameState, selector: Selector, id: InstanceId,
   catalog: Catalog, actor: Player, source?: LocatedCard, origin?: LocatedCard,
   declaredName?: number, triggerSource?: LocatedCard | null, useDeckKnowledge = false,
-  evaluator?: string) {
+  evaluator?: string, usesObservedIdentity = false) {
   if (useDeckKnowledge && (origin?.location.zone === 'deck' || origin?.location.zone === 'hand')) {
     const card = { ...origin, identity: getDeckSelectionIdentity(state, id, actor, evaluator) };
     return checkSelector(state, selector, card, catalog, actor, source,
-      declaredName, triggerSource);
+      declaredName, triggerSource, undefined, evaluator);
   }
   let card = state.cards.find(entry => entry.instanceId === id);
-  const visibleIdentity = card && evaluator && isEvaluatorAtLeast(evaluator, '7')
+  const observesFromActorView = !usesObservedIdentity && evaluator
+    && isEvaluatorAtLeast(evaluator, '7');
+  const visibleIdentity = card && observesFromActorView
     ? getConcealedSlotIdentity(state, actor, card) : undefined;
   if (origin && (!card || !matchesLocation(card.location, origin.location)
     || card.identity.kind === 'unresolved')) {
@@ -39,7 +41,7 @@ export function checkSelectedCard(state: GameState, selector: Selector, id: Inst
   }
   if (!card) return failOperation('instance-not-in-origin', id);
   return checkSelector(state, selector, visibleIdentity ? { ...card, identity: visibleIdentity }
-    : card, catalog, actor, source, declaredName, triggerSource);
+    : card, catalog, actor, source, declaredName, triggerSource, undefined, evaluator);
 }
 
 /** 各節の選択時点で、その個体が指定された条件に合うか調べる。 */

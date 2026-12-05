@@ -1,0 +1,2809 @@
+{
+  "sourceCommit": "34c2e903b8af725cb9aa43f7972a59f66762f5cd",
+  "changedFiles": [
+    "data/deckRules.json",
+    "src/core/archive/readArchive.ts",
+    "src/core/catalog/decodeDefinitions.ts",
+    "src/core/catalog/decodeEvidence.ts",
+    "src/core/deck/copyRules.ts",
+    "src/core/deck/createOpening.ts",
+    "src/core/deck/decodeDeck.ts",
+    "src/core/decoding/decoder.ts",
+    "src/core/history/advanceLifecycle.ts",
+    "src/core/history/applyNode.ts",
+    "src/core/history/applyPremises.ts",
+    "src/core/history/bindActions.ts",
+    "src/core/history/copyUsage.ts",
+    "src/core/history/declarationRules.ts",
+    "src/core/history/decodeChain.ts",
+    "src/core/history/decodeHistory.ts",
+    "src/core/history/evaluateConditions.ts",
+    "src/core/history/selectedCard.ts",
+    "src/core/judgment/checkSelector.ts",
+    "src/core/operations/applyOperations.ts",
+    "src/core/operations/applySummon.ts",
+    "src/core/operations/moveRules.ts",
+    "src/core/operations/operationMessages.ts",
+    "src/core/operations/relocateCard.ts",
+    "src/core/operations/restrictions.ts",
+    "src/core/route/decodeRoute.ts",
+    "src/core/state/assumeDeckIdentity.ts",
+    "src/core/state/confirmDeckSelection.ts",
+    "src/core/state/decodeCards.ts",
+    "src/core/state/decodeGameState.ts",
+    "src/core/state/initialState.ts",
+    "src/core/state/queryDeckPresence.ts",
+    "src/deck/convertDeckDraft.ts",
+    "src/deck/deckRules.ts",
+    "src/deck/validateDeckDraft.ts",
+    "src/moves/choicePrefix.ts",
+    "src/moves/clauseDraft.ts",
+    "src/moves/draftQuestions.ts",
+    "src/moves/effectCandidates.ts",
+    "src/moves/goalKnowledge.ts",
+    "src/moves/judgeGoalConditions.ts",
+    "src/moves/landingRecord.ts",
+    "src/moves/routeGoals.ts"
+  ],
+  "retainedKinds": [
+    "K83.0a9c591bf7e8b5390a4e",
+    "K83.13915871e3c9a8776265",
+    "K83.21620aa4e8e60f1edd0f",
+    "K83.25a8e0e1f9694c6c1ea2",
+    "K83.30f9835fa3cbe5a408a3",
+    "K83.35b087ebcb813de5b50e",
+    "K83.39917ea103223bad46c3",
+    "K83.46ff605cfaa426822730",
+    "K83.47454952b45b59130db3",
+    "K83.4812b4d38965a038339a",
+    "K83.4b95b74ab26a2cd6a0cb",
+    "K83.5337134da6964b7a5de7",
+    "K83.586a350069881fb81c49",
+    "K83.59841b215934a61f9839",
+    "K83.6408e8e47f7f3f563585",
+    "K83.6c4a117970d38bc223bc",
+    "K83.7325c39bdb7f3c5ed01e",
+    "K83.7384898a18a621a45921",
+    "K83.81aa5a75cb5af1b9b728",
+    "K83.866ddf5b665094a83235",
+    "K83.87a555c3d994b3422b67",
+    "K83.af9875249a73502017f6",
+    "K83.b3048448f9abe9c7723e",
+    "K83.bef5d0690c165d059152",
+    "K83.c7a91b3d65899d26536d",
+    "K83.dad5392a72bbfcec38b0",
+    "K83.de0bc06aa297d30b2b5f",
+    "K83.e2c38056063021b2d35f"
+  ],
+  "newKinds": [
+    "K88.7f659a9232f961b5",
+    "K88.daf745700093c5b9",
+    "K88.e5593959f5c52823",
+    "K88.0d9ee19c0031d404"
+  ],
+  "retiredKinds": [],
+  "supersededRows": [
+    "V83.goalKnowledge.anonymousLimits.decider.S01e0c0fde755d525"
+  ],
+  "replacements": {
+    "V83.goalKnowledge.anonymousLimits.decider.S01e0c0fde755d525": "V83.goalKnowledge.projectGoalKnowledge.getDeckCopyBudget.S7304064b5218943e"
+  },
+  "retirements": {},
+  "executedCases": {
+    "K88.7f659a9232f961b5": {
+      "file": "test/rulesLedger/deckNameRules.test.ts",
+      "title": "[B01.Declaration] [P16] [X01.RuleName] [V83.declarationRules.checkDeclarationSpelling.wrapper.S7f659a9232f961b5] [V83.declarationRules.checkDeclarationSpelling.failOperation.Sdaf745700093c5b9] [V83.declarationRules.checkDeclaredName.expression.Se5593959f5c52823] [V83.clauseDraft.readChoice.expression.S0d9ee19c0031d404] declares 海 and selects every rule-name match in the composer and reducer"
+    },
+    "K88.daf745700093c5b9": {
+      "file": "test/rulesLedger/deckNameRules.test.ts",
+      "title": "[B01.Declaration] [P16] [X01.RuleName] [V83.declarationRules.checkDeclarationSpelling.wrapper.S7f659a9232f961b5] [V83.declarationRules.checkDeclarationSpelling.failOperation.Sdaf745700093c5b9] [V83.declarationRules.checkDeclaredName.expression.Se5593959f5c52823] [V83.clauseDraft.readChoice.expression.S0d9ee19c0031d404] declares 海 and selects every rule-name match in the composer and reducer"
+    },
+    "K88.e5593959f5c52823": {
+      "file": "test/rulesLedger/deckNameRules.test.ts",
+      "title": "[B01.Declaration] [P16] [X01.RuleName] [V83.declarationRules.checkDeclarationSpelling.wrapper.S7f659a9232f961b5] [V83.declarationRules.checkDeclarationSpelling.failOperation.Sdaf745700093c5b9] [V83.declarationRules.checkDeclaredName.expression.Se5593959f5c52823] [V83.clauseDraft.readChoice.expression.S0d9ee19c0031d404] declares 海 and selects every rule-name match in the composer and reducer"
+    },
+    "K88.0d9ee19c0031d404": {
+      "file": "test/rulesLedger/deckNameRules.test.ts",
+      "title": "[B01.Declaration] [P16] [X01.RuleName] [V83.declarationRules.checkDeclarationSpelling.wrapper.S7f659a9232f961b5] [V83.declarationRules.checkDeclarationSpelling.failOperation.Sdaf745700093c5b9] [V83.declarationRules.checkDeclaredName.expression.Se5593959f5c52823] [V83.clauseDraft.readChoice.expression.S0d9ee19c0031d404] declares 海 and selects every rule-name match in the composer and reducer"
+    },
+    "F-BASIC-LIST": {
+      "file": "test/rulesLedger/deckNameRules.test.ts",
+      "title": "[B01.AppliedList] refuses the forbidden, limited and semi-limited audit decks and accepts the repaired drafts"
+    },
+    "F-BASIC-UNSPECIFIED-LIST": {
+      "file": "test/rulesLedger/deckNameRules.test.ts",
+      "title": "[B01.UnspecifiedList] pins the default dated OCG snapshot and identifies an unverified format"
+    },
+    "F-BASIC-RULE-NAME": {
+      "file": "test/rulesLedger/deckNameRules.test.ts",
+      "title": "[B01.RuleNames] [P16.CopyLimit] counts the Harpie rule name across Main and Side during registration and decoding"
+    },
+    "F-BASIC-ASSUMED-COPIES": {
+      "file": "test/rulesLedger/deckNameRules.test.ts",
+      "title": "[B01.HiddenCopies] refuses an assumption after the Side Deck spends the last limited or shared copy"
+    },
+    "F-BASIC-GOAL-COPIES": {
+      "file": "test/rulesLedger/deckNameRules.test.ts",
+      "title": "[B01.GoalCopies] rules out the T55 limited and shared-copy goals after two unknown draws"
+    },
+    "F-BASIC-DECLARATION": {
+      "file": "test/rulesLedger/deckNameRules.test.ts",
+      "title": "[B01.Declaration] [P16] [X01.RuleName] [V83.declarationRules.checkDeclarationSpelling.wrapper.S7f659a9232f961b5] [V83.declarationRules.checkDeclarationSpelling.failOperation.Sdaf745700093c5b9] [V83.declarationRules.checkDeclaredName.expression.Se5593959f5c52823] [V83.clauseDraft.readChoice.expression.S0d9ee19c0031d404] declares 海 and selects every rule-name match in the composer and reducer"
+    },
+    "F-P81-UmiDeclarationMatrix": {
+      "file": "test/rulesLedger/deckNameRules.test.ts",
+      "title": "[B01.Declaration] [P16] [X01.RuleName] [V83.declarationRules.checkDeclarationSpelling.wrapper.S7f659a9232f961b5] [V83.declarationRules.checkDeclarationSpelling.failOperation.Sdaf745700093c5b9] [V83.declarationRules.checkDeclaredName.expression.Se5593959f5c52823] [V83.clauseDraft.readChoice.expression.S0d9ee19c0031d404] declares 海 and selects every rule-name match in the composer and reducer"
+    },
+    "K83.87a555c3d994b3422b67": {
+      "file": "test/rulesLedger/deckNameRules.test.ts",
+      "title": "shares counts and declarations for normal and ritual cards with the same printed name"
+    },
+    "K83.21620aa4e8e60f1edd0f": {
+      "file": "test/rulesLedger/deckNameRules.test.ts",
+      "title": "enforces declaration spelling at the operation entry point only from evaluator 7"
+    },
+    "K83.25a8e0e1f9694c6c1ea2": {
+      "file": "test/rulesLedger/deckNameRules.test.ts",
+      "title": "uses the observed identity when revealing a concealed rule-name match"
+    },
+    "K83.13915871e3c9a8776265": {
+      "file": "test/rulesLedger/deckNameRules.test.ts",
+      "title": "uses the observed identity when revealing a concealed rule-name match"
+    },
+    "K83.5337134da6964b7a5de7": {
+      "file": "test/rulesLedger/deckNameRules.test.ts",
+      "title": "distinguishes a known rule name from mixed declared-name candidates"
+    },
+    "K83.6c4a117970d38bc223bc": {
+      "file": "test/rulesLedger/deckNameRules.test.ts",
+      "title": "[B01.Declaration] [P16] [X01.RuleName] [V83.declarationRules.checkDeclarationSpelling.wrapper.S7f659a9232f961b5] [V83.declarationRules.checkDeclarationSpelling.failOperation.Sdaf745700093c5b9] [V83.declarationRules.checkDeclaredName.expression.Se5593959f5c52823] [V83.clauseDraft.readChoice.expression.S0d9ee19c0031d404] declares 海 and selects every rule-name match in the composer and reducer"
+    },
+    "K83.de0bc06aa297d30b2b5f": {
+      "file": "test/rulesLedger/deckNameRules.test.ts",
+      "title": "checks the declared rule name against the source of a resolving effect"
+    },
+    "K83.bef5d0690c165d059152": {
+      "file": "test/rulesLedger/deckNameRules.test.ts",
+      "title": "distinguishes confirmed, exhausted and possible deck names under the pinned copy budget"
+    },
+    "K83.59841b215934a61f9839": {
+      "file": "test/rulesLedger/deckNameRules.test.ts",
+      "title": "distinguishes confirmed, exhausted and possible deck names under the pinned copy budget"
+    },
+    "K83.dad5392a72bbfcec38b0": {
+      "file": "test/rulesLedger/deckNameRules.test.ts",
+      "title": "distinguishes confirmed, exhausted and possible deck names under the pinned copy budget"
+    },
+    "K83.7384898a18a621a45921": {
+      "file": "test/rulesLedger/deckNameRules.test.ts",
+      "title": "[B01.HiddenCopies] refuses an assumption after the Side Deck spends the last limited or shared copy"
+    },
+    "K83.e2c38056063021b2d35f": {
+      "file": "test/moves/deckAction.test.ts",
+      "title": "checks requested names and selects the second registered copy at activation"
+    },
+    "K83.6408e8e47f7f3f563585": {
+      "file": "test/moves/deckAction.test.ts",
+      "title": "checks requested names and selects the second registered copy at activation"
+    },
+    "K83.4812b4d38965a038339a": {
+      "file": "test/rulesLedger/deckNameRules.test.ts",
+      "title": "[B01.HiddenCopies] refuses an assumption after the Side Deck spends the last limited or shared copy"
+    },
+    "K83.46ff605cfaa426822730": {
+      "file": "test/rulesLedger/deckNameRules.test.ts",
+      "title": "[B01.HiddenCopies] refuses an assumption after the Side Deck spends the last limited or shared copy"
+    },
+    "K83.39917ea103223bad46c3": {
+      "file": "test/rulesLedger/deckNameRules.test.ts",
+      "title": "checks the pinned copy cap for assumptions attached to either a choice or an operation"
+    },
+    "K83.47454952b45b59130db3": {
+      "file": "test/rulesLedger/deckNameRules.test.ts",
+      "title": "checks the pinned copy cap for assumptions attached to either a choice or an operation"
+    },
+    "K83.b3048448f9abe9c7723e": {
+      "file": "test/rulesLedger/deckNameRules.test.ts",
+      "title": "checks the pinned copy cap for assumptions attached to either a choice or an operation"
+    },
+    "K83.866ddf5b665094a83235": {
+      "file": "test/rulesLedger/deckNameRules.test.ts",
+      "title": "[B01.AppliedList] refuses the forbidden, limited and semi-limited audit decks and accepts the repaired drafts"
+    },
+    "K83.4b95b74ab26a2cd6a0cb": {
+      "file": "test/deck/conversion.test.ts",
+      "title": "opens S7 with 15 registered of 40; five named picks leave 7 named, 3 kind-only and 25 other"
+    },
+    "K83.af9875249a73502017f6": {
+      "file": "test/deck/conversion.test.ts",
+      "title": "converts and opens a legal 40-card full deck in registration order"
+    },
+    "K83.0a9c591bf7e8b5390a4e": {
+      "file": "test/rulesLedger/deckNameRules.test.ts",
+      "title": "[B01.RuleNames] [P16.CopyLimit] counts the Harpie rule name across Main and Side during registration and decoding"
+    },
+    "K83.81aa5a75cb5af1b9b728": {
+      "file": "test/rulesLedger/deckNameRules.test.ts",
+      "title": "[B01.UnspecifiedList] pins the default dated OCG snapshot and identifies an unverified format"
+    },
+    "K83.30f9835fa3cbe5a408a3": {
+      "file": "test/rulesLedger/deckNameRules.test.ts",
+      "title": "uses the pinned copy budget for a deck-presence activation condition"
+    },
+    "K83.35b087ebcb813de5b50e": {
+      "file": "test/rulesLedger/deckNameRules.test.ts",
+      "title": "uses the pinned copy budget for a deck-presence activation condition"
+    },
+    "K83.7325c39bdb7f3c5ed01e": {
+      "file": "test/rulesLedger/deckNameRules.test.ts",
+      "title": "uses the pinned copy budget for a deck-presence activation condition"
+    },
+    "K83.c7a91b3d65899d26536d": {
+      "file": "test/rulesLedger/deckNameRules.test.ts",
+      "title": "uses the pinned copy budget for a deck-presence activation condition"
+    },
+    "K83.586a350069881fb81c49": {
+      "file": "test/rulesLedger/deckNameRules.test.ts",
+      "title": "checks the declared rule name against the source of a resolving effect"
+    }
+  },
+  "decisionEvidence": [
+    {
+      "sites": [
+        "src/core/history/bindActions.ts#checkActionSelector",
+        "src/core/history/selectedCard.ts#checkSelectedCard",
+        "src/core/judgment/checkSelector.ts#checkSelector",
+        "src/core/history/declarationRules.ts#checkDeclaredName"
+      ],
+      "disposition": "retained",
+      "kinds": [
+        "K83.25a8e0e1f9694c6c1ea2",
+        "K83.13915871e3c9a8776265",
+        "K83.5337134da6964b7a5de7",
+        "K83.6c4a117970d38bc223bc",
+        "K83.de0bc06aa297d30b2b5f",
+        "K83.586a350069881fb81c49"
+      ],
+      "cases": [
+        {
+          "file": "test/rulesLedger/deckNameRules.test.ts",
+          "title": "applies rule names to revealed operands only at evaluator 7 and refuses an unrelated name"
+        },
+        {
+          "file": "test/rulesLedger/deckNameRules.test.ts",
+          "title": "uses the observed identity when revealing a concealed rule-name match"
+        },
+        {
+          "file": "test/rulesLedger/deckNameRules.test.ts",
+          "title": "distinguishes a known rule name from mixed declared-name candidates"
+        },
+        {
+          "file": "test/rulesLedger/deckNameRules.test.ts",
+          "title": "[B01.Declaration] [P16] [X01.RuleName] [V83.declarationRules.checkDeclarationSpelling.wrapper.S7f659a9232f961b5] [V83.declarationRules.checkDeclarationSpelling.failOperation.Sdaf745700093c5b9] [V83.declarationRules.checkDeclaredName.expression.Se5593959f5c52823] [V83.clauseDraft.readChoice.expression.S0d9ee19c0031d404] declares 海 and selects every rule-name match in the composer and reducer"
+        },
+        {
+          "file": "test/rulesLedger/deckNameRules.test.ts",
+          "title": "checks the declared rule name against the source of a resolving effect"
+        },
+        {
+          "file": "test/rulesLedger/deckNameRules.test.ts",
+          "title": "intersects a declared rule name with the explicit CIDs of a deck selection"
+        },
+        {
+          "file": "test/rulesLedger/deckNameRules.test.ts",
+          "title": "replays a recorded deck choice under the evaluator pinned to that choice"
+        },
+        {
+          "file": "test/rulesLedger/deckNameRules.test.ts",
+          "title": "uses the recorded evaluator for a declared-name activation condition outside the deck"
+        },
+        {
+          "file": "test/rulesLedger/deckNameRules.test.ts",
+          "title": "checks concealed selections and moves against the actor view from evaluator 7"
+        },
+        {
+          "file": "test/rulesLedger/deckNameRules.test.ts",
+          "title": "filters declared-name search results and rejects a replaced name in the draft"
+        }
+      ],
+      "decision": "Evaluator 7 permits observably matching rule names, refuses an unrelated name and keeps mixed hidden candidates unknown. Evaluator 6 compares the recorded CID. Reveal checks the observed identity during commit and replay even when the actor could not identify the face-down slot beforehand. The same rule-name relation accepts or refuses a declaration constrained to the current link source.",
+      "inventoryRows": [
+        "V83.bindActions.checkActionSelector.checkSelectedCard.S5b20f1b05efa7b98",
+        "V83.selectedCard.checkSelectedCard.getConcealedSlotIdentity.S0d6af38996d0f991",
+        "V83.selectedCard.checkSelectedCard.isEvaluatorAtLeast.Sdf8e77cdfb064778",
+        "V83.selectedCard.checkSelectedCard.wrapper.S5d940c42dca42186"
+      ]
+    },
+    {
+      "sites": [
+        "src/core/operations/applyOperations.ts#applyDeclaration",
+        "src/core/history/declarationRules.ts#checkDeclarationSpelling"
+      ],
+      "disposition": "retained",
+      "kinds": [
+        "K83.21620aa4e8e60f1edd0f"
+      ],
+      "cases": [
+        {
+          "file": "test/rulesLedger/deckNameRules.test.ts",
+          "title": "enforces declaration spelling at the operation entry point only from evaluator 7"
+        },
+        {
+          "file": "test/rulesLedger/deckNameRules.test.ts",
+          "title": "uses the smallest pinned cap in a rule-name group and permits names that are retained"
+        }
+      ],
+      "decision": "A direct declaration operation rejects the replaced printed name at evaluator 7 without changing the input state. It records that name at evaluator 6 and records the rule name at evaluator 7.",
+      "inventoryRows": [
+        "V83.applyOperations.applyDeclaration.checkDeclarationSpelling.S4e58cb110d9dd109"
+      ]
+    },
+    {
+      "sites": [
+        "src/core/state/assumeDeckIdentity.ts#getDeckCopyBudget",
+        "src/core/state/assumeDeckIdentity.ts#hasReachedCopyLimit",
+        "src/core/state/queryDeckPresence.ts#queryDeckPresence",
+        "src/core/state/confirmDeckSelection.ts#confirmCopy",
+        "src/moves/draftDeckCopies.ts#getDeckPresenceProblem"
+      ],
+      "disposition": "retained",
+      "kinds": [
+        "K83.bef5d0690c165d059152",
+        "K83.59841b215934a61f9839",
+        "K83.dad5392a72bbfcec38b0",
+        "K83.7384898a18a621a45921",
+        "K83.e2c38056063021b2d35f",
+        "K83.6408e8e47f7f3f563585"
+      ],
+      "cases": [
+        {
+          "file": "test/rulesLedger/deckNameRules.test.ts",
+          "title": "distinguishes confirmed, exhausted and possible deck names under the pinned copy budget"
+        },
+        {
+          "file": "test/rulesLedger/deckNameRules.test.ts",
+          "title": "[B01.HiddenCopies] refuses an assumption after the Side Deck spends the last limited or shared copy"
+        },
+        {
+          "file": "test/moves/deckAction.test.ts",
+          "title": "checks requested names and selects the second registered copy at activation"
+        },
+        {
+          "file": "test/rulesLedger/deckNameRules.test.ts",
+          "title": "forwards the evaluator when an uncertain recorded deck choice queries name presence"
+        }
+      ],
+      "decision": "A confirmed copy is present. A fully allocated rule-name group or list cap rules out anonymous copies at evaluator 7, while a spare copy keeps the answer unknown. Evaluator 6 retains the original uncertainty and recorded-selection fallback."
+    },
+    {
+      "sites": [
+        "src/core/history/evaluateConditions.ts#evaluateDeck",
+        "src/core/history/activationConditions.ts#checkActivationConditions"
+      ],
+      "disposition": "retained",
+      "kinds": [
+        "K83.30f9835fa3cbe5a408a3",
+        "K83.35b087ebcb813de5b50e",
+        "K83.7325c39bdb7f3c5ed01e",
+        "K83.c7a91b3d65899d26536d"
+      ],
+      "cases": [
+        {
+          "file": "test/rulesLedger/deckNameRules.test.ts",
+          "title": "uses the pinned copy budget for a deck-presence activation condition"
+        },
+        {
+          "file": "test/rulesLedger/historyConditionsAudit.test.ts",
+          "title": "checks exact deck presence and separates missing facts from unsupported selector shapes [V83.evaluateConditions.evaluateDeck.object.S0c673333c28854b2] [V83.evaluateConditions.evaluateDeck.object.Sce30986b7f0d8f39] [V83.evaluateConditions.evaluateDeck.expression.S4922bfc47030a152] [V83.evaluateConditions.evaluateDeck.object.Sd090ecf60d5cd501] [V83.evaluateConditions.evaluateDeck.object.S15c7cef084b49a13] [V83.evaluateConditions.evaluateConditions.combine.S8991b3c69d70ca46] [V83.activationConditions.checkActivationConditions.object.3] [V83.activationConditions.judgeActivationConditions.expression.S18fab83eac9ef08d]"
+        }
+      ],
+      "decision": "A presence condition uses the recorded evaluator when asking about the Main Deck. An exhausted Side Deck allowance disproves the condition at evaluator 7 in commit, replay and the composer. Evaluator 6 replay keeps the old deck-presence-unknown finding and accepts the activation with insufficient information. A confirmed Main Deck copy satisfies the condition."
+    },
+    {
+      "sites": [
+        "src/core/state/assumeDeckIdentity.ts#assumeDeckIdentity",
+        "src/core/history/applyPremises.ts#applyPremises",
+        "src/moves/goalKnowledge.ts#projectGoalKnowledge",
+        "src/moves/judgeGoalConditions.ts#judgeGoalConditions",
+        "src/moves/landingRecord.ts#recordLandingFacts",
+        "src/moves/choicePrefix.ts#prepareClauseWalk"
+      ],
+      "disposition": "retained",
+      "kinds": [
+        "K83.4812b4d38965a038339a",
+        "K83.46ff605cfaa426822730",
+        "K83.39917ea103223bad46c3",
+        "K83.47454952b45b59130db3",
+        "K83.b3048448f9abe9c7723e"
+      ],
+      "cases": [
+        {
+          "file": "test/rulesLedger/deckNameRules.test.ts",
+          "title": "[B01.HiddenCopies] refuses an assumption after the Side Deck spends the last limited or shared copy"
+        },
+        {
+          "file": "test/rulesLedger/deckNameRules.test.ts",
+          "title": "checks the pinned copy cap for assumptions attached to either a choice or an operation"
+        },
+        {
+          "file": "test/rulesLedger/deckNameRules.test.ts",
+          "title": "[B01.GoalCopies] rules out the T55 limited and shared-copy goals after two unknown draws"
+        },
+        {
+          "file": "test/rulesLedger/deckNameRules.test.ts",
+          "title": "records an unreached hand goal at a landing when the Side Deck uses the only allowed copy"
+        },
+        {
+          "file": "test/rulesLedger/deckNameRules.test.ts",
+          "title": "distinguishes registered and known copies when calculating a historical copy budget"
+        },
+        {
+          "file": "test/rulesLedger/deckNameRules.test.ts",
+          "title": "uses the original evaluator for a choice fork with a shared standalone assumption"
+        }
+      ],
+      "decision": "The current evaluator refuses standalone and bound assumptions when the copy allowance is exhausted, and permits a compatible unregistered copy with a spare allowance. The same cap makes exhausted hidden goals unreached, with legacy-evaluator results and uncertain goals preserved."
+    },
+    {
+      "sites": [
+        "src/deck/deckRules.ts#getDeckRulesContext",
+        "data/deckRules.json#listEvidence",
+        "data/deckRules.json#copyLimits",
+        "data/deckRules.json#ruleNameGroups",
+        "src/deck/validateDeckDraft.ts#validateDeckDraft",
+        "src/deck/convertDeckDraft.ts#convertDeckDraft",
+        "src/core/deck/decodeDeck.ts#decodeDeckVersion",
+        "src/core/catalog/decodeEvidence.ts#decodeRulesContext",
+        "src/core/deck/createOpening.ts#createOpening",
+        "src/core/deck/decodeDeck.ts#decodeOpening",
+        "src/core/state/initialState.ts#createInitialState",
+        "src/core/state/decodeGameState.ts#decodeGameState"
+      ],
+      "disposition": "retained",
+      "kinds": [
+        "K83.866ddf5b665094a83235",
+        "K83.4b95b74ab26a2cd6a0cb",
+        "K83.af9875249a73502017f6",
+        "K83.0a9c591bf7e8b5390a4e",
+        "K83.81aa5a75cb5af1b9b728"
+      ],
+      "cases": [
+        {
+          "file": "test/rulesLedger/deckNameRules.test.ts",
+          "title": "[B01.UnspecifiedList] pins the default dated OCG snapshot and identifies an unverified format"
+        },
+        {
+          "file": "test/deck/undatedDeckRules.test.ts",
+          "title": "uses the ordinary copy cap and shows unverified compliance when the bundled OCG list is undated"
+        },
+        {
+          "file": "test/rulesLedger/deckNameRules.test.ts",
+          "title": "[B01.AppliedList] refuses the forbidden, limited and semi-limited audit decks and accepts the repaired drafts"
+        },
+        {
+          "file": "test/rulesLedger/deckNameRules.test.ts",
+          "title": "[B01.RuleNames] [P16.CopyLimit] counts the Harpie rule name across Main and Side during registration and decoding"
+        },
+        {
+          "file": "test/deck/conversion.test.ts",
+          "title": "converts and opens a legal 40-card full deck in registration order"
+        },
+        {
+          "file": "test/deck/conversion.test.ts",
+          "title": "opens S7 with 15 registered of 40; five named picks leave 7 named, 3 kind-only and 25 other"
+        },
+        {
+          "file": "test/rulesLedger/deckNameRules.test.ts",
+          "title": "round-trips each optional rules-context field through openings and boards"
+        }
+      ],
+      "decision": "Registration loads the bundled dated OCG limits when the deck has no supplied policy. An undated OCG snapshot and the Master Duel format use ordinary caps with unverified list compliance. Both deck conversion and decoding enforce the recorded name groups and limits.",
+      "source": ".haori/decisions.md:243（2026-12-05、T88 の 1 回目: 禁止・制限リストの指定が無いデッキの扱い（指揮役の決定））"
+    }
+  ],
+  "productionDiffAudit": {
+    "baseline": "45d437dbd956249d02f324507e8cce4a1b564f06",
+    "command": "git diff HEAD --unified=0 -- src scripts",
+    "hunkFields": [
+      "oldStart",
+      "oldLines",
+      "newStart",
+      "newLines"
+    ],
+    "includesUntrackedSource": true,
+    "caseNumbers": "One-based indexes in cases. Each listed mutation was applied separately in a temporary source copy and its cited test failed.",
+    "notes": [
+      "Every addition and removal is indexed by the diff hunks, including type declarations, imports, exports, layout, and unchanged expressions moved with a changed call.",
+      "Compile-time declarations and export wiring are checked by the TypeScript build. Behavior changes have mutation records. Argument padding that retains an existing default is part of the enclosing call mutation. The new evaluator arguments are tested independently where they are forwarded through different callers.",
+      "The generator CLI, source URL, snapshot evidence, CID grouping, limits, error paths, and sort order have executed evidence. Building from the same local source in a temporary directory reproduced the bundled data/deckRules.json byte for byte."
+    ],
+    "cases": [
+      {
+        "file": "test/rulesLedger/deckNameRules.test.ts",
+        "title": "applies rule names to revealed operands only at evaluator 7 and refuses an unrelated name"
+      },
+      {
+        "file": "test/rulesLedger/deckNameRules.test.ts",
+        "title": "checks concealed selections and moves against the actor view from evaluator 7"
+      },
+      {
+        "file": "test/rulesLedger/deckNameRules.test.ts",
+        "title": "uses the observed identity when revealing a concealed rule-name match"
+      },
+      {
+        "file": "test/rulesLedger/deckNameRules.test.ts",
+        "title": "round-trips each optional rules-context field through openings and boards"
+      },
+      {
+        "file": "test/rulesLedger/deckNameRules.test.ts",
+        "title": "distinguishes registered and known copies when calculating a historical copy budget"
+      },
+      {
+        "file": "test/rulesLedger/deckNameRules.test.ts",
+        "title": "distinguishes confirmed, exhausted and possible deck names under the pinned copy budget"
+      },
+      {
+        "file": "test/rulesLedger/deckNameRules.test.ts",
+        "title": "shares counts and declarations for normal and ritual cards with the same printed name"
+      },
+      {
+        "file": "test/rulesLedger/deckNameRules.test.ts",
+        "title": "[B01.HiddenCopies] refuses an assumption after the Side Deck spends the last limited or shared copy"
+      },
+      {
+        "file": "test/carddb/buildDeckRules.test.ts",
+        "title": "writes the pinned list output using the exact input bytes of the card build"
+      },
+      {
+        "file": "test/rulesLedger/deckNameRules.test.ts",
+        "title": "checks the pinned copy cap for assumptions attached to either a choice or an operation"
+      },
+      {
+        "file": "test/rulesLedger/deckNameRules.test.ts",
+        "title": "uses the original evaluator for a choice fork with a shared standalone assumption"
+      },
+      {
+        "file": "test/rulesLedger/deckNameRules.test.ts",
+        "title": "[B01.Declaration] [P16] [X01.RuleName] [V83.declarationRules.checkDeclarationSpelling.wrapper.S7f659a9232f961b5] [V83.declarationRules.checkDeclarationSpelling.failOperation.Sdaf745700093c5b9] [V83.declarationRules.checkDeclaredName.expression.Se5593959f5c52823] [V83.clauseDraft.readChoice.expression.S0d9ee19c0031d404] declares 海 and selects every rule-name match in the composer and reducer"
+      },
+      {
+        "file": "test/rulesLedger/deckNameRules.test.ts",
+        "title": "filters declared-name search results and rejects a replaced name in the draft"
+      },
+      {
+        "file": "test/rulesLedger/deckNameRules.test.ts",
+        "title": "uses the pinned copy budget for a deck-presence activation condition"
+      },
+      {
+        "file": "test/rulesLedger/deckNameRules.test.ts",
+        "title": "uses the recorded evaluator for a declared-name activation condition outside the deck"
+      },
+      {
+        "file": "test/rulesLedger/deckNameRules.test.ts",
+        "title": "[B01.UnspecifiedList] pins the default dated OCG snapshot and identifies an unverified format"
+      },
+      {
+        "file": "test/rulesLedger/deckNameRules.test.ts",
+        "title": "[B01.RuleNames] [P16.CopyLimit] counts the Harpie rule name across Main and Side during registration and decoding"
+      },
+      {
+        "file": "test/deckRegistration.test.tsx",
+        "title": "shows the OCG copy-limit policy and lets the user repair a limited entry by keyboard"
+      },
+      {
+        "file": "test/rulesLedger/deckNameRules.test.ts",
+        "title": "uses the smallest pinned cap in a rule-name group and permits names that are retained"
+      },
+      {
+        "file": "test/rulesLedger/deckNameRules.test.ts",
+        "title": "checks the declared rule name against the source of a resolving effect"
+      },
+      {
+        "file": "test/rulesLedger/deckNameRules.test.ts",
+        "title": "enforces declaration spelling at the operation entry point only from evaluator 7"
+      },
+      {
+        "file": "test/rulesLedger/deckNameRules.test.ts",
+        "title": "[B01.AppliedList] refuses the forbidden, limited and semi-limited audit decks and accepts the repaired drafts"
+      },
+      {
+        "file": "test/carddb/specialSummonList.test.ts",
+        "title": "stops before fetching the list on yaml-yugi http-error"
+      },
+      {
+        "file": "test/carddb/buildDeckRules.test.ts",
+        "title": "generates ordered OCG limits and evidence-backed name groups from source rows"
+      },
+      {
+        "file": "test/carddb/buildDeckRules.test.ts",
+        "title": "attaches dated evidence only to the recognised snapshot digest"
+      },
+      {
+        "file": "test/carddb/buildDeckRules.test.ts",
+        "title": "refuses ambiguous name targets and conflicting limits for runtime CIDs"
+      },
+      {
+        "file": "test/rulesLedger/deckNameRules.test.ts",
+        "title": "[B01.GoalCopies] rules out the T55 limited and shared-copy goals after two unknown draws"
+      },
+      {
+        "file": "test/rulesLedger/deckNameRules.test.ts",
+        "title": "records an unreached hand goal at a landing when the Side Deck uses the only allowed copy"
+      },
+      {
+        "file": "test/deck/undatedDeckRules.test.ts",
+        "title": "uses the ordinary copy cap and shows unverified compliance when the bundled OCG list is undated"
+      },
+      {
+        "file": "test/rulesLedger/deckNameRules.test.ts",
+        "title": "replays a recorded deck choice under the evaluator pinned to that choice"
+      },
+      {
+        "file": "test/rulesLedger/deckNameRules.test.ts",
+        "title": "forwards the evaluator when an uncertain recorded deck choice queries name presence"
+      },
+      {
+        "file": "test/rulesLedger/deckNameRules.test.ts",
+        "title": "intersects a declared rule name with the explicit CIDs of a deck selection"
+      }
+    ],
+    "files": [
+      {
+        "file": "scripts/build-cards.mjs",
+        "diff": [
+          [
+            3,
+            0,
+            4,
+            1
+          ],
+          [
+            7,
+            0,
+            9,
+            1
+          ],
+          [
+            13,
+            1,
+            15,
+            2
+          ],
+          [
+            32,
+            0,
+            36,
+            1
+          ],
+          [
+            34,
+            0,
+            39,
+            1
+          ]
+        ],
+        "mutations": [
+          {
+            "id": "builder-output-path",
+            "line": 9,
+            "from": "'data/deckRules.json'",
+            "to": "'data/no-deck-rules.json'",
+            "case": 9
+          },
+          {
+            "id": "builder-raw-input",
+            "line": 36,
+            "from": "buildDeckRules(rows, file.cards, source)",
+            "to": "buildDeckRules(rows, file.cards, JSON.stringify(rows))",
+            "case": 9
+          },
+          {
+            "id": "builder-runtime-rows",
+            "line": 36,
+            "from": "buildDeckRules(rows, file.cards, source)",
+            "to": "buildDeckRules(rows, [], source)",
+            "case": 9
+          },
+          {
+            "id": "builder-saves-deck-rules",
+            "line": 39,
+            "from": "await writeFile(deckRulesOutput, JSON.stringify(deckRules, null, 2) + '\\n');",
+            "to": "",
+            "case": 9
+          }
+        ]
+      },
+      {
+        "file": "scripts/buildDeckRules.mjs",
+        "untracked": true,
+        "diff": [
+          [
+            0,
+            0,
+            1,
+            84
+          ]
+        ],
+        "mutations": [
+          {
+            "id": "generator-name-grammar-anchor",
+            "line": 12,
+            "from": "const nameLine = /^",
+            "to": "const nameLine = /",
+            "case": 24
+          },
+          {
+            "id": "generator-limit-mapping",
+            "line": 13,
+            "from": "Forbidden: 0, Limited: 1,",
+            "to": "Forbidden: 1, Limited: 0,",
+            "case": 24
+          },
+          {
+            "id": "generator-semi-limited",
+            "line": 13,
+            "from": "'Semi-Limited': 2",
+            "to": "'Semi-Limited': 3",
+            "case": 24
+          },
+          {
+            "id": "generator-unreleased",
+            "line": 13,
+            "from": "'Not yet released': 0",
+            "to": "'Not yet released': 3",
+            "case": 24
+          },
+          {
+            "id": "generator-name-map-accumulation",
+            "line": 25,
+            "from": "names.set(card.name, ids);",
+            "to": "names.set(card.name, [card.konamiId]);",
+            "case": 24
+          },
+          {
+            "id": "generator-shares-duplicate-prints",
+            "line": 29,
+            "from": "if (ids.length < 2) continue;",
+            "to": "if (ids.length < 3) continue;",
+            "case": 24
+          },
+          {
+            "id": "generator-empty-text-default",
+            "line": 39,
+            "from": "nameLine.exec(raw.text?.ja ?? '')",
+            "to": "nameLine.exec(raw.text.ja)",
+            "case": 24
+          },
+          {
+            "id": "generator-only-runtime-aliases",
+            "line": 40,
+            "from": "if (!match || !runtimeIds.has(konamiId)) continue;",
+            "to": "if (!match) continue;",
+            "case": 24
+          },
+          {
+            "id": "generator-ignores-absent-retained-names",
+            "line": 43,
+            "from": "if (!ids && retainsPrintedName) continue;",
+            "to": "",
+            "case": 24
+          },
+          {
+            "id": "generator-rejects-ambiguous-targets",
+            "line": 44,
+            "from": "ids?.length !== 1 || ids[0] === konamiId",
+            "to": "!ids?.length || ids[0] === konamiId",
+            "case": 26
+          },
+          {
+            "id": "generator-rejects-self-targets",
+            "line": 44,
+            "from": "ids?.length !== 1 || ids[0] === konamiId",
+            "to": "ids?.length !== 1",
+            "case": 26
+          },
+          {
+            "id": "generator-alias-merges-existing-group",
+            "line": 48,
+            "from": "groups.get(nameId) ?? { nameId, name, aliases: [] }",
+            "to": "{ nameId, name, aliases: [] }",
+            "case": 24
+          },
+          {
+            "id": "generator-keeps-retained-flag",
+            "line": 49,
+            "from": "Boolean(retainsPrintedName)",
+            "to": "false",
+            "case": 24
+          },
+          {
+            "id": "generator-match-name-citation",
+            "line": 50,
+            "from": "passage: match[0]",
+            "to": "passage: name",
+            "case": 24
+          },
+          {
+            "id": "generator-sort-groups",
+            "line": 53,
+            "from": ".sort((left, right) => left.nameId - right.nameId)",
+            "to": "",
+            "case": 24
+          },
+          {
+            "id": "generator-sort-aliases",
+            "line": 54,
+            "from": "group.aliases.sort(\n      (left, right) => left.konamiId - right.konamiId)",
+            "to": "group.aliases",
+            "case": 24
+          },
+          {
+            "id": "generator-input-digest",
+            "line": 60,
+            "from": "createHash('sha256').update(input).digest('hex')",
+            "to": "createHash('sha256').update(JSON.stringify(rows)).digest('hex')",
+            "case": 9
+          },
+          {
+            "id": "generator-pinned-snapshot-recognised",
+            "line": 61,
+            "from": "digest === recordedSnapshot.digest ? recordedSnapshot : undefined",
+            "to": "undefined",
+            "case": 25
+          },
+          {
+            "id": "generator-source-digest-gate",
+            "line": 61,
+            "from": "digest === recordedSnapshot.digest ? recordedSnapshot : undefined",
+            "to": "recordedSnapshot",
+            "case": 24
+          },
+          {
+            "id": "generator-copy-count-source",
+            "line": 66,
+            "from": "raw.limit_regulation?.ocg ?? 'missing'",
+            "to": "raw.limit_regulation?.md ?? 'missing'",
+            "case": 24
+          },
+          {
+            "id": "generator-counts-before-runtime-filter",
+            "line": 67,
+            "from": "counts[status] = (counts[status] ?? 0) + 1;\n    if (!runtimeIds.has(raw.konami_id)) continue;",
+            "to": "if (!runtimeIds.has(raw.konami_id)) continue;\n    counts[status] = (counts[status] ?? 0) + 1;",
+            "case": 24
+          },
+          {
+            "id": "generator-ignores-unregistered-rows",
+            "line": 68,
+            "from": "if (!runtimeIds.has(raw.konami_id)) continue;",
+            "to": "",
+            "case": 24
+          },
+          {
+            "id": "generator-rejects-limit-conflicts",
+            "line": 69,
+            "from": "statuses.has(raw.konami_id) && statuses.get(raw.konami_id) !== status",
+            "to": "false",
+            "case": 26
+          },
+          {
+            "id": "generator-limit-status-index",
+            "line": 72,
+            "from": "statuses.set(raw.konami_id, status);",
+            "to": "",
+            "case": 24
+          },
+          {
+            "id": "generator-reads-status-caps",
+            "line": 75,
+            "from": "const maximum = limits[statuses.get(konamiId)];",
+            "to": "const maximum = limits.Limited;",
+            "case": 24
+          },
+          {
+            "id": "generator-emits-only-known-limits",
+            "line": 76,
+            "from": "typeof maximum === 'number' ? [{ konamiId, maximum }] : []",
+            "to": "[{ konamiId, maximum }]",
+            "case": 24
+          },
+          {
+            "id": "generator-capture-date",
+            "line": 80,
+            "from": "fetchedOn: snapshot?.fetchedOn ?? null",
+            "to": "fetchedOn: null",
+            "case": 25
+          },
+          {
+            "id": "generator-provenance-url",
+            "line": 80,
+            "from": "source: cardSource",
+            "to": "source: null",
+            "case": 24
+          },
+          {
+            "id": "generator-effective-date",
+            "line": 81,
+            "from": "effectiveDate: snapshot?.effectiveDate ?? null",
+            "to": "effectiveDate: null",
+            "case": 25
+          },
+          {
+            "id": "generator-official-evidence",
+            "line": 81,
+            "from": "officialSource: snapshot?.source ?? null",
+            "to": "officialSource: null",
+            "case": 25
+          }
+        ]
+      },
+      {
+        "file": "scripts/fetch-cards.mjs",
+        "diff": [
+          [
+            2,
+            0,
+            3,
+            1
+          ],
+          [
+            4,
+            1,
+            4,
+            0
+          ]
+        ],
+        "mutations": [
+          {
+            "id": "fetch-source-url",
+            "line": 3,
+            "from": "import { cardSource as source } from './buildDeckRules.mjs';",
+            "to": "const source = 'https://example.test/cards.json';",
+            "case": 23
+          }
+        ]
+      },
+      {
+        "file": "src/core/catalog/decodeEvidence.ts",
+        "diff": [
+          [
+            2,
+            2,
+            2,
+            2
+          ],
+          [
+            9,
+            0,
+            10,
+            7
+          ],
+          [
+            14,
+            0,
+            22,
+            2
+          ]
+        ],
+        "mutations": [
+          {
+            "id": "schema-alias-boolean",
+            "line": 10,
+            "from": "retainsPrintedName: readBoolean",
+            "to": "retainsPrintedName: input => ({ ok: true, value: input })",
+            "case": 4
+          },
+          {
+            "id": "schema-alias-id",
+            "line": 10,
+            "from": "const alias = object({ konamiId: readPositive",
+            "to": "const alias = object({ konamiId: readCount",
+            "case": 4
+          },
+          {
+            "id": "schema-alias-passage",
+            "line": 11,
+            "from": "passage: readString",
+            "to": "passage: input => ({ ok: true, value: input })",
+            "case": 4
+          },
+          {
+            "id": "schema-alias-source",
+            "line": 11,
+            "from": "passage: readString, source: readString",
+            "to": "passage: readString, source: input => ({ ok: true, value: input })",
+            "case": 4
+          },
+          {
+            "id": "schema-name-id",
+            "line": 12,
+            "from": "nameId: readPositive",
+            "to": "nameId: readCount",
+            "case": 4
+          },
+          {
+            "id": "schema-name-string",
+            "line": 12,
+            "from": "name: readString",
+            "to": "name: input => ({ ok: true, value: input })",
+            "case": 4
+          },
+          {
+            "id": "schema-same-printed-boolean",
+            "line": 13,
+            "from": "samePrintedName: optional(readBoolean)",
+            "to": "samePrintedName: optional(input => ({ ok: true, value: input }))",
+            "case": 4
+          },
+          {
+            "id": "schema-alias-duplicate",
+            "line": 14,
+            "from": "uniqueArray(alias, row => row.konamiId, ['konamiId'])",
+            "to": "uniqueArray(alias, row => row, ['konamiId'])",
+            "case": 4
+          },
+          {
+            "id": "schema-evidence-fetched-on",
+            "line": 15,
+            "from": "fetchedOn: nullable(readString)",
+            "to": "fetchedOn: input => ({ ok: true, value: input })",
+            "case": 4
+          },
+          {
+            "id": "schema-evidence-null",
+            "line": 15,
+            "from": "fetchedOn: nullable(readString)",
+            "to": "fetchedOn: readString",
+            "case": 4
+          },
+          {
+            "id": "schema-evidence-source",
+            "line": 15,
+            "from": "const listEvidence = object({ source: readString",
+            "to": "const listEvidence = object({ source: input => ({ ok: true, value: input })",
+            "case": 4
+          },
+          {
+            "id": "schema-evidence-effective-date",
+            "line": 16,
+            "from": "effectiveDate: nullable(readString)",
+            "to": "effectiveDate: input => ({ ok: true, value: input })",
+            "case": 4
+          },
+          {
+            "id": "schema-evidence-official-source",
+            "line": 16,
+            "from": "officialSource: nullable(readString)",
+            "to": "officialSource: input => ({ ok: true, value: input })",
+            "case": 4
+          },
+          {
+            "id": "schema-read-list-evidence",
+            "line": 22,
+            "from": "listEvidence: optional(listEvidence),",
+            "to": "",
+            "case": 4
+          },
+          {
+            "id": "schema-group-duplicate",
+            "line": 23,
+            "from": "uniqueArray(nameGroup, group => group.nameId, ['nameId'])",
+            "to": "uniqueArray(nameGroup, group => group, ['nameId'])",
+            "case": 4
+          },
+          {
+            "id": "schema-read-groups",
+            "line": 23,
+            "from": "ruleNameGroups: optional(uniqueArray(nameGroup, group => group.nameId, ['nameId'])),",
+            "to": "",
+            "case": 4
+          }
+        ]
+      },
+      {
+        "file": "src/core/catalog/evidence.ts",
+        "diff": [
+          [
+            7,
+            0,
+            8,
+            20
+          ]
+        ],
+        "mutations": [],
+        "verification": "TypeScript build and opening, deck, and board decode round trips"
+      },
+      {
+        "file": "src/core/deck/copyRules.ts",
+        "untracked": true,
+        "diff": [
+          [
+            0,
+            0,
+            1,
+            39
+          ]
+        ],
+        "mutations": [
+          {
+            "id": "group-canonical-lookup",
+            "line": 6,
+            "from": "group.nameId === konamiId\n    || group.aliases.some(alias => alias.konamiId === konamiId)",
+            "to": "group.aliases.some(alias => alias.konamiId === konamiId)",
+            "case": 19
+          },
+          {
+            "id": "group-alias-lookup",
+            "line": 7,
+            "from": "|| group.aliases.some(alias => alias.konamiId === konamiId)",
+            "to": "",
+            "case": 17
+          },
+          {
+            "id": "group-cap-members",
+            "line": 13,
+            "from": "const ids = group ? [group.nameId, ...group.aliases.map(alias => alias.konamiId)] : [konamiId];",
+            "to": "const ids = [konamiId];",
+            "case": 19
+          },
+          {
+            "id": "group-filters-limits-by-member",
+            "line": 14,
+            "from": "filter(limit => ids.includes(limit.konamiId))",
+            "to": "filter(() => true)",
+            "case": 19
+          },
+          {
+            "id": "group-minimum-cap",
+            "line": 16,
+            "from": "Math.min(...limits)",
+            "to": "Math.max(...limits)",
+            "case": 19
+          },
+          {
+            "id": "group-ordinary-cap",
+            "line": 16,
+            "from": " : DEFAULT_COPY_LIMIT;",
+            "to": " : 2;",
+            "case": 19
+          },
+          {
+            "id": "same-printed-name-declaration",
+            "line": 22,
+            "from": "!group?.samePrintedName\n    && group?.aliases.some",
+            "to": "group?.aliases.some",
+            "case": 19
+          },
+          {
+            "id": "retained-printed-name",
+            "line": 23,
+            "from": "alias.konamiId === konamiId && !alias.retainsPrintedName",
+            "to": "alias.konamiId === konamiId",
+            "case": 19
+          },
+          {
+            "id": "declaration-key-shares-same-print",
+            "line": 30,
+            "from": "if (group?.samePrintedName) return group.nameId;",
+            "to": "if (false) return group.nameId;",
+            "case": 7
+          },
+          {
+            "id": "declaration-key-normalizes-replaced-print",
+            "line": 31,
+            "from": "return findReplacedName(context, konamiId)?.nameId ?? konamiId;",
+            "to": "return konamiId;",
+            "case": 7
+          },
+          {
+            "id": "declaration-id-expansion-canonical",
+            "line": 37,
+            "from": "(group.samePrintedName || group.nameId === konamiId)",
+            "to": "(group.samePrintedName)",
+            "case": 12
+          },
+          {
+            "id": "declaration-id-expansion-keeps-retained-print",
+            "line": 37,
+            "from": "group && (group.samePrintedName || group.nameId === konamiId)",
+            "to": "group",
+            "case": 19
+          },
+          {
+            "id": "declaration-id-expansion-shares-printed-name",
+            "line": 37,
+            "from": "(group.samePrintedName || group.nameId === konamiId)",
+            "to": "(group.nameId === konamiId)",
+            "case": 7
+          }
+        ]
+      },
+      {
+        "file": "src/core/deck/createOpening.ts",
+        "diff": [
+          [
+            141,
+            0,
+            142,
+            1
+          ]
+        ],
+        "mutations": [
+          {
+            "id": "opening-context-leaks-to-legacy",
+            "line": 142,
+            "from": "deck.context.copyLimits || deck.context.ruleNameGroups",
+            "to": "true",
+            "case": 4
+          },
+          {
+            "id": "opening-no-copy-context",
+            "line": 142,
+            "from": "deck.context.copyLimits || deck.context.ruleNameGroups",
+            "to": "deck.context.ruleNameGroups",
+            "case": 4
+          },
+          {
+            "id": "opening-no-group-context",
+            "line": 142,
+            "from": "deck.context.copyLimits || deck.context.ruleNameGroups",
+            "to": "deck.context.copyLimits",
+            "case": 4
+          }
+        ]
+      },
+      {
+        "file": "src/core/deck/deck.ts",
+        "diff": [
+          [
+            35,
+            0,
+            36,
+            1
+          ]
+        ],
+        "mutations": [],
+        "verification": "TypeScript build and opening, deck, and board decode round trips"
+      },
+      {
+        "file": "src/core/deck/decodeDeck.ts",
+        "diff": [
+          [
+            4,
+            1,
+            4,
+            1
+          ],
+          [
+            11,
+            1,
+            11,
+            2
+          ],
+          [
+            31,
+            1,
+            32,
+            1
+          ],
+          [
+            43,
+            4,
+            44,
+            5
+          ],
+          [
+            68,
+            2,
+            70,
+            1
+          ],
+          [
+            79,
+            0,
+            81,
+            1
+          ]
+        ],
+        "mutations": [
+          {
+            "id": "decode-group-totals",
+            "line": 44,
+            "from": "const name = findRuleNameGroup(context, entry.konamiId)?.nameId ?? entry.konamiId;",
+            "to": "const name = entry.konamiId;",
+            "case": 17
+          },
+          {
+            "id": "deck-decoder-count-accumulation",
+            "line": 45,
+            "from": "(totals.get(name) ?? 0) + entry.copies",
+            "to": "entry.copies",
+            "case": 17
+          },
+          {
+            "id": "deck-decoder-writes-group-total",
+            "line": 46,
+            "from": "totals.set(name, sum);",
+            "to": "totals.set(entry.konamiId, sum);",
+            "case": 17
+          },
+          {
+            "id": "decode-pinned-limit",
+            "line": 47,
+            "from": "getCopyLimit(context, entry.konamiId)",
+            "to": "3",
+            "case": 22
+          },
+          {
+            "id": "decode-contextless-exemption",
+            "line": 48,
+            "from": "if (context && sum > maximum) {",
+            "to": "if (sum > maximum) {",
+            "case": 4
+          },
+          {
+            "id": "decode-copy-threshold",
+            "line": 48,
+            "from": "if (context && sum > maximum) {",
+            "to": "if (context && sum >= maximum) {",
+            "case": 22
+          },
+          {
+            "id": "decode-ignore-limit-gate",
+            "line": 48,
+            "from": "if (context && sum > maximum) {",
+            "to": "if (false) {",
+            "case": 22
+          },
+          {
+            "id": "decode-no-policy",
+            "line": 70,
+            "from": "checkEntries(deck, path, deck.context)",
+            "to": "checkEntries(deck, path)",
+            "case": 17
+          },
+          {
+            "id": "opening-decoder-context",
+            "line": 81,
+            "from": "rulesContext: optional(decodeRulesContext),",
+            "to": "",
+            "case": 4
+          }
+        ]
+      },
+      {
+        "file": "src/core/history/applyPremises.ts",
+        "diff": [
+          [
+            91,
+            1,
+            91,
+            1
+          ],
+          [
+            152,
+            1,
+            152,
+            1
+          ],
+          [
+            180,
+            1,
+            180,
+            1
+          ]
+        ],
+        "mutations": [
+          {
+            "id": "standalone-assumption-forwarding",
+            "line": 91,
+            "from": "assumeDeckIdentity(state, premise, catalog, node.versions.evaluator)",
+            "to": "assumeDeckIdentity(state, premise, catalog)",
+            "case": 8
+          },
+          {
+            "id": "choice-assumption-forwarding",
+            "line": 152,
+            "from": "assumeDeckIdentity(state, premise, catalog, node.versions.evaluator)",
+            "to": "assumeDeckIdentity(state, premise, catalog)",
+            "case": 10
+          },
+          {
+            "id": "operand-assumption-forwarding",
+            "line": 180,
+            "from": "assumeDeckIdentity(state, premise, catalog, node.versions.evaluator)",
+            "to": "assumeDeckIdentity(state, premise, catalog)",
+            "case": 10
+          }
+        ]
+      },
+      {
+        "file": "src/core/history/bindActions.ts",
+        "diff": [
+          [
+            193,
+            1,
+            193,
+            1
+          ]
+        ],
+        "mutations": [
+          {
+            "id": "action-evaluator",
+            "line": 193,
+            "from": "evaluator, operation.kind ===",
+            "to": "undefined, operation.kind ===",
+            "case": 1
+          },
+          {
+            "id": "action-nonreveals-concealed",
+            "line": 193,
+            "from": "evaluator, operation.kind === 'reveal');",
+            "to": "evaluator, true);",
+            "case": 2
+          },
+          {
+            "id": "action-reveal-identity",
+            "line": 193,
+            "from": "evaluator, operation.kind === 'reveal');",
+            "to": "evaluator, false);",
+            "case": 3
+          }
+        ]
+      },
+      {
+        "file": "src/core/history/declarationRules.ts",
+        "diff": [
+          [
+            6,
+            0,
+            7,
+            2
+          ],
+          [
+            12,
+            0,
+            15,
+            10
+          ],
+          [
+            19,
+            0,
+            32,
+            3
+          ],
+          [
+            22,
+            0,
+            38,
+            2
+          ],
+          [
+            24,
+            1,
+            41,
+            2
+          ],
+          [
+            40,
+            1,
+            58,
+            2
+          ]
+        ],
+        "mutations": [
+          {
+            "id": "spelling-version",
+            "line": 18,
+            "from": "if (!isEvaluatorAtLeast(evaluator, '7')) return;",
+            "to": "if (false) return;",
+            "case": 21
+          },
+          {
+            "id": "spelling-card-name",
+            "line": 19,
+            "from": "findReplacedName(state.rulesContext, konamiId)",
+            "to": "undefined",
+            "case": 12
+          },
+          {
+            "id": "declaration-spelling-evaluator",
+            "line": 32,
+            "from": "checkDeclarationSpelling(state, konamiId, node.versions.evaluator)",
+            "to": "checkDeclarationSpelling(state, konamiId, '6')",
+            "case": 12
+          },
+          {
+            "id": "spelling-before-operations",
+            "line": 33,
+            "from": "if (spelling) return { ...spelling,",
+            "to": "if (false && spelling) return { ...spelling,",
+            "case": 12
+          },
+          {
+            "id": "declaration-group-version",
+            "line": 38,
+            "from": "isEvaluatorAtLeast(node.versions.evaluator, '7') ? state.rulesContext : undefined",
+            "to": "state.rulesContext",
+            "case": 20
+          },
+          {
+            "id": "declaration-chosen-key",
+            "line": 39,
+            "from": "const declaredKey = getDeclarationKey(rules, konamiId);",
+            "to": "const declaredKey = konamiId;",
+            "case": 7
+          },
+          {
+            "id": "declaration-history-group",
+            "line": 42,
+            "from": "getDeclarationKey(rules, prior.konamiId) === declaredKey",
+            "to": "prior.konamiId === konamiId",
+            "case": 7
+          },
+          {
+            "id": "declaration-effect-source",
+            "line": 59,
+            "from": "!listDeclaredNameIds(rules, konamiId).includes(source.identity.konamiId)",
+            "to": "source.identity.konamiId !== konamiId",
+            "case": 20
+          }
+        ]
+      },
+      {
+        "file": "src/core/history/evaluateConditions.ts",
+        "diff": [
+          [
+            99,
+            1,
+            99,
+            1
+          ],
+          [
+            111,
+            1,
+            111,
+            2
+          ],
+          [
+            188,
+            1,
+            189,
+            1
+          ],
+          [
+            196,
+            1,
+            197,
+            1
+          ]
+        ],
+        "mutations": [
+          {
+            "id": "condition-deck-budget-call",
+            "line": 112,
+            "from": "undefined, [], evaluator);",
+            "to": "undefined, [], '6');",
+            "case": 14
+          },
+          {
+            "id": "condition-deck-evaluator",
+            "line": 189,
+            "from": "evaluateDeck(board, catalog, actor, condition, evaluator)",
+            "to": "evaluateDeck(board, catalog, actor, condition, '6')",
+            "case": 14
+          },
+          {
+            "id": "condition-nondeck-evaluator",
+            "line": 197,
+            "from": "activation?.triggerSource, missingSourceFact, evaluator));",
+            "to": "activation?.triggerSource, missingSourceFact));",
+            "case": 15
+          }
+        ]
+      },
+      {
+        "file": "src/core/history/selectedCard.ts",
+        "diff": [
+          [
+            24,
+            1,
+            24,
+            1
+          ],
+          [
+            28,
+            1,
+            28,
+            1
+          ],
+          [
+            31,
+            1,
+            31,
+            3
+          ],
+          [
+            42,
+            1,
+            44,
+            1
+          ]
+        ],
+        "mutations": [
+          {
+            "id": "selected-card-observation-default",
+            "line": 24,
+            "from": "usesObservedIdentity = false",
+            "to": "usesObservedIdentity = true",
+            "case": 2
+          },
+          {
+            "id": "recorded-choice-evaluator",
+            "line": 28,
+            "from": "declaredName, triggerSource, undefined, evaluator);",
+            "to": "declaredName, triggerSource, undefined, undefined);",
+            "case": 30
+          },
+          {
+            "id": "selected-card-observation-gate",
+            "line": 32,
+            "from": "&& isEvaluatorAtLeast(evaluator, '7');",
+            "to": "&& true;",
+            "case": 2
+          },
+          {
+            "id": "recorded-operand-evaluator",
+            "line": 44,
+            "from": "declaredName, triggerSource, undefined, evaluator);",
+            "to": "declaredName, triggerSource, undefined, undefined);",
+            "case": 1
+          }
+        ]
+      },
+      {
+        "file": "src/core/index.ts",
+        "diff": [
+          [
+            7,
+            0,
+            8,
+            1
+          ],
+          [
+            25,
+            0,
+            27,
+            1
+          ],
+          [
+            83,
+            0,
+            86,
+            1
+          ]
+        ],
+        "mutations": [],
+        "verification": "TypeScript build and tests of exported callers"
+      },
+      {
+        "file": "src/core/judgment/checkSelector.ts",
+        "diff": [
+          [
+            8,
+            0,
+            9,
+            12
+          ],
+          [
+            75,
+            1,
+            87,
+            2
+          ],
+          [
+            99,
+            5,
+            112,
+            2
+          ]
+        ],
+        "mutations": [
+          {
+            "id": "selector-evaluator-gate",
+            "line": 13,
+            "from": "if (!isEvaluatorAtLeast(evaluator, '7')) {",
+            "to": "if (false) {",
+            "case": 1
+          },
+          {
+            "id": "selector-legacy-explicit-list",
+            "line": 14,
+            "from": "!selector.konamiIds || selector.konamiIds.includes(name)",
+            "to": "true",
+            "case": 32
+          },
+          {
+            "id": "selector-rule-expansion",
+            "line": 17,
+            "from": "listDeclaredNameIds(state.rulesContext, name)",
+            "to": "[name]",
+            "case": 12
+          },
+          {
+            "id": "selector-explicit-cid",
+            "line": 18,
+            "from": "matches.filter(id =>\n    !selector.konamiIds || selector.konamiIds.includes(id))",
+            "to": "matches",
+            "case": 32
+          },
+          {
+            "id": "selector-default",
+            "line": 88,
+            "from": "evaluator = CURRENT_EVALUATOR_VERSION",
+            "to": "evaluator = '6'",
+            "case": 7
+          },
+          {
+            "id": "selector-uses-declared-binding",
+            "line": 113,
+            "from": "? bindDeclaredName(state, selector, declaredName, evaluator) : selector;",
+            "to": "? selector : selector;",
+            "case": 30
+          }
+        ]
+      },
+      {
+        "file": "src/core/operations/applyOperations.ts",
+        "diff": [
+          [
+            7,
+            0,
+            8,
+            1
+          ],
+          [
+            94,
+            1,
+            95,
+            1
+          ],
+          [
+            97,
+            0,
+            99,
+            2
+          ]
+        ],
+        "mutations": [
+          {
+            "id": "declaration-operation-evaluator",
+            "line": 99,
+            "from": "checkDeclarationSpelling(state, konamiId, evaluator)",
+            "to": "checkDeclarationSpelling(state, konamiId, '7')",
+            "case": 21
+          },
+          {
+            "id": "declaration-operation-spelling",
+            "line": 100,
+            "from": "if (spelling) return spelling;",
+            "to": "if (false && spelling) return spelling;",
+            "case": 21
+          }
+        ]
+      },
+      {
+        "file": "src/core/operations/operationMessages.ts",
+        "diff": [
+          [
+            54,
+            0,
+            55,
+            1
+          ],
+          [
+            135,
+            0,
+            137,
+            1
+          ]
+        ],
+        "mutations": [
+          {
+            "id": "declaration-diagnostic-description",
+            "line": 55,
+            "from": "を宣言してください。",
+            "to": "",
+            "case": 19
+          },
+          {
+            "id": "declaration-diagnostic-category",
+            "line": 137,
+            "from": "|| code === 'declaration-name-replaced'",
+            "to": "",
+            "case": 19
+          }
+        ]
+      },
+      {
+        "file": "src/core/state/assumeDeckIdentity.ts",
+        "diff": [
+          [
+            2,
+            0,
+            3,
+            1
+          ],
+          [
+            3,
+            0,
+            5,
+            1
+          ],
+          [
+            13,
+            1,
+            15,
+            2
+          ],
+          [
+            14,
+            0,
+            18,
+            3
+          ],
+          [
+            16,
+            4,
+            22,
+            3
+          ],
+          [
+            28,
+            1,
+            33,
+            9
+          ],
+          [
+            32,
+            1,
+            45,
+            2
+          ],
+          [
+            37,
+            1,
+            51,
+            1
+          ],
+          [
+            70,
+            1,
+            84,
+            2
+          ],
+          [
+            72,
+            1,
+            87,
+            1
+          ]
+        ],
+        "mutations": [
+          {
+            "id": "budget-default-evaluator",
+            "line": 16,
+            "from": "evaluator = CURRENT_EVALUATOR_VERSION",
+            "to": "evaluator = '6'",
+            "case": 5
+          },
+          {
+            "id": "budget-default-retains-registration",
+            "line": 16,
+            "from": "usesRegisteredCount = true",
+            "to": "usesRegisteredCount = false",
+            "case": 5
+          },
+          {
+            "id": "budget-uses-current-rule-cutoff",
+            "line": 18,
+            "from": "const current = isEvaluatorAtLeast(evaluator, '7');",
+            "to": "const current = isEvaluatorAtLeast(evaluator, '6');",
+            "case": 5
+          },
+          {
+            "id": "budget-rules-evaluator-gate",
+            "line": 19,
+            "from": "const context = current ? state.rulesContext : undefined;",
+            "to": "const context = state.rulesContext;",
+            "case": 6
+          },
+          {
+            "id": "budget-group-members",
+            "line": 20,
+            "from": "const group = findRuleNameGroup(context, konamiId);",
+            "to": "const group = undefined;",
+            "case": 6
+          },
+          {
+            "id": "budget-legacy-printed-name-fallback",
+            "line": 23,
+            "from": "...catalog.cards.filter(card => name && card.name === name)\n      .map(card => card.konamiId)",
+            "to": "...[]",
+            "case": 7
+          },
+          {
+            "id": "budget-observation-floor",
+            "line": 33,
+            "from": "Math.max(registered, known.length)",
+            "to": "registered",
+            "case": 5
+          },
+          {
+            "id": "budget-registered-legacy-goals",
+            "line": 33,
+            "from": "usesRegisteredCount || current ?",
+            "to": "true ?",
+            "case": 5
+          },
+          {
+            "id": "budget-registration-floor",
+            "line": 33,
+            "from": "usesRegisteredCount || current ? Math.max(registered, known.length) : known.length",
+            "to": "known.length",
+            "case": 5
+          },
+          {
+            "id": "budget-pinned-limit",
+            "line": 34,
+            "from": "const limit = current ? getCopyLimit(context, konamiId) : DEFAULT_COPY_LIMIT;",
+            "to": "const limit = DEFAULT_COPY_LIMIT;",
+            "case": 5
+          },
+          {
+            "id": "budget-clamping",
+            "line": 35,
+            "from": "Math.max(0, limit - used)",
+            "to": "limit - used",
+            "case": 5
+          },
+          {
+            "id": "budget-predicate-default",
+            "line": 40,
+            "from": "evaluator = CURRENT_EVALUATOR_VERSION",
+            "to": "evaluator = '6'",
+            "case": 5
+          },
+          {
+            "id": "budget-predicate-evaluator",
+            "line": 41,
+            "from": "getDeckCopyBudget(state, konamiId, catalog, evaluator) === 0",
+            "to": "getDeckCopyBudget(state, konamiId, catalog) === 0",
+            "case": 8
+          },
+          {
+            "id": "copy-bound-zero",
+            "line": 41,
+            "from": "=== 0;",
+            "to": "< 0;",
+            "case": 8
+          },
+          {
+            "id": "identity-candidates-default",
+            "line": 46,
+            "from": "evaluator = CURRENT_EVALUATOR_VERSION",
+            "to": "evaluator = '6'",
+            "case": 5
+          },
+          {
+            "id": "identity-candidates-cap",
+            "line": 51,
+            "from": "hasReachedCopyLimit(state, konamiId, catalog, evaluator)",
+            "to": "hasReachedCopyLimit(state, konamiId, catalog, '6')",
+            "case": 8
+          },
+          {
+            "id": "identity-assumption-default",
+            "line": 85,
+            "from": "evaluator = CURRENT_EVALUATOR_VERSION",
+            "to": "evaluator = '6'",
+            "case": 8
+          },
+          {
+            "id": "identity-assumption-cap",
+            "line": 87,
+            "from": "listDeckIdentityCandidates(state, konamiId, catalog, evaluator)",
+            "to": "listDeckIdentityCandidates(state, konamiId, catalog)",
+            "case": 8
+          }
+        ]
+      },
+      {
+        "file": "src/core/state/confirmDeckSelection.ts",
+        "diff": [
+          [
+            124,
+            1,
+            124,
+            2
+          ],
+          [
+            145,
+            1,
+            146,
+            1
+          ]
+        ],
+        "mutations": [
+          {
+            "id": "selection-absent-query-evaluator",
+            "line": 125,
+            "from": "undefined, [], evaluator).presence",
+            "to": "undefined, [], '6').presence",
+            "case": 6
+          },
+          {
+            "id": "selection-uncertain-query-evaluator",
+            "line": 146,
+            "from": "viewer, undefined, [...previous], evaluator);",
+            "to": "viewer, undefined, [...previous]);",
+            "case": 31
+          }
+        ]
+      },
+      {
+        "file": "src/core/state/decodeGameState.ts",
+        "diff": [
+          [
+            1,
+            0,
+            2,
+            1
+          ],
+          [
+            57,
+            0,
+            59,
+            1
+          ]
+        ],
+        "mutations": [
+          {
+            "id": "board-decoder-context",
+            "line": 59,
+            "from": "rulesContext: optional(decodeRulesContext),",
+            "to": "",
+            "case": 4
+          }
+        ]
+      },
+      {
+        "file": "src/core/state/gameState.ts",
+        "diff": [
+          [
+            1,
+            0,
+            2,
+            1
+          ],
+          [
+            31,
+            0,
+            33,
+            1
+          ]
+        ],
+        "mutations": [],
+        "verification": "TypeScript build and opening, deck, and board decode round trips"
+      },
+      {
+        "file": "src/core/state/initialState.ts",
+        "diff": [
+          [
+            65,
+            0,
+            66,
+            1
+          ]
+        ],
+        "mutations": [
+          {
+            "id": "opening-board-context",
+            "line": 66,
+            "from": "...(opening.rulesContext && { rulesContext: opening.rulesContext }),",
+            "to": "",
+            "case": 4
+          }
+        ]
+      },
+      {
+        "file": "src/core/state/queryDeckPresence.ts",
+        "diff": [
+          [
+            9,
+            0,
+            10,
+            1
+          ],
+          [
+            32,
+            0,
+            34,
+            1
+          ],
+          [
+            43,
+            1,
+            45,
+            2
+          ]
+        ],
+        "mutations": [
+          {
+            "id": "presence-default",
+            "line": 34,
+            "from": "evaluator = CURRENT_EVALUATOR_VERSION",
+            "to": "evaluator = '6'",
+            "case": 5
+          },
+          {
+            "id": "presence-budget-call",
+            "line": 46,
+            "from": "hasReachedCopyLimit(state, konamiId, catalog, evaluator)",
+            "to": "hasReachedCopyLimit(state, konamiId, catalog, '6')",
+            "case": 6
+          },
+          {
+            "id": "presence-own-budget-only",
+            "line": 46,
+            "from": "player === 'self' && hasReachedCopyLimit(state, konamiId, catalog, evaluator)",
+            "to": "hasReachedCopyLimit(state, konamiId, catalog, evaluator)",
+            "case": 5
+          }
+        ]
+      },
+      {
+        "file": "src/deck/convertDeckDraft.ts",
+        "diff": [
+          [
+            3,
+            0,
+            4,
+            1
+          ],
+          [
+            16,
+            2,
+            17,
+            3
+          ],
+          [
+            20,
+            1,
+            22,
+            1
+          ]
+        ],
+        "mutations": [
+          {
+            "id": "conversion-policy-default",
+            "line": 18,
+            "from": "context = getDeckRulesContext(draft.format)",
+            "to": "context = { format: draft.format }",
+            "case": 16
+          },
+          {
+            "id": "conversion-honors-explicit-policy",
+            "line": 19,
+            "from": "validateDeckDraft(draft, getCard, context)",
+            "to": "validateDeckDraft(draft, getCard)",
+            "case": 16
+          },
+          {
+            "id": "conversion-pins-policy",
+            "line": 22,
+            "from": "revision: String(draft.revision), context,",
+            "to": "revision: String(draft.revision), context: { format: draft.format },",
+            "case": 16
+          }
+        ]
+      },
+      {
+        "file": "src/deck/deckMessages.ts",
+        "diff": [
+          [
+            1,
+            0,
+            2,
+            1
+          ],
+          [
+            9,
+            0,
+            11,
+            9
+          ],
+          [
+            15,
+            2,
+            25,
+            2
+          ]
+        ],
+        "mutations": [
+          {
+            "id": "message-format-guard",
+            "line": 12,
+            "from": "if (context.format === 'MD') {",
+            "to": "if (false) {",
+            "case": 16
+          },
+          {
+            "id": "message-date-guard",
+            "line": 15,
+            "from": "if (!context.effectiveDate) {",
+            "to": "if (false) {",
+            "case": 16
+          },
+          {
+            "id": "message-cap-default",
+            "line": 25,
+            "from": "maximum: number = maximumSameName",
+            "to": "maximum: number = 2",
+            "case": 22
+          },
+          {
+            "id": "message-cap-argument",
+            "line": 26,
+            "from": "${maximum} 枚までです",
+            "to": "${maximumSameName} 枚までです",
+            "case": 22
+          }
+        ]
+      },
+      {
+        "file": "src/deck/deckRules.ts",
+        "diff": [
+          [
+            2,
+            0,
+            3,
+            1
+          ],
+          [
+            11,
+            0,
+            13,
+            10
+          ]
+        ],
+        "mutations": [
+          {
+            "id": "policy-applies-dated-list",
+            "line": 17,
+            "from": "if (format === 'OCG' && effectiveDate) {",
+            "to": "if (false) {",
+            "case": 16
+          },
+          {
+            "id": "policy-excludes-md",
+            "line": 17,
+            "from": "if (format === 'OCG' && effectiveDate) {",
+            "to": "if (effectiveDate) {",
+            "case": 16
+          },
+          {
+            "id": "policy-excludes-undated",
+            "line": 17,
+            "from": "if (format === 'OCG' && effectiveDate) {",
+            "to": "if (format === 'OCG') {",
+            "case": 29
+          },
+          {
+            "id": "policy-captures-copy-limits",
+            "line": 18,
+            "from": "return { format, list, effectiveDate, listEvidence, copyLimits, ruleNameGroups };",
+            "to": "return { format, list, effectiveDate, listEvidence, ruleNameGroups };",
+            "case": 16
+          },
+          {
+            "id": "policy-captures-effective-date",
+            "line": 18,
+            "from": "return { format, list, effectiveDate, listEvidence, copyLimits, ruleNameGroups };",
+            "to": "return { format, list, listEvidence, copyLimits, ruleNameGroups };",
+            "case": 16
+          },
+          {
+            "id": "policy-captures-list-name",
+            "line": 18,
+            "from": "return { format, list, effectiveDate, listEvidence, copyLimits, ruleNameGroups };",
+            "to": "return { format, effectiveDate, listEvidence, copyLimits, ruleNameGroups };",
+            "case": 16
+          },
+          {
+            "id": "policy-captures-rule-names",
+            "line": 18,
+            "from": "return { format, list, effectiveDate, listEvidence, copyLimits, ruleNameGroups };",
+            "to": "return { format, list, effectiveDate, listEvidence, copyLimits };",
+            "case": 16
+          },
+          {
+            "id": "policy-retains-name-groups",
+            "line": 20,
+            "from": "return { format, ruleNameGroups };",
+            "to": "return { format };",
+            "case": 29
+          }
+        ]
+      },
+      {
+        "file": "src/deck/index.ts",
+        "diff": [
+          [
+            2,
+            0,
+            3,
+            1
+          ]
+        ],
+        "mutations": [],
+        "verification": "TypeScript build and tests of exported callers"
+      },
+      {
+        "file": "src/deck/validateDeckDraft.ts",
+        "diff": [
+          [
+            1,
+            0,
+            2,
+            1
+          ],
+          [
+            4,
+            1,
+            5,
+            1
+          ],
+          [
+            32,
+            1,
+            33,
+            2
+          ],
+          [
+            60,
+            1,
+            62,
+            2
+          ],
+          [
+            62,
+            1,
+            65,
+            1
+          ],
+          [
+            67,
+            1,
+            70,
+            2
+          ],
+          [
+            69,
+            1,
+            73,
+            1
+          ],
+          [
+            101,
+            1,
+            105,
+            2
+          ],
+          [
+            103,
+            1,
+            108,
+            1
+          ]
+        ],
+        "mutations": [
+          {
+            "id": "validation-group-key",
+            "line": 62,
+            "from": "findRuleNameGroup(context, konamiId)?.name ?? name",
+            "to": "name",
+            "case": 17
+          },
+          {
+            "id": "validation-group-writeback",
+            "line": 65,
+            "from": "groups.set(ruleName, group);",
+            "to": "groups.set(name, group);",
+            "case": 17
+          },
+          {
+            "id": "validation-uses-pinned-cap",
+            "line": 70,
+            "from": "getCopyLimit(context, konamiId)",
+            "to": "3",
+            "case": 22
+          },
+          {
+            "id": "validation-copy-threshold",
+            "line": 71,
+            "from": "if (copies > maximum) {",
+            "to": "if (copies >= maximum) {",
+            "case": 22
+          },
+          {
+            "id": "validation-messages-pinned-cap",
+            "line": 73,
+            "from": "messages[code](name, copies, maximum)",
+            "to": "messages[code](name, copies)",
+            "case": 22
+          },
+          {
+            "id": "validation-policy-default",
+            "line": 106,
+            "from": "context = getDeckRulesContext(draft.format)",
+            "to": "context = { format: draft.format }",
+            "case": 22
+          },
+          {
+            "id": "validation-honors-explicit-policy",
+            "line": 108,
+            "from": "checkNamedEntries(draft, getCard, problems, context)",
+            "to": "checkNamedEntries(draft, getCard, problems, getDeckRulesContext(draft.format))",
+            "case": 16
+          }
+        ]
+      },
+      {
+        "file": "src/moves/choicePrefix.ts",
+        "diff": [
+          [
+            59,
+            0,
+            60,
+            1
+          ],
+          [
+            64,
+            1,
+            65,
+            1
+          ],
+          [
+            71,
+            1,
+            71,
+            0
+          ]
+        ],
+        "mutations": [
+          {
+            "id": "choice-prefix-original-evaluator",
+            "line": 65,
+            "from": "assumeDeckIdentity(frame.state, premise, catalog, node.versions.evaluator)",
+            "to": "assumeDeckIdentity(frame.state, premise, catalog)",
+            "case": 11
+          }
+        ]
+      },
+      {
+        "file": "src/moves/clauseDraft.ts",
+        "diff": [
+          [
+            1,
+            1,
+            1,
+            2
+          ],
+          [
+            33,
+            1,
+            34,
+            6
+          ]
+        ],
+        "mutations": [
+          {
+            "id": "composer-spelling-candidate-evaluator",
+            "line": 35,
+            "from": "checkDeclarationSpelling(frame.state, id, CURRENT_EVALUATOR_VERSION)",
+            "to": "checkDeclarationSpelling(frame.state, id, '6')",
+            "case": 12
+          },
+          {
+            "id": "composer-provides-spelling-filter",
+            "line": 36,
+            "from": "pickCardName(frame, acceptsName)",
+            "to": "pickCardName(frame)",
+            "case": 12
+          },
+          {
+            "id": "composer-spelling-preview-evaluator",
+            "line": 37,
+            "from": "checkDeclarationSpelling(frame.state, konamiId, CURRENT_EVALUATOR_VERSION)",
+            "to": "checkDeclarationSpelling(frame.state, konamiId, '6')",
+            "case": 13
+          },
+          {
+            "id": "composer-rejects-replaced-answer",
+            "line": 38,
+            "from": "if (issue) return yield* stopDraft({ ...issue.diagnostic, status: issue.status });",
+            "to": "if (false && issue) return yield* stopDraft({ ...issue.diagnostic, status: issue.status });",
+            "case": 13
+          }
+        ]
+      },
+      {
+        "file": "src/moves/draftQuestions.ts",
+        "diff": [
+          [
+            71,
+            1,
+            71,
+            2
+          ],
+          [
+            75,
+            1,
+            76,
+            3
+          ],
+          [
+            77,
+            1,
+            80,
+            1
+          ]
+        ],
+        "mutations": [
+          {
+            "id": "draft-applies-spelling-filter",
+            "line": 77,
+            "from": "cards.filter(card => !acceptsName || acceptsName(card.konamiId)).map(named)",
+            "to": "cards.map(named)",
+            "case": 12
+          },
+          {
+            "id": "draft-search-applies-spelling-filter",
+            "line": 80,
+            "from": "list(search(text))",
+            "to": "search(text).map(named)",
+            "case": 13
+          }
+        ]
+      },
+      {
+        "file": "src/moves/goalKnowledge.ts",
+        "diff": [
+          [
+            1,
+            1,
+            1,
+            2
+          ],
+          [
+            13,
+            0,
+            15,
+            1
+          ],
+          [
+            36,
+            1,
+            38,
+            1
+          ],
+          [
+            46,
+            8,
+            48,
+            8
+          ],
+          [
+            74,
+            1,
+            76,
+            2
+          ]
+        ],
+        "mutations": [
+          {
+            "id": "goal-default-evaluator",
+            "line": 38,
+            "from": "evaluator = CURRENT_EVALUATOR_VERSION",
+            "to": "evaluator = '6'",
+            "case": 27
+          },
+          {
+            "id": "goal-group-evaluator-gate",
+            "line": 48,
+            "from": "isEvaluatorAtLeast(evaluator, '7') ? state.rulesContext : undefined",
+            "to": "state.rulesContext",
+            "case": 27
+          },
+          {
+            "id": "goal-alias-canonical-projection",
+            "line": 50,
+            "from": "[alias.konamiId, group.nameId]",
+            "to": "[alias.konamiId, alias.konamiId]",
+            "case": 27
+          },
+          {
+            "id": "goal-copy-limit-ids",
+            "line": 52,
+            "from": "...(context?.copyLimits ?? []).map(limit => limit.konamiId),",
+            "to": "",
+            "case": 27
+          },
+          {
+            "id": "goal-group-alias-ids",
+            "line": 53,
+            "from": "...Object.keys(copyGroupIds).map(Number),",
+            "to": "",
+            "case": 27
+          },
+          {
+            "id": "goal-group-name-ids",
+            "line": 53,
+            "from": "...Object.values(copyGroupIds)",
+            "to": "",
+            "case": 27
+          },
+          {
+            "id": "goal-budget-evaluator",
+            "line": 55,
+            "from": "getDeckCopyBudget(state, id, catalog, evaluator, false)",
+            "to": "getDeckCopyBudget(state, id, catalog, '6', false)",
+            "case": 27
+          },
+          {
+            "id": "goal-legacy-budget-mode",
+            "line": 55,
+            "from": "getDeckCopyBudget(state, id, catalog, evaluator, false)",
+            "to": "getDeckCopyBudget(state, id, catalog, evaluator)",
+            "case": 5
+          },
+          {
+            "id": "goal-emits-group-map",
+            "line": 77,
+            "from": "...(context?.ruleNameGroups && { copyGroupIds })",
+            "to": "...(false && { copyGroupIds })",
+            "case": 27
+          },
+          {
+            "id": "goal-legacy-map-shape",
+            "line": 77,
+            "from": "...(context?.ruleNameGroups && { copyGroupIds })",
+            "to": "...{ copyGroupIds }",
+            "case": 27
+          }
+        ]
+      },
+      {
+        "file": "src/moves/judgeGoalConditions.ts",
+        "diff": [
+          [
+            67,
+            3,
+            67,
+            4
+          ],
+          [
+            76,
+            1,
+            77,
+            1
+          ],
+          [
+            78,
+            1,
+            79,
+            1
+          ]
+        ],
+        "mutations": [
+          {
+            "id": "goal-shared-budget-accounting",
+            "line": 67,
+            "from": "const group = cid === null ? null : facts.copyGroupIds?.[cid] ?? cid;",
+            "to": "const group = cid;",
+            "case": 27
+          },
+          {
+            "id": "goal-shared-budget-read",
+            "line": 68,
+            "from": "spent.get(group)",
+            "to": "spent.get(cid)",
+            "case": 27
+          },
+          {
+            "id": "goal-shared-budget-limit",
+            "line": 70,
+            "from": "facts.anonymousLimits[group]",
+            "to": "facts.anonymousLimits[cid]",
+            "case": 27
+          },
+          {
+            "id": "goal-shared-budget-spend",
+            "line": 77,
+            "from": "spent.set(group, used + 1)",
+            "to": "spent.set(cid, used + 1)",
+            "case": 27
+          },
+          {
+            "id": "goal-shared-budget-restore",
+            "line": 79,
+            "from": "spent.set(group, used);",
+            "to": "spent.set(cid, used);",
+            "case": 27
+          }
+        ]
+      },
+      {
+        "file": "src/moves/landingRecord.ts",
+        "diff": [
+          [
+            62,
+            1,
+            62,
+            2
+          ]
+        ],
+        "mutations": [
+          {
+            "id": "landing-evaluator",
+            "line": 63,
+            "from": "path.at(-1)?.versions.evaluator)",
+            "to": "'6')",
+            "case": 28
+          },
+          {
+            "id": "landing-recorded-version",
+            "line": 63,
+            "from": "path.at(-1)?.versions.evaluator)",
+            "to": "undefined)",
+            "case": 28
+          }
+        ]
+      },
+      {
+        "file": "src/ui/deck/DeckSettings.tsx",
+        "diff": [
+          [
+            2,
+            1,
+            2,
+            1
+          ],
+          [
+            54,
+            0,
+            55,
+            1
+          ]
+        ],
+        "mutations": [
+          {
+            "id": "deck-policy-format",
+            "line": 55,
+            "from": "getDeckRulesContext(draft.format)",
+            "to": "getDeckRulesContext('MD')",
+            "case": 18
+          },
+          {
+            "id": "deck-policy-paragraph",
+            "line": 55,
+            "from": "<p>{deckMessages.copyLimitPolicy(getDeckRulesContext(draft.format))}</p>",
+            "to": "",
+            "case": 18
+          }
+        ]
+      }
+    ]
+  }
+}

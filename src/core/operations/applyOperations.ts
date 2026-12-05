@@ -5,6 +5,7 @@ import { applyLinkNegation, checkDisposalOperation, findPendingDisposal }
 import { CURRENT_EVALUATOR_VERSION, type ClauseOutcome, type LifecyclePoint }
   from '../history/history';
 import { advanceLifecycle } from '../history/advanceLifecycle';
+import { checkDeclarationSpelling } from '../history/declarationRules';
 import { failNode } from '../history/historyMessages';
 import { checkDescribedSource } from '../manual/playerDescribed';
 import { expireRestriction, startRestriction } from './restrictions';
@@ -91,10 +92,12 @@ function applyPayment(state: GameState, operation: Operation<'payLifePoints'>, _
 }
 
 function applyDeclaration(state: GameState, operation: Operation<'declareName'>,
-  _evaluator: string, actor?: Player, phase?: ClauseOutcome['phase']) {
+  evaluator: string, actor?: Player, phase?: ClauseOutcome['phase']) {
   if (!phase) return failOperation('operation-unsupported', operation.kind);
   const { player, historyKey, konamiId } = operation;
   if (player !== actor) return failOperation('selector-mismatch', String(konamiId));
+  const spelling = checkDeclarationSpelling(state, konamiId, evaluator);
+  if (spelling) return spelling;
   const declaration = { player, historyKey, konamiId, turn: state.turn };
   state.declarations = [...state.declarations, declaration];
 }

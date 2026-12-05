@@ -14,11 +14,24 @@ import { scene } from '../moves/scene';
 import { getUnauthorizedProcedures } from './verdictProcedureScene';
 import ledger from './ledger.json';
 import examples from './verdictKindExamples.json';
+import reconciliation from './verdictT74Reconciliation.json';
+
+const archivedReservationRows = [
+  'V83.moveRules.checkReservedCost.checkReservedInstance.Sde376567a4a3995d',
+  'V83.moveRules.checkReservedCost.checkReservedInstance.S6142c4faa29ef04b',
+  'V83.moveRules.checkReservedHandChoice.checkReservedInstance.S8120dca6a7a0052d',
+  'V83.moveRules.checkReservedInstance.wrapper.Sde7e6416f915a21a',
+] as const satisfies readonly (keyof typeof reconciliation.replacements)[];
+const reservationCitations = new Map<string, string>(archivedReservationRows.map(
+  id => [reconciliation.replacements[id], id]));
 
 function worked(title: string, group: string, run: () => void) {
   const rows = examples.filter(k => k.id.split('.')[1] === group
     || (group === 'reservation' && k.id.startsWith('K83.board.')));
-  const ids = [...new Set(rows.map(k => k.callRow ?? k.decisionRow))];
+  const ids = [...new Set(rows.map(k => {
+    const id = k.callRow ?? k.decisionRow;
+    return reservationCitations.get(id) ?? id;
+  }))];
   it(title + ' ' + ids.map(id => `[${id}]`).join(' '), run);
 }
 

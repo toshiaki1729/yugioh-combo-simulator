@@ -103,7 +103,12 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=277&request_locale=ja"
       ],
       "expected": "ルール上同名のカードは印刷名と CID が異なっても 3 区分で合算します。",
-      "tests": []
+      "tests": [
+        {
+          "file": "test/rulesLedger/deckNameRules.test.ts",
+          "title": "[B01.RuleNames] [P16.CopyLimit] counts the Harpie rule name across Main and Side during registration and decoding"
+        }
+      ]
     },
     {
       "id": "B01.AppliedList",
@@ -123,7 +128,12 @@
         "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12950"
       ],
       "expected": "2026 年 10 月 1 日適用リストでは、禁止カードは 0 枚、制限カードは 1 枚、準制限カードは 2 枚までです。3 区分の合計を検査します。",
-      "tests": []
+      "tests": [
+        {
+          "file": "test/rulesLedger/deckNameRules.test.ts",
+          "title": "[B01.AppliedList] refuses the forbidden, limited and semi-limited audit decks and accepts the repaired drafts"
+        }
+      ]
     },
     {
       "id": "B01.UnspecifiedList",
@@ -141,7 +151,12 @@
         "https://www.yugioh-card.com/japan/event/limitregulation/?list=202610"
       ],
       "expected": "適用日とリストを特定できない構築は、確認できる通常の上限を検査し、紙 OCG のリミットレギュレーション適合は未確認と示します。",
-      "tests": []
+      "tests": [
+        {
+          "file": "test/rulesLedger/deckNameRules.test.ts",
+          "title": "[B01.UnspecifiedList] pins the default dated OCG snapshot and identifies an unverified format"
+        }
+      ]
     },
     {
       "id": "B01.PinnedLimits",
@@ -188,6 +203,10 @@
         {
           "file": "test/rulesLedger/basicDeck.test.ts",
           "title": "[B01.HiddenCopies] refuses a fourth copy when three copies are known across Main and Side"
+        },
+        {
+          "file": "test/rulesLedger/deckNameRules.test.ts",
+          "title": "[B01.HiddenCopies] refuses an assumption after the Side Deck spends the last limited or shared copy"
         }
       ]
     },
@@ -210,7 +229,12 @@
         "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9455"
       ],
       "expected": "目標の不明カードを割り当てるとき、サイドを含めた構築の確定枚数を差し引き、ルール上の同名と適用リストが共有する上限を超えません。",
-      "tests": []
+      "tests": [
+        {
+          "file": "test/rulesLedger/deckNameRules.test.ts",
+          "title": "[B01.GoalCopies] rules out the T55 limited and shared-copy goals after two unknown draws"
+        }
+      ]
     },
     {
       "id": "B01.Declaration",
@@ -229,7 +253,12 @@
         "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=5387"
       ],
       "expected": "元々のカード名を宣言する場面では「海」を宣言でき、「伝説の都 アトランティス」は宣言できません。宣言名との照合にもルール上の同名を使います。",
-      "tests": []
+      "tests": [
+        {
+          "file": "test/rulesLedger/deckNameRules.test.ts",
+          "title": "[B01.Declaration] [P16] [X01.RuleName] [V83.declarationRules.checkDeclarationSpelling.wrapper.S7f659a9232f961b5] [V83.declarationRules.checkDeclarationSpelling.failOperation.Sdaf745700093c5b9] [V83.declarationRules.checkDeclaredName.expression.Se5593959f5c52823] [V83.clauseDraft.readChoice.expression.S0d9ee19c0031d404] declares 海 and selects every rule-name match in the composer and reducer"
+        }
+      ]
     },
     {
       "id": "B01.ExtraGrowth",
@@ -4623,7 +4652,12 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=5387&request_locale=ja"
       ],
       "expected": "抹殺の指名者で「海」を宣言し、元々のカード名が「海」のいずれかを照合できます。伝説の都 アトランティス、忘却の都 レミューリア、幻煌の都 パシフィス、深海の都 マガラニカという表示名では宣言できません。",
-      "tests": []
+      "tests": [
+        {
+          "file": "test/rulesLedger/deckNameRules.test.ts",
+          "title": "[B01.Declaration] [P16] [X01.RuleName] [V83.declarationRules.checkDeclarationSpelling.wrapper.S7f659a9232f961b5] [V83.declarationRules.checkDeclarationSpelling.failOperation.Sdaf745700093c5b9] [V83.declarationRules.checkDeclaredName.expression.Se5593959f5c52823] [V83.clauseDraft.readChoice.expression.S0d9ee19c0031d404] declares 海 and selects every rule-name match in the composer and reducer"
+        }
+      ]
     },
     {
       "id": "P16.CopyLimit",
@@ -4642,7 +4676,12 @@
         "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
       ],
       "expected": "ルール上の同名は登録時にメイン・EX・サイドを通じて枚数を合算します。ハーピィ・レディ 2 枚とハーピィ・レディ・ＳＢ 2 枚は 4 枚なので登録できません。",
-      "tests": []
+      "tests": [
+        {
+          "file": "test/rulesLedger/deckNameRules.test.ts",
+          "title": "[B01.RuleNames] [P16.CopyLimit] counts the Harpie rule name across Main and Side during registration and decoding"
+        }
+      ]
     },
     {
       "id": "P16.EffectiveName",
@@ -5864,7 +5903,12 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=277&request_locale=ja"
       ],
       "expected": "対照の「抹殺の指名者」では「海」の宣言が「合法」です。印刷名が「海」でない 4 種の宣言は「条件を満たさない」です。「海」を宣言した場合は解決時に元々の名前が「海」の 5 種から 1 枚を選べます。",
-      "tests": []
+      "tests": [
+        {
+          "file": "test/rulesLedger/deckNameRules.test.ts",
+          "title": "[B01.Declaration] [P16] [X01.RuleName] [V83.declarationRules.checkDeclarationSpelling.wrapper.S7f659a9232f961b5] [V83.declarationRules.checkDeclarationSpelling.failOperation.Sdaf745700093c5b9] [V83.declarationRules.checkDeclaredName.expression.Se5593959f5c52823] [V83.clauseDraft.readChoice.expression.S0d9ee19c0031d404] declares 海 and selects every rule-name match in the composer and reducer"
+        }
+      ]
     },
     {
       "id": "X02",
@@ -82382,7 +82426,7 @@
       ],
       "sources": [],
       "tests": [],
-      "role": "relay"
+      "role": "decider"
     },
     {
       "id": "V83.clauseDraft.selector.decider.Sdaddd843544a9c46",
@@ -88378,8 +88422,7 @@
       ],
       "sources": [],
       "tests": [],
-      "role": "relay",
-      "unresolvedCall": "実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"
+      "role": "decider"
     },
     {
       "id": "V83.draftQuestions.answer.decider.S482dfe56a619231f",
@@ -88403,8 +88446,7 @@
       ],
       "sources": [],
       "tests": [],
-      "role": "relay",
-      "unresolvedCall": "実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"
+      "role": "decider"
     },
     {
       "id": "V83.draftQuestions.pickCardName.findDraftCardName.S1cb10ca3bf44c10e",
@@ -120635,7 +120677,7 @@
     {"id":"V83.applySummon.applySummon.checkReservedInstance.S62e7032d14890268","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/operations/applySummon.ts#applySummon (128)"],"sources":[],"tests":[],"role":"origin"},
     {"id":"V83.applySummon.applySummon.isEvaluatorAtLeast.Safd8deb1de404add","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/applySummon.ts#applySummon (129)"],"sources":[],"tests":[],"role":"decider"},
     {"id":"V83.applySummon.reserved.decider.Sd5ba1344d978c0cb","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/applySummon.ts#reserved (128)"],"sources":[],"tests":[],"role":"decider"},
-    {"id":"V83.bindActions.checkActionSelector.checkSelectedCard.S5b20f1b05efa7b98","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/history/bindActions.ts#checkActionSelector (191)"],"sources":[],"tests":[],"role":"origin"},
+    {"id":"V83.bindActions.checkActionSelector.checkSelectedCard.S5b20f1b05efa7b98","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/history/bindActions.ts#checkActionSelector (191)"],"sources":[],"tests":[],"role":"decider"},
     {"id":"V83.bindActions.checkActionSelector.wrapper.S3f7401360058b887","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/history/bindActions.ts#checkActionSelector (185)"],"sources":[],"tests":[],"role":"origin"},
     {"id":"V83.cardProperties.definition.decider.Sa8dd856289d81fd5","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/state/cardProperties.ts#definition (17)"],"sources":[],"tests":[],"role":"decider"},
     {"id":"V83.cardProperties.getKnownSpellTrapSetZone.call.S4a133da58c53aa59","kind":"verdict","scope":"unclassified","reason":"T74 で結果の受け渡しを照合した箇所です。","locations":["src/core/state/cardProperties.ts#getKnownSpellTrapSetZone (25)"],"sources":[],"tests":[],"role":"relay","unresolvedCall":"実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"},
@@ -121046,7 +121088,1425 @@
     {"id":"V83.setKnowledge.observeOrdinarySet.readCardProperties.S31259d051606b68d","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/setKnowledge.ts#observeOrdinarySet (22)"],"sources":[],"tests":[],"role":"decider"},
     {"id":"V83.setKnowledge.observeOrdinarySet.wrapper.Sa683e1f37cda8691","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/operations/setKnowledge.ts#observeOrdinarySet (12)"],"sources":[],"tests":[],"role":"origin"},
     {"id":"V83.usageRules.applyUsageRules.checkCopyUsage.S169c6a7be6dcf5e3","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/usageRules.ts#applyUsageRules (217)"],"sources":[],"tests":[],"role":"decider"},
-    {"id":"V83.usageRules.failure.decider.S8fc847f4d845c76d","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/usageRules.ts#failure (217)"],"sources":[],"tests":[],"role":"decider"}
+    {"id":"V83.usageRules.failure.decider.S8fc847f4d845c76d","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/usageRules.ts#failure (217)"],"sources":[],"tests":[],"role":"decider"},
+    {
+      "id": "V83.decodeEvidence.module.object.S16c8d5004daab45f",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/catalog/decodeEvidence.ts#module (10)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.decodeEvidence.module.object.S8e8a033843c2d309",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/catalog/decodeEvidence.ts#module (12)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.decodeEvidence.module.uniqueArray.S6becf627ca52cf87",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/catalog/decodeEvidence.ts#module (13)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.decodeEvidence.module.object.Sa1d88d34852f7c20",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/catalog/decodeEvidence.ts#module (14)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.decodeEvidence.module.nullable.Sdba68be0b26ac7f1",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/catalog/decodeEvidence.ts#module (14)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.decodeEvidence.module.nullable.S4b83596d2ee1cf02",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/catalog/decodeEvidence.ts#module (15)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.decodeEvidence.module.nullable.S83d156d474f4c34a",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/catalog/decodeEvidence.ts#module (15)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.decodeEvidence.module.optional.Sb33e79617e15e255",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/catalog/decodeEvidence.ts#module (21)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.decodeEvidence.module.optional.Sd95806ceefa4bafd",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/catalog/decodeEvidence.ts#module (22)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.decodeEvidence.module.uniqueArray.S7ebd09282f7f1c85",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/catalog/decodeEvidence.ts#module (22)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.copyRules.findRuleNameGroup.decider.S502e288b48e6c41b",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/deck/copyRules.ts#findRuleNameGroup (5)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.copyRules.findRuleNameGroup.call.Sdc58aba69368e781",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/deck/copyRules.ts#findRuleNameGroup (6)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "relay",
+      "unresolvedCall": "実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"
+    },
+    {
+      "id": "V83.copyRules.findRuleNameGroup.decider.S71af0a614ff06c32",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/deck/copyRules.ts#findRuleNameGroup (6)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.copyRules.findRuleNameGroup.call.S533a5b88cf050c66",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/deck/copyRules.ts#findRuleNameGroup (7)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "relay",
+      "unresolvedCall": "実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"
+    },
+    {
+      "id": "V83.copyRules.findRuleNameGroup.decider.Sc4d8c634ad42138c",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/deck/copyRules.ts#findRuleNameGroup (7)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.copyRules.getCopyLimit.decider.S485c3a9aa0e1b400",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/deck/copyRules.ts#getCopyLimit (11)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.copyRules.getCopyLimit.findRuleNameGroup.Sbb446ff5668a0a93",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/deck/copyRules.ts#getCopyLimit (12)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.copyRules.ids.decider.Sc930784b195f5ca9",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/deck/copyRules.ts#ids (13)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.copyRules.getCopyLimit.call.S13b109743e6318ed",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/deck/copyRules.ts#getCopyLimit (14)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "relay",
+      "unresolvedCall": "実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"
+    },
+    {
+      "id": "V83.copyRules.getCopyLimit.decider.S5f17617d803bc4e5",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/deck/copyRules.ts#getCopyLimit (14)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.copyRules.findReplacedName.decider.Sc5ac99b0084e105b",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/deck/copyRules.ts#findReplacedName (20)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.copyRules.findReplacedName.findRuleNameGroup.S8d4929f5a6912f94",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/deck/copyRules.ts#findReplacedName (21)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.copyRules.findReplacedName.call.Sba470a456044e8b5",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/deck/copyRules.ts#findReplacedName (22)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "relay",
+      "unresolvedCall": "実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"
+    },
+    {
+      "id": "V83.copyRules.findReplacedName.decider.Sb32f7c96666369bd",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/deck/copyRules.ts#findReplacedName (22)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.copyRules.listDeclaredNameIds.decider.S6e8100d4a1c9cfd2",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/deck/copyRules.ts#listDeclaredNameIds (27)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.copyRules.listDeclaredNameIds.findRuleNameGroup.S74de5e3b87290671",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/deck/copyRules.ts#listDeclaredNameIds (28)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.decodeDeck.name.decider.S9574f4e865f6a074",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/deck/decodeDeck.ts#name (44)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.decodeDeck.checkEntries.findRuleNameGroup.S082ba779509b7f3b",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/deck/decodeDeck.ts#checkEntries (44)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.decodeDeck.checkEntries.getCopyLimit.S1943f7099513e5c9",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/deck/decodeDeck.ts#checkEntries (47)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.decodeDeck.module.optional.Sca89dbc3cdd9f8a7",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/deck/decodeDeck.ts#module (81)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.declarationRules.checkDeclarationSpelling.wrapper.S7f659a9232f961b5",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "カード名の宣言を、記録したルール上の名前と照合します。",
+      "expected": "宣言できる名前を受け付け、表示名だけの別名を拒否します。",
+      "locations": [
+        "src/core/history/declarationRules.ts#checkDeclarationSpelling (16)"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=277&request_locale=ja"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/deckNameRules.test.ts",
+          "title": "[B01.Declaration] [P16] [X01.RuleName] [V83.declarationRules.checkDeclarationSpelling.wrapper.S7f659a9232f961b5] [V83.declarationRules.checkDeclarationSpelling.failOperation.Sdaf745700093c5b9] [V83.declarationRules.checkDeclaredName.expression.Se5593959f5c52823] [V83.clauseDraft.readChoice.expression.S0d9ee19c0031d404] declares 海 and selects every rule-name match in the composer and reducer"
+        }
+      ],
+      "role": "origin"
+    },
+    {
+      "id": "V83.declarationRules.checkDeclarationSpelling.isEvaluatorAtLeast.Sd6553ca4487109d2",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/history/declarationRules.ts#checkDeclarationSpelling (18)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.declarationRules.checkDeclarationSpelling.findReplacedName.S94ffc640bc315e46",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/history/declarationRules.ts#checkDeclarationSpelling (19)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.declarationRules.checkDeclarationSpelling.failOperation.Sdaf745700093c5b9",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "カード名の宣言を、記録したルール上の名前と照合します。",
+      "expected": "宣言できる名前を受け付け、表示名だけの別名を拒否します。",
+      "locations": [
+        "src/core/history/declarationRules.ts#checkDeclarationSpelling (21)"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=277&request_locale=ja"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/deckNameRules.test.ts",
+          "title": "[B01.Declaration] [P16] [X01.RuleName] [V83.declarationRules.checkDeclarationSpelling.wrapper.S7f659a9232f961b5] [V83.declarationRules.checkDeclarationSpelling.failOperation.Sdaf745700093c5b9] [V83.declarationRules.checkDeclaredName.expression.Se5593959f5c52823] [V83.clauseDraft.readChoice.expression.S0d9ee19c0031d404] declares 海 and selects every rule-name match in the composer and reducer"
+        }
+      ],
+      "role": "origin"
+    },
+    {
+      "id": "V83.declarationRules.checkDeclaredName.checkDeclarationSpelling.Se20a1f8d5e645418",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/history/declarationRules.ts#checkDeclaredName (32)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.declarationRules.checkDeclaredName.expression.Se5593959f5c52823",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "カード名の宣言を、記録したルール上の名前と照合します。",
+      "expected": "宣言できる名前を受け付け、表示名だけの別名を拒否します。",
+      "locations": [
+        "src/core/history/declarationRules.ts#checkDeclaredName (33)"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=277&request_locale=ja"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/deckNameRules.test.ts",
+          "title": "[B01.Declaration] [P16] [X01.RuleName] [V83.declarationRules.checkDeclarationSpelling.wrapper.S7f659a9232f961b5] [V83.declarationRules.checkDeclarationSpelling.failOperation.Sdaf745700093c5b9] [V83.declarationRules.checkDeclaredName.expression.Se5593959f5c52823] [V83.clauseDraft.readChoice.expression.S0d9ee19c0031d404] declares 海 and selects every rule-name match in the composer and reducer"
+        }
+      ],
+      "role": "origin"
+    },
+    {
+      "id": "V83.declarationRules.checkDeclaredName.expression.Sda3e676cc5e67c15",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/history/declarationRules.ts#checkDeclaredName (34)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "relay"
+    },
+    {
+      "id": "V83.declarationRules.checkDeclaredName.isEvaluatorAtLeast.Sdb64b56738c0192b",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/history/declarationRules.ts#checkDeclaredName (38)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.declarationRules.checkDeclaredName.findReplacedName.Sef69503f48572a50",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/history/declarationRules.ts#checkDeclaredName (41)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.declarationRules.checkDeclaredName.listDeclaredNameIds.S0edb5a05118738dd",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/history/declarationRules.ts#checkDeclaredName (58)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.evaluateConditions.result.decider.Sbdd901ffd68202c4",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/history/evaluateConditions.ts#result (111)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.checkSelector.bindDeclaredName.isEvaluatorAtLeast.Sedee80d08c20d704",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/judgment/checkSelector.ts#bindDeclaredName (13)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.checkSelector.bindDeclaredName.listDeclaredNameIds.S871dead016718942",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/judgment/checkSelector.ts#bindDeclaredName (17)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.applyOperations.applyDeclaration.checkDeclarationSpelling.S4e58cb110d9dd109",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/operations/applyOperations.ts#applyDeclaration (99)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.operationMessages.module.message.S9832aeb4d67a3e0f",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/operations/operationMessages.ts#module (55)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/verdictMessages.test.ts",
+          "title": "[V83.operationMessages.module.message.S9832aeb4d67a3e0f] preserves the diagnostic contract for declaration-name-replaced"
+        }
+      ],
+      "role": "decider"
+    },
+    {
+      "id": "V83.assumeDeckIdentity.getDeckCopyBudget.decider.Sef65433dbf2a726f",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/state/assumeDeckIdentity.ts#getDeckCopyBudget (15)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.assumeDeckIdentity.current.decider.Sd18463b07b34304d",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/state/assumeDeckIdentity.ts#current (18)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.assumeDeckIdentity.getDeckCopyBudget.isEvaluatorAtLeast.S15fa402d49370bc2",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/state/assumeDeckIdentity.ts#getDeckCopyBudget (18)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.assumeDeckIdentity.getDeckCopyBudget.findRuleNameGroup.Sa71769589bdbb82e",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/state/assumeDeckIdentity.ts#getDeckCopyBudget (20)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.assumeDeckIdentity.name.decider.Sfba5cdcd90ccfdc9",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/state/assumeDeckIdentity.ts#name (21)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.assumeDeckIdentity.getDeckCopyBudget.call.S4a2c225b527ae4e3",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/state/assumeDeckIdentity.ts#getDeckCopyBudget (21)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "relay",
+      "unresolvedCall": "実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"
+    },
+    {
+      "id": "V83.assumeDeckIdentity.getDeckCopyBudget.decider.Sfff65a71ae1a918e",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/state/assumeDeckIdentity.ts#getDeckCopyBudget (21)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.assumeDeckIdentity.getDeckCopyBudget.call.Sad85e087ce55c41b",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/state/assumeDeckIdentity.ts#getDeckCopyBudget (23)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "relay",
+      "unresolvedCall": "実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"
+    },
+    {
+      "id": "V83.assumeDeckIdentity.getDeckCopyBudget.decider.S17ab7e2500102bcf",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/state/assumeDeckIdentity.ts#getDeckCopyBudget (23)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.assumeDeckIdentity.used.decider.Saecd8aa72d50a232",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/state/assumeDeckIdentity.ts#used (33)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.assumeDeckIdentity.limit.decider.S72add12da1956510",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/state/assumeDeckIdentity.ts#limit (34)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.assumeDeckIdentity.getDeckCopyBudget.getCopyLimit.S5dc2cc8ef162d846",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/state/assumeDeckIdentity.ts#getDeckCopyBudget (34)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.assumeDeckIdentity.hasReachedCopyLimit.getDeckCopyBudget.S060f75366133a2e5",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/state/assumeDeckIdentity.ts#hasReachedCopyLimit (41)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.decodeGameState.module.optional.S0eaee50e5527dac5",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/core/state/decodeGameState.ts#module (59)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.validateDeckDraft.checkNamedEntries.findRuleNameGroup.S4f285cbef6def058",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/deck/validateDeckDraft.ts#checkNamedEntries (62)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.validateDeckDraft.maximum.decider.S211147905dccaffe",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/deck/validateDeckDraft.ts#maximum (70)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.validateDeckDraft.checkNamedEntries.getCopyLimit.S92fe2a6709bb0b12",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/deck/validateDeckDraft.ts#checkNamedEntries (70)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.clauseDraft.acceptsName.decider.S3b8aa7f12b93076d",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/moves/clauseDraft.ts#acceptsName (34)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.clauseDraft.acceptsName.checkDeclarationSpelling.S3352f930b8364c0a",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/moves/clauseDraft.ts#acceptsName (35)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.clauseDraft.konamiId.decider.Sf3184574b1cb35bd",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/moves/clauseDraft.ts#konamiId (36)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.clauseDraft.readChoice.checkDeclarationSpelling.Sf2a1a37ef160c63e",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/moves/clauseDraft.ts#readChoice (37)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.clauseDraft.readChoice.stopDraft.Sfe73da27e31fa07e",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/moves/clauseDraft.ts#readChoice (38)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "relay"
+    },
+    {
+      "id": "V83.clauseDraft.readChoice.expression.S0d9ee19c0031d404",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "カード名の宣言を、記録したルール上の名前と照合します。",
+      "expected": "宣言できる名前を受け付け、表示名だけの別名を拒否します。",
+      "locations": [
+        "src/moves/clauseDraft.ts#readChoice (38)"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=277&request_locale=ja"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/deckNameRules.test.ts",
+          "title": "[B01.Declaration] [P16] [X01.RuleName] [V83.declarationRules.checkDeclarationSpelling.wrapper.S7f659a9232f961b5] [V83.declarationRules.checkDeclarationSpelling.failOperation.Sdaf745700093c5b9] [V83.declarationRules.checkDeclaredName.expression.Se5593959f5c52823] [V83.clauseDraft.readChoice.expression.S0d9ee19c0031d404] declares 海 and selects every rule-name match in the composer and reducer"
+        }
+      ],
+      "role": "origin"
+    },
+    {
+      "id": "V83.draftQuestions.list.decider.S436b2785125a67f7",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/moves/draftQuestions.ts#list (76)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.draftQuestions.list.call.S645dd5a4d7ad2a4c",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/moves/draftQuestions.ts#list (77)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "relay",
+      "unresolvedCall": "実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"
+    },
+    {
+      "id": "V83.draftQuestions.list.call.Sd22b55007046504c",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/moves/draftQuestions.ts#list (77)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "relay",
+      "unresolvedCall": "実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"
+    },
+    {
+      "id": "V83.draftQuestions.list.decider.S5bafd93d59468ae0",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/moves/draftQuestions.ts#list (77)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.draftQuestions.list.acceptsName.Sd7018bae4a5cbc5d",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/moves/draftQuestions.ts#list (77)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "relay",
+      "unresolvedCall": "実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"
+    },
+    {
+      "id": "V83.effectCandidates.checkDraftSelector.call.Sf92dc95c1f97ebf8",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/moves/effectCandidates.ts#checkDraftSelector (138)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "relay",
+      "unresolvedCall": "実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"
+    },
+    {
+      "id": "V83.effectCandidates.checkDraftSelector.decider.S59976755231a563f",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/moves/effectCandidates.ts#checkDraftSelector (138)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.effectCandidates.declared.decider.Sf2b497b99059baf2",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/moves/effectCandidates.ts#declared (139)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.goalKnowledge.context.decider.S8f2963b3700681d0",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/moves/goalKnowledge.ts#context (48)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.goalKnowledge.projectGoalKnowledge.isEvaluatorAtLeast.S0e6ed14f425125b8",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/moves/goalKnowledge.ts#projectGoalKnowledge (48)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.goalKnowledge.projectGoalKnowledge.call.Sf7d429894ee10b87",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/moves/goalKnowledge.ts#projectGoalKnowledge (49)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "relay",
+      "unresolvedCall": "実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"
+    },
+    {
+      "id": "V83.goalKnowledge.projectGoalKnowledge.decider.Seb0c7b329e998891",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/moves/goalKnowledge.ts#projectGoalKnowledge (50)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.goalKnowledge.projectGoalKnowledge.call.S2b62f52a7986f521",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/moves/goalKnowledge.ts#projectGoalKnowledge (50)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "relay",
+      "unresolvedCall": "実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"
+    },
+    {
+      "id": "V83.goalKnowledge.projectGoalKnowledge.decider.Sb8ad143e583992bf",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/moves/goalKnowledge.ts#projectGoalKnowledge (50)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.goalKnowledge.ids.decider.Safc740871594efbd",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/moves/goalKnowledge.ts#ids (51)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.goalKnowledge.projectGoalKnowledge.call.S945df4452aa3c80d",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/moves/goalKnowledge.ts#projectGoalKnowledge (54)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "relay",
+      "unresolvedCall": "実行する本体を src/ の宣言に一意に結び付けられません。変更の照合だけに使います。"
+    },
+    {
+      "id": "V83.goalKnowledge.projectGoalKnowledge.decider.Sb30ae65562100909",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/moves/goalKnowledge.ts#projectGoalKnowledge (54)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.goalKnowledge.projectGoalKnowledge.getDeckCopyBudget.S7304064b5218943e",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "枚数の上限・ルール上の名前・判定器の版を、検査や呼び出し先で使います。",
+      "expected": "この箇所が選んだ条件、または受け取った判定は、呼び出し元の結果に反映されます。",
+      "locations": [
+        "src/moves/goalKnowledge.ts#projectGoalKnowledge (55)"
+      ],
+      "sources": [
+        "docs/technical.md"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.decodeEvidence.module.optional.S744a6cd2635bfd15",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "同じ印刷名のカードを同じ宣言名として照合する条件です。",
+      "expected": "同じ印刷名の異なる CID を照合できます。",
+      "locations": [
+        "src/core/catalog/decodeEvidence.ts#module (13)"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24005&request_locale=ja"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.copyRules.getDeclarationKey.decider.Sc7d8a40e2bf9b63b",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "同じ印刷名のカードを同じ宣言名として照合する条件です。",
+      "expected": "同じ印刷名の異なる CID を照合できます。",
+      "locations": [
+        "src/core/deck/copyRules.ts#getDeclarationKey (28)"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24005&request_locale=ja"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.copyRules.getDeclarationKey.findRuleNameGroup.Sd66397c285272223",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "同じ印刷名のカードを同じ宣言名として照合する条件です。",
+      "expected": "同じ印刷名の異なる CID を照合できます。",
+      "locations": [
+        "src/core/deck/copyRules.ts#getDeclarationKey (29)"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24005&request_locale=ja"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.copyRules.getDeclarationKey.findReplacedName.S29eee10a80c5313e",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "同じ印刷名のカードを同じ宣言名として照合する条件です。",
+      "expected": "同じ印刷名の異なる CID を照合できます。",
+      "locations": [
+        "src/core/deck/copyRules.ts#getDeclarationKey (31)"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24005&request_locale=ja"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.declarationRules.declaredKey.decider.Sa1c85184cc9d418c",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "同じ印刷名のカードを同じ宣言名として照合する条件です。",
+      "expected": "同じ印刷名の異なる CID を照合できます。",
+      "locations": [
+        "src/core/history/declarationRules.ts#declaredKey (39)"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24005&request_locale=ja"
+      ],
+      "tests": [],
+      "role": "decider"
+    },
+    {
+      "id": "V83.declarationRules.checkDeclaredName.getDeclarationKey.S07e041c9e3a74178",
+      "kind": "verdict",
+      "scope": "in",
+      "reason": "同じ印刷名のカードを同じ宣言名として照合する条件です。",
+      "expected": "同じ印刷名の異なる CID を照合できます。",
+      "locations": [
+        "src/core/history/declarationRules.ts#checkDeclaredName (39)"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24005&request_locale=ja"
+      ],
+      "tests": [],
+      "role": "decider"
+    }
   ],
   "findings": [
     {
@@ -121055,7 +122515,7 @@
         "B01.AppliedList"
       ],
       "owner": "T88",
-      "status": "open",
+      "status": "closed",
       "reproduction": "紙 OCG の部分登録 40 枚を 3 件用意し、2026 年 10 月 1 日適用リストの強欲な壺（4844、禁止）をメイン 1 枚、増殖するＧ（9455、制限）をメイン 2 枚とサイド 1 枚、灰流うらら（12950、準制限）をメイン 2 枚とサイド 1 枚とします。他の枠は「その他」として、各構築を validateDeckDraft・convertDeckDraft に渡します。3 件とも問題 0 件で変換されます。",
       "expected": "リストを特定できる場合、強欲な壺は 0 枚、増殖するＧは 1 枚、灰流うららは 2 枚が 3 区分の合計上限なので、3 件を拒否します。",
       "sources": [
@@ -121064,7 +122524,11 @@
         "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9455",
         "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4844",
         "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12950"
-      ]
+      ],
+      "closingTest": {
+        "file": "test/rulesLedger/deckNameRules.test.ts",
+        "title": "[B01.AppliedList] refuses the forbidden, limited and semi-limited audit decks and accepts the repaired drafts"
+      }
     },
     {
       "id": "F-BASIC-UNSPECIFIED-LIST",
@@ -121072,13 +122536,18 @@
         "B01.UnspecifiedList"
       ],
       "owner": "T88",
-      "status": "open",
+      "status": "closed",
       "reproduction": "リストと適用日が未指定の空の紙 OCG 部分登録 40 枚を convertDeckDraft に渡すと、context は { format: 'OCG' } だけです。デッキ登録画面にリストの指定や適合状態はなく、ガイドは「禁止・制限は確かめません。」と記載しています。",
       "expected": "リストが未指定の場合は確認できる通常の構築条件だけを検査し、リミットレギュレーションへの適合は未確認と示します。",
       "sources": [
         "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
-        "https://www.yugioh-card.com/japan/event/limitregulation/?list=202610"
-      ]
+        "https://www.yugioh-card.com/japan/event/limitregulation/?list=202610",
+        ".haori/decisions.md:243（2026-12-05、T88 の 1 回目: 禁止・制限リストの指定が無いデッキの扱い（指揮役の決定））"
+      ],
+      "closingTest": {
+        "file": "test/rulesLedger/deckNameRules.test.ts",
+        "title": "[B01.UnspecifiedList] pins the default dated OCG snapshot and identifies an unverified format"
+      }
     },
     {
       "id": "F-BASIC-RULE-NAME",
@@ -121087,7 +122556,7 @@
         "P16.CopyLimit"
       ],
       "owner": "T88",
-      "status": "open",
+      "status": "closed",
       "reproduction": "紙 OCG の部分登録 40 枚で、メインにハーピィ・レディ（4068）を 2 枚、サイドにハーピィ・レディ・ＳＢ（5239）を 2 枚入れます。validateDeckDraft は問題 0 件、convertDeckDraft は成功し、decodeDeckVersion は異なる CID として照合します。",
       "expected": "区分をまたいでルール上の名前「ハーピィ・レディ」の 4 枚を検出し、3 枚までに制限します。",
       "sources": [
@@ -121095,7 +122564,11 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=5239&request_locale=ja",
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=5387&request_locale=ja",
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=277&request_locale=ja"
-      ]
+      ],
+      "closingTest": {
+        "file": "test/rulesLedger/deckNameRules.test.ts",
+        "title": "[B01.RuleNames] [P16.CopyLimit] counts the Harpie rule name across Main and Side during registration and decoding"
+      }
     },
     {
       "id": "F-BASIC-ASSUMED-COPIES",
@@ -121103,7 +122576,7 @@
         "B01.HiddenCopies"
       ],
       "owner": "T88",
-      "status": "open",
+      "status": "closed",
       "reproduction": "サイドに増殖するＧ（9455）1 枚を入れた部分登録に、9455 の上限 1 を含む RulesContext を与えます。初手後の「その他」枠に assumeDeckIdentity を置いた手を applyNode に渡すと成功します。同じ手順で、サイドにハーピィ・レディとハーピィ・レディ・ＳＢを合計 3 枚登録しても、異なる印刷名を別々に数えるため、追加枠が残ります。",
       "expected": "上限をサイドで使い切ったカードや同名グループの、追加の匿名枠を仮定できません。",
       "sources": [
@@ -121113,7 +122586,11 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=5387&request_locale=ja",
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=277&request_locale=ja",
         "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9455"
-      ]
+      ],
+      "closingTest": {
+        "file": "test/rulesLedger/deckNameRules.test.ts",
+        "title": "[B01.HiddenCopies] refuses an assumption after the Side Deck spends the last limited or shared copy"
+      }
     },
     {
       "id": "F-BASIC-GOAL-COPIES",
@@ -121121,7 +122598,7 @@
         "B01.GoalCopies"
       ],
       "owner": "T88",
-      "status": "open",
+      "status": "closed",
       "reproduction": "増殖するＧをサイドに 1 枚置き、上限 1 の紙 OCG 版で、匿名のメインデッキ枠から不明の 2 枚を引きます。projectGoalKnowledge は 9455 の匿名枠を 2 とし、evaluateGoals で手札の 9455 を 1 枚以上および 2 枚以上とする段階を undecidable と判定します。ハーピィ・レディとハーピィ・レディ・ＳＢも匿名枠を別々に持ちます。",
       "expected": "上限をサイドで使い切った場合、この手札目標は unreached です。ルール上の同名で異なる CID の代替候補を複数使っても、共通の上限を超えません。",
       "sources": [
@@ -121131,7 +122608,11 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=5387&request_locale=ja",
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=277&request_locale=ja",
         "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9455"
-      ]
+      ],
+      "closingTest": {
+        "file": "test/rulesLedger/deckNameRules.test.ts",
+        "title": "[B01.GoalCopies] rules out the T55 limited and shared-copy goals after two unknown draws"
+      }
     },
     {
       "id": "F-BASIC-DECLARATION",
@@ -121140,14 +122621,18 @@
         "P16"
       ],
       "owner": "T88",
-      "status": "open",
+      "status": "closed",
       "reproduction": "元々のカード名を宣言する効果を模した declareName 節付きのデータで、海（4340）と伝説の都 アトランティス（5387）を別の試行で選び、commitMoveDraft します。どちらも完了し、checkDeclaredName と declaredName の照合はいずれも CID を直接比較します。",
       "expected": "公式 Q&A 277 の宣言では海だけが選べます。宣言した海との照合では、海を元々のカード名とする指定のあるアトランティスにも一致します。",
       "sources": [
         "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=277&request_locale=ja",
         "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=5387"
-      ]
+      ],
+      "closingTest": {
+        "file": "test/rulesLedger/deckNameRules.test.ts",
+        "title": "[B01.Declaration] [P16] [X01.RuleName] [V83.declarationRules.checkDeclarationSpelling.wrapper.S7f659a9232f961b5] [V83.declarationRules.checkDeclarationSpelling.failOperation.Sdaf745700093c5b9] [V83.declarationRules.checkDeclaredName.expression.Se5593959f5c52823] [V83.clauseDraft.readChoice.expression.S0d9ee19c0031d404] declares 海 and selects every rule-name match in the composer and reducer"
+      }
     },
     {
       "id": "F-BASIC-OPPONENT-HAND",
@@ -124166,12 +125651,16 @@
         "X01.RuleName"
       ],
       "owner": "T88",
-      "status": "open",
+      "status": "closed",
       "reproduction": "抹殺の指名者のカード名宣言と、解決で自分のデッキからその元々の名前のカード 1 枚を表側で除外する処理を用意します。対象のデッキの 1 枚だけを、海（4340）、伝説の都 アトランティス（5387）、忘却の都 レミューリア（10279）、幻煌の都 パシフィス（12970）、深海の都 マガラニカ（15293）の順に入れ替えます。各別名の盤面でその表示名の宣言を下書きと独立に組んだ宣言ノードで試すと、現行は 4 名とも確定します。次に各盤面で海を宣言し、各個体を解決時に選ぶ下書きと同じ個体を除外する直接の解決ノードを試します。現行は海自身だけを許可し、残りの 4 個体は CID 照合で一致しません。",
       "expected": "「海」の宣言は「合法」です。記載された 4 種の表示名をそのまま宣言する場合は、いずれも「条件を満たさない」です。「海」と宣言した場合、デッキの海自身と 4 種のどの個体も元々の名前が「海」として一致し、選んだ 1 枚を除外できます。",
       "sources": [
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=277&request_locale=ja"
-      ]
+      ],
+      "closingTest": {
+        "file": "test/rulesLedger/deckNameRules.test.ts",
+        "title": "[B01.Declaration] [P16] [X01.RuleName] [V83.declarationRules.checkDeclarationSpelling.wrapper.S7f659a9232f961b5] [V83.declarationRules.checkDeclarationSpelling.failOperation.Sdaf745700093c5b9] [V83.declarationRules.checkDeclaredName.expression.Se5593959f5c52823] [V83.clauseDraft.readChoice.expression.S0d9ee19c0031d404] declares 海 and selects every rule-name match in the composer and reducer"
+      }
     },
     {
       "id": "F-P81-SearchBanDrawControl",

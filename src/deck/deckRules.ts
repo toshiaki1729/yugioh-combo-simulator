@@ -1,5 +1,6 @@
 import type { CardData } from '../carddb';
 import { DEFAULT_COPY_LIMIT, type DeckVersion, type RulesContext } from '../core';
+import pinnedRules from '../../data/deckRules.json';
 
 /** 登録画面と検証で共用する構築の制限。 */
 export const deckLimits = {
@@ -8,6 +9,16 @@ export const deckLimits = {
 
 /** 版に記録する登録区分。 */
 export type DeckSection = keyof DeckVersion['entries'];
+
+/** 紙 OCG は同梱のスナップショット、MD は通常の枚数上限だけを使う。 */
+export function getDeckRulesContext(format: RulesContext['format']): RulesContext {
+  const { list, listEvidence, copyLimits, ruleNameGroups } = pinnedRules;
+  const effectiveDate = listEvidence.effectiveDate;
+  if (format === 'OCG' && effectiveDate) {
+    return { format, list, effectiveDate, listEvidence, copyLimits, ruleNameGroups };
+  }
+  return { format, ruleNameGroups };
+}
 
 /** 入れられる区分を、画面に並べる順に返す。 */
 export function getAllowedSections(card: CardData, format: RulesContext['format']): DeckSection[] {

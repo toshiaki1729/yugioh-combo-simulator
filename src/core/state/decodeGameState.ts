@@ -1,4 +1,5 @@
 import type { GameState, IdentityLayout, PlayerState } from './gameState';
+import { decodeRulesContext } from '../catalog/decodeEvidence';
 import { fail } from '../decoding/messages';
 import { getCandidates, pruneCandidates } from './instanceAssignments';
 import { collectLayouts, MAX_IDENTITY_LAYOUTS, projectCandidates } from './layoutBounds';
@@ -55,6 +56,7 @@ const stateCard = object({ ...cardFields, owner: nullable(player), location: dec
 /** 再生を行わず盤面の各記録を読む。 */
 const readState: Decoder<GameState> = object({
   turn: readPositive, turnPlayer: player, phase,
+  rulesContext: optional(decodeRulesContext),
   players: object({ self: decodePlayerState, opponent: decodePlayerState }),
   cards: uniqueArray(stateCard, card => card.instanceId, ['instanceId']),
   layouts: optional(object({ actual: layouts, self: layouts, opponent: layouts })),

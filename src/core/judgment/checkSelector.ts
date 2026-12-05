@@ -6,6 +6,18 @@ import { matchCardAttributes, readCardProperties } from '../state/cardProperties
 import { isField, matchesLocation } from '../state/locations';
 import { failUnknownFact, failOperation } from '../operations/operationMessages';
 import { findPendingDisposal } from '../operations/negatedCardActivation';
+import { listDeclaredNameIds } from '../deck/copyRules';
+import { CURRENT_EVALUATOR_VERSION, isEvaluatorAtLeast } from '../history/history';
+
+function bindDeclaredName(state: GameState, selector: Selector, name: number, evaluator: string) {
+  if (!isEvaluatorAtLeast(evaluator, '7')) {
+    const allowed = !selector.konamiIds || selector.konamiIds.includes(name);
+    return { ...selector, konamiIds: allowed ? [name] : [] };
+  }
+  const matches = listDeclaredNameIds(state.rulesContext, name);
+  return { ...selector, konamiIds: matches.filter(id =>
+    !selector.konamiIds || selector.konamiIds.includes(id)) };
+}
 
 function canTargetMonsterForNegation(identity: CardIdentity, catalog: Catalog) {
   const { hasType, isMonster } = readCardProperties(identity, catalog);
@@ -72,7 +84,8 @@ function checkIdentity(selector: Selector, identity: CardIdentity, state: GameSt
 export function checkSelector(state: GameState, selector: Selector,
   card: LocatedCard & { identity: CardIdentity },
   catalog: Catalog, actor?: Player, source?: LocatedCard, declaredName?: number,
-  triggerSource?: LocatedCard | null, missingSourceFact?: 'zone' | 'face') {
+  triggerSource?: LocatedCard | null, missingSourceFact?: 'zone' | 'face',
+  evaluator = CURRENT_EVALUATOR_VERSION) {
   const { location, identity, instanceId } = card;
   if (selector.relation !== 'triggerSource' && findPendingDisposal(state, card)) {
     return failOperation('selector-mismatch', instanceId, ['zone']);
@@ -96,11 +109,8 @@ export function checkSelector(state: GameState, selector: Selector,
     const hasFace = !(isSource && missingSourceFact === 'face') && 'face' in location;
     checks.push(['face', hasFace ? location.face === selector.face : undefined]);
   }
-  let identitySelector = selector;
-  if (selector.relation === 'declaredName' && declaredName !== undefined) {
-    const allowed = !selector.konamiIds || selector.konamiIds.includes(declaredName);
-    identitySelector = { ...selector, konamiIds: allowed ? [declaredName] : [] };
-  }
+  const identitySelector = selector.relation === 'declaredName' && declaredName !== undefined
+    ? bindDeclaredName(state, selector, declaredName, evaluator) : selector;
   checks.push(...checkIdentity(identitySelector, identity, state, catalog));
   if (selector.relation === 'effectSource') {
     checks.push(['effectSource', source && instanceId === source.instanceId

@@ -88,7 +88,7 @@ export function applyPremises(state: GameState, node: ExecutableNode, catalog: C
         return failNode('deck-identity-invalid', node.id, path, premise.instanceId);
       }
       if (premise.selection?.choiceKey !== undefined || use?.offset !== undefined) continue;
-      const next = assumeDeckIdentity(state, premise, catalog);
+      const next = assumeDeckIdentity(state, premise, catalog, node.versions.evaluator);
       if (!next) return failNode('deck-identity-invalid', node.id, path, premise.instanceId);
       Object.assign(state, next);
       continue;
@@ -149,7 +149,7 @@ export function applyRecordedDeckChoice(state: GameState, node: ExecutableNode, 
   state = confirmed.value;
   for (const premise of premises) {
     if (alreadyApplied.includes(premise)) continue;
-    const next = assumeDeckIdentity(state, premise, catalog);
+    const next = assumeDeckIdentity(state, premise, catalog, node.versions.evaluator);
     if (!next) {
       const path = ['premises', node.premises.indexOf(premise)];
       return failNode('deck-identity-invalid', node.id, path, premise.instanceId);
@@ -177,7 +177,7 @@ export function prepareRecordedOperands(state: GameState, node: ExecutableNode, 
       || premise.selection?.choiceKey !== undefined) continue;
     const use = locateDeckIdentitySelection(node, premise);
     if (use?.index !== index || use.offset !== offset) continue;
-    const next = assumeDeckIdentity(state, premise, catalog);
+    const next = assumeDeckIdentity(state, premise, catalog, node.versions.evaluator);
     if (!next) {
       return failNode('deck-identity-invalid', node.id, ['premises', i], premise.instanceId);
     }

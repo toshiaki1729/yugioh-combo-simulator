@@ -16,7 +16,7 @@ const testedMessageFiles = new Set([
   'src/core/operations/operationMessages.ts',
 ]);
 
-it('pairs the 59 operation codes with their feasible constructor statuses', () => {
+it('pairs the 60 operation codes with their feasible constructor statuses', () => {
   const counts = new Map<string, number>();
   for (const site of readVerdictProducers().values()) {
     if (site.kind !== 'message' || site.file !== 'src/core/operations/operationMessages.ts') continue;
@@ -25,7 +25,7 @@ it('pairs the 59 operation codes with their feasible constructor statuses', () =
     counts.set(result.status, (counts.get(result.status) ?? 0) + 1);
   }
   expect(Object.fromEntries(counts)).toEqual({
-    'ルール上不可能': 35, '情報不足': 16, '条件を満たさない': 5, '自動判定未対応': 3,
+    'ルール上不可能': 35, '情報不足': 16, '条件を満たさない': 6, '自動判定未対応': 3,
   });
   const first = failOperation('field-slot-invalid', 'slot', [], 'first wording');
   const second = failOperation('field-slot-invalid', 'slot', [], 'second wording');

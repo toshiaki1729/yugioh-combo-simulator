@@ -24,9 +24,11 @@ it('reads the case-specific arguments at every reservation call and the worked f
     }
   }
   const expected = [
+    'core/history/advanceLifecycle#checkSources:reserved-hand-choice',
     'core/history/responseSelection#listResponseCandidates:reserved-hand-cost',
     'core/operations/applySummon#applySummon:reserved-summon-material',
     'core/operations/moveRules#checkReservedCost:reserved-hand-cost',
+    'core/operations/moveRules#checkReservedCost:reserved-summon-material',
     'core/operations/moveRules#checkReservedCost:reserved-summon-material',
     'core/operations/moveRules#checkReservedHandChoice:reserved-hand-choice',
     'moves/board#projectBoard:reserved-hand-choice',

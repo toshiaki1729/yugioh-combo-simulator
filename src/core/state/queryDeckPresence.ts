@@ -7,6 +7,7 @@ import { getLayouts } from './identityLayouts';
 import { matchInstances } from './instanceAssignments';
 import { getKnownCardName, matchCardAttributes } from './cardProperties';
 import { hasReachedCopyLimit } from './assumeDeckIdentity';
+import { CURRENT_EVALUATOR_VERSION } from '../history/history';
 
 const messages = {
   'deck-card-absent': (name?: string) => name ? `デッキに「${name}」は残っていません。`
@@ -30,6 +31,7 @@ export type DeckPresence = { presence: 'present' | 'absent' }
 export function queryDeckPresence(
   state: GameState, konamiId: number, catalog: Catalog, player: Player = 'self',
   viewer: Player = player, cardName?: string, excluded: readonly InstanceId[] = [],
+  evaluator = CURRENT_EVALUATOR_VERSION,
 ): DeckPresence {
   const owner = state.players[player];
   const registration = owner.registeredDeck;
@@ -40,7 +42,8 @@ export function queryDeckPresence(
     state.cards.map(card => [card.instanceId, card]),
   );
   for (const source of state.identitySources ?? []) sources.set(source.instanceId, source);
-  const allNamed = isExact || (player === 'self' && hasReachedCopyLimit(state, konamiId, catalog));
+  const allNamed = isExact
+    || (player === 'self' && hasReachedCopyLimit(state, konamiId, catalog, evaluator));
   const named: CardIdentity = { kind: 'known', konamiId };
   const isNamed = (identity?: CardIdentity) => identity?.kind === 'known'
     && identity.konamiId === konamiId;

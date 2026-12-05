@@ -1,5 +1,24 @@
 {
   "required": [
+    "K112.deck-availability-history-unknown",
+    "K112.deck-top-history-unknown",
+    "K112.restriction-clear",
+    "K112.restriction-unknown",
+    "K74.0c756c23a8f5bd003410",
+    "K74.1b46e8a7d04447bc0fe9",
+    "K74.25490ca38f2a04cd8807",
+    "K74.3bdfbfbf46890a330667",
+    "K74.5330a448b1c0e6a26946",
+    "K74.611594368faf0e4da900",
+    "K74.7639f99fc0cc48d94d8c",
+    "K74.77185bbbf7a0a30a5d7c",
+    "K74.a862aa17667cfd10993d",
+    "K74.b6c56944a8d58d6778d6",
+    "K74.d980e89b31746db65607",
+    "K74.dda629d599de322d1c68",
+    "K74.ea7d60ab997d95badb76",
+    "K74.f063f98090a3a10a2dbe",
+    "K74.f83d4ed0e7e8d406e775",
     "K83.0005ae8884903c7a309c",
     "K83.001d5f7f70a39ad61194",
     "K83.0077d629ad61c7594045",
@@ -2260,12 +2279,12 @@
     "K83.string.invalid",
     "K83.string.value",
     "K83.t111.permission.deck-presence-unknown",
-    "K83.t111.permission.trap-subtype-unknown",
     "K83.t111.permission.responded-resolution-unknown",
-    "K112.restriction-unknown",
-    "K112.restriction-clear",
-    "K112.deck-availability-history-unknown",
-    "K112.deck-top-history-unknown"
+    "K83.t111.permission.trap-subtype-unknown",
+    "K88.7f659a9232f961b5",
+    "K88.daf745700093c5b9",
+    "K88.e5593959f5c52823",
+    "K88.0d9ee19c0031d404"
   ],
   "retired": [
     {
@@ -11872,7 +11891,6 @@
     "V83.applyShuffle.applyShuffle.invalid.3": "74cc11da3d13afc65d3c",
     "V83.applyShuffle.applyShuffle.invalid.4": "b2b03e73e74bd17cc052",
     "V83.applyShuffle.applyShuffle.invalid.5": "7a75dc36edaeb5b81ce6",
-    "V83.applySummon.applySummon.checkReservedInstance.Sb241ddef776b774d": "94201aa0dc46cf8b4190",
     "V83.applySummon.applySummon.failOperation.1": "d6d39d120449b0721794",
     "V83.applySummon.applySummon.failOperation.2": "98df048b5fc0f86fc4c2",
     "V83.applySummon.applySummon.failOperation.3": "ef5453a2273c3aa7c026",
@@ -11923,7 +11941,7 @@
     "V83.bindFieldEntries.finishFieldEntries.failNode.1": "726eb1db4ebac4dea424",
     "V83.bindingReferences.checkBindingReferences.failNode.1": "f98e1a0f3ca024a46e08",
     "V83.bindingReferences.checkBindingReferences.failNode.2": "0b15a6eadbbdb2c05445",
-    "V83.board.projectBoard.checkReservedInstance.Sbab1db6c8e257863": "d27861541be5a7368ae6",
+    "V83.board.projectBoard.checkReservedInstance.Sbab1db6c8e257863": "f22696924bfb99cbbcad",
     "V83.bookArchive.getBookArchive.refuseMove.S7877420f72ed3da2": "6e6b5caf7fd2be76f08f",
     "V83.bookArchive.readBookActionViews.refuseRecord.S301baf31ae1343a4": "c4c501663d1c005777b4",
     "V83.bookArchive.viewBookRevision.refuseRecord.S231926e3a751171c": "6620c292dc5feccc2ef0",
@@ -11988,7 +12006,7 @@
     "V83.checkSource.checkSource.failOperation.1": "f14871fefb41e55e6eea",
     "V83.checkSource.findUnboundSource.failNode.1": "1f30348e95ccadbdeb60",
     "V83.choiceDraft.acceptFixedChoice.stopDraft.S5ddc30c6dee21091": "891a65263f2ca0ab2230",
-    "V83.choiceDraft.getAlternativeQuestion.checkReservedInstance.S862b92f92d74ac8a": "270570c16c83fe2d5ecf",
+    "V83.choiceDraft.getAlternativeQuestion.checkReservedInstance.S862b92f92d74ac8a": "f22cf73be6f2deb1b7f0",
     "V83.choiceDraft.guideChoiceDraft.stopDraft.S23f02d401f737090": "b3de3a05f5d8bef82390",
     "V83.choiceDraft.guideChoiceDraft.stopDraft.S498db4f7b7b516d9": "35bece47a7f742d2ab13",
     "V83.choiceDraft.guideChoiceDraft.stopDraft.S4b2759c490b3a31a": "6a94f289526ddc650b2c",
@@ -12005,9 +12023,7 @@
     "V83.confirmDeckSelection.confirmCopy.failAbsentDeckCard.S95451e40d4632cf5": "86a70c9392d33fe79444",
     "V83.confirmDeckSelection.confirmCopy.failOperation.1": "79c1a1eeabcbb87f58c9",
     "V83.confirmDeckSelection.confirmCopy.failOperation.2": "b60ba2aa815ff4bee781",
-    "V83.confirmDeckSelection.confirmHandSource.failUnknownFact.1": "20aa2b23bf3d8db03818",
     "V83.confirmDeckSelection.confirmHiddenSelection.failOperation.1": "3339a7a2303b950b08a8",
-    "V83.confirmDeckSelection.confirmHiddenSelection.failOperation.2": "eff1c82d4b9de56ab4da",
     "V83.correctSharedStep.stageRevision.fail.1": "7b50b64804db8fcc5f6a",
     "V83.createOpening.checkDeckSize.failOpening.S3a2e7215b14d5b7a": "e16aef38a7986a4305d8",
     "V83.createOpening.checkDeckSize.failOpening.S45e9b8b7ffbae1e0": "e142b7ad1df1f353c27b",
@@ -12054,10 +12070,10 @@
     "V83.declarationRules.checkDeclarations.invalid.1": "2e4af9c9b9b51e64c801",
     "V83.declarationRules.checkDeclarations.invalid.2": "b238521b9fd0ec884e14",
     "V83.declarationRules.checkDeclaredName.failNode.1": "abed97ee4654f737adc7",
-    "V83.declarationRules.checkDeclaredName.failNode.2": "5bdde1a622adca7a4121",
+    "V83.declarationRules.checkDeclaredName.failNode.2": "87602fffb48854e3baac",
     "V83.declarationRules.checkDeclaredName.failUnknownFact.1": "93e785cfce141881cb67",
     "V83.declarationRules.checkDeclaredName.mismatch.S2e270d03d5c16640": "c7e6487d55ea75be657e",
-    "V83.declarationRules.checkDeclaredName.mismatch.Sdeabe6ec980cc787": "365f622c92205db45734",
+    "V83.declarationRules.checkDeclaredName.mismatch.Sdeabe6ec980cc787": "dff2d92284ab3586cb79",
     "V83.declarationRules.checkDeclaredName.mismatch.Se7dd3d0f1e27e584": "3390cdf6f0a868ac5e0f",
     "V83.decodeChain.chainEntry.fail.1": "a80c5b1bfed43743f3d4",
     "V83.decodeChain.chainEntry.fail.2": "63cb75b050d67f5c8807",
@@ -12065,7 +12081,7 @@
     "V83.decodeChain.decodeRecordedChoice.fail.1": "2da47e2687cf48f05ee4",
     "V83.decodeChain.decodeRecordedChoice.fail.2": "07b628e8584f8f45e7b1",
     "V83.decodeDeck.checkEntries.fail.1": "0ea259975f85894eca2e",
-    "V83.decodeDeck.checkEntries.fail.2": "31584fcfa156936b5d50",
+    "V83.decodeDeck.checkEntries.fail.2": "172c40baa9961e8a483f",
     "V83.decodeDeck.decodeDeckVersion.fail.1": "bb2e2489cf31c42de1ed",
     "V83.decodeDeck.decodeOpening.fail.1": "81a7f32fe0c8e94d4e0a",
     "V83.decodeDefinitions.childInputs.fail.1": "2dc9184739a0ee281379",
@@ -12087,7 +12103,6 @@
     "V83.decodeGameState.checkProjection.fail.2": "a7d626b4642b607cbcc0",
     "V83.decodeGameState.decodeGameState.fail.1": "ea61b200950131442534",
     "V83.decodeGameState.decodeGameState.fail.2": "a9431e41834f6c457824",
-    "V83.decodeGameState.decodeGameState.fail.3": "3b2a0ad6544f8349dc8c",
     "V83.decodeGameState.decodeGameState.fail.4": "9ae5da124287c9bbe476",
     "V83.decodeGameState.decodeGameState.fail.5": "60c3e870a7b03e57dd41",
     "V83.decodeGameState.decodeGameState.fail.6": "fee9dd6883574af9b306",
@@ -12126,7 +12141,7 @@
     "V83.draftDeckTop.pickDeckResult.stopDraft.S727174b94e8524c0": "864315cb7d7aa6303a40",
     "V83.draftPlacement.pickActivationSlot.stopDraft.S3afb44808985ee39": "120829099c3db311b8b2",
     "V83.draftPlacement.pickDestination.stopDraft.S47cb8667e21e78a8": "f9510783dc94da88723f",
-    "V83.draftQuestions.activationSourceCandidate.checkReservedInstance.S03ce373b2d9c0553": "fe6fd26c595e4418b263",
+    "V83.draftQuestions.activationSourceCandidate.checkReservedInstance.S03ce373b2d9c0553": "d6b55b22cb0dd8a136ff",
     "V83.draftQuestions.pick.stopDraft.S98b888f26c8cf79c": "62adacfcd4b64a3af8e0",
     "V83.draftQuestions.pickCardName.stopDraft.S5cfd9f995977083b": "6a5488f96477763468b6",
     "V83.draftQuestions.readSelection.stopDraft.S4748e8a999c4ed70": "bd145f31e9648155bfa8",
@@ -12142,8 +12157,6 @@
     "V83.effectPlacement.checkExtraPlacement.invalid.4": "116392e8b0b239039c20",
     "V83.evaluateConditions.checkMonsterSourceFace.combine.S7e399d6150bfd063": "6040cc606af5672cf5cf",
     "V83.evaluateConditions.checkMonsterSourceFace.combine.Sdd37c6fbe2c3d714": "978cd9dbe1c061db59bd",
-    "V83.evaluateConditions.evaluate.evaluate.S18271c0c009b7189": "2e25fc7afef3b00b5953",
-    "V83.evaluateConditions.evaluateConditions.combine.S8991b3c69d70ca46": "14a7c0cef5d3283b0d60",
     "V83.evaluateConditions.evaluateException.combine.S8bf5efc4883ae6a6": "efcb2a827818f3ce73fb",
     "V83.evaluateConditions.evaluateException.combine.Sd8e586cc68e79d2f": "1449c9f97d37288cda0e",
     "V83.fieldEntry.applyWithFieldEntries.failMissingEntry.1": "d4d19bdfc38740e98294",
@@ -12162,7 +12175,7 @@
     "V83.finishLifecycle.checkSetActivation.failNode.5": "633fde4ff7ca3476344c",
     "V83.finishLifecycle.checkSetActivation.failNode.6": "0dc9b546f90536b842d5",
     "V83.finishLifecycle.commitLink.failNode.1": "697c21958ca8138f671e",
-    "V83.groupDeckCandidates.getMember.checkReservedInstance.Sc7125d7b0521118e": "9ea4c76486fd46870778",
+    "V83.groupDeckCandidates.getMember.checkReservedInstance.Sc7125d7b0521118e": "2ec19ca98a04a3618501",
     "V83.handActivationPlacement.checkFixedHandPlacement.invalidPlacement.1": "a411a34185c3a54ad662",
     "V83.handActivationPlacement.checkRecordedHandPlacement.failUnknownFact.1": "dc95eea5269ad1413110",
     "V83.handActivationPlacement.checkRecordedHandPlacement.failUnknownFact.2": "8f010df1ba8cee5635ca",
@@ -12199,9 +12212,6 @@
     "V83.moveRules.checkMoveRules.failOperation.7": "b62f97acd9f1b39e4c82",
     "V83.moveRules.checkMoveRules.failOperation.8": "39294032df9d0fc0f312",
     "V83.moveRules.checkMoveRules.failOperation.9": "e66f07939f7e72cec038",
-    "V83.moveRules.checkReservedCost.checkReservedInstance.S6142c4faa29ef04b": "07a771bcc010f3390abf",
-    "V83.moveRules.checkReservedCost.checkReservedInstance.Sde376567a4a3995d": "0074c0811e77b6f337ef",
-    "V83.moveRules.checkReservedHandChoice.checkReservedInstance.S8120dca6a7a0052d": "4d8d4a14e3e7eabf942a",
     "V83.negatedCardActivation.applyLinkNegation.failOperation.1": "666cc495cd092949b7d0",
     "V83.negatedCardActivation.checkDisposalOperation.failOperation.1": "3c0d3cf9a051d2a82ebe",
     "V83.permissionConditions.checkPermissionConditions.failNode.1": "76e6dcfe5b46a9ed096d",
@@ -12216,15 +12226,15 @@
     "V83.playerDescribed.checkPlayerDescription.failNode.6": "bce2ca5edbf205f42b9b",
     "V83.previewOperation.applyPreviewOperation.stopDraft.S4a1cbe33fefb6719": "1ab961d0c55fc8afa283",
     "V83.previewOperation.applyPreviewOperation.stopDraft.Scebc9f5a254635f7": "e00c323de74550fec39b",
-    "V83.procedureChoices.listProcedureCards.checkReservedInstance.Sc693ca6a6b87b736": "ba6f3f0eda02e3f49bb7",
-    "V83.procedureChoices.listProcedureMaterials.checkReservedInstance.Sf0f16ca3f12f336a": "59c2fedb2e1856b1a052",
+    "V83.procedureChoices.listProcedureCards.checkReservedInstance.Sc693ca6a6b87b736": "1530fa4a92100b9be718",
+    "V83.procedureChoices.listProcedureMaterials.checkReservedInstance.Sf0f16ca3f12f336a": "568a3e1e7a433e481e0c",
     "V83.procedureDraft.recordBareDraft.stopDraft.S143dd47837a58692": "2a99bdcf5bee3274ca9c",
     "V83.procedureDraft.recordBareDraft.stopDraft.S2fa03d4acdade76b": "bdaa15f7a5be29a97bff",
     "V83.procedureDraft.recordBareDraft.stopDraft.S74815de72f3f7d2f": "1ab961d0c55fc8afa283",
     "V83.procedureDraft.walkAuthoredProcedure.stopDraft.S0d7018c679d4b01e": "7036d3fdbef5340eba7d",
-    "V83.procedureDraft.walkProcedure.checkReservedInstance.S84128df86c6df292": "ba6f3f0eda02e3f49bb7",
+    "V83.procedureDraft.walkProcedure.checkReservedInstance.S84128df86c6df292": "1530fa4a92100b9be718",
     "V83.procedureDraft.walkProcedure.stopDraft.S2e4db087e18c78c4": "f8ea17f25486b2cb8399",
-    "V83.procedureDraft.walkSpecialProcedure.checkReservedInstance.Sf9d594f2fb1f5b1a": "dcf70b235c20edec54db",
+    "V83.procedureDraft.walkSpecialProcedure.checkReservedInstance.Sf9d594f2fb1f5b1a": "7b7194cec6950d5f92a7",
     "V83.readArchive.decode.fail.1": "af21e320db5a67da8dec",
     "V83.readArchive.readArchive.fail.1": "6485c064bc7c3c39e2a1",
     "V83.readArchive.readEntries.fail.1": "51e711cabe0710586d04",
@@ -12290,24 +12300,17 @@
     "V83.responseClauses.buildMove.failResponse.S3a21a755f62581a7": "75317852b53a541888ff",
     "V83.responseClauses.buildMove.failResponse.Sb17439865892d7cc": "35d0fa2d91e3b247faa8",
     "V83.responseClauses.buildMove.failResponse.Sb31b391759124a48": "a3e20b9920bd1e960d48",
-    "V83.responseClauses.buildResponseClause.failResponse.S5eac0a5ebb12a1c2": "8b8b6241d37689649b69",
-    "V83.responseClauses.buildResponseClause.failResponse.S7fce2ee6059dd3b1": "5797085031c44f332b1d",
-    "V83.responseClauses.buildResponseClause.failResponse.Se6643fd4be4cfb11": "71625614172080915166",
-    "V83.responseClauses.buildResponseClause.failResponse.Sf5c09f62fd57f82b": "609e6aa061a86c159a50",
     "V83.responseClauses.selectMoveOperands.failResponse.S183add51a39200be": "667dd7a6933422c6d715",
     "V83.responseClauses.selectMoveOperands.failResponse.Sb2572653e8317441": "b58a762ab009c0d97afb",
     "V83.responseKnowledge.checkPaymentRestrictions.failResponse.Sa42fd5e27631137e": "0a8490b80a9369280267",
     "V83.responsePoints.startWindowForkDraft.refuseRecord.Sdbc1a7ac39d2d960": "08c85394d8120d4e37c4",
     "V83.responseSelection.listHandDiscardPayments.failResponse.Sc81e966f63398abe": "39ae4b7c66ff2eaef3e1",
-    "V83.responseSelection.listResponseCandidates.checkReservedInstance.Sa57b3112144a14ef": "115bff3fbb4ef3b75b93",
-    "V83.responseSelection.selectResponseCards.failResponse.S2dd0924dcc5bdc04": "5088564db1d561dffa46",
-    "V83.responseSelection.selectResponseCards.failResponse.S8f606666417f684c": "fa085a5d4d57c3265ebe",
+    "V83.responseSelection.listResponseCandidates.checkReservedInstance.Sa57b3112144a14ef": "0ba79b4abfb15f271c7e",
     "V83.responseTrials.advanceResponseOperations.failResponse.S99f97d4d08e04ff7": "7fa07f99028b3a988905",
     "V83.responseTrials.checkBoard.failResponse.Saec90ce281d2b3ca": "12645a253ca94774f8d6",
     "V83.responseTrials.tryResponse.failResponse.S12e63e94fdad9b2f": "3c0efae55bc91e4894d2",
     "V83.responseTrials.tryResponse.failResponse.Sc03ddf3209603c1c": "78bc08ddf89f0494fcd7",
     "V83.restrictions.checkRestrictions.failOperation.1": "397e22c16de42d2f6964",
-    "V83.restrictions.checkRestrictions.failOperation.2": "2f0939ae9591d5604f86",
     "V83.restrictions.expireRestriction.failOperation.1": "d000a199f0b4e38cb77a",
     "V83.restrictions.expireRestriction.failOperation.2": "d40141b206576c07c57b",
     "V83.restrictions.startRestriction.invalid.1": "8509b6cc36cddfed4542",
@@ -12325,7 +12328,7 @@
     "V83.routeArchive.getLandingProblem.refuseMove.S3d52936c9f2daf17": "07b2c09afc9d2a1cb073",
     "V83.routeArchive.getLandingProblem.refuseMove.Sff38f9235491d2aa": "fbb43339b0c51f0f2fe1",
     "V83.routeArchive.getRouteArchive.refuseMove.Sf617b92109b7c4b4": "4d46ee75e90f401fff18",
-    "V83.routeArchive.projectSessionLanding.checkReservedInstance.Sfd8d6730f46c9015": "42345c3ec3b0bd99602c",
+    "V83.routeArchive.projectSessionLanding.checkReservedInstance.Sfd8d6730f46c9015": "3dbe6590fafc11ab24e7",
     "V83.routeBook.getBookRevision.refuseRecord.Sb2ece39af98b4d0b": "dafe48b0167fbd3d0236",
     "V83.routeGoals.decodeRouteGoals.refuseRecord.Sa2e8ce895fde9837": "0a9323d0bc72296b378f",
     "V83.routeGoals.editList.refuseRecord.S82c47035dda3655b": "e3d0d7efae8193f02d04",
@@ -12352,7 +12355,7 @@
     "V83.takeDeckTop.takeUnregisteredDraw.failDeckOperation.1": "2f4834908c314d35f370",
     "V83.takeDeckTop.takeUnregisteredDraw.failOperation.1": "cc688c966dc7c12f75fb",
     "V83.trapHandMethod.checkTrapHandMethod.failNode.1": "2286327f46cac9c98c0e",
-    "V83.triggerDraft.listWindowTriggers.checkReservedInstance.S47b3a061df75b587": "12ceffbbada5bb4a3492",
+    "V83.triggerDraft.listWindowTriggers.checkReservedInstance.S47b3a061df75b587": "958bcd1d8794a46a4e68",
     "V83.triggerDraft.listWindowTriggers.refuseMove.S726b3f2171e20f54": "1f6167a2b42e3ce84eae",
     "V83.triggerDraft.orderWindowTriggers.checkActivationConditions.S5d38c30bd2712521": "146c88b4150c683ebc21",
     "V83.triggerDraft.orderWindowTriggers.stopDraft.S1ead9fffff3fe3b8": "98d7a5ba6f004d041298",
@@ -12383,7 +12386,39 @@
     "V83.warningSettings.setEnvironmentWarning.refuseRecord.S7cdf2d167f526f85": "620603be31e513898f93",
     "V83.windowResponse.pickOpponentCard.stopDraft.Sdb625ca5490253d2": "e15cfa61b9b451f7f49f",
     "V83.windowResponse.prepareWindowResponse.stopDraft.S6472326ae9b59eab": "2f1d46dd4f7f149b6972",
-    "V83.windowResponse.prepareWindowResponse.stopDraft.S79f1c57c4597ab2b": "fcc112519d71c1dd3836"
+    "V83.windowResponse.prepareWindowResponse.stopDraft.S79f1c57c4597ab2b": "fcc112519d71c1dd3836",
+    "V83.responseClauses.bindResponseOperations.failResponse.S2dc058de1ed17ae9": "8b8b6241d37689649b69",
+    "V83.evaluateConditions.evaluateConditions.combine.S9fed74954c5763cf": "2f3000d5adaeff1c652a",
+    "V83.evaluateConditions.evaluate.evaluatePresence.Sd9cca36cd128080a": "d3cb3dbfe0d19800592d",
+    "V83.confirmDeckSelection.confirmHandSource.failUnknownFact.S151e7c65cf0497e2": "bbd79eac1551bec6aa93",
+    "V83.confirmDeckSelection.confirmHiddenSelection.failOperation.S38d91df4b6ad636f": "aaed8f575593dba57e55",
+    "V83.responseClauses.bindChoices.failResponse.Sbcca6381534ab466": "71625614172080915166",
+    "V83.restrictions.checkRestrictionsForCopy.failOperation.S1f3aade05fe898a3": "2f0939ae9591d5604f86",
+    "V83.decodeGameState.decodeGameState.fail.S1009121b91d346d6": "aa9c6899423a7835280c",
+    "V83.responseClauses.bindChoices.failResponse.Sb97296fa18763fdc": "b8f1fe129c0c37037563",
+    "V83.responseSelection.chooseResponseCards.failResponse.Se1be19d07d07cfb1": "abf151b5df621f4cb36d",
+    "V83.responseSelection.chooseResponseCards.failResponse.Sfe103b1ed54f499d": "fa085a5d4d57c3265ebe",
+    "V83.applySummon.applySummon.checkReservedInstance.S62e7032d14890268": "221c604943a01692974d",
+    "V83.responseClauses.buildResponseClauses.failResponse.Scc0a6070b95e295a": "5797085031c44f332b1d",
+    "V83.moveRules.checkReservedHandChoice.checkReservedInstance.S18db54ef4a97d854": "e0c09dd91c4b850e52de",
+    "V83.moveRules.checkReservedCost.checkReservedInstance.Sfdb23a84690ccda0": "d8e4c7ecd9f08144d7a1",
+    "V83.moveRules.checkReservedCost.checkReservedInstance.S1f95e14b3576c948": "0765fa73703b1f1dadfa",
+    "V83.restrictions.checkRestrictions.failUnknownFact.S8ed07b5c7ee433a2": "1502657c7204874b047e",
+    "V83.evaluateConditions.evaluate.failUnknownFact.S25c4304707c5f8a6": "e3659c686a5874e1ca75",
+    "V83.copyUsage.checkCopyUsage.failNode.S7951bfa70d989238": "52951624189762e81100",
+    "V83.copyUsage.checkCopyUsage.failUnknownFact.Sbe8acbf187feb616": "88288f28f153534fc087",
+    "V83.activationCopyFacts.checkActivationCopyFacts.failNode.Sdd79ffe64d169ec5": "ccdc7d488f226e7e4857",
+    "V83.activationCopyFacts.checkActivationCopyFacts.failNode.S6d6efa967f8638b8": "c579bb4cc398e85a17d3",
+    "V83.activationCopyFacts.checkActivationCopyFacts.failUnknownFact.Sbea5e61e6e355db8": "f2563c88ec9d85c9ba73",
+    "V83.activationCopyFacts.checkActivationCopyFacts.failUnknownFact.S6194cb6e1005c4fc": "9af84bc479a2c3f244d9",
+    "V83.setKnowledge.observeOrdinarySet.failOperation.Sdcf1df07726d62c4": "55cd28ef8115c6d2b062",
+    "V83.hiddenPaymentBinding.checkHiddenPaymentBinding.failUnknownFact.S3b9afc7575a236ec": "6fce075c03af793964f6",
+    "V83.responseTargets.findMissingRequiredTarget.failResponse.S2dc850164f58abca": "8d21f0ef387ad8e3970c",
+    "V83.decodeGameState.checkRuleLayouts.fail.S4753b55d5a4e89e1": "611b90b9460a9a6b605e",
+    "V83.decodeGameState.checkRuleLayouts.fail.S4061ca721ad66e3a": "9e95f59725279400a48d",
+    "V83.moveRules.checkReservedCost.checkReservedInstance.S70496d7752693329": "604705f8564492260f61",
+    "V83.advanceLifecycle.checkSources.checkReservedInstance.S97b90a6057cd179d": "b4e963626595b03a94b8",
+    "V83.declarationRules.checkDeclarationSpelling.failOperation.Sdaf745700093c5b9": "214f3c8c055283feefb8"
   },
   "dispositions": [
     {
@@ -18716,553 +18751,1231 @@
       "rows": [
         "V83.fieldEntry.judgeFieldEntries.failOperation.1"
       ]
+    },
+    {
+      "owner": "T111",
+      "disposition": "decider",
+      "reason": "判定の結果は種類表で照合します。判定の条件、受け渡し、置き換え前の箇所はここに残します。",
+      "rows": [
+        "V83.applyClauses.applyClauseOperations.checkActionSelector.S59173dcaff19748a",
+        "V83.applyClauses.applyClauseOperations.checkReservedCost.Saef61f6298965bf1",
+        "V83.applyClauses.prepareClauses.checkOpeningReservations.Sfb8d1d35f3344c0b",
+        "V83.applyPremises.applyRecordedDeckChoice.confirmRecordedDeckChoices.S0cbe5bcf7a483533",
+        "V83.applyPremises.applyRecordedDeckChoice.confirmRecordedDeckChoices.Sdd1adf814a984311",
+        "V83.applyPremises.confirmed.decider.S0105a5fc7979d368",
+        "V83.applyPremises.prepareRecordedOperands.confirmOperationOperands.S385fe23fc653c3b1",
+        "V83.applyPremises.selected.decider.S04cf0948446100d6",
+        "V83.evaluateConditions.evaluate.combine.Se3458dd6153c8d71",
+        "V83.evaluateConditions.evaluate.decider.S334d7abfb01cb6da",
+        "V83.evaluateConditions.evaluate.evaluatePresenceLayouts.S8e384ba69842cac8",
+        "V83.evaluateConditions.evaluate.findPendingDisposal.S91fe83ee8c25c8a9",
+        "V83.evaluateConditions.evaluate.isEvaluatorAtLeast.S34ca75b650e54e3a",
+        "V83.evaluateConditions.evaluatePresence.findHiddenZone.S63d6387a8f81c5db",
+        "V83.evaluateConditions.occupied.decider.Sc7bf3705a327c1fe"
+      ]
+    },
+    {
+      "owner": "T111",
+      "disposition": "origin",
+      "reason": "判定の結果は種類表で照合します。判定の条件、受け渡し、置き換え前の箇所はここに残します。",
+      "rows": [
+        "V83.evaluateConditions.evaluate.object.S5d67ccf9042cb115"
+      ]
+    },
+    {
+      "owner": "T111",
+      "disposition": "relay",
+      "reason": "判定の結果は種類表で照合します。判定の条件、受け渡し、置き換え前の箇所はここに残します。",
+      "rows": [
+        "V83.evaluateConditions.evaluate.call.S2b16132cfbebed28",
+        "V83.evaluateConditions.evaluate.call.S454e11ee1a0df443",
+        "V83.evaluateConditions.evaluate.evaluate.Sbf62b038733face7",
+        "V83.evaluateConditions.evaluate.evaluate.Scaed0f38ac440338",
+        "V83.evaluateConditions.evaluate.evaluatePresence.S4acadada7c176c8d",
+        "V83.evaluateConditions.evaluate.evaluateRespondedEffect.Sf8d7edd50a196088",
+        "V83.evaluateConditions.evaluate.wrapper.S53b35555a2401f61",
+        "V83.evaluateConditions.evaluate.wrapper.S716f64091c7da500",
+        "V83.evaluateConditions.evaluate.wrapper.Se9711ddab15f1b52",
+        "V83.evaluateConditions.evaluateConditions.call.S2ef0ddf10e7c4b81",
+        "V83.evaluateConditions.evaluateConditions.evaluate.S396a33feda6eea88",
+        "V83.evaluateConditions.evaluateConditions.wrapper.S1bf71d622a5c004c",
+        "V83.evaluateConditions.evaluatePresence.call.S303557bd05bddb12",
+        "V83.evaluateConditions.evaluatePresence.checkSelector.Sceab1db2d5e5e94e",
+        "V83.evaluateConditions.evaluatePresence.evaluateDeck.S777c66dec7f515ed",
+        "V83.evaluateConditions.evaluatePresence.wrapper.S779ad99a6b0ceec1",
+        "V83.evaluateConditions.evaluatePresence.wrapper.Sd061f02fdfee6a09"
+      ]
+    },
+    {
+      "owner": "T112",
+      "disposition": "decider",
+      "reason": "判定の結果は種類表で照合します。判定の条件、受け渡し、置き換え前の箇所はここに残します。",
+      "rows": [
+        "V83.applySummon.applySummon.isEvaluatorAtLeast.Safd8deb1de404add",
+        "V83.applySummon.reserved.decider.Sd5ba1344d978c0cb",
+        "V83.moveRules.checkOpeningReservations.checkReservedCost.S3fa36e9a9d66d1a9",
+        "V83.moveRules.checkReservedCost.isEvaluatorAtLeast.S8bd57c5c9609d69f",
+        "V83.moveRules.checkReservedHandChoice.isEvaluatorAtLeast.S83a337649801b2ce",
+        "V83.moveRules.checkReservedInstance.listCopyAlternatives.S86608dc5d9501e9c",
+        "V83.moveRules.issue.decider.S24ce86bcda734042",
+        "V83.operationMessages.facts.decider.S6779edbee512317e",
+        "V83.relocateCard.checkCostBeforeReveal.decider.Sb3381a49cef8d5c0",
+        "V83.relocateCard.checkCostBeforeReveal.isEvaluatorAtLeast.S6c1860fd52309a4c",
+        "V83.relocateCard.checkCostBeforeReveal.matchesLocation.S8492ffe24cee490b",
+        "V83.relocateCard.relocateCard.checkCostBeforeReveal.Sb6b5ca0f64c63e31",
+        "V83.relocateCard.selection.decider.Sb36d0ae2473b080b",
+        "V83.restrictions.checkRestrictions.checkRestrictionsForCopy.S0912134e53501e15",
+        "V83.restrictions.checkRestrictions.checkRestrictionsForCopy.Sf1919e8cdaa19c50",
+        "V83.restrictions.checkRestrictions.decider.S00cccab45bb8ad19",
+        "V83.restrictions.checkRestrictions.decider.S17b747a4f50a5cec",
+        "V83.restrictions.checkRestrictions.decider.S2464fe05d2fc431d",
+        "V83.restrictions.checkRestrictions.decider.S55fd1ffc09abb0c2",
+        "V83.restrictions.checkRestrictions.decider.S7c08230cee1b856b",
+        "V83.restrictions.checkRestrictions.getActiveRestrictions.Sf6f6752aaefd9fa6",
+        "V83.restrictions.checkRestrictions.getConcealedSlotIdentity.Sb45f03462427869d",
+        "V83.restrictions.checkRestrictions.getRuleLayouts.S1057ed9ae607fe22",
+        "V83.restrictions.checkRestrictions.isEvaluatorAtLeast.S433abbea7b90e38a",
+        "V83.restrictions.checkRestrictions.listCopyAlternatives.S2b0e73100d73e190",
+        "V83.restrictions.checkRestrictions.selectsConcealedSlot.S7ab67bb86b60b0f0",
+        "V83.restrictions.checkRestrictionsForCopy.decider.S80f1edb0833a5994",
+        "V83.restrictions.checkRestrictionsForCopy.decider.Sdf819a03d2d9ca84",
+        "V83.restrictions.checkRestrictionsForCopy.matchesCopy.S86539b2898ee417b",
+        "V83.restrictions.checkRestrictionsForCopy.matchesSummonMethod.Sa32ee02ae44ad402",
+        "V83.restrictions.checkRestrictionsForCopy.test.S015fc2f82358553f",
+        "V83.restrictions.matchesCopy.decider.S954077e7e4336353",
+        "V83.restrictions.matchesCopy.decider.Scd4321a81242b0b7",
+        "V83.restrictions.references.decider.Sf4ad72863c62a46e",
+        "V83.restrictions.test.decider.S5ab86c029b655de2",
+        "V83.setKnowledge.observeOrdinarySet.decider.S18c91418e3d083e1",
+        "V83.setKnowledge.observeOrdinarySet.getKnownSpellTrapSetZone.S822b61e5b99e8346",
+        "V83.setKnowledge.observeOrdinarySet.isEvaluatorAtLeast.S31c1120b257d04c7",
+        "V83.setKnowledge.observeOrdinarySet.readCardProperties.S29c791382078a1a2",
+        "V83.setKnowledge.observeOrdinarySet.readCardProperties.S31259d051606b68d"
+      ]
+    },
+    {
+      "owner": "T112",
+      "disposition": "origin",
+      "reason": "判定の結果は種類表で照合します。判定の条件、受け渡し、置き換え前の箇所はここに残します。",
+      "rows": [
+        "V83.relocateCard.checkCostBeforeReveal.checkRestrictions.S377424f3aea0d4cb",
+        "V83.relocateCard.checkCostBeforeReveal.wrapper.S7ff04908e7cda5b1",
+        "V83.setKnowledge.observeOrdinarySet.wrapper.Sa683e1f37cda8691"
+      ]
+    },
+    {
+      "owner": "T112",
+      "disposition": "relay",
+      "reason": "判定の結果は種類表で照合します。判定の条件、受け渡し、置き換え前の箇所はここに残します。",
+      "rows": [
+        "V83.applyOperations.reduceOperation.observeOrdinarySet.S5f6afc3796ecd9e2",
+        "V83.moveRules.checkReservedCost.checkReservedHandChoice.S6c7dc33dbdb79f26",
+        "V83.moveRules.checkReservedInstance.call.S36139f146b41be08",
+        "V83.moveRules.checkReservedInstance.call.Sb08dc478f37c4707",
+        "V83.relocateCard.checkCostBeforeReveal.call.Sa9e59b30894e95ed",
+        "V83.restrictions.checkRestrictions.call.S144b5c5d7b4b5fe2",
+        "V83.restrictions.checkRestrictions.call.S1eeea3981da00c9e",
+        "V83.restrictions.checkRestrictions.call.S48ae880fd7b77934",
+        "V83.restrictions.checkRestrictions.call.S4ff7d7cdbc9513c7",
+        "V83.restrictions.checkRestrictions.call.Sb72b69917f1b9a64",
+        "V83.restrictions.checkRestrictions.call.Sb829201a29be928c",
+        "V83.restrictions.checkRestrictions.checkRestrictionsForCopy.S8f3e9e828b2ff372",
+        "V83.restrictions.checkRestrictions.checkRestrictionsForCopy.Sce407ab7e3dd98b3",
+        "V83.restrictions.checkRestrictions.wrapper.Sd3da02d118766065",
+        "V83.restrictions.checkRestrictionsForCopy.call.S1134cd88883d208a",
+        "V83.restrictions.checkRestrictionsForCopy.call.S367745c054b13f8d",
+        "V83.restrictions.checkRestrictionsForCopy.call.S56e5cfa0d4ada525",
+        "V83.restrictions.checkRestrictionsForCopy.call.Sc027c38fa0cc518f",
+        "V83.restrictions.checkRestrictionsForCopy.wrapper.Sa81e456163d9bf81",
+        "V83.restrictions.test.checkSelector.S148d429a7dc79e37",
+        "V83.restrictions.test.wrapper.Sb98455d742c47770",
+        "V83.setKnowledge.observeOrdinarySet.call.Sd40f62e19603609f"
+      ]
+    },
+    {
+      "owner": "T115",
+      "disposition": "decider",
+      "reason": "判定の結果は種類表で照合します。判定の条件、受け渡し、置き換え前の箇所はここに残します。",
+      "rows": [
+        "V83.activationCopyFacts.checkActivationCopyFacts.decider.S228fdd290e33e8ab",
+        "V83.activationCopyFacts.checkActivationCopyFacts.decider.S5d64fa6381823fc6",
+        "V83.activationCopyFacts.checkActivationCopyFacts.decider.S79012f5218455fda",
+        "V83.activationCopyFacts.checkActivationCopyFacts.decider.S7e39aed05cf3d696",
+        "V83.activationCopyFacts.checkActivationCopyFacts.decider.Scca2a0f4ef6be442",
+        "V83.activationCopyFacts.checkActivationCopyFacts.decider.Scfaf7bad6a043d5d",
+        "V83.activationCopyFacts.checkActivationCopyFacts.findEffectDefinition.Sd5d79569e71e34a2",
+        "V83.activationCopyFacts.checkActivationCopyFacts.getActiveRestrictions.S1c0729987f4844ae",
+        "V83.activationCopyFacts.checkActivationCopyFacts.getInstanceUsages.S1d6975fc354b271e",
+        "V83.activationCopyFacts.checkActivationCopyFacts.getRuleLayouts.S2ffaa8d36b8877ab",
+        "V83.activationCopyFacts.checkActivationCopyFacts.hasUsedCopyLimit.S642df3a5523bb64c",
+        "V83.activationCopyFacts.checkActivationCopyFacts.listCopyAlternatives.S4b64247948634e3d",
+        "V83.activationCopyFacts.first.decider.S7f41a4cdabda2c40",
+        "V83.activationCopyFacts.policies.decider.S27fa79ad6553d21d",
+        "V83.advanceLifecycle.checkActivation.checkActivationCopyFacts.S5e977b34bdbb0e05",
+        "V83.advanceLifecycle.checkActivation.checkReservedHandChoice.S69675d2ac135346f",
+        "V83.advanceLifecycle.checkActivation.isEvaluatorAtLeast.Sd04432f792f8eab9",
+        "V83.advanceLifecycle.checkSources.confirmHandSource.S5bd42de8bdb633ef",
+        "V83.advanceLifecycle.reserved.decider.S0595a8a33987648f",
+        "V83.advanceLifecycle.reserved.decider.S21911c7f798d16d1",
+        "V83.applyNode.evaluateNode.checkHiddenPaymentBinding.S35d11b8b6d44244d",
+        "V83.applyNode.evaluateNode.isEvaluatorAtLeast.S5a8ea9de84052bae",
+        "V83.applyNode.evaluateNode.reduceNode.S1a9ac194e7721ecf",
+        "V83.applyNode.result.decider.S03bd8afaa184ad3b",
+        "V83.applyNode.unknown.decider.S71a6c488074cdad4",
+        "V83.copyUsage.checkCopyUsage.decider.S7e9ca5d2c9153fa7",
+        "V83.copyUsage.checkCopyUsage.getInstanceUsages.Sf4bca1220359a2de",
+        "V83.copyUsage.checkCopyUsage.hasUsedCopyLimit.S585a296203c38092",
+        "V83.copyUsage.checkCopyUsage.isEvaluatorAtLeast.S8369850b15c9ab9b",
+        "V83.copyUsage.checkCopyUsage.listCopyAlternatives.S912dc629b272f90c",
+        "V83.copyUsage.getInstanceUsages.decider.S7cc91cd418c4d970",
+        "V83.copyUsage.getInstanceUsages.decider.Sdbe4bb71ebf2a9a3",
+        "V83.copyUsage.hasUsedCopyLimit.decider.Saa00c53b3c90bf64",
+        "V83.copyUsage.hasUsedCopyLimit.decider.Sb04e2c487ab23aae",
+        "V83.hiddenConditionLayouts.evaluateLayout.pruneCandidates.S440df54593deadc0",
+        "V83.hiddenConditionLayouts.evaluatePresenceLayouts.getCandidates.S1c6a3bfc0812a87f",
+        "V83.hiddenConditionLayouts.evaluatePresenceLayouts.getLayouts.S1b61a0d8ef362f36",
+        "V83.hiddenConditionLayouts.evaluatePresenceLayouts.getPresenceSlots.S5a6bea499018a4b4",
+        "V83.hiddenConditionLayouts.evaluatePresenceLayouts.getRuleLayouts.S2526fe32fd3acaea",
+        "V83.hiddenConditionLayouts.evaluatePresenceLayouts.pruneCandidates.S38a53566c1d15df1",
+        "V83.hiddenConditionLayouts.getPresenceSlots.decider.S4986f9a920e6eb82",
+        "V83.hiddenConditionLayouts.getPresenceSlots.decider.S8b6c159e1fb4a4de",
+        "V83.hiddenConditionLayouts.getPresenceSlots.decider.Sfac69af01d090590",
+        "V83.hiddenConditionLayouts.getPresenceSlots.getPresenceSlots.S39628465a453dee7",
+        "V83.hiddenConditionLayouts.groups.decider.Sc2d20af0c0612081",
+        "V83.hiddenConditionLayouts.layouts.decider.S353acf4678d46320",
+        "V83.hiddenConditionLayouts.matchesSide.decider.Sa6109208ff46ca99",
+        "V83.hiddenConditionLayouts.owner.decider.S7a68ced3661cebdf",
+        "V83.hiddenConditionLayouts.player.decider.Sf1aeaece43538033",
+        "V83.hiddenConditionLayouts.slots.decider.S169b2a860d381148",
+        "V83.hiddenConditionLayouts.upperBound.decider.S4194ca1ad6e2518b",
+        "V83.hiddenConditionLayouts.witness.decider.S52179cb70578ea16",
+        "V83.hiddenPaymentBinding.checkHiddenPaymentBinding.decider.S41526e21b844cadb",
+        "V83.hiddenPaymentBinding.checkHiddenPaymentBinding.decider.S6a2ef79bc49cf187",
+        "V83.hiddenPaymentBinding.checkHiddenPaymentBinding.decider.Sd7a13314ba863d82",
+        "V83.hiddenPaymentBinding.checkHiddenPaymentBinding.decider.Se6d188b2cb4f010b",
+        "V83.hiddenPaymentBinding.checkHiddenPaymentBinding.findEffectDefinition.Se8a233a5f13544ff",
+        "V83.hiddenPaymentBinding.checkHiddenPaymentBinding.getUnrevealedPaymentIdentity.S4aa6c6efa1c53015",
+        "V83.hiddenPaymentBinding.checkHiddenPaymentBinding.listPaymentIdentityBoards.Sb2bbc7d180b6bcf6",
+        "V83.hiddenPaymentBinding.checkHiddenPaymentBinding.valid.S965b487c8ed86b54",
+        "V83.hiddenPaymentBinding.checkHiddenPaymentBinding.valid.Sb37963de5ab334ff",
+        "V83.hiddenPaymentBinding.checkHiddenPaymentBinding.valid.Sc11c60684123b266",
+        "V83.hiddenPaymentBinding.getUnrevealedPaymentIdentity.decider.S1a5dcb545eeaccc6",
+        "V83.hiddenPaymentBinding.getUnrevealedPaymentIdentity.decider.S3f7e96051303c13e",
+        "V83.hiddenPaymentBinding.getUnrevealedPaymentIdentity.decider.S494843a96a70b1e4",
+        "V83.hiddenPaymentBinding.getUnrevealedPaymentIdentity.decider.S8ca0daa6b8999e2e",
+        "V83.hiddenPaymentBinding.getUnrevealedPaymentIdentity.getConcealedSlotIdentity.S40c0717fe20c3f65",
+        "V83.hiddenPaymentBinding.getUnrevealedPaymentIdentity.getDeckSelectionIdentity.S005305179287fb29",
+        "V83.hiddenPaymentBinding.identity.decider.Sd8b619360eedb04f",
+        "V83.hiddenPaymentBinding.isRecordedLegal.decider.Sc5f4437a1f67f3f1",
+        "V83.hiddenPaymentBinding.possible.decider.Sa10a8be865642e71",
+        "V83.hiddenPaymentBinding.valid.decider.S17bc0c961562178c",
+        "V83.historyMessages.module.message.S97930b255976948a",
+        "V83.queryResponseEligibility.checkHandSourceOriginals.decider.Sc9f9971bcf461196",
+        "V83.queryResponseEligibility.checkHandSourceOriginals.tryResponse.S2826bf0314ff49ef",
+        "V83.queryResponseEligibility.checkHandSourceOriginals.tryResponse.S9a4f03976fcf0562",
+        "V83.responseBoard.findResponse.findMissingRequiredTarget.S769ca091ab63aeae",
+        "V83.responseClauses.bindChoices.selectCards.S51115477f80f8e50",
+        "V83.responseClauses.bindResponseOperations.buildMove.S5bb115fb416d143b",
+        "V83.responseClauses.bindResponseOperations.decider.Sde4d4879ea61e168",
+        "V83.responseClauses.bindResponseOperations.decider.Sf6c9a53f32c40c83",
+        "V83.responseClauses.recordCards.getHiddenOrigin.Sd9225e57333537be",
+        "V83.responseClauses.selectCards.chooseResponseCards.Sd5ed8c49147d2be8",
+        "V83.responseKnowledge.board.decider.S6ea702ab26fbc4ab",
+        "V83.responseKnowledge.board.decider.Sf9344396bc3cfdcb",
+        "V83.responseKnowledge.direct.decider.S5db143a60173fc53",
+        "V83.responseKnowledge.domains.decider.Sbc2746fcd4805ab6",
+        "V83.responseKnowledge.groups.decider.S9c8770e7c95a8658",
+        "V83.responseKnowledge.layouts.decider.Sddb7d6930a531011",
+        "V83.responseKnowledge.listHandOriginalBoards.getRuleLayouts.Sc1c26f254a4c16b2",
+        "V83.responseKnowledge.listHandOriginalBoards.locateOriginals.S074d4d80070429e2",
+        "V83.responseKnowledge.listHandOriginalBoards.pruneCandidates.S9de9283c959a2e40",
+        "V83.responseKnowledge.listPaymentIdentityBoards.decider.Sbd3c776cec20084c",
+        "V83.responseKnowledge.listPaymentIdentityBoards.getRuleLayouts.S0d9e8305141b2ff8",
+        "V83.responseKnowledge.listPaymentIdentityBoards.splitPayments.Sd05a836b1da4b22c",
+        "V83.responseKnowledge.payment.decider.S69ba24b3313cd036",
+        "V83.responseKnowledge.slot.decider.S3a8fa6a5a5282dd1",
+        "V83.responseKnowledge.splitPayments.decider.S6225866d720ed983",
+        "V83.responseKnowledge.splitPayments.decider.S74f592cd1402515a",
+        "V83.responseKnowledge.splitPayments.getReferencedSlot.S2f67844b132bd237",
+        "V83.responseKnowledge.splitPayments.pruneCandidates.S0d6f5fa3e55ee2ed",
+        "V83.responseKnowledge.splitPayments.splitPayments.S82921a87a0ec1eb9",
+        "V83.responseSelection.chooseResponseCards.findHiddenZone.Sa07b51989579695c",
+        "V83.responseSelection.chooseResponseCards.listResponseCandidates.S795f0c87b10f8a9b",
+        "V83.responseSelection.couldBeReservedHandCard.decider.S01f60cb8f1847a8b",
+        "V83.responseSelection.couldBeReservedHandCard.listCopyAlternatives.Scf2c051c0c66ecd2",
+        "V83.responseSelection.reserved.decider.Sbe0b0c4ee05c73bc",
+        "V83.responseSelection.selectResponseCards.chooseResponseCards.S5e5d2fa87f3317c9",
+        "V83.responseTargets.canChangeTargetZone.decider.S15af5dfc4905109c",
+        "V83.responseTargets.canChangeTargetZone.decider.S5ac743a89c7edd7a",
+        "V83.responseTargets.canChangeTargetZone.decider.S8c6b158dbdf7170d",
+        "V83.responseTargets.canChangeTargetZone.decider.S9dcd5b2e5f5d7d27",
+        "V83.responseTargets.changesOrigin.decider.Se1be8e8b1a8b3779",
+        "V83.responseTargets.earlierCanMove.decider.S2ad98f709b14f2e4",
+        "V83.responseTargets.findMissingRequiredTarget.canChangeTargetZone.Sca387a2b87df5853",
+        "V83.responseTargets.findMissingRequiredTarget.checkSelector.S19af671704f0dfc8",
+        "V83.responseTargets.findMissingRequiredTarget.decider.S003d510646d8fce6",
+        "V83.responseTargets.findMissingRequiredTarget.decider.Sa52d3f6c12b10f31",
+        "V83.responseTargets.findMissingRequiredTarget.findHiddenZone.S5e2ec381f71e3ab7",
+        "V83.responseTargets.findMissingRequiredTarget.getConcealedSlotIdentity.S23cf0d5a2d9d947f",
+        "V83.responseTargets.issue.decider.S9ed345d0cf302d27",
+        "V83.responseTargets.owner.decider.S575ddb16ea083e81",
+        "V83.responseTrials.boards.decider.Se447760ad85a58d7",
+        "V83.responseTrials.continueResponse.advanceResponseOperations.S16f130aa1d969759",
+        "V83.responseTrials.preparePaymentTrials.listPaymentIdentityBoards.S11bc192c71fca098",
+        "V83.responseTrials.prepareResponse.buildResponseClauses.Sc868c44891082783",
+        "V83.selectedCard.checkChoiceSelectors.checkSelectedCard.S926dab1b023aca41",
+        "V83.selectedCard.checkSelectedCard.getConcealedSlotIdentity.S0d6af38996d0f991",
+        "V83.selectedCard.checkSelectedCard.getDeckSelectionIdentity.S06647169cf1d2d34",
+        "V83.selectedCard.checkSelectedCard.isEvaluatorAtLeast.Sdf8e77cdfb064778",
+        "V83.usageRules.applyUsageRules.checkCopyUsage.S169c6a7be6dcf5e3",
+        "V83.usageRules.failure.decider.S8fc847f4d845c76d"
+      ]
+    },
+    {
+      "owner": "T115",
+      "disposition": "origin",
+      "reason": "判定の結果は種類表で照合します。判定の条件、受け渡し、置き換え前の箇所はここに残します。",
+      "rows": [
+        "V83.activationCopyFacts.checkActivationCopyFacts.wrapper.S797978a30f99b95c",
+        "V83.advanceLifecycle.checkSources.expression.Sfafa356a632789bc",
+        "V83.bindActions.checkActionSelector.checkSelectedCard.S5b20f1b05efa7b98",
+        "V83.copyUsage.checkCopyUsage.wrapper.Sa9e94e9e37f88c0c",
+        "V83.deckSelectionOrigins.checkNonDeckOrigin.confirmHiddenSelection.S14db0a56d08a317d",
+        "V83.hiddenPaymentBinding.checkHiddenPaymentBinding.wrapper.S35a142ee73a59fd0",
+        "V83.responseBoard.findResponse.judgeRefusal.S37fb7a34f0e73826",
+        "V83.responseSelection.listResponseCandidates.checkSelectedCard.Sab8f4ebd8572f3b9",
+        "V83.responseTargets.findMissingRequiredTarget.wrapper.S635d5f2b8370ad7f"
+      ]
+    },
+    {
+      "owner": "T115",
+      "disposition": "relay",
+      "reason": "判定の結果は種類表で照合します。判定の条件、受け渡し、置き換え前の箇所はここに残します。",
+      "rows": [
+        "V83.activationCopyFacts.checkActivationCopyFacts.call.S01b763e2cf4dbe7e",
+        "V83.activationCopyFacts.checkActivationCopyFacts.call.S1f8571b36351a1a5",
+        "V83.activationCopyFacts.checkActivationCopyFacts.call.S20d986fda8d56cbb",
+        "V83.activationCopyFacts.checkActivationCopyFacts.call.S22b3a33dbf441834",
+        "V83.activationCopyFacts.checkActivationCopyFacts.call.S3d156cefece78c37",
+        "V83.activationCopyFacts.checkActivationCopyFacts.call.S52973e983f78f919",
+        "V83.activationCopyFacts.checkActivationCopyFacts.call.S9f6506581d15c100",
+        "V83.activationCopyFacts.checkActivationCopyFacts.call.Sa5e4f477db7ab8ed",
+        "V83.activationCopyFacts.checkActivationCopyFacts.checkRestrictionsForCopy.S8caf868f02f9ccab",
+        "V83.activationCopyFacts.checkActivationCopyFacts.wrapper.Sba928d4defec167e",
+        "V83.advanceLifecycle.checkSources.expression.S4aa1f76ddae7d508",
+        "V83.applyNode.evaluateNode.observe.Sd5b7c838c8743ec3",
+        "V83.applyNode.evaluateNode.reduceNode.Saf72dbeec6ae52f4",
+        "V83.applyNode.evaluateNode.wrapper.S625b7d933123ae68",
+        "V83.copyUsage.checkCopyUsage.call.S5e33335dbe2c91b4",
+        "V83.copyUsage.getInstanceUsages.call.S0183c13c1389bb59",
+        "V83.copyUsage.hasUsedCopyLimit.call.S7b93144143b731d4",
+        "V83.deckSelectionOrigins.confirmOperationOperands.confirmHiddenSelection.S87e96741d26811d0",
+        "V83.deckSelectionOrigins.confirmOperationOperands.wrapper.Sc2b380fda410e5cf",
+        "V83.hiddenConditionLayouts.evaluateLayout.evaluate.Sab1da04b11eab431",
+        "V83.hiddenConditionLayouts.evaluateLayout.evaluateLayout.S5cc2e3604485bb1f",
+        "V83.hiddenConditionLayouts.evaluateLayout.wrapper.Sce908fe595229ca4",
+        "V83.hiddenConditionLayouts.evaluatePresenceLayouts.evaluateLayout.S64de33f57b19e6d0",
+        "V83.hiddenConditionLayouts.evaluatePresenceLayouts.wrapper.S45c60af8ea53b14c",
+        "V83.hiddenConditionLayouts.getPresenceSlots.call.S271195cd4b1058ae",
+        "V83.hiddenConditionLayouts.getPresenceSlots.call.Sc4867ae92ef244b9",
+        "V83.hiddenPaymentBinding.checkHiddenPaymentBinding.call.S33c7c446f9d93b6c",
+        "V83.hiddenPaymentBinding.checkHiddenPaymentBinding.call.S384298d752563fc5",
+        "V83.hiddenPaymentBinding.checkHiddenPaymentBinding.call.S96e03277ef6b98ce",
+        "V83.hiddenPaymentBinding.checkHiddenPaymentBinding.call.Sbd2a42a9fcb44b13",
+        "V83.hiddenPaymentBinding.checkHiddenPaymentBinding.run.S5a8af37478bdea8d",
+        "V83.hiddenPaymentBinding.checkHiddenPaymentBinding.run.Sef6520ca633481ee",
+        "V83.hiddenPaymentBinding.getUnrevealedPaymentIdentity.call.S0df96d6c8895c3b7",
+        "V83.hiddenPaymentBinding.getUnrevealedPaymentIdentity.call.S48ef72b5530fd161",
+        "V83.hiddenPaymentBinding.getUnrevealedPaymentIdentity.call.Sef7afffe0adf0613",
+        "V83.queryResponseEligibility.checkHandSourceOriginals.call.S76ad83fb66ed79dc",
+        "V83.responseClauses.bindChoices.bindChoices.S28a615549ff31717",
+        "V83.responseClauses.bindChoices.bindChoices.Sfc88e56152448690",
+        "V83.responseClauses.bindChoices.bindResponseOperations.S268f129eaff8a838",
+        "V83.responseClauses.bindChoices.wrapper.S4e077dafd872bc21",
+        "V83.responseClauses.bindResponseOperations.call.S400f0973ed454449",
+        "V83.responseClauses.bindResponseOperations.call.S411e10f5cdb24197",
+        "V83.responseClauses.buildResponseClauses.bindChoices.Sc32f317d29c3c6e2",
+        "V83.responseClauses.buildResponseClauses.wrapper.S2575c266201bbaf8",
+        "V83.responseKnowledge.splitPayments.call.Sfaa04eaaa8d50e00",
+        "V83.responseSelection.chooseResponseCards.wrapper.Scfcf4828cf390643",
+        "V83.responseSelection.couldBeReservedHandCard.call.S80580622d97c63bd",
+        "V83.responseSelection.couldBeReservedHandCard.call.Sf1f55025acd54e81",
+        "V83.responseTargets.canChangeTargetZone.call.S296b7a565178b8f5",
+        "V83.responseTargets.canChangeTargetZone.call.S51047a0f30b9c5ac",
+        "V83.responseTargets.canChangeTargetZone.call.S6bab0687ff5b60e2",
+        "V83.responseTargets.findMissingRequiredTarget.call.S7154f1040d06e3ac",
+        "V83.responseTargets.findMissingRequiredTarget.call.Sc57dcd7c9608e018",
+        "V83.responseTrials.continueResponse.prepareResponse.Sa36d6a97d631d646",
+        "V83.responseTrials.continueResponse.wrapper.S663b9ba421d45800",
+        "V83.responseTrials.prepareResponse.continueResponse.Sd3797057804f1d17",
+        "V83.selectedCard.checkSelectedCard.checkSelector.S147f1d4a4ff2755c",
+        "V83.selectedCard.checkSelectedCard.wrapper.S5d940c42dca42186"
+      ]
+    },
+    {
+      "owner": "T115",
+      "disposition": "superseded-source",
+      "reason": "判定の結果は種類表で照合します。判定の条件、受け渡し、置き換え前の箇所はここに残します。",
+      "rows": [
+        "V83.bindActions.checkActionSelector.wrapper.S479ae26697acf959",
+        "V83.responseClauses.buildResponseClause.failResponse.S5eac0a5ebb12a1c2",
+        "V83.responseClauses.buildResponseClause.failResponse.S7fce2ee6059dd3b1",
+        "V83.responseClauses.buildResponseClause.failResponse.Se6643fd4be4cfb11",
+        "V83.responseClauses.buildResponseClause.failResponse.Sf5c09f62fd57f82b",
+        "V83.responseClauses.buildResponseClause.wrapper.S7d85473e52e02ab0",
+        "V83.responseClauses.selectCards.wrapper.S2215efe9f3e85634",
+        "V83.responseSelection.selectResponseCards.failResponse.S2dd0924dcc5bdc04",
+        "V83.responseSelection.selectResponseCards.failResponse.S8f606666417f684c"
+      ]
+    },
+    {
+      "owner": "T116",
+      "disposition": "decider",
+      "reason": "判定の結果は種類表で照合します。判定の条件、受け渡し、置き換え前の箇所はここに残します。",
+      "rows": [
+        "V83.cardProperties.definition.decider.Sa8dd856289d81fd5",
+        "V83.cardProperties.getKnownSpellTrapSetZone.decider.S0adcfb0d604c77d5",
+        "V83.cardProperties.getKnownSpellTrapSetZone.decider.S981076eef92dba4c",
+        "V83.cardProperties.getKnownSpellTrapSetZone.decider.Sc4c767599f54ee95",
+        "V83.cardProperties.kinds.decider.S3871adc0f45fa3bd",
+        "V83.confirmDeckSelection.candidates.decider.Sdc0189ff5b57d103",
+        "V83.confirmDeckSelection.code.decider.Sd9613888f93d1992",
+        "V83.confirmDeckSelection.confirmCopy.decider.S387ce0ac7c4fec99",
+        "V83.confirmDeckSelection.confirmCopy.getDeckSelectionIdentity.S29c9acf4954a9bd5",
+        "V83.confirmDeckSelection.confirmCopy.getSelectionLayouts.Sd295a33aeadfcadc",
+        "V83.confirmDeckSelection.confirmCopy.getSelectionSlots.S7a4876549ef9dcfc",
+        "V83.confirmDeckSelection.confirmHandSource.confirmHiddenSelection.Sf3e551a71da38347",
+        "V83.confirmDeckSelection.confirmHiddenSelection.confirmCopy.S23e6e502014752c0",
+        "V83.confirmDeckSelection.confirmRecordedDeckChoices.confirmHiddenSelection.S6676b1f7da65e97c",
+        "V83.confirmDeckSelection.couldSelectSameCard.decider.S24d66ac5d0711b94",
+        "V83.confirmDeckSelection.couldSelectSameCard.decider.S5b39dd065ea4c5df",
+        "V83.confirmDeckSelection.couldSelectSameCard.getSelectionLayouts.S8324f3d09498b9f8",
+        "V83.confirmDeckSelection.couldSelectSameCard.getSelectionSlots.S6a4b79346c0070cb",
+        "V83.confirmDeckSelection.couldSelectSameCard.getSelectionSlots.S9a0cf1bfab48e6fd",
+        "V83.confirmDeckSelection.getDeckSelectionIdentity.decider.S0c1515cd335ea3e7",
+        "V83.confirmDeckSelection.getDeckSelectionIdentity.decider.S8c43431b90e32790",
+        "V83.confirmDeckSelection.getDeckSelectionIdentity.getSelectionLayouts.S802dc014fcdd5053",
+        "V83.confirmDeckSelection.getDeckSelectionIdentity.getSelectionSlots.S00fafaa55b2d6f31",
+        "V83.confirmDeckSelection.getSelectionLayouts.decider.Sa91cbc5d99c906e9",
+        "V83.confirmDeckSelection.getSelectionLayouts.getLayouts.S9c59b1e37dbf3f0f",
+        "V83.confirmDeckSelection.getSelectionLayouts.getRuleLayouts.Sedb6851fc9f35dd7",
+        "V83.confirmDeckSelection.getSelectionLayouts.isEvaluatorAtLeast.Sdcff9bc5dc49c9c9",
+        "V83.confirmDeckSelection.getSelectionSlots.decider.S3a3faee2e3fb0417",
+        "V83.confirmDeckSelection.getSelectionSlots.decider.S54ae9138a1cd9d05",
+        "V83.confirmDeckSelection.getSelectionSlots.decider.S5d0cbbad22f567cd",
+        "V83.confirmDeckSelection.getSelectionSlots.decider.Sf01e39800cf49a1a",
+        "V83.confirmDeckSelection.getSelectionSlots.getSelectionLayouts.Se7a83e2c4871b53e",
+        "V83.confirmDeckSelection.layouts.decider.Sfcdba983a05f67f9",
+        "V83.copyAlternatives.alternatives.decider.S6ca5ac8a41b609f6",
+        "V83.copyAlternatives.bound.decider.S99c1d5f6bfb62df7",
+        "V83.copyAlternatives.candidates.decider.S237aee1db22ad4a9",
+        "V83.copyAlternatives.choices.decider.Sa36a64565b493757",
+        "V83.copyAlternatives.concealed.decider.Sef1d9ebe4213db06",
+        "V83.copyAlternatives.direct.decider.Sd42e3b325dca055e",
+        "V83.copyAlternatives.getConcealedSlotIdentity.decider.S6ab38776ff1c32b7",
+        "V83.copyAlternatives.getConcealedSlotIdentity.decider.S8300af006c7f36f0",
+        "V83.copyAlternatives.getConcealedSlotIdentity.getCandidates.S32988cc75a3abcb7",
+        "V83.copyAlternatives.getConcealedSlotIdentity.getReferencedSlot.S715bda2afb713fe5",
+        "V83.copyAlternatives.getConcealedSlotIdentity.getRuleLayouts.S517c1193e16e1be4",
+        "V83.copyAlternatives.getConcealedSlotIdentity.selectsConcealedSlot.S4e00d9b4db61304a",
+        "V83.copyAlternatives.getReferencedSlot.decider.S06967f44f98dc2ed",
+        "V83.copyAlternatives.getReferencedSlot.decider.S0e2f9c839e39626b",
+        "V83.copyAlternatives.identity.decider.Sfa523981a8b4bc05",
+        "V83.copyAlternatives.listCopyAlternatives.couldSelectSameCard.S736cc5fa1d8877cb",
+        "V83.copyAlternatives.listCopyAlternatives.decider.S3962e5b604914f7a",
+        "V83.copyAlternatives.listCopyAlternatives.decider.S6575d8f641e8d434",
+        "V83.copyAlternatives.listCopyAlternatives.decider.S82e7f4c1969596a1",
+        "V83.copyAlternatives.listCopyAlternatives.decider.S9e9e9f0a4339fc64",
+        "V83.copyAlternatives.listCopyAlternatives.decider.See7f541afdc174e1",
+        "V83.copyAlternatives.listCopyAlternatives.getCandidates.Sc00fab7cfbd8177c",
+        "V83.copyAlternatives.listCopyAlternatives.getReferencedSlot.Sb6dbbf3acd542f51",
+        "V83.copyAlternatives.listCopyAlternatives.getRuleLayouts.Sb320bd70fb8b6079",
+        "V83.copyAlternatives.listCopyAlternatives.getSelectionSlots.S15325dc980f7c768",
+        "V83.copyAlternatives.listCopyAlternatives.matchesLocation.S339b75d34b888aaf",
+        "V83.copyAlternatives.listCopyAlternatives.matchesLocation.S5841a7d48aa8ca4f",
+        "V83.copyAlternatives.listCopyAlternatives.matchesLocation.Se79e6422420402a4",
+        "V83.copyAlternatives.listCopyAlternatives.selectsConcealedSlot.Scdd25c156a0870c1",
+        "V83.copyAlternatives.namesOriginal.decider.Scd83ed51bab71f38",
+        "V83.copyAlternatives.observed.decider.S4c427d7dff01f75c",
+        "V83.copyAlternatives.possible.decider.S378f2b6d40b51ec6",
+        "V83.copyAlternatives.selected.decider.S385ee3702c70b3a5",
+        "V83.copyAlternatives.selectsConcealedSlot.decider.S112e6c7a78aa49ff",
+        "V83.copyAlternatives.slot.decider.S3e4fc10d7949b480",
+        "V83.copyAlternatives.sources.decider.Sd43e1545838da66c",
+        "V83.decodeDefinitions.module.object.S86233e34183782db",
+        "V83.decodeDefinitions.module.optional.S8282ab9069b2eabc",
+        "V83.decodeGameState.checkRuleLayouts.checkLayout.S033daaa4a0e669cb",
+        "V83.decodeGameState.decodeGameState.checkRuleLayouts.S451f9ec518add8b1",
+        "V83.decodeGameState.invalid.decider.S0976832e1cda8ee8",
+        "V83.decodeGameState.module.object.Sc2d3011110b49949",
+        "V83.decodeGameState.module.object.Sccf4c90bae49f427",
+        "V83.decodeGameState.module.optional.S04775640de67849d",
+        "V83.decodeGameState.module.optional.S187e1366fca3383b",
+        "V83.decodeGameState.module.optional.S53373b16d2aa8856",
+        "V83.identityLayouts.changeLayouts.getRuleLayouts.S9bbbd0bd2474bf68",
+        "V83.identityLayouts.getRuleLayouts.decider.S98bb0c02a388bd4e",
+        "V83.identityLayouts.getRuleLayouts.getLayouts.S466809161cc07e75",
+        "V83.layoutBounds.retainRuleLayouts.getLayoutStructure.S78d652042f9af2e8",
+        "V83.layoutBounds.retainRuleLayouts.pruneCandidates.S98df919d34cf4ea2"
+      ]
+    },
+    {
+      "owner": "T116",
+      "disposition": "origin",
+      "reason": "判定の結果は種類表で照合します。判定の条件、受け渡し、置き換え前の箇所はここに残します。",
+      "rows": [
+        "V83.decodeGameState.checkRuleLayouts.wrapper.Sef1ec7d3fc603a9c"
+      ]
+    },
+    {
+      "owner": "T116",
+      "disposition": "relay",
+      "reason": "判定の結果は種類表で照合します。判定の条件、受け渡し、置き換え前の箇所はここに残します。",
+      "rows": [
+        "V83.cardProperties.getKnownSpellTrapSetZone.call.S4a133da58c53aa59",
+        "V83.cardProperties.getKnownSpellTrapSetZone.call.S4f0d6c6086031d62",
+        "V83.confirmDeckSelection.confirmCopy.call.Saf72bea5f782b863",
+        "V83.confirmDeckSelection.confirmCopy.call.Sb861ab51f0289402",
+        "V83.confirmDeckSelection.couldSelectSameCard.call.Sa38fce4853cb3dbb",
+        "V83.confirmDeckSelection.couldSelectSameCard.call.Sab4c17cc834c928a",
+        "V83.confirmDeckSelection.getDeckSelectionIdentity.call.S3674f11f27943f26",
+        "V83.confirmDeckSelection.getDeckSelectionIdentity.call.S6e73a684f75adeef",
+        "V83.confirmDeckSelection.getSelectionSlots.call.S0612e34dd8cd320b",
+        "V83.confirmDeckSelection.getSelectionSlots.call.S08396e902c196408",
+        "V83.confirmDeckSelection.getSelectionSlots.call.S450cde4cfac8da97",
+        "V83.copyAlternatives.getConcealedSlotIdentity.call.Sc1f981624352ac92",
+        "V83.copyAlternatives.getReferencedSlot.call.Se8dfe85a921a1cfe",
+        "V83.copyAlternatives.listCopyAlternatives.call.S129d52945678bf70",
+        "V83.copyAlternatives.listCopyAlternatives.call.S13809cd3efd015b8",
+        "V83.copyAlternatives.listCopyAlternatives.call.S1edab5d00f2e8e8a",
+        "V83.copyAlternatives.listCopyAlternatives.call.Sf574d8c375eaad67",
+        "V83.decodeGameState.checkRuleLayouts.call.Sd263aeffe30d0a6f",
+        "V83.decodeGameState.checkRuleLayouts.call.Se99561c98b6a4652",
+        "V83.identityLayouts.changeLayouts.change.S032d90b472923133.D2"
+      ]
+    },
+    {
+      "owner": "T116",
+      "disposition": "superseded-source",
+      "reason": "判定の結果は種類表で照合します。判定の条件、受け渡し、置き換え前の箇所はここに残します。",
+      "rows": [
+        "V83.confirmDeckSelection.confirmCopy.wrapper.S3eaedda8fabc3ced",
+        "V83.confirmDeckSelection.confirmHandSource.failUnknownFact.1",
+        "V83.confirmDeckSelection.confirmHandSource.wrapper.Sbeb0aecc8c94fbff",
+        "V83.confirmDeckSelection.confirmHiddenSelection.failOperation.2",
+        "V83.confirmDeckSelection.confirmHiddenSelection.wrapper.S0c2a457ee0f31418",
+        "V83.confirmDeckSelection.confirmRecordedDeckChoices.wrapper.S15243653596fdeb2",
+        "V83.decodeGameState.decodeGameState.fail.3"
+      ]
+    },
+    {
+      "owner": "T117",
+      "disposition": "decider",
+      "reason": "判定の結果は種類表で照合します。判定の条件、受け渡し、置き換え前の箇所はここに残します。",
+      "rows": [
+        "V83.effectCandidates.checkDraftSelector.getConcealedSlotIdentity.Sd0222e8442ee537b",
+        "V83.effectCandidates.checkDraftSelector.getUnrevealedPaymentIdentity.Saebfc13fcaf70c50",
+        "V83.procedureChoices.getSetZone.getKnownSpellTrapSetZone.Saa7a845be8c7a00d"
+      ]
+    },
+    {
+      "owner": "T117",
+      "disposition": "relay",
+      "reason": "判定の結果は種類表で照合します。判定の条件、受け渡し、置き換え前の箇所はここに残します。",
+      "rows": [
+        "V83.effectCandidates.checkDraftSelector.checkSelector.S7c4f5db6cd7d1b36"
+      ]
+    },
+    {
+      "owner": "T116",
+      "disposition": "decider-or-relay",
+      "reason": "T88 の枚数上限とルール上の名前の照合に使う条件または中継です。",
+      "rows": [
+        "V83.decodeEvidence.module.object.S16c8d5004daab45f",
+        "V83.decodeEvidence.module.object.S8e8a033843c2d309",
+        "V83.decodeEvidence.module.uniqueArray.S6becf627ca52cf87",
+        "V83.decodeEvidence.module.object.Sa1d88d34852f7c20",
+        "V83.decodeEvidence.module.nullable.Sdba68be0b26ac7f1",
+        "V83.decodeEvidence.module.nullable.S4b83596d2ee1cf02",
+        "V83.decodeEvidence.module.nullable.S83d156d474f4c34a",
+        "V83.decodeEvidence.module.optional.Sb33e79617e15e255",
+        "V83.decodeEvidence.module.optional.Sd95806ceefa4bafd",
+        "V83.decodeEvidence.module.uniqueArray.S7ebd09282f7f1c85",
+        "V83.checkSelector.bindDeclaredName.isEvaluatorAtLeast.Sedee80d08c20d704",
+        "V83.checkSelector.bindDeclaredName.listDeclaredNameIds.S871dead016718942",
+        "V83.assumeDeckIdentity.getDeckCopyBudget.decider.Sef65433dbf2a726f",
+        "V83.assumeDeckIdentity.current.decider.Sd18463b07b34304d",
+        "V83.assumeDeckIdentity.getDeckCopyBudget.isEvaluatorAtLeast.S15fa402d49370bc2",
+        "V83.assumeDeckIdentity.getDeckCopyBudget.findRuleNameGroup.Sa71769589bdbb82e",
+        "V83.assumeDeckIdentity.name.decider.Sfba5cdcd90ccfdc9",
+        "V83.assumeDeckIdentity.getDeckCopyBudget.call.S4a2c225b527ae4e3",
+        "V83.assumeDeckIdentity.getDeckCopyBudget.decider.Sfff65a71ae1a918e",
+        "V83.assumeDeckIdentity.getDeckCopyBudget.call.Sad85e087ce55c41b",
+        "V83.assumeDeckIdentity.getDeckCopyBudget.decider.S17ab7e2500102bcf",
+        "V83.assumeDeckIdentity.used.decider.Saecd8aa72d50a232",
+        "V83.assumeDeckIdentity.limit.decider.S72add12da1956510",
+        "V83.assumeDeckIdentity.getDeckCopyBudget.getCopyLimit.S5dc2cc8ef162d846",
+        "V83.assumeDeckIdentity.hasReachedCopyLimit.getDeckCopyBudget.S060f75366133a2e5",
+        "V83.decodeGameState.module.optional.S0eaee50e5527dac5"
+      ]
+    },
+    {
+      "owner": "T117",
+      "disposition": "decider-or-relay",
+      "reason": "T88 の枚数上限とルール上の名前の照合に使う条件または中継です。",
+      "rows": [
+        "V83.copyRules.findRuleNameGroup.decider.S502e288b48e6c41b",
+        "V83.copyRules.findRuleNameGroup.call.Sdc58aba69368e781",
+        "V83.copyRules.findRuleNameGroup.decider.S71af0a614ff06c32",
+        "V83.copyRules.findRuleNameGroup.call.S533a5b88cf050c66",
+        "V83.copyRules.findRuleNameGroup.decider.Sc4d8c634ad42138c",
+        "V83.copyRules.getCopyLimit.decider.S485c3a9aa0e1b400",
+        "V83.copyRules.getCopyLimit.findRuleNameGroup.Sbb446ff5668a0a93",
+        "V83.copyRules.ids.decider.Sc930784b195f5ca9",
+        "V83.copyRules.getCopyLimit.call.S13b109743e6318ed",
+        "V83.copyRules.getCopyLimit.decider.S5f17617d803bc4e5",
+        "V83.copyRules.findReplacedName.decider.Sc5ac99b0084e105b",
+        "V83.copyRules.findReplacedName.findRuleNameGroup.S8d4929f5a6912f94",
+        "V83.copyRules.findReplacedName.call.Sba470a456044e8b5",
+        "V83.copyRules.findReplacedName.decider.Sb32f7c96666369bd",
+        "V83.copyRules.listDeclaredNameIds.decider.S6e8100d4a1c9cfd2",
+        "V83.copyRules.listDeclaredNameIds.findRuleNameGroup.S74de5e3b87290671",
+        "V83.decodeDeck.name.decider.S9574f4e865f6a074",
+        "V83.decodeDeck.checkEntries.findRuleNameGroup.S082ba779509b7f3b",
+        "V83.decodeDeck.checkEntries.getCopyLimit.S1943f7099513e5c9",
+        "V83.decodeDeck.module.optional.Sca89dbc3cdd9f8a7",
+        "V83.validateDeckDraft.checkNamedEntries.findRuleNameGroup.S4f285cbef6def058",
+        "V83.validateDeckDraft.maximum.decider.S211147905dccaffe",
+        "V83.validateDeckDraft.checkNamedEntries.getCopyLimit.S92fe2a6709bb0b12",
+        "V83.clauseDraft.acceptsName.decider.S3b8aa7f12b93076d",
+        "V83.clauseDraft.acceptsName.checkDeclarationSpelling.S3352f930b8364c0a",
+        "V83.clauseDraft.konamiId.decider.Sf3184574b1cb35bd",
+        "V83.clauseDraft.readChoice.checkDeclarationSpelling.Sf2a1a37ef160c63e",
+        "V83.clauseDraft.readChoice.stopDraft.Sfe73da27e31fa07e",
+        "V83.draftQuestions.list.decider.S436b2785125a67f7",
+        "V83.draftQuestions.list.call.S645dd5a4d7ad2a4c",
+        "V83.draftQuestions.list.call.Sd22b55007046504c",
+        "V83.draftQuestions.list.decider.S5bafd93d59468ae0",
+        "V83.draftQuestions.list.acceptsName.Sd7018bae4a5cbc5d",
+        "V83.effectCandidates.checkDraftSelector.call.Sf92dc95c1f97ebf8",
+        "V83.effectCandidates.checkDraftSelector.decider.S59976755231a563f",
+        "V83.effectCandidates.declared.decider.Sf2b497b99059baf2",
+        "V83.goalKnowledge.context.decider.S8f2963b3700681d0",
+        "V83.goalKnowledge.projectGoalKnowledge.isEvaluatorAtLeast.S0e6ed14f425125b8",
+        "V83.goalKnowledge.projectGoalKnowledge.call.Sf7d429894ee10b87",
+        "V83.goalKnowledge.projectGoalKnowledge.decider.Seb0c7b329e998891",
+        "V83.goalKnowledge.projectGoalKnowledge.call.S2b62f52a7986f521",
+        "V83.goalKnowledge.projectGoalKnowledge.decider.Sb8ad143e583992bf",
+        "V83.goalKnowledge.ids.decider.Safc740871594efbd",
+        "V83.goalKnowledge.projectGoalKnowledge.call.S945df4452aa3c80d",
+        "V83.goalKnowledge.projectGoalKnowledge.decider.Sb30ae65562100909",
+        "V83.goalKnowledge.projectGoalKnowledge.getDeckCopyBudget.S7304064b5218943e"
+      ]
+    },
+    {
+      "owner": "T115",
+      "disposition": "decider-or-relay",
+      "reason": "T88 の枚数上限とルール上の名前の照合に使う条件または中継です。",
+      "rows": [
+        "V83.declarationRules.checkDeclarationSpelling.isEvaluatorAtLeast.Sd6553ca4487109d2",
+        "V83.declarationRules.checkDeclarationSpelling.findReplacedName.S94ffc640bc315e46",
+        "V83.declarationRules.checkDeclaredName.checkDeclarationSpelling.Se20a1f8d5e645418",
+        "V83.declarationRules.checkDeclaredName.expression.Sda3e676cc5e67c15",
+        "V83.declarationRules.checkDeclaredName.isEvaluatorAtLeast.Sdb64b56738c0192b",
+        "V83.declarationRules.checkDeclaredName.findReplacedName.Sef69503f48572a50",
+        "V83.declarationRules.checkDeclaredName.listDeclaredNameIds.S0edb5a05118738dd"
+      ]
+    },
+    {
+      "owner": "T111",
+      "disposition": "decider-or-relay",
+      "reason": "T88 の枚数上限とルール上の名前の照合に使う条件または中継です。",
+      "rows": [
+        "V83.evaluateConditions.result.decider.Sbdd901ffd68202c4"
+      ]
+    },
+    {
+      "owner": "T112",
+      "disposition": "decider-or-relay",
+      "reason": "T88 の枚数上限とルール上の名前の照合に使う条件または中継です。",
+      "rows": [
+        "V83.applyOperations.applyDeclaration.checkDeclarationSpelling.S4e58cb110d9dd109",
+        "V83.operationMessages.module.message.S9832aeb4d67a3e0f"
+      ]
+    },
+    {
+      "owner": "T116",
+      "disposition": "decider-or-relay",
+      "reason": "同じ印刷名を持つカードの宣言を照合する条件または中継です。",
+      "rows": [
+        "V83.decodeEvidence.module.optional.S744a6cd2635bfd15"
+      ]
+    },
+    {
+      "owner": "T117",
+      "disposition": "decider-or-relay",
+      "reason": "同じ印刷名を持つカードの宣言を照合する条件または中継です。",
+      "rows": [
+        "V83.copyRules.getDeclarationKey.decider.Sc7d8a40e2bf9b63b",
+        "V83.copyRules.getDeclarationKey.findRuleNameGroup.Sd66397c285272223",
+        "V83.copyRules.getDeclarationKey.findReplacedName.S29eee10a80c5313e"
+      ]
+    },
+    {
+      "owner": "T115",
+      "disposition": "decider-or-relay",
+      "reason": "同じ印刷名を持つカードの宣言を照合する条件または中継です。",
+      "rows": [
+        "V83.declarationRules.declaredKey.decider.Sa1c85184cc9d418c",
+        "V83.declarationRules.checkDeclaredName.getDeclarationKey.S07e041c9e3a74178"
+      ]
     }
   ],
   "exits": {
-    "V83.actionEdit.checkRevisedPath.wrapper.S3cc2c102e9b942cf": [
+    "V83.negatedCardActivation.checkDisposalOperation.wrapper.Sa37437cf3f7bff4b": [
       {
-        "branch": "381fe9320691e7d9",
-        "value": "value"
+        "value": "empty",
+        "branch": "988b0b167dd9c851"
       },
       {
-        "branch": "92ccc03e1fd9ca7f",
-        "value": "value"
+        "value": "empty",
+        "branch": "fallthrough"
       }
     ],
-    "V83.advanceLifecycle.advanceLifecycle.wrapper.S82e2bc6243301e7b": [
+    "V83.confirmDeckSelection.confirmCopy.wrapper.See7fd02969e26374": [
       {
-        "branch": "35a662ced199755c",
-        "value": "empty"
+        "value": "value",
+        "branch": "220cf9ea280dad2f"
       },
       {
-        "branch": "fallthrough",
-        "value": "empty"
-      }
-    ],
-    "V83.applyOperations.getPreviewEffectLink.wrapper.S58706b2460ee5e5a": [
-      {
-        "branch": "7244da1ca9dbbf8f",
-        "value": "empty"
-      },
-      {
-        "branch": "fallthrough",
-        "value": "empty"
-      }
-    ],
-    "V83.bindClauses.bindOutcome.wrapper.S4d548be1d3ee2281": [
-      {
-        "branch": "d528461fce81fc14",
-        "value": "empty"
-      },
-      {
-        "branch": "fallthrough",
-        "value": "empty"
-      }
-    ],
-    "V83.bindFieldEntries.checkRestrictionSource.wrapper.S1f4939f391926630": [
-      {
-        "branch": "a6aebf75af587a38",
-        "value": "empty"
-      },
-      {
-        "branch": "fallthrough",
-        "value": "empty"
-      }
-    ],
-    "V83.bindFieldEntries.finishFieldEntries.wrapper.Sb40a5a01ed90376a": [
-      {
-        "branch": "4388fd262e9df910",
-        "value": "value"
-      },
-      {
-        "branch": "0f0187802c5282ce",
-        "value": "value"
-      },
-      {
-        "branch": "0bbb0ec06301331d",
-        "value": "value"
-      },
-      {
-        "branch": "e0d904a21191f0ea",
-        "value": "value"
-      }
-    ],
-    "V83.bookArchive.viewBookRevision.wrapper.Sd9998d79455a6c3e": [
-      {
-        "branch": "0e29bfd073678f58",
-        "value": "value"
-      },
-      {
-        "branch": "772ee8999dc79d86",
-        "value": "value"
-      }
-    ],
-    "V83.bookChoices.listBookChoices.wrapper.S3302ea828d168982": [
-      {
-        "branch": "c2af6a1c5dfc0283",
-        "value": "value"
-      },
-      {
-        "branch": "a84736bde5e4dcd2",
-        "value": "value"
-      }
-    ],
-    "V83.bookEditor.openBookBranch.wrapper.S4194980015b727f5": [
-      {
-        "branch": "ad8488764789484a",
-        "value": "value"
-      },
-      {
-        "branch": "0019c0886a1cbad3",
-        "value": "value"
-      }
-    ],
-    "V83.bookEditor.replayBookPath.wrapper.S58d21783c81551ed": [
-      {
-        "branch": "1e8a29872ebc322f",
-        "value": "value"
-      },
-      {
-        "branch": "54283fb1d465686b",
-        "value": "value"
-      }
-    ],
-    "V83.branchAnnotations.annotateBookBranch.wrapper.Sf77663b739e19b97": [
-      {
-        "branch": "8783d57e19aa245d",
-        "value": "value"
-      },
-      {
-        "branch": "537a0fc3a5679fc0",
-        "value": "value"
-      }
-    ],
-    "V83.checkArchiveIndex.checkArchiveIndex.wrapper.S06326610ed8f1738": [
-      {
-        "branch": "4d3e4beec270c74b",
-        "value": "value"
-      },
-      {
-        "branch": "dbca85eee31992a7",
-        "value": "value"
-      }
-    ],
-    "V83.checkChoiceBindings.check.wrapper.S28effbfc725c3121": [
-      {
-        "branch": "5298e43e19df9e63",
-        "value": "empty"
-      },
-      {
-        "branch": "cf3fad6b10dc780d",
-        "value": "empty"
-      },
-      {
-        "branch": "fallthrough",
-        "value": "empty"
-      }
-    ],
-    "V83.checkResponseWindow.checkResponseWindow.wrapper.Scbd9ed0466b52f69": [
-      {
-        "branch": "aafbff4422ee8b77",
-        "value": "empty"
-      },
-      {
-        "branch": "fallthrough",
-        "value": "empty"
-      }
-    ],
-    "V83.checkSource.checkGrantSource.wrapper.S9f37f7dc9d1f6942": [
-      {
-        "branch": "b4d0552546de8388",
-        "value": "empty"
-      },
-      {
-        "branch": "fallthrough",
-        "value": "empty"
-      }
-    ],
-    "V83.checkSource.findUnboundSource.wrapper.S7e75725db4216652": [
-      {
-        "branch": "443fffde76a6bf3d",
-        "value": "empty"
-      },
-      {
-        "branch": "12406c59d99e7492",
-        "value": "empty"
-      },
-      {
-        "branch": "670d07853203e3df",
-        "value": "empty"
-      },
-      {
-        "branch": "fallthrough",
-        "value": "empty"
-      }
-    ],
-    "V83.confirmDeckSelection.confirmCopy.wrapper.S3eaedda8fabc3ced": [
-      {
-        "branch": "220cf9ea280dad2f",
-        "value": "value"
-      },
-      {
-        "branch": "14d04a76daae81f8",
-        "value": "value"
-      }
-    ],
-    "V83.convertDeckDraft.convertDeckDraft.wrapper.See5f8897e4a058bf": [
-      {
-        "branch": "9d269527da790f7a",
-        "value": "value"
-      },
-      {
-        "branch": "69fddbe51ec0c3ac",
-        "value": "value"
-      }
-    ],
-    "V83.deckObservations.selectLocatedInstance.wrapper.S4f44dfe9800bb663": [
-      {
-        "branch": "9e8bde2e3ed638ef",
-        "value": "empty"
-      },
-      {
-        "branch": "34ffbbacbcc2893a",
-        "value": "empty"
-      },
-      {
-        "branch": "fallthrough",
-        "value": "empty"
+        "value": "value",
+        "branch": "14d04a76daae81f8"
       }
     ],
     "V83.deckSelectionOrigins.checkNonDeckOrigin.wrapper.S4ff5bc6544aba72c": [
       {
-        "branch": "3f03b99a6706f977",
-        "value": "empty"
+        "value": "empty",
+        "branch": "3f03b99a6706f977"
       },
       {
-        "branch": "b27c1af671672117",
-        "value": "empty"
+        "value": "empty",
+        "branch": "086d970371d398f8"
       }
     ],
     "V83.deckSelectionOrigins.resolveDeckOrigin.wrapper.S66f95a261105db84": [
       {
-        "branch": "dc499314a2d6ca64",
-        "value": "value"
+        "value": "value",
+        "branch": "dc499314a2d6ca64"
       },
       {
-        "branch": "f119b4ea696363ce",
-        "value": "value"
+        "value": "value",
+        "branch": "f119b4ea696363ce"
       },
       {
-        "branch": "920ec7b38a763649",
-        "value": "value"
+        "value": "value",
+        "branch": "920ec7b38a763649"
       },
       {
-        "branch": "c867fd0f94fa16c2",
-        "value": "value"
+        "value": "value",
+        "branch": "c867fd0f94fa16c2"
       }
     ],
-    "V83.decodeGameState.checkProjection.wrapper.Sf0ac758707e8ef97": [
+    "V83.deckObservations.selectLocatedInstance.wrapper.S4f44dfe9800bb663": [
       {
-        "branch": "c3a57576d8282cbb",
-        "value": "empty"
+        "value": "empty",
+        "branch": "9e8bde2e3ed638ef"
       },
       {
-        "branch": "fallthrough",
-        "value": "empty"
+        "value": "empty",
+        "branch": "34ffbbacbcc2893a"
+      },
+      {
+        "value": "empty",
+        "branch": "fallthrough"
+      }
+    ],
+    "V83.checkSource.findUnboundSource.wrapper.S7e75725db4216652": [
+      {
+        "value": "empty",
+        "branch": "443fffde76a6bf3d"
+      },
+      {
+        "value": "empty",
+        "branch": "12406c59d99e7492"
+      },
+      {
+        "value": "empty",
+        "branch": "670d07853203e3df"
+      },
+      {
+        "value": "empty",
+        "branch": "fallthrough"
+      }
+    ],
+    "V83.checkSource.checkGrantSource.wrapper.S9f37f7dc9d1f6942": [
+      {
+        "value": "empty",
+        "branch": "b4d0552546de8388"
+      },
+      {
+        "value": "empty",
+        "branch": "fallthrough"
       }
     ],
     "V83.finishLifecycle.checkDescribedPlacement.wrapper.S01e6d425378eba4b": [
       {
-        "branch": "1de61fd92a411a73",
-        "value": "empty"
+        "value": "empty",
+        "branch": "1de61fd92a411a73"
       },
       {
-        "branch": "347c4958130b0717",
-        "value": "empty"
+        "value": "empty",
+        "branch": "347c4958130b0717"
       },
       {
-        "branch": "fallthrough",
-        "value": "empty"
+        "value": "empty",
+        "branch": "fallthrough"
       }
     ],
     "V83.finishLifecycle.checkSetActivation.wrapper.S96c43f49e0e86134": [
       {
-        "branch": "29c2d02a9820ad57",
-        "value": "empty"
+        "value": "empty",
+        "branch": "29c2d02a9820ad57"
       },
       {
-        "branch": "a1dd6f8b89e1d7d8",
-        "value": "empty"
+        "value": "empty",
+        "branch": "a1dd6f8b89e1d7d8"
       },
       {
-        "branch": "e1dbcee172ca950e",
-        "value": "empty"
+        "value": "empty",
+        "branch": "e1dbcee172ca950e"
       },
       {
-        "branch": "fallthrough",
-        "value": "empty"
+        "value": "empty",
+        "branch": "fallthrough"
       }
     ],
     "V83.finishLifecycle.finishLifecycle.wrapper.Sb64ca71242b6f4c3": [
       {
-        "branch": "38ed5bf7af0f2a45",
-        "value": "empty"
+        "value": "empty",
+        "branch": "38ed5bf7af0f2a45"
       },
       {
-        "branch": "f60a9fd84beff4e7",
-        "value": "empty"
+        "value": "empty",
+        "branch": "f60a9fd84beff4e7"
       },
       {
-        "branch": "fallthrough",
-        "value": "empty"
-      }
-    ],
-    "V83.handActivationPlacement.checkFixedHandPlacement.wrapper.S531b949a4b7f9941": [
-      {
-        "branch": "717ae36917a47e6c",
-        "value": "empty"
-      },
-      {
-        "branch": "0698c91f1f7072d2",
-        "value": "empty"
-      },
-      {
-        "branch": "982b7ce21a2a0024",
-        "value": "empty"
-      },
-      {
-        "branch": "7c61ee7d6799e51b",
-        "value": "empty"
-      },
-      {
-        "branch": "fallthrough",
-        "value": "empty"
-      }
-    ],
-    "V83.handActivationPlacement.checkRecordedHandPlacement.wrapper.Sfe61bec6330c8deb": [
-      {
-        "branch": "ae5e5feb3ec364de",
-        "value": "empty"
-      },
-      {
-        "branch": "717ae36917a47e6c",
-        "value": "empty"
-      }
-    ],
-    "V83.moveRules.checkMoveRules.wrapper.S48ac8a60e6241650": [
-      {
-        "branch": "4f0cfa4be62124e3",
-        "value": "empty"
-      },
-      {
-        "branch": "6ed8c6b712993197",
-        "value": "empty"
-      },
-      {
-        "branch": "6c3747cd43209796",
-        "value": "empty"
-      },
-      {
-        "branch": "4240419c34cf999d",
-        "value": "empty"
-      },
-      {
-        "branch": "7d492da4a6141c11",
-        "value": "empty"
-      },
-      {
-        "branch": "fallthrough",
-        "value": "empty"
-      }
-    ],
-    "V83.moveRules.checkReservedHandChoice.wrapper.S7aa9da4fb99e6460": [
-      {
-        "branch": "9b20cac181b5b31c",
-        "value": "empty"
-      },
-      {
-        "branch": "fallthrough",
-        "value": "empty"
-      }
-    ],
-    "V83.negatedCardActivation.checkDisposalOperation.wrapper.Sa37437cf3f7bff4b": [
-      {
-        "branch": "988b0b167dd9c851",
-        "value": "empty"
-      },
-      {
-        "branch": "fallthrough",
-        "value": "empty"
-      }
-    ],
-    "V83.permissionConditions.checkPermissionConditions.wrapper.S5f561499db77012e": [
-      {
-        "branch": "c388c94695a816a1",
-        "value": "empty"
-      },
-      {
-        "branch": "6eb1e27186412fe9",
-        "value": "empty"
-      },
-      {
-        "branch": "084fc5efd5ca3234",
-        "value": "empty"
-      }
-    ],
-    "V83.playerDescribed.checkPlayerDescription.wrapper.S7b5445837ffa18bb": [
-      {
-        "branch": "e92edc59b9d70f4e",
-        "value": "empty"
-      },
-      {
-        "branch": "94884ba54eb3530d",
-        "value": "empty"
-      },
-      {
-        "branch": "fallthrough",
-        "value": "empty"
-      }
-    ],
-    "V83.recordManualProcessing.recordManualProcessing.wrapper.Sb629af9fc40fb15b": [
-      {
-        "branch": "349da8d1f549aa03",
-        "value": "value"
-      },
-      {
-        "branch": "12b61a0920e36847",
-        "value": "value"
-      },
-      {
-        "branch": "fdade4bc8e353136",
-        "value": "value"
-      }
-    ],
-    "V83.relocateCard.checkPlacement.wrapper.S942de8bc03876c50": [
-      {
-        "branch": "db2092c944fb03c8",
-        "value": "empty"
-      },
-      {
-        "branch": "b83ad32a91a7a9a7",
-        "value": "empty"
-      }
-    ],
-    "V83.responseBoard.checkResponseTiming.wrapper.Sc9129e98a939d40e": [
-      {
-        "branch": "12406c59d99e7492",
-        "value": "empty"
-      },
-      {
-        "branch": "dbd1e2d57498dbb4",
-        "value": "empty"
-      },
-      {
-        "branch": "fallthrough",
-        "value": "empty"
-      }
-    ],
-    "V83.responseKnowledge.checkPaymentRestrictions.wrapper.S8994ee29ca421828": [
-      {
-        "branch": "0bcdd1bcaefc0619",
-        "value": "empty"
-      },
-      {
-        "branch": "787c83c369f18cf8",
-        "value": "empty"
-      },
-      {
-        "branch": "fallthrough",
-        "value": "empty"
-      }
-    ],
-    "V83.responseSelection.listHandDiscardPayments.wrapper.S97920adc4bca7ee9": [
-      {
-        "branch": "79b1e451915e4955",
-        "value": "empty"
-      },
-      {
-        "branch": "350425a8b5f41f1b",
-        "value": "empty"
-      },
-      {
-        "branch": "a82458cebca9b5a6",
-        "value": "empty"
-      },
-      {
-        "branch": "d39141102f770669",
-        "value": "empty"
-      },
-      {
-        "branch": "13b5190b900292d6",
-        "value": "value"
-      }
-    ],
-    "V83.revisionWorkspace.restoreInBook.wrapper.Sea397e9c6c133755": [
-      {
-        "branch": "d99e150a1560cb83",
-        "value": "value"
-      },
-      {
-        "branch": "e560c87d52a7c5c5",
-        "value": "value"
+        "value": "empty",
+        "branch": "fallthrough"
       }
     ],
     "V83.trapHandMethod.checkTrapHandMethod.wrapper.S9654d00e0362f5a7": [
       {
-        "branch": "abfff061ea31d41f",
-        "value": "empty"
+        "value": "empty",
+        "branch": "abfff061ea31d41f"
       },
       {
-        "branch": "fb453f7ea8afb270",
-        "value": "empty"
+        "value": "empty",
+        "branch": "fb453f7ea8afb270"
       },
       {
-        "branch": "69bd094718f15352",
-        "value": "empty"
+        "value": "empty",
+        "branch": "69bd094718f15352"
       },
       {
-        "branch": "9037a70df212fc58",
-        "value": "empty"
+        "value": "empty",
+        "branch": "9037a70df212fc58"
       },
       {
-        "branch": "5ac9c0ca64530869",
-        "value": "empty"
+        "value": "empty",
+        "branch": "5ac9c0ca64530869"
       },
       {
-        "branch": "1cd11c8ffcf4bb0f",
-        "value": "empty"
+        "value": "empty",
+        "branch": "1cd11c8ffcf4bb0f"
       },
       {
-        "branch": "2ace1b9b0f992aa1",
-        "value": "empty"
+        "value": "empty",
+        "branch": "2ace1b9b0f992aa1"
       },
       {
-        "branch": "5a6e34cfada30511",
-        "value": "empty"
+        "value": "empty",
+        "branch": "5a6e34cfada30511"
       },
       {
-        "branch": "23537858215e3b9f",
-        "value": "empty"
+        "value": "empty",
+        "branch": "23537858215e3b9f"
       }
     ],
-    "V83.warningSettings.setDeckWarning.wrapper.S8b6059f8296b0056": [
+    "V83.permissionConditions.checkPermissionConditions.wrapper.S5f561499db77012e": [
       {
-        "branch": "fd9e642dcce938a5",
-        "value": "value"
+        "value": "empty",
+        "branch": "c388c94695a816a1"
       },
       {
-        "branch": "e204df48ed97b032",
-        "value": "value"
+        "value": "empty",
+        "branch": "6eb1e27186412fe9"
+      },
+      {
+        "value": "empty",
+        "branch": "084fc5efd5ca3234"
+      }
+    ],
+    "V83.bindClauses.bindOutcome.wrapper.S4d548be1d3ee2281": [
+      {
+        "value": "empty",
+        "branch": "d528461fce81fc14"
+      },
+      {
+        "value": "empty",
+        "branch": "fallthrough"
+      }
+    ],
+    "V83.checkResponseWindow.checkResponseWindow.wrapper.Scbd9ed0466b52f69": [
+      {
+        "value": "empty",
+        "branch": "aafbff4422ee8b77"
+      },
+      {
+        "value": "empty",
+        "branch": "fallthrough"
+      }
+    ],
+    "V83.moveRules.checkReservedHandChoice.wrapper.S290e064d50e2b9ba": [
+      {
+        "value": "empty",
+        "branch": "9b20cac181b5b31c"
+      },
+      {
+        "value": "empty",
+        "branch": "fallthrough"
+      }
+    ],
+    "V83.moveRules.checkMoveRules.wrapper.S48ac8a60e6241650": [
+      {
+        "value": "empty",
+        "branch": "4f0cfa4be62124e3"
+      },
+      {
+        "value": "empty",
+        "branch": "6ed8c6b712993197"
+      },
+      {
+        "value": "empty",
+        "branch": "6c3747cd43209796"
+      },
+      {
+        "value": "empty",
+        "branch": "4240419c34cf999d"
+      },
+      {
+        "value": "empty",
+        "branch": "7d492da4a6141c11"
+      },
+      {
+        "value": "empty",
+        "branch": "fallthrough"
+      }
+    ],
+    "V83.advanceLifecycle.advanceLifecycle.wrapper.S82e2bc6243301e7b": [
+      {
+        "value": "empty",
+        "branch": "35a662ced199755c"
+      },
+      {
+        "value": "empty",
+        "branch": "fallthrough"
+      }
+    ],
+    "V83.bindFieldEntries.finishFieldEntries.wrapper.Sb40a5a01ed90376a": [
+      {
+        "value": "value",
+        "branch": "4388fd262e9df910"
+      },
+      {
+        "value": "value",
+        "branch": "0f0187802c5282ce"
+      },
+      {
+        "value": "value",
+        "branch": "0bbb0ec06301331d"
+      },
+      {
+        "value": "value",
+        "branch": "e0d904a21191f0ea"
+      }
+    ],
+    "V83.bindFieldEntries.checkRestrictionSource.wrapper.S1f4939f391926630": [
+      {
+        "value": "empty",
+        "branch": "a6aebf75af587a38"
+      },
+      {
+        "value": "empty",
+        "branch": "fallthrough"
+      }
+    ],
+    "V83.playerDescribed.checkPlayerDescription.wrapper.S7b5445837ffa18bb": [
+      {
+        "value": "empty",
+        "branch": "e92edc59b9d70f4e"
+      },
+      {
+        "value": "empty",
+        "branch": "94884ba54eb3530d"
+      },
+      {
+        "value": "empty",
+        "branch": "fallthrough"
+      }
+    ],
+    "V83.recordManualProcessing.recordManualProcessing.wrapper.Sb629af9fc40fb15b": [
+      {
+        "value": "value",
+        "branch": "349da8d1f549aa03"
+      },
+      {
+        "value": "value",
+        "branch": "12b61a0920e36847"
+      },
+      {
+        "value": "value",
+        "branch": "fdade4bc8e353136"
+      }
+    ],
+    "V83.relocateCard.checkPlacement.wrapper.S942de8bc03876c50": [
+      {
+        "value": "empty",
+        "branch": "db2092c944fb03c8"
+      },
+      {
+        "value": "empty",
+        "branch": "b83ad32a91a7a9a7"
+      }
+    ],
+    "V83.applyOperations.getPreviewEffectLink.wrapper.S58706b2460ee5e5a": [
+      {
+        "value": "empty",
+        "branch": "7244da1ca9dbbf8f"
+      },
+      {
+        "value": "empty",
+        "branch": "fallthrough"
+      }
+    ],
+    "V83.handActivationPlacement.checkRecordedHandPlacement.wrapper.Sfe61bec6330c8deb": [
+      {
+        "value": "empty",
+        "branch": "ae5e5feb3ec364de"
+      },
+      {
+        "value": "empty",
+        "branch": "717ae36917a47e6c"
+      }
+    ],
+    "V83.handActivationPlacement.checkFixedHandPlacement.wrapper.S531b949a4b7f9941": [
+      {
+        "value": "empty",
+        "branch": "717ae36917a47e6c"
+      },
+      {
+        "value": "empty",
+        "branch": "0698c91f1f7072d2"
+      },
+      {
+        "value": "empty",
+        "branch": "982b7ce21a2a0024"
+      },
+      {
+        "value": "empty",
+        "branch": "7c61ee7d6799e51b"
+      },
+      {
+        "value": "empty",
+        "branch": "fallthrough"
+      }
+    ],
+    "V83.responseKnowledge.checkPaymentRestrictions.wrapper.S8994ee29ca421828": [
+      {
+        "value": "empty",
+        "branch": "0bcdd1bcaefc0619"
+      },
+      {
+        "value": "empty",
+        "branch": "787c83c369f18cf8"
+      },
+      {
+        "value": "empty",
+        "branch": "fallthrough"
+      }
+    ],
+    "V83.responseSelection.listHandDiscardPayments.wrapper.S97920adc4bca7ee9": [
+      {
+        "value": "empty",
+        "branch": "79b1e451915e4955"
+      },
+      {
+        "value": "empty",
+        "branch": "350425a8b5f41f1b"
+      },
+      {
+        "value": "empty",
+        "branch": "a82458cebca9b5a6"
+      },
+      {
+        "value": "empty",
+        "branch": "d39141102f770669"
+      },
+      {
+        "value": "value",
+        "branch": "13b5190b900292d6"
+      }
+    ],
+    "V83.responseBoard.checkResponseTiming.wrapper.Sc9129e98a939d40e": [
+      {
+        "value": "empty",
+        "branch": "12406c59d99e7492"
+      },
+      {
+        "value": "empty",
+        "branch": "dbd1e2d57498dbb4"
+      },
+      {
+        "value": "empty",
+        "branch": "fallthrough"
+      }
+    ],
+    "V83.decodeGameState.checkProjection.wrapper.Sf0ac758707e8ef97": [
+      {
+        "value": "empty",
+        "branch": "c3a57576d8282cbb"
+      },
+      {
+        "value": "empty",
+        "branch": "fallthrough"
+      }
+    ],
+    "V83.checkArchiveIndex.checkArchiveIndex.wrapper.S06326610ed8f1738": [
+      {
+        "value": "value",
+        "branch": "4d3e4beec270c74b"
+      },
+      {
+        "value": "value",
+        "branch": "dbca85eee31992a7"
+      }
+    ],
+    "V83.checkChoiceBindings.check.wrapper.S28effbfc725c3121": [
+      {
+        "value": "empty",
+        "branch": "5298e43e19df9e63"
+      },
+      {
+        "value": "empty",
+        "branch": "cf3fad6b10dc780d"
+      },
+      {
+        "value": "empty",
+        "branch": "fallthrough"
+      }
+    ],
+    "V83.convertDeckDraft.convertDeckDraft.wrapper.See5f8897e4a058bf": [
+      {
+        "value": "value",
+        "branch": "9d269527da790f7a"
+      },
+      {
+        "value": "value",
+        "branch": "69fddbe51ec0c3ac"
+      }
+    ],
+    "V83.bookArchive.viewBookRevision.wrapper.Sd9998d79455a6c3e": [
+      {
+        "value": "value",
+        "branch": "0e29bfd073678f58"
+      },
+      {
+        "value": "value",
+        "branch": "772ee8999dc79d86"
+      }
+    ],
+    "V83.bookChoices.listBookChoices.wrapper.S3302ea828d168982": [
+      {
+        "value": "value",
+        "branch": "c2af6a1c5dfc0283"
+      },
+      {
+        "value": "value",
+        "branch": "a84736bde5e4dcd2"
+      }
+    ],
+    "V83.branchAnnotations.annotateBookBranch.wrapper.Sf77663b739e19b97": [
+      {
+        "value": "value",
+        "branch": "8783d57e19aa245d"
+      },
+      {
+        "value": "value",
+        "branch": "537a0fc3a5679fc0"
+      }
+    ],
+    "V83.bookEditor.replayBookPath.wrapper.S58d21783c81551ed": [
+      {
+        "value": "value",
+        "branch": "1e8a29872ebc322f"
+      },
+      {
+        "value": "value",
+        "branch": "54283fb1d465686b"
+      }
+    ],
+    "V83.bookEditor.openBookBranch.wrapper.S4194980015b727f5": [
+      {
+        "value": "value",
+        "branch": "ad8488764789484a"
+      },
+      {
+        "value": "value",
+        "branch": "0019c0886a1cbad3"
+      }
+    ],
+    "V83.actionEdit.checkRevisedPath.wrapper.S3cc2c102e9b942cf": [
+      {
+        "value": "value",
+        "branch": "381fe9320691e7d9"
+      },
+      {
+        "value": "value",
+        "branch": "92ccc03e1fd9ca7f"
+      }
+    ],
+    "V83.revisionWorkspace.restoreInBook.wrapper.Sea397e9c6c133755": [
+      {
+        "value": "value",
+        "branch": "d99e150a1560cb83"
+      },
+      {
+        "value": "value",
+        "branch": "e560c87d52a7c5c5"
       }
     ],
     "V83.warningSettings.setEnvironmentWarning.wrapper.Sa529b85bd1b97cac": [
       {
-        "branch": "8e24ad13b33f5869",
-        "value": "value"
+        "value": "value",
+        "branch": "8e24ad13b33f5869"
       },
       {
-        "branch": "2a39c788ef6f3db2",
-        "value": "value"
+        "value": "value",
+        "branch": "2a39c788ef6f3db2"
+      }
+    ],
+    "V83.warningSettings.setDeckWarning.wrapper.S8b6059f8296b0056": [
+      {
+        "value": "value",
+        "branch": "fd9e642dcce938a5"
+      },
+      {
+        "value": "value",
+        "branch": "e204df48ed97b032"
       }
     ]
   },
@@ -19746,6 +20459,18 @@
       "input": "field-entry-unsupported",
       "kinds": [
         "K83.02b1d62592298ade8e8e"
+      ]
+    },
+    "V83.evaluateConditions.evaluate.failUnknownFact.S25c4304707c5f8a6": {
+      "input": "selector-fact-unknown",
+      "kinds": [
+        "K74.d980e89b31746db65607"
+      ]
+    },
+    "V83.responseTargets.findMissingRequiredTarget.failResponse.S2dc850164f58abca": {
+      "input": "activation-target-missing",
+      "kinds": [
+        "K74.0c756c23a8f5bd003410"
       ]
     }
   }

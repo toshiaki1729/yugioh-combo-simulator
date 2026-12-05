@@ -1,4 +1,5 @@
 import { deckLimits, type DeckSection } from './deckRules';
+import type { RulesContext } from '../core';
 
 const { minimumMain, maximumMain, maximumExtraOrSide, maximumSameName } = deckLimits;
 
@@ -7,13 +8,22 @@ export const deckMessages = {
   sections: { main: 'メインデッキ', extra: 'エクストラデッキ', side: 'サイドデッキ' },
   cardById: (konamiId: number) => `カード（CID ${konamiId}）`,
   slot: (slotIndex: number) => `種類だけの枠（${slotIndex + 1} 番目）`,
+  copyLimitPolicy(context: RulesContext) {
+    if (context.format === 'MD') {
+      return '同名カードの通常の枚数上限を確認します。マスターデュエルの禁止・制限への適合は未確認です。';
+    }
+    if (!context.effectiveDate) {
+      return '同名カードの通常の枚数上限を確認します。紙の OCG の禁止・制限への適合は未確認です。';
+    }
+    return `リストの指定がないため、同梱の紙の OCG リスト（${context.effectiveDate} 適用）で、登録したカードの枚数を確認します。`;
+  },
   problems: {
     'unknown-card': (konamiId: number) => `CID ${konamiId} のカードがカードデータに見つかりません。`,
     'duplicate-entry': (name: string, section: DeckSection) =>
       `${deckMessages.sections[section]}に「${name}」が重複して登録されています。`,
     'invalid-count': (label: string) => `「${label}」の枚数には 1 以上の整数を入力してください。`,
-    'same-name-limit': (name: string, copies: number) =>
-      `「${name}」は ${maximumSameName} 枚までです（現在 ${copies} 枚）。`,
+    'same-name-limit': (name: string, copies: number, maximum: number = maximumSameName) =>
+      `「${name}」は ${maximum} 枚までです（現在 ${copies} 枚）。`,
     'wrong-section': (name: string, section: DeckSection) =>
       `「${name}」は${deckMessages.sections[section]}に入れられません。`,
     'unknown-monster-type': (name: string) =>

@@ -1,4 +1,5 @@
-import { canRecordFailure, classifyLinkResolution, describeNegation, getDeckRemoval,
+import { canRecordFailure, checkDeclarationSpelling, classifyLinkResolution,
+  CURRENT_EVALUATOR_VERSION, describeNegation, getDeckRemoval,
   getRespondedLink, matchesPresence, readClausePrerequisite, type ChainState,
   type ChoiceDefinition, type ClauseOutcome, type EffectClause, type InstanceId,
   type RecordedChoice, type Selector } from '../core';
@@ -30,7 +31,12 @@ function* readChoice(frame: EffectFrame, choice: ChoiceDefinition,
     return { kind, choiceKey, optionKey: (yield* pick(frame, kind, rows.value))[0].id };
   }
   if (kind === 'declareName') {
-    return { kind, choiceKey, konamiId: yield* pickCardName(frame) };
+    const acceptsName = (id: number) =>
+      !checkDeclarationSpelling(frame.state, id, CURRENT_EVALUATOR_VERSION);
+    const konamiId = yield* pickCardName(frame, acceptsName);
+    const issue = checkDeclarationSpelling(frame.state, konamiId, CURRENT_EVALUATOR_VERSION);
+    if (issue) return yield* stopDraft({ ...issue.diagnostic, status: issue.status });
+    return { kind, choiceKey, konamiId };
   }
   const selector = isMoveCost && subjectSelector ? { ...choice.selector,
     zones: choice.selector.zones.filter(zone => subjectSelector.zones.includes(zone)) }

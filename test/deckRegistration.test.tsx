@@ -18,6 +18,7 @@ const cards: CardData[] = [
   { konamiId: 12786, name: '十二獣ブルホーン', kinds: ['monster'], monsterTypes: ['effect'] },
   { konamiId: 12789, name: '十二獣ワイルドボウ', kinds: ['monster'], monsterTypes: ['effect'] },
   { konamiId: 14558, name: '灰流うらら', kinds: ['monster'], monsterTypes: ['effect', 'tuner'] },
+  { konamiId: 9455, name: '増殖するＧ', kinds: ['monster'], monsterTypes: ['effect'] },
   { konamiId: 13036, name: 'デコード・トーカー', kinds: ['monster'], monsterTypes: ['link', 'effect'] },
   { konamiId: 4370, name: 'カオス・ソルジャー', kinds: ['monster'], monsterTypes: ['ritual'] },
   { konamiId: 19092, name: 'カオス・ソルジャー', kinds: ['monster'] },
@@ -100,6 +101,33 @@ async function tabUntil(user: UserEvent, name: string, shift = false) {
 }
 
 describe('デッキの登録', () => {
+  it('shows the OCG copy-limit policy and lets the user repair a limited entry by keyboard', async () => {
+    const user = await renderApp();
+    expect(screen.getByText(/マスターデュエルの禁止・制限への適合は未確認/)).toBeVisible();
+    const masterDuel = screen.getByRole('radio', { name: 'マスターデュエル' });
+    for (let step = 0; step < 10 && document.activeElement !== masterDuel; step++) {
+      await user.tab();
+    }
+    expect(masterDuel).toHaveFocus();
+    await user.keyboard('{ArrowRight}');
+    expect(screen.getByRole('radio', { name: '紙の OCG', checked: true })).toHaveFocus();
+    expect(screen.getByText(/2026-10-01 適用/)).toBeVisible();
+    for (let step = 0; step < 10 && document.activeElement !== getField(); step++) {
+      await user.tab();
+    }
+    expect(getField()).toHaveFocus();
+    await user.keyboard('増殖するＧ');
+    await screen.findByRole('button', { name: '増殖するＧをメインに追加' });
+    await tabUntil(user, '増殖するＧをメインに追加');
+    await user.keyboard('{Enter}{Enter}');
+    const limit = problems['same-name-limit']('増殖するＧ', 2, 1);
+    expect(getProblems()).toHaveTextContent(limit);
+    await tabUntil(user, '増殖するＧを 1 枚減らす');
+    await user.keyboard('{Enter}');
+    expect(getProblems()).not.toHaveTextContent(limit);
+    expect(screen.getByRole('button', { name: '増殖するＧを 1 枚減らす' })).toHaveFocus();
+  });
+
   it('offers the format and mode choices with their defaults', async () => {
     await renderApp();
     const registration = getRegistration();

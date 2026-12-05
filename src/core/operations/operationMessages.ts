@@ -52,6 +52,7 @@ export const operationCardMessages = {
   'field-entry-missing': (card: string) => `場に出た${card}の永続効果による制約を記録してください。`,
   'restriction-violated': (card: string) => `${card}には現在の制約が適用されています。この操作はできません。`,
   'selector-mismatch': (card: string) => `${card}は効果で指定された選択条件を満たしません。`,
+  'declaration-name-replaced': (name: string) => `${name}を宣言してください。`,
   'reserved-summon-material': (card: string) => `初手で「使わない」と指定した${card}は、召喚の素材に使えません。`,
   'reserved-hand-cost': (card: string) => `初手で「使わない」と指定した${card}は、コストに使えません。`,
   'reserved-hand-choice': (card: string) => `初手で「使わない」と指定した${card}は、この手順には使えません。`,
@@ -133,6 +134,7 @@ export function failOperation(
     status = '情報不足';
   }
   if (code === 'restriction-violated' || code === 'selector-mismatch'
+    || code === 'declaration-name-replaced'
     || code === 'reserved-hand-cost' || code === 'reserved-hand-choice'
     || code === 'reserved-summon-material') status = '条件を満たさない';
   if (code === 'operation-unsupported' || code === 'replacement-not-evaluated'

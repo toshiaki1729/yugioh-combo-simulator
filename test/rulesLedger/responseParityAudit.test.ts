@@ -6,11 +6,11 @@ import { answerMoveDraft, commitMoveDraft, listBookResponsePoints, listWarnedRes
 import { valueOf } from '../core/helpers/branchRoute';
 import { activateSpellTrap } from '../core/helpers/artmageScene';
 import { query, respond } from '../core/helpers/handTrapScene';
-import { activation } from '../core/helpers/historyNodes';
+import { activation, clause as outcome } from '../core/helpers/historyNodes';
 import { buildMediusBaselineRoute } from '../fixtures/routes/mediusBaseline';
 import { activateResponse, openFixtureBook, question } from '../moves/windowForkScene';
 import { fixtureCatalog } from '../moves/bookMedius';
-import { definition, reference, select, withEffects } from '../moves/draftScene';
+import { clause, definition, hand, reference, select, selectorChoice, withEffects } from '../moves/draftScene';
 import { scene } from '../moves/scene';
 import { confirm, inspectAction } from '../moves/chainScene';
 
@@ -26,6 +26,57 @@ function pendingMedius() {
   const fork = valueOf(startWindowForkDraft(editor, point, []));
   return { editor, point, fork, state: fork.editor.session.state, catalog: fork.editor.session.catalog };
 }
+
+it('[V85.Query.KnownEmptyTarget] [C85.Consumer.UnavailableGroup] leaves Crow out when the opposing graveyard is empty [V83.responseTargets.findMissingRequiredTarget.failResponse.S2dc850164f58abca]', () => {
+  const { editor, point, state, catalog } = pendingMedius();
+  const effect = definition([
+    clause('discard', { kind: 'move', cause: 'cost', reason: 'discard', to: 'graveyard',
+      selector: { ...hand, relation: 'effectSource' } }),
+    clause('pick', { kind: 'choose' }, { choices: [{ ...selectorChoice('target',
+      { side: 'other', zones: ['graveyard'] }), kind: 'targets' }] }),
+  ], { konamiId: 6980, timing: { phases: ['main1'], opportunity: 'linkResponse' } });
+  const crow: CardDefinition = { konamiId: 6980, name: 'Ｄ．Ｄ．クロウ', revision: 'audit',
+    attributes: { kinds: ['monster'], monsterTypes: ['effect'] }, effects: [effect],
+    aliases: [], evidenceIds: [] };
+  const target = state.cards.find(card => card.instanceId === state.chain!.links.at(-1)!.link.source.instanceId)!;
+  const configured = { ...catalog, cards: [...catalog.cards, crow] };
+  const changed = { ...state, cards: state.cards.map(card => card === target
+    ? { ...card, location: { zone: 'graveyard' as const, player: 'self' as const } } : card) };
+  expect(state.cards.some(card => card.location.zone === 'graveyard'
+    && card.location.player === 'self')).toBe(false);
+  const fork = valueOf(startWindowForkDraft({ ...editor, session: { ...editor.session, catalog: configured } }, point, []));
+  const groups = question(fork.editor, fork.draft).cardGroups!;
+  expect(groups.flatMap(group => group.candidates.map(card => card.konamiId))).not.toContain(6980);
+  for (const board of [state, changed]) {
+    const snapshot = structuredClone(board);
+    const answer = query(board, effect, configured);
+    const source = { instanceId: 'instance:crow', identity: { kind: 'known', konamiId: 6980 },
+      owner: 'opponent', location: { zone: 'hand', player: 'opponent' } } as const;
+    const { lifecycle, versions, ...start } = activation(board, 'crow', source, 'opponent',
+      board.chain!.id);
+    const pin = reference(effect);
+    const direct = applyNode(board, { ...start, versions: { ...versions, definitions: [pin] },
+      lifecycle: { ...lifecycle, link: { ...lifecycle.link, effect: pin } },
+      premises: [{ kind: 'introduce', cards: [source], evidenceIds: [], assumptions: [] }],
+      clauses: [outcome('discard', 'activation', { kind: 'move', cause: 'cost', reason: 'discard',
+        card: source, to: { zone: 'graveyard', player: 'opponent' } }),
+      { ...outcome('pick', 'activation'), choices: [
+        { kind: 'targets', choiceKey: 'target', cards: [target.instanceId] },
+      ] }] }, configured);
+    if (board === state) {
+      expect(answer).toMatchObject({ kind: 'cannot', code: 'activation-target-missing' });
+      expect(direct).toMatchObject({ ok: false, status: '条件を満たさない',
+        diagnostic: { code: 'selector-mismatch' } });
+    } else {
+      expect(answer).toMatchObject({ kind: 'can', facts: { clauses: [
+        { operations: [{ kind: 'move', reason: 'discard' }] },
+        { choices: [{ kind: 'targets', cards: [target.instanceId] }] },
+      ] } });
+      expect(direct).toMatchObject({ ok: true, judgment: { status: '合法' } });
+    }
+    expect(board).toEqual(snapshot);
+  }
+});
 
 it('[V85.Query.Witness] [V85.Condition.Resolution] records Ash at the Medius link and rejects a nonqualifying pinned resolution', () => {
   const { editor, point, state, catalog } = pendingMedius();

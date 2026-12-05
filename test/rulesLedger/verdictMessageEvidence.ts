@@ -8,7 +8,8 @@ const nodeUnsupported = [
 ];
 const nodeUnmet = [
   'declaration-repeated', 'effect-timing-invalid', 'hand-activation-placement',
-  'permission-condition-unmet', 'response-source-invalid', 'set-turn-invalid',
+  'permission-condition-unmet', 'response-originals-refused', 'response-source-invalid',
+  'set-turn-invalid',
   'target-occurrence-mismatch', 'trap-hand-method-excluded', 'usage-limit-reached',
 ];
 const operationUnknown = [
@@ -21,7 +22,7 @@ const operationUnknown = [
 const operationUnsupported = ['field-entry-unsupported', 'operation-unsupported', 'replacement-not-evaluated'];
 const operationUnmet = [
   'reserved-hand-choice', 'reserved-hand-cost', 'reserved-summon-material',
-  'restriction-violated', 'selector-mismatch',
+  'restriction-violated', 'selector-mismatch', 'declaration-name-replaced',
 ];
 
 export function expectedFailureStatus(family: 'node' | 'operation', code: string) {

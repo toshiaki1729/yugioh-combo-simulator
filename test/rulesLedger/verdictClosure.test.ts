@@ -4,14 +4,17 @@ import ledger from './ledger.json';
 import digests from './verdictProducerDigests.json';
 import residual from './verdictResiduals.json';
 import passThrough from './verdictPassThrough.json';
+import reconciliation from './verdictT74Reconciliation.json';
+import deckReconciliation from './verdictT88Reconciliation.json';
 import { digestVerdictProducers, readVerdictProducers, reconcileVerdictProducers } from './verdictProducerInventory';
 import { readReferenceVerdicts } from './referenceVerdictInventory';
 import { makeVerdictProgram } from './verdictProgram';
 import { boundaryReasons } from './verdictBoundaries';
 
 vi.setConfig({ testTimeout: 90_000 });
+const superseded = new Set([...reconciliation.supersededRows, ...deckReconciliation.supersededRows]);
 const ledgerIds = new Set([...ledger.rows.filter(row => row.kind === 'verdict').map(row => row.id),
-  ...passThrough.groups.flatMap(group => group.ids)]);
+  ...passThrough.groups.flatMap(group => group.ids)].filter(id => !superseded.has(id)));
 
 it('matches the independent compiler inventory against registered expressions, wrappers and calls', () => {
   const observed = readReferenceVerdicts(makeVerdictProgram(new Map()));

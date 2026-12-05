@@ -68,13 +68,16 @@ export function* pickOriginalCard(frame: DraftFrame, kind: 'observedCard' | 'dra
 }
 
 /** 宣言名はデッキ外のカードも検索できる。採用する値は共通のカード ID で照合する。 */
-export function* pickCardName(frame: DraftFrame): Walk<number> {
+export function* pickCardName(frame: DraftFrame, acceptsName?: (konamiId: number) => boolean):
+  Walk<number> {
   const named = ({ konamiId, name }: { konamiId: number; name: string }) =>
     ({ id: String(konamiId), konamiId, label: name });
   const search = frame.searchCards;
-  const candidates = frame.session.catalog.cards.map(named);
+  const list = (cards: readonly { konamiId: number; name: string }[]) =>
+    cards.filter(card => !acceptsName || acceptsName(card.konamiId)).map(named);
+  const candidates = list(frame.session.catalog.cards);
   const answer = yield { ...frame.legend, kind: 'declareName', minimum: 1, maximum: 1, candidates,
-    ...(search && { search: (text: string) => search(text).map(named) }) };
+    ...(search && { search: (text: string) => list(search(text)) }) };
   if (answer.kind !== 'name' || findDraftCardName(frame.session, answer.konamiId) === undefined) {
     return yield* stopDraft(draftProblem(frame, 'draft-answer-invalid'));
   }
