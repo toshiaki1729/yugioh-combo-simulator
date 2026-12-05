@@ -265,7 +265,9 @@ grep -rnE "(effectKey|clauseKey|choiceKey|optionKey|policyKey|groupKey|historyKe
 
 `test/fixtures/routes/evaluatorSix/` に、版 6 で確定したメディウスの基準ルートと誘発 3 本の枝、絢嵐十二獣の基準ルートと枝、個別に確かめる手順を保存しています。手札から発動した罠カードを手動処理で記録した枝（`manualHandTrap.json`）も含みます。`catalogs.json` には、当時のカードの属性と効果定義を版ごとに保存しています。テストはこれらの写しを使って、各手の直前の盤面のハッシュ、枝の先端の盤面、判定、着地点を照合します。
 
-[紙 OCG のルール台帳](../test/rulesLedger/README.md)では、2026 年 12 月 1 日版のルール集の規定 65 件と、実装箇所・根拠・テスト・指摘を結び付けます。`npm run test:rules-ledger` では全テストを実行し、台帳が引用するテストが合格したか確認できます。
+[紙 OCG のルール台帳](../test/rulesLedger/README.md)では、2026 年 12 月 4 日版のルール集の規定 65 件と、実装箇所・根拠・テスト・指摘を結び付けます。2026 年 12 月 6 日から、台帳は指摘とその根拠を残すために使います。監査時の目録や判定の種類表は履歴として残します。現在の `src/` との一致や未分類の件数を、実装の変更を受け入れる条件にはしません。
+
+指摘の状態は、未解決の `open`、再現手順の結果を引用テストで確認した `closed`、対象外と判断した `retired` のいずれかです。`retired` にする場合は、Claude が `decisions.md` に判断を記録し、指摘の `decision` にその日付と見出し、`reason` に対象外とした理由を記入します。判断は指摘ごとに行い、参照先の行の `scope` は別に扱います。`npm run test:rules-ledger` は引用テストの合格を確認し、`in` または `partial` の行に `retired` の指摘しかなく、合格する引用テストもなければ、その行を報告します。
 
 ### カードをデータだけで追加する手順
 

@@ -95,10 +95,11 @@ function indexRows(rows, rules, errors) {
 function indexFindings(findings, rows, errors) {
   const ids = new Set();
   const open = new Set();
+  const retired = new Set();
   for (const finding of findings) {
-    const { id, owner, rowIds, status, reproduction, expected, sources, closingTest } = finding;
+    const { id, owner, rowIds, status, reproduction, expected, sources } = finding;
     if (!ledgerId.test(id) || ids.has(id) || rows.has(id) || !isStringList(rowIds) || !rowIds.length
-      || !['open', 'closed'].includes(status) || ![reproduction, expected].every(isText)
+      || !['open', 'closed', 'retired'].includes(status) || ![reproduction, expected].every(isText)
       || !isStringList(sources) || !sources.length) {
       errors.push(`finding-format: ${id}`);
       continue;
@@ -107,18 +108,23 @@ function indexFindings(findings, rows, errors) {
     if (!isText(owner) || !/^(?:T[1-9]\d*|new)$/u.test(owner)) {
       errors.push(`finding-owner: ${id}`);
     }
-    const closes = closingTest && isTestList([closingTest]) ? testKey(closingTest) : undefined;
+    const { decision, reason, closingTest } = finding;
+    if (status === 'retired' && ![decision, reason].every(isText)) {
+      errors.push(`finding-retirement: ${id}`);
+    }
+    const closes = isTestList([closingTest]) ? testKey(closingTest) : undefined;
     if (status === 'closed' && !closes) errors.push(`finding-closing-test: ${id}`);
     for (const rowId of rowIds) {
       const row = rows.get(rowId);
       if (!row) errors.push(`finding-row: ${id} -> ${rowId}`);
       else if (status === 'open') open.add(rowId);
+      else if (status === 'retired') retired.add(rowId);
       else if (!closes || !row.tests.some(test => testKey(test) === closes)) {
         errors.push(`finding-closing-test-row: ${id} -> ${rowId}`);
       }
     }
   }
-  return open;
+  return { open, retired };
 }
 
 function checkCitations(report, rows, aliases, errors, kinds) {
@@ -182,11 +188,12 @@ export function checkRulesLedger(snapshot, ledger, report, verdictHandoff, audit
     }
   }
   errors.push(...checkVerdictHandoff(rows, ledger.findings, verdictHandoff, audit));
-  const open = indexFindings(ledger.findings, rows, errors);
+  const { open, retired } = indexFindings(ledger.findings, rows, errors);
   for (const { id, kind, role, scope, tests } of rows.values()) {
-    const needsEvidence = kind !== 'verdict' || role === 'origin';
-    const needsCase = needsEvidence && (scope === 'in' || scope === 'partial');
-    if (needsCase && !tests.length && !open.has(id)) {
+    if ((scope !== 'in' && scope !== 'partial') || tests.length || open.has(id)) continue;
+    if (retired.has(id)) {
+      errors.push(`row-with-retired-findings-without-test: ${id}`);
+    } else if (kind !== 'verdict' || role === 'origin') {
       errors.push(`row-without-test-or-finding: ${id}`);
     }
   }

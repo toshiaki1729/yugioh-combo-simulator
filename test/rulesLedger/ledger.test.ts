@@ -16,6 +16,8 @@ const row = { id: 'P01', ruleId: 'P01', kind: 'rule', scope: 'in', expected: '�
   locations: [location], sources: [source], tests: [{ file, title }] };
 const finding = { id: 'F-P01-example', owner: 'T81', rowIds: ['P01'], status: 'open',
   reproduction: '装備魔法カードを墓地へ送ります。', expected: row.expected, sources: [source] };
+const retiredFinding = { ...finding, status: 'retired',
+  decision: '2026-12-06・指摘を対象外とする判断', reason: '記録した手の判定や結果に影響しません。' };
 
 const deferredVerdicts = [
   { id: 'V83.fixture.binding', locations: ['src/core/history/bindClauses.ts#bindOutcome'] },
@@ -189,6 +191,44 @@ it('requires an owner and a cited passing closing test for a closed finding', ()
   expect(checkRulesLedger(smallSnapshot, registered, report('passed')).errors).toEqual([]);
   expect(checkRulesLedger(smallSnapshot, registered, report('skipped')).errors)
     .toContain(`citation-status: P03 -> ${file} -> ${title} -> skipped`);
+});
+
+it('accepts retired findings with a decision and reason without a closing test', () => {
+  const data = { rows: [row], findings: [retiredFinding] };
+  expect(checkRulesLedger(smallSnapshot, data, report('passed')).errors).toEqual([]);
+
+  for (const field of ['decision', 'reason'] as const) {
+    for (const value of [undefined, '  ']) {
+      const incomplete = { ...retiredFinding, [field]: value };
+      expect(checkRulesLedger(smallSnapshot, { ...data, findings: [incomplete] }, report('passed')).errors)
+        .toEqual(['finding-retirement: F-P01-example']);
+    }
+  }
+});
+
+it.each(['in', 'partial'])('requires evidence for a %s row whose only findings are retired', scope => {
+  const scoped = { ...row, scope, reason: '記録した手の判定に関わる部分を扱います。' };
+  const uncovered = { ...scoped, tests: [] };
+  const open = { ...finding, id: 'F-P01-still-open' };
+  const unrelatedReport = report('passed', 'unrelated test');
+  const check = (entry: typeof scoped, findings: (typeof finding)[], result = unrelatedReport) =>
+    checkRulesLedger(smallSnapshot, { rows: [entry], findings }, result).errors;
+
+  expect(check(uncovered, [retiredFinding])).toEqual(['row-with-retired-findings-without-test: P01']);
+  expect(check(uncovered, [retiredFinding, open])).toEqual([]);
+  expect(check(uncovered, [open])).toEqual([]);
+  expect(check(scoped, [], report('passed'))).toEqual([]);
+  expect(check(scoped, [retiredFinding], report('passed'))).toEqual([]);
+  expect(check(scoped, [retiredFinding])).toEqual([`citation-missing: P01 -> ${file} -> ${title}`]);
+  expect(check({ ...uncovered, scope: 'unreachable' }, [retiredFinding])).toEqual([]);
+});
+
+it('checks the identity and referenced rows of retired findings', () => {
+  const data = { rows: [row], findings: [retiredFinding, retiredFinding,
+    { ...retiredFinding, id: 'F-P01-dangling', rowIds: ['P02'] }] };
+  expect(checkRulesLedger(smallSnapshot, data, report('passed')).errors).toEqual([
+    'finding-format: F-P01-example', 'finding-row: F-P01-dangling -> P02',
+  ]);
 });
 
 it('rejects missing, skipped, failed, unknown and unlisted citations from the Vitest report', () => {
