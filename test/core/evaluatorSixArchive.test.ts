@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { expect, it } from 'vitest';
 import { createCardDb, decodeCardDb } from '../../src/carddb';
+import { loadAuthoredCatalog } from '../../src/catalog/loadAuthoredCatalog';
 import { applyNode, createInitialState, CURRENT_EVALUATOR_VERSION, decodeCatalog,
   decodeExecutableNode, getArchivedLanding, isEvaluatorAtLeast, projectLanding, readArchive,
   rejudgeBranch, replayBranch, type GameState } from '../../src/core';
@@ -66,6 +67,188 @@ it.each(Object.entries(cases))(
       expect(archivedLanding).toEqual(projectLanding(replay, archivedLanding.baseline, catalog));
     }
   });
+
+it('rejudges all T75 branches against the current authored catalog while retaining their saved verdicts', () => {
+  const current = valueOf(loadAuthoredCatalog());
+  const results = [];
+  for (const [key, [frozen, source]] of Object.entries(cases)) {
+    const old = valueOf(decodeCatalog(source));
+    const currentById = new Map(current.cards.map(card => [card.konamiId, card]));
+    const catalog = { cards: old.cards.map(card => currentById.get(card.konamiId) ?? card),
+      evidence: [...new Map([...old.evidence, ...current.evidence].map(row => [row.id, row])).values()] };
+    const archive = valueOf(readArchive(frozen.archive));
+    for (const ref of archive.index.branches) {
+      const replay = valueOf(replayBranch(archive, ref, catalog));
+      const original = frozen.branches.find(row => row.id === ref.id && row.revision === ref.revision)!;
+      expect(replay.state).toEqual(original.state);
+      expect(replay.judgments).toEqual(original.judgments);
+      const review = valueOf(rejudgeBranch(archive, ref, catalog));
+      const summarize = (rows: typeof review.changed) => rows.map(({ nodeId, previous, current }) =>
+        `${nodeId} ${previous.judgment.finding.code} → ${current.judgment.finding.code}`);
+      results.push({ fixture: key, branch: ref.id, changed: summarize(review.changed),
+        wordingOnly: summarize(review.wordingOnly), blockedAt: review.blockedAt?.nodeId,
+        awaiting: review.awaitingRecheck.length });
+    }
+  }
+  expect(results).toMatchInlineSnapshot(`
+    [
+      {
+        "awaiting": 0,
+        "blockedAt": undefined,
+        "branch": "branch:medius-baseline",
+        "changed": [
+          "node:fusion binding-complete → activation-applicability-unsupported",
+          "node:resolve-link:beast-search binding-unsupported → binding-complete",
+        ],
+        "fixture": "medius",
+        "wordingOnly": [
+          "node:beast-search activation-not-evaluated → activation-not-evaluated",
+        ],
+      },
+      {
+        "awaiting": 0,
+        "blockedAt": undefined,
+        "branch": "branch:medius-ash",
+        "changed": [],
+        "fixture": "medius",
+        "wordingOnly": [],
+      },
+      {
+        "awaiting": 0,
+        "blockedAt": undefined,
+        "branch": "branch:medius-impermanence",
+        "changed": [],
+        "fixture": "medius",
+        "wordingOnly": [],
+      },
+      {
+        "awaiting": 0,
+        "blockedAt": undefined,
+        "branch": "branch:medius-ogre",
+        "changed": [],
+        "fixture": "medius",
+        "wordingOnly": [],
+      },
+      {
+        "awaiting": 0,
+        "blockedAt": undefined,
+        "branch": "branch:suen",
+        "changed": [
+          "node:search activation-not-evaluated → binding-complete",
+        ],
+        "fixture": "zoodiac",
+        "wordingOnly": [],
+      },
+      {
+        "awaiting": 0,
+        "blockedAt": undefined,
+        "branch": "branch:ogre",
+        "changed": [
+          "node:ogre activation-not-evaluated → binding-complete",
+        ],
+        "fixture": "zoodiac",
+        "wordingOnly": [],
+      },
+      {
+        "awaiting": 0,
+        "blockedAt": undefined,
+        "branch": "branch:baseline",
+        "changed": [
+          "node:fusion binding-complete → activation-applicability-unsupported",
+          "node:resolve-link:beast-search binding-unsupported → binding-complete",
+        ],
+        "fixture": "ashWindowFork",
+        "wordingOnly": [
+          "node:beast-search activation-not-evaluated → activation-not-evaluated",
+        ],
+      },
+      {
+        "awaiting": 0,
+        "blockedAt": undefined,
+        "branch": "branch:move-1",
+        "changed": [],
+        "fixture": "ashWindowFork",
+        "wordingOnly": [
+          "node:move-6 move-not-evaluated → move-not-evaluated",
+          "node:move-9 move-not-evaluated → move-not-evaluated",
+        ],
+      },
+      {
+        "awaiting": 0,
+        "blockedAt": "node:mesena",
+        "branch": "branch:mesena",
+        "changed": [
+          "node:mesena binding-complete → activation-applicability-unmet",
+        ],
+        "fixture": "mesena",
+        "wordingOnly": [],
+      },
+      {
+        "awaiting": 0,
+        "blockedAt": undefined,
+        "branch": "branch:zero-tributes",
+        "changed": [
+          "node:normal-eight test-record → replayed-without-judgment",
+        ],
+        "fixture": "zeroTributes",
+        "wordingOnly": [],
+      },
+      {
+        "awaiting": 0,
+        "blockedAt": undefined,
+        "branch": "branch:bare-link-and-normal",
+        "changed": [
+          "node:bare-normal test-record → replayed-without-judgment",
+          "node:pass test-record → replayed-without-judgment",
+          "node:bare-link test-record → replayed-without-judgment",
+        ],
+        "fixture": "bareLinkAndNormal",
+        "wordingOnly": [],
+      },
+      {
+        "awaiting": 0,
+        "blockedAt": undefined,
+        "branch": "branch:manual-hidden-hand",
+        "changed": [
+          "node:unknown-draw test-record → replayed-without-judgment",
+          "node:pass test-record → replayed-without-judgment",
+        ],
+        "fixture": "manualAndHiddenHand",
+        "wordingOnly": [],
+      },
+      {
+        "awaiting": 0,
+        "blockedAt": undefined,
+        "branch": "branch:end-turn",
+        "changed": [
+          "node:end-turn test-record → replayed-without-judgment",
+        ],
+        "fixture": "endTurn",
+        "wordingOnly": [],
+      },
+      {
+        "awaiting": 0,
+        "blockedAt": undefined,
+        "branch": "branch:baseline",
+        "changed": [
+          "node:search activation-not-evaluated → binding-complete",
+        ],
+        "fixture": "manualHandTrap",
+        "wordingOnly": [],
+      },
+      {
+        "awaiting": 3,
+        "blockedAt": "node:move-3",
+        "branch": "branch:move-1",
+        "changed": [
+          "node:move-3 description-processed → trap-hand-method-excluded",
+        ],
+        "fixture": "manualHandTrap",
+        "wordingOnly": [],
+      },
+    ]
+  `);
+});
 
 it('replays and reopens the landed evaluator-6 manual hand Trap after it gains a Set-only definition', () => {
   const { archive: saved, book: savedBook, ref, activationId, cardData, setOnlyCard } = manualHandTrap;

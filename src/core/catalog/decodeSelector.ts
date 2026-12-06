@@ -1,7 +1,7 @@
 import { array, literals, object, optional, readBoolean, readPositive }
   from '../decoding/decoder';
 import type { Decoder } from '../decoding/decoder';
-import { face } from '../decoding/vocabulary';
+import { face, strings } from '../decoding/vocabulary';
 import { decodeCardAttributes, zone } from '../state/decodeCards';
 import type { Selector } from './definitions';
 
@@ -11,5 +11,9 @@ export const decodeSelector: Decoder<Selector> = object({
   attributes: optional(decodeCardAttributes), konamiIds: optional(array(readPositive)),
   maxLevel: optional(readPositive), face: optional(face), forEffectNegation: optional(readBoolean),
   excludedKonamiIds: optional(array(readPositive)),
+  forPositionChange: optional(readBoolean), faceUpWhenPublic: optional(readBoolean),
+  canNormalSummon: optional(readBoolean),
+  spellTrapSetZone: optional(literals('fieldSpell', 'spellTrap')),
+  excludeNamesInOwnGraveyard: optional(readBoolean), archetypeGroups: optional(array(strings)),
   relation: optional(literals('effectSource', 'itsMaterial', 'triggerSource', 'declaredName')),
 });

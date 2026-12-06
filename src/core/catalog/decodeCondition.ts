@@ -16,6 +16,8 @@ const group = { conditions: childInputs };
 const condition = variants('kind', {}, {
   present: { ...selected, minimum: readCount },
   absent: selected, outsideDamageStep: {},
+  distinctRaces: { ...selected, minimum: readCount },
+  turnPlayer: { side: literals('actor', 'other') },
   controlsNoCards: {}, targetAvailable: { clauseKey: readString, choiceKey: readString },
   ...responseConditions,
   summoned: { ...selected, methods: array(summonMethod) },

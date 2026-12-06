@@ -6,9 +6,15 @@ import type { FieldOccurrence, FieldPlacement, LocatedCard } from '../state/card
 import type { GameState } from '../state/gameState';
 import { isField, matchesOccurrence, sharesSlot } from '../state/locations';
 import { compareRecordedReferences } from '../state/recordedCards';
-import type { CardProcess, ProcessContext, ResolvedProcess } from './activationProcessFacts';
+import { readProcessDomain, type CardProcess, type ProcessContext, type ResolvedProcess }
+  from './activationProcessFacts';
+import { matchInstances } from '../state/instanceAssignments';
 import { releasedMaterials } from './activationProcessWitness';
 import { combine, type Verdict } from './evaluateConditions';
+import { getReplacedFieldSpell } from '../operations/fieldSpellReplacement';
+import { isEvaluatorAtLeast } from './history';
+
+type Domain = ReturnType<typeof readProcessDomain>;
 
 const no = { kind: 'disproved' } as const;
 /** 同時に必要な札・枠・重ね先と、その割り当てで選んだ個体。 */
@@ -100,6 +106,10 @@ export function allocate(context: ProcessContext, used: Assignment, operand: Loc
   operation: RecordedOperation): Assignment | Verdict {
   const ids = [operand.instanceId, ...releasedMaterials(context.state, operation)
     .map(card => card.instanceId)];
+  const replaced = isEvaluatorAtLeast(context.evaluator, '7') && operation.kind === 'move'
+    && operation.reason === 'place' && operation.cause === 'effect'
+    ? getReplacedFieldSpell(context.state, operation) : undefined;
+  if (replaced) ids.push(replaced.instanceId);
   if (operation.kind === 'summon') ids.push(...operation.materials.map(row => row.card.instanceId));
   const to = 'to' in operation && isField(operation.to) ? operation.to : undefined;
   if (to && used.places.some(place => sharesSlot(place, to))) return no;
@@ -120,11 +130,13 @@ export function allocate(context: ProcessContext, used: Assignment, operand: Loc
   }
   const leaving = operation.kind === 'summon' ? operation.materials.map(row => row.card.instanceId)
     : [];
+  if (replaced) leaving.push(replaced.instanceId);
   const relocates = 'to' in operation || operation.kind === 'attach';
   if (isField(operand.location) && relocates && !(to && sharesSlot(operand.location, to))) {
     leaving.push(operand.instanceId);
   }
-  const occupant = to && context.state.cards.find(row => row.instanceId !== operand.instanceId
+  const occupant = !replaced && to && context.state.cards.find(row =>
+    row.instanceId !== operand.instanceId
     && isField(row.location) && sharesSlot(row.location, to));
   return { ...used, subjects: [...used.subjects, operand.instanceId],
     leaving: [...used.leaving, ...leaving],
@@ -145,4 +157,29 @@ export function retainMaterialHosts(used: Assignment, operation: RecordedOperati
   const availableHosts = used.availableHosts.filter(ref => hasMaterialHost(after, ref, evaluator));
   if (requiredHosts.some(ref => !availableHosts.some(row => matchesOccurrence(row, ref)))) return;
   return { ...used, availableHosts, requiredHosts };
+}
+
+type Demand = { process: ResolvedProcess; bound?: InstanceId; domain?: Domain };
+
+/** 同時に必要な操作ごとに、選べる個体の割り当てを準備する。 */
+export function buildDemands(processes: readonly ResolvedProcess[], context: ProcessContext,
+  simultaneous: boolean) {
+  const demands: Demand[] = [];
+  for (const process of processes) {
+    if (process.kind === 'deckTop') { demands.push({ process }); continue; }
+    const count = process.bound?.length ?? process.minimum;
+    if (count < process.minimum) return no;
+    const domain = simultaneous ? readProcessDomain(context, process) : undefined;
+    if (domain?.availability.kind === 'disproved') return no;
+    if (domain?.availability.kind === 'undecidable' && !domain.slots.length) {
+      return domain.availability;
+    }
+    for (let index = 0; index < count; index++) {
+      demands.push({ process, bound: process.bound?.[index], domain });
+    }
+  }
+  const domains = demands.flatMap(row => row.domain ?? []);
+  if (!matchInstances(domains.map(row => row.slots))
+    || !matchInstances(domains.map(row => row.originals))) return no;
+  return demands;
 }

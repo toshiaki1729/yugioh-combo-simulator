@@ -46,6 +46,14 @@ export function sharesSlot(left: FieldSlot, right: FieldSlot): boolean {
   return !('slot' in left) || ('slot' in right && left.slot === right.slot);
 }
 
+/** 裏側表示は守備表示に限り、リンクモンスターは表側攻撃表示に限る。 */
+export function permitsMonsterForm({ face, position }: Pick<FieldPlacement, 'face' | 'position'>,
+  isLink: boolean | undefined) {
+  if (position === 'attack') return face === 'up';
+  if (position !== 'defense') return false;
+  return isLink === undefined ? undefined : !isLink;
+}
+
 /** コントローラーと枠の範囲を照合する。枠は 0 始まり。 */
 export function isValidPlacement(field: FieldPlacement): boolean {
   if ('player' in field && field.player !== field.controller) return false;

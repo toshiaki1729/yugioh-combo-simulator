@@ -7,11 +7,10 @@ import { takeSearchStep } from './responseSearch';
 import type { GameState } from '../state/gameState';
 import { compareRecordedReferences } from '../state/recordedCards';
 import { confirmRecordedSelections } from '../state/recordedSelection';
-import { matchInstances } from '../state/instanceAssignments';
-import { allocate, bindSimultaneousChoices, checkSharedSubjects,
+import { allocate, buildDemands, bindSimultaneousChoices, checkSharedSubjects,
   retainMaterialHosts, type Assignment } from './activationProcessAssignment';
 import { listProcessOperations, listMaterialHosts } from './activationOperationFacts';
-import { prepareOperand, applyDeckTopWitness, applyWitness, trialFailure }
+import { prepareOperand, applyDeckTopWitness, applyWitness, getWitnessFailure, trialFailure }
   from './activationProcessWitness';
 import { readProcessDomain, type CardProcess, type ProcessContext,
   type ResolvedProcess } from './activationProcessFacts';
@@ -20,29 +19,6 @@ import { combine, type Verdict } from './evaluateConditions';
 const yes = { kind: 'satisfied' } as const;
 const no = { kind: 'disproved' } as const;
 type Domain = ReturnType<typeof readProcessDomain>;
-type Demand = { process: ResolvedProcess; bound?: InstanceId; domain?: Domain };
-
-function buildDemands(processes: readonly ResolvedProcess[], context: ProcessContext,
-  simultaneous: boolean) {
-  const demands: Demand[] = [];
-  for (const process of processes) {
-    if (process.kind === 'deckTop') { demands.push({ process }); continue; }
-    const count = process.bound?.length ?? process.minimum;
-    if (count < process.minimum) return no;
-    const domain = simultaneous ? readProcessDomain(context, process) : undefined;
-    if (domain?.availability.kind === 'disproved') return no;
-    if (domain?.availability.kind === 'undecidable' && !domain.slots.length) {
-      return domain.availability;
-    }
-    for (let index = 0; index < count; index++) {
-      demands.push({ process, bound: process.bound?.[index], domain });
-    }
-  }
-  const domains = demands.flatMap(row => row.domain ?? []);
-  if (!matchInstances(domains.map(row => row.slots))
-    || !matchInstances(domains.map(row => row.originals))) return no;
-  return demands;
-}
 
 /** 順番のある処理は直前の試算を引き継ぎ、同時の処理は同じ盤面を共有する。 */
 export function checkProcessGroup(context: ProcessContext | undefined,
@@ -73,7 +49,8 @@ export function checkProcessGroup(context: ProcessContext | undefined,
         return 'kind' in trial ? trial : ordered({ ...bound, state: trial }, index + 1, seen);
       }
       const process = bindProcessChoices(step, seen);
-      return searchOrderedCounts(bound, process, (state, assignment) => {
+      const hasFollowingProcess = index + 1 < processes.length;
+      return searchOrderedCounts(bound, process, hasFollowingProcess, (state, assignment) => {
         const recorded = new Map(seen);
         if (step.choiceId && !seen.has(step.choiceId)) {
           recorded.set(step.choiceId, assignment.subjects);
@@ -88,6 +65,7 @@ export function checkProcessGroup(context: ProcessContext | undefined,
 }
 
 function searchOrderedCounts(context: ProcessContext, process: CardProcess,
+  hasFollowingProcess: boolean,
   next: (state: GameState, assignment: Assignment) => Verdict): Verdict {
   const limit = process.bound ? process.minimum : process.maximum ?? process.minimum;
   const maximum = Math.min(limit, context.state.cards.length);
@@ -95,7 +73,7 @@ function searchOrderedCounts(context: ProcessContext, process: CardProcess,
   for (let count = process.minimum; count <= maximum; count++) {
     const steps = bindSimultaneousChoices([{ ...process, minimum: count }]);
     if (!steps) continue;
-    const trial = searchProcesses(context, steps, false, next);
+    const trial = searchProcesses(context, steps, false, hasFollowingProcess, next);
     if (trial.kind === 'satisfied' || context.search?.exhausted) return trial;
     pending = combine('any', [pending, trial]);
   }
@@ -121,13 +99,15 @@ function searchSimultaneousCounts(context: ProcessContext, processes: readonly R
     }
     return result;
   }
-  const validate = (steps: readonly ResolvedProcess[]) => searchProcesses(context, steps, true);
+  const validate = (steps: readonly ResolvedProcess[]) =>
+    searchProcesses(context, steps, true, false);
   return canShareSubjects && processes.length > 1
     ? checkSharedSubjects(processes, validate) : validate(processes);
 }
 
 function searchProcesses(context: ProcessContext, processes: readonly ResolvedProcess[],
-  simultaneous: boolean, continueWith?: (state: GameState, assignment: Assignment) => Verdict) {
+  simultaneous: boolean, hasFollowingProcess: boolean,
+  continueWith?: (state: GameState, assignment: Assignment) => Verdict) {
   const limited = { kind: 'undecidable', cause: 'unsupported' } as const;
   const demands = buildDemands(processes, context, simultaneous);
   if (!Array.isArray(demands)) return demands;
@@ -230,8 +210,7 @@ function searchProcesses(context: ProcessContext, processes: readonly ResolvedPr
       if (vacancy && !vacatable.has(vacancy)) continue;
       const trial = applyWitness(facts, operation, vacancy,
         process.action.kind === 'move' && process.action.grantsSetTurnActivation);
-      const issue = !trial.ok ? trial : trial.judgment && trial.judgment.status !== '合法'
-        && { ...trial.judgment, diagnostic: trial.judgment.finding };
+      const issue = getWitnessFailure(trial, hasFollowingProcess || index + 1 < requests.length);
       if (issue) { pending = combine('any', [pending, trialFailure(issue)]); continue; }
       if (!trial.ok) continue;
       const next = needsHosts ? retainMaterialHosts(assigned, operation, trial.value, evaluator)

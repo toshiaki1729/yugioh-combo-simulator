@@ -53,6 +53,18 @@ function createSectionInstances(deck: DeckVersion, section: DeckSection) {
   return entries.map((entry, index) => createEntryInstances(section, entry, index + 1));
 }
 
+/** 区分だけでなく、開始時の登録枠とその枚数まで照合する。 */
+export function isRegisteredExtraDeckOriginal(registration: DeckRegistration, id: InstanceId) {
+  const match = /^instance:extra-(cid|entry)-([1-9]\d*)-([1-9]\d*)$/u.exec(id);
+  if (!match) return false;
+  const [, kind, number, copy] = match;
+  const entries = registration.entries.extra;
+  const entry = kind === 'cid'
+    ? entries.find(row => 'konamiId' in row && row.konamiId === Number(number))
+    : entries[Number(number) - 1];
+  return !!entry && (kind === 'cid' || 'attributes' in entry) && Number(copy) <= entry.copies;
+}
+
 /** メインデッキに登録した枚数の合計。 */
 export function sumMainEntries(deck: DeckVersion): number {
   const entries: readonly Entry[] = deck.entries.main;

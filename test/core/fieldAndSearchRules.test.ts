@@ -4,7 +4,7 @@ import { recheckManualNode, rejudgeBranch, startOpening, type ExecutableNode, ty
 import { applyNode, applyOperations, CURRENT_EVALUATOR_VERSION, decodeExecutableNode, decodeCatalog, decodeGameState, type ClauseOutcome, type GameState } from '../../src/core';
 import { deck, readSaved, saveNode, valueOf, writeArchive } from './helpers/branchRoute';
 import { ruleStep } from './helpers/manualGrant';
-import { base, cost, scene } from './helpers/bindingScene';
+import { base, cost, scene, checked } from './helpers/bindingScene';
 import { activation, chainId, clause, close, effect, pass, step } from './helpers/historyNodes';
 import { context, graveyard, hand, monster, move, openBoard, specify, summon } from './helpers/reducerBoards';
 
@@ -19,7 +19,7 @@ it.each(['trap', 'quick-play spell'] as const)('checks the Set occurrence, slot,
   const setup = (canActivateOnSetTurn: boolean) => valueOf(decodeCatalog({ ...context.catalog,
     cards: context.catalog.cards.map(card => card.konamiId === ref.konamiId ? { ...card,
       attributes: { kinds: [kind === 'trap' ? 'trap' : 'spell'] }, isQuickPlaySpell: kind !== 'trap',
-      effects: [{ ...base, ...ref, canActivateOnSetTurn, clauses: [flip] }] } : card) }));
+      effects: [{ ...checked, ...ref, canActivateOnSetTurn, clauses: [flip] }] } : card) }));
   const catalog = setup(false);
   const placed = valueOf(applyOperations(initial, [move(source, set, 'place', 'rule')], { ...context, catalog }));
   const saved = valueOf(decodeGameState(JSON.parse(JSON.stringify(placed))));
@@ -65,7 +65,7 @@ it.each(['trap', 'quick-play spell'] as const)('checks the Set occurrence, slot,
   const setterClause = { ...cost, key: 'set', phase: 'resolution', action: { kind: 'move',
     selector: { side: 'actor', zones: ['hand'] }, to: 'spellTrap', reason: 'place', cause: 'effect', grantsSetTurnActivation: true } };
   const grantedCatalog = valueOf(decodeCatalog({ ...catalog, cards: catalog.cards.map(c => c.konamiId !== 90002 ? c
-    : { ...c, effects: [{ ...base, ...setterRef, clauses: [setterClause] }] }) }));
+    : { ...c, effects: [{ ...checked, ...setterRef, clauses: [setterClause] }] }) }));
   const start = activation(initial, 'setter', setter);
   const first = valueOf(applyNode(initial, { ...start, versions: { ...start.versions, definitions: [setterRef] },
     lifecycle: { ...start.lifecycle, link: { ...start.lifecycle.link, effect: setterRef } } }, grantedCatalog));
@@ -141,7 +141,7 @@ it('requires an installation for each of two copies summoned in one clause', () 
     forbidden: { zones: ['extra'], side: 'actor' } } as const;
   const limit = { ...cost, key: 'install', phase: 'resolution', action: { kind: 'restrict', restriction: rule } };
   const catalog = valueOf(decodeCatalog({ ...context.catalog, cards: context.catalog.cards.map(card => {
-    if (card.konamiId === summoner.konamiId) return { ...card, effects: [{ ...base, ...summoner, clauses: [recruit] }] };
+    if (card.konamiId === summoner.konamiId) return { ...card, effects: [{ ...checked, ...summoner, clauses: [recruit] }] };
     if (card.konamiId === effect.konamiId) return { ...card, effects: [{ ...base, timing: { ...base.timing, opportunity: 'continuous' }, clauses: [limit] }] };
     return card;
   }) }));
@@ -208,7 +208,7 @@ it.each(['self', 'opponent'] as const)('checks a Normal Spell Set by effect on t
   const selector = { zones: ['spellTrap'], side: 'actor', face: 'down', relation: 'effectSource' };
   const flip = { ...cost, key: 'flip', action: { kind: 'move', selector, reason: 'place', cause: 'rule', to: 'spellTrap' } };
   const catalog = valueOf(decodeCatalog({ ...context.catalog, cards: context.catalog.cards.map(c => c.konamiId === ref.konamiId
-    ? { ...c, attributes: { kinds: ['spell'] }, effects: [{ ...base, ...ref, clauses: [flip] }] } : c) }));
+    ? { ...c, attributes: { kinds: ['spell'] }, effects: [{ ...checked, ...ref, clauses: [flip] }] } : c) }));
   const state = { ...openBoard(), turnPlayer };
   const location = { zone: 'spellTrap', slot: 1, player: 'self', controller: 'self', position: 'spellTrap',
     face: 'down', occurrenceId: 'occurrence:spell' } as const;

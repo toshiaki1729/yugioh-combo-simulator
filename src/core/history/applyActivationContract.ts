@@ -7,6 +7,8 @@ import { judgeActivationContract } from './activationContract';
 import type { ExecutableNode } from './history';
 import { isEvaluatorAtLeast } from './history';
 import type { Judgment } from '../judgment/judgment';
+import { getKnownCardName } from '../state/cardProperties';
+import { activationContractMessages } from './historyMessages';
 
 /** 必要な処理を確かめてから、仮に支払った状態を手順の結果として返す。 */
 export function stageActivationContract(state: GameState, node: ExecutableNode, catalog: Catalog,
@@ -15,7 +17,17 @@ export function stageActivationContract(state: GameState, node: ExecutableNode, 
   if (point.kind !== 'activate' || point.link.effect.kind
     || !isEvaluatorAtLeast(node.versions.evaluator, '7')) return;
   const effect = findEffectDefinition(catalog, point.link.effect);
-  if (!effect?.activationContract) return;
+  if (!effect) return;
+  if (!effect.activationContract) {
+    const name = getName?.({ kind: 'known', konamiId: effect.konamiId })
+      ?? getKnownCardName(catalog, effect.konamiId) ?? String(effect.konamiId);
+    const judgment: Judgment = { origin: 'recomputed', scope: 'condition', status: '自動判定未対応',
+      evidenceIds: effect.evidenceIds, finding: { code: 'activation-contract-missing',
+        nodeId: node.id, path: ['lifecycle', 'link', 'effect', 'activationContract'],
+        reason: activationContractMessages.missing(name) } };
+    return { judge: (tentative?: object) => tentative ? judgment : undefined,
+      evidenceIds: effect.evidenceIds };
+  }
   const before = { ...state, players: { ...state.players } };
   const evaluator = node.versions.evaluator;
   const judge = (tentative?: { state: GameState; clauses: ExecutableNode['clauses'] }) =>

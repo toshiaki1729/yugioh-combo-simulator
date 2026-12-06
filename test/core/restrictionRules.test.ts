@@ -3,7 +3,7 @@ import {
   applyNode, applyOperations, decodeCatalog, decodeGameState, projectLanding, type ActiveRestriction, type ClauseOutcome,
   type RestrictionDefinition,
 } from '../../src/core';
-import { base, cost, data, recruit, scene, selector } from './helpers/bindingScene';
+import { cost, data, recruit, scene, selector, checked } from './helpers/bindingScene';
 import { enterRoute, valueOf } from './helpers/branchRoute';
 import { activation, chainId, clause, close, effect, pass, step } from './helpers/historyNodes';
 import { context, graveyard, hand, monster, move, summon } from './helpers/reducerBoards';
@@ -311,7 +311,7 @@ it('keeps a resolved Field Spell restriction after destruction until turn end', 
   const ref = { ...effect, konamiId: 90003, domain: 'spellTrap' as const };
   const def: RestrictionDefinition = { ...definition, exceptAny: [] };
   const catalog = valueOf(decodeCatalog({ ...initial, cards: initial.cards.map(card => card.konamiId === ref.konamiId
-    ? { ...card, effects: [{ ...base, ...ref, clauses: [{ ...lock, action: { kind: 'restrict', restriction: def } }] }] } : card) }));
+    ? { ...card, effects: [{ ...checked, ...ref, clauses: [{ ...lock, action: { kind: 'restrict', restriction: def } }] }] } : card) }));
   const location = { zone: 'fieldSpell', player: 'self', controller: 'self', occurrenceId: 'occurrence:spell', face: 'up', position: 'spellTrap' } as const;
   const field = valueOf(applyOperations(state, [move(state.cards[4], location, 'place', 'effect')], { ...context, catalog }));
   const first = activation(field, 'spell', field.cards[4]);

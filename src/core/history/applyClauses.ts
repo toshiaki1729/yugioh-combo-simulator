@@ -32,6 +32,7 @@ import { getRuleCleanup } from './materialCleanup';
 import { getClauseBinding } from './bindingReferences';
 import { checkClauseShape } from './checkClauseShape';
 import { checkMandatoryTargets } from './mandatoryTargets';
+import type { refuseInapplicableActivation } from './applyActivationContract';
 import { observeOperationReferences, observeRecordedReferences }
   from '../state/recordedReferenceUses';
 
@@ -46,7 +47,7 @@ function applyClauseOperations(state: GameState, node: ExecutableNode, index: nu
     ?? checkMandatoryTargets(state, catalog, entry, clause, node, link, declaredName, index);
   if (missing) return missing;
   if (!matchesPresence(state, clause, entry, link, respondedLink, node.id,
-    node.versions.evaluator)) {
+    node.versions.evaluator, catalog, declaredName)) {
     return failNode('clause-outcome-invalid', node.id, ['clauses', index],
       clause.clauseKey, clause.clauseKey);
   }
@@ -159,7 +160,8 @@ function checkOpenActivation(state: GameState, node: ExecutableNode, catalog: Ca
 /** 各節の選択と操作は直前の盤面で照合し、素材の移動は一手全体で確認する。 */
 export function applyClauses(state: GameState, node: ExecutableNode, catalog: Catalog,
   resolution: LinkResolution | undefined, evaluation: 'commit' | 'replay' | 'rejudge' = 'replay',
-  shared?: SharedFieldPins, getName?: CardNameResolver, observe?: ObserveChoice) {
+  shared?: SharedFieldPins, getName?: CardNameResolver, observe?: ObserveChoice,
+  inapplicable?: ReturnType<typeof refuseInapplicableActivation>) {
   const intent = evaluation === 'rejudge' ? 'commit' : evaluation;
   const plan = prepareClauses(state, node, catalog, resolution, intent, getName);
   if (!plan.ok) return plan;
@@ -173,7 +175,7 @@ export function applyClauses(state: GameState, node: ExecutableNode, catalog: Ca
   const before = state.cards;
   const entries = bindFieldEntries(node, catalog, binding, prepared, intent, shared);
   if (entries && 'ok' in entries) return entries;
-  const restricted = checkOpenActivation(state, node, catalog);
+  const restricted = inapplicable ?? checkOpenActivation(state, node, catalog);
   if (restricted) return restricted;
   const recorded = [...node.clauses];
   node = { ...node, clauses: recorded };

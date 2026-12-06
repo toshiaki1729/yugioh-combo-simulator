@@ -2,7 +2,8 @@ import type { Catalog, EffectClause, Selector } from '../catalog/definitions';
 import type { Player } from '../identifiers';
 import type { GameState } from '../state/gameState';
 import type { CardIdentity, LocatedCard } from '../state/cards';
-import { lacksMonsterAttribute, matchCardAttributes, readCardProperties }
+import { extraDeckTypes, getKnownSpellTrapSetZone, lacksMonsterAttribute, matchCardAttributes,
+  readCardProperties }
   from '../state/cardProperties';
 import { findFieldOccurrence, hasOccurrenceNegation, isField, matchesLocatedOccurrence,
   matchesLocation, matchesOccurrence } from '../state/locations';
@@ -42,6 +43,12 @@ function getSelectorSide(state: GameState, { location }: LocatedCard, evaluator:
   if (host && isField(host)) return host.controller;
 }
 
+function checkNormalSummonEligibility(properties: ReturnType<typeof readCardProperties>) {
+  const specialOnly = properties.hasType(...extraDeckTypes, 'ritual', 'special', 'token');
+  if (properties.isMonster === false || specialOnly === true) return false;
+  if (properties.isMonster && specialOnly === false) return true;
+}
+
 /** 所在や発動元を使わず、選択条件とカードの属性を照合する。 */
 export function checkSelectorIdentity(selector: Selector, identity: CardIdentity, state: GameState,
   catalog: Catalog, current: boolean): [string, boolean | undefined][] {
@@ -53,12 +60,37 @@ export function checkSelectorIdentity(selector: Selector, identity: CardIdentity
   const keys = Object.keys(required) as (keyof typeof required)[];
   const maxLevel = current ? selector.maxLevel : undefined;
   if (!selector.konamiIds && !selector.excludedKonamiIds && !keys.length
-    && !selector.forEffectNegation && maxLevel === undefined) return checks;
+    && !selector.forEffectNegation && !selector.forPositionChange && !selector.archetypeGroups
+    && maxLevel === undefined && !(current && (selector.canNormalSummon !== undefined
+      || selector.spellTrapSetZone))) {
+    return checks;
+  }
   const candidates = identities.map(card => {
     const facts: [string, boolean | undefined][] = [];
     const properties = current && card ? readCardProperties(card, catalog) : undefined;
+    if (current && selector.canNormalSummon !== undefined) {
+      const canSummon = properties && checkNormalSummonEligibility(properties);
+      facts.push(['monsterTypes', canSummon === undefined
+        ? undefined : selector.canNormalSummon === canSummon]);
+    }
+    if (current && selector.spellTrapSetZone) {
+      const zone = card && getKnownSpellTrapSetZone(card, catalog);
+      facts.push(['zone', properties?.isMonster === true ? false
+        : zone && zone === selector.spellTrapSetZone]);
+    }
+    if (current && selector.forPositionChange) {
+      const isLink = properties?.hasType('link');
+      facts.push(['monsterTypes', isLink === undefined ? undefined : !isLink]);
+    }
     if (selector.forEffectNegation) {
       facts.push(['monsterTypes', card && canTargetMonsterForNegation(card, catalog)]);
+    }
+    for (const group of current ? selector.archetypeGroups ?? [] : []) {
+      const memberships = group.map(archetype => card && matchCardAttributes(card,
+        { archetypes: [archetype] }, catalog));
+      const matches = memberships.includes(true) || (memberships.includes(undefined)
+        ? undefined : false);
+      facts.push(['archetypes', matches]);
     }
     if (selector.konamiIds) {
       facts.push(['konamiIds', card?.kind === 'known'
@@ -105,7 +137,8 @@ function usesUnavailableTraits(selector: Selector, card: LocatedCard, isSource: 
   if (!('face' in location) || location.face !== 'down') return false;
   const asksForTraits = selector.konamiIds || selector.excludedKonamiIds
     || selector.relation === 'declaredName'
-    || selector.maxLevel !== undefined || selector.forEffectNegation
+    || selector.maxLevel !== undefined || selector.forEffectNegation || selector.archetypeGroups
+    || selector.canNormalSummon !== undefined || selector.spellTrapSetZone
     || Object.keys(selector.attributes ?? {}).length > 0;
   if (!asksForTraits) return false;
   if (location.zone === 'banished') return true;
@@ -168,6 +201,21 @@ export function checkSelector(state: GameState, selector: Selector,
     return failOperation('selector-mismatch', instanceId, ['zone']);
   }
   const checks: [string, boolean | undefined][] = [];
+  if (current && selector.faceUpWhenPublic && (isField(location) || location.zone === 'banished')) {
+    checks.push(['face', location.face === 'up']);
+  }
+  if (current && selector.excludeNamesInOwnGraveyard && identity.kind === 'known') {
+    const names = listDeclaredNameIds(state.rulesContext, identity.konamiId);
+    const graveyard = state.cards.filter(row => row.location.zone === 'graveyard'
+      && row.location.player === actor);
+    const sameName: Selector = { zones: ['graveyard'], side: 'actor', konamiIds: names };
+    const matches = graveyard.map(row => checkSelectorIdentity(sameName, row.identity,
+      state, catalog, current));
+    if (matches.some(row => !row.length)) checks.push(['konamiIds', false]);
+    else if (matches.some(row => row.some(([, match]) => match === undefined))) {
+      checks.push(['konamiIds', undefined]);
+    }
+  }
   const isZoneUnknown = isSource && missingSourceFact === 'zone';
   checks.push(['zone', isZoneUnknown ? undefined : selector.zones.includes(location.zone)]);
   if (selector.forEffectNegation) {
@@ -186,8 +234,11 @@ export function checkSelector(state: GameState, selector: Selector,
     const matchesFace = 'face' in location ? location.face === selector.face : noFace;
     checks.push(['face', isFaceUnknown ? undefined : matchesFace]);
   }
-  const identitySelector = selector.relation === 'declaredName' && declaredName !== undefined
+  let identitySelector = selector.relation === 'declaredName' && declaredName !== undefined
     ? bindDeclaredName(state, selector, declaredName, evaluator) : selector;
+  if (current && selector.forPositionChange && 'face' in location && location.face === 'down') {
+    identitySelector = { ...identitySelector, forPositionChange: false };
+  }
   checks.push(...checkSelectorIdentity(identitySelector, identity, state, catalog, current));
   checkSelectorRelation(checks, selector, card, isSource, evaluator, source, triggerSource,
     missingSourceFact, declaredName);

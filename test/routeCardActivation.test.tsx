@@ -39,15 +39,16 @@ const KEYBOARD_TEST_TIMEOUT = 60_000;
 
 // 学都・バーニッシュ・メディウス・リテラを 1 枚ずつ登録した部分登録のデッキと、
 // その 4 枚と「その他」1 枚の初手。
-async function prepareOpening() {
+async function prepareOpening(extraAcademy = false, readCatalog = loadAuthored) {
   const user = userEvent.setup();
-  render(<App loadCards={loadCards} loadAuthored={loadAuthored}
+  render(<App loadCards={loadCards} loadAuthored={readCatalog}
     random={createSeededRandom(5)} />);
   const field = screen.getByRole('searchbox', { name: 'カード名で検索' });
   await waitFor(() => expect(field).toBeEnabled());
   await user.click(screen.getByRole('radio', { name: '一部のカードだけ登録する' }));
   await user.type(field, 'アルトメギア');
   await user.click(button(`${academyName}をメインに追加`));
+  if (extraAcademy) await user.click(button(`${academyName}をメインに追加`));
   await user.click(button(`${burnishName}をメインに追加`));
   await user.clear(field);
   await user.type(field, 'メディウス');
@@ -282,9 +283,16 @@ it('names a card activation in the chain and refuses activating a face-up Academ
   expect(getLegend()).toBe('コストとして手札から捨てるカードを選んでください');
 }, KEYBOARD_TEST_TIMEOUT);
 
-// バーニッシュの①（カードの発動）に、リテラの③（効果）をチェーンする。
+// チェーン表示のテストでは、リテラ③の当時の版を使う。
 it('lists a card activation with its label beside an effect link in the chain', async () => {
-  const user = await prepareOpening();
+  const data = { ...artmage, cards: artmage.cards.map(card => {
+    if (card.konamiId !== 21422) return card;
+    const pinned = card.previousEffects!.find(effect => effect.effectKey === 'summon-and-return'
+      && effect.revision === '1')!;
+    return { ...card, effects: card.effects.map(effect => effect.effectKey === pinned.effectKey
+      ? pinned : effect), previousEffects: card.previousEffects!.filter(effect => effect !== pinned) };
+  }) };
+  const user = await prepareOpening(true, () => loadAuthoredCatalog({ 'artmage.json': data }));
   await normalSummon(user, '神芸学徒 リテラ');
   await tabUntil(user, '効果を発動する');
   await user.keyboard('{Enter}');

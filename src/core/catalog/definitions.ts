@@ -38,6 +38,12 @@ export interface Selector {
   relation?: 'effectSource' | 'itsMaterial' | 'triggerSource' | 'declaredName';
   face?: 'up' | 'down';
   forEffectNegation?: boolean;
+  forPositionChange?: boolean;
+  canNormalSummon?: boolean;
+  spellTrapSetZone?: 'fieldSpell' | 'spellTrap';
+  faceUpWhenPublic?: boolean;
+  excludeNamesInOwnGraveyard?: boolean;
+  archetypeGroups?: readonly (readonly string[])[];
   /** 融合・儀式の素材選びでだけ下書きと確定処理が設定する。 */
   forOwnFaceDownMaterial?: boolean;
 }
@@ -52,13 +58,16 @@ export type ResolutionActionPattern =
 export type Condition =
   | { kind: 'present'; selector: Selector; minimum: number }
   | { kind: 'absent'; selector: Selector }
+  | { kind: 'distinctRaces'; selector: Selector; minimum: number }
+  | { kind: 'turnPlayer'; side: 'actor' | 'other' }
   | { kind: 'outsideDamageStep' }
   | { kind: 'outsideCounterTrapResponse' }
   | { kind: 'controlsNoCards' }
   | { kind: 'targetAvailable'; clauseKey: string; choiceKey: string }
   | { kind: 'respondedResolution'; actions: readonly ResolutionActionPattern[] }
   | { kind: 'respondedFieldEffect'; domains: readonly EffectReference['domain'][];
-      source: ResponseFieldSource }
+      source: ResponseFieldSource; side?: 'actor' | 'other'; includesCardActivation?: boolean;
+      sourceAtActivation?: boolean }
   | { kind: 'summoned'; selector: Selector; methods: readonly SummonMethod[] }
   | { kind: 'respondsTo'; operations: readonly ClauseAction['kind'][] }
   | { kind: 'all' | 'any'; conditions: readonly Condition[] }
@@ -123,18 +132,20 @@ export type RestrictionDefinition = {
 export type ClauseAction =
   | { kind: 'move'; selector: Selector; to: Location['zone']; reason: MoveReason; cause: MoveCause;
       destinationSide?: 'actor' | 'other'; destinationFace?: 'up' | 'down';
-      grantsSetTurnActivation?: boolean }
+      grantsSetTurnActivation?: boolean; returnsToExtraDeck?: boolean }
   | ({ kind: 'summon'; selector: Selector; destinationSide?: 'actor' | 'other';
+      destinationFace?: 'up' | 'down';
       materials?: { choiceKey: string; to: Location['zone']; face?: 'up' | 'down' } }
       & SummonSpecification<'effect'>)
   | { kind: 'attach' | 'detach'; selector: Selector }
   | { kind: 'reveal'; selector: Selector; recipient?: 'actor' | 'other' }
   | { kind: 'draw'; count: number; recipient?: 'actor' | 'other' }
-  | { kind: 'banishTop'; count: number }
+  | { kind: 'banishTop'; count: number; face?: 'up' | 'down' }
   | { kind: 'choose' | 'declareName' }
   | { kind: 'shuffle'; ruleDeck?: 'actor' | 'other' }
   | { kind: 'negateActivation' | 'negateEffect'; link?: 'respondedLink' }
   | { kind: 'checkPresence'; subject: 'respondedLink' | 'triggerSource' }
+  | { kind: 'checkPresence'; subject: 'condition'; condition: Condition }
   | { kind: 'checkPresence'; subject: 'faceUpSourceInZone'; requiredField?: {
       zones: readonly FieldSlot['zone'][];
       requiresSameSlot?: boolean;

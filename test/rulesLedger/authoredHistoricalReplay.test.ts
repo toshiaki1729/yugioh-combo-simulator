@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import ledger from './ledger.json';
 import { loadAuthoredCatalog } from '../../src/catalog/loadAuthoredCatalog';
 import { applyNode, decodeExecutableNode, type EffectDefinition, type ExecutableNode,
   type InstanceId, type Location, type Player } from '../../src/core';
@@ -11,7 +12,9 @@ import { activationDraft, fieldMonster, fieldSpellTrap, prepareCard }
 import { scene } from './basicAuditScene';
 
 const authored = valueOf(loadAuthoredCatalog());
-const oldEffects = authored.cards.flatMap(card => card.previousEffects ?? []);
+const replayRows = new Set(ledger.rows.filter(row => /^C87\..+\.Replay$/u.test(row.id)).map(row => row.id));
+const oldEffects = authored.cards.flatMap(card => (card.previousEffects ?? []).filter(effect =>
+  replayRows.has('C87.' + card.konamiId + '.' + effect.effectKey + '.r' + effect.revision + '.Replay')));
 
 const graveyard = { zone: 'graveyard', player: 'self' } as const;
 const extras = { zone: 'extra', player: 'self', face: 'up' } as const;

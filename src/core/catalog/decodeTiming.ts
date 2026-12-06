@@ -1,4 +1,4 @@
-import { array, byPresence, literals, object, optional, uniqueArray, variants }
+import { array, byPresence, literals, object, optional, readBoolean, uniqueArray, variants }
   from '../decoding/decoder';
 import type { Decoder, RecordPath } from '../decoding/decoder';
 import { fail } from '../decoding/messages';
@@ -29,7 +29,9 @@ export const domain = literals('monster', 'pendulum', 'spellTrap', 'procedure', 
 /** 直前の効果の発動元または解決時の処理に関する条件を読む。 */
 export const responseConditions = {
   outsideCounterTrapResponse: {},
-  respondedFieldEffect: { domains: array(domain), source: fieldSource },
+  respondedFieldEffect: { domains: array(domain), source: fieldSource,
+    side: optional(literals('actor', 'other')), includesCardActivation: optional(readBoolean),
+    sourceAtActivation: optional(readBoolean) },
   respondedResolution: { actions: array(variants('kind', {}, {
     move: { from: zone, to: zone, reason: moveReason },
     summon: { from: zone, method: summonMethod }, draw: {},

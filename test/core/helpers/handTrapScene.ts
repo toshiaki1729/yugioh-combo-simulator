@@ -30,7 +30,9 @@ export function scene(clauses: EffectClause[] = [], domain: EffectReference['dom
   attributes: CardAttributes = { kinds: ['monster'], monsterTypes: ['effect'] }) {
   const board = summonStarter().state;
   const definition: EffectDefinition = { ...effect, domain, clauses, conditions: [], usage: [], evidenceIds: [],
-    timing: { phases: ['main1'], opportunity: 'response' } };
+    timing: { phases: ['main1'], opportunity: 'response' },
+    activationContract: { obligation: 'optional', requirement: { kind: 'none' },
+      evidenceIds: ['example'] } };
   const owner = { ...context.catalog.cards.find(row => row.konamiId === effect.konamiId)!, attributes,
     effects: [definition] };
   const catalog = valueOf(decodeCatalog({ cards: [owner, ...traps], evidence: authored.evidence }));

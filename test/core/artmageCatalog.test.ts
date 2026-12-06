@@ -325,11 +325,15 @@ it('resolves Medius after Mesena recruits its only eligible monster at chain lin
   const entry = getEffect(21423, effect.effectKey).clauses[0];
   if (entry.capability !== 'supported' || entry.action.kind !== 'restrict') throw new Error('Expected field restriction');
   const ready = valueOf(resolveEffect(pass(pending), [
-    clause('recruit', 'resolution', summon(beast, zone, 'special')),
+    { ...clause('recruit', 'resolution'), choices: [
+      { kind: 'option', choiceKey: 'recruit-kind', optionKey: 'artmage' }], },
+    clause('recruit-artmage', 'resolution', summon(beast, zone, 'special')),
+    skip('recruit-named'),
     { ...clause(entry.key, 'resolution', { kind: 'applyRestriction', restriction: {
       id: 'beast-limit', definition: entry.action.restriction, player: 'self', startsAt: 'node:resolve-link:mesena',
       source: { instanceId: beast.instanceId, location: zone } } }), effect },
-    clause('protect-fusion', 'resolution'), clause('shuffle-after-recruit', 'resolution', shuffle),
+    clause('protect-fusion', 'resolution'), clause('shuffle-after-recruit-artmage', 'resolution', shuffle),
+    skip('shuffle-after-recruit-named'),
   ], true));
   expect(ready.chain?.links.map(row => row.status)).toEqual(['pending', 'resolved']);
   expect(ready.players.self.remainingDeckCount).toBe(0);
@@ -529,7 +533,8 @@ it('binds response choices, presence and destruction to a Field Spell placed fro
     choices: [{ kind: 'cards', key: 'source', selector, minimum: 1, maximum: 1 }] };
   const extended = valueOf(decodeCatalog({ ...catalog, cards: catalog.cards.map(card => card.konamiId !== ref.konamiId ? card
     : { ...card, effects: card.effects.map(effect => effect.effectKey !== ref.effectKey ? effect : {
-      ...effect, clauses: [choose, negate, check, remove], conditions: [], usage: [], timing: { phases: ['main1'], opportunity: 'linkResponse' } }) }) }));
+      ...effect, activationContract: { obligation: 'optional', requirement: { kind: 'none' },
+        evidenceIds: ['card-21419'] }, clauses: [choose, negate, check, remove], conditions: [], usage: [], timing: { phases: ['main1'], opportunity: 'linkResponse' } }) }) }));
   const selected = selectCard('select', 'activation', 'source', first.cards[0]);
   const response = activateEffect(first, first.cards[1], ref, 'response', [selected]);
   const second = valueOf(applyNode(first, { ...response, usageTransitions: [] }, extended));
@@ -573,7 +578,8 @@ it.each([
       selector: { side: 'actor', zones: ['fieldSpell'], relation: 'effectSource' } } };
   const definitions = valueOf(decodeCatalog({ ...catalog, cards: catalog.cards.map(card => card.konamiId !== sourceId ? card
     : { ...card, effects: card.effects.map(effect => effect.effectKey !== ref.effectKey ? effect : {
-      ...effect, usage: [], conditions, clauses: flip ? [flipClause] : [], timing: { phases: ['main1'], opportunity: 'open' } }) }) }));
+      ...effect, activationContract: { obligation: 'optional', requirement: { kind: 'none' },
+        evidenceIds: [`card-${sourceId}`] }, usage: [], conditions, clauses: flip ? [flipClause] : [], timing: { phases: ['main1'], opportunity: 'open' } }) }) }));
   const first = activateEffect(placed, placed.cards[0], ref, 'field-source', flip ? [
     clause('flip', 'activation', move(placed.cards[0], { ...field, face: 'up' }, 'place', 'rule'))] : []);
   const pending = valueOf(applyNode(placed, { ...first, usageTransitions: [] }, definitions));
@@ -625,7 +631,7 @@ it('binds a Field Spell activation from hand to its placed occurrence through JS
 });
 
 it.each([21465, 21469])('rejects face-down activation of spell %i', konamiId => {
-  const state = startBoard([konamiId, 21419, 21423, 21421, 21422]);
+  const state = startBoard([konamiId, 21419, 21423, 21421, 21422], [21465]);
   const card = state.cards[0], isFieldSpell = konamiId === 21465;
   const ref = reference(konamiId, isFieldSpell ? 'activate-field-spell' : 'place-or-search');
   for (const face of ['down', 'up'] as const) {
@@ -659,7 +665,8 @@ it.each([
   [21469, 'place-or-search', false], [13631, 'negate-monster', false],
   [13631, 'negate-monster', true], [21486, 'recruit-and-protect', true],
 ] as const)('checks Set slot and applicable Set-turn rules for %i/%s', (konamiId, key, response) => {
-  const initial = startBoard([21419, konamiId, 21420, 21465, 21422], [21423]);
+  const initial = startBoard([21419, konamiId, 21420, 21465, 21422],
+    konamiId === 21469 ? [21423, 21465] : [21423]);
   const target = initial.cards[2];
   const opposingZone = { ...monster(target), player: 'opponent', controller: 'opponent' } as const;
   const field = valueOf(applyOperations(initial, [summon(target, opposingZone, 'special')], { ...context, catalog }));
@@ -745,8 +752,9 @@ it('replays a two-node T13 archive pinned to negate-monster-open after the Norma
     evidence: catalog.evidence }));
   const originalData = { ...data, evidence: data.evidence.filter(entry =>
     !['supplement-16516', 'confirm-before-set', 'qa-23996', 'qa-24163', 'qa-20585', 'qa-24162', 'qa-15063',
-      'qa-22086', 'qa-20586', 'qa-24226', 'chain-speed-rule'].includes(entry.id)), cards: data.cards.map(card => {
-    const { previousEffects, isCounterTrap: _subtype, ...current } = card;
+      'qa-22086', 'qa-20586', 'qa-24226', 'chain-speed-rule', 'qa-15748-t91',
+      'p24-mesena-activation', 'mesena-return-destinations'].includes(entry.id)), cards: data.cards.map(card => {
+    const { previousEffects, isCounterTrap: _counterTrap, isFieldSpell: _fieldSpell, ...current } = card;
     const [, pins] = originalPins.find(([id]) => id === card.konamiId)!;
     return { ...current, effects: (pins as string[][]).map(([key, version]) =>
       [...card.effects, ...previousEffects ?? []].find(effect => effect.effectKey === key && effect.revision === version)) };
@@ -985,5 +993,5 @@ it('binds the Burnish search to a face-up Academy and excludes another Burnish',
   expect(resolveEffect(ready, search(ready.cards[1], excluded))).toMatchObject({ ok: false, diagnostic: { code: 'selector-mismatch', clauseKey: 'search' } });
   const placement = getEffect(21469, 'place-or-search').clauses.filter(c => c.key.startsWith('check-absence-'));
   expect(placement.map(c => [c.capability, c.whenOption?.optionKey])).toEqual([
-    ['unsupported', 'place-from-deck'], ['unsupported', 'place-from-graveyard']]);
+    ['supported', 'place-from-deck'], ['supported', 'place-from-graveyard']]);
 });

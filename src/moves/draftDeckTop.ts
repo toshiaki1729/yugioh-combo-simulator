@@ -40,7 +40,7 @@ export function* buildDeckTop(frame: EffectFrame,
 ): Walk<ClauseOutcome['operations']> {
   const results: CardOutcome[] = [];
   const player = action.kind === 'draw' ? readSide(frame.actor, action.recipient) : frame.actor;
-  const face = action.kind === 'banishTop' ? yield* pickFace(frame) : undefined;
+  const face = action.kind === 'banishTop' ? action.face ?? (yield* pickFace(frame)) : undefined;
   const previous = frame.state;
   for (let i = 0; i < action.count; i++) {
     const result = yield* pickDeckResult(frame, action.kind, bound, player);

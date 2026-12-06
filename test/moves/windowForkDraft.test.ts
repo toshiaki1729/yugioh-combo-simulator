@@ -155,7 +155,9 @@ it.each([[99001, 'first-response'], [99002, 'renamed-response']] as const)(
     const cost = clause('cost-' + effectKey, { kind: 'move', selector: {
       zones: ['hand'], side: 'actor', relation: 'effectSource' }, reason: 'discard', cause: 'cost', to: 'graveyard' },
       { evidenceId: catalog.evidence[0].id });
-    const response = definition([cost], { konamiId, effectKey, timing: { phases: ['main1'], opportunity: ['open', 'response'] } });
+    const response = definition([cost], { konamiId, effectKey, timing: { phases: ['main1'], opportunity: ['open', 'response'] },
+      activationContract: { obligation: 'optional', requirement: { kind: 'none' },
+        evidenceIds: [catalog.evidence[0].id] } });
     const card = { ...catalog.cards.find(c => c.konamiId === ash)!, konamiId, name: 'テスト用の誘発',
       effects: [response, definition([], { konamiId, effectKey: 'open-only' })] };
     const baseline = openFixtureBook(fixture, { ...catalog, cards: [...catalog.cards, card] });

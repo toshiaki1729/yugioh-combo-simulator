@@ -1,5 +1,7 @@
 import type { ChoiceDefinition, EffectClause } from '../catalog/definitions';
-import { getProcessReads, type BoardRead } from './activationChoiceDependencies';
+import { getFieldPlacementSide, getPresenceReads, getProcessReads, getSelectorReads,
+  type BoardRead }
+  from './activationChoiceDependencies';
 import { bindMaterialSelector } from '../judgment/checkSelector';
 import type { ProcessContext, ResolvedProcess } from './activationProcessFacts';
 import { combine, type Verdict } from './evaluateConditions';
@@ -40,7 +42,8 @@ export function tryResolutionOptions(context: ProcessContext,
 
 /** 宣言時の盤面で選ぶ札と、取り決めに含まれず盤面を再現できない手順を区別する。 */
 export type ChoiceCheckpoint = { kind: 'select'; selections: { id: string; choice: Selection }[] }
-  | { kind: 'gap'; clause: EffectClause; reads: BoardRead[] }
+  | { kind: 'presence'; clause: EffectClause }
+  | { kind: 'gap'; clause: EffectClause; reads: BoardRead[]; hasUnrecordedOccupant: boolean }
   | { kind: 'missing' | 'inactive' };
 
 function checkOptionGuard(context: ProcessContext, clause: EffectClause,
@@ -98,7 +101,8 @@ function listChoiceDeclarations(rows: readonly EffectClause[], positions: readon
     const declaresGuard = row.choices.some(choice => choice.kind === 'option'
       && guards.has(choice.key));
     const needsClause = (prerequisites.has(row.key) || declaresGuard)
-      && row.capability === 'supported' && row.action.kind === 'choose';
+      && row.capability === 'supported'
+      && (row.action.kind === 'choose' || row.action.kind === 'checkPresence');
     const cards = row.choices.flatMap(choice => 'minimum' in choice
       ? [{ id: JSON.stringify([row.key, choice.key]), choice }] : []);
     const last = Math.max(-1, ...cards.map(({ id }) => uses.get(id) ?? -1));
@@ -117,6 +121,9 @@ function listChoiceDeclarations(rows: readonly EffectClause[], positions: readon
         return { id, choice: { ...choice, selector } };
       });
       const events: ChoiceCheckpoint[] = selections.length ? [{ kind: 'select', selections }] : [];
+      if (needsClause && row.action.kind === 'checkPresence') {
+        events.unshift({ kind: 'presence', clause: row });
+      }
       if (needsClause && row.choices.some(choice => choice.kind === 'declareName')) {
         events.push({ kind: 'missing' });
       }
@@ -131,6 +138,20 @@ function listChoiceDeclarations(rows: readonly EffectClause[], positions: readon
   return { declarations, lastUse };
 }
 
+function getLaterReads(index: number, declarations: ReadonlyMap<number, ChoiceCheckpoint[]>,
+  processes: readonly ResolvedProcess[], positions: readonly number[], simultaneous: boolean) {
+  const reads: BoardRead[] = [...declarations].flatMap(([at, items]) => at > index
+    ? items.flatMap(item => {
+      if (item.kind === 'select') return item.selections.flatMap(({ choice }) =>
+        getSelectorReads(choice.selector));
+      return item.kind === 'presence' ? getPresenceReads(item.clause) : [];
+    }) : []);
+  processes.forEach((step, i) => {
+    if (simultaneous || positions[i] > index) reads.push(...getProcessReads(step));
+  });
+  return reads;
+}
+
 /** 別の節で使う選択を、効果定義上の宣言位置に対応する試算の手順に割り当てる。 */
 export function planResolutionChoices(context: ProcessContext,
   processes: readonly ResolvedProcess[], simultaneous: boolean) {
@@ -139,6 +160,7 @@ export function planResolutionChoices(context: ProcessContext,
   const { declarations, lastUse } = listChoiceDeclarations(rows, positions, processes);
   const schedule = new Map<number, ChoiceCheckpoint[]>();
   const outcomes = new Map<string, 'applied' | 'inactive'>();
+  const unrecordedFieldOccupants = new Set<'actor' | 'other'>();
   const end = Math.max(lastUse, ...positions);
   for (let index = 0; index <= end; index++) {
     const row = rows[index];
@@ -159,17 +181,15 @@ export function planResolutionChoices(context: ProcessContext,
     const changesState = row.capability !== 'supported'
       || !['choose', 'checkPresence', 'payLifePoints'].includes(row.action.kind);
     if (!listed && index < lastUse && status !== 'inactive' && changesState) {
-      const reads: BoardRead[] = [...declarations].flatMap(([at, items]) => at > index
-        ? items.flatMap(item => item.kind === 'select'
-          ? item.selections.map(({ choice }) => choice.selector) : []) : []);
-      processes.forEach((step, i) => {
-        if (simultaneous || positions[i] > index) reads.push(...getProcessReads(step));
-      });
-      events.push({ kind: 'gap', clause: row, reads });
+      const reads = getLaterReads(index, declarations, processes, positions, simultaneous);
+      const side = getFieldPlacementSide(row);
+      events.push({ kind: 'gap', clause: row, reads,
+        hasUnrecordedOccupant: !!side && unrecordedFieldOccupants.has(side) });
+      if (side) unrecordedFieldOccupants.add(side);
     }
     // 後の節に到達する候補は、それまでに並べた選択と操作をすべて通過している。
     const establishesChoice = picks && row.capability === 'supported'
-      && row.action.kind === 'choose';
+      && (row.action.kind === 'choose' || row.action.kind === 'checkPresence');
     if (!status && (listed || establishesChoice)) {
       outcomes.set(row.key, 'applied');
     }

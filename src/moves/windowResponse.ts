@@ -80,9 +80,11 @@ export function* prepareWindowResponse(frame: DraftFrame, request: Request) {
     frame.session = { ...frame.session, catalog: { ...catalog, cards } };
   }
   const recording = startActionRecording(frame.session);
-  const card = recording.stageResponseCard(konamiId, premise ?? {
+  const staged = recording.stageResponseCard(konamiId, premise ?? {
     assumptions: [words.hand(name)], evidenceIds: [],
   });
+  if (!staged.ok) return yield* stopDraft({ ...staged.diagnostic, status: staged.status });
+  const { card } = staged;
   frame.isFixedResponse = true;
   frame.state = recording.state;
   const source = card.instanceId;

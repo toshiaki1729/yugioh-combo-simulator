@@ -10,6 +10,7 @@ import { getHypotheticalHandCard, introduceHandCard } from './applyPremises';
 import type { ChainLink, ResponseWindow } from './chain';
 import { listLegalResponses } from './responseBoard';
 import { responseMessages } from './responseMessages';
+import { checkMainDeckLocation } from '../operations/checkMainDeckLocation';
 
 function createQueryLink(state: GameState, source: LocatedCard, actor: Player,
   effect: EffectReference): ChainLink {
@@ -32,7 +33,6 @@ export function queryResponseEligibility(state: GameState, window: ResponseWindo
   const handCard = getHypotheticalHandCard(recorded, actor,
     { kind: 'known', konamiId: effect.konamiId });
   const source = premise.source ?? handCard;
-  if (!premise.source) introduceHandCard(recorded, handCard);
   const definition = findEffectDefinition(catalog, effect);
   const board = recorded;
   const { konamiId, effectKey, revision, domain, printedLabel } = effect;
@@ -45,6 +45,14 @@ export function queryResponseEligibility(state: GameState, window: ResponseWindo
     respondedLink: responded?.link, respondedActivationChoices: responded?.activationChoices };
   const name = getKnownCardName(catalog, konamiId);
   const card = name ? `「${name}」` : 'このカード';
+  const candidate = premise.source && board.cards.find(row => row.instanceId === source.instanceId);
+  const invalid = premise.source
+    ? candidate && checkMainDeckLocation(board, candidate, catalog, card)
+    : introduceHandCard(board, handCard, catalog, undefined, card);
+  if (invalid) {
+    const { code, reason } = invalid.diagnostic;
+    return { kind: 'cannot', code, reason, facts, missingFacts: [] } as const;
+  }
   const trials = listLegalResponses(board, window, link, definition, catalog);
   const first = trials.next();
   const result = first.done ? first.value : { ok: true as const, clauses: first.value };

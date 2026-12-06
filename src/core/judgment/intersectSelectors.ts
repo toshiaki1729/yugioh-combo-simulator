@@ -49,6 +49,10 @@ export function intersectSelectors(action: Selector, choice: Selector = action):
   const side = action.side === 'either' ? choice.side : action.side;
   if (!zones.length || (choice.side !== 'either' && side !== choice.side)) return null;
   if (action.face && choice.face && action.face !== choice.face) return null;
+  if (action.spellTrapSetZone && choice.spellTrapSetZone
+    && action.spellTrapSetZone !== choice.spellTrapSetZone) return null;
+  if (action.canNormalSummon !== undefined && choice.canNormalSummon !== undefined
+    && action.canNormalSummon !== choice.canNormalSummon) return null;
   const attributes = intersectAttributes(action.attributes, choice.attributes);
   if (attributes === null) return null;
   const cap = Math.min(action.maxLevel ?? Infinity, choice.maxLevel ?? Infinity);
@@ -68,6 +72,14 @@ export function intersectSelectors(action: Selector, choice: Selector = action):
     excludedKonamiIds: konamiIds ? undefined : excluded,
     face: action.face ?? choice.face,
     forEffectNegation: action.forEffectNegation || choice.forEffectNegation || undefined,
+    forPositionChange: action.forPositionChange || choice.forPositionChange || undefined,
+    spellTrapSetZone: action.spellTrapSetZone ?? choice.spellTrapSetZone,
+    canNormalSummon: action.canNormalSummon ?? choice.canNormalSummon,
+    faceUpWhenPublic: action.faceUpWhenPublic || choice.faceUpWhenPublic || undefined,
+    excludeNamesInOwnGraveyard: action.excludeNamesInOwnGraveyard
+      || choice.excludeNamesInOwnGraveyard || undefined,
+    archetypeGroups: action.archetypeGroups === choice.archetypeGroups ? action.archetypeGroups
+      : combineValues(action.archetypeGroups, choice.archetypeGroups),
     forOwnFaceDownMaterial: (action.forOwnFaceDownMaterial && choice.forOwnFaceDownMaterial)
       || undefined,
   };

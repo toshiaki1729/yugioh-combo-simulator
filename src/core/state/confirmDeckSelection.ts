@@ -14,6 +14,7 @@ import { CURRENT_EVALUATOR_VERSION, isEvaluatorAtLeast } from '../history/histor
 import { compareRecordedReferences, describeRecordedIdentity, resolveRecordedReference }
   from './recordedCards';
 import { confirmRecordedSelections } from './recordedSelection';
+import { checkMainDeckLocation } from '../operations/checkMainDeckLocation';
 
 type Confirmation = { ok: true; value: GameState } | OperationFailure;
 
@@ -238,7 +239,12 @@ export function confirmHandSource(state: GameState, source: LocatedCard, catalog
   if (source.location.zone !== 'hand') return { ok: true, value: state };
   const { instanceId, location } = source;
   const result = confirmHiddenSelection(state, [location], [instanceId], catalog, actor, evaluator);
-  if (result.ok && requiresName && getDeckSelectionIdentity(result.value, instanceId, actor,
-    evaluator).kind !== 'known') return failUnknownFact(instanceId, 'konamiIds', []);
-  return result;
+  if (!result.ok) return result;
+  const identity = getDeckSelectionIdentity(result.value, instanceId, actor, evaluator);
+  if (isEvaluatorAtLeast(evaluator, '7')) {
+    const failure = checkMainDeckLocation(result.value, { ...source, identity }, catalog);
+    if (failure) return failure;
+  }
+  return requiresName && identity.kind !== 'known'
+    ? failUnknownFact(instanceId, 'konamiIds', []) : result;
 }

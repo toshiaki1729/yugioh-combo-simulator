@@ -32,15 +32,15 @@ describe('operation operands', () => {
     expect(commitPhase(route, record).state.cards).toEqual(result.preview.state.cards);
   });
 
-  it('records a face-down Special Summon and keeps the forced defense position out of choices', () => {
-    const route = pending([clause('summon', { kind: 'summon', method: 'special', selector: deck })]);
+  it('records an explicitly face-down Special Summon in Defense Position', () => {
+    const route = pending([clause('summon', { kind: 'summon', method: 'special',
+      selector: deck, destinationFace: 'down' })]);
     const target = route.opening.remaining.main[0].instanceId;
     const result = drive(route,resolving(),q => {
       if (q.kind === 'operand') return select(target);
       if (q.kind === 'slot') return select(q.candidates.find(c => c.slot?.zone === 'monster' && c.slot.slot === 4)!.id);
-      if (q.kind === 'position') return select('down');
     });
-    expect(result.questions.map(q => q.kind)).toEqual(['clauseStatus','operand','slot','position']);
+    expect(result.questions.map(q => q.kind)).toEqual(['clauseStatus','operand','slot']);
     expect(result.preview.operations[0]).toMatchObject({kind:'summon',card:{instanceId:target},
       to:{face:'down',position:'defense',zone:'monster',slot:4}});
     const record = effectResult(result.result);

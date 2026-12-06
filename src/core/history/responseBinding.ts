@@ -8,7 +8,8 @@ import type { ChainLink } from './chain';
 import type { ClauseOutcome } from './history';
 import { activationContractMessages, failNode } from './historyMessages';
 import { CURRENT_EVALUATOR_VERSION, isEvaluatorAtLeast } from './history';
-import { evaluateConditions } from './evaluateConditions';
+import { evaluateConditions, type Verdict } from './evaluateConditions';
+import { findEffectDefinition } from '../operations/effectPlacement';
 import { getKnownCardName } from '../state/cardProperties';
 
 interface TimingContext {
@@ -98,9 +99,11 @@ export function getActivationSource(state: GameState, link?: ChainLink) {
 /** 直前の効果を発動した時点の所在と、応答の機会まで残った登場を照合する。 */
 export function matchesResponseFieldSource(state: GameState,
   requirement: NonNullable<EffectDefinition['timing']['responseFieldSource']>, link: ChainLink,
-  evaluator: string) {
+  evaluator: string, useActivationLocation = false) {
   const source = link?.source;
-  if (!source || !findCurrentOccurrence(state, source, evaluator)) return false;
+  if (!source || (!useActivationLocation && !findCurrentOccurrence(state, source, evaluator))) {
+    return false;
+  }
   const origin = source.location;
   const alternatives = 'anyOf' in requirement ? requirement.anyOf : [requirement];
   return isField(origin) && alternatives.some(({ zones, face }) =>
@@ -135,23 +138,33 @@ export function checkActivationTiming(state: GameState, definition: EffectDefini
   }
 }
 
-/** 前提の成否は、その節に入った時点の盤面で確かめる。無効のリンクは解決側で扱う。 */
-export function matchesPresence(state: GameState, clause: ClauseOutcome, entry?: EffectClause,
-  link?: ChainLink, respondedLink?: ChainLink, nodeId?: NodeId,
-  evaluator = CURRENT_EVALUATOR_VERSION) {
-  if (entry?.capability !== 'supported' || entry.action.kind !== 'checkPresence'
-    || clause.status === 'skipped') return true;
+/** 前提を、節の実行時と発動の試算で同じように確かめる。 */
+export function readPresence(state: GameState, entry?: EffectClause, link?: ChainLink,
+  respondedLink?: ChainLink, nodeId?: NodeId, evaluator = CURRENT_EVALUATOR_VERSION,
+  catalog?: Catalog, declaredName?: number): Verdict {
+  if (entry?.capability !== 'supported' || entry.action.kind !== 'checkPresence') {
+    return { kind: 'satisfied' };
+  }
   const action = entry.action;
+  if (action.subject === 'condition') {
+    const effect = link && catalog && findEffectDefinition(catalog, link.effect);
+    if (!effect || !link || !catalog || !isEvaluatorAtLeast(evaluator, '7')) {
+      return { kind: 'undecidable', cause: 'unsupported' };
+    }
+    return evaluateConditions(state, catalog, effect, link.actor, link.source, evaluator,
+      { declaredName, triggerSource: getActivationSource(state, respondedLink) ?? null },
+      [action.condition]);
+  }
   let present = !!respondedLink;
   if (action.subject === 'triggerSource') {
     const source = getActivationSource(state, respondedLink);
-    if (!source || !isField(source.location)) return false;
+    if (!source || !isField(source.location)) return { kind: 'disproved' };
     const pending = findPendingDisposal(state, source, evaluator);
     present = !!findCurrentOccurrence(state, source, evaluator) && (!pending
       || (pending.disposalNode === nodeId && pending.link.id === respondedLink?.id));
   } else if (action.subject === 'faceUpSourceInZone') {
     const source = getActivationSource(state, link);
-    if (!source || !isField(source.location)) return false;
+    if (!source || !isField(source.location)) return { kind: 'disproved' };
     const origin = source.location;
     const current = findCurrentOccurrence(state, source, evaluator);
     const field = action.requiredField;
@@ -161,6 +174,23 @@ export function matchesPresence(state: GameState, clause: ClauseOutcome, entry?:
       && (!field?.requiresSameController || current.controller === origin.controller)
       && (!field?.requiresSameSlot || sharesSlot(current, origin));
   }
-  return present ? clause.status === 'applied'
+  return { kind: present ? 'satisfied' : 'disproved' };
+}
+
+/** 前提の成否は、その節に入った時点の盤面で確かめる。無効のリンクは解決側で扱う。 */
+export function matchesPresence(state: GameState, clause: ClauseOutcome, entry?: EffectClause,
+  link?: ChainLink, respondedLink?: ChainLink, nodeId?: NodeId,
+  evaluator = CURRENT_EVALUATOR_VERSION, catalog?: Catalog, declaredName?: number) {
+  if (entry?.capability !== 'supported' || entry.action.kind !== 'checkPresence'
+    || clause.status === 'skipped') return true;
+  const subject = entry.action.subject;
+  if (subject === 'triggerSource' || subject === 'faceUpSourceInZone') {
+    const source = getActivationSource(state, subject === 'triggerSource' ? respondedLink : link);
+    if (!source || !isField(source.location)) return false;
+  }
+  const fact = readPresence(state, entry, link, respondedLink, nodeId, evaluator, catalog,
+    declaredName);
+  if (fact.kind === 'undecidable') return false;
+  return fact.kind === 'satisfied' ? clause.status === 'applied'
     : clause.status === 'failed' && clause.choices.length === 0;
 }

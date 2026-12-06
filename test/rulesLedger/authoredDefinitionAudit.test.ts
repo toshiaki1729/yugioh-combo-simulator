@@ -60,7 +60,7 @@ for (const [pin, related] of byEffect) {
 
 it('keeps one audited owner and one ruling per activated revision', () => {
   const rowsById = new Set(ledger.rows.map(row => row.id));
-  const findings = ledger.findings.filter(finding => finding.status === 'open');
+  const findings = ledger.findings;
   const counts = { effect: 0, clause: 0, condition: 0, ruling: 0 };
   let unsupportedClauses = 0, unsupportedConditions = 0, topLevelConditions = 0;
   for (const row of rows) {

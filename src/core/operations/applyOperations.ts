@@ -116,7 +116,7 @@ function reduceOperation(state: GameState, operation: RecordedOperation, catalog
       ?? observeOrdinarySet(state, operation, catalog, actor ?? state.turnPlayer, evaluator,
         context?.phase);
     case 'summon': return applySummon(state, operation, catalog, evaluator, link, actor,
-      context?.vacating);
+      context?.vacating, context?.phase);
     case 'attach':
       return applyAttach(state, operation, catalog, actor ?? state.turnPlayer, evaluator);
     case 'detach':

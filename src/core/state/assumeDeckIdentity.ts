@@ -7,6 +7,7 @@ import type { InstanceId } from '../identifiers';
 import type { BranchPremise } from '../route/route';
 import { routeMessages } from '../route/routeMessages';
 import { extraDeckTypes, matchCardAttributes, readCardProperties } from './cardProperties';
+import { checkMainDeckLocation } from '../operations/checkMainDeckLocation';
 import type { GameState } from './gameState';
 import { getCandidates } from './instanceAssignments';
 import { getLayouts, restrictOriginalToSlots } from './identityLayouts';
@@ -47,13 +48,14 @@ export function listDeckIdentityCandidates(state: GameState, konamiId: number, c
   evaluator = CURRENT_EVALUATOR_VERSION) {
   const deck = state.players.self.registeredDeck;
   const identity = { kind: 'known', konamiId } as const;
+  const current = isEvaluatorAtLeast(evaluator, '7');
+  const wasExtraDeckMonster = !current
+    && readCardProperties(identity, catalog).hasType(...extraDeckTypes);
   if (deck?.registration !== 'partial' || deck.entries.main.some(entry => 'konamiId' in entry
     && entry.konamiId === konamiId && entry.certainty === 'exact')
     || hasReachedCopyLimit(state, konamiId, catalog, evaluator)
-    || !catalog.cards.some(card => card.konamiId === konamiId)
-    || readCardProperties(identity, catalog).hasType(...extraDeckTypes)) return [];
+    || !catalog.cards.some(card => card.konamiId === konamiId) || wasExtraDeckMonster) return [];
   const possible = new Set<InstanceId>();
-  const current = isEvaluatorAtLeast(evaluator, '7');
   const deckSlots = state.cards.flatMap((card, index) =>
     card.location.zone === 'deck' && card.location.player === 'self'
       && !state.reserved.includes(card.instanceId) ? [index] : []);
@@ -67,9 +69,11 @@ export function listDeckIdentityCandidates(state: GameState, konamiId: number, c
   }
   return (state.identitySources ?? state.cards).flatMap(source => {
     const { instanceId, owner } = source;
+    const location = { zone: 'deck', player: 'self' } as const;
     return owner === 'self' && possible.has(instanceId) && !state.reserved.includes(instanceId)
       && source.identity.kind === 'anonymous'
       && matchCardAttributes(identity, source.identity.attributes, catalog) === true
+      && (!current || !checkMainDeckLocation(state, { instanceId, identity, location }, catalog))
       ? [instanceId] : [];
   });
 }

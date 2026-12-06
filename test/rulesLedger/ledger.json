@@ -5224,7 +5224,8 @@
         {
           "file": "test/rulesLedger/activationContract.test.ts",
           "title": "[P21.UnreadRequirement] distinguishes evidence-backed absence of a requirement from an unread passage"
-        }
+        },
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[P21.UnreadRequirement] [C86.21419.on-summon.r3.activation] [C86.21419.return-and-revive.r1.activation] [C86.21423.fusion-summon.r2.activation] [C86.21423.search-spell-trap.r2.activation] [C86.21443.change-position.r1.activation] [C86.21443.recruit-medius.r2.activation] [C86.21465.declare-and-search.r3.activation] [C86.21469.place-or-search.r3.activation] [C86.21421.summon-and-set.r4.activation] [C86.21421.destroy-spell-trap.r1.activation] [C86.21422.summon-and-recover.r1.activation] [C86.21422.summon-and-return.r1.activation] [C86.21420.summon-and-draw.r1.activation] [C86.21420.weaken-monsters.r1.activation] [C86.22520.destroy-and-summon-nerva.r1.activation] [C86.22520.recruit-from-deck-or-extra.r2.activation] [C86.22138.set-spell-trap.r3.activation] [C86.22138.opponent-turn-fusion.r1.activation] [C86.12950.quick-response.r4.activation] [C86.13631.negate-monster.r4.activation] [C86.11708.quick-response.r4.activation] [C86.12749.on-normal-summon.r1.activation] [C86.12749.granted-summon.r2.activation] [C86.12786.search-beast-warrior.r1.activation] requires a contract for commit, composer and the response query on evaluator 7"}
       ]
     },
     {
@@ -5766,8 +5767,9 @@
       "tests": [
         {
           "file": "test/rulesLedger/mesenaActivationContract.test.ts",
-          "title": "[P24.Mesena] refuses the frozen empty-field activation under evaluator 7 and detects removal of its requirement"
-        }
+          "title": "[P24.Mesena] [C84.Filter.ActivationApplicability] [C86.21486.return-and-destroy.r1] [C86.21486.return-and-destroy.r1.activation] [C86.21486.return-and-destroy.r1.clause:banish] refuses the frozen empty-field activation under evaluator 7 and detects removal of its requirement"
+        },
+        {"file":"test/rulesLedger/mesenaActivationContract.test.ts","title":"[C86.21486.return-and-destroy.r1.activation] [P24.Mesena] [C84.Filter.ActivationApplicability] [C86.21486.return-and-destroy.r1] [C86.21486.return-and-destroy.r1.clause:banish] checks the opposing field with an Extra Deck target on both paths"}
       ]
     },
     {
@@ -109397,7 +109399,13 @@
         "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
       ],
       "expected": "メセナ ② は、相手フィールドにカードが存在しない場合は発動できません。",
-      "tests": []
+      "tests": [
+        {"file":"test/rulesLedger/mesenaActivationContract.test.ts","title":"[C86.21486.return-and-destroy.r1.activation] [P24.Mesena] [C84.Filter.ActivationApplicability] [C86.21486.return-and-destroy.r1] [C86.21486.return-and-destroy.r1.clause:banish] checks the opposing field with an Extra Deck target on both paths"},
+        {
+          "file": "test/rulesLedger/mesenaActivationContract.test.ts",
+          "title": "[P24.Mesena] [C84.Filter.ActivationApplicability] [C86.21486.return-and-destroy.r1] [C86.21486.return-and-destroy.r1.activation] [C86.21486.return-and-destroy.r1.clause:banish] refuses the frozen empty-field activation under evaluator 7 and detects removal of its requirement"
+        }
+      ]
     },
     {
       "id": "C84.Filter.ActivationWindow",
@@ -111926,7 +111934,9 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21419/on-summon@3/definition","src/catalog/loadAuthoredCatalog.ts#loadAuthoredCatalog","src/core/operations/effectPlacement.ts#findEffectDefinition","src/core/history/bindClauses.ts#checkTiming","src/core/history/usageRules.ts#applyUsageRules","src/moves/effectCandidates.ts#listDraftEffects","src/core/archive/rejudgeBranch.ts#rejudgeBranch"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21419","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21419&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24162&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17200&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21419.on-summon.r3.activation] [C86.21419.on-summon.r3] requires a Deck monster for one of the two resolution choices"}
+      ],
       "expected": "自身の召喚または特殊召喚の成功後にモンスターゾーンで発動する「場合」の任意誘発。 デッキに手札に加えられる「獄神」モンスターがいるか、特殊召喚可能な同群のモンスターと合法な行き先があること。発動時に二択を宣言しない。 対象を取らない。解決でデッキから１体を選び、手札に加えるか特殊召喚する。加える場合は確認し、デッキをシャッフルする。",
       "definitionItem": {"konamiId":21419,"effectKey":"on-summon","revision":"3","section":"effect","item":"definition"},
       "closingOwner": "T91",
@@ -111950,7 +111960,10 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21419/on-summon@3/activation","src/core/history/activationConditions.ts#judgeActivationConditions","src/moves/effectCandidates.ts#listDraftEffects","src/moves/moveDraft.ts#commitMoveDraft","src/core/history/responseBoard.ts#listLegalResponses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21419","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21419&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24162&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21419.on-summon.r3.activation] [C86.21419.on-summon.r3] requires a Deck monster for one of the two resolution choices"},
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[P21.UnreadRequirement] [C86.21419.on-summon.r3.activation] [C86.21419.return-and-revive.r1.activation] [C86.21423.fusion-summon.r2.activation] [C86.21423.search-spell-trap.r2.activation] [C86.21443.change-position.r1.activation] [C86.21443.recruit-medius.r2.activation] [C86.21465.declare-and-search.r3.activation] [C86.21469.place-or-search.r3.activation] [C86.21421.summon-and-set.r4.activation] [C86.21421.destroy-spell-trap.r1.activation] [C86.21422.summon-and-recover.r1.activation] [C86.21422.summon-and-return.r1.activation] [C86.21420.summon-and-draw.r1.activation] [C86.21420.weaken-monsters.r1.activation] [C86.22520.destroy-and-summon-nerva.r1.activation] [C86.22520.recruit-from-deck-or-extra.r2.activation] [C86.22138.set-spell-trap.r3.activation] [C86.22138.opponent-turn-fusion.r1.activation] [C86.12950.quick-response.r4.activation] [C86.13631.negate-monster.r4.activation] [C86.11708.quick-response.r4.activation] [C86.12749.on-normal-summon.r1.activation] [C86.12749.granted-summon.r2.activation] [C86.12786.search-beast-warrior.r1.activation] requires a contract for commit, composer and the response query on evaluator 7"}
+      ],
       "expected": "デッキに手札に加えられる「獄神」モンスターがいるか、特殊召喚可能な同群のモンスターと合法な行き先があること。発動時に二択を宣言しない。 自身の召喚または特殊召喚の成功後にモンスターゾーンで発動する「場合」の任意誘発。",
       "definitionItem": {"konamiId":21419,"effectKey":"on-summon","revision":"3","section":"ruling","item":"activation"},
       "closingOwner": "T91",
@@ -112107,7 +112120,9 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21419/return-and-revive@1/definition","src/catalog/loadAuthoredCatalog.ts#loadAuthoredCatalog","src/core/operations/effectPlacement.ts#findEffectDefinition","src/core/history/bindClauses.ts#checkTiming","src/core/history/usageRules.ts#applyUsageRules","src/moves/effectCandidates.ts#listDraftEffects","src/core/archive/rejudgeBranch.ts#rejudgeBranch"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21419","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21419&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17200&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21419.return-and-revive.r1.activation] [C86.21419.return-and-revive.r1] checks a returnable monster before reviving"}
+      ],
       "expected": "墓地の起動効果。 手札または自分のモンスターゾーン（表側）から実際にデッキ・EXデッキへ戻せるモンスター１体と、戻した後の自身の適法な特殊召喚。 解決で１体を選ぶ。手札のカードは相手に確認させる。戻しと蘇生は同時扱い。処理でトークンを選ぶと消滅し、蘇生しない。蘇生した個体に離場除外を適用し、表側でモンスターゾーンに存在しなくなれば解除する。",
       "definitionItem": {"konamiId":21419,"effectKey":"return-and-revive","revision":"1","section":"effect","item":"definition"},
       "closingOwner": "T107",
@@ -112132,7 +112147,10 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21419/return-and-revive@1/activation","src/core/history/activationConditions.ts#judgeActivationConditions","src/moves/effectCandidates.ts#listDraftEffects","src/moves/moveDraft.ts#commitMoveDraft","src/core/history/responseBoard.ts#listLegalResponses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21419","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21419&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21419.return-and-revive.r1.activation] [C86.21419.return-and-revive.r1] checks a returnable monster before reviving"},
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[P21.UnreadRequirement] [C86.21419.on-summon.r3.activation] [C86.21419.return-and-revive.r1.activation] [C86.21423.fusion-summon.r2.activation] [C86.21423.search-spell-trap.r2.activation] [C86.21443.change-position.r1.activation] [C86.21443.recruit-medius.r2.activation] [C86.21465.declare-and-search.r3.activation] [C86.21469.place-or-search.r3.activation] [C86.21421.summon-and-set.r4.activation] [C86.21421.destroy-spell-trap.r1.activation] [C86.21422.summon-and-recover.r1.activation] [C86.21422.summon-and-return.r1.activation] [C86.21420.summon-and-draw.r1.activation] [C86.21420.weaken-monsters.r1.activation] [C86.22520.destroy-and-summon-nerva.r1.activation] [C86.22520.recruit-from-deck-or-extra.r2.activation] [C86.22138.set-spell-trap.r3.activation] [C86.22138.opponent-turn-fusion.r1.activation] [C86.12950.quick-response.r4.activation] [C86.13631.negate-monster.r4.activation] [C86.11708.quick-response.r4.activation] [C86.12749.on-normal-summon.r1.activation] [C86.12749.granted-summon.r2.activation] [C86.12786.search-beast-warrior.r1.activation] requires a contract for commit, composer and the response query on evaluator 7"}
+      ],
       "expected": "手札または自分のモンスターゾーン（表側）から実際にデッキ・EXデッキへ戻せるモンスター１体と、戻した後の自身の適法な特殊召喚。 墓地の起動効果。",
       "definitionItem": {"konamiId":21419,"effectKey":"return-and-revive","revision":"1","section":"ruling","item":"activation"},
       "closingOwner": "T91",
@@ -112337,7 +112355,10 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21423/fusion-summon@2/activation","src/core/history/activationConditions.ts#judgeActivationConditions","src/moves/effectCandidates.ts#listDraftEffects","src/moves/moveDraft.ts#commitMoveDraft","src/core/history/responseBoard.ts#listLegalResponses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21423","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21423&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21423.fusion-summon.r2.activation] keeps unverified Fusion material applicability visible"},
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[P21.UnreadRequirement] [C86.21419.on-summon.r3.activation] [C86.21419.return-and-revive.r1.activation] [C86.21423.fusion-summon.r2.activation] [C86.21423.search-spell-trap.r2.activation] [C86.21443.change-position.r1.activation] [C86.21443.recruit-medius.r2.activation] [C86.21465.declare-and-search.r3.activation] [C86.21469.place-or-search.r3.activation] [C86.21421.summon-and-set.r4.activation] [C86.21421.destroy-spell-trap.r1.activation] [C86.21422.summon-and-recover.r1.activation] [C86.21422.summon-and-return.r1.activation] [C86.21420.summon-and-draw.r1.activation] [C86.21420.weaken-monsters.r1.activation] [C86.22520.destroy-and-summon-nerva.r1.activation] [C86.22520.recruit-from-deck-or-extra.r2.activation] [C86.22138.set-spell-trap.r3.activation] [C86.22138.opponent-turn-fusion.r1.activation] [C86.12950.quick-response.r4.activation] [C86.13631.negate-monster.r4.activation] [C86.11708.quick-response.r4.activation] [C86.12749.on-normal-summon.r1.activation] [C86.12749.granted-summon.r2.activation] [C86.12786.search-beast-warrior.r1.activation] requires a contract for commit, composer and the response query on evaluator 7"}
+      ],
       "expected": "表側の発動元を含め、手札・フィールドに足りる適格な素材があり、『アルトメギア』融合モンスターまたは『創獄神ネルヴァ』１体を適法に融合召喚できる組があること。 両者のメインフェイズにモンスターゾーンで発動できる誘発即時効果。直接チェーン限定ではない。",
       "definitionItem": {"konamiId":21423,"effectKey":"fusion-summon","revision":"2","section":"ruling","item":"activation"},
       "closingOwner": "T91",
@@ -112440,7 +112461,9 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21423/search-spell-trap@2/definition","src/catalog/loadAuthoredCatalog.ts#loadAuthoredCatalog","src/core/operations/effectPlacement.ts#findEffectDefinition","src/core/history/bindClauses.ts#checkTiming","src/core/history/usageRules.ts#applyUsageRules","src/moves/effectCandidates.ts#listDraftEffects","src/core/archive/rejudgeBranch.ts#rejudgeBranch"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21423","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21423&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17200&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21423.search-spell-trap.r2.activation] [C86.21423.search-spell-trap.r2] excludes the Deck copy whose name is in the Graveyard"}
+      ],
       "expected": "自身が手札または場から墓地へ送られた場合の墓地誘発。デッキや素材からの墓地送りとは区別する。 デッキに、墓地に同名がない『アルトメギア』魔法・罠が少なくとも１枚必要。 対象を取らず、解決時の墓地とデッキを照合して１枚を加える。確認とシャッフルを行う。",
       "definitionItem": {"konamiId":21423,"effectKey":"search-spell-trap","revision":"2","section":"effect","item":"definition"},
       "closingOwner": "T102",
@@ -112464,7 +112487,10 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21423/search-spell-trap@2/activation","src/core/history/activationConditions.ts#judgeActivationConditions","src/moves/effectCandidates.ts#listDraftEffects","src/moves/moveDraft.ts#commitMoveDraft","src/core/history/responseBoard.ts#listLegalResponses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21423","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21423&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21423.search-spell-trap.r2.activation] [C86.21423.search-spell-trap.r2] excludes the Deck copy whose name is in the Graveyard"},
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[P21.UnreadRequirement] [C86.21419.on-summon.r3.activation] [C86.21419.return-and-revive.r1.activation] [C86.21423.fusion-summon.r2.activation] [C86.21423.search-spell-trap.r2.activation] [C86.21443.change-position.r1.activation] [C86.21443.recruit-medius.r2.activation] [C86.21465.declare-and-search.r3.activation] [C86.21469.place-or-search.r3.activation] [C86.21421.summon-and-set.r4.activation] [C86.21421.destroy-spell-trap.r1.activation] [C86.21422.summon-and-recover.r1.activation] [C86.21422.summon-and-return.r1.activation] [C86.21420.summon-and-draw.r1.activation] [C86.21420.weaken-monsters.r1.activation] [C86.22520.destroy-and-summon-nerva.r1.activation] [C86.22520.recruit-from-deck-or-extra.r2.activation] [C86.22138.set-spell-trap.r3.activation] [C86.22138.opponent-turn-fusion.r1.activation] [C86.12950.quick-response.r4.activation] [C86.13631.negate-monster.r4.activation] [C86.11708.quick-response.r4.activation] [C86.12749.on-normal-summon.r1.activation] [C86.12749.granted-summon.r2.activation] [C86.12786.search-beast-warrior.r1.activation] requires a contract for commit, composer and the response query on evaluator 7"}
+      ],
       "expected": "デッキに、墓地に同名がない『アルトメギア』魔法・罠が少なくとも１枚必要。 自身が手札または場から墓地へ送られた場合の墓地誘発。デッキや素材からの墓地送りとは区別する。",
       "definitionItem": {"konamiId":21423,"effectKey":"search-spell-trap","revision":"2","section":"ruling","item":"activation"},
       "closingOwner": "T91",
@@ -112625,7 +112651,9 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21443/change-position@1/definition","src/catalog/loadAuthoredCatalog.ts#loadAuthoredCatalog","src/core/operations/effectPlacement.ts#findEffectDefinition","src/core/history/bindClauses.ts#checkTiming","src/core/history/usageRules.ts#applyUsageRules","src/moves/effectCandidates.ts#listDraftEffects","src/core/archive/rejudgeBranch.ts#rejudgeBranch"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21443","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21443&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20753&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17200&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21443.change-position.r1.activation] [C86.21443.change-position.r1] [C86.21443.change-position.r1.clause:target] distinguishes a valid monster from a Link target"}
+      ],
       "expected": "モンスターゾーンの起動効果。 表示形式を変更できるフィールドのモンスター１体を選べること。表示形式を持たないリンクモンスターを対象にできない。 発動時に両者どちらかのモンスター１体を対象に取り、解決でその個体の表示形式を変更する。",
       "definitionItem": {"konamiId":21443,"effectKey":"change-position","revision":"1","section":"effect","item":"definition"},
       "closingOwner": "T91",
@@ -112649,7 +112677,10 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21443/change-position@1/activation","src/core/history/activationConditions.ts#judgeActivationConditions","src/moves/effectCandidates.ts#listDraftEffects","src/moves/moveDraft.ts#commitMoveDraft","src/core/history/responseBoard.ts#listLegalResponses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21443","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21443&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20753&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21443.change-position.r1.activation] [C86.21443.change-position.r1] [C86.21443.change-position.r1.clause:target] distinguishes a valid monster from a Link target"},
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[P21.UnreadRequirement] [C86.21419.on-summon.r3.activation] [C86.21419.return-and-revive.r1.activation] [C86.21423.fusion-summon.r2.activation] [C86.21423.search-spell-trap.r2.activation] [C86.21443.change-position.r1.activation] [C86.21443.recruit-medius.r2.activation] [C86.21465.declare-and-search.r3.activation] [C86.21469.place-or-search.r3.activation] [C86.21421.summon-and-set.r4.activation] [C86.21421.destroy-spell-trap.r1.activation] [C86.21422.summon-and-recover.r1.activation] [C86.21422.summon-and-return.r1.activation] [C86.21420.summon-and-draw.r1.activation] [C86.21420.weaken-monsters.r1.activation] [C86.22520.destroy-and-summon-nerva.r1.activation] [C86.22520.recruit-from-deck-or-extra.r2.activation] [C86.22138.set-spell-trap.r3.activation] [C86.22138.opponent-turn-fusion.r1.activation] [C86.12950.quick-response.r4.activation] [C86.13631.negate-monster.r4.activation] [C86.11708.quick-response.r4.activation] [C86.12749.on-normal-summon.r1.activation] [C86.12749.granted-summon.r2.activation] [C86.12786.search-beast-warrior.r1.activation] requires a contract for commit, composer and the response query on evaluator 7"}
+      ],
       "expected": "表示形式を変更できるフィールドのモンスター１体を選べること。表示形式を持たないリンクモンスターを対象にできない。 モンスターゾーンの起動効果。",
       "definitionItem": {"konamiId":21443,"effectKey":"change-position","revision":"1","section":"ruling","item":"activation"},
       "closingOwner": "T91",
@@ -112694,7 +112725,9 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21443/change-position@1/target","src/core/history/bindClauses.ts#bindOutcome","src/core/history/applyClauses.ts#applyClauses","src/moves/clauseDraft.ts#walkClauses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21443","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21443&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20753&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21443.change-position.r1.activation] [C86.21443.change-position.r1] [C86.21443.change-position.r1.clause:target] distinguishes a valid monster from a Link target"}
+      ],
       "expected": "発動時に両者いずれかのフィールドの変更可能なモンスターを１体対象に取ります。リンクモンスターを対象にできません。",
       "definitionItem": {"konamiId":21443,"effectKey":"change-position","revision":"1","section":"clause","item":"target"},
       "closingOwner": "T91",
@@ -112723,7 +112756,9 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21443/negate-and-destroy@1/definition","src/catalog/loadAuthoredCatalog.ts#loadAuthoredCatalog","src/core/operations/effectPlacement.ts#findEffectDefinition","src/core/history/bindClauses.ts#checkTiming","src/core/history/usageRules.ts#applyUsageRules","src/moves/effectCandidates.ts#listDraftEffects","src/core/archive/rejudgeBranch.ts#rejudgeBranch"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21443","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21443&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17200&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21443.negate-and-destroy.r1.clause:negate] [C86.21443.negate-and-destroy.r1] [C86.21443.negate-and-destroy.r1.activation] negates the immediately preceding opposing field link"}
+      ],
       "expected": "相手がフィールドで魔法・罠・モンスターの効果を発動した時に直接チェーンする。ダメージステップでも可。 発動時に自分の表側モンスターの種族が３種類以上で、直前に相手がフィールドで発動した効果の発動を無効にできること。 対象を取らない。直前の発動を無効にし、発動したカードを破壊する。",
       "definitionItem": {"konamiId":21443,"effectKey":"negate-and-destroy","revision":"1","section":"effect","item":"definition"},
       "closingOwner": "T102",
@@ -112747,7 +112782,9 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21443/negate-and-destroy@1/activation","src/core/history/activationConditions.ts#judgeActivationConditions","src/moves/effectCandidates.ts#listDraftEffects","src/moves/moveDraft.ts#commitMoveDraft","src/core/history/responseBoard.ts#listLegalResponses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21443","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21443&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21443.negate-and-destroy.r1.clause:negate] [C86.21443.negate-and-destroy.r1] [C86.21443.negate-and-destroy.r1.activation] negates the immediately preceding opposing field link"}
+      ],
       "expected": "発動時に自分の表側モンスターの種族が３種類以上で、直前に相手がフィールドで発動した効果の発動を無効にできること。 相手がフィールドで魔法・罠・モンスターの効果を発動した時に直接チェーンする。ダメージステップでも可。",
       "definitionItem": {"konamiId":21443,"effectKey":"negate-and-destroy","revision":"1","section":"ruling","item":"activation"},
       "closingOwner": "T91",
@@ -112810,7 +112847,9 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21443/negate-and-destroy@1/negate","src/core/history/bindClauses.ts#bindOutcome","src/core/history/applyClauses.ts#applyClauses","src/moves/clauseDraft.ts#walkClauses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21443","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21443&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21443.negate-and-destroy.r1.clause:negate] [C86.21443.negate-and-destroy.r1] [C86.21443.negate-and-destroy.r1.activation] negates the immediately preceding opposing field link"}
+      ],
       "expected": "ディアクトロス②は直接チェーンした直前の相手の発動を無効にします。先行する別リンクへ無効先を移せません。",
       "definitionItem": {"konamiId":21443,"effectKey":"negate-and-destroy","revision":"1","section":"clause","item":"negate"},
       "closingOwner": "T102",
@@ -112839,7 +112878,14 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21443/recruit-medius@2/definition","src/catalog/loadAuthoredCatalog.ts#loadAuthoredCatalog","src/core/operations/effectPlacement.ts#findEffectDefinition","src/core/history/bindClauses.ts#checkTiming","src/core/history/usageRules.ts#applyUsageRules","src/moves/effectCandidates.ts#listDraftEffects","src/core/archive/rejudgeBranch.ts#rejudgeBranch"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21443","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21443&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17200&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21443.recruit-medius.r2.activation] [C86.21443.recruit-medius.r2] [C86.21443.recruit-medius.r2.clause:recruit-from-other] counts a face-up banished copy while the matching face-down copy is unavailable"},
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21443.recruit-medius.r2.activation] [C86.21443.recruit-medius.r2] recruits from the hand and refuses a Graveyard-only pool"},
+        {
+          "file": "test/rulesLedger/authoredActivationContracts.test.ts",
+          "title": "[C86.21443.recruit-medius.r2] [C86.21443.recruit-medius.r2.clause:recruit-from-other] resolves the Torrential Tribute trigger with a hand copy and only recruits a face-up banished copy"
+        }
+      ],
       "expected": "融合召喚された自身が破壊された場合の、最初の移動先（墓地または表側除外）での誘発。ダメージステップでも可。 手札・デッキ・表側除外のいずれかに特殊召喚できる『無垢なる者 メディウス』１体と行き先があること。 対象を取らず解決時に出所と個体を選ぶ。デッキから出した場合はシャッフルする。",
       "definitionItem": {"konamiId":21443,"effectKey":"recruit-medius","revision":"2","section":"effect","item":"definition"},
       "closingOwner": "T102",
@@ -112863,7 +112909,11 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21443/recruit-medius@2/activation","src/core/history/activationConditions.ts#judgeActivationConditions","src/moves/effectCandidates.ts#listDraftEffects","src/moves/moveDraft.ts#commitMoveDraft","src/core/history/responseBoard.ts#listLegalResponses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21443","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21443&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21443.recruit-medius.r2.activation] [C86.21443.recruit-medius.r2] [C86.21443.recruit-medius.r2.clause:recruit-from-other] counts a face-up banished copy while the matching face-down copy is unavailable"},
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21443.recruit-medius.r2.activation] [C86.21443.recruit-medius.r2] recruits from the hand and refuses a Graveyard-only pool"},
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[P21.UnreadRequirement] [C86.21419.on-summon.r3.activation] [C86.21419.return-and-revive.r1.activation] [C86.21423.fusion-summon.r2.activation] [C86.21423.search-spell-trap.r2.activation] [C86.21443.change-position.r1.activation] [C86.21443.recruit-medius.r2.activation] [C86.21465.declare-and-search.r3.activation] [C86.21469.place-or-search.r3.activation] [C86.21421.summon-and-set.r4.activation] [C86.21421.destroy-spell-trap.r1.activation] [C86.21422.summon-and-recover.r1.activation] [C86.21422.summon-and-return.r1.activation] [C86.21420.summon-and-draw.r1.activation] [C86.21420.weaken-monsters.r1.activation] [C86.22520.destroy-and-summon-nerva.r1.activation] [C86.22520.recruit-from-deck-or-extra.r2.activation] [C86.22138.set-spell-trap.r3.activation] [C86.22138.opponent-turn-fusion.r1.activation] [C86.12950.quick-response.r4.activation] [C86.13631.negate-monster.r4.activation] [C86.11708.quick-response.r4.activation] [C86.12749.on-normal-summon.r1.activation] [C86.12749.granted-summon.r2.activation] [C86.12786.search-beast-warrior.r1.activation] requires a contract for commit, composer and the response query on evaluator 7"}
+      ],
       "expected": "手札・デッキ・表側除外のいずれかに特殊召喚できる『無垢なる者 メディウス』１体と行き先があること。 融合召喚された自身が破壊された場合の、最初の移動先（墓地または表側除外）での誘発。ダメージステップでも可。",
       "definitionItem": {"konamiId":21443,"effectKey":"recruit-medius","revision":"2","section":"ruling","item":"activation"},
       "closingOwner": "T91",
@@ -112942,7 +112992,13 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21443/recruit-medius@2/recruit-from-other","src/core/history/bindClauses.ts#bindOutcome","src/core/history/applyClauses.ts#applyClauses","src/moves/clauseDraft.ts#walkClauses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21443","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21443&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21443.recruit-medius.r2.activation] [C86.21443.recruit-medius.r2] [C86.21443.recruit-medius.r2.clause:recruit-from-other] counts a face-up banished copy while the matching face-down copy is unavailable"},
+        {
+          "file": "test/rulesLedger/authoredActivationContracts.test.ts",
+          "title": "[C86.21443.recruit-medius.r2] [C86.21443.recruit-medius.r2.clause:recruit-from-other] resolves the Torrential Tribute trigger with a hand copy and only recruits a face-up banished copy"
+        }
+      ],
       "expected": "解決時に手札または表側除外のメディウス１体を選べます。裏側除外の個体を選びません。",
       "definitionItem": {"konamiId":21443,"effectKey":"recruit-medius","revision":"2","section":"clause","item":"recruit-from-other"},
       "closingOwner": "T91",
@@ -113008,7 +113064,8 @@
         {
           "file": "test/rulesLedger/authoredActivationPaths.test.ts",
           "title": "[C86.21465.activate-field-spell.r1] [C86.21465.activate-field-spell.r1.clause:activate-card] [C86.21465.activate-field-spell.r1.clause:check-face-up-activation] [C86.21465.activate-field-spell.r1.activation] activates Academy with no search candidate and refuses the field effect from hand"
-        }
+        },
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21465.activate-field-spell.r1.activation] activates Academy on empty and occupied fields without a search candidate"}
       ],
       "expected": "後続②のサーチ候補が０枚でも、手札から学都のカードの発動を確定してフィールドゾーンに置き、カードの発動のリンクを作れます。手札にいる同じ学都の②は「条件を満たさない」です。",
       "definitionItem": {"konamiId":21465,"effectKey":"activate-field-spell","revision":"1","section":"ruling","item":"activation"},
@@ -113120,7 +113177,9 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21465/declare-and-search@3/definition","src/catalog/loadAuthoredCatalog.ts#loadAuthoredCatalog","src/core/operations/effectPlacement.ts#findEffectDefinition","src/core/history/bindClauses.ts#checkTiming","src/core/history/usageRules.ts#applyUsageRules","src/moves/effectCandidates.ts#listDraftEffects","src/core/archive/rejudgeBranch.ts#rejudgeBranch"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21465","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21465&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24276&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21465.declare-and-search.r3.activation] [C86.21465.declare-and-search.r3] [C86.21465.declare-and-search.r3.clause:declare] checks the declared Deck copy after binding the discard (C23)"}
+      ],
       "expected": "自分メインフェイズにフィールドゾーンで表側の自身の効果を発動する。 手札の魔法・罠を１枚捨てられ、同じ効果でそのターンに宣言しておらず、表側の同名モンスターが自分フィールドにいない『アルトメギア』モンスター名を宣言でき、その名前の個体がデッキにあること。 対象を取らず、宣言した名を解決時にサーチする。表側のフィールド魔法が解決でき、発動・効果が無効にならなければ、加え損ねても以降はターン終了までEXデッキ以外からの特殊召喚を制限する。既に別のモンスターを出したターンにも発動できる。",
       "definitionItem": {"konamiId":21465,"effectKey":"declare-and-search","revision":"3","section":"effect","item":"definition"},
       "closingOwner": "T91",
@@ -113144,7 +113203,10 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21465/declare-and-search@3/activation","src/core/history/activationConditions.ts#judgeActivationConditions","src/moves/effectCandidates.ts#listDraftEffects","src/moves/moveDraft.ts#commitMoveDraft","src/core/history/responseBoard.ts#listLegalResponses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21465","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21465&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24276&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21465.declare-and-search.r3.activation] [C86.21465.declare-and-search.r3] [C86.21465.declare-and-search.r3.clause:declare] checks the declared Deck copy after binding the discard (C23)"},
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[P21.UnreadRequirement] [C86.21419.on-summon.r3.activation] [C86.21419.return-and-revive.r1.activation] [C86.21423.fusion-summon.r2.activation] [C86.21423.search-spell-trap.r2.activation] [C86.21443.change-position.r1.activation] [C86.21443.recruit-medius.r2.activation] [C86.21465.declare-and-search.r3.activation] [C86.21469.place-or-search.r3.activation] [C86.21421.summon-and-set.r4.activation] [C86.21421.destroy-spell-trap.r1.activation] [C86.21422.summon-and-recover.r1.activation] [C86.21422.summon-and-return.r1.activation] [C86.21420.summon-and-draw.r1.activation] [C86.21420.weaken-monsters.r1.activation] [C86.22520.destroy-and-summon-nerva.r1.activation] [C86.22520.recruit-from-deck-or-extra.r2.activation] [C86.22138.set-spell-trap.r3.activation] [C86.22138.opponent-turn-fusion.r1.activation] [C86.12950.quick-response.r4.activation] [C86.13631.negate-monster.r4.activation] [C86.11708.quick-response.r4.activation] [C86.12749.on-normal-summon.r1.activation] [C86.12749.granted-summon.r2.activation] [C86.12786.search-beast-warrior.r1.activation] requires a contract for commit, composer and the response query on evaluator 7"}
+      ],
       "expected": "手札の魔法・罠を１枚捨てられ、同じ効果でそのターンに宣言しておらず、表側の同名モンスターが自分フィールドにいない『アルトメギア』モンスター名を宣言でき、その名前の個体がデッキにあること。 自分メインフェイズにフィールドゾーンで表側の自身の効果を発動する。",
       "definitionItem": {"konamiId":21465,"effectKey":"declare-and-search","revision":"3","section":"ruling","item":"activation"},
       "closingOwner": "T91",
@@ -113224,7 +113286,9 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21465/declare-and-search@3/declare","src/core/history/bindClauses.ts#bindOutcome","src/core/history/applyClauses.ts#applyClauses","src/moves/clauseDraft.ts#walkClauses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21465","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21465&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24276&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21465.declare-and-search.r3.activation] [C86.21465.declare-and-search.r3] [C86.21465.declare-and-search.r3.clause:declare] checks the declared Deck copy after binding the discard (C23)"}
+      ],
       "expected": "デッキにある適格な「アルトメギア」モンスターの名前を発動時に１つ宣言します。既に宣言した名前を再使用できません。",
       "definitionItem": {"konamiId":21465,"effectKey":"declare-and-search","revision":"3","section":"clause","item":"declare"},
       "closingOwner": "T91",
@@ -113333,7 +113397,9 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21469/place-or-search@3/definition","src/catalog/loadAuthoredCatalog.ts#loadAuthoredCatalog","src/core/operations/effectPlacement.ts#findEffectDefinition","src/core/history/bindClauses.ts#checkTiming","src/core/history/usageRules.ts#applyUsageRules","src/moves/effectCandidates.ts#listDraftEffects","src/core/archive/rejudgeBranch.ts#rejudgeBranch"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21469","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21469&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24051&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24162&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=21904&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17200&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21469.place-or-search.r3.activation] [C86.21469.place-or-search.r3] checks placement without Academy on the field and search with it (C24)"}
+      ],
       "expected": "自分メインフェイズの通常魔法のカードの発動。 自分フィールドの表側『神芸学都アルトメギア』の有無に応じ、ない時はデッキ・墓地から同カードを表側で置けること、ある時はデッキから同名以外の『アルトメギア』カードを加えられること。置く行為は置かれるフィールド魔法のカードの発動ではない。 置く／サーチを発動時に宣言する選択肢ではない。解決時の表側の有無で切り替わり、表側の学都があれば置く処理に替えてサーチする。既存の別名フィールド魔法は置き換える。",
       "definitionItem": {"konamiId":21469,"effectKey":"place-or-search","revision":"3","section":"effect","item":"definition"},
       "closingOwner": "T107",
@@ -113357,7 +113423,10 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21469/place-or-search@3/activation","src/core/history/activationConditions.ts#judgeActivationConditions","src/moves/effectCandidates.ts#listDraftEffects","src/moves/moveDraft.ts#commitMoveDraft","src/core/history/responseBoard.ts#listLegalResponses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21469","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21469&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24051&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24162&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=21904&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21469.place-or-search.r3.activation] [C86.21469.place-or-search.r3] checks placement without Academy on the field and search with it (C24)"},
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[P21.UnreadRequirement] [C86.21419.on-summon.r3.activation] [C86.21419.return-and-revive.r1.activation] [C86.21423.fusion-summon.r2.activation] [C86.21423.search-spell-trap.r2.activation] [C86.21443.change-position.r1.activation] [C86.21443.recruit-medius.r2.activation] [C86.21465.declare-and-search.r3.activation] [C86.21469.place-or-search.r3.activation] [C86.21421.summon-and-set.r4.activation] [C86.21421.destroy-spell-trap.r1.activation] [C86.21422.summon-and-recover.r1.activation] [C86.21422.summon-and-return.r1.activation] [C86.21420.summon-and-draw.r1.activation] [C86.21420.weaken-monsters.r1.activation] [C86.22520.destroy-and-summon-nerva.r1.activation] [C86.22520.recruit-from-deck-or-extra.r2.activation] [C86.22138.set-spell-trap.r3.activation] [C86.22138.opponent-turn-fusion.r1.activation] [C86.12950.quick-response.r4.activation] [C86.13631.negate-monster.r4.activation] [C86.11708.quick-response.r4.activation] [C86.12749.on-normal-summon.r1.activation] [C86.12749.granted-summon.r2.activation] [C86.12786.search-beast-warrior.r1.activation] requires a contract for commit, composer and the response query on evaluator 7"}
+      ],
       "expected": "自分フィールドの表側『神芸学都アルトメギア』の有無に応じ、ない時はデッキ・墓地から同カードを表側で置けること、ある時はデッキから同名以外の『アルトメギア』カードを加えられること。置く行為は置かれるフィールド魔法のカードの発動ではない。 自分メインフェイズの通常魔法のカードの発動。",
       "definitionItem": {"konamiId":21469,"effectKey":"place-or-search","revision":"3","section":"ruling","item":"activation"},
       "closingOwner": "T91",
@@ -113650,7 +113719,9 @@
       "reason": "バトルフェイズの攻撃宣言が操作にないため、誘発と応答は到達しません。",
       "locations": ["data/catalog/artmage.json#21469/stop-attack@1/activation","src/core/history/activationConditions.ts#judgeActivationConditions","src/moves/effectCandidates.ts#listDraftEffects","src/moves/moveDraft.ts#commitMoveDraft","src/core/history/responseBoard.ts#listLegalResponses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21469","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21469&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21469.stop-attack.r1.activation] keeps attack-negation applicability unverified in a prepared Battle Phase"}
+      ],
       "expected": "該当の攻撃を無効にでき、自身を墓地から除外できること。手札に『無垢なる者 メディウス』がいる必要はない。 自分の『アルトメギア』モンスターが攻撃対象に選ばれた時に墓地で発動する。初版の操作から到達しない。",
       "definitionItem": {"konamiId":21469,"effectKey":"stop-attack","revision":"1","section":"ruling","item":"activation"},
       "closingOwner": "T91",
@@ -113768,7 +113839,9 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21421/summon-and-set@4/definition","src/catalog/loadAuthoredCatalog.ts#loadAuthoredCatalog","src/core/operations/effectPlacement.ts#findEffectDefinition","src/core/history/bindClauses.ts#checkTiming","src/core/history/usageRules.ts#applyUsageRules","src/moves/effectCandidates.ts#listDraftEffects","src/core/archive/rejudgeBranch.ts#rejudgeBranch"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21421","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21421&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17200&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21421.summon-and-set.r4.activation] [C86.21421.summon-and-set.r4] needs a Monster Zone but not a candidate for the optional tail"}
+      ],
       "expected": "自分メインフェイズの手札の起動効果。自分フィールドの表側の『アルトメギア』カードが必要。 自身を手札から特殊召喚できること。後段に使う魔法カードや枠は発動時には不要。 対象を取らず、自身の特殊召喚後に任意でデッキから同系魔法をセットする。フィールド魔法と他の魔法で行き先を区別する。『アルトメギア』カードが解決までに消えても処理する。",
       "definitionItem": {"konamiId":21421,"effectKey":"summon-and-set","revision":"4","section":"effect","item":"definition"},
       "closingOwner": "T107",
@@ -113792,7 +113865,10 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21421/summon-and-set@4/activation","src/core/history/activationConditions.ts#judgeActivationConditions","src/moves/effectCandidates.ts#listDraftEffects","src/moves/moveDraft.ts#commitMoveDraft","src/core/history/responseBoard.ts#listLegalResponses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21421","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21421&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21421.summon-and-set.r4.activation] [C86.21421.summon-and-set.r4] needs a Monster Zone but not a candidate for the optional tail"},
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[P21.UnreadRequirement] [C86.21419.on-summon.r3.activation] [C86.21419.return-and-revive.r1.activation] [C86.21423.fusion-summon.r2.activation] [C86.21423.search-spell-trap.r2.activation] [C86.21443.change-position.r1.activation] [C86.21443.recruit-medius.r2.activation] [C86.21465.declare-and-search.r3.activation] [C86.21469.place-or-search.r3.activation] [C86.21421.summon-and-set.r4.activation] [C86.21421.destroy-spell-trap.r1.activation] [C86.21422.summon-and-recover.r1.activation] [C86.21422.summon-and-return.r1.activation] [C86.21420.summon-and-draw.r1.activation] [C86.21420.weaken-monsters.r1.activation] [C86.22520.destroy-and-summon-nerva.r1.activation] [C86.22520.recruit-from-deck-or-extra.r2.activation] [C86.22138.set-spell-trap.r3.activation] [C86.22138.opponent-turn-fusion.r1.activation] [C86.12950.quick-response.r4.activation] [C86.13631.negate-monster.r4.activation] [C86.11708.quick-response.r4.activation] [C86.12749.on-normal-summon.r1.activation] [C86.12749.granted-summon.r2.activation] [C86.12786.search-beast-warrior.r1.activation] requires a contract for commit, composer and the response query on evaluator 7"}
+      ],
       "expected": "自身を手札から特殊召喚できること。後段に使う魔法カードや枠は発動時には不要。 自分メインフェイズの手札の起動効果。自分フィールドの表側の『アルトメギア』カードが必要。",
       "definitionItem": {"konamiId":21421,"effectKey":"summon-and-set","revision":"4","section":"ruling","item":"activation"},
       "closingOwner": "T91",
@@ -114027,7 +114103,13 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21421/destroy-spell-trap@1/definition","src/catalog/loadAuthoredCatalog.ts#loadAuthoredCatalog","src/core/operations/effectPlacement.ts#findEffectDefinition","src/core/history/bindClauses.ts#checkTiming","src/core/history/usageRules.ts#applyUsageRules","src/moves/effectCandidates.ts#listDraftEffects","src/core/archive/rejudgeBranch.ts#rejudgeBranch"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21421","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21421&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17200&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21421.destroy-spell-trap.r1.activation] [C86.21421.destroy-spell-trap.r1] [C86.21421.destroy-spell-trap.r1.condition:2] uses ignition with one Race and a Quick Effect with three Races"},
+        {
+          "file": "test/rulesLedger/authoredActivationContracts.test.ts",
+          "title": "[C86.21421.destroy-spell-trap.r1] [C86.21421.destroy-spell-trap.r1.activation] requires the opposing Set trap as Graflare’s target at chain link three after Cyclone"
+        }
+      ],
       "expected": "モンスターゾーンの起動効果。自分の表側モンスターの種族が３種類以上なら誘発即時として発動可能。ダメージステップ不可。 相手フィールドの魔法・罠１枚を適法に対象に選べること。種族３種類は誘発即時として使う条件。 発動時に相手の魔法・罠１枚を対象に取り、解決で同じ対象を破壊する。",
       "definitionItem": {"konamiId":21421,"effectKey":"destroy-spell-trap","revision":"1","section":"effect","item":"definition"},
       "closingOwner": "T91",
@@ -114051,7 +114133,14 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21421/destroy-spell-trap@1/activation","src/core/history/activationConditions.ts#judgeActivationConditions","src/moves/effectCandidates.ts#listDraftEffects","src/moves/moveDraft.ts#commitMoveDraft","src/core/history/responseBoard.ts#listLegalResponses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21421","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21421&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21421.destroy-spell-trap.r1.activation] [C86.21421.destroy-spell-trap.r1] [C86.21421.destroy-spell-trap.r1.condition:2] uses ignition with one Race and a Quick Effect with three Races"},
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[P21.UnreadRequirement] [C86.21419.on-summon.r3.activation] [C86.21419.return-and-revive.r1.activation] [C86.21423.fusion-summon.r2.activation] [C86.21423.search-spell-trap.r2.activation] [C86.21443.change-position.r1.activation] [C86.21443.recruit-medius.r2.activation] [C86.21465.declare-and-search.r3.activation] [C86.21469.place-or-search.r3.activation] [C86.21421.summon-and-set.r4.activation] [C86.21421.destroy-spell-trap.r1.activation] [C86.21422.summon-and-recover.r1.activation] [C86.21422.summon-and-return.r1.activation] [C86.21420.summon-and-draw.r1.activation] [C86.21420.weaken-monsters.r1.activation] [C86.22520.destroy-and-summon-nerva.r1.activation] [C86.22520.recruit-from-deck-or-extra.r2.activation] [C86.22138.set-spell-trap.r3.activation] [C86.22138.opponent-turn-fusion.r1.activation] [C86.12950.quick-response.r4.activation] [C86.13631.negate-monster.r4.activation] [C86.11708.quick-response.r4.activation] [C86.12749.on-normal-summon.r1.activation] [C86.12749.granted-summon.r2.activation] [C86.12786.search-beast-warrior.r1.activation] requires a contract for commit, composer and the response query on evaluator 7"},
+        {
+          "file": "test/rulesLedger/authoredActivationContracts.test.ts",
+          "title": "[C86.21421.destroy-spell-trap.r1] [C86.21421.destroy-spell-trap.r1.activation] requires the opposing Set trap as Graflare’s target at chain link three after Cyclone"
+        }
+      ],
       "expected": "相手フィールドの魔法・罠１枚を適法に対象に選べること。種族３種類は誘発即時として使う条件。 モンスターゾーンの起動効果。自分の表側モンスターの種族が３種類以上なら誘発即時として発動可能。ダメージステップ不可。",
       "definitionItem": {"konamiId":21421,"effectKey":"destroy-spell-trap","revision":"1","section":"ruling","item":"activation"},
       "closingOwner": "T91",
@@ -114096,7 +114185,9 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21421/destroy-spell-trap@1/condition:2","src/core/history/evaluateConditions.ts#evaluateConditions","src/moves/effectCandidates.ts#listDraftEffects","src/core/history/responseBoard.ts#listLegalResponses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21421","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21421&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21421.destroy-spell-trap.r1.activation] [C86.21421.destroy-spell-trap.r1] [C86.21421.destroy-spell-trap.r1.condition:2] uses ignition with one Race and a Quick Effect with three Races"}
+      ],
       "expected": "自分のモンスターの種族が３種類未満でも自分メインフェイズの起動効果として発動できます。３種類以上なら誘発即時効果として発動できます。",
       "definitionItem": {"konamiId":21421,"effectKey":"destroy-spell-trap","revision":"1","section":"condition","item":"condition:2"},
       "closingOwner": "T91",
@@ -114126,7 +114217,9 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21422/summon-and-recover@1/definition","src/catalog/loadAuthoredCatalog.ts#loadAuthoredCatalog","src/core/operations/effectPlacement.ts#findEffectDefinition","src/core/history/bindClauses.ts#checkTiming","src/core/history/usageRules.ts#applyUsageRules","src/moves/effectCandidates.ts#listDraftEffects","src/core/archive/rejudgeBranch.ts#rejudgeBranch"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21422","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21422&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17200&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21422.summon-and-recover.r1.activation] [C86.21422.summon-and-recover.r1] needs a Monster Zone but not a candidate for the optional tail"}
+      ],
       "expected": "自分メインフェイズの手札の起動効果。自分フィールドの表側の『アルトメギア』カードが必要。 自身を手札から特殊召喚できること。墓地に回収候補は不要。 対象を取らず、自身の特殊召喚後に任意で墓地の『アルトメギア』カードを１枚回収する。発動時のフィールド条件は解決時に再要求しない。",
       "definitionItem": {"konamiId":21422,"effectKey":"summon-and-recover","revision":"1","section":"effect","item":"definition"},
       "closingOwner": "T91",
@@ -114150,7 +114243,10 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21422/summon-and-recover@1/activation","src/core/history/activationConditions.ts#judgeActivationConditions","src/moves/effectCandidates.ts#listDraftEffects","src/moves/moveDraft.ts#commitMoveDraft","src/core/history/responseBoard.ts#listLegalResponses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21422","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21422&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21422.summon-and-recover.r1.activation] [C86.21422.summon-and-recover.r1] needs a Monster Zone but not a candidate for the optional tail"},
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[P21.UnreadRequirement] [C86.21419.on-summon.r3.activation] [C86.21419.return-and-revive.r1.activation] [C86.21423.fusion-summon.r2.activation] [C86.21423.search-spell-trap.r2.activation] [C86.21443.change-position.r1.activation] [C86.21443.recruit-medius.r2.activation] [C86.21465.declare-and-search.r3.activation] [C86.21469.place-or-search.r3.activation] [C86.21421.summon-and-set.r4.activation] [C86.21421.destroy-spell-trap.r1.activation] [C86.21422.summon-and-recover.r1.activation] [C86.21422.summon-and-return.r1.activation] [C86.21420.summon-and-draw.r1.activation] [C86.21420.weaken-monsters.r1.activation] [C86.22520.destroy-and-summon-nerva.r1.activation] [C86.22520.recruit-from-deck-or-extra.r2.activation] [C86.22138.set-spell-trap.r3.activation] [C86.22138.opponent-turn-fusion.r1.activation] [C86.12950.quick-response.r4.activation] [C86.13631.negate-monster.r4.activation] [C86.11708.quick-response.r4.activation] [C86.12749.on-normal-summon.r1.activation] [C86.12749.granted-summon.r2.activation] [C86.12786.search-beast-warrior.r1.activation] requires a contract for commit, composer and the response query on evaluator 7"}
+      ],
       "expected": "自身を手札から特殊召喚できること。墓地に回収候補は不要。 自分メインフェイズの手札の起動効果。自分フィールドの表側の『アルトメギア』カードが必要。",
       "definitionItem": {"konamiId":21422,"effectKey":"summon-and-recover","revision":"1","section":"ruling","item":"activation"},
       "closingOwner": "T91",
@@ -114330,7 +114426,10 @@
       "reason": "自分のターンの発動を防ぐ判定は範囲内です。相手のターンの操作は範囲外です。",
       "locations": ["data/catalog/artmage.json#21422/summon-and-return@1/activation","src/core/history/activationConditions.ts#judgeActivationConditions","src/moves/effectCandidates.ts#listDraftEffects","src/moves/moveDraft.ts#commitMoveDraft","src/core/history/responseBoard.ts#listLegalResponses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21422","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21422&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21422.summon-and-return.r1.activation] only permits the prepared opponent turn and reports the unread process"},
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[P21.UnreadRequirement] [C86.21419.on-summon.r3.activation] [C86.21419.return-and-revive.r1.activation] [C86.21423.fusion-summon.r2.activation] [C86.21423.search-spell-trap.r2.activation] [C86.21443.change-position.r1.activation] [C86.21443.recruit-medius.r2.activation] [C86.21465.declare-and-search.r3.activation] [C86.21469.place-or-search.r3.activation] [C86.21421.summon-and-set.r4.activation] [C86.21421.destroy-spell-trap.r1.activation] [C86.21422.summon-and-recover.r1.activation] [C86.21422.summon-and-return.r1.activation] [C86.21420.summon-and-draw.r1.activation] [C86.21420.weaken-monsters.r1.activation] [C86.22520.destroy-and-summon-nerva.r1.activation] [C86.22520.recruit-from-deck-or-extra.r2.activation] [C86.22138.set-spell-trap.r3.activation] [C86.22138.opponent-turn-fusion.r1.activation] [C86.12950.quick-response.r4.activation] [C86.13631.negate-monster.r4.activation] [C86.11708.quick-response.r4.activation] [C86.12749.on-normal-summon.r1.activation] [C86.12749.granted-summon.r2.activation] [C86.12786.search-beast-warrior.r1.activation] requires a contract for commit, composer and the response query on evaluator 7"}
+      ],
       "expected": "自身と同名でない『アルトメギア』モンスターを手札・墓地のいずれかから適法に特殊召喚できること。 相手メインフェイズのみモンスターゾーンで発動できる誘発即時。自分のターンでは使用不可。",
       "definitionItem": {"konamiId":21422,"effectKey":"summon-and-return","revision":"1","section":"ruling","item":"activation"},
       "closingOwner": "T91",
@@ -114405,7 +114504,9 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21420/summon-and-draw@1/definition","src/catalog/loadAuthoredCatalog.ts#loadAuthoredCatalog","src/core/operations/effectPlacement.ts#findEffectDefinition","src/core/history/bindClauses.ts#checkTiming","src/core/history/usageRules.ts#applyUsageRules","src/moves/effectCandidates.ts#listDraftEffects","src/core/archive/rejudgeBranch.ts#rejudgeBranch"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21420","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21420&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17200&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21420.summon-and-draw.r1.activation] [C86.21420.summon-and-draw.r1] needs a Monster Zone but not a candidate for the optional tail"}
+      ],
       "expected": "自分メインフェイズの手札の起動効果。自分フィールドの表側の『アルトメギア』カードが必要。 自身を手札から特殊召喚できること。任意ドローのための残りデッキは不要。 対象を取らず、特殊召喚に成功後、任意で１枚ドローする。発動時のフィールド条件は解決時に再要求しない。",
       "definitionItem": {"konamiId":21420,"effectKey":"summon-and-draw","revision":"1","section":"effect","item":"definition"},
       "closingOwner": "T91",
@@ -114429,7 +114530,10 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21420/summon-and-draw@1/activation","src/core/history/activationConditions.ts#judgeActivationConditions","src/moves/effectCandidates.ts#listDraftEffects","src/moves/moveDraft.ts#commitMoveDraft","src/core/history/responseBoard.ts#listLegalResponses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21420","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21420&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21420.summon-and-draw.r1.activation] [C86.21420.summon-and-draw.r1] needs a Monster Zone but not a candidate for the optional tail"},
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[P21.UnreadRequirement] [C86.21419.on-summon.r3.activation] [C86.21419.return-and-revive.r1.activation] [C86.21423.fusion-summon.r2.activation] [C86.21423.search-spell-trap.r2.activation] [C86.21443.change-position.r1.activation] [C86.21443.recruit-medius.r2.activation] [C86.21465.declare-and-search.r3.activation] [C86.21469.place-or-search.r3.activation] [C86.21421.summon-and-set.r4.activation] [C86.21421.destroy-spell-trap.r1.activation] [C86.21422.summon-and-recover.r1.activation] [C86.21422.summon-and-return.r1.activation] [C86.21420.summon-and-draw.r1.activation] [C86.21420.weaken-monsters.r1.activation] [C86.22520.destroy-and-summon-nerva.r1.activation] [C86.22520.recruit-from-deck-or-extra.r2.activation] [C86.22138.set-spell-trap.r3.activation] [C86.22138.opponent-turn-fusion.r1.activation] [C86.12950.quick-response.r4.activation] [C86.13631.negate-monster.r4.activation] [C86.11708.quick-response.r4.activation] [C86.12749.on-normal-summon.r1.activation] [C86.12749.granted-summon.r2.activation] [C86.12786.search-beast-warrior.r1.activation] requires a contract for commit, composer and the response query on evaluator 7"}
+      ],
       "expected": "自身を手札から特殊召喚できること。任意ドローのための残りデッキは不要。 自分メインフェイズの手札の起動効果。自分フィールドの表側の『アルトメギア』カードが必要。",
       "definitionItem": {"konamiId":21420,"effectKey":"summon-and-draw","revision":"1","section":"ruling","item":"activation"},
       "closingOwner": "T91",
@@ -114580,7 +114684,9 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21420/weaken-monsters@1/definition","src/catalog/loadAuthoredCatalog.ts#loadAuthoredCatalog","src/core/operations/effectPlacement.ts#findEffectDefinition","src/core/history/bindClauses.ts#checkTiming","src/core/history/usageRules.ts#applyUsageRules","src/moves/effectCandidates.ts#listDraftEffects","src/core/archive/rejudgeBranch.ts#rejudgeBranch"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21420","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21420&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17200&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21420.weaken-monsters.r1.activation] [C86.21420.weaken-monsters.r1] [C86.21420.weaken-monsters.r1.condition:2] starts a Quick Effect with three Races and one opposing face-up monster"}
+      ],
       "expected": "両者のメインフェイズにモンスターゾーンで発動する誘発即時。発動時に自分の表側モンスターの種族が３種類以上必要。 相手モンスターゾーンに表側が１体以上必要（P21）。すべて通常モンスター、既に効果無効、または攻撃力０でも発動可能（固有の補足）。 対象を取らない。解決時の相手の表側モンスター全体に無効化を適用し、攻撃力はターン終了まで半減する。",
       "definitionItem": {"konamiId":21420,"effectKey":"weaken-monsters","revision":"1","section":"effect","item":"definition"},
       "closingOwner": "T91",
@@ -114604,7 +114710,10 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21420/weaken-monsters@1/activation","src/core/history/activationConditions.ts#judgeActivationConditions","src/moves/effectCandidates.ts#listDraftEffects","src/moves/moveDraft.ts#commitMoveDraft","src/core/history/responseBoard.ts#listLegalResponses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21420","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21420&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21420.weaken-monsters.r1.activation] [C86.21420.weaken-monsters.r1] [C86.21420.weaken-monsters.r1.condition:2] starts a Quick Effect with three Races and one opposing face-up monster"},
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[P21.UnreadRequirement] [C86.21419.on-summon.r3.activation] [C86.21419.return-and-revive.r1.activation] [C86.21423.fusion-summon.r2.activation] [C86.21423.search-spell-trap.r2.activation] [C86.21443.change-position.r1.activation] [C86.21443.recruit-medius.r2.activation] [C86.21465.declare-and-search.r3.activation] [C86.21469.place-or-search.r3.activation] [C86.21421.summon-and-set.r4.activation] [C86.21421.destroy-spell-trap.r1.activation] [C86.21422.summon-and-recover.r1.activation] [C86.21422.summon-and-return.r1.activation] [C86.21420.summon-and-draw.r1.activation] [C86.21420.weaken-monsters.r1.activation] [C86.22520.destroy-and-summon-nerva.r1.activation] [C86.22520.recruit-from-deck-or-extra.r2.activation] [C86.22138.set-spell-trap.r3.activation] [C86.22138.opponent-turn-fusion.r1.activation] [C86.12950.quick-response.r4.activation] [C86.13631.negate-monster.r4.activation] [C86.11708.quick-response.r4.activation] [C86.12749.on-normal-summon.r1.activation] [C86.12749.granted-summon.r2.activation] [C86.12786.search-beast-warrior.r1.activation] requires a contract for commit, composer and the response query on evaluator 7"}
+      ],
       "expected": "相手モンスターゾーンに表側が１体以上必要（P21）。すべて通常モンスター、既に効果無効、または攻撃力０でも発動可能（固有の補足）。 両者のメインフェイズにモンスターゾーンで発動する誘発即時。発動時に自分の表側モンスターの種族が３種類以上必要。",
       "definitionItem": {"konamiId":21420,"effectKey":"weaken-monsters","revision":"1","section":"ruling","item":"activation"},
       "closingOwner": "T91",
@@ -114651,7 +114760,9 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21420/weaken-monsters@1/condition:2","src/core/history/evaluateConditions.ts#evaluateConditions","src/moves/effectCandidates.ts#listDraftEffects","src/core/history/responseBoard.ts#listLegalResponses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21420","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21420&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21420.weaken-monsters.r1.activation] [C86.21420.weaken-monsters.r1] [C86.21420.weaken-monsters.r1.condition:2] starts a Quick Effect with three Races and one opposing face-up monster"}
+      ],
       "expected": "自分・相手のメインフェイズに、自分のフィールドの表側モンスターの種族が３種類以上なら③を発動できます。",
       "definitionItem": {"konamiId":21420,"effectKey":"weaken-monsters","revision":"1","section":"condition","item":"condition:2"},
       "closingOwner": "T91",
@@ -114681,7 +114792,9 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21486/recruit-and-protect@2/definition","src/catalog/loadAuthoredCatalog.ts#loadAuthoredCatalog","src/core/operations/effectPlacement.ts#findEffectDefinition","src/core/history/bindClauses.ts#checkTiming","src/core/history/usageRules.ts#applyUsageRules","src/moves/effectCandidates.ts#listDraftEffects","src/core/archive/rejudgeBranch.ts#rejudgeBranch"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21486","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21486&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17200&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21486.recruit-and-protect.r2.activation] [C86.21486.recruit-and-protect.r2] can activate a previously Set Trap in open play with a recruit"}
+      ],
       "expected": "セット済みの通常罠のカードの発動。ダメージステップ不可。 デッキから『アルトメギア』モンスターか『無垢なる者 メディウス』を適法に特殊召喚できることが P21 の原則。 対象を取らない。特殊召喚が解決時に失敗しても、無効でなければ融合を含む効果の発動を守り、融合召喚成功直後の応答を制限する。融合後に他のチェーン処理が続いた場合はチェーン終了時の相手の発動を妨げない。",
       "definitionItem": {"konamiId":21486,"effectKey":"recruit-and-protect","revision":"2","section":"effect","item":"definition"},
       "closingOwner": "T107",
@@ -114705,7 +114818,9 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21486/recruit-and-protect@2/activation","src/core/history/activationConditions.ts#judgeActivationConditions","src/moves/effectCandidates.ts#listDraftEffects","src/moves/moveDraft.ts#commitMoveDraft","src/core/history/responseBoard.ts#listLegalResponses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21486","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21486&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21486.recruit-and-protect.r2.activation] [C86.21486.recruit-and-protect.r2] can activate a previously Set Trap in open play with a recruit"}
+      ],
       "expected": "デッキから『アルトメギア』モンスターか『無垢なる者 メディウス』を適法に特殊召喚できることが P21 の原則。 セット済みの通常罠のカードの発動。ダメージステップ不可。",
       "definitionItem": {"konamiId":21486,"effectKey":"recruit-and-protect","revision":"2","section":"ruling","item":"activation"},
       "closingOwner": "T91",
@@ -114830,7 +114945,14 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17200&request_locale=ja",
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15748&request_locale=ja"
       ],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/mesenaActivationContract.test.ts","title":"[C86.21486.return-and-destroy.r1.activation] [P24.Mesena] [C84.Filter.ActivationApplicability] [C86.21486.return-and-destroy.r1] [C86.21486.return-and-destroy.r1.clause:banish] checks the opposing field with an Extra Deck target on both paths"},
+        {"file":"test/rulesLedger/mesenaActivationContract.test.ts","title":"[C86.21486.return-and-destroy.r1.activation] [C86.21486.return-and-destroy.r1] activates the Graveyard Trap as chain link one in open play"},
+        {
+          "file": "test/rulesLedger/mesenaActivationContract.test.ts",
+          "title": "[P24.Mesena] [C84.Filter.ActivationApplicability] [C86.21486.return-and-destroy.r1] [C86.21486.return-and-destroy.r1.activation] [C86.21486.return-and-destroy.r1.clause:banish] refuses the frozen empty-field activation under evaluator 7 and detects removal of its requirement"
+        }
+      ],
       "expected": "墓地で発動する罠の効果。ダメージステップ不可。 墓地の自身を除外でき、手札またはEXデッキに戻せる自分の表側「アルトメギア」モンスター１体を対象にでき、相手フィールドに破壊するカードが必要です。どちらに戻す対象でも、相手フィールドが空なら「条件を満たさない」です（P21・P24・P24.Mesena）。 発動時に自分のモンスター１体だけを対象に取ります。対象を本文で指定された手札またはEXデッキへ戻すのと同時に、解決時に選んだ相手フィールドのカード１枚を破壊します。選んだ対象が先に場を離れた場合は、選び直さず破壊も行いません。",
       "definitionItem": {
         "konamiId": 21486,
@@ -114935,7 +115057,14 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21486&request_locale=ja",
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15748&request_locale=ja"
       ],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/mesenaActivationContract.test.ts","title":"[C86.21486.return-and-destroy.r1.activation] [P24.Mesena] [C84.Filter.ActivationApplicability] [C86.21486.return-and-destroy.r1] [C86.21486.return-and-destroy.r1.clause:banish] checks the opposing field with an Extra Deck target on both paths"},
+        {"file":"test/rulesLedger/mesenaActivationContract.test.ts","title":"[C86.21486.return-and-destroy.r1.activation] [C86.21486.return-and-destroy.r1] activates the Graveyard Trap as chain link one in open play"},
+        {
+          "file": "test/rulesLedger/mesenaActivationContract.test.ts",
+          "title": "[P24.Mesena] [C84.Filter.ActivationApplicability] [C86.21486.return-and-destroy.r1] [C86.21486.return-and-destroy.r1.activation] [C86.21486.return-and-destroy.r1.clause:banish] refuses the frozen empty-field activation under evaluator 7 and detects removal of its requirement"
+        }
+      ],
       "expected": "墓地の自身を除外でき、手札またはEXデッキに戻せる自分の表側「アルトメギア」モンスター１体を対象にでき、相手フィールドに破壊するカードが必要です。どちらに戻す対象でも、相手フィールドが空なら「条件を満たさない」です（P21・P24・P24.Mesena）。 墓地で発動する罠の効果。ダメージステップ不可。",
       "definitionItem": {
         "konamiId": 21486,
@@ -115023,6 +115152,11 @@
         {
           "file": "test/rulesLedger/authoredActivationPaths.test.ts",
           "title": "[C86.21486.return-and-destroy.r1.condition:1] [C86.21486.return-and-destroy.r1.clause:banish] [C86.21486.return-and-destroy.r1.clause:target] spends the graveyard Mesena and names only an eligible friendly target"
+        },
+        {"file":"test/rulesLedger/mesenaActivationContract.test.ts","title":"[C86.21486.return-and-destroy.r1.activation] [P24.Mesena] [C84.Filter.ActivationApplicability] [C86.21486.return-and-destroy.r1] [C86.21486.return-and-destroy.r1.clause:banish] checks the opposing field with an Extra Deck target on both paths"},
+        {
+          "file": "test/rulesLedger/mesenaActivationContract.test.ts",
+          "title": "[P24.Mesena] [C84.Filter.ActivationApplicability] [C86.21486.return-and-destroy.r1] [C86.21486.return-and-destroy.r1.activation] [C86.21486.return-and-destroy.r1.clause:banish] refuses the frozen empty-field activation under evaluator 7 and detects removal of its requirement"
         }
       ],
       "expected": "②の発動に伴い、発動元の墓地のメセナを除外します。対象や発動要件が不足する場合は支払いを確定しません。",
@@ -115066,7 +115200,10 @@
         "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21486",
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21486&request_locale=ja"
       ],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/mesenaActivationContract.test.ts","title":"[C86.21486.return-and-destroy.r1.clause:return-and-destroy] returns CID 21422 to hand and destroys in the same resolution"},
+        {"file":"test/rulesLedger/mesenaActivationContract.test.ts","title":"[C86.21486.return-and-destroy.r1.clause:return-and-destroy] returns CID 21443 to extra and destroys in the same resolution"}
+      ],
       "expected": "発動時に自分のモンスター１体だけを対象に取ります。対象を本文で指定された手札またはEXデッキへ戻すのと同時に、解決時に選んだ相手フィールドのカード１枚を破壊します。選んだ対象が先に場を離れた場合は、選び直さず破壊も行いません。",
       "definitionItem": {
         "konamiId": 21486,
@@ -115179,7 +115316,9 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#22520/destroy-and-summon-nerva@1/definition","src/catalog/loadAuthoredCatalog.ts#loadAuthoredCatalog","src/core/operations/effectPlacement.ts#findEffectDefinition","src/core/history/bindClauses.ts#checkTiming","src/core/history/usageRules.ts#applyUsageRules","src/moves/effectCandidates.ts#listDraftEffects","src/core/archive/rejudgeBranch.ts#rejudgeBranch"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22520","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22520&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17200&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.22520.destroy-and-summon-nerva.r1.activation] [C86.22520.destroy-and-summon-nerva.r1] verifies the Fusion destination and the fixed face-down cost"}
+      ],
       "expected": "モンスターゾーンの起動効果。 発動時にデッキ上３枚を裏側除外でき、裏側EXデッキの『創獄神ネルヴァ』をカード名の特殊召喚上限・素材不要の融合召喚扱い・合法な行き先を含めて特殊召喚できること。 対象を取らない。自身の破壊に成功した時にネルヴァを出し、同時扱い。ネルヴェドは共通ルールで表側EXデッキへ行くが置換に従う。",
       "definitionItem": {"konamiId":22520,"effectKey":"destroy-and-summon-nerva","revision":"1","section":"effect","item":"definition"},
       "closingOwner": "T107",
@@ -115203,7 +115342,10 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#22520/destroy-and-summon-nerva@1/activation","src/core/history/activationConditions.ts#judgeActivationConditions","src/moves/effectCandidates.ts#listDraftEffects","src/moves/moveDraft.ts#commitMoveDraft","src/core/history/responseBoard.ts#listLegalResponses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22520","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22520&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.22520.destroy-and-summon-nerva.r1.activation] [C86.22520.destroy-and-summon-nerva.r1] verifies the Fusion destination and the fixed face-down cost"},
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[P21.UnreadRequirement] [C86.21419.on-summon.r3.activation] [C86.21419.return-and-revive.r1.activation] [C86.21423.fusion-summon.r2.activation] [C86.21423.search-spell-trap.r2.activation] [C86.21443.change-position.r1.activation] [C86.21443.recruit-medius.r2.activation] [C86.21465.declare-and-search.r3.activation] [C86.21469.place-or-search.r3.activation] [C86.21421.summon-and-set.r4.activation] [C86.21421.destroy-spell-trap.r1.activation] [C86.21422.summon-and-recover.r1.activation] [C86.21422.summon-and-return.r1.activation] [C86.21420.summon-and-draw.r1.activation] [C86.21420.weaken-monsters.r1.activation] [C86.22520.destroy-and-summon-nerva.r1.activation] [C86.22520.recruit-from-deck-or-extra.r2.activation] [C86.22138.set-spell-trap.r3.activation] [C86.22138.opponent-turn-fusion.r1.activation] [C86.12950.quick-response.r4.activation] [C86.13631.negate-monster.r4.activation] [C86.11708.quick-response.r4.activation] [C86.12749.on-normal-summon.r1.activation] [C86.12749.granted-summon.r2.activation] [C86.12786.search-beast-warrior.r1.activation] requires a contract for commit, composer and the response query on evaluator 7"}
+      ],
       "expected": "発動時にデッキ上３枚を裏側除外でき、裏側EXデッキの『創獄神ネルヴァ』をカード名の特殊召喚上限・素材不要の融合召喚扱い・合法な行き先を含めて特殊召喚できること。 モンスターゾーンの起動効果。",
       "definitionItem": {"konamiId":22520,"effectKey":"destroy-and-summon-nerva","revision":"1","section":"ruling","item":"activation"},
       "closingOwner": "T91",
@@ -115308,7 +115450,9 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#22520/recruit-from-deck-or-extra@2/definition","src/catalog/loadAuthoredCatalog.ts#loadAuthoredCatalog","src/core/operations/effectPlacement.ts#findEffectDefinition","src/core/history/bindClauses.ts#checkTiming","src/core/history/usageRules.ts#applyUsageRules","src/moves/effectCandidates.ts#listDraftEffects","src/core/archive/rejudgeBranch.ts#rejudgeBranch"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22520","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22520&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24271&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17200&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.22520.recruit-from-deck-or-extra.r2.activation] [C86.22520.recruit-from-deck-or-extra.r2] requires a candidate of either printed archetype and excludes itself"}
+      ],
       "expected": "自身が表側でEXデッキに加わった場合の、表側EXデッキでの誘発。一時除外からの帰還も該当する。 デッキまたは表側EXデッキに自身と別名の『獄神』または『アルトメギア』モンスターが１体以上あり、適法に特殊召喚できること。 対象を取らず、解決時に個体と出所を決める。表側EXデッキの候補は行き先も確認する。",
       "definitionItem": {"konamiId":22520,"effectKey":"recruit-from-deck-or-extra","revision":"2","section":"effect","item":"definition"},
       "closingOwner": "T102",
@@ -115332,7 +115476,10 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#22520/recruit-from-deck-or-extra@2/activation","src/core/history/activationConditions.ts#judgeActivationConditions","src/moves/effectCandidates.ts#listDraftEffects","src/moves/moveDraft.ts#commitMoveDraft","src/core/history/responseBoard.ts#listLegalResponses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22520","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22520&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24271&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.22520.recruit-from-deck-or-extra.r2.activation] [C86.22520.recruit-from-deck-or-extra.r2] requires a candidate of either printed archetype and excludes itself"},
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[P21.UnreadRequirement] [C86.21419.on-summon.r3.activation] [C86.21419.return-and-revive.r1.activation] [C86.21423.fusion-summon.r2.activation] [C86.21423.search-spell-trap.r2.activation] [C86.21443.change-position.r1.activation] [C86.21443.recruit-medius.r2.activation] [C86.21465.declare-and-search.r3.activation] [C86.21469.place-or-search.r3.activation] [C86.21421.summon-and-set.r4.activation] [C86.21421.destroy-spell-trap.r1.activation] [C86.21422.summon-and-recover.r1.activation] [C86.21422.summon-and-return.r1.activation] [C86.21420.summon-and-draw.r1.activation] [C86.21420.weaken-monsters.r1.activation] [C86.22520.destroy-and-summon-nerva.r1.activation] [C86.22520.recruit-from-deck-or-extra.r2.activation] [C86.22138.set-spell-trap.r3.activation] [C86.22138.opponent-turn-fusion.r1.activation] [C86.12950.quick-response.r4.activation] [C86.13631.negate-monster.r4.activation] [C86.11708.quick-response.r4.activation] [C86.12749.on-normal-summon.r1.activation] [C86.12749.granted-summon.r2.activation] [C86.12786.search-beast-warrior.r1.activation] requires a contract for commit, composer and the response query on evaluator 7"}
+      ],
       "expected": "デッキまたは表側EXデッキに自身と別名の『獄神』または『アルトメギア』モンスターが１体以上あり、適法に特殊召喚できること。 自身が表側でEXデッキに加わった場合の、表側EXデッキでの誘発。一時除外からの帰還も該当する。",
       "definitionItem": {"konamiId":22520,"effectKey":"recruit-from-deck-or-extra","revision":"2","section":"ruling","item":"activation"},
       "closingOwner": "T91",
@@ -115725,7 +115872,9 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#22138/set-spell-trap@3/definition","src/catalog/loadAuthoredCatalog.ts#loadAuthoredCatalog","src/core/operations/effectPlacement.ts#findEffectDefinition","src/core/history/bindClauses.ts#checkTiming","src/core/history/usageRules.ts#applyUsageRules","src/moves/effectCandidates.ts#listDraftEffects","src/core/archive/rejudgeBranch.ts#rejudgeBranch"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22138","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22138&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.22138.set-spell-trap.r3.activation] [C86.22138.set-spell-trap.r3] checks for a Deck card and the zone matching its Spell or Trap kind"}
+      ],
       "expected": "自身の特殊召喚成功後、モンスターゾーンで誘発する。融合と●の手順の両方を含む。 デッキに『アルトメギア』の魔法・罠があり、その種類に合う合法なセット先が必要。フィールド魔法と他の魔法・罠を区別する。 対象を取らず、解決で１枚をセットする。デッキをシャッフルする。",
       "definitionItem": {"konamiId":22138,"effectKey":"set-spell-trap","revision":"3","section":"effect","item":"definition"},
       "closingOwner": "T107",
@@ -115749,7 +115898,10 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#22138/set-spell-trap@3/activation","src/core/history/activationConditions.ts#judgeActivationConditions","src/moves/effectCandidates.ts#listDraftEffects","src/moves/moveDraft.ts#commitMoveDraft","src/core/history/responseBoard.ts#listLegalResponses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22138","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22138&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.22138.set-spell-trap.r3.activation] [C86.22138.set-spell-trap.r3] checks for a Deck card and the zone matching its Spell or Trap kind"},
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[P21.UnreadRequirement] [C86.21419.on-summon.r3.activation] [C86.21419.return-and-revive.r1.activation] [C86.21423.fusion-summon.r2.activation] [C86.21423.search-spell-trap.r2.activation] [C86.21443.change-position.r1.activation] [C86.21443.recruit-medius.r2.activation] [C86.21465.declare-and-search.r3.activation] [C86.21469.place-or-search.r3.activation] [C86.21421.summon-and-set.r4.activation] [C86.21421.destroy-spell-trap.r1.activation] [C86.21422.summon-and-recover.r1.activation] [C86.21422.summon-and-return.r1.activation] [C86.21420.summon-and-draw.r1.activation] [C86.21420.weaken-monsters.r1.activation] [C86.22520.destroy-and-summon-nerva.r1.activation] [C86.22520.recruit-from-deck-or-extra.r2.activation] [C86.22138.set-spell-trap.r3.activation] [C86.22138.opponent-turn-fusion.r1.activation] [C86.12950.quick-response.r4.activation] [C86.13631.negate-monster.r4.activation] [C86.11708.quick-response.r4.activation] [C86.12749.on-normal-summon.r1.activation] [C86.12749.granted-summon.r2.activation] [C86.12786.search-beast-warrior.r1.activation] requires a contract for commit, composer and the response query on evaluator 7"}
+      ],
       "expected": "デッキに『アルトメギア』の魔法・罠があり、その種類に合う合法なセット先が必要。フィールド魔法と他の魔法・罠を区別する。 自身の特殊召喚成功後、モンスターゾーンで誘発する。融合と●の手順の両方を含む。",
       "definitionItem": {"konamiId":22138,"effectKey":"set-spell-trap","revision":"3","section":"ruling","item":"activation"},
       "closingOwner": "T91",
@@ -115896,7 +116048,10 @@
       "reason": "自分のターンの発動を防ぐ判定は範囲内です。相手のターンの操作は範囲外です。",
       "locations": ["data/catalog/artmage.json#22138/opponent-turn-fusion@1/activation","src/core/history/activationConditions.ts#judgeActivationConditions","src/moves/effectCandidates.ts#listDraftEffects","src/moves/moveDraft.ts#commitMoveDraft","src/core/history/responseBoard.ts#listLegalResponses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22138","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22138&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.22138.opponent-turn-fusion.r1.activation] only permits the prepared opponent turn and reports the unread process"},
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[P21.UnreadRequirement] [C86.21419.on-summon.r3.activation] [C86.21419.return-and-revive.r1.activation] [C86.21423.fusion-summon.r2.activation] [C86.21423.search-spell-trap.r2.activation] [C86.21443.change-position.r1.activation] [C86.21443.recruit-medius.r2.activation] [C86.21465.declare-and-search.r3.activation] [C86.21469.place-or-search.r3.activation] [C86.21421.summon-and-set.r4.activation] [C86.21421.destroy-spell-trap.r1.activation] [C86.21422.summon-and-recover.r1.activation] [C86.21422.summon-and-return.r1.activation] [C86.21420.summon-and-draw.r1.activation] [C86.21420.weaken-monsters.r1.activation] [C86.22520.destroy-and-summon-nerva.r1.activation] [C86.22520.recruit-from-deck-or-extra.r2.activation] [C86.22138.set-spell-trap.r3.activation] [C86.22138.opponent-turn-fusion.r1.activation] [C86.12950.quick-response.r4.activation] [C86.13631.negate-monster.r4.activation] [C86.11708.quick-response.r4.activation] [C86.12749.on-normal-summon.r1.activation] [C86.12749.granted-summon.r2.activation] [C86.12786.search-beast-warrior.r1.activation] requires a contract for commit, composer and the response query on evaluator 7"}
+      ],
       "expected": "自分フィールドに適格な素材の組があり、EXデッキから融合モンスターを適法に融合召喚できること。手札の素材は含まない。 相手ターンのみモンスターゾーンで発動できる誘発即時。ダメージステップ不可。自分のターンでは使用不可。",
       "definitionItem": {"konamiId":22138,"effectKey":"opponent-turn-fusion","revision":"1","section":"ruling","item":"activation"},
       "closingOwner": "T91",
@@ -116001,7 +116156,9 @@
         {
           "file": "test/rulesLedger/authoredResponseAudit.test.ts",
           "title": "[C86.12950.quick-response.r4.activation] [C86.12950.quick-response.r4.condition:1] follows the timing of option choices and excludes Deck destruction and a Deck payment"
-        }
+        },
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.12950.quick-response.r4.activation] [C86.11708.quick-response.r4.activation] checks the same response on an empty and a full responding field"},
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[P21.UnreadRequirement] [C86.21419.on-summon.r3.activation] [C86.21419.return-and-revive.r1.activation] [C86.21423.fusion-summon.r2.activation] [C86.21423.search-spell-trap.r2.activation] [C86.21443.change-position.r1.activation] [C86.21443.recruit-medius.r2.activation] [C86.21465.declare-and-search.r3.activation] [C86.21469.place-or-search.r3.activation] [C86.21421.summon-and-set.r4.activation] [C86.21421.destroy-spell-trap.r1.activation] [C86.21422.summon-and-recover.r1.activation] [C86.21422.summon-and-return.r1.activation] [C86.21420.summon-and-draw.r1.activation] [C86.21420.weaken-monsters.r1.activation] [C86.22520.destroy-and-summon-nerva.r1.activation] [C86.22520.recruit-from-deck-or-extra.r2.activation] [C86.22138.set-spell-trap.r3.activation] [C86.22138.opponent-turn-fusion.r1.activation] [C86.12950.quick-response.r4.activation] [C86.13631.negate-monster.r4.activation] [C86.11708.quick-response.r4.activation] [C86.12749.on-normal-summon.r1.activation] [C86.12749.granted-summon.r2.activation] [C86.12786.search-beast-warrior.r1.activation] requires a contract for commit, composer and the response query on evaluator 7"}
       ],
       "expected": "直前の効果にデッキからの加え（ドローを含む）・特殊召喚・墓地送りのいずれかが含まれること。発動時に宣言済みの選択肢に従う。解決時の選択肢なら効果に含まれるものを見る。破壊や発動コストの墓地送りは含めない。 手札の誘発即時。該当の効果に直接チェーンする。ダメージステップ不可。",
       "definitionItem": {"konamiId":12950,"effectKey":"quick-response","revision":"4","section":"ruling","item":"activation"},
@@ -116170,7 +116327,8 @@
         {
           "file": "test/rulesLedger/authoredResponseAudit.test.ts",
           "title": "[C86.13631.negate-monster.r4.activation] [C86.13631.negate-monster.r4.condition:2] [C86.13631.negate-monster.r4.clause:target] [C86.13631.negate-monster.r4.clause:negate] negates the chosen opponent occurrence and rejects a different one at resolution"
-        }
+        },
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[P21.UnreadRequirement] [C86.21419.on-summon.r3.activation] [C86.21419.return-and-revive.r1.activation] [C86.21423.fusion-summon.r2.activation] [C86.21423.search-spell-trap.r2.activation] [C86.21443.change-position.r1.activation] [C86.21443.recruit-medius.r2.activation] [C86.21465.declare-and-search.r3.activation] [C86.21469.place-or-search.r3.activation] [C86.21421.summon-and-set.r4.activation] [C86.21421.destroy-spell-trap.r1.activation] [C86.21422.summon-and-recover.r1.activation] [C86.21422.summon-and-return.r1.activation] [C86.21420.summon-and-draw.r1.activation] [C86.21420.weaken-monsters.r1.activation] [C86.22520.destroy-and-summon-nerva.r1.activation] [C86.22520.recruit-from-deck-or-extra.r2.activation] [C86.22138.set-spell-trap.r3.activation] [C86.22138.opponent-turn-fusion.r1.activation] [C86.12950.quick-response.r4.activation] [C86.13631.negate-monster.r4.activation] [C86.11708.quick-response.r4.activation] [C86.12749.on-normal-summon.r1.activation] [C86.12749.granted-summon.r2.activation] [C86.12786.search-beast-warrior.r1.activation] requires a contract for commit, composer and the response query on evaluator 7"}
       ],
       "expected": "発動方法ごとの要件を確認し、相手モンスターゾーンの適法な表側対象１体を選ぶ。通常モンスターとトークンは不可。通常モンスター扱いのデュアルは例外。既に効果が無効な対象は不可。 対象として適格な個体に効果を受けない耐性があっても、発動時の対象選択と解決時に無効が成功するかは区別します。 セットした通常罠として発動可能。自身の場にカードがなければ手札からも発動可能。ダメージステップ不可。",
       "definitionItem": {"konamiId":13631,"effectKey":"negate-monster","revision":"4","section":"ruling","item":"activation"},
@@ -116508,7 +116666,9 @@
         {
           "file": "test/rulesLedger/authoredResponseAudit.test.ts",
           "title": "[C86.11708.quick-response.r4.activation] responds to a field monster effect under Skill Drain"
-        }
+        },
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.12950.quick-response.r4.activation] [C86.11708.quick-response.r4.activation] checks the same response on an empty and a full responding field"},
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[P21.UnreadRequirement] [C86.21419.on-summon.r3.activation] [C86.21419.return-and-revive.r1.activation] [C86.21423.fusion-summon.r2.activation] [C86.21423.search-spell-trap.r2.activation] [C86.21443.change-position.r1.activation] [C86.21443.recruit-medius.r2.activation] [C86.21465.declare-and-search.r3.activation] [C86.21469.place-or-search.r3.activation] [C86.21421.summon-and-set.r4.activation] [C86.21421.destroy-spell-trap.r1.activation] [C86.21422.summon-and-recover.r1.activation] [C86.21422.summon-and-return.r1.activation] [C86.21420.summon-and-draw.r1.activation] [C86.21420.weaken-monsters.r1.activation] [C86.22520.destroy-and-summon-nerva.r1.activation] [C86.22520.recruit-from-deck-or-extra.r2.activation] [C86.22138.set-spell-trap.r3.activation] [C86.22138.opponent-turn-fusion.r1.activation] [C86.12950.quick-response.r4.activation] [C86.13631.negate-monster.r4.activation] [C86.11708.quick-response.r4.activation] [C86.12749.on-normal-summon.r1.activation] [C86.12749.granted-summon.r2.activation] [C86.12786.search-beast-warrior.r1.activation] requires a contract for commit, composer and the response query on evaluator 7"}
       ],
       "expected": "直前の発動元が発動のコストを支払った後も場に残ること。自身のコストを指定どおり払えること。スキルドレインで直前のモンスター効果が無効になる状態でも応答できる。 手札またはモンスターゾーンの誘発即時。場のモンスター効果または既に表側の場の魔法・罠の効果に直接チェーンする。魔法・罠のカードの発動には応じない。ダメージステップ不可。",
       "definitionItem": {"konamiId":11708,"effectKey":"quick-response","revision":"4","section":"ruling","item":"activation"},
@@ -116679,7 +116839,9 @@
       "scope": "in",
       "locations": ["data/catalog/constellar.json#9807/search-on-normal-summon@1/definition","src/catalog/loadAuthoredCatalog.ts#loadAuthoredCatalog","src/core/operations/effectPlacement.ts#findEffectDefinition","src/core/history/bindClauses.ts#checkTiming","src/core/history/usageRules.ts#applyUsageRules","src/moves/effectCandidates.ts#listDraftEffects","src/core/archive/rejudgeBranch.ts#rejudgeBranch"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9807","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=9807&request_locale=ja"],
-      "tests": [{"file":"test/rulesLedger/recordedConditions.test.ts","title":"[P21.DeckAttributes] [C86.9807.search-on-normal-summon.r1] [V83.evaluateConditions.evaluateDeck.object.S0c673333c28854b2] requires the level cap, kind and race on the same card"},{"file":"test/rulesLedger/recordedConditions.test.ts","title":"[C86.9807.search-on-normal-summon.r1] [C86.9807.search-on-normal-summon.r1.condition:2] [C86.9807.search-on-normal-summon.r1.activation] checks Sheratan’s recorded search pool"}],
+      "tests": [{"file":"test/rulesLedger/recordedConditions.test.ts","title":"[P21.DeckAttributes] [C86.9807.search-on-normal-summon.r1] [V83.evaluateConditions.evaluateDeck.object.S0c673333c28854b2] requires the level cap, kind and race on the same card"},{"file":"test/rulesLedger/recordedConditions.test.ts","title":"[C86.9807.search-on-normal-summon.r1] [C86.9807.search-on-normal-summon.r1.condition:2] [C86.9807.search-on-normal-summon.r1.activation] checks Sheratan’s recorded search pool"},
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.9807.search-on-normal-summon.r1.activation] [C86.9807.search-on-normal-summon.r1] requires a matching Deck copy for the Normal Summon trigger"}
+      ],
       "expected": "自身が通常召喚に成功した時の任意誘発。チェーンの途中で召喚した後に別の処理が続けば機会を逃す。特殊召喚では誘発しない。 自分のデッキに加えられる『セイクリッド』モンスターが１体以上必要（固有の補足）。 対象を取らず解決で１体を手札に加える。確認し、デッキをシャッフルする。",
       "definitionItem": {"konamiId":9807,"effectKey":"search-on-normal-summon","revision":"1","section":"effect","item":"definition"},
       "closingOwner": "T102",
@@ -116703,7 +116865,9 @@
       "scope": "in",
       "locations": ["data/catalog/constellar.json#9807/search-on-normal-summon@1/activation","src/core/history/activationConditions.ts#judgeActivationConditions","src/moves/effectCandidates.ts#listDraftEffects","src/moves/moveDraft.ts#commitMoveDraft","src/core/history/responseBoard.ts#listLegalResponses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9807","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=9807&request_locale=ja"],
-      "tests": [{"file":"test/rulesLedger/recordedConditions.test.ts","title":"[C86.9807.search-on-normal-summon.r1] [C86.9807.search-on-normal-summon.r1.condition:2] [C86.9807.search-on-normal-summon.r1.activation] checks Sheratan’s recorded search pool"}],
+      "tests": [{"file":"test/rulesLedger/recordedConditions.test.ts","title":"[C86.9807.search-on-normal-summon.r1] [C86.9807.search-on-normal-summon.r1.condition:2] [C86.9807.search-on-normal-summon.r1.activation] checks Sheratan’s recorded search pool"},
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.9807.search-on-normal-summon.r1.activation] [C86.9807.search-on-normal-summon.r1] requires a matching Deck copy for the Normal Summon trigger"}
+      ],
       "expected": "自分のデッキに加えられる『セイクリッド』モンスターが１体以上必要（固有の補足）。 自身が通常召喚に成功した時の任意誘発。チェーンの途中で召喚した後に別の処理が続けば機会を逃す。特殊召喚では誘発しない。",
       "definitionItem": {"konamiId":9807,"effectKey":"search-on-normal-summon","revision":"1","section":"ruling","item":"activation"},
       "closingOwner": "T91",
@@ -116814,7 +116978,9 @@
       "scope": "in",
       "locations": ["data/catalog/zoodiac.json#12749/on-normal-summon@1/definition","src/catalog/loadAuthoredCatalog.ts#loadAuthoredCatalog","src/core/operations/effectPlacement.ts#findEffectDefinition","src/core/history/bindClauses.ts#checkTiming","src/core/history/usageRules.ts#applyUsageRules","src/moves/effectCandidates.ts#listDraftEffects","src/core/archive/rejudgeBranch.ts#rejudgeBranch"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12749","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12749&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20543&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.12749.on-normal-summon.r1.activation] [C86.12749.on-normal-summon.r1] requires a matching Deck copy for the Normal Summon trigger"}
+      ],
       "expected": "自身が通常召喚に成功した場合のモンスターゾーンの任意誘発。特殊召喚では誘発しない。 自分のデッキから適格な『十二獣』カードを１枚送れること。送る行為の禁止と行き先の置換を区別する。 対象を取らず解決で『十二獣』カードを１枚選んでデッキから墓地へ送る。カード種別はモンスターに限らない。",
       "definitionItem": {"konamiId":12749,"effectKey":"on-normal-summon","revision":"1","section":"effect","item":"definition"},
       "closingOwner": "T91",
@@ -116838,7 +117004,10 @@
       "scope": "in",
       "locations": ["data/catalog/zoodiac.json#12749/on-normal-summon@1/activation","src/core/history/activationConditions.ts#judgeActivationConditions","src/moves/effectCandidates.ts#listDraftEffects","src/moves/moveDraft.ts#commitMoveDraft","src/core/history/responseBoard.ts#listLegalResponses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12749","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12749&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20543&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.12749.on-normal-summon.r1.activation] [C86.12749.on-normal-summon.r1] requires a matching Deck copy for the Normal Summon trigger"},
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[P21.UnreadRequirement] [C86.21419.on-summon.r3.activation] [C86.21419.return-and-revive.r1.activation] [C86.21423.fusion-summon.r2.activation] [C86.21423.search-spell-trap.r2.activation] [C86.21443.change-position.r1.activation] [C86.21443.recruit-medius.r2.activation] [C86.21465.declare-and-search.r3.activation] [C86.21469.place-or-search.r3.activation] [C86.21421.summon-and-set.r4.activation] [C86.21421.destroy-spell-trap.r1.activation] [C86.21422.summon-and-recover.r1.activation] [C86.21422.summon-and-return.r1.activation] [C86.21420.summon-and-draw.r1.activation] [C86.21420.weaken-monsters.r1.activation] [C86.22520.destroy-and-summon-nerva.r1.activation] [C86.22520.recruit-from-deck-or-extra.r2.activation] [C86.22138.set-spell-trap.r3.activation] [C86.22138.opponent-turn-fusion.r1.activation] [C86.12950.quick-response.r4.activation] [C86.13631.negate-monster.r4.activation] [C86.11708.quick-response.r4.activation] [C86.12749.on-normal-summon.r1.activation] [C86.12749.granted-summon.r2.activation] [C86.12786.search-beast-warrior.r1.activation] requires a contract for commit, composer and the response query on evaluator 7"}
+      ],
       "expected": "自分のデッキから適格な『十二獣』カードを１枚送れること。送る行為の禁止と行き先の置換を区別する。 自身が通常召喚に成功した場合のモンスターゾーンの任意誘発。特殊召喚では誘発しない。",
       "definitionItem": {"konamiId":12749,"effectKey":"on-normal-summon","revision":"1","section":"ruling","item":"activation"},
       "closingOwner": "T91",
@@ -116916,7 +117085,9 @@
       "scope": "in",
       "locations": ["data/catalog/zoodiac.json#12749/granted-summon@2/definition","src/catalog/loadAuthoredCatalog.ts#loadAuthoredCatalog","src/core/operations/effectPlacement.ts#findEffectDefinition","src/core/history/bindClauses.ts#checkTiming","src/core/history/usageRules.ts#applyUsageRules","src/moves/effectCandidates.ts#listDraftEffects","src/core/archive/rejudgeBranch.ts#rejudgeBranch"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12749","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12749&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=9198&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20082&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20546&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23943&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.12749.granted-summon.r2.activation] [C86.12749.granted-summon.r2] refuses the empty pool without detaching the material"}
+      ],
       "expected": "元々の種族が獣戦士族のエクシーズが素材から得る起動効果。 条件を満たす付与元が素材にあり、素材を１個外せ、手札・デッキの別のモルモラット１体を特殊召喚できること。発動後に付与元を外しても当該リンクは解決する。 対象を取らず、解決で出所と個体を選ぶ。デッキから出した後はシャッフルする。",
       "definitionItem": {"konamiId":12749,"effectKey":"granted-summon","revision":"2","section":"effect","item":"definition"},
       "closingOwner": "T103",
@@ -116940,7 +117111,10 @@
       "scope": "in",
       "locations": ["data/catalog/zoodiac.json#12749/granted-summon@2/activation","src/core/history/activationConditions.ts#judgeActivationConditions","src/moves/effectCandidates.ts#listDraftEffects","src/moves/moveDraft.ts#commitMoveDraft","src/core/history/responseBoard.ts#listLegalResponses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12749","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12749&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=9198&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20082&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20546&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23943&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.12749.granted-summon.r2.activation] [C86.12749.granted-summon.r2] refuses the empty pool without detaching the material"},
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[P21.UnreadRequirement] [C86.21419.on-summon.r3.activation] [C86.21419.return-and-revive.r1.activation] [C86.21423.fusion-summon.r2.activation] [C86.21423.search-spell-trap.r2.activation] [C86.21443.change-position.r1.activation] [C86.21443.recruit-medius.r2.activation] [C86.21465.declare-and-search.r3.activation] [C86.21469.place-or-search.r3.activation] [C86.21421.summon-and-set.r4.activation] [C86.21421.destroy-spell-trap.r1.activation] [C86.21422.summon-and-recover.r1.activation] [C86.21422.summon-and-return.r1.activation] [C86.21420.summon-and-draw.r1.activation] [C86.21420.weaken-monsters.r1.activation] [C86.22520.destroy-and-summon-nerva.r1.activation] [C86.22520.recruit-from-deck-or-extra.r2.activation] [C86.22138.set-spell-trap.r3.activation] [C86.22138.opponent-turn-fusion.r1.activation] [C86.12950.quick-response.r4.activation] [C86.13631.negate-monster.r4.activation] [C86.11708.quick-response.r4.activation] [C86.12749.on-normal-summon.r1.activation] [C86.12749.granted-summon.r2.activation] [C86.12786.search-beast-warrior.r1.activation] requires a contract for commit, composer and the response query on evaluator 7"}
+      ],
       "expected": "条件を満たす付与元が素材にあり、素材を１個外せ、手札・デッキの別のモルモラット１体を特殊召喚できること。発動後に付与元を外しても当該リンクは解決する。 元々の種族が獣戦士族のエクシーズが素材から得る起動効果。",
       "definitionItem": {"konamiId":12749,"effectKey":"granted-summon","revision":"2","section":"ruling","item":"activation"},
       "closingOwner": "T91",
@@ -117184,7 +117358,9 @@
       "scope": "in",
       "locations": ["data/catalog/zoodiac.json#12786/search-beast-warrior@1/definition","src/catalog/loadAuthoredCatalog.ts#loadAuthoredCatalog","src/core/operations/effectPlacement.ts#findEffectDefinition","src/core/history/bindClauses.ts#checkTiming","src/core/history/usageRules.ts#applyUsageRules","src/moves/effectCandidates.ts#listDraftEffects","src/core/archive/rejudgeBranch.ts#rejudgeBranch"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12786","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12786&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.12786.search-beast-warrior.r1.activation] [C86.12786.search-beast-warrior.r1] [C86.12786.search-beast-warrior.r1.condition:2] refuses the empty pool without detaching the material"}
+      ],
       "expected": "モンスターゾーンの起動効果。 自身の素材を１個取り除け、デッキに通常召喚可能な獣戦士族モンスターが１体以上必要。特殊召喚のみ可能な獣戦士族は不可。 対象を取らず解決で適格な１体を加える。確認し、デッキをシャッフルする。",
       "definitionItem": {"konamiId":12786,"effectKey":"search-beast-warrior","revision":"1","section":"effect","item":"definition"},
       "closingOwner": "T91",
@@ -117208,7 +117384,10 @@
       "scope": "in",
       "locations": ["data/catalog/zoodiac.json#12786/search-beast-warrior@1/activation","src/core/history/activationConditions.ts#judgeActivationConditions","src/moves/effectCandidates.ts#listDraftEffects","src/moves/moveDraft.ts#commitMoveDraft","src/core/history/responseBoard.ts#listLegalResponses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12786","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12786&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.12786.search-beast-warrior.r1.activation] [C86.12786.search-beast-warrior.r1] [C86.12786.search-beast-warrior.r1.condition:2] refuses the empty pool without detaching the material"},
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[P21.UnreadRequirement] [C86.21419.on-summon.r3.activation] [C86.21419.return-and-revive.r1.activation] [C86.21423.fusion-summon.r2.activation] [C86.21423.search-spell-trap.r2.activation] [C86.21443.change-position.r1.activation] [C86.21443.recruit-medius.r2.activation] [C86.21465.declare-and-search.r3.activation] [C86.21469.place-or-search.r3.activation] [C86.21421.summon-and-set.r4.activation] [C86.21421.destroy-spell-trap.r1.activation] [C86.21422.summon-and-recover.r1.activation] [C86.21422.summon-and-return.r1.activation] [C86.21420.summon-and-draw.r1.activation] [C86.21420.weaken-monsters.r1.activation] [C86.22520.destroy-and-summon-nerva.r1.activation] [C86.22520.recruit-from-deck-or-extra.r2.activation] [C86.22138.set-spell-trap.r3.activation] [C86.22138.opponent-turn-fusion.r1.activation] [C86.12950.quick-response.r4.activation] [C86.13631.negate-monster.r4.activation] [C86.11708.quick-response.r4.activation] [C86.12749.on-normal-summon.r1.activation] [C86.12749.granted-summon.r2.activation] [C86.12786.search-beast-warrior.r1.activation] requires a contract for commit, composer and the response query on evaluator 7"}
+      ],
       "expected": "自身の素材を１個取り除け、デッキに通常召喚可能な獣戦士族モンスターが１体以上必要。特殊召喚のみ可能な獣戦士族は不可。 モンスターゾーンの起動効果。",
       "definitionItem": {"konamiId":12786,"effectKey":"search-beast-warrior","revision":"1","section":"ruling","item":"activation"},
       "closingOwner": "T91",
@@ -117255,7 +117434,9 @@
       "scope": "in",
       "locations": ["data/catalog/zoodiac.json#12786/search-beast-warrior@1/condition:2","src/core/history/evaluateConditions.ts#evaluateConditions","src/moves/effectCandidates.ts#listDraftEffects","src/core/history/responseBoard.ts#listLegalResponses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12786","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12786&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.12786.search-beast-warrior.r1.activation] [C86.12786.search-beast-warrior.r1] [C86.12786.search-beast-warrior.r1.condition:2] refuses the empty pool without detaching the material"}
+      ],
       "expected": "デッキに通常召喚可能な獣戦士族モンスターが必要です。特殊召喚しかできない獣戦士族は候補にしません。",
       "definitionItem": {"konamiId":12786,"effectKey":"search-beast-warrior","revision":"1","section":"condition","item":"condition:2"},
       "closingOwner": "T91",
@@ -124958,7 +125139,8 @@
         "C86.12786.search-beast-warrior.r1.activation"
       ],
       "owner": "T91",
-      "status": "open",
+      "status": "closed",
+      "closingTest": {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[P21.UnreadRequirement] [C86.21419.on-summon.r3.activation] [C86.21419.return-and-revive.r1.activation] [C86.21423.fusion-summon.r2.activation] [C86.21423.search-spell-trap.r2.activation] [C86.21443.change-position.r1.activation] [C86.21443.recruit-medius.r2.activation] [C86.21465.declare-and-search.r3.activation] [C86.21469.place-or-search.r3.activation] [C86.21421.summon-and-set.r4.activation] [C86.21421.destroy-spell-trap.r1.activation] [C86.21422.summon-and-recover.r1.activation] [C86.21422.summon-and-return.r1.activation] [C86.21420.summon-and-draw.r1.activation] [C86.21420.weaken-monsters.r1.activation] [C86.22520.destroy-and-summon-nerva.r1.activation] [C86.22520.recruit-from-deck-or-extra.r2.activation] [C86.22138.set-spell-trap.r3.activation] [C86.22138.opponent-turn-fusion.r1.activation] [C86.12950.quick-response.r4.activation] [C86.13631.negate-monster.r4.activation] [C86.11708.quick-response.r4.activation] [C86.12749.on-normal-summon.r1.activation] [C86.12749.granted-summon.r2.activation] [C86.12786.search-beast-warrior.r1.activation] requires a contract for commit, composer and the response query on evaluator 7"},
       "reproduction": "起動効果では、対象不要、解決に destroy を持つ 90001 の効果に発動要件の根拠を付けず、相手にモンスターが 1 体ある盤面で runActivation を実行します。下書きも applyNode も binding-complete（「合法」）です。応答では、自分が通常の起動効果をチェーン 1 として発動した直後、相手が手札に持つと仮定した 90007 の linkResponse 効果を queryResponseEligibility で照会します。発動コスト、対象選択、使用回数の制限を持たせず、有効な直前のリンクの効果を解決時に negateEffect で無効にする定義とします。現行では発動契約がなくても can です。両方の対照は、同じ効果に確認済みの発動契約を与え、盤面・コスト・使用回数・効果参照を固定します。",
       "expected": "契約のない現行定義は根拠未確認の箇所を示して「自動判定未対応」です。他の要件を満たす応答の照会でも、契約がなければ undecidable です。同じ盤面で適用できる根拠を確認できる契約付きの対照は、確定で「合法」、応答照会で can になります。",
       "sources": [
@@ -125472,7 +125654,8 @@
         "C86.21486.return-and-destroy.r1.clause:banish"
       ],
       "owner": "T91",
-      "status": "open",
+      "status": "closed",
+      "closingTest": {"file":"test/rulesLedger/mesenaActivationContract.test.ts","title":"[P24.Mesena] [C84.Filter.ActivationApplicability] [C86.21486.return-and-destroy.r1] [C86.21486.return-and-destroy.r1.activation] [C86.21486.return-and-destroy.r1.clause:banish] refuses the frozen empty-field activation under evaluator 7 and detects removal of its requirement"},
       "reproduction": "test/fixtures/routes/evaluatorSix/mesena.json を node:mesena の直前まで評価器 6 で再生します。対象は同じメインデッキ由来の表側アルトメギア、相手の場は空です。下書きで墓地のメセナの現行 ② return-and-destroy とその対象を選び、新規の評価器 7 の発動として確定を試します。applyNode の commit にも、同じ盤面・応答窓に対し、現行の効果参照を固定してコスト・対象・使用回数を組み立てた別 ID の新規の評価器 7 の発動を渡します。現行では両経路とも binding-complete（「合法」）です。評価器 7 の対照では相手の場に破壊できるカード 1 枚だけを置きます。互換性の対照では元の node:mesena を保存された効果参照と評価器 6 のまま replay で再生します。",
       "expected": "手札に戻せる自分のメインデッキ由来のモンスターを対象にする評価器 7 の発動は、相手の場が空なら「条件を満たさない」で、自身の除外・使用回数・チェーンに変更はありません。破壊可能なカードを 1 枚置く対照では「合法」です。評価器 6 の保存結果は当時の「合法」を保持します。エクストラデッキに戻る対象でも、相手の場が空なら P21・P24 により「条件を満たさない」です。",
       "sources": [
@@ -126876,7 +127059,8 @@
       "id": "F-C86.21419.on-summon.r3.Pool",
       "owner": "T91",
       "rowIds": ["C86.21419.on-summon.r3","C86.21419.on-summon.r3.activation"],
-      "status": "open",
+      "status": "closed",
+      "closingTest": {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21419.on-summon.r3.activation] [C86.21419.on-summon.r3] requires a Deck monster for one of the two resolution choices"},
       "reproduction": "メディウス①で、通常召喚直後・同名①未使用・特殊召喚可能な空き枠ありとする。完全登録の残りデッキを『アルトメギアの獄神獣』１枚にした対照と、同じ１枚を『十二獣ラム』に替えた盤面で、①を誘発順に選び、発動節なしで applyNode にも渡す。定義の条件は召喚だけであり、発動時の候補数を照合する節がない。",
       "expected": "前者では解決時に手札に加えるか特殊召喚する選択を残して発動でき、後者の発動は「条件を満たさない」です。",
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21419","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21419&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24162&request_locale=ja"],
@@ -127191,7 +127375,8 @@
       "id": "F-C86.21419.return-and-revive.r1.Pool",
       "owner": "T91",
       "rowIds": ["C86.21419.return-and-revive.r1","C86.21419.return-and-revive.r1.activation"],
-      "status": "open",
+      "status": "closed",
+      "closingTest": {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21419.return-and-revive.r1.activation] [C86.21419.return-and-revive.r1] checks a returnable monster before reviving"},
       "reproduction": "自分メインフェイズ１、墓地のメディウス②は未使用、空き枠あり。手札の『十二獣ラム』が唯一の戻せるモンスターとなる対照と、その１枚を『成金ゴブリン』に替えた盤面で発動する。条件は発動元の所在しか調べない。",
       "expected": "戻せるモンスターが１体もない後者では「条件を満たさない」です。",
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21419","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21419&request_locale=ja"],
@@ -127945,7 +128130,8 @@
       "id": "F-C86.21423.search-spell-trap.r2.Pool",
       "owner": "T91",
       "rowIds": ["C86.21423.search-spell-trap.r2","C86.21423.search-spell-trap.r2.activation"],
-      "status": "open",
+      "status": "closed",
+      "closingTest": {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21423.search-spell-trap.r2.activation] [C86.21423.search-spell-trap.r2] excludes the Deck copy whose name is in the Graveyard"},
       "reproduction": "手札の獄神獣を『手札抹殺』で墓地へ送り、残りデッキの唯一のテーマ魔法・罠を『アルトメギア・バーニッシュ－改変－』とする。墓地に別の改変もある試行、墓地の改変だけを『サイクロン』に替える対照で③の発動を試す。",
       "expected": "全候補が墓地の同名により除外される前者は「条件を満たさない」です。",
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21423","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21423&request_locale=ja"],
@@ -128131,7 +128317,8 @@
       "id": "F-C86.21443.change-position.r1.LinkTarget",
       "owner": "T91",
       "rowIds": ["C86.21443.change-position.r1","C86.21443.change-position.r1.clause:target","C86.21443.change-position.r1.activation"],
-      "status": "open",
+      "status": "closed",
+      "closingTest": {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21443.change-position.r1.activation] [C86.21443.change-position.r1] [C86.21443.change-position.r1.clause:target] distinguishes a valid monster from a Link target"},
       "reproduction": "自分の表側・正規融合済みの『神芸獄徒 ディアクトロス』①未使用。相手の同じ枠に表側攻撃表示の『デーモンの召喚』またはリンク召喚済み『リンク・スパイダー』を置く。唯一の対象を下書きと applyNode の target 節で選ぶ。対象セレクターにリンク除外がない。",
       "expected": "デーモンの召喚は対象として適格です。表示形式を変更する効果で、守備表示を持たないリンク・スパイダーを対象にする発動は「条件を満たさない」です。",
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21443","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21443&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20753&request_locale=ja"],
@@ -128468,7 +128655,8 @@
       "id": "F-C86.21443.recruit-medius.r2.FaceDownBanish",
       "owner": "T91",
       "rowIds": ["C86.21443.recruit-medius.r2","C86.21443.recruit-medius.r2.clause:recruit-from-other"],
-      "status": "open",
+      "status": "closed",
+      "closingTest": {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21443.recruit-medius.r2] [C86.21443.recruit-medius.r2.clause:recruit-from-other] resolves the Torrential Tribute trigger with a hand copy and only recruits a face-up banished copy"},
       "reproduction": "自分ターンのメインフェイズ１。自分の正規融合済みの表側ディアクトロス、手札に「無垢なる者 メディウス」１枚、別個体のメディウス１枚を除外状態に置く。相手が前ターンにセットした「激流葬」を自分の「セイクリッド・シェラタン」の通常召喚成功時に発動する。シェラタン①は発動しない。③を墓地で発動し、解決で手札の合法な候補は残したまま、除外の別個体だけを表側の試行と裏側の試行で比較する。どちらの試行も出せる枠がある。",
       "expected": "表側除外のメディウスは候補になります。裏側除外の個体は、出自が記録にあっても名前を参照して特殊召喚しません。",
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21443","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21443&request_locale=ja"],
@@ -128648,7 +128836,8 @@
       "id": "F-C86.21443.recruit-medius.r2.Pool",
       "owner": "T91",
       "rowIds": ["C86.21443.recruit-medius.r2","C86.21443.recruit-medius.r2.activation"],
-      "status": "open",
+      "status": "closed",
+      "closingTest": {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21443.recruit-medius.r2.activation] [C86.21443.recruit-medius.r2] recruits from the hand and refuses a Graveyard-only pool"},
       "reproduction": "自分ターンのメインフェイズ１。自分の正規融合済みの表側ディアクトロスを用意する。相手が前ターンにセットした「激流葬」を自分の「セイクリッド・シェラタン」の通常召喚成功時に発動する。シェラタン①は発動しない。③未使用でモンスターゾーンに空きがある。唯一のメディウスが手札に残る試行と、同じ個体が墓地にあって手札・デッキ・除外状態のどこにも候補がない試行で③を発動する。",
       "expected": "手札の対照で発動でき、墓地だけの場合は「条件を満たさない」です。",
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21443","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21443&request_locale=ja"],
@@ -128765,7 +128954,8 @@
       "id": "F-C86.21465.declare-and-search.r3.NamedCandidate",
       "owner": "T91",
       "rowIds": ["C86.21465.declare-and-search.r3","C86.21465.declare-and-search.r3.clause:declare","C86.21465.declare-and-search.r3.activation"],
-      "status": "open",
+      "status": "closed",
+      "closingTest": {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21465.declare-and-search.r3.activation] [C86.21465.declare-and-search.r3] [C86.21465.declare-and-search.r3.clause:declare] checks the declared Deck copy after binding the discard (C23)"},
       "reproduction": "表側の学都、手札の『アルトメギア・バーニッシュ－改変－』、未宣言で場に同名がない『神芸学徒 グラフレア』を宣言する。残り１枚がグラフレアの対照と、その１枚だけ『十二獣ラム』に替えた完全登録を比較する。定義は同名の不在だけを発動時に調べ、サーチ候補は解決節で初めて調べる。",
       "expected": "候補がない方の発動は「条件を満たさない」で、捨て札・宣言・チェーンを確定しません。",
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21465","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21465&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24276&request_locale=ja"],
@@ -129404,7 +129594,8 @@
       "id": "F-C86.21469.place-or-search.r3.Pool",
       "owner": "T91",
       "rowIds": ["C86.21469.place-or-search.r3","C86.21469.place-or-search.r3.activation"],
-      "status": "open",
+      "status": "closed",
+      "closingTest": {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21469.place-or-search.r3.activation] [C86.21469.place-or-search.r3] checks placement without Academy on the field and search with it (C24)"},
       "reproduction": "自分メインフェイズ１で手札の未使用の改変を発動。自分の場に表側の学都がない場合、墓地の学都の有無だけを替え、デッキは『十二獣ラム』１枚。表側の学都がすでにある別の組では、墓地の学都を残し、デッキ１枚をラムまたはグラフレアに替える。発動条件に分岐と候補の照合がない。",
       "expected": "配置側では学都のない試行、サーチ側ではグラフレアのない試行の発動が「条件を満たさない」です。配置と追加のサーチを発動時の任意選択にしません。",
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21469","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21469&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24051&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24162&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=21904&request_locale=ja"],
@@ -130197,7 +130388,8 @@
       "id": "F-C86.21421.summon-and-set.r4.NoZone",
       "owner": "T91",
       "rowIds": ["C86.21421.summon-and-set.r4","C86.21421.summon-and-set.r4.activation"],
-      "status": "open",
+      "status": "closed",
+      "closingTest": {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21421.summon-and-set.r4.activation] [C86.21421.summon-and-set.r4] needs a Monster Zone but not a candidate for the optional tail"},
       "reproduction": "メインフェイズ１、表側の学都、手札のグラフレア①未使用。自分のメインモンスターゾーンを表側の『無垢なる者 メディウス』『十二獣ラム』『神芸学徒 ファインメルト』『神芸学徒 リテラ』『セイクリッド・シェラタン』で埋め、リテラだけを墓地に移した対照と比較する。定義は表側のテーマカードだけを調べる。",
       "expected": "満員の場合は「条件を満たさない」です。空きのある対照では任意セット候補を必要としません。",
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21421","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21421&request_locale=ja"],
@@ -130238,7 +130430,8 @@
       "id": "F-C86.21421.destroy-spell-trap.r1.Timing",
       "owner": "T91",
       "rowIds": ["C86.21421.destroy-spell-trap.r1","C86.21421.destroy-spell-trap.r1.condition:2","C86.21421.destroy-spell-trap.r1.activation"],
-      "status": "open",
+      "status": "closed",
+      "closingTest": {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21421.destroy-spell-trap.r1.activation] [C86.21421.destroy-spell-trap.r1] [C86.21421.destroy-spell-trap.r1.condition:2] uses ignition with one Race and a Quick Effect with three Races"},
       "reproduction": "自分ターンのメインフェイズ１。表側グラフレアのみ、相手のセット「強制脱出装置」１枚、③未使用。まずチェーンのない時に③を起動し、それを対象にする。応答試行では自分が「成金ゴブリン」をチェーン１で発動し、相手は前ターンのセットから「サイクロン」をグラフレア側の表側「神芸学都アルトメギア」にチェーン２で発動する。優先権が自分に戻ったチェーン３で、グラフレアだけの場合と、表側のリテラとファインメルトもいる場合に、相手のセット「強制脱出装置」を対象とする③を試す。",
       "expected": "オープンな起動と３種族の応答は発動できます。３種族なしの応答は「条件を満たさない」です。",
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21421","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21421&request_locale=ja"],
@@ -130290,7 +130483,8 @@
       "id": "F-C86.21421.destroy-spell-trap.r1.Target",
       "owner": "T91",
       "rowIds": ["C86.21421.destroy-spell-trap.r1","C86.21421.destroy-spell-trap.r1.activation"],
-      "status": "open",
+      "status": "closed",
+      "closingTest": {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21421.destroy-spell-trap.r1] [C86.21421.destroy-spell-trap.r1.activation] requires the opposing Set trap as Graflare’s target at chain link three after Cyclone"},
       "reproduction": "自分ターンのメインフェイズ１。自分の場に表側のグラフレア・リテラ・ファインメルト、③未使用。自分が「成金ゴブリン」を発動し、相手が前ターンにセットした「サイクロン」が自分の表側「神芸学都アルトメギア」を対象にチェーン２。自分にチェーン３の優先権が移る。相手の別のセット「強制脱出装置」を対象に選ぶ場合、自分のセット「強制脱出装置」を対象に選ぶ場合、対象を選ばない場合を比較する。",
       "expected": "前者では相手の罠１枚を発動時に固定します。自分側を選ぶ、または対象なしの発動は「条件を満たさない」です。",
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21421","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21421&request_locale=ja"],
@@ -130415,7 +130609,8 @@
       "id": "F-C86.21422.summon-and-recover.r1.NoZone",
       "owner": "T91",
       "rowIds": ["C86.21422.summon-and-recover.r1","C86.21422.summon-and-recover.r1.activation"],
-      "status": "open",
+      "status": "closed",
+      "closingTest": {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21422.summon-and-recover.r1.activation] [C86.21422.summon-and-recover.r1] needs a Monster Zone but not a candidate for the optional tail"},
       "reproduction": "メインフェイズ１、表側の学都、手札のリテラ①未使用。自分のメインモンスターゾーンを表側の『無垢なる者 メディウス』『十二獣ラム』『神芸学徒 ファインメルト』『神芸学徒 グラフレア』『セイクリッド・シェラタン』で埋め、グラフレアだけを手札に戻した対照と比較する。",
       "expected": "満員の場合は「条件を満たさない」です。空きのある対照で回収候補は発動に不要です。",
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21422","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21422&request_locale=ja"],
@@ -130497,7 +130692,8 @@
       "id": "F-C86.21420.summon-and-draw.r1.NoZone",
       "owner": "T91",
       "rowIds": ["C86.21420.summon-and-draw.r1","C86.21420.summon-and-draw.r1.activation"],
-      "status": "open",
+      "status": "closed",
+      "closingTest": {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21420.summon-and-draw.r1.activation] [C86.21420.summon-and-draw.r1] needs a Monster Zone but not a candidate for the optional tail"},
       "reproduction": "メインフェイズ１、表側の学都、手札のファインメルト①未使用、残りデッキ０枚。自分のメインモンスターゾーンを表側の『無垢なる者 メディウス』『十二獣ラム』『神芸学徒 リテラ』『神芸学徒 グラフレア』『セイクリッド・シェラタン』で埋め、グラフレアだけを手札に戻した対照と比較する。",
       "expected": "満員の場合は「条件を満たさない」です。空きのある対照は残りデッキ０枚でも発動できます。",
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21420","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21420&request_locale=ja"],
@@ -130681,7 +130877,8 @@
       "id": "F-C86.21420.weaken-monsters.r1.OpenQuick",
       "owner": "T91",
       "rowIds": ["C86.21420.weaken-monsters.r1","C86.21420.weaken-monsters.r1.condition:2","C86.21420.weaken-monsters.r1.activation"],
-      "status": "open",
+      "status": "closed",
+      "closingTest": {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21420.weaken-monsters.r1.activation] [C86.21420.weaken-monsters.r1] [C86.21420.weaken-monsters.r1.condition:2] starts a Quick Effect with three Races and one opposing face-up monster"},
       "reproduction": "自分メインフェイズ１、チェーン・窓なし、自分の表側ファインメルト・リテラ・グラフレア、相手の表側『デーモンの召喚』、③未使用。発動機会に先行リンクを作らず試す。対照は同じメインフェイズでリテラ１体だけを取り除いた２種族。定義は response しか持たない。",
       "expected": "３種族の前者では誘発即時効果をチェーン１で発動できます。２種族の対照は「条件を満たさない」です。",
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21420","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21420&request_locale=ja"],
@@ -130783,7 +130980,8 @@
       "id": "F-C86.21420.weaken-monsters.r1.Pool",
       "owner": "T91",
       "rowIds": ["C86.21420.weaken-monsters.r1","C86.21420.weaken-monsters.r1.activation"],
-      "status": "open",
+      "status": "closed",
+      "closingTest": {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21420.weaken-monsters.r1.activation] [C86.21420.weaken-monsters.r1] [C86.21420.weaken-monsters.r1.condition:2] starts a Quick Effect with three Races and one opposing face-up monster"},
       "reproduction": "自分ターンのメインフェイズ１。自分のファインメルト、リテラ、グラフレアを表側で用意し、ファインメルト③は未使用。自分の「成金ゴブリン」の発動に、相手が前ターンにセットした「サイクロン」で自分の表側「神芸学都アルトメギア」を対象に応答する。優先権が自分に戻ったチェーン３でファインメルトの効果を試す。相手の「デーモンの召喚」１体が表側の対照、同じカードが裏側の試行、相手モンスター０枚の試行を比べる。",
       "expected": "表側の対照は通常モンスターだけでも発動できます。裏側だけまたは空なら「条件を満たさない」です。",
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21420","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21420&request_locale=ja"],
@@ -131780,7 +131978,8 @@
       "id": "F-C86.22520.destroy-and-summon-nerva.r1.Pool",
       "owner": "T91",
       "rowIds": ["C86.22520.destroy-and-summon-nerva.r1","C86.22520.destroy-and-summon-nerva.r1.activation"],
-      "status": "open",
+      "status": "closed",
+      "closingTest": {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.22520.destroy-and-summon-nerva.r1.activation] [C86.22520.destroy-and-summon-nerva.r1] verifies the Fusion destination and the fixed face-down cost"},
       "reproduction": "メインフェイズ１、表側のネルヴェド①未使用、デッキ上３枚は『無垢なる者 メディウス』『神芸学徒 リテラ』『十二獣ラム』、自分の召喚先は空き。裏側EXに唯一の『創獄神ネルヴァ』がある試行と、それを『神芸獄徒 ディアクトロス』に替えた試行で発動する。現行はネルヴァの存在の照合を解決時に行う。",
       "expected": "後者の発動は「条件を満たさない」です。どのカードもコストで除外せず、チェーンを作りません。",
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22520","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22520&request_locale=ja"],
@@ -132327,7 +132526,8 @@
       "id": "F-C86.22520.recruit-from-deck-or-extra.r2.Pool",
       "owner": "T91",
       "rowIds": ["C86.22520.recruit-from-deck-or-extra.r2","C86.22520.recruit-from-deck-or-extra.r2.activation"],
-      "status": "open",
+      "status": "closed",
+      "closingTest": {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.22520.recruit-from-deck-or-extra.r2.activation] [C86.22520.recruit-from-deck-or-extra.r2] requires a candidate of either printed archetype and excludes itself"},
       "reproduction": "自分ターンのメインフェイズ１。自分の表側ネルヴェドを準備。相手が前ターンにセットした「激流葬」を自分の「セイクリッド・シェラタン」の通常召喚成功時に発動する。シェラタン①は発動しない。ネルヴェドは表側EXデッキへ加わる。空き枠があり、残りデッキ１枚が「アルトメギアの獄神獣」の対照と「十二獣ラム」の試行を比較する。表側EXデッキに他のカードはない。",
       "expected": "候補がない試行では②の発動が「条件を満たさない」です。",
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22520","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22520&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24271&request_locale=ja"],
@@ -132997,7 +133197,8 @@
       "id": "F-C86.22138.set-spell-trap.r3.Pool",
       "owner": "T91",
       "rowIds": ["C86.22138.set-spell-trap.r3","C86.22138.set-spell-trap.r3.activation"],
-      "status": "open",
+      "status": "closed",
+      "closingTest": {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.22138.set-spell-trap.r3.activation] [C86.22138.set-spell-trap.r3] checks for a Deck card and the zone matching its Spell or Trap kind"},
       "reproduction": "適法な融合召喚で乙女を出し、空き魔法＆罠枠がある。①の誘発順を選び、残りデッキ１枚がメセナの対照と、同じ１枚を『十二獣ラム』に替えた試行で発動する。",
       "expected": "セット候補がない試行では「条件を満たさない」です。",
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22138","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22138&request_locale=ja"],
@@ -133477,7 +133678,8 @@
       "id": "F-C86.12749.on-normal-summon.r1.Pool",
       "owner": "T91",
       "rowIds": ["C86.12749.on-normal-summon.r1","C86.12749.on-normal-summon.r1.activation"],
-      "status": "open",
+      "status": "closed",
+      "closingTest": {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.12749.on-normal-summon.r1.activation] [C86.12749.on-normal-summon.r1] requires a matching Deck copy for the Normal Summon trigger"},
       "reproduction": "モルモラット①を通常召喚直後に選ぶ。自分の完全登録の残りデッキ１枚を『十二獣ラム』とする対照と、その１枚だけを『無垢なる者 メディウス』に替えた盤面。定義はデッキの候補の存在を解決段階でしか見ない。",
       "expected": "候補のない場合に①の発動は「条件を満たさない」です。ラムのある対照ではこの理由で拒否しません。",
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12749","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12749&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20543&request_locale=ja"],
@@ -133637,7 +133839,8 @@
       "id": "F-C86.12749.granted-summon.r2.Pool",
       "owner": "T91",
       "rowIds": ["C86.12749.granted-summon.r2","C86.12749.granted-summon.r2.activation"],
-      "status": "open",
+      "status": "closed",
+      "closingTest": {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.12749.granted-summon.r2.activation] [C86.12749.granted-summon.r2] refuses the empty pool without detaching the material"},
       "reproduction": "メインフェイズ１、表側ワイルドボウの素材は『十二獣モルモラット』１枚、未使用で空き枠あり。デッキに別のモルモラットが１枚ある対照と、それを『十二獣ラム』に替えた試行では、最後のモルモラットは手札にもいない。",
       "expected": "後者の発動は「条件を満たさない」です。付与元をコストで取り除きません。",
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12749","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12749&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=9198&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20082&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20546&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23943&request_locale=ja"],
@@ -133888,7 +134091,8 @@
       "id": "F-C86.12786.search-beast-warrior.r1.Pool",
       "owner": "T91",
       "rowIds": ["C86.12786.search-beast-warrior.r1","C86.12786.search-beast-warrior.r1.condition:2","C86.12786.search-beast-warrior.r1.activation"],
-      "status": "open",
+      "status": "closed",
+      "closingTest": {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.12786.search-beast-warrior.r1.activation] [C86.12786.search-beast-warrior.r1] [C86.12786.search-beast-warrior.r1.condition:2] refuses the empty pool without detaching the material"},
       "reproduction": "自分の表側『十二獣ブルホーン』に素材の『十二獣ラム』１枚、②未使用、完全登録の残りデッキが通常召喚可能な『十二獣モルモラット』１枚の対照と、同じ獣戦士族だが通常召喚不可の『ライトロード・ビースト ウォルフ』１枚の試行を比較する。現行は通常召喚可能性を unsupported とし、解決節も種族しか指定しない。",
       "expected": "前者では適法に素材１枚を取り除いて発動できます。後者は発動前に「条件を満たさない」として素材や使用記録を変更しません。",
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12786","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12786&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=7596"],
@@ -133965,7 +134169,8 @@
       "id": "F-C86.21443.negate-and-destroy.r1.ImmediateLink",
       "owner": "T91",
       "rowIds": ["C86.21443.negate-and-destroy.r1","C86.21443.negate-and-destroy.r1.clause:negate","C86.21443.negate-and-destroy.r1.activation"],
-      "status": "open",
+      "status": "closed",
+      "closingTest": {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21443.negate-and-destroy.r1.clause:negate] [C86.21443.negate-and-destroy.r1] [C86.21443.negate-and-destroy.r1.activation] negates the immediately preceding opposing field link"},
       "reproduction": "自分の表側ディアクトロス、グラフレア、リテラの３種族、②未使用。最初に自分の「成金ゴブリン」を発動し、相手がセット済み「強制脱出装置」を表側グラフレアを対象にチェーン。チェーン３でディアクトロス②を発動して解決します。無効にするリンクを、直前の相手罠とチェーン１の自分の魔法で比較します。negateActivation に respondedLink の参照がなく、一般のリンク候補・記録を直前の１リンクに縛りません。",
       "expected": "直前の相手の強制脱出装置の発動だけを無効にします。チェーン１の別リンクを選ぶ記録は「条件を満たさない」です。",
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21443","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21443&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17200&request_locale=ja"],
@@ -134104,7 +134309,8 @@
       "id": "F-C86.21486.recruit-and-protect.r2.OpenFastEffect",
       "owner": "T91",
       "rowIds": ["C86.21486.recruit-and-protect.r2","C86.21486.recruit-and-protect.r2.activation"],
-      "status": "open",
+      "status": "closed",
+      "closingTest": {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21486.recruit-and-protect.r2.activation] [C86.21486.recruit-and-protect.r2] can activate a previously Set Trap in open play with a recruit"},
       "reproduction": "自分メインフェイズ１、前ターンにセットしたメセナ①は未使用。残りデッキに「無垢なる者 メディウス」１体、自分に空きモンスターゾーンがあり、発動を妨げる効果なし。応答の機会・チェーンがない状態で下書きと直接のカードの発動を試します。対照はセットしたターンに限って同じ操作を試します。 補助の対照として、自分の「神芸学徒 リテラ」の召喚成功直後の応答窓でも、以前にセットした場合と同じターンにセットした場合を別々に試します。",
       "expected": "前ターンにセットした状態から通常罠をチェーン１で発動できます。セットしたターンで許可がない対照では発動できません。",
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21486","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21486&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17200&request_locale=ja","https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24174&request_locale=ja"],
@@ -134191,7 +134397,8 @@
       "id": "F-C86.21486.return-and-destroy.r1.OpenFastEffect",
       "owner": "T91",
       "rowIds": ["C86.21486.return-and-destroy.r1","C86.21486.return-and-destroy.r1.activation"],
-      "status": "open",
+      "status": "closed",
+      "closingTest": {"file":"test/rulesLedger/mesenaActivationContract.test.ts","title":"[C86.21486.return-and-destroy.r1.activation] [C86.21486.return-and-destroy.r1] activates the Graveyard Trap as chain link one in open play"},
       "reproduction": "自分メインフェイズ１、応答窓・チェーンなし、メセナ②は墓地にあり①②とも未使用。自分の表側「神芸学徒 グラフレア」と相手のセットされた「強制脱出装置」を置きます。メセナを表側除外し、グラフレアを対象にする記録を試します。応答状態から発動する再現は F-APP-P24-Mesena を参照します。",
       "expected": "自分のターンのオープン状態でも、他の条件を満たすなら墓地で発動してチェーン１を作れます。",
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21486","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21486&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17200&request_locale=ja","https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24174&request_locale=ja"],
@@ -134802,7 +135009,8 @@
     {
       "id": "F-C86.21486.return-and-destroy.r1.ExtraTargetEmptyField",
       "owner": "T91",
-      "status": "open",
+      "status": "closed",
+      "closingTest": {"file":"test/rulesLedger/mesenaActivationContract.test.ts","title":"[C86.21486.return-and-destroy.r1.activation] [P24.Mesena] [C84.Filter.ActivationApplicability] [C86.21486.return-and-destroy.r1] [C86.21486.return-and-destroy.r1.clause:banish] checks the opposing field with an Extra Deck target on both paths"},
       "rowIds": [
         "C86.21486.return-and-destroy.r1",
         "C86.21486.return-and-destroy.r1.activation",

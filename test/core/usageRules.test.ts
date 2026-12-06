@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import {
   applyNode, decodeCatalog, decodeGameState, type LocatedCard, type UsagePolicy, type UsageSubject, type UsageTransition,
 } from '../../src/core';
-import { base, cost, payment, scene } from './helpers/bindingScene';
+import { cost, payment, scene, checked } from './helpers/bindingScene';
 import { valueOf } from './helpers/branchRoute';
 import { activation, chainId, clause, close, effect, pass, step } from './helpers/historyNodes';
 import { apply, graveyard, hand, monster, move, summon } from './helpers/reducerBoards';
@@ -189,7 +189,7 @@ it.each(['turn', 'duel'] as const)('shares a %s group across distinct effects an
     timing: { phases: ['main1', 'draw'], opportunity: 'open' } };
   const { state, node, catalog: initial } = scene([], fields);
   const ref = { ...effect, effectKey: 'other' };
-  const secondEffect = { ...base, ...fields, ...ref, clauses: [], usage: [{ ...fields.usage[0], key: 'other-key' }] };
+  const secondEffect = { ...checked, ...fields, ...ref, clauses: [], usage: [{ ...fields.usage[0], key: 'other-key' }] };
   const catalog = valueOf(decodeCatalog({ ...initial, cards: initial.cards.map(card => card.konamiId === ref.konamiId
     ? { ...card, effects: [...card.effects, secondEffect] } : card) }));
   const group: UsageSubject = { scope: 'group', groupKey: 'pool', policyKey: policy.key, player: 'self' };
@@ -249,7 +249,7 @@ it('carries recorded uses of a missing definition into the next card’s shared 
   const group: UsageSubject = { scope: 'group', policyKey: 'once', groupKey: 'pool', player: 'self' };
   const ref = { ...effect, konamiId: 90002 };
   const catalog = valueOf(decodeCatalog({ ...initial, cards: initial.cards.map(card => ({
-    ...card, effects: card.konamiId === ref.konamiId ? [{ ...base, ...ref, clauses: [],
+    ...card, effects: card.konamiId === ref.konamiId ? [{ ...checked, ...ref, clauses: [],
       usage: [{ ...policy, scope: 'group', groupKey: group.groupKey, key: group.policyKey }] }] : [] })) }));
   const records = changes(node, group, 'reserve', 'consume');
   const first = applyNode(state, { ...node, usageTransitions: records }, catalog);

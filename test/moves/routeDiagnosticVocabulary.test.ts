@@ -43,13 +43,13 @@ const operationCodes = [
   'deck-outcome-invalid', 'result-id-used', 'observation-invalid', 'observation-missing',
   'instance-not-in-origin', 'field-slot-invalid', 'field-slot-occupied',
   'field-occurrence-invalid', 'destination-owner-mismatch', 'location-unchanged',
-  'normal-summon-exhausted', 'summon-location-invalid', 'summon-material-invalid',
+  'normal-summon-exhausted', 'summon-location-invalid', 'summon-position-invalid', 'summon-material-invalid',
   'life-point-payment-invalid', 'material-host-invalid', 'material-not-attached',
   'material-host-left', 'pendulum-must-enter-extra', 'extra-deck-destination-invalid',
   'pendulum-type-unknown', 'pendulum-scale-type-invalid', 'replacement-evidence-missing',
   'monster-treatment-unconfirmed', 'operation-unsupported', 'side-deck-in-duel',
-  'return-destination-invalid', 'extra-deck-type-unknown', 'move-action-invalid',
-  'summon-materials-missing', 'summon-type-invalid', 'summon-type-unknown',
+  'return-destination-invalid', 'extra-deck-type-unknown', 'move-action-invalid', 'extra-deck-main-zone-invalid',
+  'summon-materials-missing', 'summon-type-invalid', 'summon-type-unknown', 'summon-link-type-unknown',
   'material-host-type-invalid', 'material-host-type-unknown', 'duel-ended',
 ] as const;
 

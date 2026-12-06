@@ -11,12 +11,17 @@ export const recruit = { ...cost, key: 'recruit', phase: 'resolution', action: {
 export const base = { ...effect, conditions: [], timing: { phases: ['main1'], opportunity: 'open' },
   evidenceIds: [], usage: [], clauses: [cost] };
 
-export function data(clauses: readonly unknown[], fields = {}) {
+export const checked = { ...base, activationContract: { obligation: 'optional',
+  requirement: { kind: 'none' }, evidenceIds: ['example'] } as const };
+
+export function data(clauses: readonly unknown[], fields: { timing?: Record<string, unknown> } & Record<string, unknown> = {}) {
+  const opportunity = fields.timing?.opportunity;
+  const definition = opportunity === 'continuous' || opportunity === 'procedure' ? base : checked;
   return { ...context.catalog, cards: context.catalog.cards.map(card => card.konamiId === effect.konamiId
-    ? { ...card, effects: [{ ...base, clauses, ...fields }] } : card) };
+    ? { ...card, effects: [{ ...definition, clauses, ...fields }] } : card) };
 }
 
-export function scene(clauses: readonly unknown[], fields = {}) {
+export function scene(clauses: readonly unknown[], fields: Parameters<typeof data>[1] = {}) {
   const catalog = valueOf(decodeCatalog(data(clauses, fields)));
   const state = openBoard();
   const node = activation(state, 'effect', state.cards[0]);

@@ -85,7 +85,7 @@ export function openMedius(board: GameState) {
   const procedure = step(board, 'node:normal', { kind: 'procedure', opens: { kind: 'afterProcedure', id: 'window:normal' } },
     { clauses: [clause('normal', 'procedure', summon(source, monster(source), 'normal'))] });
   const field = valueOf(applyNode(board, { ...procedure, versions: { ...procedure.versions, definitions: [] } }, catalog));
-  return valueOf(applyNode(field, activateEffect(field, field.cards[0], reference(21419, 'on-summon'), 'medius'), catalog));
+  return valueOf(applyNode(field, activateEffect(field, field.cards[0], reference(21419, 'on-summon', '3'), 'medius'), catalog));
 }
 
 export function activateSpellTrap(state: GameState, source: LocatedCard, effect: EffectReference,

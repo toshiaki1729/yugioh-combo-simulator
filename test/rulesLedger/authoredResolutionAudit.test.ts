@@ -538,6 +538,7 @@ it('[C86.22520.recruit-from-deck-or-extra.r2.clause:shuffle-after-recruit-from-d
   const zegredCard = { konamiId: zegred, name: '獄神影機－ゼグレド', revision: '1',
     aliases: [], effects: [], evidenceIds: [], attributes: {
       kinds: ['monster'] as const, monsterTypes: ['pendulum', 'effect'] as const,
+      archetypes: ['獄神'],
     } };
   const definitions = { ...catalog, cards: [...catalog.cards, zegredCard] };
   const base = { ...scene([cid.academy, cid.maecenas, cid.ram, cid.fineMelt, cid.graflare], [cid.litera]),
@@ -560,8 +561,12 @@ it('[C86.22520.recruit-from-deck-or-extra.r2.clause:shuffle-after-recruit-from-d
   } };
   for (const origin of ['deck', 'other'] as const) {
     const { draft } = inspectAction(pending, { kind: 'resolution' }, question => {
-      if (question.kind === 'cards') return origin === 'deck' ? { kind: 'name', konamiId: cid.litera }
-        : select(extraCandidate.instanceId);
+      if (question.kind === 'searchName') return { kind: 'name', konamiId: cid.litera };
+      if (question.kind === 'cards') {
+        if (origin === 'other') return select(extraCandidate.instanceId);
+        const copy = question.candidates.find(row => row.card?.instanceId === instance(pending, cid.litera));
+        return copy ? select(copy.id) : { kind: 'name', konamiId: cid.litera };
+      }
       if (question.kind === 'option') return select(origin);
       if (question.kind === 'slot') return select(question.candidates.find(candidate =>
         candidate.slot?.zone === (origin === 'deck' ? 'monster' : 'extraMonster'))!.id);

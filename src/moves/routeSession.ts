@@ -113,12 +113,15 @@ export function startActionRecording(session: RouteSession) {
     const instanceId = sequence.nextId('instance');
     const card = { instanceId, owner: 'opponent', location: { zone: 'hand', player: 'opponent' },
       identity: { kind: 'known', konamiId } } as const;
+    const tentative = { ...state };
+    const failure = introduceHandCard(tentative, card, session.catalog, CURRENT_EVALUATOR_VERSION,
+      `「${getBoardCardName(session, card.identity)}」`);
+    if (failure) return failure;
     const { assumptions, evidenceIds, requiredConditions } = notes;
     introduction = { kind: 'introduce', cards: [card], assumptions, evidenceIds,
       ...(requiredConditions && { requiredConditions }) };
-    state = { ...state };
-    introduceHandCard(state, card);
-    return card;
+    state = tentative;
+    return { ok: true, card } as const;
   }
   function preview(id: NodeId, fieldsToRecord: ReturnType<ActionStep>, before = state) {
     const { lifecycle, definitions = [], summary, checked, ...fields } = fieldsToRecord;

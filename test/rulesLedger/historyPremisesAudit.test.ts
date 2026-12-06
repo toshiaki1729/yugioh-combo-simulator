@@ -115,6 +115,17 @@ it('applies a deck assumption at its selected choice or operation [V83.applyPrem
   });
   expect(applyNode(moveRoute.state, { ...add, premises: [{ ...incompatible, selection: { clauseKey: 'add' } }] },
     moveRoute.catalog)).toMatchObject({ ok: false, judgment: refusal });
+  const entryPremise = { ...premise, selection: undefined };
+  const standalone = { ...directActivation(route.state, source, definition([])), premises: [entryPremise] };
+  for (const [binding, context] of [[recorded, route], [add, moveRoute],
+    [standalone, withEffects(base, definition([]))]] as const) {
+    const rankOnly = { ...context.catalog, cards: context.catalog.cards.map(row => row.konamiId === 90006
+      ? { ...row, attributes: { kinds: ['monster'] as const, rank: 4 } } : row) };
+    for (const intent of ['commit', 'replay'] as const) {
+      expect(applyNode(context.state, binding, context.catalog, intent)).toMatchObject({ ok: true });
+      expect(applyNode(context.state, binding, rankOnly, intent)).toMatchObject({ ok: false, judgment: refusal });
+    }
+  }
   expect(route.state).toEqual(before);
 });
 
@@ -153,21 +164,21 @@ it('refines an anonymous card while rejecting missing, unsourced or incompatible
   const catalog = { ...route.catalog, evidence: [precedent] };
   const premise = { kind: 'assumeAttributes', instanceId: first,
     attributes: { kinds: ['spell'] }, assumptions: [], evidenceIds: [precedent.id] } as const;
-  const rank = { ...premise, attributes: { rank: 4 } };
+  const level = { ...premise, attributes: { level: 4 } };
   const before = structuredClone(route.state);
   for (const intent of ['commit', 'replay'] as const) {
     const refined = valueOf(applyNode(route.state, { ...node, premises: [premise] }, catalog, intent));
     expect(refined.cards).toContainEqual(expect.objectContaining({ instanceId: first,
       identity: { kind: 'anonymous', attributes: { kinds: ['spell'] } },
     }));
-    expect(valueOf(applyNode(route.state, { ...node, premises: [rank] }, catalog, intent)).cards)
+    expect(valueOf(applyNode(route.state, { ...node, premises: [level] }, catalog, intent)).cards)
       .toContainEqual(expect.objectContaining({ instanceId: first,
-        identity: { kind: 'anonymous', attributes: { rank: 4, kinds: ['monster'] } },
+        identity: { kind: 'anonymous', attributes: { level: 4, kinds: ['monster'] } },
       }));
     for (const [premises, code, index] of [
       [[{ ...premise, instanceId: 'instance:missing' }], 'history-card-missing', 0],
       [[{ ...premise, evidenceIds: ['missing'] }], 'assumption-invalid', 0],
-      [[premise, rank], 'assumption-invalid', 1],
+      [[premise, level], 'assumption-invalid', 1],
     ] as const) {
       expect(applyNode(route.state, { ...node, premises }, catalog, intent)).toMatchObject({
         ok: false, judgment: { status: 'ルール上不可能', finding: { code, path: ['premises', index] } },
@@ -176,6 +187,48 @@ it('refines an anonymous card while rejecting missing, unsourced or incompatible
   }
   expect(route.state).toEqual(before);
 });
+
+it.each(['link', 'fusion', 'synchro', 'xyz', 'rank', 'arrows', 'level'] as const)(
+  'checks %s evidence before refining a Main Deck card or a newly introduced hand card', fact => {
+    const { route: base, source, first } = partialOpening();
+    const effect = definition([]);
+    const [precedent] = evidenceCatalog.evidence;
+    const route = withEffects({ ...base, catalog: { ...base.catalog, evidence: [precedent] } }, effect);
+    const introduced = { instanceId: 'instance:unnamed-response', owner: 'opponent',
+      location: { zone: 'hand', player: 'opponent' }, identity: { kind: 'anonymous', attributes: {} } } as const;
+    const attributes = fact === 'rank' ? { rank: 4 } : fact === 'level' ? { level: 4 }
+      : fact === 'arrows' ? { linkArrows: ['up'] } : { monsterTypes: [fact] };
+    const handOpening = valueOf(startOpening(base.deck, { method: 'specified', id: 'unnamed-hand',
+      hand: base.opening.hand.map(({ card, use }, index) => ({
+        card: index === 4 || card.identity.kind !== 'known' ? { kind: 'unregistered' }
+          : { kind: 'card', konamiId: card.identity.konamiId }, use,
+      })) })).opening;
+    const handRoute = valueOf(startRouteSession(base.deck, handOpening, route.catalog, db.getCard));
+    const hand = handOpening.hand[4].card.instanceId;
+    for (const [instanceId, state] of [[first, route.state], [hand, handRoute.state],
+      [introduced.instanceId, route.state]] as const) {
+      const premises: BranchPremise[] = [];
+      if (instanceId === introduced.instanceId) {
+        premises.push({ kind: 'introduce', cards: [introduced], assumptions: [], evidenceIds: [] });
+      }
+      premises.push({ kind: 'assumeAttributes', instanceId, attributes,
+        assumptions: [], evidenceIds: [precedent.id] });
+      const snapshot = structuredClone(state);
+      const activation = directActivation(state, source, effect);
+      const variants = [premises];
+      if (instanceId === introduced.instanceId) {
+        variants.push([{ kind: 'introduce', cards: [{ ...introduced,
+          identity: { kind: 'anonymous', attributes } }], assumptions: [], evidenceIds: [] }]);
+      }
+      for (const trial of variants) for (const intent of ['commit', 'replay'] as const) {
+        const result = applyNode(state, { ...activation, premises: trial }, route.catalog, intent);
+        if (fact === 'level') expect(result).toMatchObject({ ok: true, judgment: { status: '合法' } });
+        else expect(result).toMatchObject({ ok: false, status: 'ルール上不可能',
+          diagnostic: { code: 'extra-deck-main-zone-invalid', nodeId: activation.id } });
+      }
+      expect(state).toEqual(snapshot);
+    }
+  });
 
 it('preserves earlier list attributes when a compatible premise adds a value [V83.applyPremises.assumeAttributes.wrapper.S2f4be9596a577574]', () => {
   const base = scene();

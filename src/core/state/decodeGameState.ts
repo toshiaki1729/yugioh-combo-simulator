@@ -28,6 +28,7 @@ import {
 /** プレイヤーの残り回数と、各プレイヤーが知るデッキの順序を読む。 */
 const decodePlayerState: Decoder<PlayerState> = object({
   registeredDeck: nullable(decodeDeckRegistration), lifePoints: readCount,
+  extraDeckOriginals: optional(uniqueArray(instanceId, id => id)),
   normalSummonsRemaining: readCount, remainingDeckCount: nullable(readCount),
   deckKnowledgeByViewer: object({ self: decodeDeckKnowledge, opponent: decodeDeckKnowledge }),
   recordedDeckOrder: optional(decodeDeckKnowledge),

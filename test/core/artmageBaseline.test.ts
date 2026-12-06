@@ -87,7 +87,7 @@ it('reveals the selected deck card before the memo 21 Set and preserves its iden
     ok: false, diagnostic: { code: 'clause-choice-invalid' } });
 });
 
-it('replays Medius baseline steps 1–7 with three manual resolutions and five opponent-confirmed searches', () => {
+it('replays Medius baseline steps 1–7 with two manual resolutions and five opponent-confirmed searches', () => {
   const manual = saved.nodes.flatMap(({ executable, historical }) => {
     if (executable.processing.mode !== 'manual') return [];
     expect(historical.labels).toContain('手動処理');
@@ -101,7 +101,6 @@ it('replays Medius baseline steps 1–7 with three manual resolutions and five o
   });
   expect(manual).toEqual([
     ['node:resolve-link:fusion', ['verify-materials', 'verify-fusion-materials']],
-    ['node:resolve-link:beast-search', ['check-graveyard-names']],
     ['node:resolve-link:set-spell', ['select-set-zone']],
   ]);
   const manualIds = manual.map(([id]) => id);
@@ -203,7 +202,7 @@ it('rejects changing only the memo 21 Set destination to face-up under the revis
   const replay = valueOf(replayBranch(valueOf(readArchive(archived)), archived.index.baseline, catalog));
   expect(projectLanding(replay, archived.index.baseline, catalog)).toEqual(projectLanding(route, saved.index.baseline, catalog));
   const original = replay.path.find(node => node.id === 'node:resolve-link:set-spell')!;
-  expect(original.versions.definitions[0].revision).toBe('4');
+  expect(original.versions.definitions[0].revision).toBe('7');
   expect(route.path.find(node => node.id === original.id)?.versions.definitions[0].revision).toBe('3');
   let parent = createInitialState(archived.openings[0]);
   for (const node of replay.path) {

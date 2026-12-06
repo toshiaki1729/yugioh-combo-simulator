@@ -46,8 +46,8 @@ function applyWithPlacement(draft: GameState, node: ExecutableNode, catalog: Cat
     && recordedPlacement.diagnostic.factKey === 'handActivationSource') return recordedPlacement;
   const contract = stageActivationContract(draft, node, catalog, getName, search);
   const inapplicable = contract && refuseInapplicableActivation(contract.judge());
-  if (inapplicable) return inapplicable;
-  const reduced = applyClauses(draft, node, catalog, resolution, intent, shared, getName, observe);
+  const reduced = applyClauses(draft, node, catalog, resolution, intent, shared, getName, observe,
+    inapplicable);
   const placement = current ? recordedPlacement : checkRecordedHandPlacement(draft, node, catalog);
   if (placement && !reduced.ok && reduced.status === '条件を満たさない') {
     const diagnostic = nameDiagnosticCard(reduced.diagnostic, draft, catalog, getName);
@@ -59,7 +59,10 @@ function applyWithPlacement(draft: GameState, node: ExecutableNode, catalog: Cat
     const judgment = contract.judge({ state: reduced.value, clauses: reduced.executable.clauses });
     const refusal = refuseInapplicableActivation(judgment);
     if (refusal) return refusal;
-    if (judgment && (reduced.judgment?.status !== '情報不足'
+    const hasSpecificFinding = reduced.judgment && reduced.judgment.status !== '合法';
+    const replacesFinding = judgment?.finding.code !== 'activation-contract-missing';
+    if (judgment && (!hasSpecificFinding || replacesFinding)
+      && (reduced.judgment?.status !== '情報不足'
       || judgment.status === '情報不足')) reduced.judgment = judgment;
     if (reduced.judgment?.status === '合法') {
       reduced.judgment = { ...reduced.judgment, evidenceIds: [...new Set([

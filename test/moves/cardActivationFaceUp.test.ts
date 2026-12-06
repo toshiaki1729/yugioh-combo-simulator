@@ -19,7 +19,7 @@ const academyFaceUp = { code: 'card-activation-face-up', status: 'ルール上�
 
 // 学都 2 枚・バーニッシュ・メディウスと、名前だけのカード 1 枚の初手。カタログはアルトメギアの定義。
 function artmageRoute() {
-  return { ...scene([academy, academy, burnish, medius, 90001]), catalog };
+  return { ...scene([academy, academy, burnish, medius, 90001], [academy, 90001]), catalog };
 }
 
 function chooseEffect(route: RouteSession, source: InstanceId, effectKey: string) {
@@ -79,7 +79,9 @@ function academyCounterRoute() {
   const base = artmageRoute();
   const negation = definition([clause('negate', { kind: 'negateActivation', link: 'respondedLink' },
     { phase: 'resolution', evidenceId: catalog.evidence[0].id })],
-    { timing: { opportunity: 'linkResponse', phases: ['main1'] } });
+    { timing: { opportunity: 'linkResponse', phases: ['main1'] },
+      activationContract: { obligation: 'optional', requirement: { kind: 'none' },
+        evidenceIds: [catalog.evidence[0].id] } });
   return { ...base, catalog: { ...catalog, cards: [...catalog.cards,
     { ...scene().catalog.cards.find(card => card.konamiId === 90001)!, effects: [negation] }] } };
 }

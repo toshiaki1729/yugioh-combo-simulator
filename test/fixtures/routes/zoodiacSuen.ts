@@ -40,7 +40,7 @@ function overlay(history: ReturnType<typeof createFixtureHistory>, name: 'wildbo
   return { source: locateCard(card.instanceId, to), host, attached };
 }
 
-export function buildZoodiacSuenRoute(): RouteArchive {
+export function buildZoodiacSuenRoute(searchRevision: string = effects.search.revision): RouteArchive {
   const reserved = { card: { kind: 'unregistered' }, use: 'reserved' } as const;
   const { opening, state } = valueOf(startOpening(deck, { method: 'specified', id: 'zoodiac-one-card',
     hand: [{ card: { kind: 'card', konamiId: rat }, use: 'available' },
@@ -96,7 +96,8 @@ export function buildZoodiacSuenRoute(): RouteArchive {
   main.pass('after-grant');
   const bull = overlay(main, 'broadbull', findCard(broadbull, 'extra'), second, 1,
     'モルモラット B に《十二獣ブルホーン》を重ねてエクシーズ召喚しました。');
-  main.activate('search', bull.source, effects.search, 'モルモラット B を取り除き、ブルホーンの②を発動しました。', {
+  const search = { ...effects.search, revision: searchRevision };
+  main.activate('search', bull.source, search, 'モルモラット B を取り除き、ブルホーンの②を発動しました。', {
     usage: { scope: 'occurrence', player: 'self', occurrence: bull.host, policyKey: effects.search.effectKey },
     clauses: [applied('detach-cost', 'activation', [{ kind: 'detach', host: bull.host, material: ratB.instanceId, to: graveyard }],
       [select('material', bull.attached)])],

@@ -7,6 +7,17 @@ import type { ClauseOutcome, ExecutableNode } from './history';
 import { CURRENT_EVALUATOR_VERSION, isEvaluatorAtLeast } from './history';
 import { getActivationSource, getRespondedLink } from './responseBinding';
 
+/** 必須の対象を記録しない発動は、発動条件の不成立として返す。 */
+export function failMissingActivationTarget(node: ExecutableNode, index: number,
+  position?: number) {
+  const path = ['clauses', index, 'choices'];
+  if (position !== undefined) path.push(position, 'cards');
+  return { ok: false, status: '条件を満たさない', diagnostic: {
+    code: 'activation-required-target-omitted', reason: activationContractMessages.requiredTarget,
+    path, nodeId: node.id, clauseKey: node.clauses[index].clauseKey,
+  } } as const;
+}
+
 /** 対象がいなければ省略する強制効果の、選択時点での最小枚数を求める。 */
 export function getTargetMinimum(state: GameState, catalog: Catalog, link: ChainLink,
   choice: Extract<ChoiceDefinition, { minimum: number }>, evaluator = CURRENT_EVALUATOR_VERSION,
@@ -37,10 +48,8 @@ export function checkMandatoryTargets(state: GameState, catalog: Catalog,
       declaredName);
     if (!minimum.ok) return { ...minimum, diagnostic: { ...minimum.diagnostic,
       path, nodeId: node.id, clauseKey: clause.clauseKey } };
-    if (minimum.value) return { ok: false, status: '条件を満たさない', diagnostic: {
-      code: 'activation-required-target-omitted', reason: activationContractMessages.requiredTarget,
-      path: [...path, clause.choices.indexOf(selected), 'cards'], nodeId: node.id,
-      clauseKey: clause.clauseKey,
-    } } as const;
+    if (minimum.value) {
+      return failMissingActivationTarget(node, index, clause.choices.indexOf(selected));
+    }
   }
 }

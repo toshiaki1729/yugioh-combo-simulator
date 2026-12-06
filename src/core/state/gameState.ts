@@ -15,6 +15,8 @@ export const issuedDeckSlots = Symbol('issued-deck-slots');
 /** 手番の残りと、実数・各プレイヤーの知識を別々に残す。 */
 export interface PlayerState {
   registeredDeck: DeckRegistration | null;
+  /** 登録枠から再現できない識別子を使う初手では、その初手の個体を保持する。 */
+  extraDeckOriginals?: readonly InstanceId[];
   lifePoints: number;
   normalSummonsRemaining: number;
   remainingDeckCount: number | null;

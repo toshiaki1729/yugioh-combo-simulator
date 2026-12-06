@@ -1,4 +1,4 @@
-import type { ClausePhase, EffectReference, Phase } from '../catalog/definitions';
+import type { ClauseAction, ClausePhase, EffectReference, Phase } from '../catalog/definitions';
 import type { ChainId, LinkId, NodeId, OccurrenceId, Player } from '../identifiers';
 import type { FieldOccurrence, LocatedCard } from '../state/cards';
 import type { Judgment } from '../judgment/judgment';
@@ -43,6 +43,14 @@ export const CURRENT_EVALUATOR_VERSION = '7';
 /** 記録にある判定器の版で、新しい規則を適用するか決める。 */
 export function isEvaluatorAtLeast(version: string, minimum: string) {
   return Number(version) >= Number(minimum);
+}
+
+/** 効果で特殊召喚する場合、表示の指定がなければ表側表示にする。 */
+export function getSummonDestinationFace(action: Extract<ClauseAction, { kind: 'summon' }>,
+  phase: ClausePhase, evaluator = CURRENT_EVALUATOR_VERSION) {
+  const effectSummon = phase === 'resolution' && action.method !== 'normal'
+    && isEvaluatorAtLeast(evaluator, '7');
+  return action.destinationFace ?? (effectSummon ? 'up' : undefined);
 }
 
 const responseRuleVersion = 6;

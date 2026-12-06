@@ -45,7 +45,10 @@ export function readCardProperties(identity: CardIdentity, catalog: Catalog) {
     if (types && (attributes?.hasCompleteMonsterTypes ?? identity.kind === 'known')) return false;
     return undefined;
   }
-  return { attributes, isMonster, hasType };
+  const hasLevelOrRank = attributes?.level !== undefined || attributes?.rank !== undefined;
+  const isLink = !!attributes?.linkArrows?.length
+    || (hasType('link') ?? (hasLevelOrRank ? false : undefined));
+  return { attributes, isMonster, hasType, isLink };
 }
 
 /** 属性の値が不明な場合と、カードの種類からその属性がない場合を区別する。 */

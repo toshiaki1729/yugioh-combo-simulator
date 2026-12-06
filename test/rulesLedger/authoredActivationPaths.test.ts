@@ -286,7 +286,7 @@ it('[C86.21465.declare-and-search.r3.condition:1] [C86.21465.declare-and-search.
 
 it('[C86.21443.change-position.r1.condition:1] refuses the ignition effect from the graveyard even with a valid target', () => {
   const diactorus = 21443;
-  const start = { ...scene([diactorus, 12753, 21421, 9807, 12749], [12753]), catalog };
+  const start = { ...scene([diactorus, 21419, 21421, 9807, 12749], [12753]), catalog };
   const [source, target] = start.state.cards;
   const opponent = prepareCard(start, target.instanceId, fieldMonster(0, 'opponent'));
   for (const location of [fieldMonster(0), ownGraveyard]) {
@@ -343,6 +343,7 @@ it('[C86.21486.recruit-and-protect.r2.clause:activate-card] [C86.21486.recruit-a
       if (prompt.kind === 'effect') return select(prompt.candidates.find(row =>
         row.effect?.effectKey === 'recruit-and-protect')!.id);
       if (prompt.kind === 'slot') return select(prompt.candidates[0].id);
+      if (prompt.kind === 'windowTiming') return select('respond');
     }).draft;
     const composed = commitMoveDraft(ready, draft);
     if (setTurn === 1) {
@@ -455,13 +456,18 @@ for (const [cid, key, supportA, supportB, name] of [
               revision: 'node:cyclone', printedLabel: '①' } },
         }] },
       } };
-      const outcome = attemptOpen(route, source.instanceId, getEffect(cid, key));
+      const targets = cid !== 21421 ? [] : [{
+        clauseKey: 'target', phase: 'activation', status: 'applied', operations: [],
+        choices: [{ kind: 'targets', choiceKey: 'spell-trap', cards: [spell.instanceId] }],
+      }] satisfies ClauseOutcome[];
+      const outcome = attemptOpen(route, source.instanceId, getEffect(cid, key), targets,
+        prompt => prompt.kind === 'targets' ? select(spell.instanceId) : undefined);
       if (location.zone === 'monster') {
         expect(outcome).toMatchObject({ draft: { kind: 'complete' }, direct: { ok: true } });
       } else {
         const diagnostic = { code: 'activation-condition-unmet' };
         expect(outcome).toMatchObject({ draft: { kind: 'refusal', diagnostic },
-          direct: { ok: false, diagnostic } });
+          direct: { ok: false, diagnostic: cid === 21421 ? { code: 'effect-timing-invalid' } : diagnostic } });
       }
     }
   });
@@ -496,6 +502,7 @@ it('[C86.21486.return-and-destroy.r1.condition:1] [C86.21486.return-and-destroy.
       { clauseKey: 'target', phase: 'activation', status: 'applied', operations: [],
         choices: [{ kind: 'targets', choiceKey: 'monster', cards: [target.instanceId] }] },
     ], prompt => {
+      if (prompt.kind === 'windowTiming') return select('respond');
       if (prompt.kind === 'face') return select('up');
       if (prompt.kind === 'targets') return select(target.instanceId);
     });

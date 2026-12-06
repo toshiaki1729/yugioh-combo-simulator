@@ -1,8 +1,8 @@
 import { expect, it } from 'vitest';
-import { applyNode, assumeDeckIdentity, decodeBranchPremise, decodeExecutableNode, decodeGameState, getLayouts,
-  listDeckIdentityCandidates, MAX_IDENTITY_LAYOUTS, queryDeckPresence, readArchive, replayBranch, startOpening,
+import { applyNode, assumeDeckIdentity, checkMainDeckBinding, decodeBranchPremise, decodeExecutableNode, decodeGameState, getLayouts,
+  listDeckIdentityCandidates, MAX_IDENTITY_LAYOUTS, queryDeckPresence, readArchive, rejudgeBranch, replayBranch, startOpening,
   type BranchPremise, type DeckVersion, type GameState } from '../../src/core';
-import { BASELINE_BRANCH_ID, commitBookDraft, commitMoveDraft, compareBookBranch, createRouteBook, getBookArchive, getRouteArchive,
+import { BASELINE_BRANCH_ID, commitBookDraft, commitMoveDraft, commitPlayerAction, compareBookBranch, createRouteBook, getBookArchive, getRouteArchive,
   getBookRevision, listBookChoices, listBookIntroducedCardIds, openBookBranch, readMoveDraft, recordBookLanding,
   prepareActionEdit, publishActionEdit, restoreBookRevision, startActionEdit,
   startBookFork, startChoiceForkDraft, startRouteSession, viewBookRevision, type DraftAnswer, type RouteSession }
@@ -20,10 +20,11 @@ const named = (konamiId: number): DraftAnswer => ({ kind: 'name', konamiId });
 const search = [select('move'), select('addToHand'), select('effect'), named(target)];
 const take = [...search, accept, ...finish];
 
-function partial(copies = 3, spellSlots = 0) {
+function partial(copies = 3, spellSlots = 0, extra: number[] = []) {
   const ids = [90001, 90001, 90002, 90003, 90004];
   const version: DeckVersion = { deckId: 'partial', revision: '1', registration: 'partial',
-    context: { format: 'MD' }, mainTotal: ids.length + copies, entries: { extra: [], side: [],
+    context: { format: 'MD' }, mainTotal: ids.length + copies, entries: { side: [],
+      extra: extra.map(konamiId => ({ konamiId, copies: 1, certainty: 'exact' })),
       main: [...new Set(ids)].map(konamiId => ({ konamiId, certainty: 'exact' as const,
         copies: ids.filter(id => id === konamiId).length })) } };
   if (spellSlots) version.entries = { ...version.entries, main: [...version.entries.main,
@@ -34,9 +35,124 @@ function partial(copies = 3, spellSlots = 0) {
     cards: catalog.cards.filter(row => ids.includes(row.konamiId)) }, db.getCard));
 }
 
+it.each([
+  { extra: [90101], attributes: { kinds: ['monster'] as const } },
+  { extra: [], attributes: { kinds: ['monster'] as const, linkArrows: ['up'] } },
+  { extra: [], attributes: { kinds: ['monster'] as const, rank: 4 } },
+])('blocks an Extra Deck identity at the S22 binding step', ({ extra, attributes }) => {
+  const base = partial(3, 0, extra);
+  const forbidden = { ...catalog.cards.find(row => row.konamiId === 90101)!, attributes };
+  const eligible = catalog.cards.find(row => row.konamiId === target)!;
+  const route = { ...base, catalog: { ...base.catalog, cards: [...base.catalog.cards,
+    forbidden, eligible] } };
+  const snapshot = structuredClone(route.state);
+  const denied = readMoveDraft(route, manual(route, [select('move'), select('addToHand'),
+    select('effect'), named(forbidden.konamiId)]), db.search);
+  expect(denied.kind).toBe('refusal');
+  expect(denied).not.toHaveProperty('continuation');
+  const accepted = commit(route, take);
+  const node = accepted.nodes.at(-1)!.executable;
+  const [binding] = node.premises;
+  if (binding?.kind !== 'assumeDeckIdentity') throw Error('Expected the S22 identity premise');
+  expect(binding.konamiId).toBe(target);
+  const forged = { ...node, premises: [{ ...binding, konamiId: forbidden.konamiId,
+    cardName: forbidden.name }] };
+  for (const intent of ['commit', 'replay'] as const) {
+    expect(applyNode(route.state, forged, route.catalog, intent)).toMatchObject({ ok: false,
+      diagnostic: { code: 'deck-identity-invalid' } });
+  }
+  expect(route.state).toEqual(snapshot);
+});
+
 function manual(route: RouteSession, answers: readonly DraftAnswer[]) {
   return { request: { kind: 'manualProcedure', source: route.opening.hand[0].card.instanceId } as const, answers };
 }
+
+it('stops a saved refinement at the binding before drawing, retaining the historical judgment and suffix', () => {
+  const route = withEffects(partial(1), definition([clause('draw', { kind: 'draw', count: 1 })]));
+  const instanceId = route.opening.remaining.main[0].instanceId;
+  const draft = activating(route);
+  const result = commitMoveDraft(route, { ...draft, answers: [
+    select(question(route, draft).candidates[0].id), select('specified'), select(instanceId),
+  ] });
+  if (result.kind !== 'complete') throw Error(JSON.stringify(result));
+  const { lifecycle, clauses, versions } = result.session.nodes[0].executable;
+  if (lifecycle.kind !== 'activate') throw Error('Expected an activation');
+  const good = { kind: 'assumeAttributes', instanceId, attributes: { level: 4 },
+    evidenceIds: ['evidence'], assumptions: [] } as const;
+  const bad = { ...good, attributes: { monsterTypes: ['link'] } } as const;
+  const action = (premise: BranchPremise) => () => ({ lifecycle, clauses, definitions: versions.definitions,
+    premises: [premise], summary: 'draw', checked: 'draw' });
+  const snapshot = structuredClone(route.state);
+  const denied = commitPlayerAction(route, [action(bad)]);
+  const diagnostic = { code: 'extra-deck-main-zone-invalid', path: ['premises', 0, 'attributes'] };
+  expect(denied).toMatchObject({ ok: false, diagnostic });
+  expect(route.state).toEqual(snapshot);
+  const legal = valueOf(commitPlayerAction(route, [action(good)]));
+  expect(legal.state.cards).toContainEqual(expect.objectContaining({ instanceId,
+    location: { zone: 'hand', player: 'self' } }));
+  const resolved = commitMoveDraft(legal, { request: { kind: 'resolution' }, answers: [] });
+  if (resolved.kind !== 'complete') throw Error(JSON.stringify(resolved));
+  const saved = valueOf(getRouteArchive(resolved.session));
+  const records = saved.nodes.map((node, i) => i ? node : { ...node,
+    executable: { ...node.executable, premises: [bad] } });
+  const archive = valueOf(readArchive({ ...saved, nodes: records }));
+  const ref = archive.index.baseline;
+  const nodeId = records[0].executable.id;
+  expect(replayBranch(archive, ref, route.catalog)).toMatchObject({ ok: false,
+    diagnostic: { ...diagnostic, nodeId } });
+  const reviewed = valueOf(rejudgeBranch(archive, ref, route.catalog));
+  expect(reviewed.blockedAt).toMatchObject({ ...diagnostic, nodeId });
+  expect(reviewed.changed).toMatchObject([{ nodeId, previous: { judgment: { status: '合法' } },
+    current: { judgment: { status: 'ルール上不可能' } } }]);
+  expect(reviewed.awaitingRecheck.map(row => row.nodeId)).toEqual(records.slice(1).map(row => row.executable.id));
+  expect(archive.nodes[0].historical).toMatchObject({ ok: true, value: { judgment: { status: '合法' } } });
+  const old = { ...records[0].executable, versions: { ...versions, evaluator: '6' } };
+  expect(applyNode(route.state, old, route.catalog, 'replay')).toMatchObject({ ok: true });
+});
+
+it.each([false, true])('resolves the original registration across a result ID (custom opening IDs %s)', custom => {
+  const base = partial(1);
+  if (base.deck.registration !== 'partial') throw Error('Expected a partial deck');
+  const deck: DeckVersion = { ...base.deck, entries: { ...base.deck.entries,
+    extra: [{ attributes: { kinds: ['monster'] }, copies: 1, certainty: 'exact' }] } };
+  const made = valueOf(startOpening(deck, { id: 'extra-origin', method: 'specified',
+    hand: base.opening.hand.map(({ card, use }) => {
+      if (card.identity.kind !== 'known') throw Error('Expected a named hand');
+      return { card: { kind: 'card', konamiId: card.identity.konamiId }, use };
+    }) })).opening;
+  const original = made.remaining.extra[0];
+  const extra = custom ? { ...original, instanceId: 'instance:saved-extra' as const } : original;
+  const opening = { ...made, remaining: { ...made.remaining, extra: [extra] } };
+  const opened = valueOf(startRouteSession(deck, opening, catalog, db.getCard));
+  const state = valueOf(decodeGameState(JSON.parse(JSON.stringify(opened.state))));
+  const main = opening.remaining.main[0];
+  expect(listDeckIdentityCandidates(state, target, catalog)).toEqual([main.instanceId]);
+  for (const subject of [extra, main]) {
+    const alias = 'instance:result-after-change' as const;
+    const previousAlias = 'instance:previous-result' as const;
+    const originalIds = [subject.instanceId];
+    const copies = { actual: originalIds, self: originalIds, opponent: originalIds };
+    const cards = state.cards.map(card => card.instanceId === subject.instanceId ? {
+      ...card, instanceId: alias, location: { zone: 'deck', player: 'self' } as const,
+      possibleInstances: copies, recordedAliases: [previousAlias],
+    } : card);
+    const board = { ...state, identitySources: [...opening.hand.map(row => row.card), main, extra], cards };
+    const slot = cards.find(card => card.instanceId === alias)!;
+    for (const zone of ['deck', 'hand'] as const) {
+      for (const instanceId of [alias, previousAlias]) {
+        const binding = checkMainDeckBinding(board, { instanceId, identity: slot.identity,
+          location: { zone, player: 'self' } }, catalog);
+        expect(binding).toMatchObject(subject === extra
+          ? { ok: false, diagnostic: { code: 'extra-deck-main-zone-invalid' } }
+          : { ok: true, isLink: false });
+      }
+    }
+    expect(listDeckIdentityCandidates(board, target, catalog)).toEqual([main.instanceId]);
+    expect(assumeDeckIdentity(board, { kind: 'assumeDeckIdentity', instanceId: extra.instanceId,
+      konamiId: target, cardName: '上級', evidenceIds: [], assumptions: [] }, catalog)).toBeUndefined();
+  }
+});
 
 function commit(route: RouteSession, answers: readonly DraftAnswer[]) {
   const result = commitMoveDraft(route, manual(route, answers), db.search);

@@ -94,7 +94,9 @@ it('[P22] binds exactly one eligible target before the response window', () => {
   }
   for (const cards of [[], [first, second]]) {
     const denied = choose(...cards);
-    expect(denied.direct).toMatchObject({ ok: false, diagnostic: { code: 'clause-quantity-invalid' } });
+    const diagnostic = { code: cards.length ? 'clause-quantity-invalid' : 'activation-required-target-omitted' };
+    expect(denied.direct).toMatchObject({ ok: false, diagnostic });
+    if (!cards.length) expect(denied.direct).toMatchObject({ status: '条件を満たさない' });
     expect(denied.composed).toMatchObject({ kind: 'refusal',
       diagnostic: { code: 'draft-answer-invalid', clauseKey: 'select' } });
     expect(route.state).toEqual(denied.before);

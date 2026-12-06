@@ -17,6 +17,7 @@ import { combine, type Verdict } from './evaluateConditions';
 import { activationContractMessages as messages } from './historyMessages';
 import { takeSearchStep } from './responseSearch';
 import { listSelectableCards } from './responseSelection';
+import { getRespondedLink, readPresence } from './responseBinding';
 
 type Bindings = ReadonlyMap<string, readonly InstanceId[]>;
 type Continue = (context: ProcessContext, choices: Bindings) => Verdict;
@@ -38,7 +39,15 @@ export function visitResolutionChoices(context: ProcessContext, events: readonly
   processes: readonly ResolvedProcess[], choices: Bindings, next: Continue): Verdict {
   const [event, ...rest] = events;
   if (!event) return next(context, choices);
-  if (event.kind === 'gap' && !couldChangeChoiceBoard(context, event.clause, event.reads)) {
+  if (event.kind === 'presence') {
+    const { state, link, catalog, evaluator, declaredName } = context;
+    const fact = readPresence(state, event.clause, link, getRespondedLink(state, link),
+      link.committedAt, evaluator, catalog, declaredName);
+    return fact.kind === 'satisfied'
+      ? visitResolutionChoices(context, rest, processes, choices, next) : fact;
+  }
+  if (event.kind === 'gap' && !couldChangeChoiceBoard(context, event.clause, event.reads,
+    event.hasUnrecordedOccupant)) {
     return visitResolutionChoices(context, rest, processes, choices, next);
   }
   if (event.kind === 'missing' || event.kind === 'gap') {

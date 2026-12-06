@@ -14,6 +14,8 @@ import { bindRecordedSlot, checkRecordedSelection, confirmRecordedSelections,
 import { checkDeckTopProcess, type ProcessContext, type ResolvedProcess }
   from './activationProcessFacts';
 import type { Verdict } from './evaluateConditions';
+import { buildFieldSpellPlacement } from '../operations/fieldSpellReplacement';
+import { isEvaluatorAtLeast } from './history';
 
 /** 操作が返した判定から、成立を確認できなかった理由を引き継ぐ。 */
 export function trialFailure(issue: { status: JudgmentStatus; diagnostic: Diagnostic }): Verdict {
@@ -70,9 +72,22 @@ export function applyWitness(context: ProcessContext, operation: RecordedOperati
     if (!bindings.ok) return bindings;
   }
   const cleanup = releaseAttachedMaterials(releasedMaterials(state, operation));
-  return validateResolutionOperations(state, [...cleanup, operation], { catalog,
+  const movements = isEvaluatorAtLeast(evaluator, '7') && operation.kind === 'move'
+    && operation.reason === 'place' && operation.cause === 'effect'
+    ? buildFieldSpellPlacement(state, operation) : [operation];
+  return validateResolutionOperations(state, [...cleanup, ...movements], { catalog,
     nodeId: link.committedAt,
     actor: link.actor, evaluator, phase: 'resolution', link, vacating, grantsSetTurnActivation });
+}
+
+/** 最後の操作で場に出たカードの未確認の永続効果は、その操作の可否を変えない。 */
+export function getWitnessFailure(trial: ReturnType<typeof applyWitness>,
+  hasFollowingProcess: boolean) {
+  if (!trial.ok) return trial;
+  const { judgment } = trial;
+  if (!judgment || judgment.status === '合法') return;
+  if (!hasFollowingProcess && judgment.finding.code === 'field-entry-unsupported') return;
+  return { ...judgment, diagnostic: judgment.finding };
 }
 
 /** 先頭のカードの名前を仮定せず、必要枚数の操作を順に確認する。 */
@@ -90,7 +105,8 @@ export function applyDeckTopWitness(context: ProcessContext,
     while (hasRecordedInstance(scratch, resultId)) resultId = `${resultId}:`;
     const results = [{ kind: 'unknown' as const, resultId, candidates: cards }];
     const trial = applyWitness({ ...context, state: scratch }, action.kind === 'draw'
-      ? { kind: 'draw', player, results } : { kind: 'banishTop', player, face: 'up', results });
+      ? { kind: 'draw', player, results }
+      : { kind: 'banishTop', player, face: action.face ?? 'up', results });
     if (!trial.ok) return trialFailure(trial);
     if (trial.judgment && trial.judgment.status !== '合法') {
       return trialFailure({ ...trial.judgment, diagnostic: trial.judgment.finding });

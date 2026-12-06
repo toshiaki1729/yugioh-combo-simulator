@@ -122,7 +122,7 @@ it('[B06.EffectDraw] [B02.EmptyDeck] [B03.HistoricalRevision] resolves and repla
   const draw = definition([effectClause('draw', { kind: 'draw', count: 1 },
     { phase: 'resolution', evidenceId: 'example' })]);
   const start = withEffects(scene(undefined, [90001]), draw);
-  const route = { ...start, catalog: { ...start.catalog, evidence: fixtureCatalog.evidence } };
+  const route = { ...start, catalog: { ...start.catalog, evidence: [...start.catalog.evidence, ...fixtureCatalog.evidence] } };
   const active = confirm(route, inspectAction(route, activating(route).request).draft);
   const resolved = confirm(active, inspectAction(active, { kind: 'resolution' }, question => {
     if (question.kind === 'drawMode') return select('specified');

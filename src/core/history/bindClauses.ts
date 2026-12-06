@@ -6,7 +6,7 @@ import { failUnknownFact, type OperationFailure }
 import type { GameState } from '../state/gameState';
 import { checkBindingReferences, findResolvingLink, getBindingDefinitions }
   from './bindingReferences';
-import { checkChoiceShape, checkQuantity } from './bindActions';
+import { checkRecordedChoiceShape, checkQuantity } from './bindActions';
 import { materialRuleVersion } from './materialCleanup';
 import { usesResponseRules, type ClauseOutcome, type ExecutableNode } from './history';
 import { describeActivation, describeBinding, failNode } from './historyMessages';
@@ -170,10 +170,8 @@ export function bindOutcome(node: ExecutableNode, index: number,
   if (clause.status === 'failed' && enabled && !canRecordFailure(entry, binding.isLegacyReplay)) {
     return fail('clause-outcome-invalid');
   }
-  const result = checkChoiceShape(entry, clause);
-  if (typeof result === 'object') return { ...fail('clause-choice-invalid'), ...result };
-  if (result === 'quantity') return fail('clause-quantity-invalid');
-  if (result === 'choice') return fail('clause-choice-invalid');
+  const choiceIssue = checkRecordedChoiceShape(entry, node, index);
+  if (choiceIssue) return choiceIssue;
   if (clause.status !== 'skipped') {
     const bound = cleanup.size ? { ...clause, operations: clause.operations.filter(op =>
       !cleanup.has(op)) } : clause;

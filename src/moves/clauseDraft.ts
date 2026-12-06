@@ -15,7 +15,6 @@ import { walkManualList } from './manualDraft';
 import { appendFieldEntries } from './fieldEntryDraft';
 import { prepareClauseWalk } from './choicePrefix';
 import { acceptFixedChoice } from './choiceDraft';
-
 type Outcome = 'apply' | 'skip' | 'fail' | 'partial';
 
 function* readChoice(frame: EffectFrame, choice: ChoiceDefinition,
@@ -90,7 +89,8 @@ function makeLegend(frame: EffectFrame, entry: EffectClause) {
 
 function matchesDraftPresence(frame: EffectFrame, entry: EffectClause, outcome: ClauseOutcome) {
   return matchesPresence(frame.state, outcome, entry, frame.link,
-    getRespondedLink(frame.state, frame.link), frame.step.id);
+    getRespondedLink(frame.state, frame.link), frame.step.id, CURRENT_EVALUATOR_VERSION,
+    frame.session.catalog, getDeclaredChoiceName(frame.choices));
 }
 
 function* chooseStatus(frame: EffectFrame, entry: EffectClause, initial: ClauseOutcome,

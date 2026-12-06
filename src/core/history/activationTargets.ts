@@ -12,7 +12,7 @@ import { getCertainDeckOrigin } from '../state/assumeDeckIdentity';
 import { failNode } from './historyMessages';
 import { resolveChoiceDeckOrigin } from './deckSelectionOrigins';
 import { applyRecordedDeckChoice } from './applyPremises';
-import { usesResponseRules } from './history';
+import { isEvaluatorAtLeast, usesResponseRules } from './history';
 import { checkChoiceSelectors } from './selectedCard';
 import type { Diagnostic, Judgment } from '../judgment/judgment';
 import type { OperationFailure } from '../operations/operationMessages';
@@ -206,8 +206,15 @@ export function checkBoundOperations(node: ExecutableNode, index: number, catalo
       }
     }
     if (entry.capability === 'supported' && !matchesRecordedAction(
-      entry.action, operation, node.actor, catalog, definition, entry.key, respondedLink)) {
-      return failNode('clause-operation-invalid', node.id, path, entry.key, entry.key);
+      entry.action, operation, node.actor, catalog, definition, entry, node.versions.evaluator,
+      respondedLink)) {
+      const failure = failNode('clause-operation-invalid', node.id, path, entry.key, entry.key);
+      const action = entry.action;
+      const wrongResponse = isEvaluatorAtLeast(node.versions.evaluator, '7')
+        && 'link' in action && action.link === 'respondedLink'
+        && operation.kind === action.kind && 'linkId' in operation
+        && operation.linkId !== respondedLink?.id;
+      return wrongResponse ? { ...failure, status: '条件を満たさない' as const } : failure;
     }
     if (!activation?.length) continue;
     const issue = checkActivationTargets(activation, definition, entry, operation, node.id, path,

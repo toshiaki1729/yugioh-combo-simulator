@@ -1872,24 +1872,27 @@ it('assigns a zone vacated by another simultaneous summon and releases the forme
   }
 });
 
-it('tries another legal placement when an ordered process needs the summoned monster face down', () => {
+it('checks an ordered face-down summon only when the definition permits it', () => {
   const { opened, source } = responseScene([90006]);
-  const summon = clause('summon', { kind: 'summon', method: 'special', selector: namedDeckCard }, { phase: 'resolution' });
   const send = clause('send', { kind: 'move', cause: 'effect', reason: 'send', to: 'graveyard',
     selector: { side: 'actor', zones: ['monster'], face: 'down' } }, { phase: 'resolution' });
-  const effect = definition([summon, send], { timing: responseTiming, activationContract:
-    contract({ kind: 'processGroup', order: 'ordered', clauseKeys: [summon.key, send.key] }) });
-  const route = withEffects(opened, effect);
-  const card = route.state.cards.find(row => row.location.zone === 'deck')!;
+  const card = opened.state.cards.find(row => row.location.zone === 'deck')!;
   const to = { ...fieldMonster(1), face: 'down', position: 'defense' } as const;
-  const witness = applyOperations(route.state, [
+  const witness = applyOperations(opened.state, [
     { kind: 'summon', method: 'special', card: at(card), to, materials: [] },
     { kind: 'move', reason: 'send', cause: 'effect', card: { instanceId: card.instanceId, location: to },
       to: { zone: 'graveyard', player: 'self' } }],
-  { catalog: route.catalog, actor: 'self', nodeId: 'node:summon-then-send', evaluator: '7' });
+  { catalog: opened.catalog, actor: 'self', nodeId: 'node:summon-then-send', evaluator: '7' });
   expect(witness.ok).toBe(true);
-  verify(route, runActivation(route, source, effect), '合法');
-  verifyQuery(route, source, effect, 'can');
+  for (const destinationFace of [undefined, 'down'] as const) {
+    const first = clause('summon', { kind: 'summon', method: 'special',
+      selector: namedDeckCard, destinationFace }, { phase: 'resolution' });
+    const effect = definition([first, send], { timing: responseTiming, activationContract:
+      contract({ kind: 'processGroup', order: 'ordered', clauseKeys: [first.key, send.key] }) });
+    const route = withEffects(opened, effect);
+    verify(route, runActivation(route, source, effect), destinationFace ? '合法' : '条件を満たさない');
+    verifyQuery(route, source, effect, destinationFace ? 'can' : 'cannot');
+  }
 });
 
 it('keeps the hand selection for a later ordered clause even when a different graveyard card can move', () => {

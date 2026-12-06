@@ -16,7 +16,7 @@ const catalog = valueOf(decodeCatalog({
 }));
 const sheratan = 9807;
 const effect: EffectReference = { konamiId: sheratan, effectKey: 'search-on-normal-summon',
-  revision: '1', printedLabel: '①', domain: 'monster' };
+  revision: '2', printedLabel: '①', domain: 'monster' };
 const deck: DeckVersion = {
   deckId: 'constellar', revision: '1', registration: 'partial', mainTotal: 40, context: { format: 'OCG' },
   entries: { main: [{ konamiId: sheratan, copies: 3, certainty: 'exact' }], extra: [], side: [] },

@@ -68,7 +68,7 @@ it('commits the Zoodiac manual grant verification and automatic cost, then resol
   });
   const forms = resolutionDraft.questions.filter(q => q.kind === 'face' || q.kind === 'position');
   expect(forms).toHaveLength(1);
-  expect(forms[0].candidates.map(c => [c.face, c.position])).toEqual([['up', 'attack'], ['up', 'defense'], ['down', 'defense']]);
+  expect(forms[0].candidates.map(c => [c.face, c.position])).toEqual([['up', 'attack'], ['up', 'defense']]);
   const resolved = confirm(accepted, resolutionDraft.draft);
   expect(resolved.nodes.at(-2)!.executable.processing).toEqual({ mode: 'automatic' });
   expect(findCards(resolved, rat, 'monster').map(card => card.instanceId)).toContain(copy.instanceId);

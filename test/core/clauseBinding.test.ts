@@ -89,7 +89,8 @@ it('returns an unsupported judgment for an unevaluated predicate after checking 
 
 it('keeps the archived judgment separate from the recomputed clause judgment on JSON replay', () => {
   const { state, opening } = open();
-  const node = activate(state, 'any-cost', 1);
+  const input = activate(state, 'any-cost', 1);
+  const node = { ...input, versions: { ...input.versions, evaluator: '6' } };
   const saved = saveNode(node);
   const original = structuredClone(saved.historical.judgment);
   const branch: Branch = { id: 'branch:cost', revision: '1', tip: node.id, context: partialDeck.context,

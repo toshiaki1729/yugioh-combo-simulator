@@ -41,11 +41,11 @@ it.each(['missing', 'empty'])('retains a %s automatic resolution after chain clo
   const link = ready.chain!.links[0].link;
   const partial = { ...catalog, cards: catalog.cards.map(card => {
     if (card.konamiId !== link.effect.konamiId) return card;
-    const effects = card.effects.flatMap(effect => {
-      if (effect.effectKey !== link.effect.effectKey) return [effect];
+    const previousEffects = (card.previousEffects ?? []).flatMap(effect => {
+      if (effect.revision !== link.effect.revision || effect.effectKey !== link.effect.effectKey) return [effect];
       return coverage === 'empty' ? [{ ...effect, clauses: [], usage: [] }] : [];
     });
-    return { ...card, effects };
+    return { ...card, previousEffects };
   }) };
   const end = step(ready, 'node:unverified', { kind: 'resolve', linkId: link.id, chainId: link.chainId });
   const result = applyNode(ready, { ...end, versions: { ...end.versions, definitions: [link.effect] } }, partial, 'replay');

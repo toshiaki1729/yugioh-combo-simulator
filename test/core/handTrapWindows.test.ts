@@ -16,7 +16,7 @@ function queryWindows(frozen: typeof medius.archive | typeof zoodiac.archive, id
   function visit(state: GameState) {
     const window = state.window;
     if (!window) return;
-    const revisions = ['3', '4'].map(revision => cards.map(card => {
+    const revisions = ['3', '5'].map(revision => cards.map(card => {
       const effect = [...card.effects, ...card.previousEffects!].find(row => row.revision === revision)!;
       return symbols[queryResponseEligibility(state, window, effect, catalog, { player: 'opponent' }).kind];
     }).join(''));
@@ -104,11 +104,11 @@ it('replays each pinned hand trap and rejudges its activation against the new re
       expect(activation.versions.definitions[0].revision).toBe('3');
       const result = valueOf(rejudgeBranch(archive, branch, catalog));
       expect(result.blockedAt).toBeUndefined();
-      expect(rebindDefinitions(activation, catalog, replay.path).executable.versions.definitions[0].revision).toBe('4');
+      expect(rebindDefinitions(activation, catalog, replay.path).executable.versions.definitions[0].revision).toBe('5');
       const changes = result.changed.filter(row => row.nodeId === activation.id);
       if (branch.id === 'branch:ogre') {
         expect(changes).toMatchObject([{ previous: { versions: { definitions: [{ revision: '3' }] } },
-          current: { versions: { definitions: [{ revision: '4' }] }, judgment: { status: '合法' } } }]);
+          current: { versions: { definitions: [{ revision: '5' }] }, judgment: { status: '合法' } } }]);
       } else {
         expect(activation.premises.some(premise => premise.requiredConditions?.length)).toBe(true);
         expect(changes).toEqual([]);

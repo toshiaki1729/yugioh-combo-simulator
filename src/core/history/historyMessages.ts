@@ -40,6 +40,7 @@ export const activationContractMessages = {
   unsupported: (name: string, reason?: string) => reason
     ? `「${name}」の発動に必要な処理を自動で判定できません。${reason}`
     : `「${name}」の発動に必要な処理を自動で判定できません。`,
+  missing: (name: string) => `「${name}」には、発動に必要な処理の判定ルールが登録されていません。`,
   timing: (name: string) => `「${name}」の発動タイミングを自動で判定できません。`,
   requiredTarget: '対象が選ばれていません。条件を満たすカードを対象に選んでください。',
 };

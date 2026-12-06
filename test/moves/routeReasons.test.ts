@@ -180,7 +180,8 @@ it('rejudges old evaluator-3 wording on both branches without rewriting the arch
     const changes = report.changed.map(row => [row.nodeId, row.previous.judgment.finding.code,
       row.current.judgment.finding.code]);
     expect(changes).toEqual(valueOf(entry).id === 'branch:suen'
-      ? [['node:grant', 'activation-not-evaluated', 'binding-unsupported']]
+      ? [['node:grant', 'activation-not-evaluated', 'binding-unsupported'],
+        ['node:search', 'activation-not-evaluated', 'binding-complete']]
       : [['node:ogre', 'activation-not-evaluated', 'binding-complete']]);
     const updated = report.wordingOnly.find(row => row.previous.judgment.finding.code === 'activation-not-evaluated');
     expect(updated?.previous.judgment.finding.reason).toContain('node:');

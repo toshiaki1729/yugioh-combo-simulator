@@ -11,7 +11,9 @@ import { context, graveyard, hand, monster, move, specify } from './helpers/redu
 const selector = { zones: ['hand'], side: 'either', relation: 'effectSource' } as const;
 const place = { kind: 'move', selector, to: 'spellTrap', reason: 'place', cause: 'rule' } as const;
 const base: EffectDefinition = { ...effect, konamiId: 99075, conditions: [], clauses: [], usage: [],
-  evidenceIds: [], timing: { phases: ['main1'], opportunity: 'response' } };
+  evidenceIds: [], timing: { phases: ['main1'], opportunity: 'response' },
+  activationContract: { obligation: 'optional', requirement: { kind: 'none' },
+    evidenceIds: ['example'] } };
 const spell: EffectDefinition = { ...base, domain: 'spellTrap', clauses: [
   section('place', place, { phase: 'activation' })] };
 const downSource: Condition = { kind: 'present', minimum: 1, selector: {

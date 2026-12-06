@@ -13,6 +13,7 @@ import { listAttachedMaterials, getReleasedMaterialDestination }
 import { readProcessDomain, type CardProcess, type ProcessContext } from './activationProcessFacts';
 import { compareRecordedReferences } from '../state/recordedCards';
 import { prepareOperand } from './activationProcessWitness';
+import { getSummonDestinationFace } from './history';
 
 type Card = GameState['cards'][number];
 type Summon = Extract<RecordedOperation, { kind: 'summon' }>;
@@ -157,7 +158,10 @@ function summonPlacements(context: ProcessContext, action: SummonAction, card: C
   if (card.location.zone === 'extra') zones.push('extraMonster');
   const canSet = action.method === 'special' && !action.treatedAs
     && !readCardProperties(card.identity, context.catalog).hasType('link');
-  return (canSet ? ['up', 'down'] as const : ['up'] as const).flatMap(face =>
+  const defaultFaces = canSet ? ['up', 'down'] as const : ['up'] as const;
+  const fixedFace = getSummonDestinationFace(action, 'resolution', context.evaluator);
+  const faces = fixedFace ? [fixedFace] : defaultFaces;
+  return faces.flatMap(face =>
     zones.flatMap(zone => fieldPlacements(context, card, zone, player, face)));
 }
 

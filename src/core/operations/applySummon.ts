@@ -1,9 +1,9 @@
 import type { Catalog } from '../catalog/definitions';
 import type { InstanceId } from '../identifiers';
-import type { CardIdentity } from '../state/cards';
+import type { CardIdentity, FieldPlacement, LocatedCard } from '../state/cards';
 import { extraDeckTypes, readCardProperties } from '../state/cardProperties';
 import type { GameState } from '../state/gameState';
-import { matchesLocation, matchesOccurrence } from '../state/locations';
+import { matchesLocation, matchesOccurrence, permitsMonsterForm } from '../state/locations';
 import type { RecordedOperation } from './operations';
 import { failOperation } from './operationMessages';
 import type { ChainLink } from '../history/chain';
@@ -14,6 +14,8 @@ import { checkRestrictions } from './restrictions';
 import type { Player } from '../identifiers';
 import { relocateCard } from './relocateCard';
 import { isEvaluatorAtLeast } from '../history/history';
+import type { ClauseOutcome } from '../history/history';
+import { checkMainDeckBinding } from './checkMainDeckLocation';
 
 type Summon = Extract<RecordedOperation, { kind: 'summon' }>;
 const minimumSynchroMaterials = 2;
@@ -41,9 +43,20 @@ function checkMonsterTreatment(state: GameState,
   return failure;
 }
 
+/** リンクモンスターかどうかで守備表示の可否が変わる。 */
+export function checkEffectSummonForm(form: Pick<FieldPlacement, 'face' | 'position'>,
+  { instanceId }: LocatedCard, isLink: boolean | undefined, name?: string) {
+  const permits = permitsMonsterForm(form, isLink);
+  if (permits === false) return failOperation('summon-position-invalid', instanceId, ['to'], name);
+  if (permits === undefined) {
+    const failure = failOperation('summon-link-type-unknown', instanceId, ['to', 'position'], name);
+    return { ...failure, diagnostic: { ...failure.diagnostic, factKey: 'monsterTypes:link' } };
+  }
+}
+
 /** 召喚元・種類・方法に必須の素材の数を、盤面を動かさず照合する。 */
 export function checkSummon(state: GameState, operation: Summon, catalog: Catalog,
-  link?: ChainLink, candidate?: GameState['cards'][number]) {
+  link?: ChainLink, candidate?: GameState['cards'][number], checksEffectForm = false) {
   const { card, method, to, materials, treatedAs } = operation;
   const source = candidate ?? state.cards.find(entry => entry.instanceId === card.instanceId);
   if (!source || !matchesLocation(source.location, card.location)) {
@@ -68,11 +81,18 @@ export function checkSummon(state: GameState, operation: Summon, catalog: Catalo
   if (method === 'normal' && !state.players[to.controller].normalSummonsRemaining) {
     return failOperation('normal-summon-exhausted', card.instanceId);
   }
+  const traits = readCardProperties(source.identity, catalog);
+  if (checksEffectForm) {
+    const binding = checkMainDeckBinding(state, source, catalog);
+    if (!binding.ok) return binding;
+    const failure = checkEffectSummonForm(to, card,
+      method === 'link' || treatedAs === 'link' || binding.isLink);
+    if (failure) return failure;
+  }
   if (operation.asMonster) {
     return checkMonsterTreatment(state, operation, operation.asMonster, source.identity, catalog,
       link);
   }
-  const traits = readCardProperties(source.identity, catalog);
   let isEligible = traits.isMonster;
   if (treatedAs || isExtraProcedure || method === 'ritual') {
     isEligible = traits.hasType(treatedAs ?? method);
@@ -114,13 +134,14 @@ export function permitsMaterial(operation: Summon, material: Summon['materials']
 /** 素材を先に処理し、空いた枠に召喚できたときだけ通常召喚の回数を使う。 */
 export function applySummon(state: GameState, operation: Summon, catalog: Catalog,
   evaluator: string, link?: ChainLink, actor: Player = link?.actor ?? operation.to.controller,
-  vacating?: InstanceId) {
+  vacating?: InstanceId, phase?: ClauseOutcome['phase']) {
   const selection = selectLocatedInstance(state, operation.card, ['self', 'opponent'], evaluator);
   if (selection) return selection;
   const restriction = checkRestrictions(state, catalog, actor, operation.card, 'summon', evaluator,
     operation.method, operation.treatedAs);
   if (restriction) return restriction;
-  const invalid = checkSummon(state, operation, catalog, link);
+  const checksEffectForm = phase === 'resolution' && isEvaluatorAtLeast(evaluator, '7');
+  const invalid = checkSummon(state, operation, catalog, link, undefined, checksEffectForm);
   if (invalid) return invalid;
   const { card, method, to, materials } = operation;
   const host = { instanceId: card.instanceId, occurrenceId: to.occurrenceId };

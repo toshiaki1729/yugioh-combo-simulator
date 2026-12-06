@@ -7,6 +7,7 @@ import { failUnknownFact, unnamedCardsDiagnostic } from '../operations/operation
 import type { LocatedCard, Location } from '../state/cards';
 import type { GameState } from '../state/gameState';
 import { isField } from '../state/locations';
+import { readCardProperties } from '../state/cardProperties';
 import { queryDeckPresence } from '../state/queryDeckPresence';
 import { isEvaluatorAtLeast, usesResponseRules } from './history';
 import { countRecordedMatches } from '../state/recordedSelectorCount';
@@ -79,6 +80,24 @@ function evaluateDeck(state: GameState, catalog: Catalog, actor: Player,
     ? { kind: 'satisfied' } : { kind: 'disproved', selector };
 }
 
+function evaluateDistinctRaces(state: GameState, catalog: Catalog,
+  condition: Extract<Condition, { kind: 'distinctRaces' }>, actor: Player,
+  evaluator: string): Verdict {
+  const known = new Set<string>();
+  const unknown: LocatedCard['instanceId'][] = [];
+  for (const card of state.cards) {
+    const issue = checkSelector(state, condition.selector, card, catalog, actor,
+      undefined, undefined, undefined, undefined, evaluator);
+    if (issue && issue.status !== '情報不足') continue;
+    const race = !issue && readCardProperties(card.identity, catalog).attributes?.race;
+    if (race) known.add(race);
+    else unknown.push(card.instanceId);
+  }
+  if (known.size >= condition.minimum) return { kind: 'satisfied' };
+  if (known.size + unknown.length < condition.minimum) return { kind: 'disproved' };
+  return { kind: 'undecidable', cause: 'fact', finding: unnamedCardsDiagnostic(state, unknown) };
+}
+
 /** 発動前の盤面で条件を照合する。許可元には応答リンクの情報を渡さない。 */
 export function evaluateConditions(state: GameState, catalog: Catalog,
   definition: EffectDefinition, actor: Player, source: LocatedCard,
@@ -106,7 +125,7 @@ export function evaluateConditions(state: GameState, catalog: Catalog,
     if (usesResponseRules(evaluator)) {
       if (condition.kind === 'respondedResolution' || condition.kind === 'respondedFieldEffect'
         || condition.kind === 'outsideCounterTrapResponse') {
-        return evaluateRespondedEffect(state, catalog, condition, evaluator);
+        return evaluateRespondedEffect(state, catalog, condition, evaluator, actor);
       }
       if (condition.kind === 'controlsNoCards') {
         const occupied = state.cards.some(card => isField(card.location)
@@ -126,6 +145,13 @@ export function evaluateConditions(state: GameState, catalog: Catalog,
       if (state.phase !== 'battle') return { kind: 'satisfied' };
       return { kind: 'undecidable', cause: 'fact', finding: { code: 'battle-step-unknown',
         path: ['phase'], reason: responseMessages['battle-step-unknown'] } };
+    }
+    if (isCurrent && condition.kind === 'turnPlayer') {
+      return (actor === state.turnPlayer) === (condition.side === 'actor')
+        ? { kind: 'satisfied' } : { kind: 'disproved' };
+    }
+    if (isCurrent && condition.kind === 'distinctRaces') {
+      return evaluateDistinctRaces(state, catalog, condition, actor, evaluator);
     }
     if (isCurrent && condition.kind === 'unsupported') {
       return { kind: 'undecidable', cause: 'unsupported', sourceText: condition.sourceText };

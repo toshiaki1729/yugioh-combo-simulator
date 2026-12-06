@@ -1,4 +1,4 @@
-import type { ClauseAction, EffectClause, Selector } from '../catalog/definitions';
+import type { ClauseAction, Condition, EffectClause, Selector } from '../catalog/definitions';
 import { listProcessSubjects } from '../catalog/clauseSubjects';
 import { checkSelectorIdentity } from '../judgment/checkSelector';
 import { intersectSelectors } from '../judgment/intersectSelectors';
@@ -6,6 +6,8 @@ import type { LocatedCard } from '../state/cards';
 import { findFieldOccurrence, isField } from '../state/locations';
 import { countRecordedMatches } from '../state/recordedSelectorCount';
 import { getEntryClauses } from '../operations/fieldEntry';
+import { getFieldSpellOccupant } from '../operations/fieldSpellReplacement';
+import { isEvaluatorAtLeast } from './history';
 import type { CardProcess, ProcessContext, ResolvedProcess } from './activationProcessFacts';
 
 type Zone = Selector['zones'][number];
@@ -13,6 +15,30 @@ type Move = Extract<ClauseAction, { kind: 'move' }>;
 
 /** 先に選んだ素材は、使用時のゾーンを選択時のゾーンに限定しない。 */
 export type BoardRead = Omit<Selector, 'zones'> & { zones?: readonly Zone[] };
+
+/** 選択先と、選択条件が参照する別の領域を列挙する。 */
+export function getSelectorReads(selector: Selector): BoardRead[] {
+  return selector.excludeNamesInOwnGraveyard
+    ? [selector, { side: 'actor', zones: ['graveyard'] }] : [selector];
+}
+
+function getConditionReads(condition: Condition): BoardRead[] {
+  if ('selector' in condition) return getSelectorReads(condition.selector);
+  if ('conditions' in condition) return condition.conditions.flatMap(getConditionReads);
+  if (condition.kind === 'turnPlayer' || condition.kind === 'outsideDamageStep') return [];
+  return [{ side: 'either' }];
+}
+
+/** 選択だけでなく、先行する処理が前提の成否を変えるかも確かめる。 */
+export function getPresenceReads(clause: EffectClause): BoardRead[] {
+  if (clause.capability !== 'supported' || clause.action.kind !== 'checkPresence') return [];
+  const { action } = clause;
+  if (action.subject === 'condition') return getConditionReads(action.condition);
+  if (action.subject === 'faceUpSourceInZone') {
+    return [{ side: 'either', zones: action.requiredField?.zones }];
+  }
+  return action.subject === 'triggerSource' ? [{ side: 'either' }] : [];
+}
 
 function isFieldZone(zone: Zone) {
   return zone === 'monster' || zone === 'extraMonster' || zone === 'spellTrap'
@@ -33,7 +59,7 @@ export function getProcessReads(process: ResolvedProcess): BoardRead[] {
   const reads: BoardRead[] = [];
   const { action, materials } = process;
   const subject = getSubjectScope(process);
-  if (subject) reads.push(subject.selector);
+  if (subject) reads.push(...getSelectorReads(subject.selector));
   if (materials) {
     reads.push({ side: 'either', konamiIds: materials.selector.konamiIds,
       excludedKonamiIds: materials.selector.excludedKonamiIds });
@@ -127,6 +153,31 @@ function destinations(move: Move, from: Selector) {
   return zones;
 }
 
+/** 省いた配置がフィールドゾーンを占有し得る側を返す。 */
+export function getFieldPlacementSide(clause: EffectClause) {
+  const action = clause.capability === 'supported' ? clause.action : undefined;
+  if (action?.kind === 'move' && action.to === 'fieldSpell' && action.cause === 'effect'
+    && action.reason === 'place') return action.destinationSide ?? 'actor';
+}
+
+function replacementMatters(context: ProcessContext, side: 'actor' | 'other' | undefined,
+  reads: readonly BoardRead[], earlier: readonly EffectClause[], hasUnrecordedOccupant: boolean) {
+  if (!side || !isEvaluatorAtLeast(context.evaluator, '7')) return false;
+  if (hasUnrecordedOccupant && reads.some(read => read.zones?.includes('graveyard') !== false)) {
+    return true;
+  }
+  const actor = context.link.actor;
+  const other = actor === 'self' ? 'opponent' : 'self';
+  const occupant = getFieldSpellOccupant(context.state, side === 'other' ? other : actor);
+  if (!occupant || occupant.location.zone !== 'fieldSpell') return false;
+  const konamiIds = occupant.identity.kind === 'known' ? [occupant.identity.konamiId] : undefined;
+  const from: Selector = { zones: ['fieldSpell'], konamiIds, face: occupant.location.face,
+    side: occupant.location.controller === actor ? 'actor' : 'other' };
+  const graveyard: Selector = { zones: ['graveyard'], konamiIds,
+    side: occupant.owner === actor ? 'actor' : 'other' };
+  return movementMatters(context, reads, from, graveyard, earlier);
+}
+
 function readOmittedSubjects(context: ProcessContext,
   clause: Extract<EffectClause, { capability: 'supported' }>, selector: Selector,
   earlier: readonly EffectClause[]) {
@@ -153,7 +204,7 @@ function readOmittedSubjects(context: ProcessContext,
 
 /** 省かれた処理が、後続で参照する札・素材・場所のいずれかを変え得るか調べる。 */
 export function couldChangeChoiceBoard(context: ProcessContext, clause: EffectClause,
-  reads: readonly BoardRead[]) {
+  reads: readonly BoardRead[], hasUnrecordedOccupant: boolean) {
   if (clause.capability !== 'supported') return true;
   const { action } = clause;
   const readsZone = (zone: Zone) => reads.some(read => !read.zones || read.zones.includes(zone));
@@ -177,7 +228,9 @@ export function couldChangeChoiceBoard(context: ProcessContext, clause: EffectCl
   }
   const into = { side: 'either', konamiIds: from.konamiIds,
     excludedKonamiIds: from.excludedKonamiIds } as const;
-  if (action.kind === 'move') return movementMatters(context, reads, from, { ...into,
+  if (action.kind === 'move') return replacementMatters(context, getFieldPlacementSide(clause),
+    reads, earlier, hasUnrecordedOccupant)
+    || movementMatters(context, reads, from, { ...into,
     zones: destinations(action, from), side: action.destinationSide ?? 'either',
     face: action.destinationFace }, earlier);
   if (action.kind === 'summon') {

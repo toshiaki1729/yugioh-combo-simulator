@@ -37,17 +37,18 @@ const decodeRestrictionDefinition: Decoder<RestrictionDefinition> = variants('ac
 const selected = { selector: decodeSelector };
 const relativeSide = optional(literals('actor', 'other'));
 const summonFields = {
-  ...selected, destinationSide: relativeSide,
+  ...selected, destinationSide: relativeSide, destinationFace: optional(face),
   materials: optional(object({ choiceKey: readString, to: zone, face: optional(face) })),
 };
 const actions = {
   move: { ...selected, to: zone, reason: moveReason, cause: moveCause,
     destinationSide: relativeSide, destinationFace: optional(face),
-    grantsSetTurnActivation: optional(readBoolean) },
+    grantsSetTurnActivation: optional(readBoolean), returnsToExtraDeck: optional(readBoolean) },
   summon: { ...summonFields, method: summonMethod },
   attach: selected, detach: selected,
   reveal: { ...selected, recipient: relativeSide },
-  draw: { count: readPositive, recipient: relativeSide }, banishTop: { count: readPositive },
+  draw: { count: readPositive, recipient: relativeSide },
+  banishTop: { count: readPositive, face: optional(face) },
   choose: {}, shuffle: { ruleDeck: relativeSide }, declareName: {},
   negateActivation: { link: optional(literals('respondedLink')) },
   negateEffect: { link: optional(literals('respondedLink')) },
@@ -61,7 +62,9 @@ const decodeClauseAction: Decoder<ClauseAction> = byPresence('requiredField', ob
   kind: literals('checkPresence'), subject: literals('faceUpSourceInZone'),
   requiredField: object({ zones: fieldZones, requiresSameSlot: optional(readBoolean),
     requiresSameController: optional(readBoolean) }),
-}), withSummonTreatments(variants('kind', {}, actions), summonFields, literals('effect')));
+}), byPresence('condition', object({
+  kind: literals('checkPresence'), subject: literals('condition'), condition: decodeCondition,
+}), withSummonTreatments(variants('kind', {}, actions), summonFields, literals('effect'))));
 const cardChoice = { ...selected, minimum: readCount, maximum: readCount };
 const choice = variants('kind', { key: readString }, {
   cards: cardChoice, targets: { ...cardChoice, requiredWhenAvailable: optional(readBoolean) },

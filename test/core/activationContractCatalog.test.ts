@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { loadAuthoredCatalog } from '../../src/catalog/loadAuthoredCatalog';
 import { decodeCatalog, type ActivationRequirement } from '../../src/core';
 import authored from '../../data/catalog/artmage.json';
 import { clause, definition, selectorChoice, withEffects } from '../moves/draftScene';
@@ -99,4 +100,18 @@ it('decodes independent pre-cost operands and explicit ordered and simultaneous 
       .toMatchObject(requirement);
   }
   expect(decode({ kind: 'processGroup', order: 'ordered', clauseKeys: ['absent'] }).ok).toBe(false);
+});
+
+it('requires evidence-backed contracts on the 30 activated current authored definitions', () => {
+  const catalog = valueOf(loadAuthoredCatalog());
+  const activated = catalog.cards.flatMap(card => card.effects).filter(effect =>
+    effect.timing.opportunity !== 'continuous' && effect.timing.opportunity !== 'procedure');
+  const evidence = new Set(catalog.evidence.map(row => row.id));
+  expect(activated).toHaveLength(30);
+  for (const { konamiId, effectKey, activationContract } of activated) {
+    const name = String(konamiId) + ' ' + effectKey;
+    expect(activationContract, name).toBeDefined();
+    expect(activationContract?.evidenceIds.length, name).toBeGreaterThan(0);
+    expect(activationContract?.evidenceIds.every(id => evidence.has(id)), name).toBe(true);
+  }
 });
