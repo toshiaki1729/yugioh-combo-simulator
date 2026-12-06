@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { isCardActivation, startOpening, type Condition, type ClauseAction } from '../../src/core';
+import { applyNode, isCardActivation, startOpening, type Condition, type ClauseAction } from '../../src/core';
 import { answerMoveDraft, commitMoveDraft, listDraftEffects, readMoveDraft, startMoveDraft,
   startRouteSession, type RouteSession } from '../../src/moves';
 import { catalog, getEffect } from '../core/helpers/artmageScene';
@@ -153,6 +153,10 @@ it.each(['summoned', 'hand'])('keeps the %s trigger with an unknown condition se
   const route = orderTriggers(start, origin === 'summoned' ? action : requestOtherTriggers(start, action), source);
   expect(route.state.pendingTriggers).toHaveLength(1);
   const active = play(route, { kind: 'activation', source });
-  expect(active.nodes.at(-1)!.historical.judgment).toMatchObject({ status: '情報不足',
-    finding: { code: 'activation-zone-unknown' } });
+  const { executable, historical } = active.nodes.at(-1)!;
+  expect(historical.judgment).toMatchObject({ status: '合法',
+    finding: { code: 'binding-complete' } });
+  const legacy = { ...executable, versions: { ...executable.versions, evaluator: '6' } };
+  expect(applyNode(route.state, legacy, route.catalog, 'replay')).toMatchObject({ ok: true,
+    judgment: { status: '情報不足', finding: { code: 'activation-zone-unknown' } } });
 });

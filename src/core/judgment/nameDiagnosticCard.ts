@@ -16,7 +16,7 @@ export function nameDiagnosticCard<T extends Diagnostic>(diagnostic: T, state: G
   const { code, detail, factKey } = diagnostic;
   const format = code === 'selector-fact-unknown' && factKey
     ? (subject: string) => describeUnknownFact(subject, factKey) : cardMessages[code];
-  if (!detail || !format) return diagnostic;
+  if (diagnostic.unnamedCardIds?.length || !detail || !format) return diagnostic;
   let identity = state.cards.find(card => card.instanceId === detail)?.identity
     ?? state.identitySources?.find(card => card.instanceId === detail)?.identity;
   const canReferToName = code === 'declaration-repeated' || code === 'selector-mismatch'

@@ -68,6 +68,9 @@ it('reveals the selected deck card before the memo 21 Set and preserves its iden
   const state = after.get(id)!;
   const view = projectLanding({ ...route, state }, saved.index.baseline, catalog, 'opponent');
   const set = view.cards.find(card => card.location.zone === 'spellTrap')!;
+  expect(state.cards.find(card => card.instanceId === set.instanceId)).toMatchObject({
+    knownTo: expect.arrayContaining(['opponent']), identity: { kind: 'known', konamiId: burnish },
+  });
   expect(set).toMatchObject({ location: { zone: 'spellTrap', face: 'down', slot: 0 },
     identity: { kind: 'known', konamiId: burnish } });
   const original = route.path.find(node => node.id === id)!;

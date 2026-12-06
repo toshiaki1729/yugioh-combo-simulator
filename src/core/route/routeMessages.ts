@@ -1,6 +1,6 @@
 import type { BranchPremise } from './route';
 import { describeAttribute } from '../operations/operationMessages';
-import type { NodeId } from '../identifiers';
+import type { NodeId, Player } from '../identifiers';
 import type { Diagnostic } from '../judgment/judgment';
 
 /** ルートの記録に添える表示文と分岐点の診断。 */
@@ -13,6 +13,9 @@ export const routeMessages = {
   'landing-viewer-mismatch': '2 つの着地点は見る側が異なるため、比較できません。',
   'landing-projection-missing': (_id: string) => 'この手順の着地点には、指定した側から見た盤面が保存されていません。',
   'awaiting-recheck': (_id: string) => '先の手順の結果が確定するまで、この手順の再確認を保留します。',
+  'draw-correction-recheck': (move: number, draw: number, player: Player) =>
+    `${move} 手目（${player === 'opponent' ? '相手の ' : ''}${draw} 回目のドロー）` +
+    'を修正したため、この手順で使うカードを選び直してください。',
   'replayed-without-judgment': (_id: string) => 'この手順を再生しました。個別の判定はありません。',
   'move-not-evaluated': (_id: string) => 'この手順は自動で判定していません。',
   'edit-parent-mismatch': (_id: string) => 'この手順の直前の手順が訂正箇所の直前の手順と一致しません。',
@@ -40,7 +43,7 @@ export function describeAttributePremise(
 export function failRoute(
   code: Exclude<keyof typeof routeMessages,
     'stopped-unexplored' | 'unknown-card-name' | 'attribute-premise' | 'deck-identity-premise'
-    | 'landing-viewer-mismatch'>,
+    | 'landing-viewer-mismatch' | 'draw-correction-recheck'>,
   path: Diagnostic['path'], nodeId: NodeId, detail: string = nodeId,
 ) {
   return { ok: false, diagnostic: {

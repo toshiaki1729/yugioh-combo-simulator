@@ -113,7 +113,7 @@ function permitsMaterial(operation: Summon, material: Summon['materials'][number
 /** 素材を先に処理し、空いた枠に召喚できたときだけ通常召喚の回数を使う。 */
 export function applySummon(state: GameState, operation: Summon, catalog: Catalog,
   evaluator: string, link?: ChainLink, actor: Player = link?.actor ?? operation.to.controller) {
-  const selection = selectLocatedInstance(state, operation.card, ['self', 'opponent']);
+  const selection = selectLocatedInstance(state, operation.card, ['self', 'opponent'], evaluator);
   if (selection) return selection;
   const restriction = checkRestrictions(state, catalog, actor, operation.card, 'summon', evaluator,
     operation.method, operation.treatedAs);

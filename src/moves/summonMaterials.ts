@@ -1,4 +1,5 @@
-import { getSelectionSlots, getChoiceDeckPlayer, readCardProperties, type Catalog, type GameState,
+import { CURRENT_EVALUATOR_VERSION, getSelectionSlots, getChoiceDeckPlayer, readCardProperties,
+  type Catalog, type GameState,
   type InstanceId, type RecordedChoice } from '../core';
 import { listSearchOrigins } from './draftSearch';
 import { listDraftCards, type EffectFrame } from './effectCandidates';
@@ -9,7 +10,7 @@ type Card = GameState['cards'][number];
 /** 素材の所在は召喚時に調べる。デッキの代表を選んだときも元の個体 ID を使う。 */
 export function findSummonMaterial(frame: EffectFrame, id: InstanceId,
   selection: RecordedChoice | undefined, index: number) {
-  const slots = getSelectionSlots(frame.state, id, frame.actor);
+  const slots = getSelectionSlots(frame.state, id, frame.actor, CURRENT_EVALUATOR_VERSION);
   const current = slots.length === 1 && frame.state.cards[slots[0]];
   if (current && current.location.zone !== 'deck') return { ...current, instanceId: id };
   const origin = selection && 'cards' in selection

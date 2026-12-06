@@ -106,7 +106,9 @@ it('preserves an independent requirement after face-down permission is establish
   } } };
   const otherCard = knownEmpty.opening.hand[1].card.instanceId;
   const knownOccupied = prepareCard(knownEmpty, otherCard, { zone: 'hand', player: 'opponent' });
-  expectActivation(activate(permission, base, down, [emptyHand]), unknown('activation-zone-unknown'));
+  const empty = activate(permission, base, down, [emptyHand]);
+  expectActivation(empty, confirmed);
+  expect(empty.assess('6')).toMatchObject(unknown('activation-zone-unknown'));
   expectActivation(activate(permission, knownOccupied, down, [emptyHand]), disproved);
   expectActivation(activate(permission, knownEmpty, down, [emptyHand]), confirmed);
 });
@@ -199,8 +201,9 @@ it('separates false and unknown for all and any [V83.evaluateConditions.combine.
 });
 
 it('reports an unrecorded opposing hand, without confusing it with a known empty field [V83.evaluateConditions.evaluatePresence.object.Sd847018c31d22c80] [V83.activationConditions.checkActivationConditions.object.Sd72a399c68fa53e7] [V83.activationConditions.checkActivationConditions.object.3] [V83.activationConditions.judgeActivationConditions.expression.S18fab83eac9ef08d]', () => {
-  expectActivation(activate(absence({ side: 'other', zones: ['hand'] })),
-    unknown('activation-zone-unknown'));
+  const hand = activate(absence({ side: 'other', zones: ['hand'] }));
+  expectActivation(hand, confirmed);
+  expect(hand.assess('6')).toMatchObject(unknown('activation-zone-unknown'));
   expectActivation(activate(absence({ side: 'other', zones: ['monster'] })), confirmed);
 });
 
@@ -277,11 +280,15 @@ it('checks exact deck presence and separates missing facts from unsupported sele
   const base = scene(undefined, [90001]);
   expectActivation(activate(presence(deck), base), confirmed);
   expectActivation(activate(absence(deck), base), disproved);
-  expectActivation(activate(presence(deck, 2), base), unknown('activation-zone-unknown'));
-  expectActivation(activate(presence({ ...deck, attributes: { level: 4 } }), base),
-    unknown('activation-not-evaluated', '自動判定未対応'));
-  expectActivation(activate(presence({ ...deck, side: 'other' }), base),
-    unknown('deck-presence-unknown'));
+  const minimum = activate(presence(deck, 2), base);
+  const level = activate(presence({ ...deck, attributes: { level: 4 } }), base);
+  const other = activate(presence({ ...deck, side: 'other' }), base);
+  expectActivation(minimum, disproved);
+  expectActivation(level, confirmed);
+  expectActivation(other, disproved);
+  expect(minimum.assess('6')).toMatchObject(unknown('activation-zone-unknown'));
+  expect(level.assess('6')).toMatchObject(unknown('activation-not-evaluated', '自動判定未対応'));
+  expect(other.assess('6')).toMatchObject(unknown('deck-presence-unknown'));
 });
 
 it('uses the referenced target selector with a known, absent or unidentified target [V83.evaluateConditions.evaluate.evaluate.S18271c0c009b7189]', () => {
@@ -302,7 +309,7 @@ it('uses the referenced target selector with a known, absent or unidentified tar
   expect(check(route)).toEqual(confirmed);
   const anonymous = { ...route, state: { ...route.state, cards: route.state.cards.map(card =>
     card === occupied ? { ...card, identity: { kind: 'anonymous', attributes: {} } as const } : card) } };
-  expect(check(anonymous)).toMatchObject(unknown('selector-fact-unknown'));
+  expect(check(anonymous)).toMatchObject(unknown('unnamed-cards'));
   const selected = commitMoveDraft(route, activationDraft(route, source.instanceId, 'self',
     question => question.kind === 'targets' ? select(target) : undefined));
   if (selected.kind !== 'complete') throw new Error('Expected target selection');

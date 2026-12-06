@@ -7,7 +7,6 @@ import { pruneCandidates } from './instanceAssignments';
 /** 各視点で区別する割り当ての上限。候補の個体数には適用しない。 */
 export const MAX_IDENTITY_LAYOUTS = 12;
 
-const MAX_RULE_LAYOUTS = 128;
 
 type Rows = IdentityLayout['domains'];
 
@@ -59,23 +58,6 @@ export function collectLayouts(
     }
   }
   return { limited, layouts };
-}
-
-/** 枠の候補だけでは復元できない、同時に成立する割り当てを残す。 */
-export function retainRuleLayouts(parents: readonly IdentityLayout[],
-  change: (parent: IdentityLayout) => Iterable<IdentityLayout>) {
-  const unique = new Map<string, IdentityLayout>();
-  for (const parent of parents) {
-    for (const child of change(parent)) {
-      const domains = child.domains === parent.domains ? child.domains
-        : pruneCandidates(child.domains);
-      if (!domains) continue;
-      const key = JSON.stringify([getLayoutStructure(child), domains.map(row => [...row].sort())]);
-      unique.set(key, { ...child, domains });
-      if (unique.size > MAX_RULE_LAYOUTS) return;
-    }
-  }
-  return [...unique.values()];
 }
 
 /** 捨てた履歴も含む候補の上界。検証用に残した一案から確実な情報を推定しない。 */

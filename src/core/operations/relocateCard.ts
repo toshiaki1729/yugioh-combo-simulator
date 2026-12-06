@@ -7,6 +7,8 @@ import type { GameState } from '../state/gameState';
 import { isField, isValidPlacement, matchesLocation, matchesOccurrence, sharesSlot }
   from '../state/locations';
 import { projectOrders, updateLayoutDeck } from '../state/identityLayouts';
+import { retireReturnedResults } from '../state/recordedCards';
+import { resolveOperationCard } from '../state/recordedSelection';
 import { getKnownCardName, readCardProperties } from '../state/cardProperties';
 import { observeInstances, selectLocatedInstance } from './deckObservations';
 import { checkExtraPlacement } from './effectPlacement';
@@ -23,8 +25,13 @@ type MoveOptions = Partial<Pick<Move, 'cause' | 'replacedBy' | 'placementEffect'
 };
 
 /** 同じ個体が再登場した後の古い素材参照を除く。 */
-export function hasMaterialHost(state: GameState, host: FieldOccurrence): boolean {
-  const location = state.cards.find(card => card.instanceId === host.instanceId)?.location;
+export function hasMaterialHost(state: GameState, host: FieldOccurrence, evaluator = '6'): boolean {
+  const resolved = resolveOperationCard(state, host.instanceId, evaluator);
+  return resolved.ok && matchesMaterialHost(resolved.card, host);
+}
+
+function matchesMaterialHost(card: StateCard | undefined, host: FieldOccurrence) {
+  const location = card?.location;
   return (location?.zone === 'monster' || location?.zone === 'extraMonster')
     && location.occurrenceId === host.occurrenceId;
 }
@@ -51,20 +58,23 @@ function checkPlacement(state: GameState, card: StateCard, to: FieldPlacement,
 /** 素材の重ね先は、その時点で場にいるエクシーズモンスターに限る。 */
 export function checkMaterialHost(
   state: GameState, material: InstanceId, host: FieldOccurrence, catalog: Catalog,
-  _evaluator: string, incomingHost?: FieldOccurrence,
+  evaluator: string, incomingHost?: FieldOccurrence,
 ) {
+  const resolved = resolveOperationCard(state, host.instanceId, evaluator, ['host']);
+  if (!resolved.ok) return resolved;
+  const card = resolved.card;
   const isIncoming = incomingHost && matchesOccurrence(incomingHost, host);
-  if (material === host.instanceId || !(isIncoming || hasMaterialHost(state, host))) {
+  if (!card || material === card.instanceId || !(isIncoming || matchesMaterialHost(card, host))) {
     return failOperation('material-host-invalid', host.instanceId);
   }
-  const card = state.cards.find(entry => entry.instanceId === host.instanceId);
-  if (!card) return failOperation('material-host-invalid', host.instanceId);
   const isXyz = readCardProperties(card.identity, catalog).hasType('xyz');
   if (isXyz === undefined) return failOperation('material-host-type-unknown', host.instanceId);
   if (!isXyz) return failOperation('material-host-type-invalid', host.instanceId);
+  return { ok: true, host: { ...host, instanceId: card.instanceId } } as const;
 }
 
-function updateDeck(state: GameState, player: Player, instanceId: InstanceId, enters: boolean) {
+function updateDeck(state: GameState, player: Player, instanceId: InstanceId, enters: boolean,
+  evaluator: string) {
   const owner = state.players[player];
   function update(knowledge: DeckKnowledge): DeckKnowledge {
     if (enters) return { ...knowledge, unordered: [...knowledge.unordered, instanceId] };
@@ -74,8 +84,10 @@ function updateDeck(state: GameState, player: Player, instanceId: InstanceId, en
       unordered: knowledge.unordered.filter(id => id !== instanceId),
     };
   }
-  updateLayoutDeck(state, player, state.cards.findIndex(card => card.instanceId === instanceId),
-    enters);
+  if (!isEvaluatorAtLeast(evaluator, '7')) {
+    updateLayoutDeck(state, player, state.cards.findIndex(card => card.instanceId === instanceId),
+      enters);
+  }
   const count = owner.remainingDeckCount;
   state.players[player] = {
     ...owner,
@@ -101,9 +113,10 @@ function getViewers(card: StateCard, to: Location, confirmedViewer?: Player): re
   return card.knownTo.includes(viewer) ? card.knownTo : [...card.knownTo, viewer];
 }
 
-function commitLocation(state: GameState, card: StateCard, to: Location, options: MoveOptions) {
+function commitLocation(state: GameState, card: StateCard, to: Location,
+  options: MoveOptions & { evaluator: string }) {
   if (isField(to) && to.face === 'down') {
-    const pending = findPendingDisposal(state, card);
+    const pending = findPendingDisposal(state, card, options.evaluator);
     if (pending && state.chain) {
       const { disposalNode, cleanupSource, ...reset } = pending;
       state.chain = { ...state.chain, links: state.chain.links.map(row =>
@@ -132,10 +145,13 @@ function commitLocation(state: GameState, card: StateCard, to: Location, options
     state.retiredOccurrences = [...state.retiredOccurrences ?? [], card.location.occurrenceId];
   }
   if (card.location.zone === 'deck') {
-    updateDeck(state, card.location.player, card.instanceId, false);
+    updateDeck(state, card.location.player, card.instanceId, false, options.evaluator);
   }
-  if (to.zone === 'deck') updateDeck(state, to.player, card.instanceId, true);
-  const knownTo = getViewers(card, to, options.confirmedViewer);
+  if (to.zone === 'deck') updateDeck(state, to.player, card.instanceId, true, options.evaluator);
+  const viewers = getViewers(card, to, options.confirmedViewer);
+  const keepsReveal = isEvaluatorAtLeast(options.evaluator, '7') && !options.isDeckTop
+    && card.location.zone === 'deck' && to.zone !== 'deck' && card.identity.kind === 'known';
+  const knownTo = keepsReveal ? [...new Set([...viewers, ...card.knownTo])] : viewers;
   const { setTurn, canActivateOnSetTurn, ...instance } = card;
   const isSet = (to.zone === 'spellTrap' || to.zone === 'fieldSpell') && to.face === 'down';
   const from = card.location;
@@ -146,6 +162,10 @@ function commitLocation(state: GameState, card: StateCard, to: Location, options
     ...(isField(to) && turn !== undefined && { setTurn: turn }),
     ...(permitted && { canActivateOnSetTurn: true }) };
   state.cards = state.cards.map(entry => entry === card ? moved : entry);
+  if (isEvaluatorAtLeast(options.evaluator, '7')) {
+    if (to.zone === 'deck') retireReturnedResults(state, moved, to.player);
+    return;
+  }
   if (card.location.zone === 'deck') projectOrders(state, card.location.player);
   if (to.zone === 'deck') projectOrders(state, to.player);
   if (!options.isDeckTop && knownTo.length && card.possibleInstances) {
@@ -162,16 +182,7 @@ export function relocateCard(
   options: MoveOptions & { incomingHost?: FieldOccurrence;
     link?: ChainLink; actor: Player; evaluator: string },
 ) {
-  const isHidden = to.zone === 'hand' || to.zone === 'deck' || ('face' in to && to.face === 'down');
-  const holder = isField(to) ? to.controller : 'player' in to && to.player;
-  const viewers: Player[] = isHidden ? [] : ['self', 'opponent'];
-  if (isHidden && holder) viewers.push(holder);
-  if (options.confirmedViewer && !viewers.includes(options.confirmedViewer)) {
-    viewers.push(options.confirmedViewer);
-  }
-  const selection = checkCostBeforeReveal(state, source, catalog, options)
-    ?? (reason !== 'summon' && !options.isDeckTop
-      && selectLocatedInstance(state, source, viewers));
+  const selection = checkAndBindMoveSource(state, source, to, reason, catalog, options);
   if (selection) return selection;
   const card = state.cards.find(entry => entry.instanceId === source.instanceId);
   if (!card || !matchesLocation(card.location, source.location)) {
@@ -196,10 +207,11 @@ export function relocateCard(
     const failure = checkPlacement(state, card, to, catalog, options.evaluator);
     if (failure) return failure;
   } else if (to.zone === 'material') {
-    const failure = checkMaterialHost(
+    const resolved = checkMaterialHost(
       state, card.instanceId, to.host, catalog, options.evaluator, options.incomingHost,
     );
-    if (failure) return failure;
+    if (!resolved.ok) return resolved;
+    to = { ...to, host: resolved.host };
   } else if (to.player !== card.owner || (!options.isDeckTop && card.owner === null)) {
     const isTransfer = options.cause === 'effect' && (
       (reason === 'addToHand' && to.zone === 'hand') || (reason === 'place' && to.zone === 'deck')
@@ -215,11 +227,23 @@ export function relocateCard(
   return commitLocation(state, card, to, options);
 }
 
-function checkCostBeforeReveal(state: GameState, source: LocatedCard, catalog: Catalog,
+function checkAndBindMoveSource(state: GameState, source: LocatedCard, to: Location,
+  reason: MoveReason | 'summon', catalog: Catalog,
   options: MoveOptions & { actor: Player; evaluator: string }) {
   if (isEvaluatorAtLeast(options.evaluator, '7') && options.cause === 'cost'
     && state.cards.some(card => card.instanceId === source.instanceId
       && matchesLocation(card.location, source.location))) {
-    return checkRestrictions(state, catalog, options.actor, source, 'move', options.evaluator);
+    const failure = checkRestrictions(state, catalog, options.actor, source, 'move',
+      options.evaluator);
+    if (failure) return failure;
   }
+  if (reason === 'summon' || options.isDeckTop) return;
+  const isHidden = to.zone === 'hand' || to.zone === 'deck' || ('face' in to && to.face === 'down');
+  const holder = isField(to) ? to.controller : 'player' in to && to.player;
+  const viewers: Player[] = isHidden ? [] : ['self', 'opponent'];
+  if (isHidden && holder) viewers.push(holder);
+  if (options.confirmedViewer && !viewers.includes(options.confirmedViewer)) {
+    viewers.push(options.confirmedViewer);
+  }
+  return selectLocatedInstance(state, source, viewers, options.evaluator);
 }

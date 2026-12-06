@@ -44,6 +44,9 @@ export { matchesRecord } from './decoding/recordEquality';
 export { checkMoveRules, checkReservedCost } from './operations/moveRules';
 export { getTopCandidates, readKnownOrder } from './state/retainDeckOrder';
 export { getLayouts } from './state/identityLayouts';
+export { bindMaterialSelector } from './judgment/checkSelector';
+export { describeUnnamedSelection, unnamedCardsDiagnostic } from './operations/operationMessages';
+export { getRecordedDeckTop } from './operations/recordedDeckOperations';
 export type * from './identifiers';
 export type * from './judgment/judgment';
 export type * from './manual/manual';
@@ -92,6 +95,7 @@ export { checkReservedInstance } from './operations/moveRules';
 export { getCandidates, matchInstances } from './state/instanceAssignments';
 export { confirmDeckSelection, confirmRecordedDeckChoices } from './state/confirmDeckSelection';
 export { sharesSlot } from './state/locations';
+export { findFieldOccurrence } from './state/locations';
 export type * from './state/gameState';
 export { decodeArchiveIndex } from './archive/decodeIndex';
 export { branchKey, SAVE_FORMAT_VERSION } from './archive/decodeIndex';
@@ -136,6 +140,8 @@ export { listSelectionCards, projectHandSource } from './state/hiddenSelectionCa
 export { confirmHandSource, confirmHiddenSelection, getDeckSelectionIdentity, getHiddenOrigin }
   from './state/confirmDeckSelection';
 export { getSelectionSlots } from './state/confirmDeckSelection';
+export { getRetiredResultOriginals } from './state/recordedCards';
+export { resolveRecordedReference } from './state/recordedCards';
 export { collectReferencedInstances } from './state/deckCopyExchange';
 export { prepareRecordedOperands } from './history/applyPremises';
 export { confirmOperationOperands } from './history/deckSelectionOrigins';

@@ -79,16 +79,16 @@ it('uses the same target and fixed opponent discard even when the first target d
       .toEqual([first.instanceId, second.instanceId]);
     const shared = targetsByHistory[0].filter(target => targetsByHistory[1].includes(target));
     expect(shared.map(card => card.instanceId)).toEqual(hasCommon ? [common.instanceId] : []);
-    for (const seen of [histories, [...histories].reverse()]) {
-      const state = board(seen[0], seen);
+    for (const [index, actual] of histories.entries()) {
+      const state = board(actual, [...histories].reverse());
       const snapshot = structuredClone(state);
-      const selected = hasCommon ? common : first;
+      const selected = index === 0 ? first : second;
       const session = { ...route, state };
       const result = query(state);
-      expect(result).toMatchObject(hasCommon ? { kind: 'can', facts: { clauses: [
+      expect(result).toMatchObject({ kind: 'can', facts: { clauses: [
         { operations: [{ card: { instanceId: extras[2].instanceId } }] },
-        { choices: [{ cards: [common.instanceId] }] },
-      ] } } : { kind: 'undecidable' });
+        { choices: [{ cards: [selected.instanceId] }] },
+      ] } });
       if (hasCommon) {
         const draft = inspectAction(session, { kind: 'activation', source: source.instanceId,
           actor: 'opponent' }, prompt => prompt.kind === 'targets' ? select(common.instanceId)
@@ -101,7 +101,7 @@ it('uses the same target and fixed opponent discard even when the first target d
         });
       }
       expect(applyNode(state, activate(state, selected), route.catalog)).toMatchObject(
-        hasCommon ? { ok: true, judgment: { status: '合法' } } : { ok: false, status: '情報不足' });
+        { ok: true, judgment: { status: '合法' } });
       expect(state).toEqual(snapshot);
     }
   }

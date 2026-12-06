@@ -5,11 +5,12 @@ import { checkRestrictions } from '../operations/restrictions';
 import type { LocatedCard } from '../state/cards';
 import type { GameState } from '../state/gameState';
 import { matchesLocation } from '../state/locations';
+import { checkRecordedReferences } from '../state/recordedSelection';
 import type { ChainLink, OrderedTrigger, ResponseWindow } from './chain';
 import { hasValidLinkWindow } from './checkLinkWindow';
 import { failNode } from './historyMessages';
 import { getHypotheticalHandCard } from './applyPremises';
-import { CURRENT_EVALUATOR_VERSION } from './history';
+import { CURRENT_EVALUATOR_VERSION, isEvaluatorAtLeast } from './history';
 
 /** 記録した応答先を、機会の ID とチェーン上の位置で照合する。 */
 export function matchesWindow(left?: ResponseWindow | null, right?: ResponseWindow | null) {
@@ -46,6 +47,10 @@ export function checkResponseWindow(state: GameState, window: ResponseWindow, pl
   const next = state.pendingTriggers[0];
   if (next && (!orderedLink || !matchesTrigger(orderedLink, next))) {
     return failNode('trigger-order-invalid', nodeId, ['lifecycle', 'link']);
+  }
+  if (source && isEvaluatorAtLeast(evaluator, '7')) {
+    const unresolved = checkRecordedReferences(state, [source.instanceId], ['source']);
+    if (unresolved) return unresolved;
   }
   if (!state.restrictions.length) return;
   if (source) return checkRestrictions(state, catalog, player, source, 'activate', evaluator);

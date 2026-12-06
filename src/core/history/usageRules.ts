@@ -3,57 +3,15 @@ import type { Catalog, EffectDefinition, EffectReference, UsagePolicy }
 import { matchesRecord } from '../decoding/recordEquality';
 import type { LocatedCard } from '../state/cards';
 import type { GameState } from '../state/gameState';
-import { isField } from '../state/locations';
-import { areInstanceAliases } from '../operations/deckOrder';
+import { observeRecordedReferences } from '../state/recordedReferenceUses';
 import { findEffectDefinition } from '../operations/effectPlacement';
 import type { UsageCommitment, UsageSubject, UsageTransition } from '../operations/operations';
 import type { ChainLink, LinkResolution } from './chain';
-import type { ExecutableNode } from './history';
+import { CURRENT_EVALUATOR_VERSION, type ExecutableNode } from './history';
 import { failNode } from './historyMessages';
 import { checkCopyUsage } from './copyUsage';
-
-function getSubject(state: GameState, node: Pick<ExecutableNode, 'actor'>,
-  policy: Pick<UsagePolicy, 'key' | 'scope' | 'groupKey'>, effect: EffectReference,
-  source?: LocatedCard): UsageSubject | undefined {
-  const { scope, key: policyKey } = policy;
-  const common = { player: node.actor, policyKey };
-  switch (scope) {
-    case 'player': return { ...common, scope };
-    case 'group': return { ...common, scope, groupKey: policy.groupKey ?? policyKey };
-    case 'cardName': {
-      const identity = state.cards.find(card => card.instanceId === source?.instanceId)?.identity;
-      const konamiId = effect.domain === 'granted' && identity?.kind === 'known'
-        ? identity.konamiId : effect.konamiId;
-      return { ...common, scope, konamiId };
-    }
-    case 'instance': return source && { ...common, scope, instanceId: source.instanceId };
-    case 'occurrence': return source && isField(source.location) ? { ...common, scope,
-      occurrence: { instanceId: source.instanceId, occurrenceId: source.location.occurrenceId } }
-      : undefined;
-  }
-}
-
-function matchesUsageSubject(state: GameState, left: UsageSubject, right: UsageSubject) {
-  if (left.scope === 'instance' && right.scope === 'instance') {
-    return left.player === right.player && left.policyKey === right.policyKey
-      && (left.instanceId === right.instanceId
-        || areInstanceAliases(state, left.instanceId, right.instanceId));
-  }
-  if (left.scope === 'occurrence' && right.scope === 'occurrence') {
-    return left.player === right.player && left.policyKey === right.policyKey
-      && left.occurrence.occurrenceId === right.occurrence.occurrenceId;
-  }
-  return matchesRecord(left, right);
-}
-
-function matchesSubmittedSubject(state: GameState, expected: UsageSubject | undefined,
-  recorded: UsageSubject) {
-  if (!expected || !matchesUsageSubject(state, expected, recorded)) return false;
-  if (expected.scope !== 'occurrence' || recorded.scope !== 'occurrence') return true;
-  const source = expected.occurrence.instanceId;
-  const referenced = recorded.occurrence.instanceId;
-  return source === referenced || areInstanceAliases(state, source, referenced);
-}
+import { getRelevantUsages, getSubject, matchesSubmittedSubject, matchesUsageSubject }
+  from './usageSubject';
 
 type Transition = UsageTransition['transition'];
 
@@ -74,10 +32,11 @@ function getTransitions(consumeOn: UsagePolicy['consumeOn'],
 export function getExpectedUsageTransitions(state: GameState,
   node: Pick<ExecutableNode, 'id' | 'actor' | 'lifecycle'>, effect: EffectReference,
   policy: UsagePolicy, applied: boolean, source?: LocatedCard, link?: ChainLink,
-  resolution?: LinkResolution): UsageTransition[] | undefined {
+  resolution?: LinkResolution, evaluator = CURRENT_EVALUATOR_VERSION,
+): UsageTransition[] | undefined {
   if (!['activate', 'resolve', 'procedure'].includes(node.lifecycle.kind)) return;
   if ((policy.reserveAt === 'procedure') !== (node.lifecycle.kind === 'procedure')) return;
-  const subject = getSubject(state, node, policy, effect, source);
+  const subject = getSubject(state, node, policy, effect, source, evaluator);
   if (!subject) return;
   const commitment = link ? { linkId: link.id } : { procedureNodeId: node.id };
   const { konamiId, effectKey, revision, printedLabel, domain } = effect;
@@ -88,14 +47,9 @@ export function getExpectedUsageTransitions(state: GameState,
 
 function updateUsage(state: GameState, subject: UsageSubject, commitment: UsageCommitment,
   policy: UsagePolicy | undefined, transitions: readonly Transition[], node: ExecutableNode) {
-  const relevant = state.usages.filter(row => {
-    if (policy?.period !== 'duel' && row.turn !== state.turn) return false;
-    if (subject.scope === 'group' && row.subject.scope === 'group') {
-      return subject.player === row.subject.player && subject.groupKey === row.subject.groupKey;
-    }
-    return matchesUsageSubject(state, subject, row.subject);
-  });
-  const current = relevant.find(row => matchesUsageSubject(state, row.subject, subject)
+  const relevant = getRelevantUsages(state, subject, policy, node.versions.evaluator);
+  const current = relevant.find(row =>
+    matchesUsageSubject(state, row.subject, subject, node.versions.evaluator)
     && row.turn === state.turn && (node.lifecycle.kind !== 'resolve'
       || row.reservations.some(item => matchesRecord(item, commitment))));
   const reservations = [...current?.reservations ?? []];
@@ -124,6 +78,23 @@ function updateUsage(state: GameState, subject: UsageSubject, commitment: UsageC
     : [...state.usages, updated];
 }
 
+/** 支払いの候補にかかわらず確定する使用回数の上限を先に照合する。 */
+export function checkSharedUsageLimit(state: GameState, link: ChainLink,
+  definition: EffectDefinition, evaluator: string) {
+  for (const policy of definition.usage) {
+    if (policy.reserveAt !== 'activation' || policy.scope === 'instance'
+      || policy.scope === 'occurrence'
+      || (policy.scope === 'cardName' && definition.domain === 'granted')) continue;
+    const subject = getSubject(state, link, policy, link.effect, link.source, evaluator);
+    if (!subject) continue;
+    const uses = getRelevantUsages(state, subject, policy, evaluator);
+    const occupied = uses.reduce((sum, row) => sum + row.consumed + row.reservations.length, 0);
+    if (occupied >= policy.limit) {
+      return failNode('usage-limit-reached', link.committedAt, ['usageTransitions'], policy.key);
+    }
+  }
+}
+
 // 定義がなくても、記録された使用とその予約元は後続の手順で参照する。
 function applyUnverifiedUsages(state: GameState, node: ExecutableNode,
   records: readonly UsageTransition[], commitment: UsageCommitment, link?: ChainLink,
@@ -137,7 +108,8 @@ function applyUnverifiedUsages(state: GameState, node: ExecutableNode,
   for (const record of records) {
     const { effect, subject } = record;
     const wasReserved = previous?.usageTransitions.some(r => r.transition === 'reserve'
-      && matchesRecord(r.effect, effect) && matchesUsageSubject(state, r.subject, subject));
+      && matchesRecord(r.effect, effect)
+      && matchesUsageSubject(state, r.subject, subject, node.versions.evaluator));
     if (point.kind === 'resolve' && previous && !wasReserved) {
       return failNode('usage-transition-invalid', node.id, at);
     }
@@ -149,13 +121,13 @@ function applyUnverifiedUsages(state: GameState, node: ExecutableNode,
     const source = matchesRecord(effect, permissionLink?.effect) ? permissionLink?.source
       : link?.source ?? summon?.card;
     const expected = getSubject(state, node, { ...subject, key: subject.policyKey }, effect,
-      source);
-    if (!matchesSubmittedSubject(state, expected, subject)) {
+      source, node.versions.evaluator);
+    if (!matchesSubmittedSubject(state, expected, subject, node.versions.evaluator)) {
       return failNode('usage-transition-invalid', node.id, at);
     }
     const group = groups.find(([first]) => matchesRecord(first.effect, effect)
       && first.subject.policyKey === subject.policyKey);
-    if (group && !matchesUsageSubject(state, group[0].subject, subject)) {
+    if (group && !matchesUsageSubject(state, group[0].subject, subject, node.versions.evaluator)) {
       return failNode('usage-transition-invalid', node.id, at);
     }
     if (group) group.push(record);
@@ -181,6 +153,8 @@ export function applyUsageRules(state: GameState, node: ExecutableNode, catalog:
   resolution?: LinkResolution, permissionLink?: ChainLink) {
   const point = node.lifecycle;
   const at = ['usageTransitions'];
+  // 解決では新たに個体を選ばず、発動時の予約と対象を下の処理で照合する。
+  if (point.kind !== 'resolve') observeRecordedReferences(state, node.usageTransitions, at);
   const supplied = node.usageTransitions.map((record, index) =>
     ({ record, index, def: findEffectDefinition(catalog, record.effect) }));
   const commitment = link ? { linkId: link.id } : { procedureNodeId: node.id };
@@ -204,13 +178,14 @@ export function applyUsageRules(state: GameState, node: ExecutableNode, catalog:
         && use.record.subject.policyKey === policy.key);
       const applied = outcomes.some(clause => clause.operations.length > 0);
       const expected = getExpectedUsageTransitions(state, node, def, policy, applied, source,
-        link, resolution);
+        link, resolution, node.versions.evaluator);
       if (!expected || expected.length !== records.length) {
         return failNode('usage-transition-invalid', node.id, at);
       }
       const invalid = records.find(({ record }, index) =>
         record.transition !== expected[index].transition
-        || !matchesSubmittedSubject(state, expected[index].subject, record.subject));
+        || !matchesSubmittedSubject(state, expected[index].subject, record.subject,
+          node.versions.evaluator));
       if (invalid) return failNode('usage-transition-invalid', node.id, [...at, invalid.index]);
       records.forEach(use => used.add(use.index));
       if (!expected.length) continue;

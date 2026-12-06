@@ -2,17 +2,19 @@ import { findChoiceTimeOperand } from './deckSelectionOrigins';
 import { hasRecordedInstance } from './applyPremises';
 import { failNode } from './historyMessages';
 import type { Catalog, EffectClause, Selector } from '../catalog/definitions';
-import { isEvaluatorAtLeast, usesResponseRules, type ClauseOutcome, type ExecutableNode }
+import { CURRENT_EVALUATOR_VERSION, isEvaluatorAtLeast, usesResponseRules,
+  type ClauseOutcome, type ExecutableNode }
   from './history';
 import type { Judgment } from '../judgment/judgment';
 import type { InstanceId, Player } from '../identifiers';
-import { checkSelector } from '../judgment/checkSelector';
+import { bindMaterialSelector, checkSelector } from '../judgment/checkSelector';
 import { getChoiceDeckPlayer, type RecordedChoice } from './chain';
 import { getDeckSelectionIdentity } from '../state/confirmDeckSelection';
-import { getConcealedSlotIdentity } from '../state/copyAlternatives';
 import { selectLocatedInstance } from '../operations/deckObservations';
-import { failOperation } from '../operations/operationMessages';
-import type { LocatedCard } from '../state/cards';
+import { describeUnnamedSelection, failOperation }
+  from '../operations/operationMessages';
+import { checkRecordedReferences } from '../state/recordedSelection';
+import type { CardIdentity, LocatedCard } from '../state/cards';
 import type { GameState } from '../state/gameState';
 import { getCertainDeckOrigin } from '../state/assumeDeckIdentity';
 import { matchesLocation } from '../state/locations';
@@ -21,27 +23,30 @@ import { matchesLocation } from '../state/locations';
 export function checkSelectedCard(state: GameState, selector: Selector, id: InstanceId,
   catalog: Catalog, actor: Player, source?: LocatedCard, origin?: LocatedCard,
   declaredName?: number, triggerSource?: LocatedCard | null, useDeckKnowledge = false,
-  evaluator?: string, usesObservedIdentity = false) {
-  if (useDeckKnowledge && (origin?.location.zone === 'deck' || origin?.location.zone === 'hand')) {
-    const card = { ...origin, identity: getDeckSelectionIdentity(state, id, actor, evaluator) };
-    return checkSelector(state, selector, card, catalog, actor, source,
+  evaluator = CURRENT_EVALUATOR_VERSION, _usesObservedIdentity = false) {
+  if (isEvaluatorAtLeast(evaluator, '7')) {
+    const unresolved = checkRecordedReferences(state, [id]);
+    if (unresolved) return unresolved;
+  }
+  function check(card: LocatedCard & { identity: CardIdentity }) {
+    const issue = checkSelector(state, selector, card, catalog, actor, source,
       declaredName, triggerSource, undefined, evaluator);
+    if (isEvaluatorAtLeast(evaluator, '7')) return describeUnnamedSelection(state, card, issue);
+    return issue;
+  }
+  if (useDeckKnowledge && (origin?.location.zone === 'deck' || origin?.location.zone === 'hand')) {
+    return check({ ...origin, identity: getDeckSelectionIdentity(state, id, actor, evaluator) });
   }
   let card = state.cards.find(entry => entry.instanceId === id);
-  const observesFromActorView = !usesObservedIdentity && evaluator
-    && isEvaluatorAtLeast(evaluator, '7');
-  const visibleIdentity = card && observesFromActorView
-    ? getConcealedSlotIdentity(state, actor, card) : undefined;
   if (origin && (!card || !matchesLocation(card.location, origin.location)
     || card.identity.kind === 'unresolved')) {
     const draft = { ...state, players: { ...state.players } };
-    const issue = selectLocatedInstance(draft, origin, []);
+    const issue = selectLocatedInstance(draft, origin, [], evaluator);
     if (issue) return issue;
     card = draft.cards.find(entry => entry.instanceId === id);
   }
   if (!card) return failOperation('instance-not-in-origin', id);
-  return checkSelector(state, selector, visibleIdentity ? { ...card, identity: visibleIdentity }
-    : card, catalog, actor, source, declaredName, triggerSource, undefined, evaluator);
+  return check(card);
 }
 
 /** 各節の選択時点で、その個体が指定された条件に合うか調べる。 */
@@ -58,8 +63,9 @@ export function checkChoiceSelectors(state: GameState, definition: EffectClause,
     if (!('cards' in choice)) continue;
     const expected = definition.choices.find(entry => entry.key === choice.choiceKey);
     if (!expected || !('minimum' in expected)) continue;
-    const selector = expected.selector.forEffectNegation && !responseRules
+    const effective = expected.selector.forEffectNegation && !responseRules
       ? { ...expected.selector, forEffectNegation: false } : expected.selector;
+    const selector = bindMaterialSelector(effective, definition, expected.key);
     for (const [position, id] of choice.cards.entries()) {
       const player = getChoiceDeckPlayer(choice.fromDeck, position);
       const hand = choice.fromHand?.[position];
@@ -69,7 +75,8 @@ export function checkChoiceSelectors(state: GameState, definition: EffectClause,
       else if (responseRules && hand) {
         origin = { instanceId: id, location: { zone: 'hand', player: hand } };
       } else if (responseRules && selector.zones.includes('deck')) {
-        origin = findChoiceTimeOperand(clause.operations, id, state, node.actor);
+        origin = findChoiceTimeOperand(clause.operations, id, state, node.actor,
+          node.versions.evaluator);
       } else {
         const selected = clause.operations.find(op => 'card' in op && op.card.instanceId === id);
         origin = selected && 'card' in selected ? selected.card : undefined;
@@ -86,7 +93,8 @@ export function checkChoiceSelectors(state: GameState, definition: EffectClause,
       const path = ['clauses', clauseIndex, 'choices', index, 'cards', position];
       const diagnostic = { ...issue.diagnostic, path, nodeId: node.id,
         clauseKey: clause.clauseKey };
-      if (checkTargets && !player && !hand && expected.kind === 'targets'
+      if (checkTargets && !isEvaluatorAtLeast(node.versions.evaluator, '7')
+        && !player && !hand && expected.kind === 'targets'
         && issue.status === '情報不足') {
         judgment ??= { status: issue.status, origin: 'recomputed', scope: 'condition',
           finding: diagnostic, evidenceIds: [definition.evidenceId] };
@@ -103,6 +111,12 @@ export function checkChoiceInstances(state: GameState, clause: ClauseOutcome, no
   const path = ['clauses', index];
   for (const [choiceIndex, choice] of clause.choices.entries()) {
     if (!('cards' in choice)) continue;
+    if (isEvaluatorAtLeast(node.versions.evaluator, '7')) {
+      const choicePath = [...path, 'choices', choiceIndex];
+      const unresolved = checkRecordedReferences(state, choice.cards, choicePath);
+      if (unresolved) return { ...unresolved, diagnostic: { ...unresolved.diagnostic,
+        nodeId: node.id, clauseKey } };
+    }
     const missing = choice.cards.find(id => !hasRecordedInstance(state, id));
     if (missing) {
       return failNode('history-card-missing', node.id, [...path, 'choices', choiceIndex],

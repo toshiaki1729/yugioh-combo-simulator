@@ -1,5 +1,5 @@
 import { assumeDeckIdentity, confirmOperationOperands, getDeckOperands, applyOperation,
-  applyOperations, checkRemainingMaterials,
+  applyOperations, checkRemainingMaterials, CURRENT_EVALUATOR_VERSION,
   type GameState,
   type ClauseOutcome, type EffectClause } from '../core';
 import { draftProblem, findDraftCardName, stopDraft } from './draftQuestions';
@@ -97,7 +97,8 @@ export function startManualPreview(frame: ManualFrame, authored?: Authored) {
       if (authored) {
         // 登場時の選択やスキップを含む手全体は、節をそろえた後に applyNode で照合する。
         yield* previewOperation(authored.frame, operation, authored.entry);
-        const issue = checkRemainingMaterials(frame.state, ['operations'], frame.step.id);
+        const issue = checkRemainingMaterials(frame.state, ['operations'], frame.step.id,
+          CURRENT_EVALUATOR_VERSION);
         incomplete = issue && { ...issue.diagnostic, status: issue.status };
       } else incomplete = yield* appendDescribed(frame, operation);
     }

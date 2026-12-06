@@ -1,9 +1,9 @@
 import type { Catalog, EffectClause, Selector } from '../catalog/definitions';
-import { checkSelector } from '../judgment/checkSelector';
+import { countRecordedMatches } from '../state/recordedSelectorCount';
 import type { GameState } from '../state/gameState';
-import { getConcealedSlotIdentity } from '../state/copyAlternatives';
 import type { ChainLink } from './chain';
-import { findHiddenZone } from './evaluateConditions';
+import { CURRENT_EVALUATOR_VERSION } from './history';
+import { getActivationSource, getRespondedLink } from './responseBinding';
 import { failResponse } from './responseMessages';
 
 function canChangeTargetZone(clause: EffectClause, selector: Selector, link: ChainLink,
@@ -32,16 +32,12 @@ export function findMissingRequiredTarget(state: GameState, rows: readonly Effec
       const { selector } = choice;
       const earlierCanMove = rows.slice(0, index).some(clause =>
         canChangeTargetZone(clause, selector, link, state));
-      if (earlierCanMove || findHiddenZone(state, selector, link.actor)) {
-        continue;
-      }
-      const possible = state.cards.filter(card => {
-        const identity = getConcealedSlotIdentity(state, link.actor, card) ?? card.identity;
-        const issue = checkSelector(state, selector, { ...card, identity }, catalog, link.actor,
-          link.source);
-        return !issue || issue.status === '情報不足';
+      if (earlierCanMove) continue;
+      const result = countRecordedMatches(state, catalog, selector, choice.minimum, {
+        actor: link.actor, source: link.source, evaluator: CURRENT_EVALUATOR_VERSION,
+        triggerSource: getActivationSource(state, getRespondedLink(state, link)) ?? null,
       });
-      if (possible.length < choice.minimum) {
+      if (result.kind === 'short') {
         return failResponse('activation-target-missing', choice.key);
       }
     }

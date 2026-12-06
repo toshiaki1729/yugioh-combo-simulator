@@ -1,6 +1,7 @@
 import type { Catalog, EffectClause, EffectDefinition } from '../catalog/definitions';
 import type { InstanceId, NodeId, OccurrenceId } from '../identifiers';
 import type { GameState } from '../state/gameState';
+import { observeRecordedReferences } from '../state/recordedReferenceUses';
 import type { LocatedCard, Location } from '../state/cards';
 import { isField, matchesLocation } from '../state/locations';
 import { getOperationSubject, matchesRecordedAction } from './bindActions';
@@ -61,9 +62,10 @@ export function prepareClauseChoices(state: GameState, node: ExecutableNode, ind
   let clause = node.clauses[index];
   let judgment: Judgment | undefined;
   for (const [position, choice] of clause.choices.entries()) {
+    observeRecordedReferences(state, choice, ['clauses', index, 'choices', position]);
     if (observe) {
       const origin = resolveChoiceDeckOrigin(state, choice, clause, node.actor,
-        definition, allowInference, false, catalog);
+        definition, allowInference, false, catalog, node.versions.evaluator);
       const issue = observe(index, position, origin.ok ? origin.choice : undefined, definition);
       if (issue) return issue;
     }

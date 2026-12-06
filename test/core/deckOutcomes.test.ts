@@ -1,11 +1,41 @@
 import { expect, it } from 'vitest';
 import {
-  applyOperations, createFieldOccurrenceId, decodeGameState, MAX_IDENTITY_LAYOUTS, queryDeckPresence, readArchive,
+  applyOperations as evaluateOperations, createFieldOccurrenceId, decodeGameState, MAX_IDENTITY_LAYOUTS, queryDeckPresence as evaluatePresence, readArchive,
   type CardAttributes, type CardOutcome, type DeckVersion, type GameState, type InstanceId, type RecordedOperation,
 } from '../../src/core';
 import { mediusArchive } from '../fixtures/routes/medius';
 import { fullDeck, start } from './helpers/openingDecks';
-import { apply, context, decodeOperation, expectFailure, hand, move, specify } from './helpers/reducerBoards';
+import { context, decodeOperation, hand, move, specify } from './helpers/reducerBoards';
+
+// These fixtures exercise the saved identity-layout rules of evaluator 6.
+function applyOperations(
+  state: GameState, operations: readonly RecordedOperation[], input: typeof context,
+) {
+  return evaluateOperations(state, operations, { ...input, evaluator: '6' });
+}
+
+function apply(state: GameState, ...operations: RecordedOperation[]) {
+  const result = applyOperations(state, operations, context);
+  if (!result.ok) throw new Error(JSON.stringify(result.diagnostic));
+  return result.value;
+}
+
+function expectFailure(
+  state: GameState, operations: RecordedOperation[], code: string,
+  status = 'ルール上不可能', index = 0,
+) {
+  const before = structuredClone(state);
+  const result = applyOperations(state, operations, context);
+  expect(result).toMatchObject({ ok: false, status, diagnostic: { code, nodeId: context.nodeId } });
+  if (result.ok) throw Error('Expected refusal');
+  expect(result.diagnostic.path.slice(0, 2)).toEqual(['operations', index]);
+  expect(state).toEqual(before);
+}
+
+function queryDeckPresence(...args: Parameters<typeof evaluatePresence>) {
+  const [state, id, catalog, player, viewer, name, excluded] = args;
+  return evaluatePresence(state, id, catalog, player, viewer, name, excluded, '6');
+}
 
 const [nameA, nameB, filler] = [90001, 90002, 90003];
 const catalog = { ...context.catalog, cards: context.catalog.cards.map(card =>

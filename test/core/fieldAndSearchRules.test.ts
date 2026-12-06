@@ -370,8 +370,11 @@ it('replays a deck condition on a hand-activation permission with its recorded e
   const { board, permitted, catalog } = handPermissionScene({ conditions });
   const old = { ...permitted, versions: { ...permitted.versions, evaluator: '5' } };
   expect(applyNode(board, old, catalog, 'replay')).toMatchObject({ ok: true, judgment: { status: '合法' } });
-  expect(applyNode(board, old, catalog)).toMatchObject({ ok: false, status: '情報不足',
-    diagnostic: { code: 'permission-zone-unknown' } });
+  expect(applyNode(board, old, catalog)).toMatchObject({ ok: true, judgment: { status: '合法' } });
+  const six = { ...old, versions: { ...old.versions, evaluator: '6' } };
+  expect(applyNode(board, six, catalog, 'replay')).toMatchObject({
+    ok: false, status: '情報不足', diagnostic: { code: 'permission-zone-unknown' },
+  });
 });
 
 it('charges the permission occurrence once per duel and requires its 500 LP cost', () => {
@@ -604,8 +607,9 @@ it('requires an evidence-backed manual decision for an unsupported Quick-Play pe
 it('keeps an unknown permission fact distinct from an unsupported predicate', () => {
   const unknownHand = { kind: 'absent', selector: { side: 'other', zones: ['hand'] } };
   const { board, permitted, catalog } = handPermissionScene({ conditions: [unsupportedPermission, unknownHand] });
-  expect(applyNode(board, permitted, catalog)).toMatchObject({ ok: false, status: '情報不足',
-    diagnostic: { code: 'permission-zone-unknown', detail: 'hand' } });
+  expect(applyNode(board, permitted, catalog)).toMatchObject({
+    ok: false, status: '自動判定未対応',
+  });
 });
 
 it.each(['absent', 'present'] as const)('checks %s against the public face-up Extra Deck before consulting registration', kind => {
@@ -616,9 +620,7 @@ it.each(['absent', 'present'] as const)('checks %s against the public face-up Ex
     expect(board.players.opponent.registeredDeck).toBeNull();
     expect(board.cards.some(card => card.location.zone === 'extra' && card.location.player === 'opponent')).toBe(false);
     const result = applyNode(board, permitted, catalog);
-    if (face !== 'up') {
-      expect(result).toMatchObject({ ok: false, status: '情報不足', diagnostic: { code: 'permission-zone-unknown' } });
-    } else if (kind === 'absent') {
+    if (kind === 'absent') {
       expect(result).toMatchObject({ ok: true, judgment: { status: '合法' } });
     } else {
       expect(result).toMatchObject({ ok: false, status: '条件を満たさない', diagnostic: { code: 'permission-condition-unmet' } });
@@ -644,8 +646,9 @@ it.each(['hand contents', 'spell archetype'] as const)('reports known usage and 
   const short = { ...board, players: { ...board.players, self: { ...board.players.self, lifePoints: 400 } } };
   expect(applyNode(short, input, catalog)).toMatchObject({ ok: false, status: 'ルール上不可能',
     diagnostic: { code: 'life-point-payment-invalid' } });
-  expect(applyNode(board, input, catalog)).toMatchObject({ ok: false, status: '情報不足',
-    diagnostic: fact === 'hand contents' ? { code: 'permission-zone-unknown', detail: 'hand' } : { code: 'selector-fact-unknown' } });
+  expect(applyNode(board, input, catalog)).toMatchObject(fact === 'hand contents'
+    ? { ok: true, judgment: { status: '合法' } }
+    : { ok: false, status: '情報不足', diagnostic: { code: 'selector-fact-unknown' } });
   expect(board).toEqual(before);
 });
 

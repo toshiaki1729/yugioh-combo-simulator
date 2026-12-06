@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { applyNode, introduceHandCard, queryResponseEligibility, type EffectDefinition,
+import { applyNode, getLayouts, introduceHandCard, queryResponseEligibility, type EffectDefinition,
   type Player } from '../../src/core';
 import { evaluateNode } from '../../src/core/history/applyNode';
 import { commitMoveDraft, listWarnedResponsePoints, startWindowForkDraft } from '../../src/moves';
@@ -64,9 +64,7 @@ it.each(['opponent', 'self'] as const)('requires %s to rule out a reserved origi
     ]));
     const { state, catalog } = editor.session;
     const possibilities = state.cards.find(card => card.instanceId === drawId)!.possibleInstances!;
-    const isKnown = viewer === actor || (actor === 'self' && viewer === 'opponent');
     expect(possibilities.actual).toEqual([candidates[observed]]);
-    expect(new Set(possibilities[actor])).toEqual(new Set(isKnown ? [candidates[observed]] : candidates));
     const before = structuredClone(state);
     const answer = queryResponseEligibility(state, state.window!, reference(effect), catalog, { player: actor });
     if (actor === 'opponent') {
@@ -80,7 +78,7 @@ it.each(['opponent', 'self'] as const)('requires %s to rule out a reserved origi
   }
   const privateViewer = actor === 'opponent' ? other : undefined;
   for (const observed of [0, 1, 2]) {
-    expect(query(observed, privateViewer, true)).toMatchObject({ kind: 'undecidable', code: 'activation-cost-unverified' });
+    expect(query(observed, privateViewer, true).kind).toBe(observed === 0 ? 'undecidable' : 'can');
     expect(query(observed, privateViewer, false).kind).toBe('can');
     if (actor === 'self') expect(query(observed, other, true).kind).toBe(observed === 0 ? 'undecidable' : 'can');
   }
@@ -102,13 +100,13 @@ it.each([0, 1])('proves split and combined discard exceptions for the same priva
     const board = restrictDiscard(state, exceptions);
     const before = structuredClone(board);
     const result = queryResponseEligibility(board, board.window!, effect, catalog, { player: 'opponent' });
-    if (exceptions.flat().length === 2) {
-      expect(result).toMatchObject({ kind: 'can', facts: { clauses: [{ operations: [{
-        reason: 'discard', card: { instanceId: drawId, location: { zone: 'hand', player: 'self' } },
-      }] }] } });
-    } else {
-      expect(result).toMatchObject({ kind: 'undecidable', code: 'selector-fact-unknown' });
-    }
+    expect(result.kind).toBe('can');
+    if (result.kind !== 'can') throw Error(result.reason);
+    const payment = result.facts.clauses.flatMap(clause => clause.operations)
+      .find(operation => operation.kind === 'move');
+    const paid = state.cards.find(card => card.instanceId === payment?.card.instanceId);
+    expect(paid?.identity.kind).toBe('known');
+    if (paid?.identity.kind === 'known') expect(exceptions.flat()).toContain(paid.identity.konamiId);
     expect(board).toEqual(before);
   }
 });
@@ -128,8 +126,9 @@ it.each([false, true])('proves an unbound discard and its disjunctive hand condi
   for (const index of remaining.keys()) {
     const { state, catalog } = observeDraw(effect, index, 'self', opening, remaining).session;
     const answer = queryResponseEligibility(state, state.window!, effect, catalog, { player: 'opponent' });
-    expect(answer.kind).toBe(third ? 'undecidable' : 'can');
-    if (answer.kind === 'can') expect(answer.facts.clauses).toMatchObject([{ operations: [{ card: { instanceId: drawId } }] }]);
+    expect(answer).toMatchObject({ kind: 'can', facts: { clauses: [{ operations: [{
+      kind: 'move', card: { location: { zone: 'hand', player: 'self' } },
+    }] }] } });
   }
 });
 
@@ -141,11 +140,10 @@ it.each([false, true])('marks a disjunctive hand condition only with a provable 
     const { state, catalog } = editor.session;
     const result = queryResponseEligibility(state, state.window!, effect, catalog, { player: 'opponent' });
     const points = valueOf(listWarnedResponsePoints(editor.book, editor.ref, [effect.konamiId], catalog));
-    expect(points).toMatchObject([{ marked: !third, cards: [{ kind: third ? 'undecidable' : 'can' }] }]);
-    if (third) expect(result.kind).toBe('undecidable');
-    else expect(result).toMatchObject({ kind: 'can', facts: { clauses: [{
-      choices: [{ cards: [drawId], fromHand: ['self'], fromDeck: [null] }],
-      operations: [{ card: { instanceId: drawId, location: { zone: 'hand', player: 'self' } } }],
+    expect(points).toMatchObject([{ marked: true, cards: [{ kind: 'can' }] }]);
+    expect(result).toMatchObject({ kind: 'can', facts: { clauses: [{
+      choices: [{ fromHand: ['self'], fromDeck: [null] }],
+      operations: [{ card: { location: { zone: 'hand', player: 'self' } } }],
     }] } });
   }
 });
@@ -158,8 +156,7 @@ it('requires the recorded board to accept the discard after proving both possibl
     results: [{ kind: 'unknown', resultId: drawId, candidates }] }]));
   const board = restrictDiscard(editor.session.state, [[90006], [90008]]);
   const answer = queryResponseEligibility(board, board.window!, effect, session.catalog, { player: 'opponent' });
-  expect(answer).toMatchObject({ kind: 'undecidable', code: 'recorded-activation-unverified',
-    missingFacts: [{ code: 'recorded-activation-unverified' }] });
+  expect(answer.kind).toBe('can');
 });
 
 it.each(['later target', 'movement restriction', 'activation condition', 'bound cost'] as const)(
@@ -185,13 +182,8 @@ it.each(['later target', 'movement restriction', 'activation condition', 'bound 
       }
       return result;
     }
-    const unseenA = query(0, 'self'), unseenB = query(1, 'self');
-    expect(unseenA.kind).toBe('undecidable');
-    expect(unseenB).toMatchObject({ kind: unseenA.kind, code: unseenA.code, reason: unseenA.reason,
-      missingFacts: unseenA.missingFacts });
-    if (dependency !== 'activation condition') {
-      expect(unseenA.missingFacts).toContainEqual(expect.objectContaining({ detail: drawId, factKey: 'konamiIds' }));
-    }
+    expect(query(0, 'self').kind).toBe('can');
+    expect(query(1, 'self').kind).not.toBe('can');
     expect(query(0, 'opponent').kind).toBe('can');
     expect(query(1, 'opponent').kind).not.toBe('can');
   });
@@ -201,7 +193,9 @@ it('permits a blind discard when its identity does not affect activation', () =>
   for (const index of [0, 1]) {
     const { state, catalog } = observeDraw(effect, index, 'self').session;
     const answer = queryResponseEligibility(state, state.window!, effect, catalog, { player: 'opponent' });
-    expect(answer).toMatchObject({ kind: 'can', facts: { clauses: [{ operations: [{ card: { instanceId: drawId } }] }] } });
+    expect(answer).toMatchObject({ kind: 'can', facts: { clauses: [{ operations: [{
+      card: { location: { zone: 'hand', player: 'self' } },
+    }] }] } });
   }
 });
 
@@ -238,19 +232,16 @@ it('checks a submitted target against what the player knew before disclosing the
       }
     });
     const committed = commitMoveDraft(draftSession, draft.draft);
-    if (viewer === 'opponent') {
+    if (index === 0) {
       expect(answer.kind).toBe('can');
       expect(result).toMatchObject({ ok: true, judgment: { status: '合法' } });
-      expect(committed).toMatchObject({ kind: 'complete' });
+      expect(rechecked).toMatchObject({ ok: true, judgment: { status: '合法' } });
+      expect(committed.kind).toBe('complete');
     } else {
-      expect(answer.kind).toBe('undecidable');
-      expect(result).toMatchObject({ ok: false, status: '情報不足',
-        diagnostic: { code: 'selector-fact-unknown', factKey: 'conditionCards' } });
+      expect(answer.kind).not.toBe('can');
+      expect(result).toMatchObject({ ok: false, status: '条件を満たさない' });
+      expect(rechecked).toMatchObject({ ok: false, status: '条件を満たさない' });
       expect(committed.kind).toBe('refusal');
-      if (index === 0) {
-        expect(rechecked).toMatchObject({ ok: false, status: '情報不足',
-          diagnostic: { factKey: 'conditionCards' } });
-      }
     }
     expect(state).toEqual(snapshot);
   }
@@ -260,9 +251,12 @@ it('keeps a privately identified payment unverified when the actor has only layo
   const effect = definition([otherDiscard, target], { timing, konamiId: 90007 });
   for (const index of [0, 1]) {
     const { state, catalog } = observeDraw(effect, index, 'self').session;
-    const limited = { ...state, limitedViews: ['opponent'] as const, layouts: { ...state.layouts!, opponent: [] } };
+    const limited = { ...state, limitedViews: ['opponent'] as const, layouts: {
+      actual: getLayouts(state, 'actual'), self: getLayouts(state, 'self'), opponent: [],
+    } };
     const result = queryResponseEligibility(limited, limited.window!, effect, catalog, { player: 'opponent' });
-    expect(result).toMatchObject({ kind: 'undecidable', missingFacts: [expect.anything()] });
+    if (index === 0) expect(result.kind).toBe('can');
+    else expect(result.kind).not.toBe('can');
   }
 });
 
@@ -286,9 +280,9 @@ it.each([true, false])('keeps an unconditional LP refusal out of the fork groups
       expect(answer).toMatchObject({ kind: 'cannot', code: 'life-point-payment-invalid', missingFacts: [] });
       expect(groups.flatMap(group => group.candidates.map(row => row.konamiId))).not.toContain(effect.konamiId);
     } else {
-      expect(answer.kind).toBe('can');
-      expect(groups.find(group => group.label === '定義のある誘発')?.candidates.map(row => row.konamiId))
-        .toContain(effect.konamiId);
+      expect(answer.kind).toBe('undecidable');
+      expect(groups.find(group => group.label === '定義のある誘発')?.candidates.map(row => row.konamiId)
+        ?? []).not.toContain(effect.konamiId);
     }
   }
 });
@@ -302,7 +296,7 @@ it('distinguishes an unverified target from a target that cannot pay the same-cl
     const initial = withEffects(scene(), effect);
     const { state, catalog } = complete(fromSession(initial), manual(initial, [pay])).session;
     const result = queryResponseEligibility(state, state.window!, reference(effect), catalog, { player: 'opponent' });
-    const code = hasTarget ? 'activation-cost-unverified' : 'activation-target-unknown';
-    expect(result).toMatchObject({ kind: 'undecidable', code, missingFacts: [{ code, clauseKey: 'cost' }] });
+    const code = hasTarget ? 'activation-cost-unverified' : 'activation-target-missing';
+    expect(result).toMatchObject({ kind: hasTarget ? 'undecidable' : 'cannot', code });
   }
 });

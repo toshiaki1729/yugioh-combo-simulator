@@ -9,6 +9,9 @@ import type {
 } from '../operations/operations';
 import type { CardInstance, FieldOccurrence, Location } from './cards';
 
+/** 訂正の試算で、同じ文字列を使い直した枠と以前の枠を区別する。 */
+export const issuedDeckSlots = Symbol('issued-deck-slots');
+
 /** 手番の残りと、実数・各プレイヤーの知識を別々に残す。 */
 export interface PlayerState {
   registeredDeck: DeckRegistration | null;
@@ -28,9 +31,25 @@ export interface IdentityLayout {
     knownBottom: readonly number[] }>;
 }
 
+/** 結果に許される元個体。参照の所在や並び順とは別に扱う。 */
+export interface DeckResultOrigins {
+  resultId: InstanceId;
+  originals: readonly InstanceId[];
+}
+
 /** 盤面は両者の個体につき現在地を一つだけ持つ。履歴から導く値。 */
 export interface GameState {
+  [issuedDeckSlots]?: ReadonlySet<InstanceId>;
   rulesContext?: RulesContext;
+  /** 枠ごとの候補を保持する evaluator 7 の盤面。 */
+  recordedState?: boolean;
+  /** 抽選の記録を、画面でたどれる操作とその中の枚数に対応付ける。 */
+  recordedDeckActions?: readonly { kind: 'draw' | 'banishTop'; player: Player; nodeId?: NodeId;
+    results: readonly (InstanceId | null)[] }[];
+  /** デッキへ戻したため参照できなくなった結果 ID。 */
+  retiredDeckResults?: readonly InstanceId[];
+  /** 参照を外す時点の候補。現在の所在ではなく、判定や訂正を確かめる資料。 */
+  retiredResultOrigins?: readonly DeckResultOrigins[];
   turn: number;
   turnPlayer: Player;
   phase: Phase;
@@ -45,6 +64,11 @@ export interface GameState {
   cards: readonly (Omit<CardInstance, 'owner'> & { owner: Player | null;
     location: Location; knownTo: readonly Player[];
     setTurn?: number; canActivateOnSetTurn?: boolean;
+    recordedAliases?: readonly InstanceId[];
+    /** 抽選やデッキに戻す処理で生じた枠を、訂正時に照合する。 */
+    recordedSlotOrigin?: { resultId: InstanceId; candidates: readonly InstanceId[];
+      returned?: boolean };
+    countsOnly?: boolean;
     possibleInstances?: Record<Player | 'actual', readonly InstanceId[]> })[];
   /** 結果の識別子を元の個体に対応づけるため、抽選前の属性を残す。 */
   identitySources?: readonly CardInstance[];
@@ -58,6 +82,7 @@ export interface GameState {
   pendingTriggers: readonly OrderedTrigger[];
   /** 開いた機会の識別子、発動・終了したチェーンの識別子、各手順の回数の変更。 */
   history?: readonly { nodeId: NodeId; windowId?: WindowId; chainId?: ChainId; linkId?: LinkId;
+    recordsDeckActions?: boolean;
     usageTransitions: readonly UsageTransition[] }[];
   usages: readonly { subject: UsageSubject; turn: number;
     reservations: readonly UsageCommitment[]; consumed: number }[];

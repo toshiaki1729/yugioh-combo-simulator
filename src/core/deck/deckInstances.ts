@@ -8,6 +8,11 @@ export const deckSections = ['main', 'extra', 'side'] as const;
 /** 登録の区分の名前。 */
 export type DeckSection = (typeof deckSections)[number];
 
+/** 初手作成時にメインデッキの区分から発行した元個体か確かめる。 */
+export function isMainDeckOriginal(id: InstanceId) {
+  return /^instance:main-(?:cid-\d+|entry-\d+|unregistered)-\d+$/u.test(id);
+}
+
 /** メインデッキの登録枠ごとの個体と、登録されていない残りの枠の個体。 */
 export interface MainDeckPools {
   byEntry: readonly (readonly CardInstance[])[];

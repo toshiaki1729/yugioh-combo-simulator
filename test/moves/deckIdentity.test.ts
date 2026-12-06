@@ -65,7 +65,7 @@ function bookWithDeckChoice(rest: number[], copies: number, firstCopy = 0) {
   const effect = select(question(draw.session, draft).candidates[0].id);
   const answers = [effect, named(target), select(...ids.slice(firstCopy, firstCopy + copies))];
   const parent = commitBookDraft(draw.editor, { ...draft, answers }, db.search);
-  if (parent.kind !== 'complete') throw Error(JSON.stringify(parent.kind === 'refusal' ? parent.diagnostic : parent.kind));
+  if (parent.kind !== 'complete') throw Error(JSON.stringify(parent.kind === 'refusal' ? parent.diagnostic : parent.question));
   return { parent, ids };
 }
 
@@ -134,9 +134,10 @@ it('rechecks an earlier choice before using a later choice’s explicit premise 
   if (draw.kind !== 'complete') throw Error(draw.kind);
   const draft = activating(draw.session);
   const answers = [select(question(draw.session, draft).candidates[0].id),
-    named(target), select(first.instanceId), named(target), select(first.instanceId), accept];
+    named(target), select(first.instanceId), named(target), select(first.instanceId), accept,
+    select(opening.remaining.main.find(card => card.identity.kind === 'anonymous')!.instanceId)];
   const parent = commitBookDraft(draw.editor, { ...draft, answers }, db.search);
-  if (parent.kind !== 'complete') throw Error(JSON.stringify(parent.kind === 'refusal' ? parent.diagnostic : parent.kind));
+  if (parent.kind !== 'complete') throw Error(JSON.stringify(parent.kind === 'refusal' ? parent.diagnostic : parent.question));
   const node = parent.session.nodes.at(-1)!.executable;
   expect(node.premises).toMatchObject([{ selection: { clauseKey: 'search', choiceKey: 'pair' } }]);
   const edit = valueOf(startActionEdit(parent.editor, 0, 'replace'));
@@ -163,7 +164,7 @@ it('refuses a named deck target whose identity is established only by the next c
   const wrongDeck = { ...original, clauses: [{ ...row, choices: row.choices.map((choice, i) =>
     i === 0 ? { ...choice, fromDeck: 'opponent' as const } : choice) }] };
   expect(applyNode(route.state, wrongDeck, result.session.catalog, 'commit')).toMatchObject({
-    ok: false, diagnostic: { code: 'instance-not-in-origin' },
+    ok: false, diagnostic: { code: 'deck-card-absent' },
   });
   const delayed = { ...original, premises: [{ ...premise, selection: { clauseKey: 'pick', choiceKey: 'second' } }] };
   for (const intent of ['commit', 'replay'] as const) {
@@ -287,7 +288,7 @@ it('offers a named choice and a named non-search operand only when the selector 
   }
 });
 
-it('narrows an earlier unknown draw without changing its record or revealing the assumption to the opponent', () => {
+it('keeps the assumed copy in the recorded deck without naming the earlier draw', () => {
   const route = partial();
   const drawn = commit(route, [select('draw'), select('unknown'), ...finish]);
   const drawRecord = structuredClone(drawn.nodes[0]);
@@ -296,7 +297,7 @@ it('narrows an earlier unknown draw without changing its record or revealing the
     cardName: '上級', assumptions: [], evidenceIds: [] } as const;
   const before = structuredClone(drawn.state);
   const next = assumeDeckIdentity(drawn.state, premise, catalog)!;
-  expect(decodeGameState(next).ok).toBe(true);
+  valueOf(decodeGameState(next));
   expect(next.cards.map(row => row.instanceId)).toEqual(before.cards.map(row => row.instanceId));
   expect(next.players.self.remainingDeckCount).toBe(2);
   const draw = drawRecord.executable.clauses[0].operations[0];
@@ -304,12 +305,10 @@ it('narrows an earlier unknown draw without changing its record or revealing the
   const { resultId } = draw.results[0];
   const hand = next.cards.findIndex(row => row.instanceId === resultId);
   expect(hand).toBeGreaterThanOrEqual(0);
-  for (const view of ['self', 'actual'] as const) {
-    expect(getLayouts(next, view).every(layout => !layout.domains[hand].includes(copy))).toBe(true);
-  }
-  expect(getLayouts(next, 'opponent')).toEqual(getLayouts(before, 'opponent'));
+  expect(next.cards[hand].possibleInstances?.actual).not.toContain(copy);
+  expect(next.cards[hand].identity.kind).not.toBe('known');
   expect(drawn.state).toEqual(before);
-  const recorded = commit(drawn, take);
+  const recorded = commit(drawn, [...search, accept, select(copy), ...finish]);
   expect(recorded.nodes[0]).toEqual(drawRecord);
   expect(recorded.state.players.self.remainingDeckCount).toBe(1);
   expect(recorded.state.cards.some(row => row.location.zone === 'hand'
@@ -355,7 +354,8 @@ it('decodes the premise, gates it at evaluator 6, and rejects incompatible or al
 
 it('keeps the assumed copy through a hidden draw and another operation inside the same action', () => {
   const route = partial();
-  const result = commit(route, [select('draw'), select('unknown'), ...take.slice(0, -finish.length),
+  const copy = route.opening.remaining.main[0].instanceId;
+  const result = commit(route, [select('draw'), select('unknown'), ...search, accept, select(copy),
     select('payLifePoints'), { kind: 'amount', value: 100 }, ...finish]);
   const node = result.nodes[0].executable;
   expect(node.premises).toHaveLength(1);
@@ -370,8 +370,10 @@ it('binds an assumed deck choice after an unknown draw even when the choice make
   const active = withEffects(drawn, definition([clause('pick', { kind: 'choose' }, {
     choices: [selectorChoice('selected', { ...deck, konamiIds: [target] })] })]));
   const draft = activating(active);
+  const copy = route.opening.remaining.main[0].instanceId;
   const result = commitMoveDraft(active, { ...draft,
-    answers: [select(question(active, draft).candidates[0].id), named(target), accept] }, db.search);
+    answers: [select(question(active, draft).candidates[0].id), named(target), accept,
+      select(copy)] }, db.search);
   if (result.kind !== 'complete') throw Error(JSON.stringify(result.kind === 'refusal' ? result.diagnostic : result.question));
   const node = result.session.nodes.at(-1)!.executable;
   expect(node.premises).toHaveLength(1);
@@ -474,7 +476,8 @@ it('commits and replays an unknown draw followed by a named deck choice in the s
   const route = withEffects(partial(), definition([clause('draw', { kind: 'draw', count: 1 }),
     clause('pick', { kind: 'choose' }, { choices: [selectorChoice('selected', deck)] })]));
   const draft = activating(route);
-  const answers = [select(question(route, draft).candidates[0].id), select('unknown'), named(target), accept];
+  const answers = [select(question(route, draft).candidates[0].id), select('unknown'), named(target),
+    accept, select(route.opening.remaining.main[0].instanceId)];
   const book = valueOf(createRouteBook(route.deck, route.opening, route.catalog));
   const editor = valueOf(openBookBranch(book, BASELINE_BRANCH_ID, route.catalog, db.getCard));
   const preview = readMoveDraft(editor.session, { ...draft, answers }, db.search);
@@ -599,7 +602,7 @@ it('keeps bounded layouts and uses only a retained feasible history after compac
   const premise = { kind: 'assumeDeckIdentity', instanceId: copy.instanceId, konamiId: target,
     cardName: '上級', assumptions: [], evidenceIds: [] } as const;
   const initial = assumeDeckIdentity(route.state, { ...premise, konamiId: 90007,
-    instanceId: route.opening.remaining.main.at(-1)!.instanceId, cardName: '最上級' }, catalog)!;
+    instanceId: route.opening.remaining.main.at(-1)!.instanceId, cardName: '最上級' }, catalog, '6')!;
   const layouts = getLayouts(initial, 'actual');
   const first = layouts[0], slots = first.orders.self.unordered;
   const alternatives = slots.map(slot => ({ ...first, orders: { ...first.orders,
@@ -607,7 +610,7 @@ it('keeps bounded layouts and uses only a retained feasible history after compac
   const state: GameState = { ...initial, layouts: { ...initial.layouts!, actual: alternatives } };
   const bounded = valueOf(decodeGameState(state));
   expect(bounded.limitedViews).toContain('actual');
-  const next = assumeDeckIdentity(bounded, premise, catalog)!;
+  const next = assumeDeckIdentity(bounded, premise, catalog, '6')!;
   expect(decodeGameState(next).ok).toBe(true);
   expect(next.limitedViews).toContain('actual');
   expect(next.layouts!.actual).toHaveLength(1);

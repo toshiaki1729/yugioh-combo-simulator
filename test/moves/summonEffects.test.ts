@@ -1,7 +1,8 @@
 import { expect, it } from 'vitest';
 import type { EffectDefinition, Selector } from '../../src/core';
-import { getFieldEntryRequirements, readArchive, rejudgeBranch } from '../../src/core';
+import { applyNode, getFieldEntryRequirements, readArchive, rejudgeBranch } from '../../src/core';
 import { valueOf } from '../core/helpers/branchRoute';
+import { fieldMonster, prepareCard } from '../rulesLedger/activationAuditScene';
 import { commitMoveDraft, getRouteArchive, startMoveDraft, undoPlayerAction, type DraftQuestion } from '../../src/moves';
 import { confirm, inspectAction } from './chainScene';
 import { at, clause, definition, hand, reference, select, selectorChoice, withEffects } from './draftScene';
@@ -168,6 +169,44 @@ it.each(['first-recipe','renamed-recipe'])('binds the selected auxiliary %s befo
     choices: [{ optionKey: 'y' }], operations: [{ kind: 'payLifePoints' }] },
     { clauseKey: 'fuse', operations: [{ kind: 'summon', card: at(target), materials: [{ card: { instanceId: material } }] }] }]);
   expect(done.state.players.self.lifePoints).toBe(key === 'first-recipe' ? 7900 : 7800);
+});
+
+it('reads the printed Level only for a permitted own face-down Fusion material', () => {
+  const selector = { side: 'either', zones: ['monster'], attributes: { level: 4 } } as const;
+  const materialChoice = selectorChoice('body', selector);
+  const effect = definition([clause('summon', { kind: 'summon', method: 'fusion',
+    selector: { side: 'actor', zones: ['extra'] },
+    materials: { choiceKey: materialChoice.key, to: 'graveyard' } },
+  { phase: 'resolution', choices: [materialChoice] })]);
+  const base = withEffects(scene(), effect);
+  const fusion = findCards(base, 90103, 'extra')[0];
+  const catalog = { ...base.catalog, cards: base.catalog.cards.map(card =>
+    card.konamiId === 90103 ? { ...card, attributes: { ...card.attributes,
+      monsterTypes: ['fusion'] } } : card) };
+  const [source, material] = base.opening.hand.map(row => row.card.instanceId);
+  const own = { ...fieldMonster(0), face: 'down' } as const;
+  const ready = prepareCard({ ...base, catalog }, material, own);
+  const active = confirm(ready, inspectAction(ready, { ...activation, source }).draft);
+  const choose = (session: typeof active) => inspectAction(session, resolution, question => {
+    if (question.kind === 'cards') return select(material);
+    if (question.kind === 'operand') return select(fusion.instanceId);
+    if (question.kind === 'slot') return select('monster/self/1');
+    if (question.kind === 'position') return select('attack');
+  });
+  const resolved = confirm(active, choose(active).draft);
+  const [pass, node] = resolved.nodes.slice(active.nodes.length).map(row => row.executable);
+  const beforeResolution = valueOf(applyNode(active.state, pass, catalog));
+  expect(applyNode(beforeResolution, node, catalog)).toMatchObject({
+    ok: true, judgment: { status: '合法' },
+  });
+  const opposing = prepareCard(active, material, { ...own, player: 'opponent', controller: 'opponent' });
+  const state = valueOf(applyNode(opposing.state, pass, catalog));
+  const before = structuredClone(state);
+  expect(applyNode(state, node, catalog)).toMatchObject({ ok: false,
+    status: '条件を満たさない', diagnostic: { code: 'selector-mismatch' } });
+  expect(choose(opposing).read).toMatchObject({ kind: 'refusal',
+    diagnostic: { code: 'selector-mismatch' } });
+  expect(state).toEqual(before);
 });
 
 it('detaches the granting material from its own host and charges that occurrence', () => {

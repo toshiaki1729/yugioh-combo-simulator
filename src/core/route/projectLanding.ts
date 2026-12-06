@@ -96,7 +96,8 @@ export function projectLanding({ state, branch, path }: ReplayedBranch, baseline
     && location.face === 'down' && location.player === 'self').length;
   return { viewer, cards, faceDownExtraCount, usages, declarations: state.declarations,
     ...(countsDraws && { opponentDrawCount }),
-    restrictions: getActiveRestrictions(state), negatedEffects: state.negatedEffects, manualNodeIds,
+    restrictions: getActiveRestrictions(state, path.at(-1)?.versions.evaluator),
+    negatedEffects: state.negatedEffects, manualNodeIds,
     interruptionDetails: branch.notes?.interruptionDetails ?? [], unresolved: [...unresolved],
     ...(branch.notes?.stopReason !== undefined && { stopReason: branch.notes.stopReason }),
     ...(branch.goal && { goal: branch.goal }), criticalWindows: branch.criticalWindows,

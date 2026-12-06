@@ -10,6 +10,7 @@ import { extraDeckTypes, matchCardAttributes, readCardProperties } from './cardP
 import type { GameState } from './gameState';
 import { getCandidates } from './instanceAssignments';
 import { getLayouts, restrictOriginalToSlots } from './identityLayouts';
+import { getRecordedOriginals, updateRecordedCards } from './recordedCards';
 
 /** 登録された分も途中で名前が決まった分も、移動前の個体で一度だけ数える。 */
 export function getDeckCopyBudget(state: GameState, konamiId: number, catalog: Catalog,
@@ -52,12 +53,16 @@ export function listDeckIdentityCandidates(state: GameState, konamiId: number, c
     || !catalog.cards.some(card => card.konamiId === konamiId)
     || readCardProperties(identity, catalog).hasType(...extraDeckTypes)) return [];
   const possible = new Set<InstanceId>();
-  for (const layout of getLayouts(state, 'actual')) {
-    for (const [i, card] of state.cards.entries()) {
-      if (card.location.zone === 'deck' && card.location.player === 'self'
-        && !state.reserved.includes(card.instanceId)) {
-        layout.domains[i].forEach(id => possible.add(id));
-      }
+  const current = isEvaluatorAtLeast(evaluator, '7');
+  const deckSlots = state.cards.flatMap((card, index) =>
+    card.location.zone === 'deck' && card.location.player === 'self'
+      && !state.reserved.includes(card.instanceId) ? [index] : []);
+  if (current) {
+    deckSlots.flatMap(index => getRecordedOriginals(state.cards[index]))
+      .forEach(id => possible.add(id));
+  } else {
+    for (const layout of getLayouts(state, 'actual')) {
+      for (const index of deckSlots) layout.domains[index].forEach(id => possible.add(id));
     }
   }
   return (state.identitySources ?? state.cards).flatMap(source => {
@@ -97,7 +102,14 @@ export function assumeDeckIdentity(state: GameState,
   const slots = new Set(state.cards.flatMap(({ location, instanceId: slot }, i) =>
     location.zone === 'deck' && location.player === 'self' && !state.reserved.includes(slot)
       ? [i] : []));
-  if (!restrictOriginalToSlots(next, 'self', instanceId, slots)) return;
+  if (isEvaluatorAtLeast(evaluator, '7')) {
+    const domains = next.cards.map((card, index) => {
+      const ids = getRecordedOriginals(card);
+      return slots.has(index) ? ids : ids.filter(id => id !== instanceId);
+    });
+    if (domains.some(row => !row.length)) return;
+    updateRecordedCards(next, domains);
+  } else if (!restrictOriginalToSlots(next, 'self', instanceId, slots)) return;
   next.assumptions = [...state.assumptions, routeMessages['deck-identity-premise'](cardName)];
   return next;
 }

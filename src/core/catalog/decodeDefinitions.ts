@@ -28,9 +28,9 @@ const decodeEffectReference: Decoder<EffectReference> = object(effectFields);
 const decodeSelector: Decoder<Selector> = object({
   zones: array(zone), side: literals('actor', 'other', 'either'),
   attributes: optional(decodeCardAttributes), konamiIds: optional(array(readPositive)),
+  maxLevel: optional(readPositive), face: optional(face), forEffectNegation: optional(readBoolean),
   excludedKonamiIds: optional(array(readPositive)),
   relation: optional(literals('effectSource', 'itsMaterial', 'triggerSource', 'declaredName')),
-  face: optional(face), forEffectNegation: optional(readBoolean),
 });
 /** 禁止する行為と例外・有効期間を読む。 */
 const decodeRestrictionDefinition: Decoder<RestrictionDefinition> = variants('action', {

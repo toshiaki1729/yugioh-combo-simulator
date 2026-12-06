@@ -128,7 +128,7 @@ it('offers both feasible original copies for a known-present name after an unkno
     if (q.kind === 'drawMode') return select('unknown');
     if (q.kind === 'searchName') return {kind:'name',konamiId:90008};
     if (q.kind === 'cards') {
-      expect(q.candidates.map(row=>row.id)).toEqual(ids);
+      expect(q.candidates.map(row=>row.id).sort()).toEqual([...ids].sort());
       return select(ids[1]);
     }
   },db.search).draft;

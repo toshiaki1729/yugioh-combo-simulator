@@ -4,6 +4,7 @@ import type { Catalog, EffectClause, EffectDefinition, EffectReference }
 import { findEffectDefinition } from '../operations/effectPlacement';
 import { checkFieldEntries, type FieldEntryContext } from '../operations/fieldEntry';
 import type { GameState } from '../state/gameState';
+import { resolveOperationCard } from '../state/recordedSelection';
 import type { startBinding } from './bindClauses';
 import type { ClauseOutcome, ExecutableNode } from './history';
 import { failNode } from './historyMessages';
@@ -96,7 +97,10 @@ export function checkRestrictionSource(state: GameState,
   if (operation.kind !== 'applyRestriction'
     || operation.restriction.definition.starts !== 'fieldEntry') return;
   const source = operation.restriction.source;
-  const identity = state.cards.find(card => card.instanceId === source.instanceId)?.identity;
+  const resolved = resolveOperationCard(state, source.instanceId, node.versions.evaluator, path);
+  if (!resolved.ok) return { ...resolved, diagnostic: { ...resolved.diagnostic,
+    nodeId: node.id, clauseKey: clause.clauseKey } };
+  const identity = resolved.card?.identity;
   const ref = clause.effect ?? link?.effect;
   if (ref && identity?.kind === 'known' && ref.konamiId !== identity.konamiId) {
     return failNode('source-mismatch', node.id, path, source.instanceId, clause.clauseKey);

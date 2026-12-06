@@ -90,7 +90,8 @@ it('projects a private transfer from each viewer and preserves both views throug
   const source = route.state.cards.find(card => card.location.zone === 'deck')!;
   const to = { zone: 'hand', player: 'opponent' } as const;
   const state = valueOf(applyOperations(route.state, [{ kind: 'move', reason: 'addToHand', cause: 'effect',
-    card: { instanceId: source.instanceId, location: source.location }, to }], { catalog, nodeId: 'node:transfer' }));
+    card: { instanceId: source.instanceId, location: source.location }, to }],
+    { catalog, nodeId: 'node:transfer', evaluator: '6' }));
   const actual = state.cards.find(card => card.instanceId === source.instanceId)!;
   expect(actual.knownTo).toEqual(['opponent']);
   for (const viewer of ['self', 'opponent'] as const) {

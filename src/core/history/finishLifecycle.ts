@@ -4,7 +4,8 @@ import { findEffectDefinition } from '../operations/effectPlacement';
 import { NORMAL_SUMMONS_PER_TURN } from '../state/initialState';
 import type { GameState } from '../state/gameState';
 import type { LocatedCard } from '../state/cards';
-import { isField, matchesLocation, sharesSlot } from '../state/locations';
+import { findFieldOccurrence, isField, matchesLocation, sharesSlot } from '../state/locations';
+import { resolveOperationCard } from '../state/recordedSelection';
 import { checkHandActivationPermission, checkSource } from './checkSource';
 import { usesLegacySpellRules } from './history';
 import type { ActivationChoices, ChainLink } from './chain';
@@ -66,7 +67,7 @@ export function checkSetActivation(state: GameState, node: ExecutableNode, catal
   }
   const isLegacy = usesLegacySpellRules(node.versions.evaluator);
   if (needsPermission && (handActivationPermission || !isLegacy)) {
-    return checkHandActivationPermission(state, link, catalog);
+    return checkHandActivationPermission(state, link, catalog, node.versions.evaluator);
   }
   if (!isSet && !(location.zone === 'hand' && placement)) return;
   if (isSet) {
@@ -169,7 +170,8 @@ export function finishLifecycle(state: GameState, node: ExecutableNode, catalog:
   const triggers = point.triggerOrder ?? [];
   for (const [index, { source }] of triggers.entries()) {
     const path = ['lifecycle', 'triggerOrder', index, 'source'];
-    const failure = checkSource(state, source, node.id, path, []);
+    const failure = checkSource(state, source, node.id, path, [], undefined,
+      node.versions.evaluator);
     if (failure) return failure;
   }
   state.pendingTriggers = triggers;
@@ -178,14 +180,15 @@ export function finishLifecycle(state: GameState, node: ExecutableNode, catalog:
 
 /** すでに場を離れたカードや、同じ個体の再登場には終了時の移動を適用しない。 */
 export function checkChainCleanup(state: GameState, node: ExecutableNode) {
+  const evaluator = node.versions.evaluator;
   const outstanding = new Map<OccurrenceId, InstanceId>();
   const toGraveyard = new Set<OccurrenceId>();
   for (const { link, cleanupSource, disposalNode } of state.chain!.links) {
     if (!cleanupSource) continue;
-    const { instanceId, occurrenceId } = cleanupSource;
-    const location = state.cards.find(card => card.instanceId === instanceId)?.location;
-    if (location && isField(location) && location.occurrenceId === occurrenceId) {
-      outstanding.set(occurrenceId, instanceId);
+    const { occurrenceId } = cleanupSource;
+    const card = findFieldOccurrence(state, cleanupSource, evaluator);
+    if (card) {
+      outstanding.set(occurrenceId, card.instanceId);
       if (link.effect.kind || disposalNode !== undefined) toGraveyard.add(occurrenceId);
     }
   }
@@ -202,7 +205,10 @@ export function checkChainCleanup(state: GameState, node: ExecutableNode) {
         return failNode('clause-outcome-invalid', node.id, at, key, key);
       }
       const { instanceId, location } = operation.card;
-      if (!isField(location) || outstanding.get(location.occurrenceId) !== instanceId
+      const target = resolveOperationCard(state, instanceId, evaluator, at);
+      if (!target.ok) return target;
+      if (!isField(location) || !target.card
+        || outstanding.get(location.occurrenceId) !== target.card.instanceId
         || isField(operation.to) || (toGraveyard.has(location.occurrenceId)
           && (operation.to.zone !== 'graveyard' || operation.reason !== 'send'))) {
         return failNode('chain-cleanup-unbound', node.id, at, instanceId, key);

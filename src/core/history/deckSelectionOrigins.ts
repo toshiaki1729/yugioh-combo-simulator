@@ -21,7 +21,7 @@ export function confirmOperationOperands(state: GameState, operation: RecordedOp
 
 /** 移動後の操作が指す所在を、節の冒頭で選んだ時点の所在として使わない。 */
 export function findChoiceTimeOperand(operations: readonly RecordedOperation[], id: InstanceId,
-  state?: GameState, actor: Player = 'self') {
+  state?: GameState, actor: Player = 'self', evaluator = '6') {
   for (const operation of operations) {
     const located = getLocatedOperands(operation);
     const operand = located.find(card => card.instanceId === id);
@@ -33,20 +33,21 @@ export function findChoiceTimeOperand(operations: readonly RecordedOperation[], 
       ? operation.results.flatMap(row => row.kind === 'unknown' ? row.candidates : [row.instanceId])
       : located.map(card => card.instanceId);
     // 別名の枠と元個体は同じ札を指し得る。別々の元個体と分かる移動だけを越える。
-    if (moved.some(other => other === id || !state || couldSelectSameCard(state, id, other, actor)
-      || couldSelectSameCard(state, id, other, 'actual'))) return;
+    if (moved.some(other => other === id || !state
+      || couldSelectSameCard(state, id, other, actor, evaluator)
+      || couldSelectSameCard(state, id, other, 'actual', evaluator))) return;
   }
 }
 
 function inferDeckPlayer(state: GameState | undefined, id: InstanceId,
-  selector: Selector | undefined, actor: Player): Player | null | undefined {
+  selector: Selector | undefined, actor: Player, evaluator: string): Player | null | undefined {
   if (selector?.zones.length === 1 && selector.side !== 'either') {
     if (selector.side === 'actor') return actor;
     return actor === 'self' ? 'opponent' : 'self';
   }
   if (!state) return undefined;
   const possible = new Set<Player | null>();
-  for (const slot of getSelectionSlots(state, id, actor)) {
+  for (const slot of getSelectionSlots(state, id, actor, evaluator)) {
     const { location } = state.cards[slot];
     if (selector && !selector.zones.includes(location.zone)) continue;
     if (selector && 'player' in location && selector.side !== 'either'
@@ -58,20 +59,20 @@ function inferDeckPlayer(state: GameState | undefined, id: InstanceId,
 }
 
 function checkNonDeckOrigin(state: GameState, id: InstanceId, actor: Player,
-  hand: Player | null, catalog?: Catalog) {
-  const slots = getSelectionSlots(state, id, actor);
+  hand: Player | null, evaluator: string, catalog?: Catalog) {
+  const slots = getSelectionSlots(state, id, actor, evaluator);
   const inDeck = slots.filter(slot => state.cards[slot].location.zone === 'deck');
   if (inDeck.length === slots.length) return failOperation('instance-not-in-origin', id);
   if (!inDeck.length) return;
   if (hand && catalog && confirmHiddenSelection(state, [{ zone: 'hand', player: hand }], [id],
-    catalog, actor, '6').ok) return;
+    catalog, actor, evaluator).ok) return;
   return failOperation('deck-choice-origin-unknown', id);
 }
 
 /** 旧記録は操作の移動元か選択条件で復元する。複数の領域が残るなら推測しない。 */
 function resolveDeckOrigin(state: GameState | undefined,
   choice: RecordedChoice, clause: ClauseOutcome, actor: Player, selector: Selector | undefined,
-  allowInference: boolean, recordOrigin: boolean) {
+  allowInference: boolean, recordOrigin: boolean, evaluator: string) {
   if (!('cards' in choice)) {
     return { ok: true, choice } as const;
   }
@@ -85,11 +86,13 @@ function resolveDeckOrigin(state: GameState | undefined,
   for (const [i, id] of choice.cards.entries()) {
     let origin = getChoiceDeckPlayer(choice.fromDeck, i);
     if (origin === undefined) {
-      const operand = findChoiceTimeOperand(clause.operations, id, state, actor);
+      const operand = findChoiceTimeOperand(clause.operations, id, state, actor, evaluator);
       const mixed = !selector || selector.zones.length > 1 || selector.side === 'either';
       needsOrigin ||= !!selector && !operand && mixed;
       if (operand) origin = operand.location.zone === 'deck' ? operand.location.player : null;
-      else if (!mixed || allowInference) origin = inferDeckPlayer(state, id, selector, actor);
+      else if (!mixed || allowInference) {
+        origin = inferDeckPlayer(state, id, selector, actor, evaluator);
+      }
     }
     if (origin === undefined) return failOperation('deck-choice-origin-unknown', id);
     if (origin === null && selector?.zones.length === 1) {
@@ -105,9 +108,9 @@ function resolveDeckOrigin(state: GameState | undefined,
 }
 
 function getHandOrigin(state: GameState | undefined, id: InstanceId, selector: Selector | undefined,
-  actor: Player, clause: ClauseOutcome, allowInference: boolean) {
+  actor: Player, clause: ClauseOutcome, allowInference: boolean, evaluator: string) {
   if (selector && !selector.zones.includes('hand')) return { player: null };
-  const operand = findChoiceTimeOperand(clause.operations, id, state, actor);
+  const operand = findChoiceTimeOperand(clause.operations, id, state, actor, evaluator);
   if (operand) {
     const { location } = operand;
     return { player: location.zone === 'hand' ? location.player : null };
@@ -119,7 +122,7 @@ function getHandOrigin(state: GameState | undefined, id: InstanceId, selector: S
   }
   const possible = new Set<Player | null>();
   if (state && allowInference) {
-    for (const slot of getSelectionSlots(state, id, actor)) {
+    for (const slot of getSelectionSlots(state, id, actor, evaluator)) {
       const { location } = state.cards[slot];
       if (location.zone === 'deck' || (zones && !zones.includes(location.zone))) continue;
       if (location.zone === 'hand' && selector && selector.side !== 'either'
@@ -133,11 +136,11 @@ function getHandOrigin(state: GameState | undefined, id: InstanceId, selector: S
 /** デッキ以外の選択は、当時の手札の持ち主まで復元してから照合する。 */
 export function resolveChoiceDeckOrigin(state: GameState | undefined, recorded: RecordedChoice,
   clause: ClauseOutcome, actor: Player, definition?: EffectClause,
-  allowInference = true, recordOrigin = false, catalog?: Catalog) {
+  allowInference = true, recordOrigin = false, catalog?: Catalog, evaluator = '6') {
   const entry = definition?.choices.find(row => row.key === recorded.choiceKey);
   const selector = entry && 'minimum' in entry ? entry.selector : undefined;
   const result = resolveDeckOrigin(state, getChoiceForEvaluation(recorded, 'rejudge'), clause,
-    actor, selector, allowInference, recordOrigin);
+    actor, selector, allowInference, recordOrigin, evaluator);
   if (!result.ok || !('cards' in result.choice)) return result;
   const { choice } = result;
   const hands: (Player | null)[] = [];
@@ -146,19 +149,19 @@ export function resolveChoiceDeckOrigin(state: GameState | undefined, recorded: 
     const deck = getChoiceDeckPlayer(choice.fromDeck, i);
     const pinned = choice.fromHand?.[i];
     const origin = deck ? { player: null } : getHandOrigin(state, id, selector, actor, clause,
-      allowInference);
+      allowInference, evaluator);
     if (pinned !== undefined && !origin.inferred && pinned !== origin.player) {
       return failOperation('selector-mismatch', id, ['zone']);
     }
     const player = pinned !== undefined ? pinned : origin.player;
     if (state && !deck && (!selector || selector.zones.includes('deck'))) {
-      const issue = checkNonDeckOrigin(state, id, actor, player ?? null, catalog);
+      const issue = checkNonDeckOrigin(state, id, actor, player ?? null, evaluator, catalog);
       if (issue) return issue;
     }
     if (player === undefined) return failOperation('hand-choice-origin-unknown', id);
     if (deck && player) return failOperation('selector-mismatch', id, ['zone']);
     if (pinned === null && state && !deck) {
-      const slots = getSelectionSlots(state, id, actor);
+      const slots = getSelectionSlots(state, id, actor, evaluator);
       if (slots.some(i => state.cards[i].location.zone === 'hand')) {
         return failOperation('hand-choice-origin-unknown', id);
       }

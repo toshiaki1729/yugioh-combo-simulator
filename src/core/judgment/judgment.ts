@@ -1,4 +1,11 @@
-import type { NodeId } from '../identifiers';
+import type { InstanceId, NodeId, Player } from '../identifiers';
+
+/** 訂正理由の手と回数を、現在の手順から求めるための位置。 */
+export interface DrawCorrectionReference {
+  nodeId: NodeId;
+  index: number;
+  player: Player;
+}
 
 /** 記録の整合性と区別して表示する判定。 */
 export type JudgmentStatus =
@@ -10,6 +17,8 @@ export interface Diagnostic {
   reason: string;
   detail?: string;
   factKey?: string;
+  unnamedCardIds?: readonly InstanceId[];
+  drawCorrection?: DrawCorrectionReference;
   path: readonly (string | number)[];
   nodeId?: NodeId;
   clauseKey?: string;

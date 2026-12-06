@@ -22,21 +22,22 @@ const finish: DraftAnswer[] = [select('finish'), { kind: 'notes', notes: {
   playerChoice: 'カードを墓地に送ります。', evidenceNote: '本文を確認しました。' } }];
 const send = [select('move'), select('send'), select('effect')];
 
-it('groups the 34 unknown deck slots after a draw and commits the selected member unchanged', () => {
+it('groups equivalent recorded deck slots after an unknown draw and preserves the selected member', () => {
   const route = partialDeck();
   const prefix: MoveDraft = { request: { kind: 'manualProcedure', source: route.state.cards[0].instanceId },
     answers: [select('draw'), select('unknown'), ...send] };
   const choice = question(route, prefix);
   const rawSlots = choice.candidates.filter(c => c.card?.location.zone === 'deck' && c.label === '不明なカード');
   const groups = choice.groupedCandidates!.filter(c => c.card?.location.zone === 'deck' && c.label === '不明なカード');
-  expect(rawSlots).toHaveLength(34);
-  expect(groups).toHaveLength(1);
-  const [group] = groups;
-  expect(group).toMatchObject({ id: rawSlots[0].id, count: 34, memberIds: rawSlots.map(c => c.id) });
+  expect(rawSlots).toHaveLength(33);
+  expect(groups).toHaveLength(2);
+  const group = groups.find(row => row.count === 32)!;
+  expect(groups.flatMap<string>(row => row.memberIds ?? [row.id]).sort()).toEqual(
+    rawSlots.map(row => row.id).sort());
   const commit = (id: string) => confirm(route, { ...prefix, answers: [
     ...prefix.answers, select(id), select('graveyard'), ...finish
   ] }).nodes[0].executable;
-  const representative = rawSlots[0].card!;
+  const representative = group.card!;
   const [draw] = readMoveDraft(route, prefix).preview.operations;
   const explicit = confirm(route, { request: prefix.request, answers: [{ kind: 'manual', status: 'applied',
     notes: { playerChoice: 'カードを墓地に送ります。', evidenceNote: '本文を確認しました。' },
@@ -65,21 +66,24 @@ it('keeps kind-only, exact, reserved and ordered deck candidates out of the anon
   expect(rows.find(row => row.count)?.count).toBe(29);
 });
 
-it('keeps slots with distinct bindings or domains in one hidden layout separately selectable', () => {
+it('keeps slots with distinct recorded aliases or candidates separately selectable', () => {
   const route = partialDeck();
   const request = { kind: 'manualProcedure', source: route.state.cards[0].instanceId } as const;
   const drawn = confirm(route, { request, answers: [select('draw'), select('unknown'), ...finish] });
   const state = drawn.state;
-  const slots = state.cards.flatMap((card, i) => card.location.zone === 'deck' ? [i] : []);
-  const [bound, different] = slots;
-  const changed = state.layouts!.opponent.map(layout => ({ ...layout,
-    bindings: layout.bindings.map((ids, i) => i === bound ? ['instance:prior-result' as const] : ids),
-    domains: layout.domains.map((ids, i) => i === different ? ids.slice(1) : ids) }));
-  const altered = { ...drawn, state: { ...state, layouts: { ...state.layouts!, opponent: changed } } };
+  const initial = question(drawn, { request, answers: send });
+  const all = initial.groupedCandidates!.find(row => row.count === 32)!.memberIds!;
+  const [bound, different] = all;
+  const cards = state.cards.map(card => {
+    if (card.instanceId === bound) return { ...card, recordedAliases: ['instance:prior-result' as const] };
+    if (card.instanceId !== different) return card;
+    const actual = card.possibleInstances!.actual.slice(0, 1);
+    return { ...card, possibleInstances: { actual, self: actual, opponent: actual } };
+  });
+  const altered = { ...drawn, state: { ...state, cards } };
   const rows = question(altered, { request, answers: send }).groupedCandidates!;
-  expect(rows.find(c => c.count)?.count).toBe(32);
-  for (const index of [bound, different]) {
-    const id = state.cards[index].instanceId;
+  expect(rows.find(c => c.count)?.count).toBe(30);
+  for (const id of [bound, different]) {
     expect(rows.find(c => c.id === id)).toBeDefined();
     expect(rows.some(c => c.memberIds?.includes(id))).toBe(false);
   }
@@ -137,7 +141,8 @@ it('groups refused deck slots and returns each explicit member’s own refusal',
   const raw = choice.candidates.filter(row => row.card?.location.zone === 'deck');
   const group = choice.groupedCandidates?.find(row => row.count);
   expect(raw).toHaveLength(34);
-  expect(group).toMatchObject({ count: 34, memberIds: raw.map(row => row.id), diagnostic: raw[0].diagnostic });
+  expect(group?.count).toBe(32);
+  expect(group?.memberIds?.every(id => raw.some(row => row.id === id))).toBe(true);
   for (const row of [raw[0], raw.at(-1)!]) {
     expect(row.diagnostic?.code).toBe('selector-mismatch');
     expect(readMoveDraft(active, { request, answers: [...answers, select(row.id)] }))
@@ -157,7 +162,11 @@ it('groups specified draw originals before and after an unknown draw and records
     const ids = choice.candidates.filter(row => row.label === 'その他').map(row => row.id);
     expect(ids).toHaveLength(32);
     const group = choice.groupedCandidates?.find(row => row.count);
-    expect(group).toMatchObject({ id: ids[0], count: ids.length, memberIds: ids });
+    if (session === drawn) {
+      expect(group).toBeUndefined();
+    } else {
+      expect(group).toMatchObject({ id: ids[0], count: ids.length, memberIds: ids });
+    }
     for (const id of [ids[0], ids.at(-1)!]) {
       const result = confirm(session, { request, answers: [...answers, select(id), ...finish] });
       expect(result.nodes.at(-1)?.executable.clauses[0].operations).toMatchObject([
@@ -167,23 +176,14 @@ it('groups specified draw originals before and after an unknown draw and records
   }
 });
 
-it('separates a specified draw original with different possible slots in one viewer’s layout', () => {
+it('separates specified draw originals whose recorded slots differ', () => {
   const route = partialDeck();
   const request = { kind: 'manualProcedure', source: route.opening.hand[0].card.instanceId } as const;
   const drawn = confirm(route, { request, answers: [select('draw'), select('unknown'), ...finish] });
   const answers = [select('draw'), select('specified')];
-  const originals = question(drawn, { request, answers }).groupedCandidates!.find(row => row.count)!.memberIds!;
-  const singledOut = originals.at(-1)!;
-  const layouts = drawn.state.layouts!;
-  const opponent = layouts.opponent.map(layout => {
-    const slot = layout.domains.findIndex(domain => domain.includes(singledOut) && domain.length > 1);
-    return { ...layout, domains: layout.domains.map((domain, i) => i === slot
-      ? domain.filter(id => id !== singledOut) : domain) };
-  });
-  const altered = { ...drawn, state: { ...drawn.state, layouts: { ...layouts, opponent } } };
-  const rows = question(altered, { request, answers }).groupedCandidates!;
-  expect(rows.find(row => row.count)?.memberIds).toEqual(originals.slice(0, -1));
-  expect(rows.filter(row => row.id === singledOut)).toHaveLength(1);
+  const rows = question(drawn, { request, answers });
+  expect(rows.groupedCandidates).toBeUndefined();
+  expect(rows.candidates.filter(row => row.label === 'その他')).toHaveLength(32);
 });
 
 it('keeps the chosen copy separate while paying a cost in the same activation', () => {
@@ -277,7 +277,7 @@ it('keeps instances named only by manual operations out of the next specified dr
     .toMatchObject([{ kind: 'draw', results: [{ instanceId: copies[1].instanceId }] }]);
 });
 
-it('groups reveal originals after an unknown draw and records the first or last observed instance', () => {
+it('offers only the recorded alternatives for a reveal after an unknown draw', () => {
   const route = partialDeck(0);
   const request = { kind: 'manualProcedure', source: route.opening.hand[0].card.instanceId } as const;
   const drawn = confirm(route, { request, answers: [select('draw'), select('unknown'), ...finish] });
@@ -285,17 +285,12 @@ it('groups reveal originals after an unknown draw and records the first or last 
   const slot = operand.candidates.find(row => row.card?.location.zone === 'deck' && row.label === '不明なカード')!;
   const answers = [select('reveal'), select(slot.id), select('self')];
   const observed = question(drawn, { request, answers });
-  const originals = route.opening.remaining.main;
-  const known = originals.filter(card => card.identity.kind === 'known').map(card => card.instanceId);
-  const anonymous = originals.filter(card => card.identity.kind === 'anonymous').map(card => card.instanceId);
+  const recorded = drawn.state.cards.find(card => card.instanceId === slot.id)!;
+  const candidates = recorded.possibleInstances!.actual;
   expect(observed.kind).toBe('observedCard');
-  expect(observed.candidates.map(row => row.id)).toEqual(originals.map(card => card.instanceId));
-  expect(anonymous).toHaveLength(33);
-  expect(observed.groupedCandidates).toEqual([
-    ...known.map(id => ({ id, label: '下級' })),
-    { id: anonymous[0], label: 'その他', count: 33, memberIds: anonymous },
-  ]);
-  for (const id of [anonymous[0], anonymous.at(-1)!]) {
+  expect(candidates).toHaveLength(2);
+  expect(observed.candidates.map(row => row.id)).toEqual(candidates);
+  for (const id of candidates) {
     const result = confirm(drawn, { request, answers: [...answers, select(id), ...finish] });
     expect(result.nodes.at(-1)!.executable.clauses[0].operations).toEqual([
       { kind: 'reveal', card: slot.card, toPlayer: 'self', observedInstanceId: id },

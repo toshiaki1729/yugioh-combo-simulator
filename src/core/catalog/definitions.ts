@@ -31,11 +31,14 @@ export interface Selector {
   zones: readonly Location['zone'][];
   side: 'actor' | 'other' | 'either';
   attributes?: CardAttributes;
+  maxLevel?: number;
   konamiIds?: readonly number[];
   excludedKonamiIds?: readonly number[];
   relation?: 'effectSource' | 'itsMaterial' | 'triggerSource' | 'declaredName';
   face?: 'up' | 'down';
   forEffectNegation?: boolean;
+  /** 融合・儀式の素材選びでだけ下書きと確定処理が設定する。 */
+  forOwnFaceDownMaterial?: boolean;
 }
 
 /** 応答先の解決に含まれる処理を、移動理由や召喚元まで指定して照合する。 */

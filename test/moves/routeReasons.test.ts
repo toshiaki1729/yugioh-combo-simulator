@@ -155,7 +155,8 @@ it('names the occupying card and keeps the refusal atomic', () => {
 
 it('keeps an unlisted CID and a missing archive parent in detail only', () => {
   const session = scene();
-  const unknown = queryDeckPresence(session.state, 12749, session.catalog, 'opponent');
+  const unknown = queryDeckPresence(session.state, 12749, session.catalog, 'opponent',
+    'opponent', undefined, [], '6');
   expect(unknown.presence).toBe('undetermined');
   if (unknown.presence === 'undetermined') {
     expect(unknown.diagnostic.detail).toBe('12749');

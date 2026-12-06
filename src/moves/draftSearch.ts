@@ -45,7 +45,7 @@ export function listSearchOrigins(frame: SelectorFrame, selector: Selector,
       && !checkDraftSelector(frame, selector, slot)) {
       copies.set(slot.instanceId, slot);
     }
-    for (const id of getCandidates(slot, actor)) {
+    for (const id of getCandidates(slot, 'actual')) {
       const original = origins.get(id)!;
       if (original.identity.kind === 'known' || (original.identity.kind === 'anonymous'
         && Object.keys(original.identity.attributes).length)) {
@@ -54,7 +54,8 @@ export function listSearchOrigins(frame: SelectorFrame, selector: Selector,
     }
   }
   for (const card of state.cards) {
-    if (card.location.zone !== 'deck' && selector.zones.includes(card.location.zone)) {
+    if (!card.countsOnly && card.location.zone !== 'deck'
+      && selector.zones.includes(card.location.zone)) {
       copies.set(card.instanceId, card);
     }
   }
@@ -124,6 +125,10 @@ function* chooseNamedCopies(frame: SelectorFrame, selector: Selector, kind: Orig
   }
   if (!selected.length && problem) return yield* stopDraft(problem);
   if (selected.length < minimum) return yield* stopDraft(draftProblem(frame, 'draft-no-candidate'));
+  const checked = confirmDeckSelection(frame.state, player, selected, frame.session.catalog,
+    frame.actor);
+  if (!checked.ok) return yield* stopDraft({ ...checked.diagnostic, status: checked.status });
+  frame.state = checked.value;
   return { cards: selected, fromDeck: player };
 }
 

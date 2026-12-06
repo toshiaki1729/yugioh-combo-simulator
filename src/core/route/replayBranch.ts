@@ -6,7 +6,7 @@ import type { DecodeResult, RecordPath } from '../decoding/decoder';
 import { fail } from '../decoding/messages';
 import { applyNode, evaluateNode, type NodeResult } from '../history/applyNode';
 import type { Judgment } from '../judgment/judgment';
-import type { ExecutableNode } from '../history/history';
+import type { ExecutableNode, HistoryNode } from '../history/history';
 import type { GameState } from '../state/gameState';
 import { createInitialState } from '../state/initialState';
 import { readBranchPath } from './readBranchPath';
@@ -60,6 +60,14 @@ export function includeArchiveEvidence(catalog: Catalog, archive: ReadArchive): 
   return { ...catalog, evidence: [...catalog.evidence, ...sources] };
 }
 
+/** 選び直しが必要な手は、保存した訂正の理由を保つ。 */
+export function readDrawCorrectionJudgment(historical: HistoryNode['historical']) {
+  const { judgment, operationsApplied } = historical;
+  if (operationsApplied === false && judgment.finding.code === 'draw-correction-recheck') {
+    return judgment;
+  }
+}
+
 /** 初手から指定した経路を再生し、訂正や分岐で使う直前の盤面を得る。 */
 export function replayPath(opening: Opening, branch: Branch, path: readonly ExecutableNode[],
   catalog: Catalog, at: RecordPath, archive: ReadArchive,
@@ -67,7 +75,13 @@ export function replayPath(opening: Opening, branch: Branch, path: readonly Exec
   let state = createInitialState(opening);
   const nodes: ExecutableNode[] = [];
   const judgments: Judgment[] = [];
+  const held = new Map(archive.nodes.flatMap(({ historical }) => {
+    const judgment = historical.ok && readDrawCorrectionJudgment(historical.value);
+    return judgment && historical.ok ? [[historical.value.nodeId, judgment] as const] : [];
+  }));
   for (const node of path) {
+    const review = held.get(node.id);
+    if (review) return { ok: false, diagnostic: review.finding, judgment: review } as const;
     const bound = bindRecordedChoice(archive, branch, node, state, catalog, at);
     if (!bound.ok) return bound;
     const result = applyNode(state, bound.value, catalog, 'replay');

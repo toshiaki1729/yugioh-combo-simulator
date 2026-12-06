@@ -1,6 +1,8 @@
-import type { Player } from '../identifiers';
+import type { InstanceId, NodeId, Player } from '../identifiers';
 import type { Diagnostic, JudgmentStatus } from '../judgment/judgment';
-import type { FieldPlacement } from '../state/cards';
+import type { CardIdentity, FieldPlacement } from '../state/cards';
+import type { GameState } from '../state/gameState';
+import { getRecordedOriginals, listUnnamedRecords } from '../state/recordedCards';
 import {
   EXTRA_MONSTER_ZONE_COUNT, MAIN_MONSTER_ZONE_COUNT, SPELL_TRAP_ZONE_COUNT,
 } from '../state/locations';
@@ -149,6 +151,62 @@ export function failUnknownFact(id: string, factKey: string, path: Diagnostic['p
   const description = describeUnknownFact('このカード', factKey);
   const failure = failOperation('selector-fact-unknown', id, path, description);
   return { ...failure, diagnostic: { ...failure.diagnostic, factKey } };
+}
+
+/** 枚数や所在を確かめるために名前が必要な記録を挙げる。 */
+export function unnamedCardsDiagnostic(state: GameState, ids: readonly InstanceId[],
+  path: Diagnostic['path'] = [], describeMove?: (nodeId: NodeId) => string | undefined) {
+  const remaining = new Set(listUnnamedRecords(state, new Set(ids)));
+  const unnamedCardIds = [...remaining];
+  const counts = { self: { draw: 0, banishTop: 0 }, opponent: { draw: 0, banishTop: 0 } };
+  const knowsOrdinals = !state.history?.some(step => !step.recordsDeckActions);
+  const labels: string[] = [];
+  for (const { player, kind, results, nodeId } of state.recordedDeckActions ?? []) {
+    const number = ++counts[player][kind];
+    const action = kind === 'draw' ? 'ドロー' : 'デッキの上からの除外';
+    const whose = player === 'opponent' ? '相手の' : '';
+    results.forEach((id, index) => {
+      if (!id || !remaining.delete(id)) return;
+      const card = results.length > 1 ? `の ${index + 1} 枚目` : '';
+      const ordinal = knowsOrdinals ? `${whose ? ' ' : ''}${number} 回目の` : '';
+      const result = `${whose}${ordinal}${action}${card}`;
+      const move = nodeId && describeMove?.(nodeId);
+      labels.push(move ? `${move}（${result}）` : result);
+    });
+  }
+  const originals = state.identitySources ?? state.cards;
+  const anonymous = new Set([...remaining].filter(id =>
+    originals.some(card => card.instanceId === id && card.identity.kind === 'anonymous')));
+  const other = anonymous.size ? `「その他」${anonymous.size} 枚` : undefined;
+  if (other) labels.push(other);
+  const where = labels.length ? `（${labels.join('、')}）` : '';
+  const canAssume = !!anonymous.size && state.cards.some(card => card.location.zone === 'deck'
+    && getRecordedOriginals(card).some(id => anonymous.has(id)));
+  const assumption = canAssume ? 'サーチでデッキの「その他」の名前を仮定できる場合があります。' : '';
+  const reason = `カード名が未確定です${where}。名前を指定すると判定できます。${assumption}`;
+  return { code: 'unnamed-cards', detail: unnamedCardIds.join('、'), path, reason, unnamedCardIds };
+}
+
+/** 今の盤面を指さなくなった結果は、名前を確定する手順まで案内する。 */
+export function checkRetiredDeckResults(state: GameState, ids: readonly InstanceId[],
+  path: Diagnostic['path'] = []): OperationFailure | undefined {
+  const results = state.retiredDeckResults;
+  if (!results?.length) return;
+  const retired = ids.filter(id => results.includes(id));
+  if (retired.length) return { ok: false, status: '情報不足',
+    diagnostic: unnamedCardsDiagnostic(state, retired, path) };
+}
+
+/** 名前や属性を問う選択では、不明だったカードの記録まで案内する。 */
+export function describeUnnamedSelection(state: GameState, card: { instanceId: InstanceId;
+  identity: CardIdentity }, failure: OperationFailure | undefined) {
+  const printedFacts = ['konamiIds', 'kinds', 'monsterTypes', 'hasCompleteMonsterTypes',
+    'archetypes', 'race', 'attribute', 'level', 'rank', 'linkArrows', 'identity'];
+  if (card.identity.kind === 'known' || failure?.diagnostic.code !== 'selector-fact-unknown'
+    || !printedFacts.includes(failure.diagnostic.factKey ?? '')) return failure;
+  const { reason, unnamedCardIds } = unnamedCardsDiagnostic(state, [card.instanceId]);
+  return { ...failure, diagnostic: { ...failure.diagnostic,
+    reason: failure.diagnostic.reason + reason, unnamedCardIds } };
 }
 
 /** 診断の詳細には持ち主の識別子を残し、表示にはプレイヤーが使う呼び方を使う。 */

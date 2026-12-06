@@ -97,6 +97,10 @@ it('checks every route, composer, manual input and landing reason', () => {
       checkReason({ code, reason: routeMessages[code](card.instanceId, '種類が魔法である', 'evidence:12749') });
     } else if (code === 'deck-identity-premise') {
       expect(routeMessages[code]('下級')).toBe('仮定:「その他」の 1 枚が下級');
+    } else if (code === 'draw-correction-recheck') {
+      for (const player of ['self', 'opponent'] as const) {
+        checkReason({ code, reason: routeMessages[code](3, 2, player) });
+      }
     } else if (typeof message === 'function') {
       checkReason(failRoute(code as Parameters<typeof failRoute>[0], path, nodeId, 'window:12749').diagnostic);
     } else if (code === 'landing-viewer-mismatch') checkReason({ code, reason: message });

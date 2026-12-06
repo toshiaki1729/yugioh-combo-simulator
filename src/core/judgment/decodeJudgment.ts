@@ -1,7 +1,7 @@
 import type { Diagnostic, Judgment, JudgmentStatus } from './judgment';
 import type { Decoder } from '../decoding/decoder';
 import { array, literals, object, optional, readCount, readString } from '../decoding/decoder';
-import { nodeId, strings } from '../decoding/vocabulary';
+import { instanceId, nodeId, player, strings } from '../decoding/vocabulary';
 
 const pathPart: Decoder<string | number> = (input, path) =>
   typeof input === 'number' ? readCount(input, path) : readString(input, path);
@@ -9,6 +9,8 @@ const pathPart: Decoder<string | number> = (input, path) =>
 const decodeDiagnostic: Decoder<Diagnostic> = object({
   code: readString, reason: readString, path: array(pathPart), detail: optional(readString),
   nodeId: optional(nodeId), clauseKey: optional(readString), factKey: optional(readString),
+  unnamedCardIds: optional(array(instanceId)),
+  drawCorrection: optional(object({ nodeId, index: readCount, player })),
 });
 /** 保存された判定の区分を読む。 */
 const decodeJudgmentStatus: Decoder<JudgmentStatus> = literals(

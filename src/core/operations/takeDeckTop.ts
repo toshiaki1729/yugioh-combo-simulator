@@ -1,6 +1,8 @@
 import type { Catalog } from '../catalog/definitions';
-import type { InstanceId, Player } from '../identifiers';
+import type { InstanceId, NodeId, Player } from '../identifiers';
 import type { GameState } from '../state/gameState';
+import { observeRecordedReferences } from '../state/recordedReferenceUses';
+import type { Diagnostic } from '../judgment/judgment';
 import { getLayouts, projectOrders, updateLayoutDeck } from '../state/identityLayouts';
 import { mayOccupySlot } from '../state/layoutBounds';
 import { getTopCandidates, readKnownOrder } from '../state/retainDeckOrder';
@@ -12,7 +14,10 @@ import { nameSelectedSlot } from './deckOrder';
 import { failDeckOperation, failOperation } from './operationMessages';
 import { relocateCard } from './relocateCard';
 import { hasRecordedInstance, introduceCard } from '../state/introduceCard';
-import { CURRENT_EVALUATOR_VERSION, usesResponseRules } from '../history/history';
+import { CURRENT_EVALUATOR_VERSION, isEvaluatorAtLeast, usesResponseRules }
+  from '../history/history';
+import { takeRecordedTop } from './recordedDeckOperations';
+import { refreshRecordedOrder } from '../state/recordedCards';
 
 type Take = Extract<RecordedOperation, { kind: 'draw' | 'banishTop' }>;
 
@@ -47,6 +52,11 @@ function failMissingOutcome(state: GameState, player: Player, ids: readonly Inst
 function takeOne(state: GameState, op: Take, outcome: CardOutcome, catalog: Catalog,
   actor: Player, evaluator: string) {
   const { player } = op;
+  if (isEvaluatorAtLeast(evaluator, '7')) {
+    const result = takeRecordedTop(state, player, outcome);
+    if ('diagnostic' in result) return result;
+    return moveDeckTop(state, op, result.card, catalog, actor, evaluator);
+  }
   const ids = outcome.kind === 'unknown' ? outcome.candidates : [outcome.instanceId];
   const id = outcome.kind === 'unknown' ? outcome.resultId : outcome.instanceId;
   const owner = outcome.kind === 'unknown' ? outcome.owner : undefined;
@@ -73,7 +83,12 @@ function takeOne(state: GameState, op: Take, outcome: CardOutcome, catalog: Cata
   const slot = chooseInstance(state, selection, existing);
   if (slot === undefined) return failMissingOutcome(state, player, ids, id, slots, owner);
   nameSelectedSlot(state, slot, id, slots, player);
-  const card = state.cards[slot];
+  return moveDeckTop(state, op, state.cards[slot], catalog, actor, evaluator);
+}
+
+function moveDeckTop(state: GameState, op: Take, card: GameState['cards'][number],
+  catalog: Catalog, actor: Player, evaluator: string) {
+  const { player } = op;
   let to: Location = { zone: 'hand', player };
   if (op.kind === 'banishTop') {
     to = { zone: 'banished', player: card.owner, face: op.face };
@@ -99,16 +114,24 @@ function takeUnregisteredDraw(state: GameState, operation: Take, result: CardOut
     while (hasRecordedInstance(state, instanceId)) instanceId = `${instanceId}:`;
     introduceCard(state, { instanceId, owner: player, identity: { kind: 'anonymous',
       attributes: {} }, location: { zone: 'deck', player } }, []);
-    updateLayoutDeck(state, player, state.cards.length - 1, true);
-    projectOrders(state, player);
+    if (isEvaluatorAtLeast(evaluator, '7')) refreshRecordedOrder(state, player);
+    else {
+      updateLayoutDeck(state, player, state.cards.length - 1, true);
+      projectOrders(state, player);
+    }
   }
   const candidates = state.cards.filter(card => card.location.zone === 'deck'
     && card.location.player === player).map(card => card.instanceId);
-  return takeOne(state, operation, { ...result, candidates }, catalog, actor, evaluator);
+  const failure = takeOne(state, operation, { ...result, candidates }, catalog, actor, evaluator);
+  if (!failure && isEvaluatorAtLeast(evaluator, '7')) {
+    state.cards = state.cards.map(card => card.instanceId === result.resultId
+      ? { ...card, countsOnly: true } : card);
+  }
+  return failure;
 }
 
 function takeResults(state: GameState, operation: Take, catalog: Catalog, actor: Player,
-  evaluator: string) {
+  evaluator: string, nodeId?: NodeId, path: Diagnostic['path'] = []) {
   const { results, player } = operation;
   const count = state.players[player].remainingDeckCount;
   if (count === null && (player !== 'opponent' || operation.kind !== 'draw'
@@ -117,6 +140,7 @@ function takeResults(state: GameState, operation: Take, catalog: Catalog, actor:
     return failOperation('deck-count-invalid', String(count), ['results']);
   }
   for (const [index, outcome] of results.entries()) {
+    observeRecordedReferences(state, outcome, [...path, 'results', index]);
     const failure = count === null
       ? takeUnregisteredDraw(state, operation, outcome, catalog, actor, evaluator)
       : takeOne(state, operation, outcome, catalog, actor, evaluator);
@@ -125,20 +149,28 @@ function takeResults(state: GameState, operation: Take, catalog: Catalog, actor:
       return { ...failure, diagnostic: { ...failure.diagnostic, path } };
     }
   }
+  if (isEvaluatorAtLeast(evaluator, '7')) {
+    const action = { kind: operation.kind, player,
+      ...(nodeId && { nodeId }),
+      results: results.map(result => result.kind === 'unknown' ? result.resultId : null) };
+    state.recordedDeckActions = [...state.recordedDeckActions ?? [], action];
+  }
 }
 
 /** 記録した結果を順に手札へ移す。 */
 export function applyDraw(
   state: GameState, operation: Extract<Take, { kind: 'draw' }>, catalog: Catalog,
-  actor: Player = operation.player, evaluator = CURRENT_EVALUATOR_VERSION,
+  actor: Player = operation.player, evaluator = CURRENT_EVALUATOR_VERSION, nodeId?: NodeId,
+  path?: Diagnostic['path'],
 ) {
-  return takeResults(state, operation, catalog, actor, evaluator);
+  return takeResults(state, operation, catalog, actor, evaluator, nodeId, path);
 }
 
 /** 裏側除外も、その手順でデッキを離れた個体として残す。 */
 export function applyBanishTop(
   state: GameState, operation: Extract<Take, { kind: 'banishTop' }>, catalog: Catalog,
-  actor: Player = operation.player, evaluator = CURRENT_EVALUATOR_VERSION,
+  actor: Player = operation.player, evaluator = CURRENT_EVALUATOR_VERSION, nodeId?: NodeId,
+  path?: Diagnostic['path'],
 ) {
-  return takeResults(state, operation, catalog, actor, evaluator);
+  return takeResults(state, operation, catalog, actor, evaluator, nodeId, path);
 }

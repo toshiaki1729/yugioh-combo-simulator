@@ -186,14 +186,13 @@ it('records an opponent draw as an unknown card and shows the count on the landi
     await user.keyboard('{Enter}');
     expect(getMoveSummaries()).toEqual(['相手が 1 枚ドローしました。']);
     expect(getZoneRows('相手の手札')).toEqual(['不明なカード']);
-    // 手動処理で動かすカードの候補でも、相手が引いたカードは「その他」ではなく「不明なカード」。
+    // 相手のドローは枚数の記録なので、動かすカードの候補には出さない。
     await startManualOperation(user, 'カードを移動する');
     await answerWithKeyboard(user, '捨てる');
     await answerWithKeyboard(user, 'コスト');
     const options = [...document.querySelectorAll('.MoveForm-step .MoveForm-option')]
       .map(row => row.textContent);
-    expect(options).toContain('不明なカード相手の手札');
-    expect(options.filter(text => text?.includes('相手の手札'))).toEqual(['不明なカード相手の手札']);
+    expect(options.filter(text => text?.includes('相手の手札'))).toEqual([]);
     await tabUntil(user, 'やめる');
     await user.keyboard('{Enter}');
     await tabUntil(user, '着地点を記録する');

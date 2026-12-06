@@ -1,4 +1,5 @@
-import { confirmHandSource, confirmHiddenSelection, getDeckSelectionIdentity, listSelectionCards,
+import { confirmHandSource, confirmHiddenSelection, describeUnnamedSelection,
+  getDeckSelectionIdentity, listSelectionCards,
   getConcealedSlotIdentity, getUnrevealedPaymentIdentity,
   projectHandSource,
   checkActivationConditions, checkSelector, findEffectDefinition, isCardActivation,
@@ -159,8 +160,10 @@ export function checkDraftSelector(frame: SelectorFrame, selector: Selector,
     identity = getUnrevealedPaymentIdentity(frame.step.state, frame.actor, card.instanceId)
       ?? identity;
   }
-  return checkSelector(frame.state, selector, identity ? { ...card, identity } : card,
-    frame.session.catalog, frame.actor, frame.source, declared, trigger ?? null);
+  const selected = identity ? { ...card, identity } : card;
+  const issue = checkSelector(frame.state, selector, selected, frame.session.catalog,
+    frame.actor, frame.source, declared, trigger ?? null);
+  return describeUnnamedSelection(frame.state, selected, issue);
 }
 
 /** 盤面の枠と、指定領域にあると分かる個体を入力の候補にする。 */

@@ -74,8 +74,10 @@ it.each(['cards', 'targets'] as const)('offers a guaranteed representative along
       const active = complete(editor, { ...draft, answers: [...draft.answers, select(id)] });
       const archive = valueOf(readArchive(JSON.parse(JSON.stringify(valueOf(getBookArchive(active.book))))));
       expect(valueOf(replayBranch(archive, active.ref, session.catalog)).state).toEqual(active.session.state);
-      for (const result of results) expect(active.session.state.cards.find(card => card.instanceId === result)?.identity.kind)
-        .toBe('unresolved');
+      for (const result of results) {
+        expect(active.session.state.cards.some(card => card.recordedAliases?.includes(result)))
+          .toBe(true);
+      }
     }
   }
 });
@@ -107,8 +109,8 @@ it.each(['source', 'grantSource'] as const)('activates an effect with a guarante
       expect(active.session.state.chain?.links[0].link[field]).toMatchObject({ instanceId: a.instanceId, location: { zone: 'hand' } });
       const archive = valueOf(readArchive(valueOf(getBookArchive(active.book))));
       expect(valueOf(replayBranch(archive, active.ref, session.catalog)).state).toEqual(active.session.state);
-      for (const result of results) expect(getDeckSelectionIdentity(active.session.state, result, 'self').kind)
-        .toBe('unresolved');
+      expect(results.map(result => getDeckSelectionIdentity(active.session.state, result, 'self').kind))
+        .toEqual(['unresolved', 'unresolved']);
     }
   }
 });
@@ -133,7 +135,9 @@ it.each([0, 1])('queries and drafts the revealed hand target of a mixed selector
   const child = complete(fork.editor, draft);
   expect(child.session.nodes.at(-1)?.historical.judgment.status).toBe('合法');
   const result = queryResponseEligibility(state, state.window!, effect, session.catalog, { player: 'opponent' });
-  expect(result).toMatchObject({ kind: 'can', facts: { clauses: [{ choices: [{ cards: [selected] }] }] } });
+  expect(result).toMatchObject({ kind: 'can', facts: { clauses: [{ choices: [{ cards: [
+    session.opening.remaining.main[0].instanceId,
+  ] }] }] } });
 });
 
 it.each(['operand', 'cards', 'mixed targets'] as const)('pays a move cost with a hand representative chosen as %s', kind => {

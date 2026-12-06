@@ -163,7 +163,12 @@ function replayRevision(effect: EffectDefinition) {
     }
     state = valueOf(result);
   }
-  expect(state).toEqual(after.state);
+  const history = after.state.history?.map((step, index, steps) => {
+    if (index !== steps.length - 1) return step;
+    const { recordsDeckActions: _, ...legacy } = step;
+    return legacy;
+  });
+  expect(state).toEqual({ ...after.state, history });
 }
 
 for (const effect of oldEffects) {

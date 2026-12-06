@@ -1,5 +1,7 @@
 import type { InstanceId, NodeId, OccurrenceId } from '../identifiers';
-import type { FieldOccurrence, FieldPlacement, FieldSlot, Location } from './cards';
+import type { FieldOccurrence, FieldPlacement, FieldSlot, LocatedCard, Location } from './cards';
+import type { GameState } from './gameState';
+import { isEvaluatorAtLeast } from '../history/history';
 
 /** 各プレイヤーのメインモンスターゾーンの数。 */
 export const MAIN_MONSTER_ZONE_COUNT = 5;
@@ -43,8 +45,35 @@ export function isValidPlacement(field: FieldPlacement): boolean {
 }
 
 /** 重ね先を、同じ個体の過去の登場と区別する。 */
-export function matchesOccurrence(left: FieldOccurrence, right: FieldOccurrence): boolean {
-  return left.instanceId === right.instanceId && left.occurrenceId === right.occurrenceId;
+export function matchesOccurrence(
+  left: FieldOccurrence, right: FieldOccurrence, evaluator = '6',
+): boolean {
+  return left.occurrenceId === right.occurrenceId
+    && (isEvaluatorAtLeast(evaluator, '7') || left.instanceId === right.instanceId);
+}
+
+/** 発動後に枠の ID が変わっても、場に残った同じ登場を読み取る。 */
+export function findFieldOccurrence(
+  state: GameState, reference: FieldOccurrence, evaluator: string,
+) {
+  return state.cards.find(({ instanceId, location }) => isField(location)
+    && matchesOccurrence(
+      reference, { instanceId, occurrenceId: location.occurrenceId }, evaluator));
+}
+
+/** 個体 ID が変わっても、同じ登場に記録した無効を引き継ぐ。 */
+export function hasOccurrenceNegation(state: GameState,
+  { instanceId, location }: Pick<LocatedCard, 'instanceId' | 'location'>, evaluator: string) {
+  return isField(location) && state.negatedEffects.some(({ occurrence }) => matchesOccurrence(
+    occurrence, { instanceId, occurrenceId: location.occurrenceId }, evaluator));
+}
+
+/** 場の所在を保持する参照が同じ登場を指すかを確かめる。 */
+export function matchesLocatedOccurrence(left: LocatedCard, right: LocatedCard,
+  evaluator: string) {
+  return isField(left.location) && isField(right.location) && matchesOccurrence(
+    { instanceId: left.instanceId, occurrenceId: left.location.occurrenceId },
+    { instanceId: right.instanceId, occurrenceId: right.location.occurrenceId }, evaluator);
 }
 
 /** 所在の全項目を照合する。JSON のキー順は所在の一部ではない。 */

@@ -48,6 +48,19 @@ export function readCardProperties(identity: CardIdentity, catalog: Catalog) {
   return { attributes, isMonster, hasType };
 }
 
+/** 属性の値が不明な場合と、カードの種類からその属性がない場合を区別する。 */
+export function lacksMonsterAttribute(key: keyof CardAttributes,
+  { attributes, isMonster, hasType }: ReturnType<typeof readCardProperties>) {
+  if (key === 'race' || key === 'attribute') return isMonster === false;
+  if (key === 'level') return isMonster === false || hasType('xyz', 'link') === true
+    || attributes?.rank !== undefined || !!attributes?.linkArrows?.length;
+  if (key === 'rank') return hasType('xyz') === false || attributes?.level !== undefined
+    || !!attributes?.linkArrows?.length;
+  if (key === 'linkArrows') return hasType('link') === false || attributes?.level !== undefined
+    || attributes?.rank !== undefined;
+  return false;
+}
+
 /** 既知の不一致を優先し、不明な属性だけが残れば未確認とする。 */
 export function matchCardAttributes(
   identity: CardIdentity, required: CardAttributes, catalog: Catalog,

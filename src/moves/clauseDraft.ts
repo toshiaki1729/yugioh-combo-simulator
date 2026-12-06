@@ -1,4 +1,4 @@
-import { canRecordFailure, checkDeclarationSpelling, classifyLinkResolution,
+import { bindMaterialSelector, canRecordFailure, checkDeclarationSpelling, classifyLinkResolution,
   CURRENT_EVALUATOR_VERSION, describeNegation, getDeckRemoval,
   getRespondedLink, matchesPresence, readClausePrerequisite, type ChainState,
   type ChoiceDefinition, type ClauseOutcome, type EffectClause, type InstanceId,
@@ -154,7 +154,12 @@ function* collectClauseChoices(frame: EffectFrame, entry: EffectClause, choices:
       && 'selector' in entry.action ? entry.action.selector : undefined;
     const isMoveCost = entry.capability === 'supported' && entry.action.kind === 'move'
       && entry.action.cause === 'cost';
-    choices.push(yield* readChoice(frame, choice, searched, status, subjectSelector, isMoveCost));
+    const effective = 'minimum' in choice
+      ? { ...choice, selector: bindMaterialSelector(choice.selector, entry, choice.key) }
+      : choice;
+    const selected = yield* readChoice(frame, effective, searched, status, subjectSelector,
+      isMoveCost);
+    choices.push(selected);
   }
   frame.choices = status === 'fail' ? earlier : [...earlier, ...choices];
 }

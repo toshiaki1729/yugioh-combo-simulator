@@ -1,4 +1,4 @@
-import { applyNode, startOpening, type DeckVersion, type EffectClause, type ExecutableNode,
+import { applyNode, startOpening, type CardAttributes, type DeckVersion, type EffectClause, type ExecutableNode,
   type InstanceId, type Selector } from '../../src/core';
 import { commitMoveDraft, startRouteSession, type DraftQuestion, type RouteSession }
   from '../../src/moves';
@@ -18,14 +18,20 @@ export const findInDeck = (selector: Selector) => clause('search', {
 }, { phase: 'resolution', choices: [selectorChoice('found', selector)] });
 export const drawOne = clause('draw', { kind: 'draw', count: 1 }, { phase: 'resolution' });
 
-export function namedSearchScene(remaining: number[], certainty?: 'exact' | 'minimum') {
+export function namedSearchScene(remaining: number[], certainty?: 'exact' | 'minimum',
+  otherAttributes?: CardAttributes, includeExtra = false) {
   const hand = [90001, 90006, 90002, 90003, 90004];
   const base = scene(hand, remaining);
+  const others = otherAttributes
+    ? [{ attributes: otherAttributes, certainty: 'exact' as const, copies: 1 }] : [];
+  const extra = includeExtra
+    ? base.deck.entries.extra.map(entry => ({ ...entry, certainty: 'exact' as const })) : [];
   const partial: DeckVersion = { ...base.deck, registration: 'partial',
-    mainTotal: base.deck.mainTotal + 1, entries: { extra: [], side: [],
-      main: base.deck.entries.main.map(entry => ({ ...entry,
+    mainTotal: base.deck.mainTotal + 1, entries: { extra, side: [],
+      main: [...base.deck.entries.main.map(entry => ({ ...entry,
         certainty: 'konamiId' in entry && entry.konamiId === 90006
-          ? certainty ?? 'minimum' : 'exact' })) } };
+          ? certainty ?? 'minimum' : 'exact' as const })),
+      ...others] } };
   const registered = certainty ? partial : base.deck;
   const instance = base.opening.hand[0].card.instanceId;
   const opening = valueOf(startOpening(registered, { method: 'specified', id: base.opening.id,

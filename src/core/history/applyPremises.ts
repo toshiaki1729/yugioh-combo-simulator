@@ -126,7 +126,7 @@ export function applyRecordedDeckChoice(state: GameState, node: ExecutableNode, 
     if (missing) return failNode('history-card-missing', node.id, path, missing, clause.clauseKey);
   }
   const origin = resolveChoiceDeckOrigin(state, recorded, clause, node.actor,
-    definition, allowInference, recordOrigin, catalog);
+    definition, allowInference, recordOrigin, catalog, node.versions.evaluator);
   if (!origin.ok) return locateFailure(origin, node, clause, path);
   const { choice } = origin;
   const premises = node.premises.flatMap(premise => {

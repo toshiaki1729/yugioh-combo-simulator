@@ -1,7 +1,7 @@
 import type { InstanceId, Player } from '../identifiers';
 import type { DeckKnowledge } from '../operations/operations';
 import type { GameState, IdentityLayout } from './gameState';
-import { collectLayouts, projectCandidates, retainRuleLayouts, widenCandidates,
+import { collectLayouts, projectCandidates, widenCandidates,
   type LayoutObservation }
   from './layoutBounds';
 import { getCandidates, pruneCandidates } from './instanceAssignments';
@@ -70,12 +70,6 @@ export function getLayouts(state: GameState, view: View): readonly IdentityLayou
   return domains ? [{ ...layout, domains }] : [];
 }
 
-/** 縮約前の関係を追える場合は、判定に使う割り当てを返す。 */
-export function getRuleLayouts(state: GameState, player: Player) {
-  if (state.ruleLayouts?.[player]) return state.ruleLayouts[player];
-  return state.limitedViews?.includes(player) ? [] : getLayouts(state, player);
-}
-
 /** 順序の違う割り当てを混ぜずに観測を適用する。集約した候補は表示だけに使う。 */
 export function changeLayouts(
   state: GameState, change: (layout: IdentityLayout, view: View) => Iterable<IdentityLayout>,
@@ -87,17 +81,10 @@ export function changeLayouts(
     actual: [], self: [], opponent: [],
   };
   const observations: Partial<Record<View, LayoutObservation | undefined>> = {};
-  const exact = { ...state.ruleLayouts };
   for (const view of views) {
     const parents = getLayouts(state, view);
     const result = collectLayouts(state, view, parents, limited.has(view),
       layout => change(layout, view));
-    if (view !== 'actual' && result.limited) {
-      const known = getRuleLayouts(state, view);
-      const retained = retainRuleLayouts(known, layout => change(layout, view));
-      if (retained?.length) exact[view] = retained;
-      else delete exact[view];
-    }
     if (view === 'actual' || !result.limited) {
       if (!result.layouts.length) return false;
       next[view] = result.layouts;
@@ -116,8 +103,6 @@ export function changeLayouts(
     }
   }
   if (limited.size) state.limitedViews = [...limited];
-  if (exact.self || exact.opponent) state.ruleLayouts = exact;
-  else delete state.ruleLayouts;
   projectCards(state, candidates);
   state.layouts = next;
   for (const player of ['self', 'opponent'] as const) {
@@ -170,13 +155,10 @@ export function projectCards(state: GameState,
 export function updateLayoutDeck(state: GameState, player: Player, index: number, enters: boolean) {
   if (!state.layouts) return;
   const next = { ...state.layouts };
-  const exact = { ...state.ruleLayouts };
   for (const view of views) {
     next[view] = next[view].map(update);
-    if (view !== 'actual' && exact[view]) exact[view] = exact[view].map(update);
   }
   state.layouts = next;
-  if (state.ruleLayouts) state.ruleLayouts = exact;
 
   function update(layout: IdentityLayout) {
     const order = layout.orders[player];

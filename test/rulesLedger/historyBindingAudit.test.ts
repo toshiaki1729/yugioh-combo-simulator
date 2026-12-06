@@ -126,8 +126,8 @@ it('records a supported destruction that fails because the target left the field
     }
     if (!didTargetLeave) {
       const state = valueOf(applyNode(departed.state, pass.executable, route.catalog));
-      expectRefusal({ ...route, state }, record.executable, 'selector-mismatch',
-        '条件を満たさない', ['clauses', 0, 'operations', 0, 'card']);
+      expectRefusal({ ...route, state }, record.executable, 'instance-not-in-origin',
+        'ルール上不可能', ['clauses', 0, 'operations', 0, 'card']);
     }
     expect(waiting).toEqual(before);
   }
@@ -349,7 +349,7 @@ it('keeps selector uncertainty on a recorded field target [V83.applyClauses.appl
     [{ kind: 'known', konamiId: 90006 }, { ok: false, judgment: {
       status: '条件を満たさない', finding: { code: 'selector-mismatch' },
     } }],
-    [{ kind: 'anonymous', attributes: {} }, { ok: true, judgment: {
+    [{ kind: 'anonymous', attributes: {} }, { ok: false, judgment: {
       status: '情報不足', finding: { code: 'selector-fact-unknown',
         path: ['clauses', 0, 'choices', 0, 'cards', 0] },
     } }],

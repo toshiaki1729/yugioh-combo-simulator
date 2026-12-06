@@ -1139,8 +1139,7 @@
         "disposition": {
           "kind": "family",
           "tasks": [
-            "T102",
-            "T89"
+            "T102"
           ]
         }
       }

@@ -83,7 +83,7 @@ export function checkTiming(state: GameState, node: ExecutableNode, binding: Bin
   const { main, link } = binding;
   const isLegacy = isLegacyReplay(node, intent);
   if (binding.phase === 'activation' && link?.effect.domain === 'granted') {
-    const issue = checkGrantSource(state, link, catalog, main);
+    const issue = checkGrantSource(state, link, catalog, main, node.versions.evaluator);
     if (issue) return issue;
   }
   const source = link?.effect.domain === 'granted' ? link.grantSource ?? link.source : link?.source;
@@ -113,7 +113,7 @@ export function checkTiming(state: GameState, node: ExecutableNode, binding: Bin
   const isLegacyOpen = isLegacy && main.timing.opportunity === 'open'
     && !!state.window && state.window.kind !== 'link' && !state.chain;
   const timing = checkActivationTiming(state, main, binding.respondedLink, node.id,
-    isLegacyOpen ? 'verified' : binding.activationTiming);
+    isLegacyOpen ? 'verified' : binding.activationTiming, node.versions.evaluator);
   if (timing) return timing;
   if (source && identity?.kind !== 'known') {
     const issue = failUnknownFact(source.instanceId, 'konamiIds', ['lifecycle', 'link']);

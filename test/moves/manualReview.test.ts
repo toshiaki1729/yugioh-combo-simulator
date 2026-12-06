@@ -92,9 +92,9 @@ it('rejects an unknown batch declaration and summarizes a card found outside the
 });
 
 it.each([
-  { deck: [90008, 90008, 90002], reveal: true, presence: 'undetermined', refusal: 'deck-presence-unknown' },
-  { deck: [90008, 90002, 90002], reveal: true, presence: 'present', refusal: 'deck-selection-unknown' },
-  { deck: [90008, 90002, 90002], reveal: false, presence: 'present', refusal: 'deck-selection-unknown' },
+  { deck: [90008, 90008, 90002], reveal: true, presence: 'undetermined' },
+  { deck: [90008, 90002, 90002], reveal: true, presence: 'present' },
+  { deck: [90008, 90002, 90002], reveal: false, presence: 'present' },
 ])('checks the earlier draw-result ID for a batch search (reveal=$reveal, presence=$presence)', scenario => {
   const route = scene(undefined, scenario.deck);
   const spell = findCards(route, 90002, 'deck')[0];
@@ -115,12 +115,14 @@ it.each([
   const search = { kind: 'move', cause: 'effect', reason: 'addToHand',
     card: { instanceId: first, location: deck }, to: hand } as const;
   const result = commitMoveDraft(route, procedure(route, batch([...prefix, search])));
-  expect(result).toMatchObject({ kind: 'refusal', diagnostic: { code: scenario.refusal } });
+  const diagnostic = { code: 'unnamed-cards', unnamedCardIds: [first],
+    reason: expect.stringContaining('1 回目のドロー') };
+  expect(result).toMatchObject({ kind: 'refusal', diagnostic });
   const node = afterDraws.nodes.at(-1)!.executable;
   const withSearch = { ...node, clauses: [{ ...node.clauses[0], operations: [...prefix, search] }] };
   for (const intent of ['replay', 'commit'] as const) {
     expect(applyNode(route.state, withSearch, route.catalog, intent)).toMatchObject({
-      ok: false, status: '情報不足', diagnostic: { code: scenario.refusal },
+      ok: false, status: '情報不足', diagnostic,
     });
   }
   expect(route.nodes).toEqual([]);

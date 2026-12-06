@@ -1,9 +1,10 @@
 import { expect, it } from 'vitest';
 import {
-  applyNode, decodeCatalog, decodeExecutableNode, decodeGameState, type CardOutcome, type ClauseOutcome,
+  applyNode, applyOperations, decodeCatalog, decodeExecutableNode, decodeGameState, type CardOutcome, type ClauseOutcome,
   type EffectDefinition, type GameState, type InstanceId,
 } from '../../src/core';
-import { apply, context, graveyard, hand, monster, move, summon } from './helpers/reducerBoards';
+import { context, graveyard, hand, monster, move, summon } from './helpers/reducerBoards';
+import { valueOf } from './helpers/branchRoute';
 import { activation, chainId, clause, close, commit, effect, openHistory, pass, resolve, response,
   skipped, step, summonStarter } from './helpers/historyNodes';
 
@@ -210,9 +211,11 @@ it('introduces a hand trap after hidden outcomes reach the layout limit without 
   const candidates = state.cards.filter(card => card.location.zone === 'deck').map(card => card.instanceId);
   for (let i = 0; i < 6; i++) {
     const resultId: InstanceId = `instance:hidden-${i}`;
-    state = apply(state, { kind: 'draw', player: 'self', results: [{ kind: 'unknown', resultId, candidates }] },
+    state = valueOf(applyOperations(state, [
+      { kind: 'draw', player: 'self', results: [{ kind: 'unknown', resultId, candidates }] },
       move({ instanceId: resultId, location: hand }, deck, 'return', 'effect'),
-      { kind: 'shuffle', player: 'self', outcome: 'unknown' });
+      { kind: 'shuffle', player: 'self', outcome: 'unknown' },
+    ], { ...context, evaluator: '6' }));
   }
   expect(state.limitedViews).toContain('actual');
   const first = commit(state, activation(state, 'first', state.cards[0])).value;

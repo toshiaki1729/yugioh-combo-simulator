@@ -1,5 +1,6 @@
 import { classifyLinkResolution, findEffectDefinition, getExpectedUsageTransitions,
-  findFieldSpellReplacement, findPendingDisposal, isCardActivation,
+  CURRENT_EVALUATOR_VERSION, findFieldOccurrence, findFieldSpellReplacement,
+  findPendingDisposal, isCardActivation,
   type Catalog, type ChainLink, type ClauseOutcome, type ExecutableNode, type GameState,
   type EffectDefinition, type LifecyclePoint, type NodeId,
   type UsageTransition } from '../core';
@@ -130,7 +131,7 @@ export function summarizeResolution(frame: DraftFrame, clauses: ClauseOutcome[],
 
 /** 同じ登場が場に残った発動元だけを、チェーンの終了時に墓地へ送る。 */
 export function* closeChain(frame: DraftFrame, recording: ActionRecording): Walk<void> {
-  const { chain, cards, turnPlayer } = recording.state;
+  const { chain, turnPlayer } = recording.state;
   const step = recording.nextStep();
   const chainId = chain!.id;
   const clauses: ClauseOutcome[] = [];
@@ -138,9 +139,8 @@ export function* closeChain(frame: DraftFrame, recording: ActionRecording): Walk
   const sources = new Map(chain!.links.flatMap(({ cleanupSource }) =>
     cleanupSource ? [[cleanupSource.occurrenceId, cleanupSource] as const] : []));
   for (const cleanupSource of sources.values()) {
-    const card = cards.find(row => row.instanceId === cleanupSource.instanceId);
-    if (!card || !('occurrenceId' in card.location)
-      || card.location.occurrenceId !== cleanupSource.occurrenceId) continue;
+    const card = findFieldOccurrence(recording.state, cleanupSource, CURRENT_EVALUATOR_VERSION);
+    if (!card) continue;
     if (findPendingDisposal(recording.state, card)) {
       summary += moveMessages.negatedCardSent(getBoardCardName(frame.session, card.identity));
     }

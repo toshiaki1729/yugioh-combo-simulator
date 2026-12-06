@@ -11,11 +11,11 @@ function example(names: number[]) {
   const session = scene(undefined, names);
   const ids = session.opening.remaining.main.map(card => card.instanceId);
   const apply = (state: GameState, ...operations: RecordedOperation[]) => applyOperations(state,
-    operations, { nodeId: 'node:observation', catalog: session.catalog });
+    operations, { nodeId: 'node:observation', catalog: session.catalog, evaluator: '6' });
   const draw: RecordedOperation = { kind: 'draw', player: 'self', results: [{ kind: 'unknown', resultId, candidates: ids }] };
   const drawn = valueOf(apply(session.state, draw));
   const confirm = (state: GameState, ...ids: InstanceId[]) =>
-    confirmHiddenSelection(state, ids.map(() => hand), ids, session.catalog, 'self');
+    confirmHiddenSelection(state, ids.map(() => hand), ids, session.catalog, 'self', '6');
   return { session, ids, apply, drawn, confirm };
 }
 
@@ -47,7 +47,7 @@ it('accepts a known search and a reveal to the selector, and refuses a reveal on
   for (const toPlayer of ['self', 'opponent'] as const) {
     const observed = valueOf(apply(drawn, { kind: 'reveal', card: { instanceId: resultId, location: hand },
       observedInstanceId: b, toPlayer }));
-    const selected = confirmHiddenSelection(observed, [hand], [b], session.catalog, 'opponent');
+    const selected = confirmHiddenSelection(observed, [hand], [b], session.catalog, 'opponent', '6');
     expect(selected.ok).toBe(toPlayer === 'opponent');
   }
 });
@@ -79,7 +79,7 @@ it('rejects both orders when a result and its original denote one physical card'
     for (const first of [true, false]) {
       const origins = first ? [hand, origin] : [origin, hand];
       const ids: InstanceId[] = first ? [resultId, original] : [original, resultId];
-      expect(confirmHiddenSelection(drawn, origins, ids, session.catalog, 'self').ok).toBe(false);
+      expect(confirmHiddenSelection(drawn, origins, ids, session.catalog, 'self', '6').ok).toBe(false);
     }
   }
 });

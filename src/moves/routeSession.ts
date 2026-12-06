@@ -10,7 +10,7 @@ import type { CardLookup } from '../deck';
 import { refuseOpening } from '../opening/openingMessages';
 import { isSameDeckVersion } from '../opening/recordedOpening';
 import { moveMessages } from './moveMessages';
-import { getBoardCardName } from './board';
+import { describeRouteDiagnostic, getBoardCardName } from './board';
 
 /** 共通の初手、確定した経路と、操作単位の取り消し位置。 */
 export interface RouteSession {
@@ -140,6 +140,9 @@ export function startActionRecording(session: RouteSession) {
     const judgment: Judgment = result.judgment ?? { scope: 'move', origin: 'recorded',
       status: moveMessages.unjudged, evidenceIds: [], finding: { code: 'move-not-evaluated',
         path: ['nodes', id], nodeId: id, reason: checked } };
+    if (judgment.finding.unnamedCardIds?.length) {
+      judgment.finding = describeRouteDiagnostic(session, result.value, judgment.finding);
+    }
     records.push({ executable, historical: { nodeId: id, versions: executable.versions,
       summary, judgment, operationsApplied: true, labels: getMoveLabels(executable) } });
     introduction = undefined;

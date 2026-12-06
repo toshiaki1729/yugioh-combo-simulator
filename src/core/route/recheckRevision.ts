@@ -8,15 +8,18 @@ import type { Diagnostic, Judgment } from '../judgment/judgment';
 import type { ObserveChoice } from '../history/activationTargets';
 import type { GameState } from '../state/gameState';
 import { bindRecordedChoice } from './checkChoiceBindings';
+import { replayWithReferenceChecks } from './checkRevisedReferences';
+import { isEvaluatorAtLeast } from '../history/history';
 import { failRoute, routeMessages } from './routeMessages';
 import type { Branch } from './route';
-import { checkCriticalWindows, findForkIndex, type BranchReplayResult,
+import { checkCriticalWindows, findForkIndex, readDrawCorrectionJudgment, type BranchReplayResult,
   type ReplayedBranch } from './replayBranch';
 import { recoverChoiceOrigins } from './recoverChoiceOrigins';
 import { readBranchPath } from './readBranchPath';
 import type { DecodeResult } from '../decoding/decoder';
 
-type RecheckTarget = NodeId | { commit: ReadonlySet<NodeId> } | {
+type RecheckTarget = NodeId | { commit: ReadonlySet<NodeId>;
+  drawHolds?: { issues: ReadonlyMap<NodeId, Diagnostic>; correction?: Diagnostic } } | {
   issues: ReadonlyMap<NodeId, Judgment>;
   originChecks: ReadonlyMap<NodeId, ObserveChoice>;
   manualCommitments: ReadonlySet<NodeId>;
@@ -76,9 +79,13 @@ export function recheckRevision(archive: ReadArchive, branch: Branch, prefix: Ga
   const steps = new Map<NodeId, RevisionStep>();
   const checked = new Map<NodeId, HistoryNode>();
   const failures = new Map<NodeId, Extract<BranchReplayResult, { ok: false }>>();
+  const originals = prefix.identitySources ?? prefix.cards;
+  const stableOriginals = new Set(originals.map(row => row.instanceId));
+  const drawHolds = typeof target === 'object' && 'commit' in target
+    ? target.drawHolds : undefined;
   const position = archive.branches.findIndex(entry => entry.ok && entry.value.id === branch.id
     && entry.value.revision === branch.revision);
-  for (const { executable } of records) {
+  for (const { executable, historical } of records) {
     // revisionOf は系譜の先頭で、同じ選択を行った版を示すとは限らない。
     const source = previous.get(executable.id) ?? executable.id;
     const isSubmitted = typeof target === 'string' ? target === executable.id
@@ -88,7 +95,9 @@ export function recheckRevision(archive: ReadArchive, branch: Branch, prefix: Ga
       : recoverChoiceOrigins(original, branch, executable, source, catalog).executable;
     const parent = node.parentId && steps.get(node.parentId);
     const identity = { nodeId: node.id, previousNodeId: previous.get(node.id) ?? null };
-    if (parent && parent.status !== 'replayed') {
+    const held = !isSubmitted && !isRejudging && readDrawCorrectionJudgment(historical);
+    const drawIssue = drawHolds?.issues.get(node.id) ?? (held ? held.finding : undefined);
+    if (!drawIssue && parent && parent.status !== 'replayed') {
       const blockedBy = parent.status === 'failed' ? parent.nodeId : parent.blockedBy;
       const code = 'awaiting-recheck';
       steps.set(node.id, { ...identity, status: 'awaiting-recheck', blockedBy });
@@ -98,15 +107,24 @@ export function recheckRevision(archive: ReadArchive, branch: Branch, prefix: Ga
         origin: 'recomputed', evidenceIds: [], finding }, false));
       continue;
     }
-    const state = parent ? parent.state : prefix;
+    const state = parent?.status === 'replayed' ? parent.state : prefix;
     const intent = isRejudging ? 'rejudge' : 'replay';
     const bound = bindRecordedChoice(archive, branch, node, state, catalog,
       ['branches', position], intent);
-    const result = evaluateRevisionNode(bound, state, catalog, target);
+    const checksReferences = !isSubmitted && !isRejudging && previous.has(node.id)
+      && isEvaluatorAtLeast(node.versions.evaluator, '7');
+    const result = drawIssue ? refuseDrawCorrection(drawIssue) : checkBound();
+    function checkBound() {
+      if (bound.ok && checksReferences) {
+        return replayWithReferenceChecks(original, bound.value, source, state, catalog,
+          stableOriginals, previous, branch, drawHolds?.correction);
+      }
+      return evaluateRevisionNode(bound, state, catalog, target);
+    }
     if (!result.ok) {
       const { diagnostic } = result;
       steps.set(node.id, { ...identity, status: 'failed', diagnostic });
-      failures.set(node.id, bound.ok ? result : bound);
+      failures.set(node.id, bound.ok || drawIssue ? result : bound);
       checked.set(node.id, revisionRecord(node, result.judgment, false));
       continue;
     }
@@ -115,6 +133,12 @@ export function recheckRevision(archive: ReadArchive, branch: Branch, prefix: Ga
     checked.set(node.id, revisionRecord(result.executable, result.judgment, true));
   }
   return { steps, checked, failures };
+}
+
+function refuseDrawCorrection(diagnostic: Diagnostic) {
+  const judgment: Judgment = { status: '情報不足', scope: 'move', origin: 'recomputed',
+    evidenceIds: [], finding: diagnostic };
+  return { ok: false as const, diagnostic, judgment };
 }
 
 /** 共有手順の再確認で得た盤面を使い、枝ごとの分岐点・注記・判定列を復元する。 */

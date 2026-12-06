@@ -30,15 +30,15 @@ it('refuses an indistinguishable reserved original as a source, a cost or a mate
     const preparation = manual(route, [
       ...[one, two].map(card => ({ kind: 'move' as const, cause: 'effect' as const,
         reason: 'return' as const, card, to: main })),
-      { kind: 'shuffle', player: 'self', outcome: 'specified', order: {
-        knownTop: [free.instanceId], knownBottom: [], unordered: [held.instanceId,
-          route.opening.remaining.main[0].instanceId] } },
+      { kind: 'shuffle', player: 'self', outcome: 'unknown' },
       { kind: 'draw', player: 'self', results: [{ kind: 'unknown', resultId: drawId, candidates }] },
     ]);
     const shuffled = complete(fromSession(route), { ...preparation, request: witness });
     const { session } = shuffled;
     expect(session.state.cards.find(card => card.instanceId === drawId)?.possibleInstances)
-      .toMatchObject({ actual: [free.instanceId], self: expect.arrayContaining(candidates) });
+      .toMatchObject({
+        actual: expect.arrayContaining(candidates), self: expect.arrayContaining(candidates),
+      });
     function verifyActivation(current: typeof session, usesSource: boolean, isKnown: boolean) {
       const { state, catalog } = current;
       const before = structuredClone(state);

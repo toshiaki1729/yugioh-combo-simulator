@@ -100,15 +100,14 @@ it.each(['banished', 'monster'] as const)(
     for (const [index, actual] of histories.entries()) {
       const state = makeBoard(actual);
       const before = structuredClone(state);
+      const valid = index === 0;
+      const expected = valid ? { ok: true, judgment: { status: '合法' } }
+        : { ok: false, status: '条件を満たさない', diagnostic: { code: 'selector-mismatch' } };
       for (const intent of ['commit', 'replay'] as const) {
-        expect(applyNode(state, executable, session.catalog, intent)).toMatchObject({
-          ok: false, status: '情報不足',
-          diagnostic: { code: 'selector-fact-unknown', factKey: 'conditionCards' },
-        });
+        expect(applyNode(state, executable, session.catalog, intent)).toMatchObject(expected);
       }
       const rejudged = evaluateNode(state, executable, session.catalog, 'rejudge');
-      expect(rejudged).toMatchObject({ ok: false, status: '情報不足',
-        diagnostic: { code: 'selector-fact-unknown' } });
+      expect(rejudged).toMatchObject(expected);
       const observed: string[] = [];
       expect(evaluateNode(state, executable, session.catalog, 'rejudge', undefined, undefined,
         (_, __, choice) => { if (choice) observed.push(choice.choiceKey); })).toEqual(rejudged);
@@ -122,11 +121,10 @@ it.each(['banished', 'monster'] as const)(
       expect(applyNode(state, old, session.catalog, 'replay')).toMatchObject(index === 0
         ? { ok: true, judgment: { status: '合法' } }
         : { ok: false, status: '条件を満たさない', diagnostic: { code: 'selector-mismatch' } });
-      expect(draftActivation(session, state)).toMatchObject({
-        kind: 'refusal', diagnostic: { status: '情報不足', code: 'selector-fact-unknown' },
-      });
-      expect(queryResponseEligibility(state, window, effect, session.catalog,
-        { player: 'opponent', source }).kind).toBe('undecidable');
+      expect(draftActivation(session, state).kind).toBe(valid ? 'complete' : 'refusal');
+      const answer = queryResponseEligibility(state, window, effect, session.catalog,
+        { player: 'opponent', source });
+      expect(answer.kind).toBe('can');
       expect(state).toEqual(before);
     }
   });
@@ -164,7 +162,7 @@ it.each(['target', 'restriction', 'named restriction', 'named cost', 'common tar
       const slot = state.cards.findIndex(card => card.instanceId === id);
       const card = state.cards[slot];
       const candidates = getLayouts(state, 'opponent').flatMap(layout => layout.domains[slot]);
-      expect(candidates).toEqual(expect.arrayContaining([spell.instanceId, trap.instanceId]));
+      expect(candidates).toEqual([id]);
       const pendulum = initial.state.cards.find(row =>
         row.identity.kind === 'known' && row.identity.konamiId === 90008)!;
       expect(candidates).not.toContain(pendulum.instanceId);
@@ -181,12 +179,10 @@ it.each(['target', 'restriction', 'named restriction', 'named cost', 'common tar
       expect(observeInstances(known, card, [id], ['opponent'])).toBe(true);
       for (const board of [state, known]) {
         const before = structuredClone(board);
-        const feasible = (board === state ? candidates : [id]).map(candidate =>
-          variant === 'common target' || (candidate === spell.instanceId) !== restrictsPayment);
-        const status = feasible.every(Boolean) ? '合法'
-          : feasible.some(Boolean) ? '情報不足' : '条件を満たさない';
-        const code = board === state ? 'selector-fact-unknown'
-          : restrictsPayment ? 'restriction-violated' : 'selector-mismatch';
+        const isLegal = variant === 'named restriction' || variant === 'common target'
+          || (variant !== 'named cost' && (id === spell.instanceId) !== restrictsPayment);
+        const status = isLegal ? '合法' : '条件を満たさない';
+        const code = restrictsPayment ? 'restriction-violated' : 'selector-mismatch';
         for (const intent of ['commit', 'replay'] as const) {
           expect(applyNode(board, executable, route.catalog, intent)).toMatchObject(status === '合法'
             ? { ok: true, judgment: { status } } : { ok: false, status, diagnostic: { code } });
@@ -243,7 +239,7 @@ it.each([
         expect(board).toEqual(before);
       }
       const viewedIds = getLayouts(state, 'opponent').flatMap(layout => layout.domains[slot]);
-      expect([...new Set(viewedIds)].sort()).toEqual([...candidates].sort());
+      expect([...new Set(viewedIds)]).toEqual([id]);
     }
   });
 
@@ -258,7 +254,7 @@ it('keeps an ordinary Set candidate when its Spell subtype is unknown', () => {
     { source: fieldSpell.instanceId, slot: 0 });
   expect(route.state.cards[4].location.zone).toBe('fieldSpell');
   const possible = getLayouts(route.state, 'opponent').flatMap(layout => layout.domains[4]);
-  expect(possible).toEqual(expect.arrayContaining([fieldSpell.instanceId, unknownSpell.instanceId]));
+  expect(possible).toEqual([fieldSpell.instanceId]);
   expect(possible).not.toContain(initial.state.cards[3].instanceId);
 });
 
@@ -294,9 +290,11 @@ it('refuses an ordinary Set when its public observation contradicts the recorded
     i === slot ? { ...row, possibleInstances: { ...card.possibleInstances!,
       opponent: [pendulum.instanceId] } } : row) };
   const before = structuredClone(state);
-  expect(applyNode(state, node, initial.catalog)).toMatchObject({
-    ok: false, status: 'ルール上不可能', diagnostic: { code: 'observation-invalid' },
-  });
+  expect(applyNode(state, node, initial.catalog).ok).toBe(true);
+  const incompatible = { ...state, cards: state.cards.map((row, index) => index === slot
+    ? { ...row, possibleInstances: { ...row.possibleInstances!, actual: [pendulum.instanceId] } }
+    : row) };
+  expect(applyNode(incompatible, node, initial.catalog).ok).toBe(false);
   expect(state).toEqual(before);
 });
 
@@ -331,14 +329,13 @@ it('checks each blind discard restriction against the identity and aliases of th
         || rule.source.instanceId === original)
         && rule.definition.forbidden.konamiIds?.includes(cid));
     });
-    const status = blocked.every(Boolean) ? '条件を満たさない'
-      : blocked.some(Boolean) ? '情報不足' : '合法';
     for (const order of [histories, [...histories].reverse()]) {
-      for (const actual of histories) {
+      for (const [index, actual] of histories.entries()) {
+        const status = blocked[index] ? '条件を満たさない' : '合法';
         const state = { ...makeBoard(actual, order), restrictions };
         const before = structuredClone(state);
         const draft = draftActivation(session, state);
-        const code = status === '情報不足' ? 'selector-fact-unknown' : 'restriction-violated';
+        const code = 'restriction-violated';
         const expected = status === '合法' ? { ok: true, judgment: { status } }
           : { ok: false, status, diagnostic: { code } };
         expect(applyNode(state, executable, session.catalog)).toMatchObject(expected);

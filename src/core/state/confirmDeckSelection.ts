@@ -5,17 +5,21 @@ import type { LocatedCard, Location } from './cards';
 import { failOperation, failUnknownFact, type OperationFailure }
   from '../operations/operationMessages';
 import type { GameState } from './gameState';
-import { getLayouts, getRuleLayouts, restrictOriginalToSlots, type View } from './identityLayouts';
+import { getLayouts, restrictOriginalToSlots, type View } from './identityLayouts';
 import { getCandidates, matchInstances } from './instanceAssignments';
 import { failAbsentDeckCard, queryDeckPresence } from './queryDeckPresence';
 import { getExchangeableCopies } from './deckCopyExchange';
 import { getChoiceDeckPlayer } from '../history/chain';
 import { CURRENT_EVALUATOR_VERSION, isEvaluatorAtLeast } from '../history/history';
+import { compareRecordedReferences, describeRecordedIdentity, resolveRecordedReference }
+  from './recordedCards';
+import { confirmRecordedSelections } from './recordedSelection';
 
 type Confirmation = { ok: true; value: GameState } | OperationFailure;
 
 /** 個体・結果の別名・表示用の枠を区別し、選択者から見てあり得る所在を返す。 */
 export function getSelectionSlots(state: GameState, id: InstanceId, view: View, evaluator = '6') {
+  if (isEvaluatorAtLeast(evaluator, '7')) return resolveRecordedReference(state, id).slots;
   const original = (state.identitySources ?? state.cards).some(card => card.instanceId === id);
   const direct = state.cards.findIndex(card => card.instanceId === id);
   const exact = getSelectionLayouts(state, view, evaluator);
@@ -42,8 +46,7 @@ export function getSelectionSlots(state: GameState, id: InstanceId, view: View, 
   return [...slots];
 }
 
-function getSelectionLayouts(state: GameState, view: View, evaluator: string) {
-  if (view !== 'actual' && isEvaluatorAtLeast(evaluator, '7')) return getRuleLayouts(state, view);
+function getSelectionLayouts(state: GameState, view: View, _evaluator: string) {
   return state.limitedViews?.includes(view) ? [] : getLayouts(state, view);
 }
 
@@ -53,6 +56,13 @@ export function getDeckSelectionIdentity(state: GameState, id: InstanceId, actor
   const sources = state.identitySources ?? state.cards;
   const original = sources.find(card => card.instanceId === id);
   if (original) return original.identity;
+  if (isEvaluatorAtLeast(evaluator, '7')) {
+    const reference = resolveRecordedReference(state, id);
+    const candidates = reference.originals ?? [];
+    if (reference.kind === 'unknown') return { kind: 'unresolved' as const, candidates };
+    return describeRecordedIdentity(new Map(sources.map(card => [card.instanceId, card.identity])),
+      candidates);
+  }
   const direct = state.cards.findIndex(card => card.instanceId === id);
   const exact = getSelectionLayouts(state, actor, evaluator);
   const candidates = !exact.length && state.limitedViews?.includes(actor)
@@ -72,6 +82,9 @@ export function getDeckSelectionIdentity(state: GameState, id: InstanceId, actor
 /** 同じ割り当てで二つの参照が同じ個体を指し得るかを調べる。 */
 export function couldSelectSameCard(state: GameState, id: InstanceId, other: InstanceId,
   view: View, evaluator = '6') {
+  if (isEvaluatorAtLeast(evaluator, '7')) {
+    return compareRecordedReferences(state, id, other) !== 'different';
+  }
   const sources = state.identitySources ?? state.cards;
   const original = sources.some(row => row.instanceId === id);
   const otherOriginal = sources.some(row => row.instanceId === other);
@@ -162,6 +175,9 @@ function confirmCopy(state: GameState, { player, zone }: HiddenOrigin, id: Insta
 export function confirmHiddenSelection(state: GameState, origins: readonly (HiddenOrigin | null)[],
   ids: readonly InstanceId[], catalog: Catalog, viewer: Player,
   evaluator = CURRENT_EVALUATOR_VERSION): Confirmation {
+  if (isEvaluatorAtLeast(evaluator, '7')) {
+    return confirmRecordedSelections(state, origins, ids, catalog, evaluator);
+  }
   const previous = new Set<InstanceId>();
   for (const [i, id] of ids.entries()) {
     const origin = origins[i];
@@ -191,11 +207,12 @@ export function confirmHiddenSelection(state: GameState, origins: readonly (Hidd
 
 /** デッキを選んだ従来の記録も共通の所在判定に通す。 */
 export function confirmDeckSelection(state: GameState, origin: ChoiceDeckOrigin,
-  ids: readonly InstanceId[], catalog: Catalog, viewer: Player): Confirmation {
+  ids: readonly InstanceId[], catalog: Catalog, viewer: Player,
+  evaluator = CURRENT_EVALUATOR_VERSION): Confirmation {
   return confirmHiddenSelection(state, ids.map((_, i) => {
     const player = getChoiceDeckPlayer(origin, i);
     return player ? { zone: 'deck', player } : null;
-  }), ids, catalog, viewer);
+  }), ids, catalog, viewer, evaluator);
 }
 
 /** 選択時に所在が確定した個体だけ、記録したデッキで再確認する。 */

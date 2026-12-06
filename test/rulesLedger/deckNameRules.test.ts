@@ -747,10 +747,10 @@ it('applies rule names to revealed operands only at evaluator 7 and refuses an u
   }
 });
 
-it('uses the observed identity when revealing a concealed rule-name match', () => {
+it('applies a recorded rule-name match when revealing a card in hand', () => {
   const atlantis = umi[1];
   const draft = register(register(base, 'main', atlantis, 1), 'main', semiLimited, 1);
-  const selector = { ...declaredDeckCard, zones: ['banished'] } as const;
+  const selector = { ...declaredDeckCard, zones: ['hand'] } as const;
   const effect = definition([declareUmi, clause('show', { kind: 'reveal',
     selector, recipient: 'other' }, { phase: 'resolution' })]);
   const initial = withEffects(routeFor(draft), effect);
@@ -760,7 +760,7 @@ it('uses the observed identity when revealing a concealed rule-name match', () =
     card.identity.kind === 'known' && card.identity.konamiId === atlantis.konamiId)!;
   const alternative = route.state.cards.find(card =>
     card.identity.kind === 'known' && card.identity.konamiId === semiLimited.konamiId)!;
-  const location = { zone: 'banished', player: 'self', face: 'down' } as const;
+  const location = { zone: 'hand', player: 'self' } as const;
   const candidates = [target.instanceId, alternative.instanceId];
   const state = { ...route.state, cards: route.state.cards.map(card => {
     if (!candidates.includes(card.instanceId)) return card;
@@ -786,7 +786,7 @@ it('uses the observed identity when revealing a concealed rule-name match', () =
   expect(pending).toEqual(before);
 });
 
-it('checks concealed selections and moves against the actor view from evaluator 7', () => {
+it('refuses to read a face-down banished card’s printed name from evaluator 7', () => {
   const draft = register(register(base, 'main', umi[0], 1), 'main', semiLimited, 1);
   const { state } = routeFor(draft);
   const target = state.cards.find(card =>
@@ -805,12 +805,14 @@ it('checks concealed selections and moves against the actor view from evaluator 
     to: { zone: 'graveyard', player: 'self' } } as const;
   expect(checkSelectedCard(concealed, selector, target.instanceId, catalog, 'self', undefined,
     undefined, umi[0].konamiId, undefined, false, '7')).toMatchObject({
-    status: '情報不足', diagnostic: { code: 'selector-fact-unknown' },
+    status: '条件を満たさない', diagnostic: { code: 'selector-mismatch' },
   });
   const match = (evaluator: string) => checkActionSelector(concealed, { kind: 'move',
     selector, to: 'graveyard', cause: 'effect', reason: 'send' }, operation, catalog, 'self',
   undefined, umi[0].konamiId, undefined, false, evaluator);
-  expect(match('7')).toMatchObject({ status: '情報不足', diagnostic: { code: 'selector-fact-unknown' } });
+  expect(match('7')).toMatchObject({
+    status: '条件を満たさない', diagnostic: { code: 'selector-mismatch' },
+  });
   expect(match('6')).toBeUndefined();
 });
 

@@ -2,11 +2,12 @@ import type { EffectClause, EffectDefinition } from '../catalog/definitions';
 import type { NodeId } from '../identifiers';
 import type { LocatedCard } from '../state/cards';
 import type { GameState } from '../state/gameState';
-import { isField, sharesSlot } from '../state/locations';
+import { findFieldOccurrence, isField, sharesSlot } from '../state/locations';
 import { findPendingDisposal } from '../operations/negatedCardActivation';
 import type { ChainLink } from './chain';
 import type { ClauseOutcome } from './history';
 import { failNode } from './historyMessages';
+import { CURRENT_EVALUATOR_VERSION } from './history';
 
 /** 発動の機会を照合し、誘発した効果が未記録の場合は未確認とする。 */
 export function matchActivationTiming(state: GameState, definition?: EffectDefinition) {
@@ -35,10 +36,11 @@ export function getRespondedLink(state: GameState, link?: ChainLink) {
     && entry.link.chainId === window.chainId && entry.link.number + 1 === link.number)?.link;
 }
 
-function findCurrentOccurrence(state: GameState, source: LocatedCard) {
-  const current = state.cards.find(card => card.instanceId === source.instanceId)?.location;
-  if (isField(source.location) && current && isField(current)
-    && current.occurrenceId === source.location.occurrenceId) return current;
+function findCurrentOccurrence(state: GameState, source: LocatedCard, evaluator: string) {
+  if (!isField(source.location)) return;
+  const current = findFieldOccurrence(state, { instanceId: source.instanceId,
+    occurrenceId: source.location.occurrenceId }, evaluator)?.location;
+  if (current && isField(current)) return current;
 }
 
 /** カードの発動では、場に置いたときの登場を選択・解決の基準にする。 */
@@ -51,9 +53,10 @@ export function getActivationSource(state: GameState, link?: ChainLink) {
 
 /** 直前の効果を発動した時点の所在と、応答の機会まで残った登場を照合する。 */
 export function matchesResponseFieldSource(state: GameState,
-  requirement: NonNullable<EffectDefinition['timing']['responseFieldSource']>, link?: ChainLink) {
+  requirement: NonNullable<EffectDefinition['timing']['responseFieldSource']>, link: ChainLink,
+  evaluator: string) {
   const source = link?.source;
-  if (!source || !findCurrentOccurrence(state, source)) return false;
+  if (!source || !findCurrentOccurrence(state, source, evaluator)) return false;
   const origin = source.location;
   const alternatives = 'anyOf' in requirement ? requirement.anyOf : [requirement];
   return isField(origin) && alternatives.some(({ zones, face }) =>
@@ -63,19 +66,21 @@ export function matchesResponseFieldSource(state: GameState,
 /** コストや置く枠を選ぶ前の盤面で、発動の機会と応答先の登場を照合する。 */
 export function checkActivationTiming(state: GameState, definition: EffectDefinition,
   respondedLink: ChainLink | undefined, nodeId: NodeId,
-  opportunity = matchActivationTiming(state, definition)) {
+  opportunity = matchActivationTiming(state, definition), evaluator = CURRENT_EVALUATOR_VERSION) {
   if (!definition.timing.phases.includes(state.phase) || opportunity === 'unavailable') {
     return failNode('effect-timing-invalid', nodeId, ['lifecycle']);
   }
   const requiredSource = definition.timing.responseFieldSource;
-  if (requiredSource && !matchesResponseFieldSource(state, requiredSource, respondedLink)) {
+  if (requiredSource && (!respondedLink
+    || !matchesResponseFieldSource(state, requiredSource, respondedLink, evaluator))) {
     return failNode('response-source-invalid', nodeId, ['lifecycle', 'respondsTo']);
   }
 }
 
 /** 前提の成否は、その節に入った時点の盤面で確かめる。無効のリンクは解決側で扱う。 */
 export function matchesPresence(state: GameState, clause: ClauseOutcome, entry?: EffectClause,
-  link?: ChainLink, respondedLink?: ChainLink, nodeId?: NodeId) {
+  link?: ChainLink, respondedLink?: ChainLink, nodeId?: NodeId,
+  evaluator = CURRENT_EVALUATOR_VERSION) {
   if (entry?.capability !== 'supported' || entry.action.kind !== 'checkPresence'
     || clause.status === 'skipped') return true;
   const action = entry.action;
@@ -83,17 +88,17 @@ export function matchesPresence(state: GameState, clause: ClauseOutcome, entry?:
   if (action.subject === 'triggerSource') {
     const source = getActivationSource(state, respondedLink);
     if (!source || !isField(source.location)) return false;
-    const pending = findPendingDisposal(state, source);
-    present = !!findCurrentOccurrence(state, source) && (!pending
+    const pending = findPendingDisposal(state, source, evaluator);
+    present = !!findCurrentOccurrence(state, source, evaluator) && (!pending
       || (pending.disposalNode === nodeId && pending.link.id === respondedLink?.id));
   } else if (action.subject === 'faceUpSourceInZone') {
     const source = getActivationSource(state, link);
     if (!source || !isField(source.location)) return false;
     const origin = source.location;
-    const current = findCurrentOccurrence(state, source);
+    const current = findCurrentOccurrence(state, source, evaluator);
     const field = action.requiredField;
     const zones = field?.zones ?? [origin.zone];
-    present = !!current && !findPendingDisposal(state, source)
+    present = !!current && !findPendingDisposal(state, source, evaluator)
       && current.face === 'up' && zones.includes(current.zone)
       && (!field?.requiresSameController || current.controller === origin.controller)
       && (!field?.requiresSameSlot || sharesSlot(current, origin));

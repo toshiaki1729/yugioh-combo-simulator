@@ -1,9 +1,13 @@
 import { expect, it } from 'vitest';
-import { decodeGameState, type CardOutcome, type GameState, type InstanceId, type RecordedOperation } from '../../src/core';
+import { decodeGameState, type CardOutcome, type GameState, type InstanceId, type OperationContext, type RecordedOperation } from '../../src/core';
 import { valueOf } from '../core/helpers/branchRoute';
 import { hand, move } from '../core/helpers/reducerBoards';
 import { scene } from '../moves/scene';
-import { preview } from './operationAuditScene';
+import { preview as evaluate } from './operationAuditScene';
+
+// These assertions cover the original deck-order and identity-layout operations.
+const preview = (state: GameState, operations: readonly RecordedOperation[],
+  context?: Partial<OperationContext>) => evaluate(state, operations, { evaluator: '6', ...context });
 
 const deck = { zone: 'deck', player: 'self' } as const;
 const getDeck = (state: GameState) => state.cards.filter(card => card.location.zone === 'deck')

@@ -1,9 +1,15 @@
 import type { InstanceId, Player } from '../identifiers';
 import type { GameState } from '../state/gameState';
 import { getLayouts, projectOrders } from '../state/identityLayouts';
+import { compareRecordedReferences } from '../state/recordedCards';
+import { isEvaluatorAtLeast } from '../history/history';
 
 /** 抽選結果と元の個体の別名は、割り当て上で同じ枠を指す場合にだけ照合する。 */
-export function areInstanceAliases(state: GameState, left: InstanceId, right: InstanceId) {
+export function areInstanceAliases(state: GameState, left: InstanceId, right: InstanceId,
+  evaluator: string) {
+  if (isEvaluatorAtLeast(evaluator, '7')) {
+    return compareRecordedReferences(state, left, right) === 'same';
+  }
   const layouts = getLayouts(state, 'actual');
   return layouts.length > 0 && layouts.every(layout => layout.bindings.some((aliases, slot) => {
     const candidates = layout.domains[slot];

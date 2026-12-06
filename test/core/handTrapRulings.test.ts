@@ -228,8 +228,9 @@ it('finds a valid target beside a negated target and refuses the chosen invalid 
       ? { ...card, identity: unknownIdentity } : card) };
   expect(query(unknown, impermanence, catalog)).toMatchObject({ kind: 'can', facts: {
     clauses: expect.arrayContaining([expect.objectContaining({ choices: [{ kind: 'targets', choiceKey: 'monster', cards: [valid.instanceId] }] })]) } });
-  expect(respond(unknown, impermanence, catalog, invalid)).toMatchObject({ ok: true, judgment: {
-    status: '情報不足', finding: { code: 'selector-fact-unknown' } } });
+  expect(respond(unknown, impermanence, catalog, invalid)).toMatchObject({
+    ok: false, status: '情報不足', diagnostic: { code: 'selector-fact-unknown' },
+  });
 });
 
 it('decodes the response vocabulary and rejects an invalid pattern or target reference', () => {

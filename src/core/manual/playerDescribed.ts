@@ -83,6 +83,7 @@ export function checkPlayerDescription(state: GameState, node: ExecutableNode, c
   if (point.kind === 'procedure') {
     const reserved = checkReservedHandChoice(state, source, node.versions.evaluator, path);
     if (reserved) return { ...reserved, diagnostic: { ...reserved.diagnostic, nodeId: node.id } };
-    return checkSource(state, source, node.id, path, [node.actor], node.actor);
+    return checkSource(state, source, node.id, path, [node.actor], node.actor,
+      node.versions.evaluator);
   }
 }

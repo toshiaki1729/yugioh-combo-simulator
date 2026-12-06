@@ -23,11 +23,11 @@ it('separates automatic, uncertain and manual hand-activation permission [V83.pe
   const cases: readonly [Condition | undefined, string | undefined, string, phase?: 'main1' | 'battle'][] = [
     [undefined, undefined, '合法'], [present, undefined, '合法'],
     [absent, 'permission-condition-unmet', '条件を満たさない'],
-    [hand, 'permission-zone-unknown', '情報不足'],
+    [hand, undefined, '合法'],
     [fact, 'selector-fact-unknown', '情報不足'],
     [{ kind: 'present', minimum: 1,
       selector: { zones: ['deck'], side: 'other', konamiIds: [90001] } },
-    'deck-presence-unknown', '情報不足'],
+    'permission-condition-unmet', '条件を満たさない'],
     [unread, 'permission-condition-manual', '自動判定未対応'],
     [{ kind: 'outsideDamageStep' }, 'battle-step-unknown', '情報不足', 'battle'],
     [{ kind: 'outsideCounterTrapResponse' }, 'trap-subtype-unknown', '情報不足'],

@@ -50,13 +50,27 @@ const layouts = array(object({ domains: array(candidates), bindings: array(candi
 const stateCard = object({ ...cardFields, owner: nullable(player), location: decodeLocation,
   knownTo: array(player), setTurn: optional(readPositive),
   canActivateOnSetTurn: optional(readBoolean),
+  recordedAliases: optional(candidates),
+  recordedSlotOrigin: optional(object({ resultId: instanceId, candidates,
+    returned: optional(readBoolean) })),
+  countsOnly: optional(readBoolean),
   possibleInstances: optional(object({ actual: candidates, self: candidates,
     opponent: candidates })),
 });
 /** 再生を行わず盤面の各記録を読む。 */
+const resultOrigins = uniqueArray(object({ resultId: instanceId, originals: candidates }),
+  entry => entry.resultId, ['resultId']);
+
 const readState: Decoder<GameState> = object({
   turn: readPositive, turnPlayer: player, phase,
   rulesContext: optional(decodeRulesContext),
+  recordedState: optional(readBoolean),
+  recordedDeckActions: optional(array(object({
+    kind: literals('draw', 'banishTop'), player, nodeId: optional(nodeId),
+    results: array(nullable(instanceId)),
+  }))),
+  retiredDeckResults: optional(candidates),
+  retiredResultOrigins: optional(resultOrigins),
   players: object({ self: decodePlayerState, opponent: decodePlayerState }),
   cards: uniqueArray(stateCard, card => card.instanceId, ['instanceId']),
   layouts: optional(object({ actual: layouts, self: layouts, opponent: layouts })),
@@ -72,6 +86,7 @@ const readState: Decoder<GameState> = object({
   pendingTriggers: decodeTriggerOrder,
   history: optional(uniqueArray(object({ nodeId, windowId: optional(windowId),
     chainId: optional(chainId), linkId: optional(linkId),
+    recordsDeckActions: optional(readBoolean),
     usageTransitions: array(decodeUsageTransition) }), entry => entry.nodeId)),
   departedNegatedOccurrences: optional(uniqueArray(occurrenceId, id => id)),
   ...histories, negatedEffects: decodeNegatedEffects,
@@ -167,6 +182,13 @@ const decodeGameState: Decoder<GameState> = (input, path = []) => {
   if (originals.size !== cards.length) {
     return fail('invalid-identity-layout', [...path, 'identitySources']);
   }
+  if (state.recordedState && !layouts) {
+    const slot = cards.findIndex(card => {
+      const candidates = getCandidates(card, 'actual');
+      return !candidates.length || candidates.some(id => !originals.has(id));
+    });
+    return slot === -1 ? result : fail('invalid-identity-layout', [...path, 'cards', slot]);
+  }
   const issued = new Set(layouts?.actual[0]?.bindings.flat());
   const invalidRules = checkRuleLayouts(state, originals, issued, path);
   if (invalidRules) return invalidRules;
@@ -196,9 +218,6 @@ const decodeGameState: Decoder<GameState> = (input, path = []) => {
       const compact = collectLayouts(state, view, entries, false, layout => [layout]);
       if (compact.limited && view === 'actual') retainResultOwners(state, entries);
       if (compact.limited) state.limitedViews = [...state.limitedViews ?? [], view];
-      if (compact.limited && view !== 'actual') {
-        state.ruleLayouts = { ...state.ruleLayouts, [view]: entries };
-      }
       layouts[view] = compact.limited && view !== 'actual' ? [] : compact.layouts;
     }
   }

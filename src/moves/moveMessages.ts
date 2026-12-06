@@ -3,6 +3,7 @@ import { routeMessages, type Diagnostic } from '../core';
 /** 手順の操作、確認できた範囲、入力を止めた理由を画面と記録で共有する。 */
 export const moveMessages = {
   unknown: routeMessages['unknown-card-name'],
+  unnamedDeckMove: (number: number, summary: string) => `${number} 手目「${summary}」`,
   landingRecordInvalid: '手順の記録を読み込めないため、着地点を記録できません。',
   unjudged: '自動判定未対応',
   drawMode: { draw: '引いたカードを指定する', banishTop: '除外するカードを指定する',

@@ -101,7 +101,7 @@ worked('checks the disposition and exposed diagnostic of three refusal paths thr
     ['source', window, { ...link, source }],
     ['definition', window, link],
   ] as const) {
-    const result = listLegalResponses(state, requested, candidate, undefined, catalog, state).next();
+    const result = listLegalResponses(state, requested, candidate, undefined, catalog).next();
     if (!result.done || result.value.ok) throw new Error('Expected refusal: ' + id);
     expect(outcome('response.' + id)).toEqual({ channel: 'trial', disposition: result.value.kind,
       code: result.value.diagnostic.code });

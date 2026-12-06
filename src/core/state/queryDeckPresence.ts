@@ -7,7 +7,8 @@ import { getLayouts } from './identityLayouts';
 import { matchInstances } from './instanceAssignments';
 import { getKnownCardName, matchCardAttributes } from './cardProperties';
 import { hasReachedCopyLimit } from './assumeDeckIdentity';
-import { CURRENT_EVALUATOR_VERSION } from '../history/history';
+import { countRecordedMatches } from './recordedSelectorCount';
+import { CURRENT_EVALUATOR_VERSION, isEvaluatorAtLeast } from '../history/history';
 
 const messages = {
   'deck-card-absent': (name?: string) => name ? `デッキに「${name}」は残っていません。`
@@ -33,6 +34,19 @@ export function queryDeckPresence(
   viewer: Player = player, cardName?: string, excluded: readonly InstanceId[] = [],
   evaluator = CURRENT_EVALUATOR_VERSION,
 ): DeckPresence {
+  if (isEvaluatorAtLeast(evaluator, '7')) {
+    const result = countRecordedMatches(state, catalog,
+      { side: 'actor', zones: ['deck'], konamiIds: [konamiId] }, 1,
+      { actor: player, evaluator, excluded });
+    if (result.kind === 'unknown') {
+      const code = 'deck-presence-unknown';
+      const name = getKnownCardName(catalog, konamiId, cardName);
+      return { presence: 'undetermined', status: '情報不足',
+        diagnostic: { ...result.diagnostic, code, detail: String(konamiId),
+          reason: messages[code](name) + result.diagnostic.reason } };
+    }
+    return { presence: result.kind === 'enough' ? 'present' : 'absent' };
+  }
   const owner = state.players[player];
   const registration = owner.registeredDeck;
   const isExact = registration?.registration === 'full' || registration?.entries.main.some(entry =>

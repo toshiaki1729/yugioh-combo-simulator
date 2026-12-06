@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { applyNode, queryDeckPresence, queryResponseEligibility, startOpening, type DeckVersion,
   type RestrictionDefinition, type Selector } from '../../src/core';
-import { startRouteSession, type DraftQuestion } from '../../src/moves';
+import { commitMoveDraft, startRouteSession, type DraftQuestion } from '../../src/moves';
 import { valueOf } from '../core/helpers/branchRoute';
 import { confirm, inspectAction } from '../moves/chainScene';
 import { at, clause, definition, reference, select, selectorChoice, withEffects }
@@ -56,7 +56,7 @@ it('[P21.DeckPartial] distinguishes a guaranteed copy, an unknown slot and prove
         code: 'activation-condition-unmet', status: '条件を満たさない' } });
     } else {
       const judgment = expected === 'present' ? { status: '合法' } : {
-        status: '情報不足', finding: { code: 'deck-presence-unknown' },
+        status: '情報不足', finding: { code: 'unnamed-cards' },
       };
       expect(direct).toMatchObject({ ok: true, judgment });
       expect(composed).toMatchObject({ kind: 'complete', session: { nodes: [
@@ -201,13 +201,10 @@ it('[P21.DeckUnregistered] keeps a response undecidable when its actor’s deck 
   const window = opened.state.window!;
   const answer = queryResponseEligibility(opened.state, window, reference(response), opened.catalog,
     { player: 'opponent' });
-  expect(answer).toMatchObject({ kind: 'undecidable', code: 'deck-presence-unknown' });
-  expect(answer.missingFacts).toContainEqual(expect.objectContaining({ code: 'deck-presence-unknown' }));
-
-  const active = confirm(opened, activationDraft(opened, source, 'opponent'));
-  expect(active.nodes.at(-1)?.historical.judgment).toMatchObject({ status: '情報不足',
-    finding: { code: 'deck-presence-unknown' } });
-  expect(replayAction(opened, active)).toEqual(active.state);
+  expect(answer).toMatchObject({ kind: 'cannot', code: 'activation-condition-unmet' });
+  const denied = commitMoveDraft(opened, activationDraft(opened, source, 'opponent'));
+  expect(denied).toMatchObject({ kind: 'refusal',
+    diagnostic: { code: 'activation-condition-unmet' } });
 });
 
 it('[P26] resolves against the target’s current location while preserving the legal activation', () => {

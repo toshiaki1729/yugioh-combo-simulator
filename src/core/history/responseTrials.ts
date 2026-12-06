@@ -8,11 +8,8 @@ import { CURRENT_EVALUATOR_VERSION, type ClauseOutcome, type ExecutableNode } fr
 import { buildResponseClauses, type ResponseTrialChoices } from './responseClauses';
 import { failResponse, responseMessages } from './responseMessages';
 import { couldBeReservedHandCard, listHandDiscardPayments } from './responseSelection';
-import { checkPaymentRestrictions, listPaymentIdentityBoards } from './responseKnowledge';
 import { applyNode } from './applyNode';
 import { getExpectedUsageTransitions } from './usageRules';
-import { matchesLocation } from '../state/locations';
-import type { LocatedCard } from '../state/cards';
 
 type ClauseOptions = Map<string, Map<string, string>>;
 type OptionDeclaration = { clauseKey: string; choiceKey: string; optionKeys: readonly string[] };
@@ -47,10 +44,6 @@ function advanceResponseOperations(state: GameState, operations: readonly Record
     const payment = getHandDiscard(operation);
     if (payment && couldBeReservedHandCard(next, payment, link.actor)) {
       return failResponse('activation-cost-unverified', payment.instanceId);
-    }
-    if (payment) {
-      const restricted = checkPaymentRestrictions(next, link.actor, payment, catalog);
-      if (restricted) return restricted;
     }
     if (operation === lastPaymentToCheck) break;
     const issue = applyOperation(next, operation, catalog, link,
@@ -119,44 +112,9 @@ export function* prepareResponses(state: GameState, link: ChainLink, rows: reado
   }
 }
 
-function* prepareFixedPayment(boards: GameState[], link: ChainLink, rows: readonly EffectClause[],
-  catalog: Catalog, clauseKey: string, card: LocatedCard) {
-  const tried = new Set<string>();
-  for (const board of boards) {
-    for (const { prepared } of prepareResponses(board, link, rows, catalog)) {
-      if (!prepared.ok) continue;
-      const row = prepared.clauses.find(clause => clause.clauseKey === clauseKey);
-      const paid = row?.operations.some(op => op.kind === 'move'
-        && op.card.instanceId === card.instanceId
-        && matchesLocation(op.card.location, card.location));
-      if (!paid) continue;
-      const key = JSON.stringify(prepared.clauses);
-      if (tried.has(key)) continue;
-      tried.add(key);
-      yield { clauses: prepared.clauses, boards };
-    }
-  }
-}
-
-/** 選ぶ側が指定できる支払いを固定し、どのカード名でも照合する同じ発動記録を作る。 */
-export function* preparePaymentTrials(state: GameState, link: ChainLink,
-  rows: readonly EffectClause[], catalog: Catalog) {
-  for (const entry of rows) {
-    if (!entry.isMandatory) continue;
-    const payments = listHandDiscardPayments(state, entry, catalog, link);
-    if (!payments?.ok) continue;
-    for (const card of payments.cards) {
-      const boards = [...listPaymentIdentityBoards(state, link.actor, [card])];
-      if (boards.length < 2) continue;
-      yield* prepareFixedPayment(boards, link, rows, catalog, entry.key, card);
-    }
-  }
-}
-
-/** 同じ発動記録を、選ぶ側から見て成り立つ盤面と記録した盤面で照合する。 */
+/** ?????????????????????? */
 export function tryResponse(state: GameState, window: ResponseWindow, link: ChainLink,
-  definition: EffectDefinition, catalog: Catalog, clauses: ClauseOutcome[],
-  knowledge: readonly GameState[]) {
+  definition: EffectDefinition, catalog: Catalog, clauses: ClauseOutcome[]) {
   const id = link.committedAt;
   const opens = { kind: 'link', id: `window:${id.slice('node:'.length)}`,
     chainId: link.chainId, linkId: link.id } as const;
@@ -172,13 +130,8 @@ export function tryResponse(state: GameState, window: ResponseWindow, link: Chai
   node.usageTransitions = transitions.flatMap(row => row ?? []);
   const operations = clauses.flatMap(row => row.operations);
   const lastPayment = operations.filter(getHandDiscard).at(-1);
-  for (const board of knowledge) {
-    const issue = checkBoard(board);
-    if (issue) return issue;
-  }
   const recorded = checkBoard(state);
-  if (recorded) return knowledge.length
-    ? failResponse('recorded-activation-unverified', link.source.instanceId) : recorded;
+  if (recorded) return recorded;
   return { ok: true, clauses } as const;
 
   function checkBoard(board: GameState): OperationFailure | undefined {

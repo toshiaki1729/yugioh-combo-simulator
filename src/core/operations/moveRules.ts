@@ -6,11 +6,12 @@ import { isField } from '../state/locations';
 import { findPendingDisposal } from './negatedCardActivation';
 import { findEffectDefinition } from './effectPlacement';
 import { failOperation } from './operationMessages';
-import type { RecordedOperation } from './operations';
+import { getLocatedOperands, type RecordedOperation } from './operations';
 import type { ChainLink } from '../history/chain';
 import type { Player } from '../identifiers';
 import { CURRENT_EVALUATOR_VERSION, isEvaluatorAtLeast } from '../history/history';
 import { listCopyAlternatives } from '../state/copyAlternatives';
+import { checkRecordedReferences } from '../state/recordedSelection';
 
 const handChoiceRuleVersion = 4;
 
@@ -39,11 +40,18 @@ function permitsMove(reason: MoveReason, from: Location, to: Location, cause?: M
   }
 }
 
-/** 手札コストや素材の条件が不明でも、使用しないと決めた個体は選べない。 */
+/** 操作が参照する結果の所在と、使用しないと決めた個体の保護を確かめる。 */
 export function checkReservedCost(state: GameState, operation: RecordedOperation,
   link?: ChainLink, evaluator = CURRENT_EVALUATOR_VERSION,
   actor = link?.actor ?? state.turnPlayer) {
   const usesActorView = isEvaluatorAtLeast(evaluator, '7');
+  if (usesActorView && operation.kind !== 'reveal') {
+    const refs = getLocatedOperands(operation).map(card => card.instanceId);
+    if ('host' in operation) refs.push(operation.host.instanceId);
+    if (operation.kind === 'negateInstance') refs.push(operation.occurrence.instanceId);
+    const unresolved = checkRecordedReferences(state, refs);
+    if (unresolved) return unresolved;
+  }
   if (operation.kind === 'summon') {
     for (const [index, { card }] of operation.materials.entries()) {
       const issue = checkReservedInstance(state, card.instanceId, ['materials', index, 'card'],
@@ -143,7 +151,7 @@ export function checkMoveRules(
   card: LocatedCard & Pick<CardInstance, 'identity'>, to: Location, reason: MoveReason,
   catalog: Catalog,
   cause?: MoveCause, replacedBy?: Replacement, state?: GameState,
-  _evaluator = CURRENT_EVALUATOR_VERSION,
+  evaluator = CURRENT_EVALUATOR_VERSION,
 ) {
   const from = card.location;
   if (replacedBy) return checkDiscardReplacement(card, to, reason, catalog, replacedBy);
@@ -178,7 +186,7 @@ export function checkMoveRules(
     if (isExtra === undefined) return failOperation('extra-deck-type-unknown', card.instanceId);
   }
   if (!isField(from)) return failOperation('extra-deck-destination-invalid', card.instanceId);
-  if (state && findPendingDisposal(state, card)) {
+  if (state && findPendingDisposal(state, card, evaluator)) {
     if (to.zone === 'extra') {
       return failOperation('extra-deck-destination-invalid', card.instanceId);
     }

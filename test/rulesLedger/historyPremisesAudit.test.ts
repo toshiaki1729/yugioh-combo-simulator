@@ -179,15 +179,18 @@ it('refines an anonymous card while rejecting missing, unsourced or incompatible
 
 it('preserves earlier list attributes when a compatible premise adds a value [V83.applyPremises.assumeAttributes.wrapper.S2f4be9596a577574]', () => {
   const base = scene();
-  const [source, subject] = base.opening.hand.map(row => row.card.instanceId);
+  const [source, handCard] = base.opening.hand.map(row => row.card.instanceId);
+  const link = base.opening.remaining.extra.find(card =>
+    card.identity.kind === 'known' && card.identity.konamiId === 90101)!;
   const field = prepareCard(base, source, fieldMonster(0));
-  const prepared = prepareCard(field, subject, { zone: 'graveyard', player: 'self' });
   const [precedent] = evidenceCatalog.evidence;
   for (const [key, original, added] of [
     ['monsterTypes', 'effect', 'tuner'],
     ['archetypes', 'test-first', 'test-second'],
     ['linkArrows', 'left', 'right'],
   ] as const) {
+    const subject = key === 'linkArrows' ? link.instanceId : handCard;
+    const prepared = prepareCard(field, subject, { zone: 'graveyard', player: 'self' });
     const effect = definition([], { conditions: [{ kind: 'present', minimum: 1,
       selector: { side: 'actor', zones: ['graveyard'], attributes: { [key]: [original, added] } } },
     ] });
@@ -209,7 +212,8 @@ it('preserves earlier list attributes when a compatible premise adds a value [V8
       const before = structuredClone(state);
       const node = { ...directActivation(state, source, effect), premises: [premise] };
       const judgment = known ? { status: '合法', finding: { code: 'binding-complete' } }
-        : { status: '情報不足', finding: { code: 'selector-fact-unknown', factKey: key } };
+        : { status: '情報不足', finding: { code: 'unnamed-cards',
+          detail: subject } };
       for (const intent of ['commit', 'replay'] as const) {
         const result = applyNode(state, node, catalog, intent);
         expect(result).toMatchObject({ ok: true, judgment });

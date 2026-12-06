@@ -11,6 +11,7 @@ import { isField, matchesLocation } from '../state/locations';
 import { failNode } from './historyMessages';
 import { findEffectDefinition } from '../operations/effectPlacement';
 import { getActivationSource, getRespondedLink } from './responseBinding';
+import { CURRENT_EVALUATOR_VERSION } from './history';
 import { responseMessages } from './responseMessages';
 
 const materialGrant: Selector = { zones: ['material'], side: 'either', relation: 'itsMaterial' };
@@ -63,7 +64,8 @@ export function bindPermissionSource(state: GameState, link?: ChainLink, committ
 }
 
 /** 相手ターンの手札発動を許す永続効果の版・登場・適用先を照合する。 */
-export function checkHandActivationPermission(state: GameState, link: ChainLink, catalog: Catalog) {
+export function checkHandActivationPermission(state: GameState, link: ChainLink, catalog: Catalog,
+  evaluator = CURRENT_EVALUATOR_VERSION) {
   const permission = link.handActivationPermission;
   const path = ['lifecycle', 'link', permission ? 'handActivationPermission' : 'source'];
   const invalid = () => failNode('effect-timing-invalid', link.committedAt, path);
@@ -87,7 +89,8 @@ export function checkHandActivationPermission(state: GameState, link: ChainLink,
   }
   const spell = state.cards.find(card => card.instanceId === link.source.instanceId);
   if (!spell) return invalid();
-  const issue = checkSelector(state, rule.selector, spell, catalog, link.actor, source);
+  const issue = checkSelector(state, rule.selector, spell, catalog, link.actor, source, undefined,
+    undefined, undefined, evaluator);
   if (issue?.status === '情報不足') {
     return { ...issue, diagnostic: { ...issue.diagnostic, nodeId: link.committedAt, path } };
   }
@@ -96,7 +99,7 @@ export function checkHandActivationPermission(state: GameState, link: ChainLink,
 
 /** 付与元はコストを払う前に照合する。解決時には確定済みのリンクを使う。 */
 export function checkGrantSource(state: GameState, link: ChainLink, catalog: Catalog,
-  definition?: EffectDefinition) {
+  definition?: EffectDefinition, evaluator = CURRENT_EVALUATOR_VERSION) {
   const path = ['lifecycle', 'link', 'grantSource'];
   const grant = link.grantSource;
   const card = state.cards.find(entry => entry.instanceId === grant?.instanceId);
@@ -107,17 +110,17 @@ export function checkGrantSource(state: GameState, link: ChainLink, catalog: Cat
   const selector = definition.grantSource ?? materialGrant;
   const triggerSource = getActivationSource(state, getRespondedLink(state, link)) ?? null;
   const issue = checkSelector(state, selector, card, catalog, link.actor, link.source, undefined,
-    triggerSource);
+    triggerSource, undefined, evaluator);
   if (issue) return { ...issue, diagnostic: { ...issue.diagnostic, nodeId: link.committedAt,
     path: [...path, ...issue.diagnostic.path] } };
 }
 
 /** 発動元・付与元・誘発した個体を、参照した時点の盤面で照合する。 */
 export function checkSource(state: GameState, source: LocatedCard, nodeId: NodeId,
-  path: Diagnostic['path'], viewers: readonly Player[], actor?: Player) {
+  path: Diagnostic['path'], viewers: readonly Player[], actor?: Player, evaluator = '6') {
   const { instanceId, location } = source;
   const failure = location.zone === 'side' ? failOperation('side-deck-in-duel', instanceId)
-    : selectLocatedInstance(state, source, viewers);
+    : selectLocatedInstance(state, source, viewers, evaluator);
   if (failure) return { ...failure, diagnostic: { ...failure.diagnostic, nodeId, path } };
   const card = state.cards.find(entry => entry.instanceId === instanceId);
   let controller = card?.owner;

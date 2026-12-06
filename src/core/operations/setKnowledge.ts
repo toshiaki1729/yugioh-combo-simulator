@@ -25,7 +25,7 @@ export function observeOrdinarySet(state: GameState,
     if (zone !== undefined) return zone === to.zone;
     return readCardProperties(identity, catalog).isMonster !== true;
   }).map(row => row.instanceId);
-  if (!observeInstances(state, card, candidates, ['self', 'opponent'])) {
+  if (!observeInstances(state, card, candidates, ['self', 'opponent'], evaluator)) {
     return failOperation('observation-invalid', card.instanceId);
   }
 }

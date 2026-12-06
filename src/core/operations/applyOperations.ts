@@ -1,6 +1,6 @@
 import type { Catalog } from '../catalog/definitions';
 import type { NodeId, Player } from '../identifiers';
-import { applyLinkNegation, checkDisposalOperation, findPendingDisposal }
+import { applyInstanceNegation, applyLinkNegation, checkDisposalOperation }
   from './negatedCardActivation';
 import { CURRENT_EVALUATOR_VERSION, type ClauseOutcome, type LifecyclePoint }
   from '../history/history';
@@ -13,7 +13,8 @@ import type { ChainLink } from '../history/chain';
 import type { Diagnostic, Judgment } from '../judgment/judgment';
 import { nameDiagnosticCard } from '../judgment/nameDiagnosticCard';
 import type { GameState } from '../state/gameState';
-import { isField, matchesOccurrence } from '../state/locations';
+import { matchesOccurrence } from '../state/locations';
+import { resolveOperationCard } from '../state/recordedSelection';
 import { checkOpeningReservations, checkReservedCost } from './moveRules';
 import { applyReveal } from './deckObservations';
 import { applyShuffle } from './applyShuffle';
@@ -54,31 +55,27 @@ function applyAttach(state: GameState, operation: Operation<'attach'>, catalog: 
 
 function applyDetach(state: GameState, operation: Operation<'detach'>, catalog: Catalog,
   actor: Player, evaluator: string) {
-  const { host, material, to } = operation;
-  const location = state.cards.find(entry => entry.instanceId === material)?.location;
-  if (location?.zone !== 'material' || !matchesOccurrence(location.host, host)) {
-    return failOperation('material-not-attached', material, ['host']);
+  const { material, to } = operation;
+  const resolved = resolveOperationCard(state, material, evaluator, ['material']);
+  if (!resolved.ok) return resolved;
+  const parent = resolveOperationCard(state, operation.host.instanceId, evaluator, ['host']);
+  if (!parent.ok) return parent;
+  const card = resolved.card;
+  const location = card?.location;
+  const host = { ...operation.host,
+    instanceId: parent.card?.instanceId ?? operation.host.instanceId };
+  const invalid = () => failOperation('material-not-attached', material, ['host']);
+  if (!card || location?.zone !== 'material') return invalid();
+  const attached = resolveOperationCard(state, location.host.instanceId, evaluator, ['host']);
+  if (!attached.ok) return attached;
+  const recorded = { ...location.host, instanceId: attached.card?.instanceId
+    ?? location.host.instanceId };
+  if (!matchesOccurrence(recorded, host)) {
+    return invalid();
   }
-  const failure = checkMaterialHost(state, material, host, catalog, evaluator);
-  if (failure) return failure;
-  const card = { instanceId: material, location };
+  const checked = checkMaterialHost(state, card.instanceId, host, catalog, evaluator);
+  if (!checked.ok) return checked;
   return relocateCard(state, card, to, 'material', catalog, { actor, evaluator });
-}
-
-function applyInstanceNegation(state: GameState, operation: Operation<'negateInstance'>,
-  _evaluator: string) {
-  const { kind, ...negation } = operation;
-  const { occurrence, duration } = negation;
-  const location = state.cards.find(card => card.instanceId === occurrence.instanceId)?.location;
-  if (!location || !isField(location) || location.face !== 'up'
-    || location.occurrenceId !== occurrence.occurrenceId) {
-    return failOperation('negation-source-missing', occurrence.instanceId, ['occurrence']);
-  }
-  if (findPendingDisposal(state, { instanceId: occurrence.instanceId, location })) {
-    return failOperation('negated-card-disposal', occurrence.instanceId, ['occurrence']);
-  }
-  const period = duration === 'endOfTurn' ? { turn: state.turn } : {};
-  state.negatedEffects = [...state.negatedEffects, { ...negation, ...period }];
 }
 
 function applyPayment(state: GameState, operation: Operation<'payLifePoints'>, _evaluator: string) {
@@ -114,8 +111,11 @@ function reduceOperation(state: GameState, operation: RecordedOperation, catalog
   if (disposal) return disposal;
   switch (operation.kind) {
     case 'shuffle': return applyShuffle(state, operation, evaluator);
-    case 'draw': return applyDraw(state, operation, catalog, actor, evaluator);
-    case 'banishTop': return applyBanishTop(state, operation, catalog, actor, evaluator);
+    case 'draw': return applyDraw(state, operation, catalog, actor, evaluator, context?.nodeId,
+      context?.path);
+    case 'banishTop':
+      return applyBanishTop(state, operation, catalog, actor, evaluator, context?.nodeId,
+        context?.path);
     case 'move': return relocateCard(state, operation.card, operation.to, operation.reason, catalog,
       { ...operation, link, actor: actor ?? state.turnPlayer, evaluator,
         grantsSetTurnActivation: context?.grantsSetTurnActivation,
@@ -127,7 +127,7 @@ function reduceOperation(state: GameState, operation: RecordedOperation, catalog
       return applyAttach(state, operation, catalog, actor ?? state.turnPlayer, evaluator);
     case 'detach':
       return applyDetach(state, operation, catalog, actor ?? state.turnPlayer, evaluator);
-    case 'reveal': return applyReveal(state, operation, evaluator);
+    case 'reveal': return applyReveal(state, operation, evaluator, catalog);
     case 'negateEffect': return applyLinkNegation(state, operation.linkId, 'effectNegated',
       context?.nodeId, evaluator);
     case 'negateActivation': return applyLinkNegation(state, operation.linkId, 'activationNegated',
@@ -170,9 +170,9 @@ export function describeReplacement(operation: Operation<'move'>, nodeId: NodeId
 
 /** 一手の最後まで重ね先がない素材だけを報告する。 */
 export function checkRemainingMaterials(state: GameState, path: Diagnostic['path'],
-  nodeId: NodeId) {
+  nodeId: NodeId, evaluator: string) {
   const orphan = state.cards.find(card => card.location.zone === 'material'
-    && !hasMaterialHost(state, card.location.host));
+    && !hasMaterialHost(state, card.location.host, evaluator));
   if (orphan) {
     const failure = failOperation('material-host-left', orphan.instanceId, path);
     return { ...failure, diagnostic: { ...failure.diagnostic, nodeId } };
@@ -240,7 +240,7 @@ export function applyOperations(
   const missing = checkFieldEntries(draft, state.cards, context.catalog, entries);
   if (missing) return refuse(missing, operationPath);
   judgment ??= judgeFieldEntries(entries, context.nodeId, context.catalog);
-  const orphan = checkRemainingMaterials(draft, operationPath, context.nodeId);
+  const orphan = checkRemainingMaterials(draft, operationPath, context.nodeId, entries.evaluator);
   if (orphan) return refuse(orphan);
   return { ok: true, value: draft, ...(judgment && { judgment }) };
 }

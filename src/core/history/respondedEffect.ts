@@ -166,7 +166,7 @@ function includesResolution(definition: EffectDefinition, pending: PendingLink, 
 
 /** 直前のリンクの発動時の記録と、そのリンクが参照した版だけを使う。 */
 export function evaluateRespondedEffect(state: GameState, catalog: Catalog,
-  condition: ResponseCondition) {
+  condition: ResponseCondition, evaluator: string) {
   const window = state.window;
   const pending = window?.kind === 'link' && state.chain?.links.at(-1);
   if (!pending) {
@@ -192,7 +192,7 @@ export function evaluateRespondedEffect(state: GameState, catalog: Catalog,
   }
   if (condition.kind === 'respondedFieldEffect') {
     matches = condition.domains.includes(link.effect.domain) && !cardActivation
-      && matchesResponseFieldSource(state, condition.source, link);
+      && matchesResponseFieldSource(state, condition.source, link, evaluator);
   } else {
     const definition = findEffectDefinition(catalog, link.effect);
     if (definition) matches = includesResolution(definition, pending, catalog, condition.actions);

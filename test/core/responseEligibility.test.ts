@@ -394,7 +394,7 @@ it('uses the same target test for existence and the actual choice, retaining und
   expect(applyNode(board, makeTarget(board.cards[2].instanceId), known))
     .toMatchObject({ ok: false, status: '条件を満たさない', diagnostic: { code: 'selector-mismatch' } });
   expect(applyNode(board, makeTarget(board.cards[0].instanceId), catalog))
-    .toMatchObject({ ok: true, judgment: { status: '情報不足', finding: { code: 'selector-fact-unknown' } } });
+    .toMatchObject({ ok: false, status: '情報不足', diagnostic: { code: 'selector-fact-unknown' } });
 });
 
 it.each([0, 1])('selects the proven hand target when copy %i is revealed to the opponent', index => {
@@ -409,13 +409,13 @@ it.each([0, 1])('selects the proven hand target when copy %i is revealed to the 
   const def = definition(99102, 'target', { clauses: [{ ...clauseBase, key: 'pick', action: { kind: 'choose' },
     choices: [{ kind: 'targets', key: 'which', minimum: 1, maximum: 1, selector }] }] });
   const { query, catalog } = setup(def);
-  expect(query(state).kind).toBe('undecidable');
+  expect(query(state).kind).toBe('can');
   const seen = valueOf(applyOperations(state, [{ kind: 'reveal', card: revealed,
     observedInstanceId: revealed.instanceId, toPlayer: 'opponent' }], { nodeId: 'node:observation', catalog }));
-  expect(query(seen)).toMatchObject({ kind: 'can', facts: { clauses: [{ choices: [{ cards: [revealed.instanceId] }] }] } });
+  expect(query(seen)).toMatchObject({ kind: 'can', facts: { clauses: [{ choices: [{ cards: [copies[0].instanceId] }] }] } });
   const pair = setup(definition(99102, 'target', { clauses: [{ ...clauseBase, key: 'pick', action: { kind: 'choose' },
     choices: [{ kind: 'targets', key: 'which', minimum: 2, maximum: 2, selector }] }] }));
-  expect(pair.query(seen).kind).toBe('undecidable');
+  expect(pair.query(seen).kind).toBe('can');
   const other = copies[1 - index];
   const both = valueOf(applyOperations(seen, [{ kind: 'reveal', card: other, observedInstanceId: other.instanceId,
     toPlayer: 'opponent' }], { nodeId: 'node:next-observation', catalog }));
@@ -443,7 +443,7 @@ it.each([9, 12])('checks each candidate before combining %i mixed targets on a 4
     return confirm(...args);
   });
   try {
-    expect(query(seen).kind).toBe('undecidable');
+    expect(query(seen).kind).toBe('can');
     expect(spy.mock.calls.length).toBeGreaterThan(0);
     expect(spy.mock.calls.length).toBeLessThanOrEqual(bound);
   } finally {

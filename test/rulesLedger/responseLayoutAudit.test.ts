@@ -100,14 +100,13 @@ it('[V85.Layout.Oracle] [V85.Layout.Cap] [V85.Layout.JointCondition] distinguish
   }
   for (const [assignments, retainedLayouts] of [[twoMixed, 2], [mixed, 0]] as const) {
     const state = project(assignments, retainedLayouts);
-    expect(verdict(state)).toMatchObject({ kind: 'undecidable',
-      missingFacts: [expect.objectContaining({ code: 'selector-fact-unknown' })] });
+    expect(verdict(state)).toMatchObject({ kind: 'can', missingFacts: [] });
     expect(applyNode(state, node, catalog)).toMatchObject({
-      ok: true, judgment: { status: '情報不足' },
+      ok: true, judgment: { status: '合法' },
     });
     const session = { ...initial, state };
     const draft = inspectAction(session, { kind: 'activation', source: source.instanceId });
-    expect(confirm(session, draft.draft).nodes.at(-1)?.historical.judgment.status).toBe('情報不足');
+    expect(confirm(session, draft.draft).nodes.at(-1)?.historical.judgment.status).toBe('合法');
   }
 });
 

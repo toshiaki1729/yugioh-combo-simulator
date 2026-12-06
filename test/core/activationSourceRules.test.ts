@@ -151,9 +151,8 @@ it('keeps a missing source face or zone undecidable and accepts a known hand wit
   const test = example({ ...spell, conditions: [{ kind: 'present', minimum: 1,
     selector: { ...selector, face: 'up' } }] }, opponentHand, { ...state, turnPlayer: 'opponent' });
   const clauses = [clause('place', 'activation', move(test.source, field, 'place', 'rule'))];
-  expect(test.commit(clauses)).toMatchObject({ ok: true, judgment: { status: '情報不足',
-    finding: { code: 'selector-fact-unknown', factKey: 'face' } } });
-  expect(test.query()).toMatchObject({ kind: 'undecidable', code: 'selector-fact-unknown' });
+  expect(test.commit(clauses)).toMatchObject({ ok: false, status: '条件を満たさない' });
+  expect(test.query()).toMatchObject({ kind: 'cannot', code: 'activation-condition-unmet' });
 });
 
 it('reports a missing placement face and separates a chosen placement from fixed requirements', () => {
@@ -266,7 +265,9 @@ function drawForHandActivation(copies: number) {
   const originals = summoned.cards.filter(card => card.location.zone === 'deck').map(card => card.instanceId);
   const draws = originals.map((_, i) => ({ kind: 'unknown', candidates: originals, resultId: `instance:drawn-${i}` } as const));
   const drawn = { instanceId: draws[0].resultId, location: hand };
-  const board = valueOf(applyOperations(summoned, [{ kind: 'draw', player: 'self', results: draws }], context));
+  const operation = { kind: 'draw', player: 'self', results: draws } as const;
+  const board = valueOf(applyOperations(summoned, [operation], context));
+  const legacyBoard = valueOf(applyOperations(summoned, [operation], { ...context, evaluator: '5' }));
   const transfer = { ...place, cause: 'effect', reason: 'addToHand', to: 'hand',
     selector: { zones: ['hand'], side: 'either' } } as const;
   const definition = { ...spell, clauses: [
@@ -283,11 +284,11 @@ function drawForHandActivation(copies: number) {
         clause('take', 'activation', move({ instanceId, location: opponentHand }, hand, 'addToHand', 'effect')),
         clause('place', 'activation', move(drawn, { ...field, controller: 'self', player: 'self' }, 'place', 'rule'))] }));
   }
-  return { board, catalog, drawn, draws, originals, recordTransfer };
+  return { board, legacyBoard, catalog, drawn, draws, originals, recordTransfer };
 }
 
 it('checks hand departures by physical card on commit and replay after an unknown draw', () => {
-  const { board, catalog, drawn, originals, recordTransfer } = drawForHandActivation(1);
+  const { board, legacyBoard, catalog, drawn, originals, recordTransfer } = drawForHandActivation(1);
   const otherCard = board.cards.find(card => card.location.zone === 'hand' && card.instanceId !== drawn.instanceId)!;
   for (const instanceId of [originals[0], drawn.instanceId, otherCard.instanceId]) {
     const record = recordTransfer(instanceId);
@@ -296,16 +297,21 @@ it('checks hand departures by physical card on commit and replay after an unknow
       if (instanceId === otherCard.instanceId) expect(result).toMatchObject({ ok: true, judgment: { status: '合法' } });
       else expect(result).toMatchObject({ ok: false, status: '条件を満たさない', diagnostic: { code: 'hand-activation-placement' } });
     }
-    expect(applyNode(board, { ...record, versions: { ...record.versions, evaluator: '5' } }, catalog, 'replay').ok).toBe(true);
+    expect(applyNode(legacyBoard, { ...record, versions: { ...record.versions, evaluator: '5' } }, catalog, 'replay').ok).toBe(true);
   }
 });
 
 it('keeps a possible hand departure undecidable when either unknown draw could be the moved copy', () => {
-  const { board, catalog, drawn, draws, originals, recordTransfer } = drawForHandActivation(2);
+  const { board, legacyBoard, catalog, drawn, draws, originals, recordTransfer } = drawForHandActivation(2);
   for (const moved of [originals[0], draws[1].resultId]) {
     const record = recordTransfer(moved);
     for (const intent of ['commit', 'replay'] as const) {
       const result = applyNode(board, record, catalog, intent);
+      if (moved === originals[0]) {
+        expect(result).toMatchObject({ ok: false, status: '情報不足',
+          diagnostic: { code: 'selector-fact-unknown', factKey: 'handActivationSource' } });
+        continue;
+      }
       if (!result.ok) throw Error(result.diagnostic.reason);
       const placed = result.value.cards.find(card => card.instanceId === drawn.instanceId)!;
       expect(placed.location).toMatchObject({ zone: 'spellTrap', face: 'up', player: 'self' });
@@ -313,12 +319,9 @@ it('keeps a possible hand departure undecidable when either unknown draw could b
         expect(applyOperations(result.value, [{ kind: 'reveal', card: placed, toPlayer: 'self',
           observedInstanceId }], context).ok).toBe(true);
       }
-      if (moved === originals[0]) {
-        expect(result.judgment).toMatchObject({ status: '情報不足', finding: { code: 'selector-fact-unknown',
-          factKey: 'handActivationSource', detail: drawn.instanceId, reason: expect.stringContaining('検証カード') } });
-      } else expect(result.judgment?.status).toBe('合法');
+      expect(result.judgment?.status).toBe('合法');
     }
-    const legacy = applyNode(board, { ...record, versions: { ...record.versions, evaluator: '5' } }, catalog, 'replay');
+    const legacy = applyNode(legacyBoard, { ...record, versions: { ...record.versions, evaluator: '5' } }, catalog, 'replay');
     expect(legacy).toMatchObject({ ok: true, judgment: { status: '合法' } });
   }
   const transfer = recordTransfer(originals[0]);

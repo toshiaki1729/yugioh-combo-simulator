@@ -11,9 +11,9 @@ import { confirmHiddenSelection, getHiddenOrigin }
   from '../state/confirmDeckSelection';
 import { listCopyAlternatives } from '../state/copyAlternatives';
 import { checkSelectedCard } from './selectedCard';
-import { findHiddenZone } from './evaluateConditions';
+import { countRecordedMatches } from '../state/recordedSelectorCount';
 import { getActivationSource, getRespondedLink } from './responseBinding';
-import type { OperationFailure } from '../operations/operationMessages';
+import { unnamedCardsDiagnostic, type OperationFailure } from '../operations/operationMessages';
 
 type Card = GameState['cards'][number];
 
@@ -38,7 +38,7 @@ function listResponseCandidates(state: GameState, selector: Selector, catalog: C
   link: ChainLink, requiresSource: boolean, discard?: Selector) {
   const trigger = getActivationSource(state, getRespondedLink(state, link)) ?? null;
   const selected: Card[] = [];
-  const possible: OperationFailure[] = [];
+  const possible: Card[] = [];
   const zones = discard ? ['hand'] as const : selector.zones;
   for (const card of listSelectionCards(state, catalog, link.actor, zones)) {
     if (requiresSource && card.instanceId !== link.source.instanceId) continue;
@@ -62,7 +62,7 @@ function listResponseCandidates(state: GameState, selector: Selector, catalog: C
       if (!proven.ok) issue = proven;
     }
     if (!issue) selected.push(card);
-    else if (issue.status === '情報不足') possible.push(issue);
+    else if (issue.status === '情報不足') possible.push(card);
   }
   return { selected, possible };
 }
@@ -86,8 +86,12 @@ export function listHandDiscardPayments(state: GameState, entry: EffectClause, c
     const targets = selectResponseCards(state, choice.selector, choice.minimum, catalog, link);
     if (!targets.ok) return targets;
   }
-  return candidates.possible[0] ?? failResponse('activation-cost-unverified', choice?.key
-    ?? entry.key);
+  if (candidates.possible.length) {
+    const ids = candidates.possible.map(card => card.instanceId);
+    const diagnostic = unnamedCardsDiagnostic(state, ids);
+    return { ok: false, status: '情報不足', diagnostic } as const;
+  }
+  return failResponse('activation-cost-unverified', choice?.key ?? entry.key);
 }
 
 /** 選ぶ側が所在を確かめられる個体から、指定枚数を同時に選ぶ。 */
@@ -104,8 +108,6 @@ export function* chooseResponseCards(state: GameState, selector: Selector, minim
   Generator<Card[], OperationFailure> {
   const { selected, possible } = listResponseCandidates(state, selector, catalog, link,
     requiresSource);
-  const hidden = !requiresSource && !selector.relation
-    && findHiddenZone(state, selector, link.actor);
   const count = requiresSource && selected.length ? Math.max(1, minimum) : minimum;
   if (selected.length >= count) {
     for (let size = count; size <= Math.min(selected.length, Math.max(count, maximum)); size++) {
@@ -113,8 +115,15 @@ export function* chooseResponseCards(state: GameState, selector: Selector, minim
     }
     return failResponse('activation-target-unknown');
   }
-  if (selected.length + possible.length >= count) return possible[0];
-  return failResponse(hidden ? 'activation-target-unknown' : 'activation-target-missing');
+  const bound = countRecordedMatches(state, catalog, selector, count, {
+    actor: link.actor, source: link.source, evaluator: CURRENT_EVALUATOR_VERSION,
+    triggerSource: getActivationSource(state, getRespondedLink(state, link)) ?? null,
+  });
+  if (bound.kind === 'short') return failResponse('activation-target-missing');
+  if (bound.kind === 'unknown' || possible.length) return { ok: false, status: '情報不足',
+    diagnostic: bound.kind === 'unknown' ? bound.diagnostic
+      : unnamedCardsDiagnostic(state, possible.map(card => card.instanceId)) };
+  return failResponse('activation-target-unknown');
 
   function* distinctTargets(start: number, chosen: Card[], size: number): Generator<Card[]> {
     if (chosen.length === size) {

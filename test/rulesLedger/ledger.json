@@ -826,7 +826,7 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=22685&request_locale=ja"
       ],
       "expected": "裏側守備表示モンスターを通常の効果で種族・属性指定して選べません。リリース・融合など、指定された例外は個別の条件に従います。",
-      "tests": []
+      "tests": [{"file":"test/rulesLedger/recordedConditions.test.ts","title":"[B05.HiddenTraits] checks a printed Level on a face-up monster and refuses it face down"}]
     },
     {
       "id": "B05.ReleaseSet",
@@ -4024,7 +4024,7 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23364&request_locale=ja"
       ],
       "expected": "ミュートリアスの産声の「除外されているモンスター」には、裏側表示で除外されているカードを選べません。",
-      "tests": []
+      "tests": [{"file":"test/rulesLedger/recordedConditions.test.ts","title":"[P06.BanishedMonster] excludes a face-down banished card from a two-monster requirement"}]
     },
     {
       "id": "P06.BanishedCard",
@@ -5110,7 +5110,7 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=21904&request_locale=ja"
       ],
       "expected": "レベル 4 以下かつ戦士族のモンスターが現在のデッキに 1 枚以上必要です。レベル 3 または 4 の戦士族で「合法」、一致するものがないと確定すれば「条件を満たさない」、該当し得る未記録枠だけが残れば「情報不足」です。",
-      "tests": []
+      "tests": [{"file":"test/rulesLedger/recordedConditions.test.ts","title":"[P21.DeckAttributes] [C86.9807.search-on-normal-summon.r1] [V83.evaluateConditions.evaluateDeck.object.S0c673333c28854b2] requires the level cap, kind and race on the same card"}]
     },
     {
       "id": "P21.DeckMinimum",
@@ -5127,7 +5127,7 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=14443&request_locale=ja"
       ],
       "expected": "発動に現在のデッキの指定名が 2 枚必要な条件は、2 枚で「合法」、1 枚で「条件を満たさない」、2 枚目の有無を発動者が確かめられないときだけ「情報不足」です。",
-      "tests": []
+      "tests": [{"file":"test/rulesLedger/recordedConditions.test.ts","title":"[P21.DeckMinimum] [V83.evaluateConditions.evaluateDeck.object.Sce30986b7f0d8f39] counts two distinct copies in a known or partially registered deck"}]
     },
     {
       "id": "P21.DeckAlternative",
@@ -31332,6 +31332,7 @@
         "docs/technical.md"
       ],
       "tests": [
+        {"file": "test/rulesLedger/recordedConditions.test.ts", "title": "[P21.DeckAttributes] [C86.9807.search-on-normal-summon.r1] [V83.evaluateConditions.evaluateDeck.object.S0c673333c28854b2] requires the level cap, kind and race on the same card"},
         {
           "file": "test/rulesLedger/historyConditionsAudit.test.ts",
           "title": "checks exact deck presence and separates missing facts from unsupported selector shapes [V83.evaluateConditions.evaluateDeck.object.S0c673333c28854b2] [V83.evaluateConditions.evaluateDeck.object.Sce30986b7f0d8f39] [V83.evaluateConditions.evaluateDeck.expression.S4922bfc47030a152] [V83.evaluateConditions.evaluateDeck.object.Sd090ecf60d5cd501] [V83.evaluateConditions.evaluateDeck.object.S15c7cef084b49a13] [V83.evaluateConditions.evaluateConditions.combine.S8991b3c69d70ca46] [V83.activationConditions.checkActivationConditions.object.3] [V83.activationConditions.judgeActivationConditions.expression.S18fab83eac9ef08d]"
@@ -31351,6 +31352,7 @@
         "test/rulesLedger/verdictKinds.md"
       ],
       "tests": [
+        {"file": "test/rulesLedger/recordedConditions.test.ts", "title": "[P21.DeckMinimum] [V83.evaluateConditions.evaluateDeck.object.Sce30986b7f0d8f39] counts two distinct copies in a known or partially registered deck"},
         {
           "file": "test/rulesLedger/historyConditionsAudit.test.ts",
           "title": "checks exact deck presence and separates missing facts from unsupported selector shapes [V83.evaluateConditions.evaluateDeck.object.S0c673333c28854b2] [V83.evaluateConditions.evaluateDeck.object.Sce30986b7f0d8f39] [V83.evaluateConditions.evaluateDeck.expression.S4922bfc47030a152] [V83.evaluateConditions.evaluateDeck.object.Sd090ecf60d5cd501] [V83.evaluateConditions.evaluateDeck.object.S15c7cef084b49a13] [V83.evaluateConditions.evaluateConditions.combine.S8991b3c69d70ca46] [V83.activationConditions.checkActivationConditions.object.3] [V83.activationConditions.judgeActivationConditions.expression.S18fab83eac9ef08d]"
@@ -110733,6 +110735,7 @@
       ],
       "expected": "相手から見て手札にあると分からない個体を必要とする照会は hand-selection-unknown を返します。公開された同名個体で照会と確定が成立し、もう一方の非公開個体を選ぶ確定は「情報不足」です。個体の公開による対象照合を検証します。",
       "tests": [
+        {"file": "test/rulesLedger/recordedConditions.test.ts", "title": "[V85.Query.HiddenTarget] shares a card between predicates and names both uncertain selections (C12)"},
         {
           "file": "test/rulesLedger/responseTrialAudit.test.ts",
           "title": "[V85.Query.HiddenTarget] requires a target the responder can distinguish and commits it after a reveal"
@@ -116358,7 +116361,7 @@
       "scope": "in",
       "locations": ["data/catalog/constellar.json#9807/search-on-normal-summon@1/definition","src/catalog/loadAuthoredCatalog.ts#loadAuthoredCatalog","src/core/operations/effectPlacement.ts#findEffectDefinition","src/core/history/bindClauses.ts#checkTiming","src/core/history/usageRules.ts#applyUsageRules","src/moves/effectCandidates.ts#listDraftEffects","src/core/archive/rejudgeBranch.ts#rejudgeBranch"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9807","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=9807&request_locale=ja"],
-      "tests": [],
+      "tests": [{"file":"test/rulesLedger/recordedConditions.test.ts","title":"[P21.DeckAttributes] [C86.9807.search-on-normal-summon.r1] [V83.evaluateConditions.evaluateDeck.object.S0c673333c28854b2] requires the level cap, kind and race on the same card"},{"file":"test/rulesLedger/recordedConditions.test.ts","title":"[C86.9807.search-on-normal-summon.r1] [C86.9807.search-on-normal-summon.r1.condition:2] [C86.9807.search-on-normal-summon.r1.activation] checks Sheratan’s recorded search pool"}],
       "expected": "自身が通常召喚に成功した時の任意誘発。チェーンの途中で召喚した後に別の処理が続けば機会を逃す。特殊召喚では誘発しない。 自分のデッキに加えられる『セイクリッド』モンスターが１体以上必要（固有の補足）。 対象を取らず解決で１体を手札に加える。確認し、デッキをシャッフルする。",
       "definitionItem": {"konamiId":9807,"effectKey":"search-on-normal-summon","revision":"1","section":"effect","item":"definition"},
       "closingOwner": "T102",
@@ -116382,7 +116385,7 @@
       "scope": "in",
       "locations": ["data/catalog/constellar.json#9807/search-on-normal-summon@1/activation","src/core/history/activationConditions.ts#judgeActivationConditions","src/moves/effectCandidates.ts#listDraftEffects","src/moves/moveDraft.ts#commitMoveDraft","src/core/history/responseBoard.ts#listLegalResponses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9807","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=9807&request_locale=ja"],
-      "tests": [],
+      "tests": [{"file":"test/rulesLedger/recordedConditions.test.ts","title":"[C86.9807.search-on-normal-summon.r1] [C86.9807.search-on-normal-summon.r1.condition:2] [C86.9807.search-on-normal-summon.r1.activation] checks Sheratan’s recorded search pool"}],
       "expected": "自分のデッキに加えられる『セイクリッド』モンスターが１体以上必要（固有の補足）。 自身が通常召喚に成功した時の任意誘発。チェーンの途中で召喚した後に別の処理が続けば機会を逃す。特殊召喚では誘発しない。",
       "definitionItem": {"konamiId":9807,"effectKey":"search-on-normal-summon","revision":"1","section":"ruling","item":"activation"},
       "closingOwner": "T91",
@@ -116422,7 +116425,7 @@
       "scope": "in",
       "locations": ["data/catalog/constellar.json#9807/search-on-normal-summon@1/condition:2","src/core/history/evaluateConditions.ts#evaluateConditions","src/moves/effectCandidates.ts#listDraftEffects","src/core/history/responseBoard.ts#listLegalResponses","src/moves/triggerDraft.ts#orderWindowTriggers","src/core/history/activationConditions.ts#judgeActivationConditions"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9807","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=9807&request_locale=ja"],
-      "tests": [],
+      "tests": [{"file":"test/rulesLedger/recordedConditions.test.ts","title":"[C86.9807.search-on-normal-summon.r1] [C86.9807.search-on-normal-summon.r1.condition:2] [C86.9807.search-on-normal-summon.r1.activation] checks Sheratan’s recorded search pool"}],
       "expected": "デッキに適格な「セイクリッド」モンスターが１体以上ある場合にだけ発動できます。",
       "definitionItem": {"konamiId":9807,"effectKey":"search-on-normal-summon","revision":"1","section":"condition","item":"condition:2"},
       "closingOwner": "T102",
@@ -121088,7 +121091,8 @@
     {"id":"V83.setKnowledge.observeOrdinarySet.readCardProperties.S31259d051606b68d","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/setKnowledge.ts#observeOrdinarySet (22)"],"sources":[],"tests":[],"role":"decider"},
     {"id":"V83.setKnowledge.observeOrdinarySet.wrapper.Sa683e1f37cda8691","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/operations/setKnowledge.ts#observeOrdinarySet (12)"],"sources":[],"tests":[],"role":"origin"},
     {"id":"V83.usageRules.applyUsageRules.checkCopyUsage.S169c6a7be6dcf5e3","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/usageRules.ts#applyUsageRules (217)"],"sources":[],"tests":[],"role":"decider"},
-    {"id":"V83.usageRules.failure.decider.S8fc847f4d845c76d","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/usageRules.ts#failure (217)"],"sources":[],"tests":[],"role":"decider"},
+    {"id":"V83.usageRules.failure.decider.S8fc847f4d845c76d","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/usageRules.ts#failure (217)"],"sources":[],"tests":[],"role":"decider"}
+,
     {
       "id": "V83.decodeEvidence.module.object.S16c8d5004daab45f",
       "kind": "verdict",
@@ -122769,7 +122773,8 @@
         "B05.HiddenTraits"
       ],
       "owner": "T89",
-      "status": "open",
+      "status": "closed",
+      "closingTest": {"file": "test/rulesLedger/recordedConditions.test.ts", "title": "[B05.HiddenTraits] checks a printed Level on a face-up monster and refuses it face down"},
       "reproduction": "裏側守備のレベル 4 モンスターを、相手のレベル 4 またはその種族・属性を指定する通常の効果で選びます。checkSelector は印刷時の属性を使用し、表側という明示条件がない場合に視点を照合しません。相手を actor としてレベル 4 の指定を渡すと成功します。",
       "expected": "一般の効果は裏側の印刷属性を対象選択や適用の根拠にできません。自分の裏側素材を認める個別の規定には、その範囲の照合だけを許可します。",
       "sources": [
@@ -124523,7 +124528,8 @@
         "V83.evaluateConditions.evaluateDeck.object.S0c673333c28854b2"
       ],
       "owner": "T89",
-      "status": "open",
+      "status": "closed",
+      "closingTest": {"file": "test/rulesLedger/recordedConditions.test.ts", "title": "[P21.DeckAttributes] [C86.9807.search-on-normal-summon.r1] [V83.evaluateConditions.evaluateDeck.object.S0c673333c28854b2] requires the level cap, kind and race on the same card"},
       "reproduction": "90001 の任意サーチを findInDeck で定義し、発動条件と解決節を同じ deck・actor のレベル上限 4、戦士族、monster のセレクターに結びます。デッキの残りは 1 枚。①レベル 3 または 4 の戦士族を別々に、②レベル 5 の戦士族、③レベル 4 の別種族、④一致の可能性だけがある「その他」、⑤魔法のみと分かる「その他」。runActivation の両経路で ①と既知不一致を試すと activation-not-evaluated です。evaluateDeck は名前 1 個以外の属性述語を入口で未対応とします。",
       "expected": "①「合法」、②③⑤「条件を満たさない」、④「情報不足」です。最大レベルと種族は同じ個体が満たす必要があります。参照のあるカードが未確認ならその要件を示します。",
       "sources": [
@@ -124538,7 +124544,8 @@
         "V83.evaluateConditions.evaluateDeck.object.Sce30986b7f0d8f39"
       ],
       "owner": "T89",
-      "status": "open",
+      "status": "closed",
+      "closingTest": {"file": "test/rulesLedger/recordedConditions.test.ts", "title": "[P21.DeckMinimum] [V83.evaluateConditions.evaluateDeck.object.Sce30986b7f0d8f39] counts two distinct copies in a known or partially registered deck"},
       "reproduction": "findInDeck の選択を同じ名前の別個体 2 枚にし、conditions を present、minimum: 2、selector: namedDeckCard とします。全登録でデッキに対象名 1 枚または 2 枚だけ残し、下書きと applyNode で発動する両方とも activation-zone-unknown（「情報不足」）です。部分登録では既知 1 枚と適合し得る「その他」1 枚を対照にします。",
       "expected": "確実に 2 枚で「合法」、不足が確実なら「条件を満たさない」、2 枚目が不明なら「情報不足」です。名前一つでも複数個体の要件を判定します。",
       "sources": [
@@ -125216,7 +125223,8 @@
         "P06.BanishedMonster"
       ],
       "owner": "T89",
-      "status": "open",
+      "status": "closed",
+      "closingTest": {"file": "test/rulesLedger/recordedConditions.test.ts", "title": "[P06.BanishedMonster] excludes a face-down banished card from a two-monster requirement"},
       "reproduction": "適格なミュートリアモンスター 2 体だけを使う産声を用意し、候補 1 体を自分の除外領域で表側・裏側に切り替えます。表示を条件に入れず「モンスター」の属性だけを要求した場合、下書きと applyNode の checkSelector は裏側でも実際の known CID を照合し、モンスターの素材として選べます。対照の表側は素材として選べます。",
       "expected": "ミュートリアスの産声の「除外されているモンスター」には、裏側表示で除外されているカードを選べません。",
       "sources": [
@@ -133618,7 +133626,8 @@
       "id": "F-C86.9807.search-on-normal-summon.r1.DeckPool",
       "owner": "T89",
       "rowIds": ["C86.9807.search-on-normal-summon.r1","C86.9807.search-on-normal-summon.r1.condition:2","C86.9807.search-on-normal-summon.r1.activation"],
-      "status": "open",
+      "status": "closed",
+      "closingTest": {"file": "test/rulesLedger/recordedConditions.test.ts", "title": "[C86.9807.search-on-normal-summon.r1] [C86.9807.search-on-normal-summon.r1.condition:2] [C86.9807.search-on-normal-summon.r1.activation] checks Sheratan’s recorded search pool"},
       "reproduction": "自分メインフェイズ１でシェラタンを通常召喚した直後に、本人で①を発動します。完全登録の自分の残りデッキ１枚が別個体のシェラタンの対照と、「十二獣ラム」の試行で、同じ誘発を指定します。発動ノードにはコストや対象はありません。",
       "expected": "対照には適格なデッキの個体があり、発動できます。ラムしかない試行の発動は「条件を満たさない」です。",
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9807","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=9807&request_locale=ja"],

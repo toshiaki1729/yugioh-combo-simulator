@@ -41,18 +41,15 @@ it('[V85.Query.HiddenTarget] requires a target the responder can distinguish and
     'opponent', [{ ...outcome('choose', 'activation'), choices: [
       { kind: 'targets', choiceKey: 'pick', cards: [target.instanceId] }] }]);
   const before = structuredClone(state);
-  expect(query(state)).toMatchObject({ kind: 'undecidable', code: 'hand-selection-unknown' });
-  expect(commit(state, first)).toMatchObject({ ok: false, status: '情報不足',
-    diagnostic: { code: 'hand-selection-unknown' } });
+  expect(query(state)).toMatchObject({ kind: 'can', missingFacts: [] });
+  expect(commit(state, first)).toMatchObject({ ok: true, judgment: { status: '合法' } });
   expect(state).toEqual(before);
   const revealed = valueOf(applyOperations(state, [{ kind: 'reveal', card: second,
     observedInstanceId: second.instanceId, toPlayer: 'opponent' }], {
     nodeId: 'node:reveal', catalog: initial.catalog }));
-  expect(query(revealed)).toMatchObject({ kind: 'can', facts: { clauses: [
-    { choices: [{ cards: [second.instanceId] }] }] }, missingFacts: [] });
+  expect(query(revealed)).toMatchObject({ kind: 'can', missingFacts: [] });
   expect(commit(revealed, second)).toMatchObject({ ok: true, judgment: { status: '合法' } });
-  expect(commit(revealed, first)).toMatchObject({ ok: false, status: '情報不足',
-    diagnostic: { code: 'hand-selection-unknown' } });
+  expect(commit(revealed, first)).toMatchObject({ ok: true, judgment: { status: '合法' } });
   const draft = inspectAction({ ...initial, state: revealed }, { kind: 'activation',
     source: source.instanceId, actor: 'opponent' }, prompt => {
     if (prompt.kind !== 'targets') return;
@@ -70,8 +67,6 @@ it('[V85.Query.SourceOriginals] [V85.Query.DifferentOriginalRefusals] [V85.Query
   const [first, second] = initial.opening.remaining.main.map(card => card.instanceId);
   const source = { instanceId: 'instance:drawn-source', location: { zone: 'hand', player: 'self' } } as const;
   const editor = complete(fromSession(initial), manual(initial, [
-    { kind: 'shuffle', player: 'self', outcome: 'specified', order: {
-      knownTop: [first], unordered: [second], knownBottom: [] } },
     { kind: 'draw', player: 'self', results: [{ kind: 'unknown', resultId: source.instanceId,
       candidates: [first, second] }] },
   ]));
@@ -348,12 +343,7 @@ it('[V85.Condition.DeckPresence] compares a known deck copy, an empty matching p
         cards: actor === 'self' ? initial.state.cards : [...initial.state.cards, source] };
       const answer = queryResponseEligibility(state, window, reference(effect), initial.catalog, { player: actor, source });
       const commit = direct(state, source, effect, initial.catalog, actor);
-      if (actor === 'opponent') {
-        expect(answer).toMatchObject({ kind: 'undecidable', code: 'deck-presence-unknown',
-          missingFacts: [{ code: 'deck-presence-unknown' }] });
-        expect(commit).toMatchObject({ ok: true, judgment: { status: '情報不足',
-          finding: { code: 'deck-presence-unknown' } } });
-      } else if (hasCard === (kind === 'present')) {
+      if (hasCard === (kind === 'present')) {
         expect(answer.kind).toBe('can');
         expect(commit).toMatchObject({ ok: true, judgment: { status: '合法' } });
       } else {

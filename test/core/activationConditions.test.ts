@@ -13,14 +13,14 @@ const present = (selector: Selector, minimum = 1): Condition => ({ kind: 'presen
 const missing = present({ ...hand, zones: ['graveyard'] });
 const uncertain: Condition = { kind: 'unsupported', sourceText: 'Test condition', evidenceId: 'example' };
 
-function assess(conditions: Condition[], board?: GameState) {
+function assess(conditions: Condition[], board?: GameState, evaluator = '7') {
   const { state, catalog } = scene([], { conditions });
   const before = board ?? state;
   const source = before.cards[0];
   const node = activation(before, 'test', source);
   const effect = catalog.cards.find(card => card.konamiId === node.lifecycle.link.effect.konamiId)!.effects[0];
-  const query = checkActivationConditions(before, catalog, effect, 'self', source, null);
-  const applied = applyNode(before, node, catalog);
+  const query = checkActivationConditions(before, catalog, effect, 'self', source, null, { evaluator });
+  const applied = applyNode(before, { ...node, versions: { ...node.versions, evaluator } }, catalog);
   return { query, applied };
 }
 
@@ -69,7 +69,6 @@ it.each([
 });
 
 it.each([
-  ['unrecorded hand', present({ side: 'other', zones: ['hand'] }), '情報不足', 'activation-zone-unknown'],
   ['missing level', present({ ...hand, attributes: { level: 4 } }), '情報不足', 'selector-fact-unknown'],
   ['unselected name', present({ ...hand, zones: ['graveyard'], relation: 'declaredName' }), '情報不足', 'selector-fact-unknown'],
   ['summoned', { kind: 'summoned', methods: ['normal'], selector: hand }, '自動判定未対応', 'activation-not-evaluated'],
@@ -79,6 +78,14 @@ it.each([
   const { query, applied } = assess([condition]);
   expect(query).toMatchObject({ kind: 'undecidable', status, finding: { code } });
   expect(applied).toMatchObject({ ok: true, judgment: { status, scope: 'condition', finding: { code } } });
+});
+
+it('uses only the opposing hand recorded on the branch for evaluator 7', () => {
+  const condition = present({ side: 'other', zones: ['hand'] });
+  expect(assess([condition]).query.kind).toBe('disproved');
+  expect(assess([condition], undefined, '6').query).toMatchObject({
+    kind: 'undecidable', finding: { code: 'activation-zone-unknown' },
+  });
 });
 
 it('counts confirmed and possible matches in a partially registered deck', () => {
@@ -94,7 +101,7 @@ it('counts confirmed and possible matches in a partially registered deck', () =>
   expect(assess([present(deck)], board).query.kind).toBe('satisfied');
 });
 
-it('checks an exact CID after its last copy leaves a full deck and leaves other selectors undecidable', () => {
+it('checks a known deck and mixed known zones after the last deck copy leaves', () => {
   const board = openBoard();
   const card = board.cards.find(row => row.location.zone === 'deck' && row.identity.kind === 'known'
     && row.identity.konamiId === 90001)!;
@@ -106,9 +113,12 @@ it('checks an exact CID after its last copy leaves a full deck and leaves other 
     diagnostic: { code: 'activation-condition-unmet' } });
   expect(assess([absent], left).applied).toMatchObject({ ok: true, judgment: { status: '合法' } });
   for (const condition of [present(selector, 2), present({ ...selector, side: 'either' }),
-    present({ ...selector, zones: ['deck', 'hand'] }), present({ ...selector, attributes: { level: 4 } })]) {
-    expect(assess([condition], left).query.kind).toBe('undecidable');
+    present({ ...selector, attributes: { level: 4 } })]) {
+    expect(assess([condition], left).query.kind).toBe('disproved');
+    expect(assess([condition], left, '6').query.kind).toBe('undecidable');
   }
+  expect(assess([present({ ...selector, zones: ['deck', 'hand'] })], left).query.kind)
+    .toBe('satisfied');
 });
 
 it('evaluates a same-node opponent premise after introduction and before the discard', () => {

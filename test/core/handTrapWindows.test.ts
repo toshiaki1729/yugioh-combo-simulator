@@ -90,7 +90,7 @@ it('keeps missing link semantics and hidden target types undecidable at the Medi
     expect(queryResponseEligibility(manual, state.window, cards[0].effects[0], catalog, premise))
       .toMatchObject({ kind: 'undecidable', code: 'responded-resolution-unknown' });
     expect(queryResponseEligibility(hidden, state.window, cards[1].effects[0], catalog, premise))
-      .toMatchObject({ kind: 'undecidable', code: 'selector-fact-unknown' });
+      .toMatchObject({ kind: 'undecidable', code: 'unnamed-cards' });
   }));
   expect(checked).toBe(1);
 });

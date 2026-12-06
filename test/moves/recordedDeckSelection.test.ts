@@ -80,13 +80,13 @@ it.each(['cards', 'targets'] as const)('checks a manual %s selection before a dr
     expect(valueOf(rejudgeBranch(archive, picked.ref, session.catalog)).blockedAt).toBeUndefined();
     const failure = commitManualChoice(uncertain, tagged, operations);
     expect(failure).toMatchObject({ ok: false, diagnostic: { code: 'deck-presence-unknown',
-      path: ['clauses', 0, 'choices', 0, 'players', 'self', 'deckKnowledgeByViewer', 'self'] } });
+      path: ['clauses', 0, 'choices', 0] } });
     const before = uncertain.session.state;
     const pass = picked.session.nodes.at(-2)!.executable;
     const atChoice = valueOf(applyNode(before, { ...pass, parentId: before.history!.at(-1)!.nodeId,
       lifecycle: { kind: 'pass', window: before.window! } }, session.catalog));
     expect(applyNode(atChoice, node.executable, session.catalog)).toMatchObject({ ok: false, status: '情報不足',
-      diagnostic: { code: 'deck-presence-unknown', path: ['clauses', 0, 'choices', 0, 'players', 'self', 'deckKnowledgeByViewer', 'self'] } });
+      diagnostic: { code: 'deck-presence-unknown', path: ['clauses', 0, 'choices', 0] } });
   }
   const untagged = valueOf(commitManualChoice(known, choice, [draw(session, a), fromHand]));
   expect(untagged.session.nodes.at(-1)!.executable.clauses[0].choices[0]).toMatchObject({ fromDeck: 'self' });
@@ -297,7 +297,7 @@ it.each(['5', '6'])('corrects the prefix while preserving evaluator %s on the un
   expect(valueOf(openBookBranch(revised, child.ref.id, session.catalog, db.getCard)).session.state).toEqual(child.session.state);
 });
 
-it.each([false, true])('uses the opponent’s knowledge when their window response selects from the author’s deck (revealed=%s)', reveal => {
+it.each([false, true])('uses the recorded deck when the opponent selects from it (revealed=%s)', reveal => {
   const session = scene(undefined, [90006, 90008]);
   const id = session.opening.remaining.main[0].instanceId;
   const prefix = complete(fromSession(session), manual(session, reveal ? [
@@ -307,14 +307,9 @@ it.each([false, true])('uses the opponent’s knowledge when their window respon
   const answers: DraftAnswer[] = [{ kind: 'name', konamiId: 90001 }, select('manual'),
     { kind: 'manual', status: 'applied', operations: [send(id)], notes }];
   const result = commitBookDraft(fork.editor, { ...fork.draft, answers }, db.search);
-  if (!reveal) {
-    expect(result).toMatchObject({ kind: 'refusal', diagnostic: { code: 'deck-presence-unknown', status: '情報不足' } });
-    expect(Object.keys(prefix.book.heads)).toEqual([BASELINE_BRANCH_ID]);
-  } else {
-    if (result.kind !== 'complete') throw Error(JSON.stringify(result.kind === 'refusal' ? result.diagnostic : result.question));
-    expect(result.session.nodes.at(-1)!.executable.actor).toBe('opponent');
-    expect(result.session.state.cards.find(card => card.instanceId === id)?.location).toEqual(grave);
-  }
+  if (result.kind !== 'complete') throw Error(JSON.stringify(result.kind === 'refusal' ? result.diagnostic : result.question));
+  expect(result.session.nodes.at(-1)!.executable.actor).toBe('opponent');
+  expect(result.session.state.cards.find(card => card.instanceId === id)?.location).toEqual(grave);
 });
 
 it('records an explicit deck reveal that observes which card survived an unknown draw', () => {

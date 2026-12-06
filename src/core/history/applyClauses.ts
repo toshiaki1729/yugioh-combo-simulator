@@ -30,6 +30,8 @@ import { getActivationSource, matchesPresence } from './responseBinding';
 import { getConfirmedSetViewer } from './searchResults';
 import { getRuleCleanup } from './materialCleanup';
 import { getClauseBinding } from './bindingReferences';
+import { observeOperationReferences, observeRecordedReferences }
+  from '../state/recordedReferenceUses';
 
 function checkClause(node: ExecutableNode, index: number,
   effect: EffectDefinition | undefined, definition: EffectClause | undefined,
@@ -76,7 +78,8 @@ function applyClauseOperations(state: GameState, node: ExecutableNode, index: nu
   const respondedLink = link && binding.respondedLink;
   const missing = checkChoiceInstances(state, clause, node, index);
   if (missing) return missing;
-  if (!matchesPresence(state, clause, entry, link, respondedLink, node.id)) {
+  if (!matchesPresence(state, clause, entry, link, respondedLink, node.id,
+    node.versions.evaluator)) {
     return failNode('clause-outcome-invalid', node.id, ['clauses', index],
       clause.clauseKey, clause.clauseKey);
   }
@@ -87,6 +90,7 @@ function applyClauseOperations(state: GameState, node: ExecutableNode, index: nu
   let judgment = selected?.judgment;
   for (const [offset, operation] of clause.operations.entries()) {
     const path = ['clauses', index, 'operations', offset];
+    observeOperationReferences(state, operation, path);
     if (usesResponseRules(node.versions.evaluator)) {
       const confirmed = prepareRecordedOperands(state, node, index, offset, catalog);
       if (!confirmed.ok) return locateFailure(confirmed, node, clause, path);
@@ -106,12 +110,13 @@ function applyClauseOperations(state: GameState, node: ExecutableNode, index: nu
     const action = entry?.capability === 'supported' ? entry.action : undefined;
     const grantsSetTurnActivation = action?.kind === 'move' && action.reason === 'place'
       && action.cause === 'effect' && action.grantsSetTurnActivation;
-    const frame = { actor: node.actor, nodeId: node.id, phase: clause.phase,
+    const frame = { actor: node.actor, nodeId: node.id, phase: clause.phase, path,
       grantsSetTurnActivation, evaluator: node.versions.evaluator,
       confirmedViewer: getConfirmedSetViewer(operation, moves, node.versions.evaluator) };
     const failure = applyOperation(state, operation, catalog, link, frame, before,
       !!entries, entries);
     if (failure) return locateFailure(failure, node, clause, path);
+    if (operation.kind === 'reveal') observeRecordedReferences(state, operation, path);
     if (operation.kind === 'move' && operation.replacedBy) {
       judgment = describeReplacement(operation, node.id, path);
       judgment.finding.clauseKey = clause.clauseKey;
@@ -222,7 +227,8 @@ export function applyClauses(state: GameState, node: ExecutableNode, catalog: Ca
   delete state.boundChoiceInstances;
   const saved = finishFieldEntries(state, before, catalog, node, intent, entries);
   if (!saved.ok) return saved;
-  const invalid = checkRemainingMaterials(state, [], node.id) ?? declarations;
+  const invalid = checkRemainingMaterials(state, [], node.id, node.versions.evaluator)
+    ?? declarations;
   if (invalid) return invalid;
   if (plan.permission?.status === '情報不足') return plan.permission;
   const committed = recordManualProcessing(state, saved.node, catalog, prepared, binding.main,

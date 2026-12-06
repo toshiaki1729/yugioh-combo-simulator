@@ -10,11 +10,11 @@ const [first, second, other] = ids;
 const deck = { zone: 'deck', player: 'self' } as const;
 const hand = { zone: 'hand', player: 'self' } as const;
 const resultId = 'instance:unknown';
-const context = { nodeId: 'node:example', catalog: setup.catalog } as const;
+const context = { nodeId: 'node:example', catalog: setup.catalog, evaluator: '6' } as const;
 const draw = { kind: 'draw', player: 'self', results: [{ kind: 'unknown', resultId, candidates: ids }] } as const;
 const drawn = valueOf(applyOperations(setup.state, [draw], context));
 const confirm = (state: GameState, ...cards: InstanceId[]) =>
-  confirmDeckSelection(state, 'self', cards, setup.catalog, 'self');
+  confirmDeckSelection(state, 'self', cards, setup.catalog, 'self', '6');
 
 it('matches enumeration of the drawn name and all later reveals when selecting a representative', () => {
   // The three concrete histories are independent of the layout representation.

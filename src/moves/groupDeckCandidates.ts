@@ -1,5 +1,6 @@
-import { collectReferencedInstances, checkReservedInstance, getLayouts, type CardInstance,
-  type GameState, type IdentityLayout,
+import { collectReferencedInstances, checkReservedInstance, getCandidates, readKnownOrder,
+  type CardInstance,
+  type GameState,
   type InstanceId, type LocatedCard, type Location, type RecordedOperation } from '../core';
 import type { DraftCandidate, DraftFrame } from './draftTypes';
 
@@ -50,24 +51,19 @@ function collectOperationReferences(operations: readonly RecordedOperation[],
   return pools;
 }
 
-function getOriginSlots(layouts: readonly IdentityLayout[], id: InstanceId, ownSlot?: number) {
-  return layouts.map(layout => layout.domains.flatMap((domain, slot) => {
-    if (!domain.includes(id)) return [];
-    // 抽選前の確定枠同士は、それぞれが自分の枠だけを指していれば交換できる。
-    return [slot === ownSlot && domain.length === 1 ? 'own' : slot];
-  }));
-}
-
-function getSlotFacts(state: GameState, index: number, layouts: readonly IdentityLayout[],
-  hasOriginalId: boolean) {
-  const { instanceId, identity, location, possibleInstances, ...facts } = state.cards[index];
-  if (location.zone !== 'deck' || identity.kind === 'known'
-    || layouts.some(layout => layout.bindings[index].length
-      || !layout.orders[location.player].unordered.includes(index))) return;
-  const domains = [...layouts.map(layout => layout.domains[index]),
-    ...Object.values(possibleInstances ?? {})];
-  return [location, facts, identity, domains.map(ids =>
-    hasOriginalId && ids.length === 1 && ids[0] === instanceId ? null : ids)];
+function getSlotFacts(card: GameState['cards'][number], state: GameState,
+  originals: ReadonlyMap<string, CardInstance>, references: ReadonlySet<InstanceId>) {
+  const { instanceId, identity, location, possibleInstances, ...facts } = card;
+  if (location.zone !== 'deck' || identity.kind === 'known' || card.recordedAliases?.length
+    || !readKnownOrder(state, location.player, 'actual').unordered.includes(instanceId)) return;
+  const ids = possibleInstances?.actual ?? getCandidates(card, 'actual');
+  const candidates = ids.map(id => {
+    const original = originals.get(id);
+    return original?.identity.kind === 'anonymous' && !references.has(id)
+      ? JSON.stringify([original.owner, original.identity]) : id;
+  });
+  const attributes = identity.kind === 'anonymous' ? identity.attributes : undefined;
+  return [location, facts, attributes, [...new Set(candidates)].sort()];
 }
 
 /** 記録に使う全個体を回答として残し、交換しても区別できないデッキの候補をまとめる。 */
@@ -76,18 +72,21 @@ export function groupDeckCandidates(frame: DraftFrame, candidates: readonly Draf
   const { state, selectedInstances, operations } = frame;
   if (state.limitedViews?.length || (!usesOriginalIds
     && !candidates.some(row => row.card?.location.zone === 'deck'))) return;
-  const views = ['actual', 'self', 'opponent'] as const;
-  const partitions = views.map(view => getLayouts(state, view));
-  if (partitions.some(group => !group.length)) return;
-  const layouts = partitions.flat();
   const references = collectReferencedInstances(state);
   const pools = collectOperationReferences(operations, references);
-  for (const layout of layouts) {
-    for (const binding of layout.bindings) binding.forEach(id => references.add(id));
+  const slotsByOriginal = new Map<InstanceId, number[]>();
+  for (const [index, card] of state.cards.entries()) {
+    card.recordedAliases?.forEach(id => references.add(id));
+    for (const id of getCandidates(card, 'actual')) {
+      const positions = slotsByOriginal.get(id) ?? [];
+      positions.push(index);
+      slotsByOriginal.set(id, positions);
+    }
   }
   const slots = new Map<string, number>(state.cards.map((card, index) => [card.instanceId, index]));
-  const originals = new Map<string, CardInstance>(
-    state.identitySources?.map(card => [card.instanceId, card]));
+  const originals = new Map<string, CardInstance>((state.identitySources ?? state.cards.flatMap(
+    ({ instanceId, identity, owner }) => owner ? [{ instanceId, identity, owner }] : []))
+    .map(card => [card.instanceId, card]));
   function getMember(candidate: DraftCandidate) {
     const index = slots.get(candidate.id);
     const original = originals.get(candidate.id);
@@ -97,18 +96,16 @@ export function groupDeckCandidates(frame: DraftFrame, candidates: readonly Draf
       || checkReservedInstance(state, id, [], 'reserved-hand-choice')) return;
     if (!usesOriginalIds && (candidate.card?.location.zone !== 'deck'
       || candidate.card.instanceId !== id)) return;
-    if (index !== undefined) {
-      const hasOriginalId = !!original || !state.identitySources;
-      if (original && !partitions[0].every(layout => layout.domains[index].length === 1
-        && layout.domains[index][0] === id)) return;
-      const slotFacts = getSlotFacts(state, index, layouts, hasOriginalId);
+    if (slot && index !== undefined) {
+      const occupied = slotsByOriginal.get(id);
+      if (original && (occupied?.length !== 1 || occupied[0] !== index)) return;
+      const slotFacts = getSlotFacts(slot, state, originals, references);
       if (!slotFacts) return;
-      const originSlots = hasOriginalId && getOriginSlots(layouts, id, index);
-      return { id, facts: [slotFacts, originSlots, original?.identity] };
+      return { id, facts: [slotFacts, original?.identity] };
     }
     // 抽選元の個体は現在の枠と別物。各割り当てで同じ枠に入り得る場合だけまとめる。
     if (usesOriginalIds && original?.identity.kind === 'anonymous') {
-      return { id, facts: [original.owner, original.identity, getOriginSlots(layouts, id)] };
+      return { id, facts: [original.owner, original.identity, slotsByOriginal.get(id)] };
     }
   }
   const groups = new Map<string, InstanceId[]>();
