@@ -1,3 +1,4 @@
+import { judgeActivationConditions } from '../../src/core/history/activationConditions';
 import { expect, it } from 'vitest';
 import { applyNode, checkActivationConditions, decodeCatalog, type EffectDefinition } from '../../src/core';
 import { commitMoveDraft } from '../../src/moves';
@@ -92,7 +93,7 @@ it('establishes the face-down control only when the source flip is a required co
   expect(route.state).toEqual(before);
 });
 
-it('[V83.evaluateConditions.checkMonsterSourceFace.object.S737f5e3cd5ec58c6] isolates unread activation text as the only possible face-down permission', () => {
+function unreadFlipScene() {
   const base = scene();
   const source = base.opening.hand[0].card.instanceId;
   const faceUp = fieldMonster(0);
@@ -104,6 +105,11 @@ it('[V83.evaluateConditions.checkMonsterSourceFace.object.S737f5e3cd5ec58c6] iso
   const effect = definition([unread]);
   const down = withEffects(prepareCard(base, source, faceDown), effect);
   const up = withEffects(prepareCard(base, source, faceUp), effect);
+  return { down, up, source, effect, faceUp, faceDown };
+}
+
+it('[V83.evaluateConditions.checkMonsterSourceFace.object.S737f5e3cd5ec58c6] isolates unread activation text as the only possible face-down permission', () => {
+  const { down, up, source, effect, faceUp, faceDown } = unreadFlipScene();
   const before = structuredClone(down.state);
   expect(checkActivationConditions(down.state, down.catalog, { ...effect, clauses: [] },
     'self', { instanceId: source, location: faceDown }, null)).toMatchObject({
@@ -113,7 +119,55 @@ it('[V83.evaluateConditions.checkMonsterSourceFace.object.S737f5e3cd5ec58c6] iso
     'self', { instanceId: source, location: faceUp }, null)).toEqual({ kind: 'satisfied' });
   expect(checkActivationConditions(down.state, down.catalog, effect,
     'self', { instanceId: source, location: faceDown }, null)).toMatchObject({
-    kind: 'undecidable', status: '自動判定未対応', finding: { code: 'activation-not-evaluated' },
+    kind: 'undecidable', status: '自動判定未対応', finding: { code: 'activation-not-evaluated',
+      reason: expect.stringMatching(/下級.*このカードを表側表示にして発動できます。/u) },
   });
   expect(down.state).toEqual(before);
+});
+
+it('[V83.evaluateConditions.checkMonsterSourceFace.object.S737f5e3cd5ec58c6] refuses a skipped flip cost and accepts the same activation with the flip', () => {
+  const base = scene();
+  const source = base.opening.hand[0].card.instanceId;
+  const position = { ...fieldMonster(0), face: 'down', position: 'defense' } as const;
+  const flip = clause('flip', { kind: 'move', reason: 'place', cause: 'cost', to: 'monster',
+    destinationFace: 'up', selector: { side: 'actor', zones: ['monster'],
+      relation: 'effectSource', face: 'down' } }, { isMandatory: false });
+  const effect = definition([flip]);
+  const route = withEffects(prepareCard(base, source, position), effect);
+  const before = structuredClone(route.state);
+  const applied = outcome('flip', 'activation', {
+    kind: 'move', card: { instanceId: source, location: position }, cause: 'cost', reason: 'place',
+    to: { ...position, face: 'up' },
+  });
+  const skipped = { ...applied, status: 'skipped' as const, operations: [],
+    code: 'optional-declined', reason: '使わない。' };
+  for (const entry of [applied, skipped]) {
+    const use = entry === applied;
+    const result = applyNode(route.state, directActivation(route.state, source, effect, 'self',
+      [entry]), route.catalog);
+    const draft = activationDraft(route, source, 'self', question => {
+      if (question.kind === 'clauseStatus') return select(use ? 'apply' : 'skip');
+      if (question.kind === 'slot') return select('monster/self/0');
+      if (question.kind === 'position') return select('defense');
+    });
+    const composed = commitMoveDraft(route, draft);
+    if (use) {
+      expect(result).toMatchObject({ ok: true, judgment: { status: '合法' } });
+      expect(composed).toMatchObject({ kind: 'complete' });
+    } else {
+      const diagnostic = { code: 'activation-source-face-down' };
+      expect(result).toMatchObject({ ok: false, status: '条件を満たさない', diagnostic });
+      expect(composed).toMatchObject({ kind: 'refusal', diagnostic });
+    }
+  }
+  expect(route.state).toEqual(before);
+});
+
+it('[V83.activationConditions.checkActivationConditions.object.2] [V83.activationConditions.judgeActivationConditions.expression.S18fab83eac9ef08d] [V83.evaluateConditions.checkMonsterSourceFace.object.S737f5e3cd5ec58c6] retains the card and unread passage in the node judgment', () => {
+  const { down, source, effect } = unreadFlipScene();
+  const node = directActivation(down.state, source, effect);
+  expect(judgeActivationConditions(down.state, down.catalog, node, effect)).toMatchObject({
+    kind: 'undecidable', judgment: { status: '自動判定未対応', finding: { nodeId: node.id,
+      reason: expect.stringMatching(/下級.*このカードを表側表示にして発動できます。/u) } },
+  });
 });

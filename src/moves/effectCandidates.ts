@@ -2,7 +2,8 @@ import { confirmHandSource, confirmHiddenSelection, describeUnnamedSelection,
   getDeckSelectionIdentity, listSelectionCards,
   getConcealedSlotIdentity, getUnrevealedPaymentIdentity,
   projectHandSource,
-  checkActivationConditions, checkSelector, findEffectDefinition, isCardActivation,
+  checkActivationConditions, checkSelector, findEffectDefinition, getDeclaredChoiceName,
+  isCardActivation,
   findPendingDisposal, getActivationSource, getRespondedLink, type ChainLink,
   type EffectDefinition, type EffectReference, type GameState, type LocatedCard, type Player,
   type Selector } from '../core';
@@ -16,7 +17,8 @@ import type { RouteSession, StepContext } from './routeSession';
 export function hasResponseTiming(effect: EffectDefinition) {
   const timing = effect.timing.opportunity;
   const timings = typeof timing === 'string' ? [timing] : timing;
-  return timings.some(value => value === 'linkResponse' || value === 'response');
+  return [...timings, effect.timing.conditional?.opportunity]
+    .some(value => value === 'linkResponse' || value === 'response');
 }
 
 /** リンクに記録する項目だけを定義から取り出す。 */
@@ -136,8 +138,7 @@ export type SelectorFrame = DraftFrame
 /** 選択時・操作直前の両方で、その時点の宣言名と誘発元を使って照合する。 */
 export function checkDraftSelector(frame: SelectorFrame, selector: Selector,
   card: GameState['cards'][number]) {
-  const names = frame.choices.filter(choice => choice.kind === 'declareName');
-  const declared = names.length === 1 ? names[0].konamiId : undefined;
+  const declared = getDeclaredChoiceName(frame.choices);
   const { byHand, action, reason } = frame.legend;
   if (card.location.zone === 'hand' && selector.zones.includes('hand') && action !== 'reveal') {
     const result = confirmHiddenSelection(frame.state, [card.location], [card.instanceId],

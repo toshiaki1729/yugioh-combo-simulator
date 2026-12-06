@@ -376,7 +376,7 @@ it('[C86.21469.place-or-search.r3.clause:activation-origin] [C86.21469.place-or-
     const composed = commitMoveDraft(ready, draft);
     const direct = applyNode(ready.state, submitted, catalog);
     if (from === 'face-up') {
-      expect(direct).toMatchObject({ ok: false, diagnostic: { code: 'selector-mismatch' } });
+      expect(direct).toMatchObject({ ok: false, diagnostic: { code: 'card-activation-face-up' } });
       expect(composed).toMatchObject({ kind: 'refusal', diagnostic: { code: 'card-activation-face-up' } });
     } else {
       const clauses = expect.arrayContaining([

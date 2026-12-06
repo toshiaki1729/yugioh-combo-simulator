@@ -1,4 +1,4 @@
-import { checkResponseWindow, matchActivationTiming } from '../core';
+import { checkResponseWindow, createActivationTimingContext, matchActivationTiming } from '../core';
 import { findDraftCardName, locate, pick, stopDraft, draftProblem } from './draftQuestions';
 import type { DraftAnswer, DraftFrame, DraftRequest, Walk } from './draftTypes';
 import { hasResponseTiming, listDraftEffects } from './effectCandidates';
@@ -65,7 +65,7 @@ export function* prepareWindowResponse(frame: DraftFrame, request: Request) {
     || !window || window.id !== request.windowId) {
     return yield* stopDraft(draftProblem(frame, 'draft-answer-invalid'));
   }
-  const actor = 'opponent';
+  const actor = 'opponent' as const;
   const issue = checkResponseWindow(frame.state, window, actor, frame.session.catalog);
   if (issue) return yield* stopDraft({ ...issue.diagnostic, status: issue.status });
   const { konamiId, premise } = yield* pickOpponentCard(frame, request.warned);
@@ -88,10 +88,12 @@ export function* prepareWindowResponse(frame: DraftFrame, request: Request) {
   const source = card.instanceId;
   frame.selectedInstances.add(source);
   frame.legend = { source: locate(card) };
+  const timingContext = createActivationTimingContext(frame.state, frame.session.catalog,
+    actor, locate(card));
   const effects = listDraftEffects({ ...frame.session, state: frame.state }, locate(card), actor)
     .filter(row => hasResponseTiming(row.definition) && !row.diagnostic
       && row.definition.timing.phases.includes(frame.state.phase)
-      && matchActivationTiming(frame.state, row.definition) === 'verified');
+      && matchActivationTiming(frame.state, row.definition, timingContext) === 'verified');
   const manual = { id: 'manual', label: words.manual };
   const [choice] = yield* pick(frame, 'effect', [...effects, manual]);
   if ('definition' in choice) {

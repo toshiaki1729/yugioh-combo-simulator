@@ -1,3 +1,4 @@
+import type { ResponseSearch } from './responseSearch';
 import type { Catalog, EffectClause, EffectDefinition } from '../catalog/definitions';
 import { applyOperation } from '../operations/applyOperations';
 import type { RecordedOperation } from '../operations/operations';
@@ -71,13 +72,17 @@ function* prepareResponse(state: GameState, link: ChainLink, rows: readonly Effe
   const inactive = (requiresApplied && !clauses.some(row => row.clauseKey === requiresApplied
     && row.status === 'applied')) || (whenOption && value !== whenOption.optionKey);
   if (!entry.isMandatory || inactive) {
-    if (whenOption) trial.bindings.add(whenOption.choiceKey);
-    if (!entry.isMandatory && !inactive) trial.bindings.add(entry.key);
+    const bindings = new Set(trial.bindings);
+    if (whenOption) bindings.add(whenOption.choiceKey);
+    if (!entry.isMandatory && !inactive) bindings.add(entry.key);
     const skipped: ClauseOutcome = { clauseKey: entry.key, phase: 'activation', status: 'skipped',
       code: 'not-selected', reason: responseMessages['clause-not-selected'],
       choices: [], operations: [] };
-    yield* prepareResponse(state, link, rows, catalog, options, [...clauses, skipped], trial);
-    return;
+    yield* prepareResponse(state, link, rows, catalog, options, [...clauses, skipped],
+      { entry, bindings });
+    if (inactive || entry.capability !== 'supported' || entry.action.kind !== 'move'
+      || entry.action.cause !== 'cost' || entry.action.reason !== 'discard') return;
+    trial = { entry, bindings };
   }
   trial.entry = entry;
   const payments = listHandDiscardPayments(state, entry, catalog, link);
@@ -112,9 +117,10 @@ export function* prepareResponses(state: GameState, link: ChainLink, rows: reado
   }
 }
 
-/** ?????????????????????? */
+/** 選んだ支払い・対象で発動を確定し、判定結果を照会に返す。 */
 export function tryResponse(state: GameState, window: ResponseWindow, link: ChainLink,
-  definition: EffectDefinition, catalog: Catalog, clauses: ClauseOutcome[]) {
+  definition: EffectDefinition, catalog: Catalog, clauses: ClauseOutcome[],
+  search?: ResponseSearch) {
   const id = link.committedAt;
   const opens = { kind: 'link', id: `window:${id.slice('node:'.length)}`,
     chainId: link.chainId, linkId: link.id } as const;
@@ -139,7 +145,7 @@ export function tryResponse(state: GameState, window: ResponseWindow, link: Chai
       const checked = advanceResponseOperations(board, operations, link, catalog, lastPayment);
       if (!checked.ok) return checked;
     }
-    const result = applyNode(board, node, catalog);
+    const result = applyNode(board, node, catalog, 'commit', undefined, search);
     if (!result.ok) return result;
     if (!result.judgment) return failResponse('activation-cost-unverified');
     if (result.judgment.status !== '合法') return { ok: false, status: result.judgment.status,

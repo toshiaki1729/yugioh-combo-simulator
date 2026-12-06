@@ -1,13 +1,13 @@
+import { getPreviewEffectLink } from './previewEffectLink';
 import type { Catalog } from '../catalog/definitions';
-import type { NodeId, Player } from '../identifiers';
+import { operationBoundaryObserver, recordedUseObserver, type ObservedReferenceState }
+  from '../state/recordedReferenceUses';
+import type { InstanceId, NodeId, Player } from '../identifiers';
 import { applyInstanceNegation, applyLinkNegation, checkDisposalOperation }
   from './negatedCardActivation';
 import { CURRENT_EVALUATOR_VERSION, type ClauseOutcome, type LifecyclePoint }
   from '../history/history';
-import { advanceLifecycle } from '../history/advanceLifecycle';
 import { checkDeclarationSpelling } from '../history/declarationRules';
-import { failNode } from '../history/historyMessages';
-import { checkDescribedSource } from '../manual/playerDescribed';
 import { expireRestriction, startRestriction } from './restrictions';
 import type { ChainLink } from '../history/chain';
 import type { Diagnostic, Judgment } from '../judgment/judgment';
@@ -19,8 +19,11 @@ import { checkOpeningReservations, checkReservedCost } from './moveRules';
 import { applyReveal } from './deckObservations';
 import { applyShuffle } from './applyShuffle';
 import { applyBanishTop, applyDraw } from './takeDeckTop';
-import { applyWithFieldEntries, checkFieldEntries, judgeFieldEntries, type FieldEntryContext }
+import { applyWithFieldEntries, checkFieldEntries, installFieldEntryRestrictions, judgeFieldEntries,
+  type FieldEntryContext }
   from './fieldEntry';
+import { findEffectDefinition } from './effectPlacement';
+import { applyPayment } from './applyPayment';
 import { applySummon } from './applySummon';
 import { failOperation, type OperationFailure } from './operationMessages';
 import type { RecordedOperation } from './operations';
@@ -28,7 +31,7 @@ import { checkMaterialHost, hasMaterialHost, relocateCard } from './relocateCard
 import { observeOrdinarySet } from './setKnowledge';
 
 type OperationFrame = Omit<OperationContext, 'catalog'> & {
-  grantsSetTurnActivation?: boolean; confirmedViewer?: Player };
+  vacating?: InstanceId; grantsSetTurnActivation?: boolean; confirmedViewer?: Player };
 
 type Operation<K extends RecordedOperation['kind']> = Extract<RecordedOperation, { kind: K }>;
 
@@ -78,16 +81,6 @@ function applyDetach(state: GameState, operation: Operation<'detach'>, catalog: 
   return relocateCard(state, card, to, 'material', catalog, { actor, evaluator });
 }
 
-function applyPayment(state: GameState, operation: Operation<'payLifePoints'>, _evaluator: string) {
-  const { player, amount } = operation;
-  const payer = state.players[player];
-  if (!Number.isSafeInteger(amount) || amount <= 0 || amount > payer.lifePoints) {
-    const detail = `${amount} / ${payer.lifePoints}`;
-    return failOperation('life-point-payment-invalid', detail, ['amount']);
-  }
-  state.players[player] = { ...payer, lifePoints: payer.lifePoints - amount };
-}
-
 function applyDeclaration(state: GameState, operation: Operation<'declareName'>,
   evaluator: string, actor?: Player, phase?: ClauseOutcome['phase']) {
   if (!phase) return failOperation('operation-unsupported', operation.kind);
@@ -118,11 +111,12 @@ function reduceOperation(state: GameState, operation: RecordedOperation, catalog
         context?.path);
     case 'move': return relocateCard(state, operation.card, operation.to, operation.reason, catalog,
       { ...operation, link, actor: actor ?? state.turnPlayer, evaluator,
-        grantsSetTurnActivation: context?.grantsSetTurnActivation,
+        vacating: context?.vacating, grantsSetTurnActivation: context?.grantsSetTurnActivation,
         confirmedViewer: context?.confirmedViewer })
       ?? observeOrdinarySet(state, operation, catalog, actor ?? state.turnPlayer, evaluator,
         context?.phase);
-    case 'summon': return applySummon(state, operation, catalog, evaluator, link, actor);
+    case 'summon': return applySummon(state, operation, catalog, evaluator, link, actor,
+      context?.vacating);
     case 'attach':
       return applyAttach(state, operation, catalog, actor ?? state.turnPlayer, evaluator);
     case 'detach':
@@ -140,7 +134,11 @@ function reduceOperation(state: GameState, operation: RecordedOperation, catalog
         link?.source, before, evaluator);
     case 'expireRestriction':
       return expireRestriction(state, operation.restrictionId, evaluator, context?.phase, actor);
-    case 'payLifePoints': return applyPayment(state, operation, evaluator);
+    case 'payLifePoints': {
+      const hasContract = context?.phase === 'activation' && link
+        && findEffectDefinition(catalog, link.effect)?.activationContract;
+      return applyPayment(state, operation, evaluator, !!hasContract);
+    }
     default: return failOperation('operation-unsupported', operation.kind);
   }
 }
@@ -179,35 +177,27 @@ export function checkRemainingMaterials(state: GameState, path: Diagnostic['path
   }
 }
 
-function getPreviewEffectLink(state: GameState, context: OperationContext, pending?: ChainLink) {
-  const { activation, phase } = context;
-  if (activation && phase && phase !== 'activation') {
-    return failNode('clause-phase-invalid', context.nodeId, ['phase']);
-  }
-  const link = activation?.link ?? pending;
-  if (!link || (!activation && (state.window || (phase && phase !== 'resolution')))) return;
-  const lifecycle = activation ?? { kind: 'resolve', chainId: link.chainId, linkId: link.id };
-  const node = { id: context.nodeId, actor: context.actor ?? link.actor, lifecycle,
-    versions: { evaluator: context.evaluator ?? CURRENT_EVALUATOR_VERSION } };
-  // 操作だけを試算した盤面では、リンクを解決済みにしない。
-  const result = advanceLifecycle(activation ? state : { ...state }, node, context.catalog);
-  if (activation) {
-    if (typeof result === 'object') return result;
-    if (link.effect.kind === 'playerDescribed') {
-      const card = state.cards.find(entry => entry.instanceId === link.source.instanceId);
-      return checkDescribedSource(node, link.source, card?.owner, ['lifecycle', 'link', 'source'])
-        ?? link;
-    }
-    return link;
-  }
-  if (result === 'normal') return link;
-}
-
 /** 手順内の全操作を適用できた場合だけ、新しい盤面を返す。 */
 export function applyOperations(
   state: GameState, operations: readonly RecordedOperation[], context: OperationContext,
   prepare?: (draft: GameState, index: number) => OperationFailure | undefined,
 ): OperationResult {
+  return applyBatch(state, operations, context, prepare);
+}
+
+/** 指定したリンクの解決操作だけを、訂正中の参照履歴にも影響しない盤面で試す。 */
+export function validateResolutionOperations(state: GameState,
+  operations: readonly RecordedOperation[],
+  context: OperationContext & { link: ChainLink; phase: 'resolution'; evaluator: string;
+    vacating?: InstanceId; grantsSetTurnActivation?: boolean }) {
+  const { [operationBoundaryObserver]: _boundary, [recordedUseObserver]: _observe, ...scratch } =
+    state as ObservedReferenceState;
+  return applyBatch(scratch, operations, context, undefined, context.link);
+}
+
+function applyBatch(state: GameState, operations: readonly RecordedOperation[],
+  context: OperationContext, prepare?: (draft: GameState, index: number) =>
+    OperationFailure | undefined, resolutionLink?: ChainLink): OperationResult {
   const draft = { ...state, players: { ...state.players } };
   const operationPath = context.path ?? ['operations'];
   function refuse(issue: OperationFailure, path?: Diagnostic['path']): OperationFailure {
@@ -216,10 +206,10 @@ export function applyOperations(
       : diagnostic };
   }
   const pending = state.chain?.links.filter(entry => entry.status !== 'resolved').at(-1)?.link;
-  const effectLink = getPreviewEffectLink(draft, context, pending);
+  const effectLink = resolutionLink ?? getPreviewEffectLink(draft, context, pending);
   if (effectLink && 'ok' in effectLink) return refuse(effectLink);
   if (context.activation && !context.phase) context = { ...context, phase: 'activation' };
-  const link = context.activation?.link ?? pending;
+  const link = resolutionLink ?? context.activation?.link ?? pending;
   const reserved = checkOpeningReservations(draft, operations, effectLink, context.evaluator);
   if (reserved) return refuse(reserved, [...operationPath, ...reserved.diagnostic.path]);
   const entries: FieldEntryContext = { records: [], phase: context.phase,
@@ -237,6 +227,8 @@ export function applyOperations(
       judgment.finding = nameDiagnosticCard(judgment.finding, draft, context.catalog);
     }
   }
+  if (resolutionLink) installFieldEntryRestrictions(draft, state.cards, context.catalog,
+    context.nodeId, entries);
   const missing = checkFieldEntries(draft, state.cards, context.catalog, entries);
   if (missing) return refuse(missing, operationPath);
   judgment ??= judgeFieldEntries(entries, context.nodeId, context.catalog);

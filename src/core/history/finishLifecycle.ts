@@ -7,7 +7,7 @@ import type { LocatedCard } from '../state/cards';
 import { findFieldOccurrence, isField, matchesLocation, sharesSlot } from '../state/locations';
 import { resolveOperationCard } from '../state/recordedSelection';
 import { checkHandActivationPermission, checkSource } from './checkSource';
-import { usesLegacySpellRules } from './history';
+import { isEvaluatorAtLeast, usesLegacySpellRules } from './history';
 import type { ActivationChoices, ChainLink } from './chain';
 import type { ExecutableNode, LifecyclePoint } from './history';
 import { failNode } from './historyMessages';
@@ -24,11 +24,15 @@ function findActivationPlacement(node: ExecutableNode, link: ChainLink) {
   }
 }
 
-function checkDescribedPlacement(link: ChainLink, node: ExecutableNode, isSet: boolean,
+function checkActivationPlacement(link: ChainLink, node: ExecutableNode, isSet: boolean,
   placement: ReturnType<typeof findActivationPlacement>) {
-  const effect = link.effect;
-  if (!effect.kind || effect.domain !== 'spellTrap') return;
   const path = ['lifecycle', 'link', 'source'];
+  const { effect, source: { instanceId, location } } = link;
+  if (placement && isField(location) && location.face === 'up'
+    && isEvaluatorAtLeast(node.versions.evaluator, '7')) {
+    return failNode('card-activation-face-up', node.id, path, instanceId);
+  }
+  if (!effect.kind || effect.domain !== 'spellTrap') return;
   if (effect.activation === 'effect') {
     if (placement || isSet) return failNode('description-placement', node.id, path);
     return;
@@ -53,7 +57,7 @@ export function checkSetActivation(state: GameState, node: ExecutableNode, catal
   const isSet = (location.zone === 'spellTrap' || location.zone === 'fieldSpell')
     && location.face === 'down';
   const path = ['lifecycle', 'link', 'source'];
-  const invalid = checkDescribedPlacement(link, node, isSet, placement);
+  const invalid = checkActivationPlacement(link, node, isSet, placement);
   if (invalid) return invalid;
   const card = catalog.cards.find(entry => entry.konamiId === effect.konamiId);
   const isTrap = card?.attributes.kinds?.includes('trap');

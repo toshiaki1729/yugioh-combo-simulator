@@ -42,7 +42,7 @@ it.each([
   const responses = queryUnwarnedResponses(state, state.window!, catalog, []);
   const mesena = responses.find(row => row.konamiId === 21486)!;
   expect.soft(mesena.effects.map(row => [row.facts.effect.printedLabel, row.facts.effect.revision, row.kind]))
-    .toEqual([['①', '2', 'cannot'], ['②', '1', 'cannot']]);
+    .toEqual([['①', '2', 'cannot'], ['②', '2', 'cannot']]);
   expect.soft(mesena.kind).toBe('cannot');
   expect(question(fork.editor, fork.draft).cardGroups!.map(group =>
     [group.label, group.candidates.map(row => row.label)]))

@@ -295,7 +295,7 @@ it('[C84.Filter.ActivationFaceUp] [C84.Filter.SetActivationSlot] preserves the S
   auditRefusal(alreadyUp, selection.draft, 'card-activation-face-up', {
     ...node, lifecycle: { ...lifecycle, link: { ...lifecycle.link, source } },
     clauses: [{ ...node.clauses[0], operations: [{ ...placement, card: source }] }],
-  }, 'location-unchanged');
+  }, 'card-activation-face-up');
 });
 
 it('[C84.Filter.ActivationHand] refuses an otherwise identical reserved hand source', () => {

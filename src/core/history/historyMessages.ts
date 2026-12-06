@@ -1,3 +1,4 @@
+import type { ClauseOutcome, ExecutableNode } from './history';
 import type { Diagnostic, Judgment } from '../judgment/judgment';
 import type { LinkId, NodeId } from '../identifiers';
 import type { Selector } from '../catalog/definitions';
@@ -28,6 +29,19 @@ export const activationConditionMessages = {
   },
   hidden: (zone: string) => `発動条件を確認するには、${zones[zone as Location['zone']]}にあるカードの情報が必要です。`,
   unsupported: () => 'この手順の発動条件は自動で判定していません。',
+  unreadSource: (name: string, sourceText: string) =>
+    `「${name}」の発動に関わる本文「${sourceText}」は、自動判定に対応していません。`,
+};
+
+/** 発動の取り決めで確認した結果を発動元の名前とともに示す。 */
+export const activationContractMessages = {
+  choiceSequence: '発動の取り決めだけでは、カードを選ぶ時点とそのカードを使う時点の盤面を確認できません。',
+  unmet: (name: string) => `「${name}」の発動に必要な処理を行えません。`,
+  unsupported: (name: string, reason?: string) => reason
+    ? `「${name}」の発動に必要な処理を自動で判定できません。${reason}`
+    : `「${name}」の発動に必要な処理を自動で判定できません。`,
+  timing: (name: string) => `「${name}」の発動タイミングを自動で判定できません。`,
+  requiredTarget: '対象が選ばれていません。条件を満たすカードを対象に選んでください。',
 };
 
 /** カード名が分かる場合は、その名前を理由に使う。 */
@@ -50,6 +64,7 @@ export const historyCardMessages = {
   'chain-cleanup-missing': (card: string) => `チェーン終了時に場を離れる${card}の移動を記録してください。`,
   'history-card-missing': (card: string) => `${card}をこのルートの記録で確認できません。`,
   'source-mismatch': (card: string) => `${card}の所在または発動するプレイヤーが、記録と合いません。`,
+  'card-activation-face-up': (card: string) => `${card}はすでに場に表側表示で存在するため、発動できません。`,
   'premise-card-invalid': (card: string) => `前提に追加する${card}の所在と、記録に同じカードがないかを確認してください。`,
 };
 
@@ -177,4 +192,11 @@ export function describeActivation(nodeId: NodeId, isProcedure = false): Judgmen
 /** 旧形式で理由が省かれていても、適用した節を表示できる。 */
 export function describeAppliedClause(_key: string) {
   return messages['clause-applied']();
+}
+
+/** 操作や選択で発生した診断を、入力した手順の位置に戻す。 */
+export function locateFailure(failure: OperationFailure, node: ExecutableNode,
+  clause: ClauseOutcome, path: Diagnostic['path']) {
+  return { ...failure, diagnostic: { ...failure.diagnostic, nodeId: node.id,
+    clauseKey: clause.clauseKey, path: [...path, ...failure.diagnostic.path] } };
 }

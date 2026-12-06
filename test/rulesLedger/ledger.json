@@ -1817,7 +1817,12 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=8234&request_locale=ja"
       ],
       "expected": "強制誘発で適格な対象があれば指定どおりに選びます。「魔轟神クルス」のように対象がなくても発動する場合は対象なしでチェーンを作り、処理を行いません。",
-      "tests": []
+      "tests": [
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[B18.MandatoryTarget] [P23.MandatoryTarget] requires an eligible target only when one exists"
+        }
+      ]
     },
     {
       "id": "B19",
@@ -4739,7 +4744,12 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=13614&request_locale=ja"
       ],
       "expected": "ライオウの適用中、森羅の姫芽宮①は発動できず、閃刀空域－エリアゼロ①は発動できます。エヴォルド・エルギネルの効果は発動し、1 枚ドローします。その後の手札の恐竜族をデッキに戻して「エヴォルド」を手札に加える一連の処理は行いません。",
-      "tests": []
+      "tests": [
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P17.AddProhibition] [P25.RevealAndAdd] requires permission to add even when the contract leaves the reveal result open"
+        }
+      ]
     },
     {
       "id": "P17.BranchingEffects",
@@ -4758,7 +4768,12 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24401&request_locale=ja"
       ],
       "expected": "自分のデッキに攻撃力が「？」以外のモンスターが 1 体以上いて、相手にデッキが 1 枚以上ある場合、ドロール＆ロックバード適用中でも亜空間バトルを発動できます。２つに１つも適格なデッキ候補があれば発動できます。",
-      "tests": []
+      "tests": [
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P17.BranchingEffects] uses the declared alternative requirement under a search prohibition"
+        }
+      ]
     },
     {
       "id": "P18",
@@ -5029,7 +5044,16 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=4343&request_locale=ja"
       ],
       "expected": "任意・非対象の効果の必須処理に使える個体が発動時に必要です。相手のモンスターゾーンに裏側を含めモンスターが 1 体以上いれば一掃の発動は「合法」、相手側が空なら「条件を満たさない」です。発動時に対象を取らず、処理時に盤面のモンスターを確認します。",
-      "tests": []
+      "tests": [
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P21] [P23] checks optional destruction and drawing on the recorded board"
+        },
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P21] counts distinct unnamed hand slots without using any original twice"
+        }
+      ]
     },
     {
       "id": "P21.DeckKnown",
@@ -5110,7 +5134,16 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=21904&request_locale=ja"
       ],
       "expected": "レベル 4 以下かつ戦士族のモンスターが現在のデッキに 1 枚以上必要です。レベル 3 または 4 の戦士族で「合法」、一致するものがないと確定すれば「条件を満たさない」、該当し得る未記録枠だけが残れば「情報不足」です。",
-      "tests": [{"file":"test/rulesLedger/recordedConditions.test.ts","title":"[P21.DeckAttributes] [C86.9807.search-on-normal-summon.r1] [V83.evaluateConditions.evaluateDeck.object.S0c673333c28854b2] requires the level cap, kind and race on the same card"}]
+      "tests": [
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P21.DeckAttributes] uses the Main Deck origin bound for a Link predicate on either selector"
+        },
+        {
+          "file": "test/rulesLedger/recordedConditions.test.ts",
+          "title": "[P21.DeckAttributes] [C86.9807.search-on-normal-summon.r1] [V83.evaluateConditions.evaluateDeck.object.S0c673333c28854b2] requires the level cap, kind and race on the same card"
+        }
+      ]
     },
     {
       "id": "P21.DeckMinimum",
@@ -5127,7 +5160,24 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=14443&request_locale=ja"
       ],
       "expected": "発動に現在のデッキの指定名が 2 枚必要な条件は、2 枚で「合法」、1 枚で「条件を満たさない」、2 枚目の有無を発動者が確かめられないときだけ「情報不足」です。",
-      "tests": [{"file":"test/rulesLedger/recordedConditions.test.ts","title":"[P21.DeckMinimum] [V83.evaluateConditions.evaluateDeck.object.Sce30986b7f0d8f39] counts two distinct copies in a known or partially registered deck"}]
+      "tests": [
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P21.DeckMinimum] assigns two search operands and a third distinct operand in the composer, direct commit and query"
+        },
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P21.DeckMinimum] requires two eligible copies for the resolution clause and its referenced choice"
+        },
+        {
+          "file": "test/rulesLedger/recordedConditions.test.ts",
+          "title": "[P21.DeckMinimum] [V83.evaluateConditions.evaluateDeck.object.Sce30986b7f0d8f39] counts two distinct copies in a known or partially registered deck"
+        },
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P21.DeckMinimum] two interchangeable copies proven among three unnamed draws can occupy two Set zones"
+        }
+      ]
     },
     {
       "id": "P21.DeckAlternative",
@@ -5145,7 +5195,12 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=21904&request_locale=ja"
       ],
       "expected": "効果で場から墓地に送られた後、指定名でサーチできるか、所定のフィールド魔法がある場合に代わりの戦士族をサーチできれば「合法」です。指定名がなく代替の根拠もなければ「条件を満たさない」です。",
-      "tests": []
+      "tests": [
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P21.DeckAlternative] checks both deck alternatives and preserves the unnamed-card diagnostic"
+        }
+      ]
     },
     {
       "id": "P21.UnreadRequirement",
@@ -5165,7 +5220,12 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17846&request_locale=ja"
       ],
       "expected": "発動要件の根拠がない定義は、盤面の不足と区別して「自動判定未対応」です。カードと未確認の要件を挙げます。発動要件の根拠だけが未確認で、他の条件を満たす応答の照会は undecidable です。候補なし・耐性・禁止もそれぞれの要件で判定します。",
-      "tests": []
+      "tests": [
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P21.UnreadRequirement] distinguishes evidence-backed absence of a requirement from an unread passage"
+        }
+      ]
     },
     {
       "id": "P22",
@@ -5187,6 +5247,10 @@
         {
           "file": "test/rulesLedger/activationApplicability.test.ts",
           "title": "[P22] binds exactly one eligible target before the response window"
+        },
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P22] ordered clauses may use the preceding result while simultaneous clauses read the starting board"
         }
       ]
     },
@@ -5209,6 +5273,10 @@
         {
           "file": "test/rulesLedger/activationApplicability.test.ts",
           "title": "[P22.PostCostTarget] can bind the card banished as payment when a target already existed"
+        },
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P22.PreCostEligibility] [P22.PostCostTarget] Q&A 18699 checks the early witness and the post-payment target separately"
         }
       ]
     },
@@ -5226,7 +5294,12 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=18699&request_locale=ja"
       ],
       "expected": "コストで初めて作る対象だけでは先に発動できない効果があります。発動前に特殊召喚可能な自分の除外モンスター 1 体が必要です。対象は支払い後に決め、適格な支払い個体も選べます。",
-      "tests": []
+      "tests": [
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P22.PreCostEligibility] [P22.PostCostTarget] Q&A 18699 checks the early witness and the post-payment target separately"
+        }
+      ]
     },
     {
       "id": "P22.ExactCost",
@@ -5242,7 +5315,12 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=8451&request_locale=ja"
       ],
       "expected": "指定された行き先へ実際に送れないなら支払いは成立せず、発動は「条件を満たさない」です。墓地へ送ることが条件のコストを除外で代用できません。",
-      "tests": []
+      "tests": [
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P22.ExactCost] binds the post-payment requirement to the exact card used as cost"
+        }
+      ]
     },
     {
       "id": "P22.ReleaseCost",
@@ -5291,7 +5369,12 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=16891&request_locale=ja"
       ],
       "expected": "自身をリリースする cost で特殊召喚先が空く場合は、支払い前に空きがなくても「合法」です。空きがなく支払いでも空かないなら「条件を満たさない」です。",
-      "tests": []
+      "tests": [
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P22.FreedZone] checks the slot freed by the selected payment"
+        }
+      ]
     },
     {
       "id": "P23",
@@ -5308,7 +5391,16 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=13193&request_locale=ja"
       ],
       "expected": "実際に召喚された個体の強制誘発は、デッキから除外する必須処理の候補が 0 枚でも「合法」でチェーンを作り、解決時にも 0 枚なら何もしません。同じ処理を任意に発動する定義では 0 枚なら「条件を満たさない」です。",
-      "tests": []
+      "tests": [
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P21] [P23] checks optional destruction and drawing on the recorded board"
+        },
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P23] [P23.DeckExhaustedBanish] [P23.RequiredDraw] lets an established mandatory trigger activate with an empty deck"
+        }
+      ]
     },
     {
       "id": "P23.DeckExhaustedBanish",
@@ -5324,7 +5416,12 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=23554&request_locale=ja"
       ],
       "expected": "強制のデッキ上 1 枚除外は残り 0 枚でも発動し、解決時にも 0 枚なら操作なしで完了します。必要ドローによる敗北にはなりません。",
-      "tests": []
+      "tests": [
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P23] [P23.DeckExhaustedBanish] [P23.RequiredDraw] lets an established mandatory trigger activate with an empty deck"
+        }
+      ]
     },
     {
       "id": "P23.MandatoryTarget",
@@ -5341,7 +5438,12 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=8234&request_locale=ja"
       ],
       "expected": "リバースまたは条件を満たした強制誘発は、適格な墓地カードがあれば必要な 1 枚を選び、なければ対象なしで「合法」としてチェーンを作ります。対象なしの解決では何も加えません。",
-      "tests": []
+      "tests": [
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[B18.MandatoryTarget] [P23.MandatoryTarget] requires an eligible target only when one exists"
+        }
+      ]
     },
     {
       "id": "P23.RequiredDraw",
@@ -5357,7 +5459,12 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=16687&request_locale=ja"
       ],
       "expected": "実際にリリースされた個体の強制 1 枚ドローは、発動・解決の時点で残り 0 枚でも発動は「合法」です。必要なドローができない解決でそのプレイヤーの敗北を記録します。1 枚残る対照は通常どおり引きます。",
-      "tests": []
+      "tests": [
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P23] [P23.DeckExhaustedBanish] [P23.RequiredDraw] lets an established mandatory trigger activate with an empty deck"
+        }
+      ]
     },
     {
       "id": "P23.PaymentAmount",
@@ -5373,7 +5480,12 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17349&request_locale=ja"
       ],
       "expected": "600 LP ちょうどで支払える発動要件を適用する場合、599 LP では「条件を満たさない」として発動せず、600 LP ちょうどでは「合法」で 600 LP を支払ってチェーンを作ります。",
-      "tests": []
+      "tests": [
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P23.PaymentAmount] [P23.ActivationBan] checks LP and an express prohibition on a mandatory activation"
+        }
+      ]
     },
     {
       "id": "P23.ImposedPayment",
@@ -5426,7 +5538,12 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=23554&request_locale=ja"
       ],
       "expected": "適用中の禁止が発動自体を禁じる場合、強制誘発でも発動しません。禁止がなければ処理不能だけを理由に強制誘発を省略しません。",
-      "tests": []
+      "tests": [
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P23.PaymentAmount] [P23.ActivationBan] checks LP and an express prohibition on a mandatory activation"
+        }
+      ]
     },
     {
       "id": "P24",
@@ -5442,7 +5559,12 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15563&request_locale=ja"
       ],
       "expected": "発動時に宣言した選択肢についてだけ、その必須処理の適用可能性を確認します。残りデッキ 0 枚でドローを選ぶと「条件を満たさない」、自壊または相手 LP 回復を選べば「合法」です。",
-      "tests": []
+      "tests": [
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P24] checks the declared draw, destroy or recovery option before accepting its LP payment"
+        }
+      ]
     },
     {
       "id": "P24.OptionalTail",
@@ -5460,7 +5582,12 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=14395&request_locale=ja"
       ],
       "expected": "最初のサーチが可能なら、任意の後段のドローに使えるカードが残らない発動も「合法」です。サーチできるカードが初めからなければ「条件を満たさない」です。禁止が後段に関係する場合は P25 の裁定を使用します。",
-      "tests": []
+      "tests": [
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P24.OptionalTail] [P24.OptionalRevival] requires the search while leaving optional draw and revival out of the contract"
+        }
+      ]
     },
     {
       "id": "P24.ConditionalTail",
@@ -5476,7 +5603,12 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=21996&request_locale=ja"
       ],
       "expected": "表側の該当モンスターの異なる名前が発動元を含め 3 種類以上なら、1 枚＋後段 2 枚の両方のために発動時に 3 枚必要です。2 種類以下なら必要数は 1 枚です。",
-      "tests": []
+      "tests": [
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P24.ConditionalTail] requires three cards only when three different names are face-up"
+        }
+      ]
     },
     {
       "id": "P24.OptionalRevival",
@@ -5495,7 +5627,12 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24225&request_locale=ja"
       ],
       "expected": "リリースした未正規の儀式モンスターから、指定グループの別のカードをサーチできれば任意誘発は「合法」です。サーチ後、自身を特殊召喚できる履歴がなければその後段を適用しません。",
-      "tests": []
+      "tests": [
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P24.OptionalTail] [P24.OptionalRevival] requires the search while leaving optional draw and revival out of the contract"
+        }
+      ]
     },
     {
       "id": "P24.RequiredReturn",
@@ -5512,7 +5649,12 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=19266&request_locale=ja"
       ],
       "expected": "前段で自分の適格なカードを破壊できても、その数だけ戻す必須の後段に使える相手カードが 0 枚なら「条件を満たさない」です。同じ「その後」の形でも要求は根拠で設定します。",
-      "tests": []
+      "tests": [
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P24.RequiredReturn] [P24.IndependentSet] Q&A 15748 / 19266 distinguishes a required return from an independent later Set"
+        }
+      ]
     },
     {
       "id": "P24.IndependentSet",
@@ -5532,7 +5674,12 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15748&request_locale=ja"
       ],
       "expected": "効果で破壊された任意誘発のモンスター一掃の後に、各自の墓地からセットする処理を持つ効果は、両墓地に魔法・罠が 0 枚でも「合法」です。解決で 1 体以上の破壊に成功した場合に限り、候補を持つ側がそれぞれセットします。1 体も破壊しなかった場合は、候補があってもセットしません。",
-      "tests": []
+      "tests": [
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P24.RequiredReturn] [P24.IndependentSet] Q&A 15748 / 19266 distinguishes a required return from an independent later Set"
+        }
+      ]
     },
     {
       "id": "P24.DeckRefill",
@@ -5549,7 +5696,12 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=18065&request_locale=ja"
       ],
       "expected": "先にデッキへ戻す処理があっても、発動時の残数が必要かは個別に異なります。残り 0 枚で墓地の自身を戻す型は「条件を満たさない」、手札の該当カードを戻した数だけ引く型は「合法」です。",
-      "tests": []
+      "tests": [
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P24.DeckRefill] checks the pre-existing deck count only for the contract that requires it"
+        }
+      ]
     },
     {
       "id": "P24.AlreadyNegated",
@@ -5565,7 +5717,12 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23546&request_locale=ja"
       ],
       "expected": "既に無効な特殊召喚モンスターを選ぶ場合、無効と元々の攻撃力半減を同時に適用する効果は「合法」、無効が必要な前段となる効果は「条件を満たさない」です。",
-      "tests": []
+      "tests": [
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P24.AlreadyNegated] [P24.ZeroAttack] binds applicability to the chosen monster rather than a different eligible one"
+        }
+      ]
     },
     {
       "id": "P24.ZeroAttack",
@@ -5581,7 +5738,12 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=20399&request_locale=ja"
       ],
       "expected": "リンクまたはエクシーズで攻撃力 0 の適格な対象に、攻撃力変更と別の有効な処理を持つ効果を発動できます。発動は「合法」で、攻撃力変更だけを適用しません。",
-      "tests": []
+      "tests": [
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P24.AlreadyNegated] [P24.ZeroAttack] binds applicability to the chosen monster rather than a different eligible one"
+        }
+      ]
     },
     {
       "id": "P24.Mesena",
@@ -5601,7 +5763,12 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15748&request_locale=ja"
       ],
       "expected": "アルトメギア・メセナ－覚醒－②で手札に戻せる自分のメインデッキ由来のモンスターを対象にする場合、相手の場にカードが 0 枚なら「条件を満たさない」です。発動前に拒否し墓地の自身を除外しません。エクストラデッキに戻る対象でも、相手の場が空なら P21・P24 により「条件を満たさない」です。",
-      "tests": []
+      "tests": [
+        {
+          "file": "test/rulesLedger/mesenaActivationContract.test.ts",
+          "title": "[P24.Mesena] refuses the frozen empty-field activation under evaluator 7 and detects removal of its requirement"
+        }
+      ]
     },
     {
       "id": "P25",
@@ -5620,8 +5787,96 @@
       "expected": "発動そのものを禁じる制約ではリンクを作れません。解決時に発動した効果が無効になるだけなら発動は「合法」で、チェーンを作り解決の処理を適用しません。",
       "tests": [
         {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P25] applies a blanket prohibition to the intersection of action and choice selectors"
+        },
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P25] keeps a source-relative prohibition after a position change in the same occurrence"
+        },
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P25] keeps a source-relative prohibition from the hand after the source moves to the graveyard"
+        },
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P25] gives process and unrestricted the same source-restriction verdict before and after costs"
+        },
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P25] agrees with the move operation across equivalent encodings, exceptions and combined bans"
+        },
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P25] checks the recorded target against the move prohibition at either timing"
+        },
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P25] requires a distinct Set destination per card and excludes reserved operands"
+        },
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P25] keeps Main and Extra Monster Zone assignments distinct in a grouped summon"
+        },
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P25] checks the underlying movement for Deck draws, top banishes and Special Summons"
+        },
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P25] checks summon materials, monster type and the destination left after materials move"
+        },
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P25] refuses a Set with no legal Spell & Trap Zone"
+        },
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P25] pins shared and independent activation choices for distinct processes"
+        },
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P25] follows a recorded hand choice after it pays the discard cost"
+        },
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P25] uses T89 identity and name bounds for unnamed draw slots"
+        },
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P25] settles disjoint retired references without following a card into the Deck"
+        },
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P25] verifies fixed post-cost refusals and the optional discard witness"
+        },
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P25] tries the known source name and applies its declared restriction"
+        },
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P25] reports the unread passage even when an irrelevant test reads an unnamed draw"
+        },
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P25] reports the missing Level of a potentially distinct name"
+        },
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P25] uses T89 membership and Main Deck origin for an explicitly bound payment"
+        },
+        {
           "file": "test/rulesLedger/activationApplicability.test.ts",
           "title": "[P25] distinguishes a ban on activation from an effect negated on resolution"
+        },
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P25] the permission scope and the move share the effectSource exception and missing Level"
+        },
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P25] an attachment uses the operation reservation even after the reserved card left the hand"
         }
       ]
     },
@@ -5640,7 +5895,12 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17846&request_locale=ja"
       ],
       "expected": "めくった中に指定群がなければサーチしない効果でも、候補不在とサーチ行為の禁止とでは発動要件が異なります。ダイス型は候補がなくても「合法」、サーチ禁止下は「条件を満たさない」。任意に加える型は同じ禁止下でも「合法」です。",
-      "tests": []
+      "tests": [
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P17.AddProhibition] [P25.RevealAndAdd] requires permission to add even when the contract leaves the reveal result open"
+        }
+      ]
     },
     {
       "id": "P25.GraveNegation",
@@ -5672,7 +5932,12 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=13627&request_locale=ja"
       ],
       "expected": "デッキから墓地へ送る行為の禁止中は「条件を満たさない」です。送られるカードの行き先が表側除外に置換されても、その禁止は解除されません。置換のみなら発動して除外します。",
-      "tests": []
+      "tests": [
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P25.ProhibitionBeforeReplacement] checks the named move prohibition before resolution"
+        }
+      ]
     },
     {
       "id": "P25.OptionalSummonBan",
@@ -5688,7 +5953,12 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=14395&request_locale=ja"
       ],
       "expected": "めくったカードを任意で特殊召喚する型でも、適用中の特殊召喚禁止により発動は「条件を満たさない」です。合法な発動の後に禁止された場合は特殊召喚せず、めくったカードを戻します。",
-      "tests": []
+      "tests": [
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P25.OptionalSummonBan] refuses the reveal effect under an existing summon ban and preserves an activation when link two introduces the ban"
+        }
+      ]
     },
     {
       "id": "P26",
@@ -5743,7 +6013,12 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=13193&request_locale=ja"
       ],
       "expected": "召喚に成功した任意誘発のデッキ上 3 枚除外は、発動時に残り 3 枚なら「合法」、2 枚以下なら「条件を満たさない」です。解決時の枚数不足とは別に判定します。",
-      "tests": []
+      "tests": [
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P26.BanishActivationMinimum] requires all three deck cards for an optional activation"
+        }
+      ]
     },
     {
       "id": "P26.BanishResolutionRemainder",
@@ -5775,7 +6050,20 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=18929&request_locale=ja"
       ],
       "expected": "相手の効果破壊など所定の誘発が起きたとき、二つの指定群から各 1 体を特殊召喚するには、両群の適格な別個体と行き先が発動時に必要です。片方がなければ「条件を満たさない」です。",
-      "tests": []
+      "tests": [
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P26.PairedSummonActivation] requires distinct witnesses and room for both summons"
+        },
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P26.PairedSummonActivation] assigns distinct destinations across two simultaneous Set clauses"
+        },
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P26.PairedSummonActivation] Q&A 18929 allocates separate materials across simultaneous summons"
+        }
+      ]
     },
     {
       "id": "P26.PairedSummonResolution",
@@ -5807,7 +6095,12 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=14443&request_locale=ja"
       ],
       "expected": "2 枚を対象にし破壊した数だけ異名をサーチするには、発動時に同名を除く適格な異名が 2 種類必要です。1 種類なら対象 1 枚で「合法」、2 枚を指定する発動は「条件を満たさない」です。",
-      "tests": []
+      "tests": [
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P26.DistinctSearchActivation] compares selected targets with the number of different names"
+        }
+      ]
     },
     {
       "id": "P26.DistinctSearchResolution",
@@ -5862,7 +6155,12 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23006&request_locale=ja"
       ],
       "expected": "シンクロ召喚成功時に発動する遅延処理の起点は、デッキの装備魔法と戦士族の一方または両方が欠けていても「合法」です。後のエンドフェイズに、その時点の装備魔法を送れれば送ってから戦士族を加えます。",
-      "tests": []
+      "tests": [
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P26.DelayedEffect] leaves later candidates out of the current activation contract"
+        }
+      ]
     },
     {
       "id": "X01",
@@ -19354,6 +19652,10 @@
         {
           "file": "test/rulesLedger/verdictUnjudged.test.ts",
           "title": "[V83.evaluateConditions.evaluate.object.S74abaa880a7a7194] preserves a named unread condition without treating the effect as proved [V83.activationConditions.checkActivationConditions.object.2]"
+        },
+        {
+          "file": "test/rulesLedger/verdictUnjudged.test.ts",
+          "title": "[V83.activationConditions.checkActivationConditions.object.2] [V83.activationConditions.judgeActivationConditions.expression.S18fab83eac9ef08d] [V83.evaluateConditions.checkMonsterSourceFace.object.S737f5e3cd5ec58c6] retains the card and unread passage in the node judgment"
         }
       ],
       "role": "origin"
@@ -19620,6 +19922,10 @@
         {
           "file": "test/rulesLedger/historyConditionsAudit.test.ts",
           "title": "uses the responded card type and pinned effect to report separate missing facts [V83.evaluateConditions.evaluateConditions.combine.S8991b3c69d70ca46] [V83.activationConditions.checkActivationConditions.object.3] [V83.activationConditions.judgeActivationConditions.expression.S18fab83eac9ef08d]"
+        },
+        {
+          "file": "test/rulesLedger/verdictUnjudged.test.ts",
+          "title": "[V83.activationConditions.checkActivationConditions.object.2] [V83.activationConditions.judgeActivationConditions.expression.S18fab83eac9ef08d] [V83.evaluateConditions.checkMonsterSourceFace.object.S737f5e3cd5ec58c6] retains the card and unread passage in the node judgment"
         }
       ],
       "role": "origin",
@@ -31181,6 +31487,14 @@
         "test/rulesLedger/verdictProducers.md"
       ],
       "tests": [
+        {
+          "file": "test/rulesLedger/verdictUnjudged.test.ts",
+          "title": "[V83.activationConditions.checkActivationConditions.object.2] [V83.activationConditions.judgeActivationConditions.expression.S18fab83eac9ef08d] [V83.evaluateConditions.checkMonsterSourceFace.object.S737f5e3cd5ec58c6] retains the card and unread passage in the node judgment"
+        },
+        {
+          "file": "test/rulesLedger/verdictUnjudged.test.ts",
+          "title": "[V83.evaluateConditions.checkMonsterSourceFace.object.S737f5e3cd5ec58c6] refuses a skipped flip cost and accepts the same activation with the flip"
+        },
         {
           "file": "test/rulesLedger/verdictUnjudged.test.ts",
           "title": "[V83.evaluateConditions.checkMonsterSourceFace.object.S737f5e3cd5ec58c6] isolates unread activation text as the only possible face-down permission"
@@ -109045,6 +109359,10 @@
         {
           "file": "test/rulesLedger/composerEffects.test.ts",
           "title": "[C84.Filter.ActivationFaceUp] [C84.Filter.SetActivationSlot] preserves the Set occurrence when activating and refuses the same face-up Spell"
+        },
+        {
+          "file": "test/rulesLedger/activationTiming.test.ts",
+          "title": "[C84.Filter.ActivationFaceUp] refuses to reactivate a face-up Spell by moving it to another slot"
         }
       ]
     },
@@ -117228,6 +117546,10 @@
         {
           "file": "test/rulesLedger/revisedProcessing.test.ts",
           "title": "[P15.HandOnlyJointActivation] [P15.HandOnlyJointTarget] accepts a Fusion target for Dragonmaid Downtime on both boards"
+        },
+        {
+          "file": "test/rulesLedger/activationContract.test.ts",
+          "title": "[P15.HandOnlyJointActivation] Q&A 22767 / 23611 accepts a return to the Extra Deck without requiring B"
         }
       ],
       "rulingRevision": {
@@ -120049,6 +120371,35 @@
       }
     },
     {
+      "id": "C87.21486.return-and-destroy.r1.Replay",
+      "kind": "card",
+      "scope": "in",
+      "locations": [
+        "data/catalog/artmage.json#21486/previousEffects/return-and-destroy@1",
+        "src/core/history/applyNode.ts#applyNode",
+        "src/core/history/bindingReferences.ts#checkBindingReferences"
+      ],
+      "sources": [
+        "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21486"
+      ],
+      "tests": [
+        {
+          "file": "test/rulesLedger/authoredHistoricalReplay.test.ts",
+          "title": "[C87.21486.return-and-destroy.r1.Replay] decodes and replays the pinned revision"
+        }
+      ],
+      "expected": "保存した発動で return-and-destroy@1 を照合して再生します。この版がなければ definition-missing になります。",
+      "cardName": "アルトメギア・メセナ－覚醒－",
+      "definitionItem": {
+        "konamiId": 21486,
+        "effectKey": "return-and-destroy",
+        "revision": "1",
+        "domain": "spellTrap",
+        "section": "historical",
+        "item": "replay"
+      }
+    },
+    {
       "id": "C87.22520.recruit-from-deck-or-extra.r1.Replay",
       "kind": "card",
       "scope": "in",
@@ -121091,8 +121442,7 @@
     {"id":"V83.setKnowledge.observeOrdinarySet.readCardProperties.S31259d051606b68d","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/operations/setKnowledge.ts#observeOrdinarySet (22)"],"sources":[],"tests":[],"role":"decider"},
     {"id":"V83.setKnowledge.observeOrdinarySet.wrapper.Sa683e1f37cda8691","kind":"verdict","scope":"unclassified","reason":"T74 で公開結果を照合した箇所です。","locations":["src/core/operations/setKnowledge.ts#observeOrdinarySet (12)"],"sources":[],"tests":[],"role":"origin"},
     {"id":"V83.usageRules.applyUsageRules.checkCopyUsage.S169c6a7be6dcf5e3","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/usageRules.ts#applyUsageRules (217)"],"sources":[],"tests":[],"role":"decider"},
-    {"id":"V83.usageRules.failure.decider.S8fc847f4d845c76d","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/usageRules.ts#failure (217)"],"sources":[],"tests":[],"role":"decider"}
-,
+    {"id":"V83.usageRules.failure.decider.S8fc847f4d845c76d","kind":"verdict","scope":"unclassified","reason":"T74 で判定条件を照合した箇所です。","locations":["src/core/history/usageRules.ts#failure (217)"],"sources":[],"tests":[],"role":"decider"},
     {
       "id": "V83.decodeEvidence.module.object.S16c8d5004daab45f",
       "kind": "verdict",
@@ -123878,13 +124228,17 @@
         "P23.MandatoryTarget"
       ],
       "owner": "T90",
-      "status": "open",
+      "status": "closed",
       "reproduction": "「魔轟神クルス」型として手札から墓地へ捨てた強制誘発を順に登録します。適格な他の墓地のモンスターが１枚ある盤面と０枚の盤面で、対象を空にした下書きと applyNode を試します。choices の最小値を０にすると両盤面で確定し、１にすると０枚でも下書きが draft-answer-invalid、applyNode が clause-quantity-invalid です。",
       "expected": "適格な対象が１体以上存在するなら１体選び、存在しない場合は対象なしで発動します。処理の有無と発動の義務を区別します。",
       "sources": [
         "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=8234&request_locale=ja"
-      ]
+      ],
+      "closingTest": {
+        "file": "test/rulesLedger/activationContract.test.ts",
+        "title": "[B18.MandatoryTarget] [P23.MandatoryTarget] requires an eligible target only when one exists"
+      }
     },
     {
       "id": "F-ACT-B19-SpellSpeed",
@@ -124512,13 +124866,17 @@
         "P23"
       ],
       "owner": "T90",
-      "status": "open",
+      "status": "closed",
       "reproduction": "prepareIgnition で resolution の destroy を side: other、zones: [monster, extraMonster] に限定し、activation 節も対象もない任意の一掃を定義します。相手にモンスター 0 体、自分に表側の発動元 1 体を置き、runActivation で下書きと applyNode を試すと両方「合法」（binding-complete）です。相手に表側 1 体を置く対照も両方「合法」です。裏側守備 1 体でも本人確認は不要です。別の最小形として任意の 1 枚ドローだけを定義し、残り 0 枚と 1 枚を同じ経路で比較します。現行は 0 枚でも両方「合法」です。",
       "expected": "非対象の一掃は相手に 0 体なら発動前に拒否し、相手側の表側または裏側の 1 体で発動できます。任意の 1 枚ドローは残り 0 枚なら「条件を満たさない」、1 枚なら「合法」です。ダメージや解決の不発で代用せず、拒否時はチェーン・コスト・回数を変えません。",
       "sources": [
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=4343&request_locale=ja",
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15563&request_locale=ja"
-      ]
+      ],
+      "closingTest": {
+        "file": "test/rulesLedger/activationContract.test.ts",
+        "title": "[P21] [P23] checks optional destruction and drawing on the recorded board"
+      }
     },
     {
       "id": "F-APP-P21-DeckAttributes",
@@ -124559,12 +124917,16 @@
         "P21.DeckAlternative"
       ],
       "owner": "T90",
-      "status": "open",
+      "status": "closed",
       "reproduction": "90001 を場から別の効果で墓地へ送り、そこからの任意「場合」誘発を準備します。解決で指定名 A 1 体、またはフィールドゾーンに表側 F があれば戦士族 B 1 体を選ぶ定義です。残りデッキを B のみ、A のみ、どちらもなしにし、各盤面で F のあり・なしを比較します。発動節の選択・コストは空で、現行の束縛は解決節の条件付き代替を発動時に検査しません。評価時は T89 が渡すデッキ存在の事実を既知として比べます。",
       "expected": "A がいれば F を問わず「合法」、B だけなら F がある場合だけ「合法」、A も適用できる B もなければ「条件を満たさない」です。F や必要なデッキ事実が不明なら、それで結論が変わる場合は「情報不足」です。",
       "sources": [
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=21904&request_locale=ja"
-      ]
+      ],
+      "closingTest": {
+        "file": "test/rulesLedger/activationContract.test.ts",
+        "title": "[P21.DeckAlternative] checks both deck alternatives and preserves the unnamed-card diagnostic"
+      }
     },
     {
       "id": "F-APP-P21-NoContract",
@@ -124609,7 +124971,7 @@
       "rowIds": [
         "P22.PreCostEligibility"
       ],
-      "owner": "T90",
+      "owner": "T101",
       "status": "open",
       "reproduction": "activation に手札モンスター A の表側除外（cost）と、続く自分の表側除外モンスター 1 体の targets を、resolution にその対象の裏側守備での特殊召喚を定義します。対象 A、自分の空きゾーン 1 つを固定。①発動前に自分の除外に誰もいない、②対象にできない未正規召喚の儀式モンスターだけ、③適法に出せる通常モンスター B がいる。明示した present がないと、①は両経路で A の除外と対象選択を「合法」で確定します。単純なモンスターの present を代用すると②も除けません。③でコスト後の A を選べることは P22.PostCostTarget の引用テストで確認しています。",
       "expected": "この裁定型の発動前の適用可能性は①②「条件を満たさない」、③「合法」です。③の対象にできる A の選択は支払い後の盤面で照合します。①②では支払い・対象・チェーンを記録しません。",
@@ -124664,12 +125026,16 @@
         "P22.FreedZone"
       ],
       "owner": "T90",
-      "status": "open",
+      "status": "closed",
       "reproduction": "自分メインモンスターゾーン 5 枠を通常モンスターで埋め、A の効果をデッキから通常のチューナー 1 体を出す resolution とします。①この効果で出すチューナーの属性と両立する制約を持つ A 自身のリリース、②手札 1 枚の捨てるコストを同じ効果の別定義として使い、盤面と召喚する個体を固定。③②で 1 枠だけ事前に空けます。現行の下書き・applyNode の activation は解決の特殊召喚先を検査しないため、満杯でも②の支払いだけで進めます。",
       "expected": "①③は「合法」、②は「条件を満たさない」です。①の適用可能性は選んだ支払い後に空いた枠で満たせます。②はコストもチェーンも変更しません。",
       "sources": [
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=16891&request_locale=ja"
-      ]
+      ],
+      "closingTest": {
+        "file": "test/rulesLedger/activationContract.test.ts",
+        "title": "[P22.FreedZone] checks the slot freed by the selected payment"
+      }
     },
     {
       "id": "F-APP-P23-MandatoryEmpty",
@@ -124678,14 +125044,18 @@
         "P23.RequiredDraw"
       ],
       "owner": "T90",
-      "status": "open",
+      "status": "closed",
       "reproduction": "90001 の通常召喚が成功した同じ応答窓で、召喚された個体からデッキの上 1 枚の除外を行う 2 定義を別々に選びます。強制の「場合」と任意の「場合」を変え、残り 0 枚と 1 枚で比較します。現行の EffectDefinition は発動の強制・任意を区別せず、定義の resolution にしか存在しない要求は両経路の activation で検査しません。サクリボー型では同じ比較を、実際に手札から儀式召喚のためリリースして墓地に置いた個体の強制／任意の「場合」と draw 1 で行います。除外と敗北の違いは F-APP-P23-EmptyBanishResolution と F-BASIC-REQUIRED-DRAW で別に扱います。",
       "expected": "1 枚ならどちらも「合法」。残り 0 枚で強制は「合法」でチェーンを作り、任意は「条件を満たさない」です。既知の強制誘発を省略できるかは B20.MandatoryOmission で扱います。",
       "sources": [
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=23554&request_locale=ja",
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=13193&request_locale=ja",
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=16687&request_locale=ja"
-      ]
+      ],
+      "closingTest": {
+        "file": "test/rulesLedger/activationContract.test.ts",
+        "title": "[P23] [P23.DeckExhaustedBanish] [P23.RequiredDraw] lets an established mandatory trigger activate with an empty deck"
+      }
     },
     {
       "id": "F-APP-P23-EmptyBanishResolution",
@@ -124719,12 +125089,16 @@
         "P23.PaymentAmount"
       ],
       "owner": "T90",
-      "status": "open",
+      "status": "closed",
       "reproduction": "Q&A 17349 で 600 LP ちょうどでも支払える発動要件を、順序確定済みの強制誘発に与えます。徴収元の表現から切り離した合成例では、発動時の payLifePoints 600 を要求する節を置き、下書きと applyNode に同じ発動を渡します。599 LP では両方が life-point-payment-invalid（「ルール上不可能」）を返し、600 LP では両方が「合法」で支払います。",
       "expected": "599 LP での発動要件の不成立は「条件を満たさない」です。チェーン・LP・使用回数には変更がありません。600 LP ちょうどでの発動は「合法」で、600 LP を支払ってチェーンに積みます。外部徴収の適用判定は F-APP-P23-ImposedPayment で扱います。",
       "sources": [
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17349&request_locale=ja"
-      ]
+      ],
+      "closingTest": {
+        "file": "test/rulesLedger/activationContract.test.ts",
+        "title": "[P23.PaymentAmount] [P23.ActivationBan] checks LP and an express prohibition on a mandatory activation"
+      }
     },
     {
       "id": "F-APP-P23-ProhibitedObligation",
@@ -124747,12 +125121,16 @@
         "P24"
       ],
       "owner": "T90",
-      "status": "open",
+      "status": "closed",
       "reproduction": "90001 の有効な起動効果の合成定義に、activation の 1000 LP 支払い、draw／destroy／recover の選択を置き、resolution は同じ choiceKey の whenOption で分岐させます。発動者 2000 LP、発動元を表側で場に置き、相手を敗北していない状態に固定します。自分の残りデッキ 0 枚で各選択を下書きまたは直接確定し、1 枚残るドローを対照にします。下書きと applyNode で 0 枚・1 枚を試すと、いずれも 3 選択すべて「合法」（binding-complete）で確定し、0 枚の draw でも 1000 LP の支払いを受理します。recover の LP 回復操作は代替分岐の発動を検査する限り解決する必要がありません。",
       "expected": "0 枚では draw だけ「条件を満たさない」で、LP を変更しません。destroy／recover は「合法」で 1000 LP を支払います。1 枚の draw も「合法」です。",
       "sources": [
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15563&request_locale=ja"
-      ]
+      ],
+      "closingTest": {
+        "file": "test/rulesLedger/activationContract.test.ts",
+        "title": "[P24] checks the declared draw, destroy or recovery option before accepting its LP payment"
+      }
     },
     {
       "id": "F-APP-P24-OptionalTail",
@@ -124760,12 +125138,16 @@
         "P24.OptionalTail"
       ],
       "owner": "T90",
-      "status": "open",
+      "status": "closed",
       "reproduction": "通常魔法に必須の deck→hand の指定名 A のサーチ、墓地の魔法 3 枚があれば選べる任意の後段 draw: 1 を定義します。墓地の魔法を 3 枚で固定し、デッキを ① A 1 枚だけ、②別名 1 枚だけ、③ A と別名の 2 枚にします。発動に対象選択・コストなし。現行は解決節の必須部を発動時に検査しないため、両経路は②も受理します。①③でも発動時に後段のドローを強制しません。",
       "expected": "①③「合法」、②「条件を満たさない」です。①の解決はサーチ後に 0 枚なのでドローなし、③では任意のドローを選べます。",
       "sources": [
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=13232&request_locale=ja"
-      ]
+      ],
+      "closingTest": {
+        "file": "test/rulesLedger/activationContract.test.ts",
+        "title": "[P24.OptionalTail] [P24.OptionalRevival] requires the search while leaving optional draw and revival out of the contract"
+      }
     },
     {
       "id": "F-APP-P24-ConditionalTail",
@@ -124773,19 +125155,23 @@
         "P24.ConditionalTail"
       ],
       "owner": "T90",
-      "status": "open",
+      "status": "closed",
       "reproduction": "自分の表側モンスター A に、相手フィールドのカードを効果で破壊した後に発動できる任意誘発を定義します。resolution は draw 1、表側の同じグループの異名が 3 種類以上なら必須の draw 2。破壊する相手のカードを固定し、A を含む異名 2 種類と 3 種類を用意し、一方では 3 体目を同名、もう一方では別名の裏側にします。各盤面で残り 0／1／2／3 枚を用意します。現行は種類数に応じて解決の要求数を切り替える発動要件を両経路で結び付けられません。",
       "expected": "異名が 2 種類以下なら 0 枚だけ「条件を満たさない」、異名が 3 種類以上なら 0〜2 枚が「条件を満たさない」です。それ以上は「合法」です。同名や裏側を種類数の加算に使いません。",
       "sources": [
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=21996&request_locale=ja"
-      ]
+      ],
+      "closingTest": {
+        "file": "test/rulesLedger/activationContract.test.ts",
+        "title": "[P24.ConditionalTail] requires three cards only when three different names are face-up"
+      }
     },
     {
       "id": "F-APP-P24-OptionalRevival",
       "rowIds": [
         "P24.OptionalRevival"
       ],
-      "owner": "T90",
+      "owner": "T103",
       "status": "open",
       "reproduction": "手札の儀式モンスター A を、適格な別の儀式召喚の効果で実際にリリースして墓地へ送る例を使います。A は同名を除く指定グループ 1 枚の必須サーチ、続いて任意の自己蘇生。空きゾーンを置き、未正規の A と、正規召喚からリリースされた A とを用意し、両方でサーチ先 0／1 枚の各盤面を比較します。現在は発動時の必須サーチの有無と任意蘇生の可否を区分する契約が下書きにも applyNode にもありません。蘇生履歴自体は T101 の事実として入力します。",
       "expected": "指定検索先が 0 枚なら「条件を満たさない」、1 枚なら蘇生履歴にかかわらず「合法」です。未正規の A の解決はサーチだけで完了し、対照の正規個体に限り他の要件が整えば任意の蘇生を選べます。",
@@ -124801,13 +125187,17 @@
         "P24.IndependentSet"
       ],
       "owner": "T90",
-      "status": "open",
+      "status": "closed",
       "reproduction": "使用済みでない表側永続罠の起動効果を合成します。自分の別の適格な表側カード A を 1〜3 枚破壊し、その数だけ相手のカードを戻す解決。自分 A 1 枚を固定し、相手側の戻せるカードを 0 枚または 1 枚にします。対象を取らない点も固定します。現行は両経路とも activation 節に現れない後段を照合しません。 対照の別定義では、効果で破壊され墓地に置かれた個体の任意誘発を、場の一掃と両者の墓地からのセット（ともに解決）の順に置きます。一掃できるモンスターは残し、墓地の候補を双方 0 枚にして同じ発動判定を比較します。",
       "expected": "相手側 0 枚なら発動前に「条件を満たさない」、1 枚なら「合法」です。後段を必須とする根拠は Q&A 15748 です。 一掃後セット型は後段候補が双方 0 枚でも「合法」です。",
       "sources": [
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15748&request_locale=ja",
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=19266&request_locale=ja"
-      ]
+      ],
+      "closingTest": {
+        "file": "test/rulesLedger/activationContract.test.ts",
+        "title": "[P24.RequiredReturn] [P24.IndependentSet] Q&A 15748 / 19266 distinguishes a required return from an independent later Set"
+      }
     },
     {
       "id": "F-APP-P24-IndependentSetResolution",
@@ -124829,13 +125219,17 @@
         "P24.DeckRefill"
       ],
       "owner": "T90",
-      "status": "open",
+      "status": "closed",
       "reproduction": "型 A は墓地の自身をデッキへ戻しシャッフルして 1 枚ドローし、型 B は表側のフィールド魔法の起動効果で、手札にある適格な 1 枚を見せデッキへ戻しシャッフルして同数ドローします。戻せるカードを各盤面で固定し、発動前の残り 0／1 枚を比較します。後段は同じ draw 1 でも現行の両発動経路は戻したカードを数えてよいかを定義で指定できず、コストも発動条件もなければ A の残り 0 枚で発動します。",
       "expected": "残り 0 枚で A は「条件を満たさない」、B は「合法」です。残り 1 枚なら A も「合法」。A を適法に発動した後、解決時に残り 0 枚になっても戻したカード 1 枚を引きます。",
       "sources": [
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=18855&request_locale=ja",
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=18065&request_locale=ja"
-      ]
+      ],
+      "closingTest": {
+        "file": "test/rulesLedger/activationContract.test.ts",
+        "title": "[P24.DeckRefill] checks the pre-existing deck count only for the contract that requires it"
+      }
     },
     {
       "id": "F-APP-P24-AlreadyNegated",
@@ -124843,19 +125237,23 @@
         "P24.AlreadyNegated"
       ],
       "owner": "T90",
-      "status": "open",
+      "status": "closed",
       "reproduction": "表側の特殊召喚済み効果モンスター A、攻撃力 2000 とし、同じ登場に有効な negatedEffects の有無を変えます。型 A は A を対象に無効・元々の攻撃力を半分、型 B は適格な相手 A を対象に無効にし、その後攻撃力を半分にする効果です。型 B は必要な装備と発動窓を満たします。両型で単純な forEffectNegation を使うと無効中の型 A も拒否し、どちらも使わないと型 B に必要な無効可能性を発動時に要求できません。",
       "expected": "無効中なら型 A だけ「合法」で、型 B は「条件を満たさない」です。無効でない対照では両方「合法」です。無効の有無以外の適格性・コストは同じにします。",
       "sources": [
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23546&request_locale=ja"
-      ]
+      ],
+      "closingTest": {
+        "file": "test/rulesLedger/activationContract.test.ts",
+        "title": "[P24.AlreadyNegated] [P24.ZeroAttack] binds applicability to the chosen monster rather than a different eligible one"
+      }
     },
     {
       "id": "F-APP-P24-ZeroAttack",
       "rowIds": [
         "P24.ZeroAttack"
       ],
-      "owner": "T90",
+      "owner": "T103",
       "status": "open",
       "reproduction": "適法に出た表側リンクとエクシーズを一方ずつ対象にし、攻撃力を 0 にする、効果を発動できない、戦闘に関する付随処理をつける速攻効果の合成定義を使います。現在値 0 と 1000 を比較し、同じ攻撃力のメインデッキ通常モンスターを不適格な対象の対照にします。現行の定義ではこの攻撃力変更が発動の必要条件でないことと、同じ対象に残る処理を契約で表せません。",
       "expected": "リンク／エクシーズは 0 でも 1000 でも発動が「合法」です。元から 0 なら攻撃力変更のみ非適用。種類が違う対照は対象要件で「条件を満たさない」です。",
@@ -124870,13 +125268,17 @@
         "P17.AddProhibition"
       ],
       "owner": "T90",
-      "status": "open",
+      "status": "closed",
       "reproduction": "①攻撃表示の起動効果でダイスの目だけデッキをめくり、該当群があれば必ず 1 枚手札に加えて残りを戻す型。②表側フィールド魔法で自分の別カードを対象とし、デッキ上 3 枚をめくり該当群があれば任意で 1 枚を加える型。残りデッキを 6 枚、他の発動条件を充足し、各型を (該当群 0 または 1) × (非ドローの deck→hand 禁止あり・なし) で試します。現行の両発動経路には候補不在を許すことと当該行為の禁止下で発動を許すことを別に指定する契約がありません。禁止自体の表現は T103 の盤面事実として固定します。",
       "expected": "①は候補 0／1 のどちらでも禁止なしなら「合法」、禁止中なら「条件を満たさない」です。②は 4 盤面とも「合法」で、禁止中の解決では手札に加える選択をしません。",
       "sources": [
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=14288&request_locale=ja",
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17846&request_locale=ja"
-      ]
+      ],
+      "closingTest": {
+        "file": "test/rulesLedger/activationContract.test.ts",
+        "title": "[P17.AddProhibition] [P25.RevealAndAdd] requires permission to add even when the contract leaves the reveal result open"
+      }
     },
     {
       "id": "F-APP-P25-GraveNegation",
@@ -124896,7 +125298,7 @@
       "rowIds": [
         "P25.ProhibitionBeforeReplacement"
       ],
-      "owner": "T90",
+      "owner": "T103",
       "status": "open",
       "reproduction": "通常魔法でデッキから適格なモンスター 1 枚を墓地に送る必須の解決を定義します。カードと発動状況を固定し、①禁止も置換もなし、②表側除外への置換のみ、③デッキから墓地へ送る行為の禁止のみ、④両方にします。現行の activation は解決の送る操作を検査せず、置換・禁止の種類もこの発動で区別できません。T103 の継続状態を盤面事実とし、ここでは置換前の要求と禁止を照合する発動の責務を確認します。",
       "expected": "①②「合法」、③④「条件を満たさない」です。②の発動をデッキから除外する別効果として扱わず、解決の移動先だけが置換されます。",
@@ -124910,12 +125312,16 @@
         "P25.OptionalSummonBan"
       ],
       "owner": "T90",
-      "status": "open",
+      "status": "closed",
       "reproduction": "自己の表側モンスターが効果破壊された直後、残りデッキ 5 枚中の 1 枚が適格なモンスター、かつ空きゾーンありとします。解決は上から 5 枚めくり、任意で適格な 1 枚を特殊召喚し残りを戻す定義。①適用中の特殊召喚禁止、②禁止なし、③チェーン 2 から初めて禁止にします。現行の applyNode は発動時に解決の任意 summon を照会せず、下書きも同様です。",
       "expected": "①は「条件を満たさない」、②③の発動は「合法」です。③はめくった中に適格なカードがいても出さず、すべてデッキに戻してシャッフルします。",
       "sources": [
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=14395&request_locale=ja"
-      ]
+      ],
+      "closingTest": {
+        "file": "test/rulesLedger/activationContract.test.ts",
+        "title": "[P25.OptionalSummonBan] refuses the reveal effect under an existing summon ban and preserves an activation when link two introduces the ban"
+      }
     },
     {
       "id": "F-APP-P26-OutcomeGrounding",
@@ -124955,12 +125361,16 @@
         "P26.BanishActivationMinimum"
       ],
       "owner": "T90",
-      "status": "open",
+      "status": "closed",
       "reproduction": "90001 が通常召喚に成功した後、本人の任意誘発に resolution の banishTop count: 3 を定義します。他の条件なしで残り 0／1／2／3 枚を用意し、発動を下書きと applyNode で試します。現行は解決節の count を候補の処理時まで見ず、activation に必要数の検査がありません。",
       "expected": "0〜2 枚なら「条件を満たさない」、3 枚なら「合法」です。発動の成否はチェーンに登録する前に決めます。",
       "sources": [
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=13193&request_locale=ja"
-      ]
+      ],
+      "closingTest": {
+        "file": "test/rulesLedger/activationContract.test.ts",
+        "title": "[P26.BanishActivationMinimum] requires all three deck cards for an optional activation"
+      }
     },
     {
       "id": "F-APP-P26-BanishResolutionRemainder",
@@ -124981,12 +125391,16 @@
         "P26.PairedSummonActivation"
       ],
       "owner": "T90",
-      "status": "open",
+      "status": "closed",
       "reproduction": "相手の効果で破壊され墓地に置かれた 90001 に、デッキから異なる群 A と B を各 1 体特殊召喚する任意誘発を置きます。通常の適格なモンスターと空き 2 枠を用意し、A／B が (1,1)、(1,0)、(0,1)、(0,0) の盤面を比較します。別の対照として 1 個体が両群に該当するが 2 体目がない場合も試します。現在は解決の二つの summon 節を置いても発動時に同時に照合する関連はありません。",
       "expected": "別個体の (1,1) のみ「合法」です。どちらか不足、または同じ 1 体しか使えないと分かる盤面は「条件を満たさない」です。",
       "sources": [
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=18929&request_locale=ja"
-      ]
+      ],
+      "closingTest": {
+        "file": "test/rulesLedger/activationContract.test.ts",
+        "title": "[P26.PairedSummonActivation] requires distinct witnesses and room for both summons"
+      }
     },
     {
       "id": "F-APP-P26-PairedSummonResolution",
@@ -125007,12 +125421,16 @@
         "P26.DistinctSearchActivation"
       ],
       "owner": "T90",
-      "status": "open",
+      "status": "closed",
       "reproduction": "特殊召喚に成功した A の任意誘発を定義し、自分の破壊できるカード 2 枚と、指定群のデッキカードを用意します。デッキに別名 2 種 A1・A2、同じ A1 の 2 枚、A1 だけ、適格 0 枚の盤面で対象を 1 枚または 2 枚選びます。対象の型を targets の 1〜2 枚とし、解決のサーチは同名 1 枚まで。現行の対象数チェックはこのデッキの異名の数と連動しません。",
       "expected": "適格 0 種ではいずれも「条件を満たさない」、1 種では対象 1 枚のみ「合法」、2 種ではどちらも「合法」です。同じ名前の 2 枚は 1 種です。",
       "sources": [
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=14443&request_locale=ja"
-      ]
+      ],
+      "closingTest": {
+        "file": "test/rulesLedger/activationContract.test.ts",
+        "title": "[P26.DistinctSearchActivation] compares selected targets with the number of different names"
+      }
     },
     {
       "id": "F-APP-P26-DistinctSearchResolution",
@@ -125033,12 +125451,16 @@
         "P26.DelayedEffect"
       ],
       "owner": "T90",
-      "status": "open",
+      "status": "closed",
       "reproduction": "適格なシンクロ召喚に成功した個体の任意の成功時誘発を用意します。解決は後のエンドフェイズに装備魔法 1 枚をデッキから送り、それができた場合に戦士族 1 体を加える予約だけとします。発動時の両候補を (0,0)、(1,0)、(0,1)、(1,1) にし、下書きと applyNode で発動します。現行の定義には後のフェイズの処理を遅延と指定する型がなく、即時の効果または未対応としか記録できません。",
       "expected": "4 盤面とも成功時の誘発の発動は「合法」です。後で参照する候補を発動時の要件にしません。後で処理を行えると仮定したときはその時点の候補で、装備だけなら送るまで、装備がなければどちらも行いません。",
       "sources": [
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23006&request_locale=ja"
-      ]
+      ],
+      "closingTest": {
+        "file": "test/rulesLedger/activationContract.test.ts",
+        "title": "[P26.DelayedEffect] leaves later candidates out of the current activation contract"
+      }
     },
     {
       "id": "F-APP-P24-Mesena",
@@ -125474,7 +125896,9 @@
         "P17.BranchingEffects"
       ],
       "owner": "T90",
-      "status": "open",
+      "status": "retired",
+      "decision": "2026-12-06 台帳の指摘 F-P81-BranchingUnderSearchBan を retired にする",
+      "reason": "its original case needs an opponent deck beyond the recorded branch, outside the 2026-12-06 goal (deterministic, own board only)",
       "reproduction": "ドロールが適用中で、自分のデッキに攻撃力が確定したモンスター 1 体、相手のデッキに適格なモンスター 1 体を準備して亜空間バトルを試します。各デッキを 0 枚にする対照と、自分の唯一のモンスターの攻撃力を「？」にする対照を別に用意します。２つに１つは双方の選択肢を解決時に扱えるだけの適格デッキを用意し、手札に加える分岐の存在だけを理由に発動を拒否しないことを比較します。現行の下書き・applyNode は公開されていない比較候補と選択分岐を、サーチ禁止のもとでの発動条件として表せません。",
       "expected": "自分のデッキに攻撃力が「？」以外のモンスターが 1 体以上いて、相手にデッキが 1 枚以上ある場合、ドロール＆ロックバード適用中でも亜空間バトルを発動できます。２つに１つも適格なデッキ候補があれば発動できます。",
       "sources": [
@@ -126056,7 +126480,7 @@
         "V83.evaluateConditions.checkMonsterSourceFace.object.S737f5e3cd5ec58c6"
       ],
       "owner": "T90",
-      "status": "open",
+      "status": "closed",
       "reproduction": "先攻 main1、空のチェーン、自分の枠 0 に裏側守備の下級（試験 CID 90001）を準備し、他のカードによる発動許可はありません。機怪神エクスクローラー①が自分自身をコストで反転する部分だけを切り出した試験定義を使います。この試験ではカード固有の応答条件を別途要求せず、唯一の裏側からの発動方法を自分自身の表示変更とします。verdictUnjudged.test.ts の必須の対照と同じ move・place・cost・selector.relation effectSource・destinationFace up の節で、isMandatory のみ false に替えます。発動下書きで optional-declined となる skip を選び、そのノードを applyNode に直接渡すと、両入口が activation-not-evaluated（「自動判定未対応」）のまま裏側の個体の効果を確定します。必須の対照は枠を移さず表側守備になり、「合法」です。",
       "expected": "裏側発動を許す唯一の条件が自身をコストで表側にすることと確認できる場合、反転を省いた選択は「条件を満たさない」として拒否します。確認した反転を実行する対照は「合法」です。未確認のカード本文を理由にした判定とは区別します。",
       "sources": [
@@ -126064,7 +126488,11 @@
         "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
         "test/rulesLedger/ruleSnapshot.json#B18",
         "test/rulesLedger/verdictProducers.md"
-      ]
+      ],
+      "closingTest": {
+        "file": "test/rulesLedger/verdictUnjudged.test.ts",
+        "title": "[V83.evaluateConditions.checkMonsterSourceFace.object.S737f5e3cd5ec58c6] refuses a skipped flip cost and accepts the same activation with the flip"
+      }
     },
     {
       "id": "F-T83-UNREAD-ACTIVATION-ATTRIBUTION",
@@ -126074,7 +126502,7 @@
         "V83.activationConditions.judgeActivationConditions.expression.S18fab83eac9ef08d"
       ],
       "owner": "T90",
-      "status": "open",
+      "status": "closed",
       "reproduction": "verdictUnjudged.test.ts の未確認の発動節のケースを使います。先攻 main1 の空のチェーンで、自分の枠 0 に裏側守備の「下級」（試験 CID 90001、効果 ability の版 1）を置きます。発動条件を空にし、唯一の発動節 unread-cost を unsupported として、本文を「このカードを表側表示にして発動できます。」と記録します。評価器 7 の checkActivationConditions を、発動元がこの個体、発動者が self、誘発元が null の状態で呼び出します。結果は activation-not-evaluated（「自動判定未対応」）で、理由は「この手順の発動条件は自動で判定していません。」です。判定にはカード名と発動節の本文がありません。",
       "expected": "この未確認箇所のために「自動判定未対応」を返す場合は、判定にカード名「下級」と、特定の未確認の本文「このカードを表側表示にして発動できます。」を明示します。閉鎖テストでは同じ裏側の対照から両方を確認します。",
       "sources": [
@@ -126082,7 +126510,11 @@
         ".haori/project.md#Activation-applicability",
         "test/rulesLedger/verdictUnjudged.test.ts",
         "src/core/history/activationConditions.ts#checkActivationConditions"
-      ]
+      ],
+      "closingTest": {
+        "file": "test/rulesLedger/verdictUnjudged.test.ts",
+        "title": "[V83.activationConditions.checkActivationConditions.object.2] [V83.activationConditions.judgeActivationConditions.expression.S18fab83eac9ef08d] [V83.evaluateConditions.checkMonsterSourceFace.object.S737f5e3cd5ec58c6] retains the card and unread passage in the node judgment"
+      }
     },
     {
       "id": "F-C84-PROCEDURE-SOURCE-BINDING",
@@ -126264,13 +126696,17 @@
         "C84.Filter.ActivationFaceUp"
       ],
       "owner": "T90",
-      "status": "open",
+      "status": "closed",
       "reproduction": "自分のメインフェイズ 1、チェーンも応答窓もなく、自分の魔法＆罠ゾーン枠 3 に発動済みの補給部隊（11147）が表側で残り、枠 4 は空です。カードの発動に、発動元を spellTrap から同ゾーンへ置く place / rule の節を定義し、元の表示形式は指定しません。下書きは card-activation-face-up で拒否します。直接入力で同じ登場 ID を保ったまま枠 4 に移して発動するノードを applyNode に渡すと、合法になります。",
       "expected": "発動済みで場に残っている表側の永続魔法は、枠を移す記録を添えてもカードの発動を繰り返せません。このカードの再発動は、下書きの判定でも applyNode への直接入力でも「ルール上不可能」です。",
       "sources": [
         "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
         "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=11147"
-      ]
+      ],
+      "closingTest": {
+        "file": "test/rulesLedger/composerEffects.test.ts",
+        "title": "[C84.Filter.ActivationFaceUp] [C84.Filter.SetActivationSlot] preserves the Set occurrence when activating and refuses the same face-up Spell"
+      }
     },
     {
       "id": "F-C84-OPTION-LABELS",

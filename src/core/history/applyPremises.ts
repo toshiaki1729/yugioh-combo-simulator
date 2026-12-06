@@ -14,7 +14,7 @@ import { usesResponseRules } from './history';
 import { assumeDeckIdentity } from '../state/assumeDeckIdentity';
 import { locateDeckIdentitySelection } from '../route/deckIdentitySelection';
 import { confirmRecordedDeckChoices } from '../state/confirmDeckSelection';
-import { locateFailure } from './bindClauses';
+import { locateFailure } from './historyMessages';
 import { getChoiceDeckPlayer } from './chain';
 import { introduceCard, hasRecordedInstance } from '../state/introduceCard';
 

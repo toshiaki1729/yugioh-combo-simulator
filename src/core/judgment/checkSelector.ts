@@ -42,7 +42,8 @@ function getSelectorSide(state: GameState, { location }: LocatedCard, evaluator:
   if (host && isField(host)) return host.controller;
 }
 
-function checkIdentity(selector: Selector, identity: CardIdentity, state: GameState,
+/** 所在や発動元を使わず、選択条件とカードの属性を照合する。 */
+export function checkSelectorIdentity(selector: Selector, identity: CardIdentity, state: GameState,
   catalog: Catalog, current: boolean): [string, boolean | undefined][] {
   const checks: [string, boolean | undefined][] = [];
   const identities = identity.kind === 'unresolved' ? identity.candidates.map(id =>
@@ -187,7 +188,7 @@ export function checkSelector(state: GameState, selector: Selector,
   }
   const identitySelector = selector.relation === 'declaredName' && declaredName !== undefined
     ? bindDeclaredName(state, selector, declaredName, evaluator) : selector;
-  checks.push(...checkIdentity(identitySelector, identity, state, catalog, current));
+  checks.push(...checkSelectorIdentity(identitySelector, identity, state, catalog, current));
   checkSelectorRelation(checks, selector, card, isSource, evaluator, source, triggerSource,
     missingSourceFact, declaredName);
   const mismatch = checks.find(([, match]) => match === false);

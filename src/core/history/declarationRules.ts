@@ -1,5 +1,6 @@
 import type { Catalog, ChoiceDefinition, EffectClause } from '../catalog/definitions';
-import type { ChainLink } from './chain';
+import type { ChainLink, RecordedChoice } from './chain';
+import type { Player } from '../identifiers';
 import type { GameState } from '../state/gameState';
 import type { RecordedOperation } from '../operations/operations';
 import { matchCardAttributes } from '../state/cardProperties';
@@ -11,6 +12,24 @@ import { failOperation, failUnknownFact } from '../operations/operationMessages'
 
 type NameChoice = Extract<ChoiceDefinition, { kind: 'declareName' }>;
 type Declaration = Extract<RecordedOperation, { kind: 'declareName' }>;
+
+/** 同じ効果で一つだけ宣言した名前を、後続の選択に渡す。 */
+export function getDeclaredChoiceName(choices: readonly RecordedChoice[]) {
+  const names = choices.filter(choice => choice.kind === 'declareName');
+  return names.length === 1 ? names[0].konamiId : undefined;
+}
+
+/** 選んだ名前から発動処理に記録する宣言を作る。 */
+export function buildDeclarationOperations(entry: EffectClause, player: Player,
+  choices: readonly RecordedChoice[]): Declaration[] {
+  return choices.flatMap(choice => {
+    if (choice.kind !== 'declareName') return [];
+    const definition = entry.choices.find(row => row.key === choice.choiceKey);
+    const historyKey = (definition?.kind === 'declareName' && definition.distinctWithin)
+      || choice.choiceKey;
+    return [{ kind: 'declareName', player, historyKey, konamiId: choice.konamiId }];
+  });
+}
 
 /** 表示名とルール上の名前が異なる場合は、宣言できる名前を示す。 */
 export function checkDeclarationSpelling(state: GameState, konamiId: number,

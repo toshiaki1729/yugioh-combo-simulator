@@ -204,7 +204,11 @@ it('recognizes a forced source flip with an implicit face or a required one-card
   const option = { kind: 'option', key: 'mode', optionKeys: ['turn', 'skip'] } as const;
   const choose = section('mode', { kind: 'choose' }, { phase: 'activation', choices: [option] });
   const conditional = section('flip', action, { phase: 'activation', whenOption: { choiceKey: 'mode', optionKey: 'turn' } });
-  expect(example({ ...base, clauses: [choose, conditional] }, fieldMonster('down')).query().kind).toBe('undecidable');
+  const optionalFlip = example({ ...base, clauses: [choose, conditional] }, fieldMonster('down'));
+  expect(optionalFlip.query()).toMatchObject({ kind: 'can', facts: { clauses: [
+    { clauseKey: 'mode', choices: [{ kind: 'option', optionKey: 'turn' }] },
+    { clauseKey: 'flip', operations: [{ kind: 'move', to: { face: 'up' } }] },
+  ] } });
 });
 
 it('keeps a manual face-down activation with an opaque procedure available for recording', () => {

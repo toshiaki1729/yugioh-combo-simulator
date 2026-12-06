@@ -2,20 +2,23 @@ import {
   array, byPresence, literals, nullable, object, optional, readBoolean, readCount, readPositive,
   readString, uniqueArray, variants,
 } from '../decoding/decoder';
-import type { Decoder, RecordPath } from '../decoding/decoder';
+import type { Decoder } from '../decoding/decoder';
 import { fail } from '../decoding/messages';
 import {
   clausePhase, duration, face, moveCause, moveReason, strings, summonMethod,
   negationPeriod, withSummonTreatments,
 } from '../decoding/vocabulary';
 import { decodeCardAttributes, zone } from '../state/decodeCards';
+import { decodeActivationContract, checkContractReferences } from './decodeActivationContract';
+import { decodeCondition } from './decodeCondition';
+import { decodeSelector } from './decodeSelector';
 import { decodeEvidence } from './decodeEvidence';
 import { decodeOptionLabels } from './decodeOptionLabels';
-import { checkTargetReferences, decodeTiming, domain, fieldZones, responseConditions }
+import { checkTargetReferences, decodeTiming, domain, fieldZones, activationOpportunity }
   from './decodeTiming';
 import type {
-  CardDefinition, Catalog, ChoiceDefinition, ClauseAction, Condition, EffectClause,
-  EffectDefinition, EffectReference, RestrictionDefinition, Selector, UsagePolicy,
+  CardDefinition, Catalog, ChoiceDefinition, ClauseAction, EffectClause,
+  EffectDefinition, EffectReference, RestrictionDefinition, UsagePolicy,
 } from './definitions';
 
 const effectFields = {
@@ -24,14 +27,6 @@ const effectFields = {
 };
 /** 効果の識別子と参照する版を読む。 */
 const decodeEffectReference: Decoder<EffectReference> = object(effectFields);
-/** 選択範囲を表す条件を読む。 */
-const decodeSelector: Decoder<Selector> = object({
-  zones: array(zone), side: literals('actor', 'other', 'either'),
-  attributes: optional(decodeCardAttributes), konamiIds: optional(array(readPositive)),
-  maxLevel: optional(readPositive), face: optional(face), forEffectNegation: optional(readBoolean),
-  excludedKonamiIds: optional(array(readPositive)),
-  relation: optional(literals('effectSource', 'itsMaterial', 'triggerSource', 'declaredName')),
-});
 /** 禁止する行為と例外・有効期間を読む。 */
 const decodeRestrictionDefinition: Decoder<RestrictionDefinition> = variants('action', {
   key: readString, forbidden: decodeSelector, exceptAny: optional(array(decodeSelector)),
@@ -67,10 +62,10 @@ const decodeClauseAction: Decoder<ClauseAction> = byPresence('requiredField', ob
   requiredField: object({ zones: fieldZones, requiresSameSlot: optional(readBoolean),
     requiresSameController: optional(readBoolean) }),
 }), withSummonTreatments(variants('kind', {}, actions), summonFields, literals('effect')));
-const actionKind = literals(...Object.keys(actions) as (keyof typeof actions)[]);
 const cardChoice = { ...selected, minimum: readCount, maximum: readCount };
 const choice = variants('kind', { key: readString }, {
-  cards: cardChoice, targets: cardChoice, option: { optionKeys: strings,
+  cards: cardChoice, targets: { ...cardChoice, requiredWhenAvailable: optional(readBoolean) },
+  option: { optionKeys: strings,
     optionLabels: optional(decodeOptionLabels) },
   declareName: { selector: optional(object({ attributes: optional(decodeCardAttributes),
     konamiIds: optional(array(readPositive)), relation: optional(literals('effectSource')) })),
@@ -90,6 +85,10 @@ const decodeChoiceDefinition: Decoder<ChoiceDefinition> = (input, path = []) => 
   }
   if ('maximum' in value && value.maximum < value.minimum) {
     return fail('choice-bounds', [...path, 'maximum'], String(value.minimum));
+  }
+  if (value.kind === 'targets' && value.requiredWhenAvailable
+    && (value.minimum !== 0 || value.maximum !== 1)) {
+    return fail('choice-bounds', [...path, 'requiredWhenAvailable'], '0–1');
   }
   return result;
 };
@@ -112,57 +111,13 @@ const decodeUsagePolicy: Decoder<UsagePolicy> = object({
   consumeOn: literals('use', 'successfulActivation', 'application'),
 });
 
-const childInputs: Decoder<unknown[]> = (input, path = []) =>
-  Array.isArray(input) ? { ok: true, value: input } : fail('invalid-array', path);
-const group = { conditions: childInputs };
-const condition = variants('kind', {}, {
-  present: { ...selected, minimum: readCount },
-  absent: selected, outsideDamageStep: {},
-  controlsNoCards: {}, targetAvailable: { clauseKey: readString, choiceKey: readString },
-  ...responseConditions,
-  summoned: { ...selected, methods: array(summonMethod) },
-  respondsTo: { operations: array(actionKind) }, all: group, any: group,
-  unsupported: { sourceText: readString, evidenceId: readString },
-});
-
-type ConditionWork = { input: unknown; path: RecordPath; output: Condition[] } | { leave: unknown };
-
-/** 入れ子の条件を呼び出しスタックの深さに依存せずに読む。 */
-const decodeCondition: Decoder<Condition> = (input, path = []) => {
-  const roots: Condition[] = [];
-  const work: ConditionWork[] = [{ input, path, output: roots }];
-  const ancestors = new Set<unknown>();
-  while (work.length) {
-    const entry = work.pop()!;
-    if ('leave' in entry) {
-      ancestors.delete(entry.leave);
-      continue;
-    }
-    if (ancestors.has(entry.input)) return fail('cyclic-condition', entry.path);
-    const result = condition(entry.input, entry.path);
-    if (!result.ok) return result;
-    const value = result.value;
-    if (value.kind !== 'all' && value.kind !== 'any') {
-      entry.output.push(value);
-      continue;
-    }
-    const children: Condition[] = [];
-    entry.output.push({ kind: value.kind, conditions: children });
-    ancestors.add(entry.input);
-    work.push({ leave: entry.input });
-    for (let i = value.conditions.length - 1; i >= 0; i--) {
-      work.push({ input: value.conditions[i], path: [...entry.path, 'conditions', i],
-        output: children });
-    }
-  }
-  return { ok: true, value: roots[0] };
-};
-
 const effectRecord = object({
   permitsQuickPlayFromHand: optional(object({ sourceZones: fieldZones, selector: decodeSelector })),
   canActivateOnSetTurn: optional(readBoolean), requiresSourceCleanup: optional(readBoolean),
   discardReplacement: optional(object({ to: literals('banished'), face, evidenceId: readString })),
-  ...effectFields, grantSource: optional(decodeSelector), timing: decodeTiming,
+  ...effectFields, grantSource: optional(decodeSelector),
+  timing: decodeTiming(object({ condition: decodeCondition, opportunity: activationOpportunity })),
+  activationContract: optional(decodeActivationContract),
   conditions: array(decodeCondition), clauses: uniqueArray(decodeEffectClause, clause => clause.key,
     ['key']),
   usage: uniqueArray(decodeUsagePolicy, policy => policy.key, ['key']), evidenceIds: strings,
@@ -204,7 +159,8 @@ const decodeEffectDefinition: Decoder<EffectDefinition> = (input, path = []) => 
       }
     }
   }
-  return checkTargetReferences(result.value, path) ?? result;
+  return checkTargetReferences(result.value, path)
+    ?? checkContractReferences(result.value, path) ?? result;
 };
 
 const effectIdentity = ({ konamiId, effectKey, domain, printedLabel, revision }: EffectReference) =>

@@ -34,11 +34,13 @@ export function checkResponseSourceReservation(state: GameState, actor: Player,
     detail: source.instanceId, reason: responseMessages[code](cardName) } };
 }
 
-function listResponseCandidates(state: GameState, selector: Selector, catalog: Catalog,
-  link: ChainLink, requiresSource: boolean, discard?: Selector) {
-  const trigger = getActivationSource(state, getRespondedLink(state, link)) ?? null;
+/** 選択条件を満たす個体と、記録の不足で判断できない候補を分ける。 */
+export function listSelectableCards(state: GameState, selector: Selector, catalog: Catalog,
+  link: ChainLink, requiresSource: boolean, discard?: Selector, declaredName?: number,
+  trigger = getActivationSource(state, getRespondedLink(state, link)) ?? null,
+  evaluator = CURRENT_EVALUATOR_VERSION) {
   const selected: Card[] = [];
-  const possible: Card[] = [];
+  const possible: { card: Card; issue: OperationFailure }[] = [];
   const zones = discard ? ['hand'] as const : selector.zones;
   for (const card of listSelectionCards(state, catalog, link.actor, zones)) {
     if (requiresSource && card.instanceId !== link.source.instanceId) continue;
@@ -50,19 +52,19 @@ function listResponseCandidates(state: GameState, selector: Selector, catalog: C
     }
     const origin = getHiddenOrigin(location);
     let issue = checkSelectedCard(state, selector, card.instanceId, catalog, link.actor,
-      link.source, origin ? card : undefined, undefined, trigger, !!origin,
-      CURRENT_EVALUATOR_VERSION);
+      link.source, origin ? card : undefined, declaredName, trigger, !!origin,
+      evaluator);
     if (!issue && discard && discard !== selector) {
       issue = checkSelectedCard(state, discard, card.instanceId, catalog, link.actor,
-        link.source, card, undefined, trigger, true);
+        link.source, card, undefined, trigger, true, evaluator);
     }
     if (!issue && origin) {
       const proven = confirmHiddenSelection(state, [origin], [card.instanceId], catalog,
-        link.actor);
+        link.actor, evaluator);
       if (!proven.ok) issue = proven;
     }
     if (!issue) selected.push(card);
-    else if (issue.status === '情報不足') possible.push(card);
+    else if (issue.status === '情報不足') possible.push({ card, issue });
   }
   return { selected, possible };
 }
@@ -79,7 +81,7 @@ export function listHandDiscardPayments(state: GameState, entry: EffectClause, c
   const [choice] = choices;
   if (choices.length > 1 || (choice && (choice.minimum !== 1 || choice.maximum !== 1))
     || (entry.subjectChoice !== undefined && entry.subjectChoice !== choice?.key)) return;
-  const candidates = listResponseCandidates(state, choice?.selector ?? action.selector,
+  const candidates = listSelectableCards(state, choice?.selector ?? action.selector,
     catalog, link, false, action.selector);
   if (candidates.selected.length) return { ok: true, cards: candidates.selected } as const;
   if (choice) {
@@ -87,7 +89,7 @@ export function listHandDiscardPayments(state: GameState, entry: EffectClause, c
     if (!targets.ok) return targets;
   }
   if (candidates.possible.length) {
-    const ids = candidates.possible.map(card => card.instanceId);
+    const ids = candidates.possible.map(({ card }) => card.instanceId);
     const diagnostic = unnamedCardsDiagnostic(state, ids);
     return { ok: false, status: '情報不足', diagnostic } as const;
   }
@@ -104,10 +106,10 @@ export function selectResponseCards(state: GameState, selector: Selector, minimu
 
 /** 同じ選択を別の配置でも試せるよう、成立する候補の組を順に返す。 */
 export function* chooseResponseCards(state: GameState, selector: Selector, minimum: number,
-  maximum: number, catalog: Catalog, link: ChainLink, requiresSource = false):
-  Generator<Card[], OperationFailure> {
-  const { selected, possible } = listResponseCandidates(state, selector, catalog, link,
-    requiresSource);
+  maximum: number, catalog: Catalog, link: ChainLink, requiresSource = false,
+  declaredName?: number): Generator<Card[], OperationFailure> {
+  const { selected, possible } = listSelectableCards(state, selector, catalog, link,
+    requiresSource, undefined, declaredName);
   const count = requiresSource && selected.length ? Math.max(1, minimum) : minimum;
   if (selected.length >= count) {
     for (let size = count; size <= Math.min(selected.length, Math.max(count, maximum)); size++) {
@@ -116,13 +118,13 @@ export function* chooseResponseCards(state: GameState, selector: Selector, minim
     return failResponse('activation-target-unknown');
   }
   const bound = countRecordedMatches(state, catalog, selector, count, {
-    actor: link.actor, source: link.source, evaluator: CURRENT_EVALUATOR_VERSION,
+    actor: link.actor, source: link.source, evaluator: CURRENT_EVALUATOR_VERSION, declaredName,
     triggerSource: getActivationSource(state, getRespondedLink(state, link)) ?? null,
   });
   if (bound.kind === 'short') return failResponse('activation-target-missing');
   if (bound.kind === 'unknown' || possible.length) return { ok: false, status: '情報不足',
     diagnostic: bound.kind === 'unknown' ? bound.diagnostic
-      : unnamedCardsDiagnostic(state, possible.map(card => card.instanceId)) };
+      : unnamedCardsDiagnostic(state, possible.map(({ card }) => card.instanceId)) };
   return failResponse('activation-target-unknown');
 
   function* distinctTargets(start: number, chosen: Card[], size: number): Generator<Card[]> {

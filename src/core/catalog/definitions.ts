@@ -1,3 +1,4 @@
+import type { ActivationContract } from './activationContract';
 import type { CardAttributes, FieldSlot, Location } from '../state/cards';
 import type { Evidence } from './evidence';
 
@@ -81,7 +82,9 @@ export type ClausePhase = 'activation' | 'resolution' | 'procedure';
 
 /** 各選択に安定したキーを与え、実際の選択と結ぶ。 */
 export type ChoiceDefinition = { key: string } & (
-  | { kind: 'cards' | 'targets'; selector: Selector; minimum: number; maximum: number }
+  | { kind: 'cards'; selector: Selector; minimum: number; maximum: number }
+  | { kind: 'targets'; selector: Selector; minimum: number; maximum: number;
+      requiredWhenAvailable?: boolean }
   | { kind: 'option'; optionKeys: readonly string[];
       optionLabels?: Readonly<Record<string, string>> }
   | { kind: 'declareName'; selector?: Pick<Selector, 'attributes' | 'konamiIds'>
@@ -194,11 +197,13 @@ export interface EffectDefinition extends EffectReference {
   canActivateOnSetTurn?: boolean;
   permitsQuickPlayFromHand?: { sourceZones: readonly FieldSlot['zone'][]; selector: Selector };
   discardReplacement?: { to: 'banished'; face: 'up' | 'down'; evidenceId: string };
+  activationContract?: ActivationContract;
   timing: {
     phases: readonly Phase[];
     responseFieldSource?: ResponseFieldSource | { anyOf: readonly ResponseFieldSource[] };
     opportunity: ActivationOpportunity | readonly ActivationOpportunity[] | 'continuous'
       | 'procedure';
+    conditional?: { condition: Condition; opportunity: ActivationOpportunity };
   };
   conditions: readonly Condition[];
   clauses: readonly EffectClause[];

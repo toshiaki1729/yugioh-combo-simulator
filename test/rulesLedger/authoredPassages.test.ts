@@ -96,7 +96,7 @@ it('indexes each independently transcribed passage and each historical revision'
     .map(effect => `C87.${card.konamiId}.${effect.effectKey}.r${effect.revision}.Replay`)).sort();
   expect([...rows.keys()].filter(id => /^C87\..+\.Replay$/u.test(id)).sort())
     .toEqual(expectedHistoricalIds);
-  expect(expectedHistoricalIds).toHaveLength(29);
+  expect(expectedHistoricalIds).toHaveLength(30);
 });
 
 it("[C87.22520.RuleArchetype] retains Nerved's rule archetype in each printed zone under effect negation", () => {

@@ -2,6 +2,7 @@ export { array, literals, nullable, object, optional, readPositive, readString, 
   from './decoding/decoder';
 export type * from './archive/archive';
 export type * from './catalog/definitions';
+export type * from './catalog/activationContract';
 export type * from './catalog/evidence';
 export type * from './deck/deck';
 export { DEFAULT_COPY_LIMIT } from './deck/deck';
@@ -22,9 +23,11 @@ export { queryResponseEligibility } from './history/queryResponseEligibility';
 export { classifyLinkResolution } from './history/advanceLifecycle';
 export { describeNegation } from './history/historyMessages';
 export { checkActivationTargets } from './history/activationTargets';
+export { getTargetMinimum } from './history/mandatoryTargets';
 export { checkSelector } from './judgment/checkSelector';
 export { checkDeclaredName } from './history/declarationRules';
 export { checkDeclarationSpelling } from './history/declarationRules';
+export { buildDeclarationOperations, getDeclaredChoiceName } from './history/declarationRules';
 export { checkActivationConditions, isCardActivation } from './history/activationConditions';
 export { getUnrevealedPaymentIdentity } from './history/hiddenPaymentBinding';
 export { getConcealedSlotIdentity } from './state/copyAlternatives';
@@ -35,6 +38,7 @@ export { getDeckRemoval, readClausePrerequisite, canRecordFailure, getConfirmedS
   from './history/searchResults';
 export { getActivationSource, getRespondedLink, matchesPresence } from './history/responseBinding';
 export { matchActivationTiming } from './history/responseBinding';
+export { createActivationTimingContext } from './history/responseBinding';
 export { findEffectDefinition } from './operations/effectPlacement';
 export { buildActivationPlacement, findFieldSpellReplacement }
   from './operations/fieldSpellReplacement';
@@ -149,3 +153,5 @@ export { getDeckOperands } from './operations/operations';
 export { failAbsentDeckCard } from './state/queryDeckPresence';
 export { bindChoiceInstances } from './state/deckCopyExchange';
 export { findPendingDisposal } from './operations/negatedCardActivation';
+export { getReleasedMaterialDestination, listAttachedMaterials, releaseAttachedMaterials }
+  from './operations/attachedMaterials';

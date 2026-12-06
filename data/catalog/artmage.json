@@ -3899,7 +3899,22 @@
           "effectKey": "return-and-destroy",
           "printedLabel": "②",
           "domain": "spellTrap",
-          "revision": "1",
+          "revision": "2",
+          "activationContract": {
+            "obligation": "optional",
+            "requirement": {
+              "kind": "condition",
+              "condition": {
+                "kind": "present",
+                "selector": {
+                  "side": "other",
+                  "zones": ["monster", "extraMonster", "spellTrap", "fieldSpell"]
+                },
+                "minimum": 1
+              }
+            },
+            "evidenceIds": ["card-21486", "supplement-21486"]
+          },
           "timing": {"phases": ["draw", "standby", "main1", "battle", "main2", "end"], "opportunity": "response"},
           "conditions": [
             {
@@ -4077,6 +4092,80 @@
             "qa-14253"
           ],
           "requiresSourceCleanup": true
+        },
+        {
+          "konamiId": 21486,
+          "effectKey": "return-and-destroy",
+          "printedLabel": "②",
+          "domain": "spellTrap",
+          "revision": "1",
+          "timing": {"phases": ["draw", "standby", "main1", "battle", "main2", "end"], "opportunity": "response"},
+          "conditions": [
+            {
+              "kind": "present",
+              "selector": {"side": "actor", "zones": ["graveyard"], "relation": "effectSource"},
+              "minimum": 1
+            }
+          ],
+          "clauses": [
+            {
+              "key": "banish",
+              "phase": "activation",
+              "isMandatory": true,
+              "choices": [],
+              "capability": "supported",
+              "evidenceId": "card-21486",
+              "action": {
+                "kind": "move",
+                "selector": {"side": "actor", "zones": ["graveyard"], "relation": "effectSource"},
+                "to": "banished",
+                "reason": "banish",
+                "cause": "cost"
+              }
+            },
+            {
+              "key": "target",
+              "phase": "activation",
+              "isMandatory": true,
+              "choices": [
+                {
+                  "key": "monster",
+                  "kind": "targets",
+                  "selector": {
+                    "side": "actor",
+                    "zones": ["monster", "extraMonster"],
+                    "attributes": {"archetypes": ["アルトメギア"], "kinds": ["monster"]},
+                    "face": "up"
+                  },
+                  "minimum": 1,
+                  "maximum": 1
+                }
+              ],
+              "capability": "supported",
+              "evidenceId": "card-21486",
+              "action": {"kind": "choose"}
+            },
+            {
+              "key": "return-and-destroy",
+              "phase": "resolution",
+              "isMandatory": true,
+              "choices": [],
+              "capability": "unsupported",
+              "sourceText": "そのモンスターを手札・ＥＸデッキに戻し、相手フィールドのカード１枚を破壊する。",
+              "evidenceId": "card-21486"
+            }
+          ],
+          "usage": [
+            {
+              "key": "mesena-use",
+              "scope": "cardName",
+              "period": "turn",
+              "limit": 1,
+              "reserveAt": "activation",
+              "consumeOn": "use"
+            }
+          ],
+          "evidenceIds": ["card-21486", "supplement-21486", "md-application-21486"]
         }
       ]
     },

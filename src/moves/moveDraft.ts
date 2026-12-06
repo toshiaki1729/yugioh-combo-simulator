@@ -1,5 +1,5 @@
-import { findEffectDefinition, listSelectionCards, matchActivationTiming, type ChainLink,
-  type NodeId } from '../core';
+import { createActivationTimingContext, findEffectDefinition, listSelectionCards,
+  matchActivationTiming, type ChainLink, type NodeId } from '../core';
 import { walkDescribedStart, walkDescribedResolution } from './describedDraft';
 import { closeChain, openLink, passWindow, recordDefinedStep, summarizeDefinedEffect }
   from './recordEffect';
@@ -12,17 +12,14 @@ import type { DraftAnswer, DraftCompletion, DraftFrame, DraftQuestion, DraftRequ
   NameSearch, PendingDraftQuestion, Walk } from './draftTypes';
 import { hasController, listDraftEffects, pinEffect, projectActivationSources,
   type EffectFrame } from './effectCandidates';
-import { walkProcedure } from './procedureDraft';
+import { walkProcedure, walkSpecialProcedure } from './procedureDraft';
 import { startActionRecording, type RouteSession } from './routeSession';
 import { orderWindowTriggers } from './triggerDraft';
 import { groupDeckCandidates } from './groupDeckCandidates';
 import { prepareWindowResponse } from './windowResponse';
-import { walkSpecialProcedure } from './procedureDraft';
 import { guideChoiceDraft } from './choiceDraft';
 
 type Activation = Extract<DraftRequest, { kind: 'activation' }>;
-type Resolution = Extract<DraftRequest, { kind: 'resolution' }>;
-
 type Candidate = ReturnType<typeof listDraftEffects>[number];
 
 function* selectActivation(frame: DraftFrame, request: Activation,
@@ -63,9 +60,13 @@ function* selectActivation(frame: DraftFrame, request: Activation,
       : (yield* pick(frame, 'effect', effects))[0];
   }
   let passId: NodeId | undefined;
+  const timingContext = createActivationTimingContext(frame.state, frame.session.catalog,
+    actor, source);
   if (!frame.isFixedResponse && frame.state.window && !frame.state.chain && !pending
-    && matchActivationTiming({ ...frame.state, window: null }, chosen.definition) === 'verified') {
-    const canRespond = matchActivationTiming(frame.state, chosen.definition) !== 'unavailable';
+    && matchActivationTiming({ ...frame.state, window: null }, chosen.definition,
+      timingContext) === 'verified') {
+    const canRespond = matchActivationTiming(frame.state, chosen.definition,
+      timingContext) !== 'unavailable';
     if (canRespond) passId = recording.nextStep().id;
     else yield* passWindow(frame, recording);
   }
@@ -77,7 +78,7 @@ function* selectActivation(frame: DraftFrame, request: Activation,
   return { link, pending: undefined, step, passId };
 }
 
-function* readResolution(frame: DraftFrame, request: Resolution,
+function* readResolution(frame: DraftFrame, request: Extract<DraftRequest, { kind: 'resolution' }>,
   recording: ReturnType<typeof startActionRecording>) {
   const pending = frame.state.chain?.links.filter(row => row.status !== 'resolved').at(-1);
   if (!pending || (request.linkId && pending.link.id !== request.linkId)) {

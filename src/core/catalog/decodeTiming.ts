@@ -11,7 +11,9 @@ export const fieldZones = uniqueArray(
   literals('monster', 'extraMonster', 'fieldSpell', 'spellTrap'), zone => zone);
 
 const activations = ['open', 'trigger', 'response', 'linkResponse'] as const;
-const opportunities = uniqueArray(literals(...activations), value => value);
+/** 応答または起動の機会を読む。 */
+export const activationOpportunity = literals(...activations);
+const opportunities = uniqueArray(activationOpportunity, value => value);
 const single = literals(...activations, 'continuous', 'procedure');
 const opportunity: Decoder<EffectDefinition['timing']['opportunity']> = (input, path = []) => {
   if (!Array.isArray(input)) return single(input, path);
@@ -35,9 +37,10 @@ export const responseConditions = {
 };
 
 /** 発動条件から参照する対象の選択を、同じ効果の発動時の節に限る。 */
-export function checkTargetReferences(effect: EffectDefinition, path: RecordPath) {
-  const pending = effect.conditions.map((condition, i) =>
-    ({ condition, at: [...path, 'conditions', i] }));
+export function checkTargetReferences(effect: EffectDefinition, path: RecordPath,
+  conditions = effect.conditions, key: 'condition' | 'conditions' = 'conditions') {
+  const pending = conditions.map((condition, i) =>
+    ({ condition, at: key === 'condition' ? [...path, key] : [...path, key, i] }));
   while (pending.length) {
     const { condition, at } = pending.pop()!;
     if (condition.kind === 'all' || condition.kind === 'any') {
@@ -56,8 +59,9 @@ export function checkTargetReferences(effect: EffectDefinition, path: RecordPath
 }
 
 /** 手順が応答できる機会と、その時点で必要な発動元を読む。 */
-export const decodeTiming = object({
-  phases: array(phase), opportunity,
-  responseFieldSource: optional(byPresence('anyOf', object({ anyOf: array(fieldSource) }),
-    fieldSource)),
-});
+export const decodeTiming = (conditional: Decoder<EffectDefinition['timing']['conditional']>) =>
+  object({
+    phases: array(phase), opportunity, conditional: optional(conditional),
+    responseFieldSource: optional(byPresence('anyOf', object({ anyOf: array(fieldSource) }),
+      fieldSource)),
+  });

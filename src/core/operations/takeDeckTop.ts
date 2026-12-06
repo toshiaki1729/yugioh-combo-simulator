@@ -86,14 +86,20 @@ function takeOne(state: GameState, op: Take, outcome: CardOutcome, catalog: Cata
   return moveDeckTop(state, op, state.cards[slot], catalog, actor, evaluator);
 }
 
+/** デッキの上から取る個体の移動先と理由を求める。 */
+export function getDeckTopMove(op: Pick<Take, 'kind' | 'player'> & { face?: 'up' | 'down' },
+  card: GameState['cards'][number]) {
+  let to: Location = { zone: 'hand', player: op.player };
+  if (op.kind === 'banishTop') {
+    to = { zone: 'banished', player: card.owner, face: op.face ?? 'up' };
+  }
+  const reason = op.kind === 'draw' ? 'addToHand' as const : 'banish' as const;
+  return { to, reason };
+}
+
 function moveDeckTop(state: GameState, op: Take, card: GameState['cards'][number],
   catalog: Catalog, actor: Player, evaluator: string) {
-  const { player } = op;
-  let to: Location = { zone: 'hand', player };
-  if (op.kind === 'banishTop') {
-    to = { zone: 'banished', player: card.owner, face: op.face };
-  }
-  const reason = op.kind === 'draw' ? 'addToHand' : 'banish';
+  const { to, reason } = getDeckTopMove(op, card);
   return relocateCard(state, card, to, reason, catalog,
     { cause: 'effect', isDeckTop: true, actor, evaluator });
 }

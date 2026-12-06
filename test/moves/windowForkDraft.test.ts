@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import { createCardDb } from '../../src/carddb';
+import { queryResponseEligibility } from '../../src/core';
 import { assembleCatalog } from '../../src/catalog/assembleCatalog';
 import { answerMoveDraft, backMoveDraft, cancelMoveDraft, commitBookDraft, getBookBranchName,
   getBookRevision, listBookResponsePoints, openBookBranch, readMoveDraft, renameBookBranch,
@@ -54,6 +55,30 @@ it('lists the eight Zoodiac response points and refuses the pending summon trigg
   expect(startWindowForkDraft(editor, { ...points[0], nodeId: 'node:normal-rat', windowId: 'window:normal-rat' }, []))
     .toMatchObject({ ok: false, diagnostic: { code: 'trigger-order-invalid' } });
   expect(startWindowForkDraft(editor, { ...points[0], branch: { ...editor.ref, revision: 'old' } }, []).ok).toBe(false);
+});
+
+it('commits the defined conditional response the query can prove from the responded link source', () => {
+  const conditional = { ...reply, timing: { phases: ['main1'], opportunity: 'open',
+    conditional: { opportunity: 'linkResponse', condition: { kind: 'present', minimum: 1,
+      selector: { side: 'other', zones: ['monster'], relation: 'triggerSource' } } } } } as const;
+  const definitions = { ...deckCatalog, cards: deckCatalog.cards.map(card => ({
+    ...card, effects: card.effects.map(effect => effect === reply ? conditional : effect),
+  })) };
+  const editor = openFixtureBook(fixture, definitions, lookup);
+  const point = valueOf(listBookResponsePoints(editor)).find(row => row.nodeId === 'node:send')!;
+  const fork = valueOf(startWindowForkDraft(editor, point, []));
+  const { state } = fork.editor.session;
+  expect(queryResponseEligibility(state, state.window!, conditional, definitions,
+    { player: 'opponent' })).toMatchObject({ kind: 'can' });
+  const named = answerMoveDraft(fork.draft, { kind: 'name', konamiId: rat });
+  const candidate = question(fork.editor, named).candidates.find(row =>
+    row.effect?.effectKey === conditional.effectKey);
+  expect(candidate).toBeDefined();
+  const committed = commitBookDraft(fork.editor, answerMoveDraft(named, select(candidate!.id)));
+  expect(committed).toMatchObject({ kind: 'complete' });
+  if (committed.kind !== 'complete') throw Error('Expected the defined response');
+  expect(committed.editor.session.state.chain?.links.at(-1)?.link.effect.effectKey)
+    .toBe(conditional.effectKey);
 });
 
 it('orders warned, defined and searched cards, and discards the tentative instance on back or cancel', () => {

@@ -4,17 +4,17 @@ import { matchesRecord } from '../decoding/recordEquality';
 import { checkSelector } from '../judgment/checkSelector';
 import { findPendingDisposal } from './negatedCardActivation';
 import type { GameState } from '../state/gameState';
-import { findFieldOccurrence, isField, matchesLocatedOccurrence, matchesLocation }
-  from '../state/locations';
+import { findFieldOccurrence, isField, matchesLocation } from '../state/locations';
 import type { ActiveRestriction } from './operations';
 import { isRestrictionSource } from './fieldEntry';
-import { checkRetiredDeckResults, failOperation, failUnknownFact } from './operationMessages';
+import { failOperation, failUnknownFact, type OperationFailure } from './operationMessages';
 import type { ClauseOutcome } from '../history/history';
 import type { LocatedCard } from '../state/cards';
-import { findPossibleRetiredCopies, listCopyAlternatives } from '../state/copyAlternatives';
+import { listCopyAlternatives } from '../state/copyAlternatives';
 import { CURRENT_EVALUATOR_VERSION, isEvaluatorAtLeast } from '../history/history';
 import { resolveOperationCard } from '../state/recordedSelection';
 import { compareRecordedReferences } from '../state/recordedCards';
+import { matchRestrictionSource } from './restrictionSource';
 
 /** 場に残る間の制約は発生元の登場を確かめ、場の継続効果の適用先は現在の支配者から求める。 */
 export function getActiveRestrictions(state: GameState, evaluator = CURRENT_EVALUATOR_VERSION) {
@@ -91,11 +91,24 @@ export function checkRestrictions(state: GameState, catalog: Catalog, actor: Pla
   }
 }
 
+/**
+ * 禁止と例外を同じ候補について照合する。未確定の例外では禁止を確定しない。
+ * match は一致なら undefined、不一致または不足した事実があればその診断を返す。
+ */
+export function checkRestrictionSelectors<T>(forbidden: T, exceptions: readonly T[],
+  match: (selector: T) => OperationFailure | undefined, reject: () => OperationFailure) {
+  const prohibition = match(forbidden);
+  if (prohibition?.status === '条件を満たさない') return;
+  const permitted = exceptions.map(match);
+  if (permitted.some(result => !result)) return;
+  return prohibition ?? permitted.find(result => result?.status === '情報不足') ?? reject();
+}
+
 /** 一つの配置で確認できる発生元を使って制約を照合する。 */
 export function checkRestrictionsForCopy(state: GameState, catalog: Catalog,
   card: GameState['cards'][number], rules: readonly ActiveRestriction[],
   method?: SummonMethod, treatedAs?: SummonMethod, aliases?: ReadonlySet<InstanceId>,
-  evaluator = '7') {
+  evaluator = '7', original?: InstanceId) {
   let uncertain;
   for (const rule of rules) {
     const def = rule.definition;
@@ -106,28 +119,19 @@ export function checkRestrictionsForCopy(state: GameState, catalog: Catalog,
     function testRule(sameCard: boolean) {
       const source = sameCard ? { ...rule.source, instanceId: card.instanceId } : rule.source;
       const matchesCopy = (selector: typeof def.forbidden) => selector.relation !== 'effectSource'
-        || !aliases || sameCard;
-      if (!matchesCopy(def.forbidden)) return;
-      const test = (selector: typeof def.forbidden) =>
-        checkSelector(state, selector, card, catalog, rule.player, source,
+        || (!aliases && original === undefined) || sameCard;
+      return checkRestrictionSelectors(def.forbidden, def.exceptAny ?? [], selector => {
+        if (!matchesCopy(selector)) return failOperation('selector-mismatch', card.instanceId);
+        return checkSelector(state, selector, card, catalog, rule.player, source,
           undefined, undefined, undefined, evaluator);
-      const forbidden = test(def.forbidden);
-      if (forbidden?.status === '条件を満たさない') return;
-      const exceptions = (def.exceptAny ?? []).filter(matchesCopy).map(test);
-      if (exceptions.some(result => !result)) return;
-      return forbidden ?? exceptions.find(result => result?.status === '情報不足')
-        ?? failOperation('restriction-violated', card.instanceId);
+      }, () => failOperation('restriction-violated', card.instanceId));
     }
-    const sameCard = !!aliases && (aliases.has(rule.source.instanceId)
-      || matchesLocatedOccurrence(card, rule.source, evaluator));
-    let issue = testRule(sameCard);
-    if (aliases && !sameCard && state.retiredDeckResults?.includes(rule.source.instanceId)
-      && [def.forbidden, ...def.exceptAny ?? []].some(selector =>
-        selector.relation === 'effectSource' || selector.relation === 'itsMaterial')) {
-      const retired = findPossibleRetiredCopies(state, card, [rule.source.instanceId]);
-      if (retired.length && testRule(true)?.status !== issue?.status) {
-        issue = checkRetiredDeckResults(state, retired, ['card', 'instanceId']);
-      }
+    const match = (aliases || original !== undefined) && [def.forbidden, ...def.exceptAny ?? []]
+      .some(selector => selector.relation === 'effectSource')
+      ? matchRestrictionSource(state, card, rule.source, evaluator, aliases, original) : undefined;
+    let issue = testRule(match?.kind === 'same');
+    if (match?.kind === 'undecidable' && testRule(true)?.status !== issue?.status) {
+      issue = { ok: false, status: '情報不足', diagnostic: match.finding };
     }
     if (issue?.status === '条件を満たさない') return issue;
     uncertain ??= issue;

@@ -1,3 +1,4 @@
+import type { ResponseSearch } from './responseSearch';
 import type { Catalog } from '../catalog/definitions';
 import type { Diagnostic, Judgment } from '../judgment/judgment';
 import { failOperation, type OperationFailure }
@@ -19,6 +20,7 @@ import { describeNegation, failNode } from './historyMessages';
 import { nameDiagnosticCard } from '../judgment/nameDiagnosticCard';
 import { checkRecordedHandPlacement } from './handActivationPlacement';
 import { hasUnverifiedResolution } from './trapHandMethod';
+import { refuseInapplicableActivation, stageActivationContract } from './applyActivationContract';
 
 /** 当時の判定に上書きせず、解決結果と再判定を呼び出し元へ返す。 */
 type AppliedNode = {
@@ -37,11 +39,14 @@ export type NodeResult = (OperationFailure & { judgment: Judgment }) | AppliedNo
 function applyWithPlacement(draft: GameState, node: ExecutableNode, catalog: Catalog,
   resolution: LinkResolution | undefined, intent: 'commit' | 'replay' | 'rejudge',
   shared?: SharedFieldPins,
-  getName?: CardNameResolver, observe?: ObserveChoice) {
+  getName?: CardNameResolver, observe?: ObserveChoice, search?: ResponseSearch) {
   const current = isEvaluatorAtLeast(node.versions.evaluator, '7');
   const recordedPlacement = current ? checkRecordedHandPlacement(draft, node, catalog) : undefined;
   if (recordedPlacement?.status === '情報不足'
     && recordedPlacement.diagnostic.factKey === 'handActivationSource') return recordedPlacement;
+  const contract = stageActivationContract(draft, node, catalog, getName, search);
+  const inapplicable = contract && refuseInapplicableActivation(contract.judge());
+  if (inapplicable) return inapplicable;
   const reduced = applyClauses(draft, node, catalog, resolution, intent, shared, getName, observe);
   const placement = current ? recordedPlacement : checkRecordedHandPlacement(draft, node, catalog);
   if (placement && !reduced.ok && reduced.status === '条件を満たさない') {
@@ -50,6 +55,18 @@ function applyWithPlacement(draft: GameState, node: ExecutableNode, catalog: Cat
   }
   if (placement && placement.status !== '情報不足') return placement;
   if (!reduced.ok) return reduced;
+  if (contract) {
+    const judgment = contract.judge({ state: reduced.value, clauses: reduced.executable.clauses });
+    const refusal = refuseInapplicableActivation(judgment);
+    if (refusal) return refusal;
+    if (judgment && (reduced.judgment?.status !== '情報不足'
+      || judgment.status === '情報不足')) reduced.judgment = judgment;
+    if (reduced.judgment?.status === '合法') {
+      reduced.judgment = { ...reduced.judgment, evidenceIds: [...new Set([
+        ...reduced.judgment.evidenceIds, ...contract.evidenceIds,
+      ])] };
+    }
+  }
   if (placement && (!reduced.judgment || reduced.judgment.status === '合法')) {
     reduced.judgment = { origin: 'recomputed', scope: 'condition', status: placement.status,
       finding: { ...placement.diagnostic, nodeId: node.id }, evidenceIds: [] };
@@ -64,8 +81,8 @@ function applyWithPlacement(draft: GameState, node: ExecutableNode, catalog: Cat
  */
 function reduceNode(state: GameState, node: ExecutableNode, catalog: Catalog,
   intent: 'commit' | 'replay' | 'rejudge', shared?: SharedFieldPins, getName?: CardNameResolver,
-  observe?: ObserveChoice):
-  OperationFailure | AppliedNode {
+  observe?: ObserveChoice, search?: ResponseSearch):
+  (OperationFailure & { judgment?: Judgment }) | AppliedNode {
   const history = state.history ?? [];
   if (node.parentId !== (history.at(-1)?.nodeId ?? null)
     || history.some(entry => entry.nodeId === node.id)) {
@@ -85,7 +102,7 @@ function reduceNode(state: GameState, node: ExecutableNode, catalog: Catalog,
   const resolution = advanceLifecycle(draft, node, catalog);
   if (typeof resolution === 'object') return resolution;
   const reduced = applyWithPlacement(draft, node, catalog, resolution, intent, shared,
-    getName, observe);
+    getName, observe, search);
   if (!reduced.ok) return reduced;
   const point = node.lifecycle;
   const { activationChoices, permissionSource, ...applied } = reduced;
@@ -122,18 +139,18 @@ function reduceNode(state: GameState, node: ExecutableNode, catalog: Catalog,
 /** 新しい手順を現行版で確定する。保存した手順は replay を指定して当時の版で再生する。 */
 export function applyNode(state: GameState, node: ExecutableNode, catalog: Catalog,
   intent: 'commit' | 'replay' = 'commit',
-  getName?: CardNameResolver): NodeResult {
-  return evaluateNode(state, node, catalog, intent, undefined, getName);
+  getName?: CardNameResolver, search?: ResponseSearch): NodeResult {
+  return evaluateNode(state, node, catalog, intent, undefined, getName, undefined, search);
 }
 
 /** 選択の共通部分を確定し直すときは、その時点で参照した登場時の効果を使う。 */
 export function evaluateNode(state: GameState, node: ExecutableNode, catalog: Catalog,
   intent: 'commit' | 'replay' | 'rejudge', shared?: SharedFieldPins,
-  getName?: CardNameResolver, observe?: ObserveChoice): NodeResult {
+  getName?: CardNameResolver, observe?: ObserveChoice, search?: ResponseSearch): NodeResult {
   if (intent !== 'replay') {
     node = { ...node, versions: { ...node.versions, evaluator: CURRENT_EVALUATOR_VERSION } };
   }
-  const result = reduceNode(state, node, catalog, intent, shared, getName, observe);
+  const result = reduceNode(state, node, catalog, intent, shared, getName, observe, search);
   if (result.ok) {
     if (!result.judgment) return result;
     const finding = nameDiagnosticCard(result.judgment.finding, result.value, catalog, getName);
@@ -141,6 +158,8 @@ export function evaluateNode(state: GameState, node: ExecutableNode, catalog: Ca
   }
   const { status } = result;
   const diagnostic = nameDiagnosticCard(result.diagnostic, state, catalog, getName);
+  if (result.judgment) return { ...result, diagnostic,
+    judgment: { ...result.judgment, finding: diagnostic } };
   let scope: Judgment['scope'] = diagnostic.clauseKey || diagnostic.code === 'definition-missing'
     ? 'clause' : 'invariant';
   if (['activation-condition-unmet', 'activation-source-face-down', 'hand-activation-placement',

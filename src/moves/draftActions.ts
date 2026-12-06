@@ -1,4 +1,5 @@
-import { buildActivationPlacement, getCandidates, getRespondedLink, readCardProperties,
+import { buildActivationPlacement, buildDeclarationOperations, getCandidates, getRespondedLink,
+  readCardProperties,
   type ClauseAction, type ClauseOutcome, type EffectClause,
   type FieldPlacement, type GameState, type InstanceId, type Location, type RecordedChoice,
   type Selector } from '../core';
@@ -168,14 +169,10 @@ function* buildUnselected(frame: EffectFrame, entry: Entry,
       return [{ kind: 'shuffle', player, outcome: 'unknown' }];
     }
     case 'declareName': {
-      const declarations = choices.filter(choice => choice.kind === 'declareName');
-      if (!declarations.length) return [{ kind: 'declareName', player: actor, historyKey: entry.key,
+      const declarations = buildDeclarationOperations(entry, actor, choices);
+      if (declarations.length) return declarations;
+      return [{ kind: 'declareName', player: actor, historyKey: entry.key,
         konamiId: yield* pickCardName(frame) }];
-      return declarations.map(({ konamiId, choiceKey }) => {
-        const choice = entry.choices.find(value => value.key === choiceKey);
-        const historyKey = choice?.kind === 'declareName' && choice.distinctWithin || choiceKey;
-        return { kind: 'declareName', player: actor, historyKey, konamiId };
-      });
     }
     case 'negateActivation': case 'negateEffect': {
       const responded = getRespondedLink(frame.state, link);

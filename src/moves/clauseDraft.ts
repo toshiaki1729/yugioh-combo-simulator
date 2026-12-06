@@ -1,8 +1,8 @@
 import { bindMaterialSelector, canRecordFailure, checkDeclarationSpelling, classifyLinkResolution,
   CURRENT_EVALUATOR_VERSION, describeNegation, getDeckRemoval,
-  getRespondedLink, matchesPresence, readClausePrerequisite, type ChainState,
-  type ChoiceDefinition, type ClauseOutcome, type EffectClause, type InstanceId,
-  type RecordedChoice, type Selector } from '../core';
+  getDeclaredChoiceName, getRespondedLink, getTargetMinimum, matchesPresence,
+  readClausePrerequisite, type ChainState, type ChoiceDefinition, type ClauseOutcome,
+  type EffectClause, type InstanceId, type RecordedChoice, type Selector } from '../core';
 import { applyDraftAction } from './draftActions';
 import { describeDraftOptions, getPlacementOption } from './draftOptions';
 import { confirmDirectSelection, pickDeckCards } from './draftSearch';
@@ -42,8 +42,14 @@ function* readChoice(frame: EffectFrame, choice: ChoiceDefinition,
     zones: choice.selector.zones.filter(zone => subjectSelector.zones.includes(zone)) }
     : choice.selector;
   frame.legend = { ...frame.legend, zones: selector.zones };
+  const declaredName = getDeclaredChoiceName(frame.choices);
+  const bound = frame.phase === 'activation' && frame.link
+    ? getTargetMinimum(frame.state, frame.session.catalog, frame.link, choice,
+      CURRENT_EVALUATOR_VERSION, declaredName)
+    : { ok: true as const, value: choice.minimum };
+  if (!bound.ok) return yield* stopDraft({ ...bound.diagnostic, status: bound.status });
   if (!revealCards && selector.zones.includes('deck')) {
-    const selection = yield* pickDeckCards(frame, selector, kind, choice.minimum,
+    const selection = yield* pickDeckCards(frame, selector, kind, bound.value,
       choice.maximum, subjectSelector);
     return recordCardChoice(frame, choice, selection.cards, selection.fromDeck, selection.selected);
   }
@@ -51,7 +57,8 @@ function* readChoice(frame: EffectFrame, choice: ChoiceDefinition,
   if (isMoveCost && subjectSelector) {
     candidates = candidates.filter(row => selector.zones.includes(row.card.location.zone));
   }
-  let { minimum, maximum } = choice;
+  let { value: minimum } = bound;
+  let { maximum } = choice;
   if (frame.phase === 'activation' && selector.relation === 'effectSource'
     && minimum === 1 && maximum === 1 && frame.operations.some(op => op.kind === 'move'
       && op.card.instanceId === frame.source.instanceId && op.reason === 'place'

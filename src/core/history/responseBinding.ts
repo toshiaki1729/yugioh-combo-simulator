@@ -1,17 +1,61 @@
-import type { EffectClause, EffectDefinition } from '../catalog/definitions';
-import type { NodeId } from '../identifiers';
+import type { Catalog, EffectClause, EffectDefinition } from '../catalog/definitions';
+import type { NodeId, Player } from '../identifiers';
 import type { LocatedCard } from '../state/cards';
 import type { GameState } from '../state/gameState';
 import { findFieldOccurrence, isField, sharesSlot } from '../state/locations';
 import { findPendingDisposal } from '../operations/negatedCardActivation';
 import type { ChainLink } from './chain';
 import type { ClauseOutcome } from './history';
-import { failNode } from './historyMessages';
-import { CURRENT_EVALUATOR_VERSION } from './history';
+import { activationContractMessages, failNode } from './historyMessages';
+import { CURRENT_EVALUATOR_VERSION, isEvaluatorAtLeast } from './history';
+import { evaluateConditions } from './evaluateConditions';
+import { getKnownCardName } from '../state/cardProperties';
+
+interface TimingContext {
+  catalog: Catalog;
+  actor: Player;
+  source: LocatedCard;
+  evaluator?: string;
+  triggerSource?: LocatedCard | null;
+}
+
+/** 発動元と、その手が応答するリンクの発動元を同じ盤面から読む。 */
+export function createActivationTimingContext(state: GameState, catalog: Catalog, actor: Player,
+  source: LocatedCard, evaluator = CURRENT_EVALUATOR_VERSION, link?: ChainLink): TimingContext {
+  const { chain, window } = state;
+  const top = chain?.links.at(-1)?.link;
+  const atWindow = window?.kind === 'link' && top?.id === window.linkId
+    && top.chainId === window.chainId ? top : undefined;
+  const responded = link ? getRespondedLink(state, link) : atWindow;
+  return { catalog, actor, source, evaluator,
+    triggerSource: getActivationSource(state, responded) ?? null };
+}
+
+function getConditionalTiming(state: GameState, definition: EffectDefinition,
+  context?: TimingContext) {
+  const { conditional } = definition.timing;
+  if (!conditional || !context) return;
+  const { catalog, actor, source, evaluator = CURRENT_EVALUATOR_VERSION } = context;
+  if (!isEvaluatorAtLeast(evaluator, '7')) return;
+  const fact = evaluateConditions(state, catalog, definition, actor, source, evaluator,
+    context, [conditional.condition]);
+  return { opportunity: conditional.opportunity, fact };
+}
 
 /** 発動の機会を照合し、誘発した効果が未記録の場合は未確認とする。 */
-export function matchActivationTiming(state: GameState, definition?: EffectDefinition) {
-  const timing = definition?.timing.opportunity;
+export function matchActivationTiming(state: GameState, definition?: EffectDefinition,
+  context?: TimingContext) {
+  if (!definition) return 'unavailable';
+  const base = matchOpportunities(state, definition.timing.opportunity);
+  if (base === 'verified') return base;
+  const conditional = getConditionalTiming(state, definition, context);
+  if (!conditional || conditional.fact.kind === 'disproved') return base;
+  const alternative = matchOpportunities(state, conditional.opportunity);
+  if (alternative === 'unavailable') return base;
+  return conditional.fact.kind === 'satisfied' ? alternative : 'conditionalUnconfirmed';
+}
+
+function matchOpportunities(state: GameState, timing: EffectDefinition['timing']['opportunity']) {
   const options = typeof timing === 'string' ? [timing] : timing ?? [];
   let unconfirmed = false;
   for (const option of options) {
@@ -66,7 +110,8 @@ export function matchesResponseFieldSource(state: GameState,
 /** コストや置く枠を選ぶ前の盤面で、発動の機会と応答先の登場を照合する。 */
 export function checkActivationTiming(state: GameState, definition: EffectDefinition,
   respondedLink: ChainLink | undefined, nodeId: NodeId,
-  opportunity = matchActivationTiming(state, definition), evaluator = CURRENT_EVALUATOR_VERSION) {
+  opportunity = matchActivationTiming(state, definition), evaluator = CURRENT_EVALUATOR_VERSION,
+  context?: TimingContext) {
   if (!definition.timing.phases.includes(state.phase) || opportunity === 'unavailable') {
     return failNode('effect-timing-invalid', nodeId, ['lifecycle']);
   }
@@ -74,6 +119,19 @@ export function checkActivationTiming(state: GameState, definition: EffectDefini
   if (requiredSource && (!respondedLink
     || !matchesResponseFieldSource(state, requiredSource, respondedLink, evaluator))) {
     return failNode('response-source-invalid', nodeId, ['lifecycle', 'respondsTo']);
+  }
+  if (opportunity === 'conditionalUnconfirmed' && context) {
+    const condition = getConditionalTiming(state, definition, context)?.fact;
+    const path = ['lifecycle', 'link', 'effect', 'timing', 'conditional'];
+    if (condition?.kind === 'undecidable' && condition.cause === 'fact') {
+      return { ok: false, status: '情報不足', diagnostic: {
+        ...condition.finding, path: [...path, ...condition.finding.path], nodeId } } as const;
+    }
+    const name = getKnownCardName(context.catalog, definition.konamiId,
+      String(definition.konamiId))!;
+    return { ok: false, status: '自動判定未対応', diagnostic: {
+      code: 'activation-timing-unsupported', path, nodeId,
+      reason: activationContractMessages.timing(name) } } as const;
   }
 }
 

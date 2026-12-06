@@ -8,6 +8,7 @@ import type { GameState } from '../state/gameState';
 import type { LocatedCard } from '../state/cards';
 import type { ClauseOutcome } from './history';
 import type { ChainLink, RecordedChoice } from './chain';
+import { listClauseSubjects } from '../catalog/clauseSubjects';
 
 type Operation = ClauseOutcome['operations'][number];
 
@@ -78,10 +79,8 @@ export function checkQuantity(action: ClauseAction | undefined, clause: ClauseOu
   subjectChoice?: string, earlier: readonly RecordedChoice[] = [], search?: readonly InstanceId[],
   hasDeckRemoval = false, hasMaterialRules = false) {
   if (!action && !subjectChoice) return;
-  const subjects = subjectChoice
-    ? [...earlier, ...clause.choices].filter(choice => choice.choiceKey === subjectChoice)
-    : clause.choices.filter(choice => 'cards' in choice
-      && !(action?.kind === 'summon' && choice.choiceKey === action.materials?.choiceKey));
+  const subjects = listClauseSubjects(action, subjectChoice, earlier, clause.choices,
+    choice => choice.choiceKey);
   const [selected] = subjects;
   if (subjectChoice) {
     const ids = clause.operations.flatMap(getSubjectCandidates);

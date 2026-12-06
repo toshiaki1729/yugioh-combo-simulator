@@ -1,5 +1,5 @@
 import type { Catalog, EffectClause, EffectDefinition } from '../catalog/definitions';
-import type { Diagnostic, Judgment } from '../judgment/judgment';
+import type { Judgment } from '../judgment/judgment';
 import { findEffectDefinition } from '../operations/effectPlacement';
 import { failUnknownFact, type OperationFailure }
   from '../operations/operationMessages';
@@ -17,8 +17,8 @@ import { checkTrapHandMethod } from './trapHandMethod';
 import { judgeActivationConditions, type CardNameResolver } from './activationConditions';
 import { checkPermissionConditions } from './permissionConditions';
 import { bindPermissionSource, checkGrantSource } from './checkSource';
-import { checkActivationTiming, getRespondedLink, matchActivationTiming }
-  from './responseBinding';
+import { checkActivationTiming, createActivationTimingContext, getRespondedLink,
+  matchActivationTiming } from './responseBinding';
 
 const phases = { activate: 'activation', resolve: 'resolution', procedure: 'procedure',
   endTurn: 'turnEnd', pass: null, closeChain: 'chainClose' } as const;
@@ -63,6 +63,8 @@ export function startBinding(state: GameState, node: ExecutableNode, catalog: Ca
   }
   const references = checkBindingReferences(node, catalog, link, auxiliary);
   const respondedLink = getRespondedLink(state, link);
+  const timingContext = link && createActivationTimingContext(state, catalog, link.actor,
+    link.source, node.versions.evaluator, link);
   return { link, permissionLink, respondedLink, main, groups, references, phase: phases[point.kind],
     // 記述した発動には、再生時に照合できる定義の版がない。
     handMethod: point.kind === 'activate' && usesResponseRules(node.versions.evaluator)
@@ -71,7 +73,7 @@ export function startBinding(state: GameState, node: ExecutableNode, catalog: Ca
       : undefined,
     conditions: judgeActivationConditions(state, catalog, node, main, respondedLink, getName),
     isLegacyReplay: isLegacyReplay(node, intent),
-    activationTiming: matchActivationTiming(state, main),
+    timingContext, activationTiming: matchActivationTiming(state, main, timingContext),
     hasOrderedTrigger: state.pendingTriggers.length > 0 };
 }
 
@@ -113,7 +115,8 @@ export function checkTiming(state: GameState, node: ExecutableNode, binding: Bin
   const isLegacyOpen = isLegacy && main.timing.opportunity === 'open'
     && !!state.window && state.window.kind !== 'link' && !state.chain;
   const timing = checkActivationTiming(state, main, binding.respondedLink, node.id,
-    isLegacyOpen ? 'verified' : binding.activationTiming, node.versions.evaluator);
+    isLegacyOpen ? 'verified' : binding.activationTiming, node.versions.evaluator,
+    binding.timingContext);
   if (timing) return timing;
   if (source && identity?.kind !== 'known') {
     const issue = failUnknownFact(source.instanceId, 'konamiIds', ['lifecycle', 'link']);
@@ -193,13 +196,6 @@ export function checkCompleteness(binding: Binding, node: ExecutableNode) {
       && !group.seen.has(entry.key));
     if (missing) return failNode('clause-missing', node.id, ['clauses'], missing.key, missing.key);
   }
-}
-
-/** 操作や選択で発生した診断を、入力した手順の位置に戻す。 */
-export function locateFailure(failure: OperationFailure, node: ExecutableNode,
-  clause: ClauseOutcome, path: Diagnostic['path']) {
-  return { ...failure, diagnostic: { ...failure.diagnostic, nodeId: node.id,
-    clauseKey: clause.clauseKey, path: [...path, ...failure.diagnostic.path] } };
 }
 
 /** この段階で照合した範囲についてのみ再判定を返す。 */

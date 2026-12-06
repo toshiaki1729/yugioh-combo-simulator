@@ -4,7 +4,7 @@ import { isMainDeckOriginal } from '../deck/deckInstances';
 import type { InstanceId, Player } from '../identifiers';
 import type { Diagnostic } from '../judgment/judgment';
 import { bindDeclaredName, checkSelector } from '../judgment/checkSelector';
-import { unnamedCardsDiagnostic } from '../operations/operationMessages';
+import { unnamedCardsDiagnostic, type OperationFailure } from '../operations/operationMessages';
 import { getDeckCopyBudget } from './assumeDeckIdentity';
 import type { CardIdentity, LocatedCard } from './cards';
 import { extraDeckTypes, matchCardAttributes, readCardProperties } from './cardProperties';
@@ -20,6 +20,12 @@ interface CountContext {
   missingSourceFact?: 'zone' | 'face';
   excluded?: readonly InstanceId[];
   includedOriginals?: ReadonlySet<InstanceId>;
+  includedSlots?: ReadonlySet<number>;
+  qualifies?: (card: GameState['cards'][number], original: InstanceId) =>
+    OperationFailure | undefined;
+  observeCandidate?: (card: GameState['cards'][number], original: InstanceId,
+    isCertain: boolean) => void;
+  observeMatch?: (slot: InstanceId, originals: readonly InstanceId[], isCertain: boolean) => void;
 }
 
 type Card = GameState['cards'][number];
@@ -59,11 +65,23 @@ function readNamedOptions(state: GameState, selector: Selector, catalog: Catalog
   return { budget, options };
 }
 
+function checkCountedCard(state: GameState, selector: Selector, card: Card, catalog: Catalog,
+  context: CountContext, original: InstanceId) {
+  const { actor, source, declaredName, triggerSource, missingSourceFact, evaluator, qualifies } =
+    context;
+  const issue = checkSelector(state, selector, card, catalog, actor, source,
+    declaredName, triggerSource, missingSourceFact, evaluator);
+  if (!qualifies || (issue && issue.status !== '情報不足')) return issue;
+  const qualification = qualifies(card, original);
+  if (qualification && qualification.status !== '情報不足') return qualification;
+  return issue ?? qualification;
+}
+
 /** 記録した枠と候補だけを読み、一つの条件に一致する枚数の範囲を求める。 */
 export function countRecordedMatches(state: GameState, catalog: Catalog, selector: Selector,
   minimum: number, context: CountContext) {
   if (minimum === 0) return { kind: 'enough' } as const;
-  const { actor, evaluator, source, declaredName, triggerSource, missingSourceFact } = context;
+  const { evaluator, declaredName, missingSourceFact, qualifies } = context;
   const bound = selector.relation === 'declaredName' && declaredName !== undefined
     ? bindDeclaredName(state, selector, declaredName, evaluator) : selector;
   const { budget, options } = readNamedOptions(state, bound, catalog, evaluator);
@@ -80,14 +98,15 @@ export function countRecordedMatches(state: GameState, catalog: Catalog, selecto
 
   function check(card: Card, id: InstanceId, identity: CardIdentity): Contribution {
     const key = `${card.location.zone}:${id}`;
-    const canMemoize = !bound.relation && !bound.forEffectNegation && !missingSourceFact
-      && (card.location.zone === 'deck' || card.location.zone === 'hand');
+    const canMemoize = !qualifies && !context.observeCandidate && !bound.relation
+      && !bound.forEffectNegation
+      && !missingSourceFact && (card.location.zone === 'deck' || card.location.zone === 'hand');
     const remembered = canMemoize && classifications.get(key);
     if (remembered) return remembered;
     const fromMain = originals.get(id)?.identity.kind === 'anonymous' && isMainDeckOriginal(id);
     if (impossibleDeckTraits(card, fromMain, bound, identity, catalog)) return 'none';
-    const issue = checkSelector(state, bound, { ...card, identity }, catalog, actor, source,
-      declaredName, triggerSource, missingSourceFact, evaluator);
+    const candidate = { ...card, identity, owner: originals.get(id)?.owner ?? card.owner };
+    const issue = checkCountedCard(state, bound, candidate, catalog, context, id);
     let result: Contribution = 'certain';
     if (issue) result = issue.status === '情報不足' ? 'possible' : 'none';
     if (issue?.status === '情報不足' && identity.kind === 'known') {
@@ -100,20 +119,24 @@ export function countRecordedMatches(state: GameState, catalog: Catalog, selecto
         if (original?.owner === 'self' && (option.exact || !budget.get(option.group))) continue;
         if (matchCardAttributes(option.identity, identity.attributes, catalog) === false
           || impossibleDeckTraits(card, fromMain, bound, option.identity, catalog)) continue;
-        const named = checkSelector(state, bound, { ...card, identity: option.identity },
-          catalog, actor, source, declaredName, triggerSource, missingSourceFact, evaluator);
+        const named = checkCountedCard(state, bound, { ...candidate, identity: option.identity },
+          catalog, context, id);
         if (named && named.status !== '情報不足') continue;
         if (original?.owner === 'self') unknownNames.add(option.group);
         else knownPossible.add(id);
         result = 'possible';
+        context.observeCandidate?.({ ...candidate, identity: option.identity }, id, false);
       }
+    } else if (result !== 'none') {
+      context.observeCandidate?.(candidate, id, result === 'certain');
     }
     if (canMemoize) classifications.set(key, result);
     return result;
   }
 
   for (const [index, card] of state.cards.entries()) {
-    if (whollyExcluded.has(index) || !inSelectedZone(card, bound, context)) continue;
+    if (whollyExcluded.has(index) || !inSelectedZone(card, bound, context)
+      || (context.includedSlots && !context.includedSlots.has(index))) continue;
     const ids = getRecordedOriginals(card);
     if (!ids.length) continue;
     const contributions = ids.map(id => {
@@ -124,14 +147,15 @@ export function countRecordedMatches(state: GameState, catalog: Catalog, selecto
       return check(card, id, identity);
     });
     const couldMatch = contributions.some(value => value !== 'none');
+    const isCertain = contributions.every(value => value === 'certain');
     considered++;
-    if (contributions.every(value => value === 'certain')) certain++;
+    if (isCertain) certain++;
     else if (couldMatch) {
-      if (card.identity.kind !== 'known' || ids.length > 1) {
-        unnamed.add(card.instanceId);
-      }
+      if (card.identity.kind !== 'known' || ids.length > 1) unnamed.add(card.instanceId);
       possible++;
     }
+    if (couldMatch) context.observeMatch?.(card.instanceId,
+      ids.filter((_, index) => contributions[index] !== 'none'), isCertain);
     for (const [candidateIndex, value] of contributions.entries()) {
       const id = ids[candidateIndex];
       if (value !== 'certain') nonCertain.add(id);

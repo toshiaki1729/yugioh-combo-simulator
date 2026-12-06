@@ -33,7 +33,8 @@ export interface FieldEntryContext {
   bound?: readonly EffectDefinition[];
 }
 
-function getEntryClauses(effect: EffectDefinition) {
+/** 登場したカードのゾーンに応じて適用する制約と未確認の節を返す。 */
+export function getEntryClauses(effect: EffectDefinition) {
   if (effect.timing.opportunity !== 'continuous') return [];
   return effect.clauses.flatMap(clause => {
     if (!clause.isMandatory) return [];
@@ -156,18 +157,32 @@ export function checkFieldEntries(state: GameState, before: GameState['cards'], 
   }
 }
 
+function entryRestriction(source: LocatedEntry, nodeId: NodeId): ActiveRestriction {
+  const { rule, key } = source;
+  const actor = source.source.location.controller;
+  const other = actor === 'self' ? 'opponent' : 'self';
+  return { id: key, startsAt: nodeId, source: source.source, definition: rule,
+    player: rule.affectedSide === 'other' ? other : actor };
+}
+
+type LocatedEntry = ReturnType<typeof getMissingEntries> extends Generator<infer Entry>
+  ? Entry : never;
+
+/** 発動可否の試算では、登場に伴う定義済みの制約も仮の盤面に残す。 */
+export function installFieldEntryRestrictions(state: GameState, before: GameState['cards'],
+  catalog: Catalog, nodeId: NodeId, context: FieldEntryContext) {
+  const rules = [...getMissingEntries(state, before, catalog, context)]
+    .map(entry => entryRestriction(entry, nodeId));
+  if (rules.length) state.restrictions = [...state.restrictions, ...rules];
+}
+
 /** 同じ節で複数のカードを動かす場合も、先に場に出たカードの永続効果はすぐに適用する。 */
 export function applyWithFieldEntries(state: GameState, before: GameState['cards'],
   catalog: Catalog, nodeId: NodeId, apply: (draft: GameState) => OperationFailure | undefined,
   context?: FieldEntryContext) {
   const missing = [...getMissingEntries(state, before, catalog, context)];
   if (!missing.length) return apply(state);
-  const pending = missing.map(({ key, source, rule }): ActiveRestriction => {
-    const actor = source.location.controller;
-    const other = actor === 'self' ? 'opponent' : 'self';
-    return { id: key, startsAt: nodeId, source, definition: rule,
-      player: rule.affectedSide === 'other' ? other : actor };
-  });
+  const pending = missing.map(entry => entryRestriction(entry, nodeId));
   const draft = { ...state, restrictions: [...state.restrictions, ...pending] };
   const failure = apply(draft);
   if (failure) return failure;

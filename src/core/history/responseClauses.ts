@@ -2,14 +2,17 @@ import type { Catalog, ChoiceDefinition, ClauseAction, EffectClause } from '../c
 import type { LocatedCard } from '../state/cards';
 import type { GameState } from '../state/gameState';
 import { buildActivationPlacement } from '../operations/fieldSpellReplacement';
-import type { ClauseOutcome } from './history';
+import { CURRENT_EVALUATOR_VERSION, type ClauseOutcome } from './history';
 import { getChoiceDeckPlayer, type ChainLink, type RecordedChoice } from './chain';
-import { createFieldOccurrenceId, isField, SPELL_TRAP_ZONE_COUNT } from '../state/locations';
+import { createTrialOccurrenceId, isField, SPELL_TRAP_ZONE_COUNT } from '../state/locations';
 import { getHiddenOrigin } from '../state/confirmDeckSelection';
 import { listSelectionCards } from '../state/hiddenSelectionCandidates';
 import { chooseResponseCards, selectResponseCards } from './responseSelection';
 import { failResponse } from './responseMessages';
 import type { OperationFailure } from '../operations/operationMessages';
+import { getTargetMinimum } from './mandatoryTargets';
+import { buildDeclarationOperations, getDeclaredChoiceName } from './declarationRules';
+import { getDeclarationKey } from '../deck/copyRules';
 
 /** 試算が止まった節と、それまでに選んだ内容を診断に残す。 */
 export interface ResponseTrialChoices {
@@ -19,7 +22,8 @@ export interface ResponseTrialChoices {
 
 function* selectCards(state: GameState, entry: Extract<EffectClause, { capability: 'supported' }>,
   choice: Extract<ChoiceDefinition, { minimum: number }>, catalog: Catalog, link: ChainLink,
-  payment?: GameState['cards'][number]): Generator<RecordedChoice, OperationFailure | undefined> {
+  payment?: GameState['cards'][number], declaredName?: number):
+  Generator<RecordedChoice, OperationFailure | undefined> {
   const subject = entry.subjectChoice ?? entry.choices.find(row => 'minimum' in row)?.key;
   const move = entry.action.kind === 'move' && choice.key === subject && entry.action;
   const requiresSource = !!move && move.selector.relation === 'effectSource';
@@ -30,8 +34,11 @@ function* selectCards(state: GameState, entry: Extract<EffectClause, { capabilit
     yield recordCards([payment]);
     return;
   }
-  const trials = chooseResponseCards(state, selector, choice.minimum, choice.maximum,
-    catalog, link, requiresSource && choice.maximum > 0);
+  const minimum = getTargetMinimum(state, catalog, link, choice, CURRENT_EVALUATOR_VERSION,
+    declaredName);
+  if (!minimum.ok) return minimum;
+  const trials = chooseResponseCards(state, selector, minimum.value, choice.maximum,
+    catalog, link, requiresSource && choice.maximum > 0, declaredName);
   for (let next = trials.next(); ; next = trials.next()) {
     if (next.done) return next.value;
     yield recordCards(next.value);
@@ -52,11 +59,11 @@ function* selectCards(state: GameState, entry: Extract<EffectClause, { capabilit
 function placeCard(state: GameState, link: ChainLink, source: LocatedCard,
   zone: 'spellTrap' | 'fieldSpell') {
   const { actor } = link;
-  const placement = { player: actor, controller: actor, face: 'up', position: 'spellTrap',
-    occurrenceId: createFieldOccurrenceId(link.committedAt, 0, source.instanceId) } as const;
   if (isField(source.location) && source.location.zone === zone) {
     return { ...source.location, face: 'up' } as const;
   }
+  const placement = { player: actor, controller: actor, face: 'up', position: 'spellTrap',
+    occurrenceId: createTrialOccurrenceId(state, link.committedAt, source.instanceId) } as const;
   const occupied = state.cards.map(card => card.location)
     .filter(location => location.zone === zone && location.player === actor);
   if (zone === 'fieldSpell') return { ...placement, zone };
@@ -106,6 +113,8 @@ function buildMove(state: GameState, action: Extract<ClauseAction, { kind: 'move
     if (action.to === 'graveyard') {
       if (!card.owner) return failResponse('activation-cost-unverified');
       to = { zone: action.to, player: card.owner };
+    } else if (action.to === 'deck' && action.reason === 'return' && card.owner) {
+      to = { zone: action.to, player: card.owner };
     } else if ((action.to === 'monster' || action.to === 'extraMonster')
       && card.location.zone === action.to && action.destinationFace === 'up'
       && action.reason === 'place' && action.cause === 'cost') {
@@ -133,7 +142,9 @@ export function* buildResponseClauses(state: GameState, entry: EffectClause, cat
     yield failResponse('activation-cost-unverified');
     return;
   }
-  for (const choice of entry.choices) trial.bindings.add(choice.key);
+  for (const choice of entry.choices) {
+    if (choice.kind !== 'declareName') trial.bindings.add(choice.key);
+  }
   if (entry.subjectChoice !== undefined) trial.bindings.add(entry.subjectChoice);
   yield* bindChoices(entry, []);
 
@@ -152,11 +163,25 @@ export function* buildResponseClauses(state: GameState, entry: EffectClause, cat
       }
       return;
     }
-    if (!('minimum' in choice)) {
-      yield failResponse('activation-cost-unverified');
+    if (choice.kind === 'declareName') {
+      const source = choice.selector?.relation === 'effectSource'
+        && state.cards.find(card => card.instanceId === link.source.instanceId);
+      const identity = source && source.identity;
+      const names = choice.selector?.konamiIds ?? (identity && identity.kind === 'known'
+        ? [getDeclarationKey(state.rulesContext, identity.konamiId)] : undefined);
+      if (names?.length !== 1) trial.bindings.add(choice.key);
+      if (!names?.length) {
+        yield failResponse('activation-cost-unverified');
+        return;
+      }
+      for (const konamiId of names) {
+        const name = { kind: 'declareName', choiceKey: choice.key, konamiId } as const;
+        yield* bindChoices(row, [...choices, name]);
+      }
       return;
     }
-    const selected = selectCards(state, row, choice, catalog, link, payment);
+    const declaredName = getDeclaredChoiceName([...earlier, ...choices]);
+    const selected = selectCards(state, row, choice, catalog, link, payment, declaredName);
     const first = selected.next();
     if (first.done && first.value) yield first.value;
     for (let next = first; !next.done; next = selected.next()) {
@@ -175,6 +200,10 @@ function bindResponseOperations(state: GameState,
     const other = link.actor === 'self' ? 'opponent' : 'self';
     operations.push({ kind: action.kind, player: action.payer === 'other' ? other : link.actor,
       amount: action.amount });
+  } else if (action.kind === 'declareName') {
+    const declarations = buildDeclarationOperations(entry, link.actor, choices);
+    if (!declarations.length) return failResponse('activation-cost-unverified');
+    operations.push(...declarations);
   } else if (action.kind === 'move') {
     const selected = entry.subjectChoice
       ? [...earlier, ...choices].find(choice => choice.choiceKey === entry.subjectChoice)

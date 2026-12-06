@@ -37,13 +37,14 @@ function prepareHistoricalActivation(effect: EffectDefinition) {
   const [source, cost, target, academy, initiator] = initial.opening.hand
     .map(entry => entry.card.instanceId);
   const actor: Player = effect.konamiId === 12950 || effect.konamiId === 11708 ? 'opponent' : 'self';
-  const sourceLocation = effect.effectKey === 'search-spell-trap' ? graveyard
+  const sourceLocation = ['search-spell-trap', 'return-and-destroy'].includes(effect.effectKey)
+    ? graveyard
     : effect.konamiId === 13631 ? fieldSpellTrap(0, 'down') : sourceZones[effect.konamiId];
   let route = putCard(initial, source, effect.konamiId, actor === 'opponent'
     ? { zone: 'hand', player: actor } : sourceLocation
       ?? (effect.konamiId === 21419 ? fieldMonster(0) : undefined));
   route = putCard(route, cost, 21469);
-  route = putCard(route, target, 21421, fieldMonster(1, 'opponent'));
+  route = putCard(route, target, 21421, fieldMonster(1, effect.effectKey === 'return-and-destroy' ? 'self' : 'opponent'));
   if (effect.konamiId === 21421) route = putCard(route, academy, 21465, fieldZone);
   const needsLink = actor === 'opponent';
   if (effect.effectKey === 'declare-and-search') {
@@ -89,6 +90,7 @@ function recordHistoricalActivation(effect: EffectDefinition) {
     if (question.kind === 'option') return select(question.candidates.find(candidate =>
       candidate.id === (effect.konamiId === 13631 ? 'set' : 'hand'))?.id
       ?? question.candidates[0].id);
+    if (question.kind === 'face') return select('up');
     if (question.kind === 'operand') {
       return select(question.candidates.find(candidate => candidate.id === cost)?.id
         ?? question.candidates[0].id);

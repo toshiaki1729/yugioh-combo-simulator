@@ -41,10 +41,11 @@ function checkMonsterTreatment(state: GameState,
   return failure;
 }
 
-function checkSummon(state: GameState, operation: Summon, catalog: Catalog, _evaluator: string,
-  link?: ChainLink) {
+/** 召喚元・種類・方法に必須の素材の数を、盤面を動かさず照合する。 */
+export function checkSummon(state: GameState, operation: Summon, catalog: Catalog,
+  link?: ChainLink, candidate?: GameState['cards'][number]) {
   const { card, method, to, materials, treatedAs } = operation;
-  const source = state.cards.find(entry => entry.instanceId === card.instanceId);
+  const source = candidate ?? state.cards.find(entry => entry.instanceId === card.instanceId);
   if (!source || !matchesLocation(source.location, card.location)) {
     return failOperation('instance-not-in-origin', card.instanceId, ['card', 'location']);
   }
@@ -88,8 +89,8 @@ function checkSummon(state: GameState, operation: Summon, catalog: Catalog, _eva
   if (!isEligible) return failOperation('summon-type-invalid', card.instanceId);
 }
 
-function permitsMaterial(operation: Summon, material: Summon['materials'][number],
-  _evaluator: string) {
+/** 素材の出発元と行き先が召喚方法に合うかを照合する。 */
+export function permitsMaterial(operation: Summon, material: Summon['materials'][number]) {
   const { method } = operation;
   const from = material.card.location;
   const to = material.to;
@@ -112,13 +113,14 @@ function permitsMaterial(operation: Summon, material: Summon['materials'][number
 
 /** 素材を先に処理し、空いた枠に召喚できたときだけ通常召喚の回数を使う。 */
 export function applySummon(state: GameState, operation: Summon, catalog: Catalog,
-  evaluator: string, link?: ChainLink, actor: Player = link?.actor ?? operation.to.controller) {
+  evaluator: string, link?: ChainLink, actor: Player = link?.actor ?? operation.to.controller,
+  vacating?: InstanceId) {
   const selection = selectLocatedInstance(state, operation.card, ['self', 'opponent'], evaluator);
   if (selection) return selection;
   const restriction = checkRestrictions(state, catalog, actor, operation.card, 'summon', evaluator,
     operation.method, operation.treatedAs);
   if (restriction) return restriction;
-  const invalid = checkSummon(state, operation, catalog, evaluator, link);
+  const invalid = checkSummon(state, operation, catalog, link);
   if (invalid) return invalid;
   const { card, method, to, materials } = operation;
   const host = { instanceId: card.instanceId, occurrenceId: to.occurrenceId };
@@ -132,7 +134,7 @@ export function applySummon(state: GameState, operation: Summon, catalog: Catalo
     if (used.has(material.card.instanceId)) {
       return failOperation('summon-material-invalid', material.card.instanceId, path);
     }
-    if (!permitsMaterial(operation, material, evaluator)) {
+    if (!permitsMaterial(operation, material)) {
       const current = state.cards.find(entry => entry.instanceId === material.card.instanceId);
       if (!current || !matchesLocation(current.location, material.card.location)) {
         return failOperation('instance-not-in-origin', material.card.instanceId,
@@ -148,7 +150,7 @@ export function applySummon(state: GameState, operation: Summon, catalog: Catalo
       return { ...failure, diagnostic: { ...diagnostic, path: [...path, ...diagnostic.path] } };
     }
   }
-  const failure = relocateCard(state, card, to, 'summon', catalog, { actor, evaluator });
+  const failure = relocateCard(state, card, to, 'summon', catalog, { actor, evaluator, vacating });
   if (failure) return failure;
   if (method === 'normal') {
     const player = state.players[to.controller];

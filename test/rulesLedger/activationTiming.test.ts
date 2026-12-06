@@ -45,6 +45,28 @@ it('[B16.NormalSet] permits a Normal Spell Set this turn after the response wind
     lifecycle: { ...node.lifecycle, respondsTo: set.state.window! } }, 'effect-timing-invalid');
 });
 
+it('[C84.Filter.ActivationFaceUp] refuses to reactivate a face-up Spell by moving it to another slot', () => {
+  const effect = spellTrapActivation(90002, 'spellTrap', 'open');
+  const base = withEffects(scene(), effect);
+  const source = base.opening.hand[2].card.instanceId;
+  const placed = fieldSpellTrap(3, 'down');
+  const set = prepareCard(base, source, placed, 1);
+  const opened = confirm(set, activationDraft(set, source));
+  expect(opened.state.chain?.links[0].activationPlacement).toEqual(fieldSpellTrap(3, 'up'));
+  const direct = (route: RouteSession, face: 'up' | 'down', slot: number) =>
+    directActivation(route.state, source, effect, 'self', [{
+      clauseKey: 'place', phase: 'activation', status: 'applied', choices: [],
+      operations: [{ kind: 'move', card: { instanceId: source, location: { ...placed, face } },
+        to: { ...placed, slot, face: 'up' }, reason: 'place', cause: 'rule' }],
+    }]);
+  expect(applyNode(set.state, direct(set, 'down', 3), set.catalog)).toMatchObject({
+    ok: true, judgment: { status: '合法' },
+  });
+  const up = prepareCard(set, source, { ...placed, face: 'up' });
+  expectDraftRefusal(up, activationDraft(up, source), 'card-activation-face-up');
+  expectDirectRefusal(up, direct(up, 'up', 4), 'card-activation-face-up');
+});
+
 it('[B16.QuickPlayHand] uses a Quick-Play Spell from hand at a first-turn response window', () => {
   const quick = spellTrapActivation(90002, 'hand', ['open', 'response']);
   const spellId = quick.konamiId;

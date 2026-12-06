@@ -22,6 +22,23 @@ export function isField(location: Location): location is FieldPlacement {
   return 'occurrenceId' in location;
 }
 
+/** 場に残っている登場と、すでに場を離れた登場の ID は再利用できない。 */
+export function isFieldOccurrenceAvailable(state: GameState, id: OccurrenceId): boolean {
+  return !state.retiredOccurrences?.includes(id)
+    && !state.cards.some(({ location }) => isField(location) && location.occurrenceId === id);
+}
+
+/** 試算中の手順で同じ個体が再び場に出るときにも、新しい登場の ID を割り当てる。 */
+export function createTrialOccurrenceId(state: GameState, nodeId: NodeId, card: InstanceId) {
+  let index = 0;
+  let id = createFieldOccurrenceId(nodeId, index, card);
+  while (!isFieldOccurrenceAvailable(state, id)) {
+    index++;
+    id = createFieldOccurrenceId(nodeId, index, card);
+  }
+  return id;
+}
+
 /** 表示形式が異なっていても同じ枠を占めるか調べる。 */
 export function sharesSlot(left: FieldSlot, right: FieldSlot): boolean {
   if (left.zone !== right.zone) return false;
