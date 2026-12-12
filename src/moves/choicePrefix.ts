@@ -11,19 +11,20 @@ import { applyPreviewOperation } from './previewOperation';
 export function* prepareClauseWalk(frame: EffectFrame, pending?: ChainState['links'][number]) {
   const entries = frame.effect.clauses.filter(entry => entry.phase === frame.phase);
   const applied = new Set(pending?.appliedActivationClauses);
-  const previous = new Map<string, ClauseOutcome>();
+  const removals = new Map<string, NonNullable<ReturnType<typeof getDeckRemoval>>>();
   const dependencies = new Map<string, ClauseOutcome['operations']>();
   const outcomes: ClauseOutcome[] = [];
   function remember(outcome: ClauseOutcome) {
     const key = outcome.clauseKey;
-    previous.set(key, outcome);
+    const removal = getDeckRemoval(outcome);
+    if (removal) removals.set(key, removal);
     if (outcome.status !== 'applied') return;
     applied.add(key);
     dependencies.set(key, [...frame.preceding, ...outcome.operations]);
   }
   const fork = frame.choiceFork;
   const earlierChoices: RecordedChoice[] = [];
-  const context = { entries, outcomes, applied, previous, dependencies, remember, earlierChoices };
+  const context = { entries, outcomes, applied, removals, dependencies, remember, earlierChoices };
   if (!fork) return context;
   const node = fork.record.executable;
   const forkIndex = node.clauses.findIndex(row => row.clauseKey === fork.clause.clauseKey

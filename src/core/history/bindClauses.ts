@@ -153,7 +153,7 @@ export function bindOutcome(node: ExecutableNode, index: number,
   const { whenOption, requiresApplied } = entry;
   const action = entry.capability === 'supported' ? entry.action : undefined;
   const dependency = readClausePrerequisite(entry, group.applied,
-    requiresApplied ? group.removals.get(requiresApplied) : undefined);
+    requiresApplied ? group.removals.get(requiresApplied) : undefined, group.removals.size > 0);
   const { followup: search, enabled: priorApplied } = dependency;
   const removal = binding.isLegacyReplay ? undefined : getDeckRemoval(clause);
   const options = [...group.choices, ...clause.choices].filter(choice =>

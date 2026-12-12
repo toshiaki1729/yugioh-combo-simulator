@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { expect } from 'vitest';
 import { applyNode, createInitialState } from '../../../src/core';
-import { listBookResponsePoints, listWarnedResponsePoints, recordBookLanding, type BookEditor } from '../../../src/moves';
+import { listBookResponsePoints, listWarnedResponsePoints, type BookEditor } from '../../../src/moves';
 import { valueOf } from '../../core/helpers/branchRoute';
 import { checkClosedWindow } from '../../moves/trialResponses';
-import { ash, describe, droll, forkUnmarked, impermanence, ogre, resolution, veiler } from './trialBook';
+import { ash, droll, impermanence, ogre, veiler } from './trialBook';
 
 const report = readFileSync(new URL('./caseList.md', import.meta.url), 'utf8');
 export const rows = report.split(/\r?\n/).filter(line => line.startsWith('| T')).map(line => {
@@ -55,7 +55,7 @@ export function checkPath(editor: BookEditor, tip: string) {
       const status = { OK: '合法', RU: '情報不足', UC: '情報不足' }[token] ?? '自動判定未対応';
       expect(historical.judgment.status, step.id).toBe(status);
       if (result.judgment) expect(result.judgment.status, step.id).toBe(status);
-      if (step.owner === 'T134' && step.goal === 'A') {
+      if ((step.owner === 'T134' || step.owner === 'T128') && step.goal === 'A') {
         expect(manual, step.id).toBe(false);
         if (token === 'FE') {
           expect(result.judgment?.finding.clauseKey, step.id).toBe('additional-normal-summon');
@@ -88,43 +88,9 @@ export function checkPath(editor: BookEditor, tip: string) {
   expect(state, tip).toEqual(editor.session.state);
 }
 
-export function checkBlockedAsh(editor: BookEditor, index: number, prefix: string, tip: string,
-  continueAfterClose: (blocked: BookEditor) => BookEditor) {
-  const answered = forkUnmarked(editor, index, ash, '12950', true);
-  checkPath(answered, prefix);
-  const blocked = describe(answered, resolution, '12950');
-  const { session } = blocked;
-  let state = answered.session.state;
-  for (const { executable } of session.nodes.slice(answered.session.nodes.length)) {
-    const direct = applyNode(state, executable, session.catalog, 'commit');
-    if (!direct.ok) throw Error(JSON.stringify(direct.diagnostic));
-    if (executable.lifecycle.kind === 'resolve') {
-      expect(direct.judgment?.finding.code).toBe(codes[cases.get(tip)!.observed.split(' ')[0].replace('*', '')]);
-      expect(executable.clauses).toMatchObject([{ status: 'skipped', operations: [], nodeId: executable.id }]);
-    }
-    state = direct.value;
-  }
-  expect(state).toEqual(session.state);
-  expect(state.chain).toBeNull();
-  const window = cases.get(tip.replace('-S', '-W'))!;
-  expect(window.observed, window.id).toBe('archive blocked');
-  const nodeIndex = Object.values(blocked.book.nodes).findIndex(row =>
-    row.executable.id === session.nodes.at(-2)!.executable.id);
-  expect(nodeIndex, window.id).toBeGreaterThanOrEqual(0);
-  const failure = { ok: false, diagnostic: {
-    code: 'unexpected-field', path: ['nodes', nodeIndex, 'executable', 'clauses', 0, 'nodeId'],
-  } };
-  expect(recordBookLanding(blocked), tip).toMatchObject(failure);
-  expect(listBookResponsePoints(blocked), window.id).toMatchObject(failure);
-  expect(listWarnedResponsePoints(blocked.book, blocked.ref, warnings[window.trial],
-    session.catalog, session.getCard), window.id).toMatchObject(failure);
-  expect(session.nodes.at(-1)?.historical.landing).toBeUndefined();
-  // アーカイブを読む操作が止まっても、手元の盤面では次の操作を入力できる。
-  const next = continueAfterClose(blocked);
-  expect(next.session.actions.length, window.id).toBeGreaterThan(session.actions.length);
-  for (const { executable } of next.session.nodes.slice(session.nodes.length)) {
-    state = valueOf(applyNode(state, executable, session.catalog, 'commit'));
-  }
-  expect(state, window.id).toEqual(next.session.state);
-  return blocked;
+export function checkNegatedSearch(editor: BookEditor, tip: string) {
+  checkPath(editor, tip);
+  const id = editor.session.nodes.at(-1)!.executable.id;
+  expect(valueOf(listBookResponsePoints(editor)).at(-1)?.nodeId, tip).toBe(id);
+  expect(editor.session.nodes.every(node => node.executable.processing.mode === 'automatic'), tip).toBe(true);
 }

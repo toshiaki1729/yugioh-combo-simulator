@@ -1,4 +1,5 @@
 import type { ActivationContract } from './activationContract';
+import type { BattleRestriction } from './restrictions';
 import type { CardAttributes, FieldSlot, Location } from '../state/cards';
 import type { Evidence } from './evidence';
 
@@ -150,7 +151,7 @@ export type ClauseAction =
   | { kind: 'draw'; count: number; recipient?: 'actor' | 'other' }
   | { kind: 'banishTop'; count: number; face?: 'up' | 'down' }
   | { kind: 'choose' | 'declareName' }
-  | { kind: 'shuffle'; ruleDeck?: 'actor' | 'other' }
+  | { kind: 'shuffle'; ruleDeck?: 'actor' | 'other'; afterDeckRemoval?: boolean }
   | { kind: 'negateActivation' | 'negateEffect'; link?: 'respondedLink' }
   | { kind: 'checkPresence'; subject: 'respondedLink' | 'triggerSource' }
   | { kind: 'checkPresence'; subject: 'condition'; condition: Condition }
@@ -223,6 +224,7 @@ export interface EffectDefinition extends EffectReference {
   permitsQuickPlayFromHand?: { sourceZones: readonly FieldSlot['zone'][]; selector: Selector };
   discardReplacement?: { to: 'banished'; face: 'up' | 'down'; evidenceId: string };
   activationContract?: ActivationContract;
+  battleRestriction?: BattleRestriction;
   timing: {
     phases: readonly Phase[];
     /** この発動に直接チェーンするモンスター効果を禁止する。 */

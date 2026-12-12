@@ -26,8 +26,10 @@ function* recordDescribed(frame: ManualFrame, lifecycle: Point, recording: Actio
   frame.manual.needsNotes = true;
   const fields = { phase, clauseKey: 'manual', choices: [] };
   let clause: ClauseOutcome;
-  if (negation) clause = { ...fields, status: 'skipped', operations: [], ...negation };
-  else {
+  if (negation) {
+    const { code, reason } = negation;
+    clause = { ...fields, status: 'skipped', operations: [], code, reason };
+  } else {
     const list = yield* walkManualList(frame);
     const operations = [...frame.operations];
     clause = list.status === 'applied' ? { ...fields, status: 'applied', operations }

@@ -9,7 +9,7 @@ import type { runVidrium } from '../fixtures/trials/vidrium';
 import { directActivation } from '../rulesLedger/activationAuditScene';
 import { replayAction } from '../rulesLedger/basicAuditScene';
 import { inspectAction } from './chainScene';
-import { definition, select, withEffects } from './draftScene';
+import { select } from './draftScene';
 import { instance } from './routeChoices';
 import { checkTrialResponse } from './trialResponses';
 
@@ -73,17 +73,15 @@ export function checkMediusTriggers({ baseline, recruited, spent, defined, reviv
 }
 
 export function checkVidriumTriggers(trial: ReturnType<typeof runVidrium>) {
-  // T128 が実カードを定義する前に、同じ表側 EX の登場が別の窓で再利用されないことを確かめる。
-  const entry = definition([], { konamiId: vidrium, timing: { phases: ['main1'], opportunity: 'trigger' },
-    conditions: [{ kind: 'moved', from: ['spellTrap'], to: {
-      side: 'actor', zones: ['extra'], face: 'up', relation: 'effectSource',
-    } }] });
-  const effects = trial.field.session.catalog.cards.flatMap(card => card.effects);
-  let route = withEffects(trial.field.session, ...effects, entry);
-  while (route.actions.length > 6) route = undoPlayerAction(route);
-  checkTiming(route, entry, false);
+  const route = trial.prefix.session;
+  const entry = route.catalog.cards.find(card => card.konamiId === vidrium)!.effects
+    .find(effect => effect.effectKey === 'search-on-extra')!;
   const afterDestruction = undoPlayerAction(undoPlayerAction(route));
-  checkTiming(afterDestruction, entry, true);
+  expect(listTriggerCandidates(afterDestruction.state, route.catalog)).toContainEqual(
+    expect.objectContaining({ effect: expect.objectContaining({ effectKey: entry.effectKey }),
+      triggerClass: 'turnOptional' }));
+  expect(listTriggerCandidates(route.state, route.catalog)).not.toContainEqual(
+    expect.objectContaining({ effect: expect.objectContaining({ effectKey: entry.effectKey }) }));
 
   checkTrialResponse(trial.hand, trial.hand.session.nodes[1].executable.id, ash, 'N');
   for (const editor of [trial.field, trial.reverse]) {

@@ -1,12 +1,15 @@
 import { beforeAll, expect, it } from 'vitest';
-import { commitBookDraft, listWarnedResponsePoints, startWindowForkDraft,
+import { commitBookDraft, listBookResponsePoints, listWarnedResponsePoints, startWindowForkDraft,
   type BookEditor, type WarnedResponsePoint } from '../../src/moves';
 import { valueOf } from '../core/helpers/branchRoute';
 import { respond } from '../core/helpers/handTrapScene';
-import { beast } from '../fixtures/routes/artmageScenario';
+import { academy, beast, fineMelt, maecenas, medius } from '../fixtures/routes/artmageScenario';
 import { rows } from '../fixtures/trials/caseList';
 import { runMedius } from '../fixtures/trials/medius';
-import { ash, impermanence, ogre } from '../fixtures/trials/trialBook';
+import { activateTerminus } from '../fixtures/trials/terminus';
+import { ash, describe, findCard, impermanence, nervedo, ogre, openTrial, resolution, terminus, vidrium } from '../fixtures/trials/trialBook';
+import { activateSearch, placeAndDestroy } from '../fixtures/trials/vidrium';
+import { activateResponse, checkLanding, playBook } from './windowForkScene';
 import { inspectAction } from './chainScene';
 import { select } from './draftScene';
 import { instance } from './routeChoices';
@@ -96,4 +99,45 @@ it('T1-Q01 refuses a Deck target at Medius CL1 without placing Impermanence or p
   expect(respond(state, trap.effects[0], catalog, target)).toMatchObject({ ok: false, diagnostic });
   expect(state).toEqual(before);
   expect(JSON.stringify(editor.book)).toBe(original);
+});
+
+it.each([
+  { id: 'T2-Q01', window: 'T2-W01', start: () =>
+    activateTerminus(openTrial([terminus, academy, maecenas, fineMelt], [beast])) },
+  { id: 'T3-Q04', window: 'T3-W08', start: () =>
+    activateSearch(placeAndDestroy(openTrial([vidrium, maecenas, nervedo], [medius, beast]))) },
+])('$id marks Ash at $window and accepts the fork before the search choice', ({ window, start }) => {
+  const editor = start();
+  const { actions, nodes } = editor.session;
+  const last = nodes.at(-1)!.executable;
+  expect(last.clauses.flatMap(row => row.choices)).toEqual([]);
+  expect(rows.find(row => row.id === window)?.expected[0]).toBe('Y');
+  checkTrialResponse(editor, last.id, ash, 'Y');
+  if (window === 'T3-W08') {
+    for (const index of [0, 2]) checkTrialResponse(editor, actions[index].nodeIds.at(-1)!, ash, 'N');
+  }
+});
+
+it.each([
+  { id: 'T2-S44–46 R08', cid: terminus, zone: 'graveyard' },
+  { id: 'T3-S37–39 R05', cid: vidrium, zone: 'extra' },
+])('$id also replays a defined Ash negating the original manual control', ({ cid, zone }) => {
+  const isSpell = cid === terminus;
+  const start = isSpell ? openTrial([terminus, academy, maecenas, fineMelt], [beast])
+    : placeAndDestroy(openTrial([vidrium, maecenas, nervedo], [medius, beast]));
+  const source = instance(start.session, cid);
+  const active = describe(start, { kind: 'manualActivation', source, description: isSpell
+    ? { domain: 'spellTrap', activation: 'sendToGraveyard' } : { domain: 'monster' } },
+  String(cid), isSpell ? 'pass' : 'respond');
+  const response = activateResponse(active, active.session.nodes.at(-1)!.executable.id, ash);
+  expect(response.session.nodes.at(-1)!.historical.judgment.finding.code).toBe('responded-resolution-unknown');
+  const closed = describe(playBook(response, resolution), resolution, '12950');
+  const { session, book, ref } = closed;
+  expect(findCard(closed, cid).location.zone).toBe(zone);
+  expect(session.nodes.at(-2)!.executable.clauses).toMatchObject([{ status: 'skipped', operations: [] }]);
+  const last = session.nodes.at(-1)!.executable.id;
+  expect(valueOf(listBookResponsePoints(closed)).at(-1)?.nodeId).toBe(last);
+  expect(valueOf(listWarnedResponsePoints(book, ref, [ash], session.catalog, session.getCard))
+    .at(-1)?.nodeId).toBe(last);
+  checkLanding(closed);
 });

@@ -89,9 +89,9 @@ describe('option presentations', () => {
     expect(readMoveDraft(route, draft)).toMatchObject({ kind: 'refusal', draft,
       diagnostic: { code: 'draft-option-labels', detail: 'a, b' } });
   });
-  it('distinguishes every option in the three authored catalogs, including previous revisions', () => {
+  it('distinguishes every option in the four authored catalogs, including previous revisions', () => {
     const files = import.meta.glob('../../data/catalog/*.json', { eager: true, import: 'default' });
-    expect(Object.keys(files)).toHaveLength(3);
+    expect(Object.keys(files)).toHaveLength(4);
     let count = 0;
     for (const file of Object.values(files)) for (const card of valueOf(decodeCatalog(file)).cards) {
       for (const effect of [...card.effects, ...card.previousEffects ?? []]) for (const entry of effect.clauses) {

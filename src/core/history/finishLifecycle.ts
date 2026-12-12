@@ -33,6 +33,10 @@ function checkActivationPlacement(link: ChainLink, node: ExecutableNode, isSet: 
     && isEvaluatorAtLeast(node.versions.evaluator, '7')) {
     return failNode('card-activation-face-up', node.id, path, instanceId);
   }
+  if (effect.domain === 'pendulum' && location.zone === 'hand'
+    && placement?.position !== 'pendulum') {
+    return failNode('pendulum-zone-required', node.id, path, instanceId);
+  }
   if (!effect.kind || effect.domain !== 'spellTrap') return;
   if (effect.activation === 'effect') {
     if (placement || isSet) return failNode('description-placement', node.id, path);
@@ -52,8 +56,8 @@ export function checkSetActivation(state: GameState, node: ExecutableNode, catal
   const { link } = node.lifecycle;
   const { effect, handActivationPermission } = link;
   const placement = findActivationPlacement(node, link);
-  const isDescribedScale = effect.kind === 'playerDescribed' && placement?.position === 'pendulum';
-  if (effect.domain !== 'spellTrap' && !handActivationPermission && !isDescribedScale) return;
+  const isScale = effect.domain === 'pendulum' || placement?.position === 'pendulum';
+  if (effect.domain !== 'spellTrap' && !handActivationPermission && !isScale) return;
   const { instanceId, location } = link.source;
   const isSet = (location.zone === 'spellTrap' || location.zone === 'fieldSpell')
     && location.face === 'down';
@@ -62,7 +66,7 @@ export function checkSetActivation(state: GameState, node: ExecutableNode, catal
   if (invalid) return invalid;
   const card = catalog.cards.find(entry => entry.konamiId === effect.konamiId);
   const isTrap = card?.attributes.kinds?.includes('trap');
-  const isQuickPlay = card?.isQuickPlaySpell && !isDescribedScale;
+  const isQuickPlay = card?.isQuickPlaySpell && !isScale;
   const isOwnTurn = node.actor === state.turnPlayer;
   const needsPermission = location.zone === 'hand' && placement && !isOwnTurn
     && effect.domain === 'spellTrap' && isQuickPlay;
@@ -92,7 +96,7 @@ export function checkSetActivation(state: GameState, node: ExecutableNode, catal
       if (setTurn === state.turn) return failNode('set-turn-invalid', node.id, path, instanceId);
     }
   }
-  if (isDescribedScale || (card?.attributes.kinds?.includes('spell') && !isTrap && !isQuickPlay)) {
+  if (isScale || (card?.attributes.kinds?.includes('spell') && !isTrap && !isQuickPlay)) {
     const isMainPhase = state.phase === 'main1' || state.phase === 'main2';
     if (!isOwnTurn || !isMainPhase || state.chain || state.window || state.pendingTriggers.length) {
       return failNode('effect-timing-invalid', node.id, path);

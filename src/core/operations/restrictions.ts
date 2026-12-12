@@ -75,6 +75,12 @@ export function matchesMoveRestriction(rule: ActiveRestriction, actor: Player,
   return definition.action === 'move' && player === (definition.to ? recipient : actor);
 }
 
+/** 禁止や例外の判定が発生元の個体またはその素材を参照するか調べる。 */
+export function referencesRestrictionSource({ definition }: ActiveRestriction) {
+  return [definition.forbidden, ...definition.exceptAny ?? []].some(selector =>
+    selector.relation === 'effectSource' || selector.relation === 'itsMaterial');
+}
+
 /** 禁止条件に合っても、例外のどれかに合えばその操作を行える。 */
 export function checkRestrictions(state: GameState, catalog: Catalog, actor: Player,
   source: LocatedCard, action: RestrictionDefinition['action'], evaluator: string,
@@ -93,9 +99,7 @@ export function checkRestrictions(state: GameState, catalog: Catalog, actor: Pla
       undefined, evaluator);
   }
   if (!active.length) return;
-  const references = new Set(active.filter(({ definition }) =>
-    [definition.forbidden, ...definition.exceptAny ?? []].some(selector =>
-      selector.relation === 'effectSource' || selector.relation === 'itsMaterial'))
+  const references = new Set(active.filter(referencesRestrictionSource)
     .map(rule => rule.source.instanceId));
   const failures = listCopyAlternatives(state, actor, card, references)
     .map(({ aliases, identity }) => checkRestrictionsForCopy(state, catalog,

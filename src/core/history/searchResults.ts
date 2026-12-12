@@ -31,9 +31,13 @@ export function getFollowupCards(action?: ClauseAction, removal?: DeckRemoval) {
 
 /** 一部だけ成功したサーチでは、実際に動いた個体に対する後続処理が残る。 */
 export function readClausePrerequisite(entry: EffectClause, applied: ReadonlySet<string>,
-  removal?: DeckRemoval) {
+  removal?: DeckRemoval, hasDeckRemoval = !!removal) {
   const key = entry.requiresApplied;
   const action = entry.capability === 'supported' ? entry.action : undefined;
+  // 複数の節でデッキから選べるときも、実際にデッキから出た場合だけ混ぜる。
+  if (action?.kind === 'shuffle' && action.afterDeckRemoval && !hasDeckRemoval) {
+    return { enabled: false, followup: undefined };
+  }
   const followup = key ? getFollowupCards(action, removal) : undefined;
   return { followup, enabled: !key || applied.has(key) || !!followup?.length };
 }

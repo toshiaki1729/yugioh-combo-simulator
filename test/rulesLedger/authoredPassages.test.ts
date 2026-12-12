@@ -1,12 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
-import { loadAuthoredCatalog } from '../../src/catalog/loadAuthoredCatalog';
+import { auditedCatalog as authored } from './auditedCatalog';
 import { assembleCatalog } from '../../src/catalog/assembleCatalog';
 import { createCardDb, decodeCardDb } from '../../src/carddb';
 import { checkSelector, decodeExecutableNode, type CardAttributes, type Location } from '../../src/core';
 import { readMoveDraft } from '../../src/moves';
 import { entryMethods } from '../../src/ui/route/moveFormState';
-import { valueOf } from '../core/helpers/branchRoute';
 import { at, reference } from '../moves/draftScene';
 import { activationDraft, directActivation, directNode, expectDirectRefusal, expectDraftRefusal, fieldMonster,
   fieldSpellTrap, prepareCard } from './activationAuditScene';
@@ -14,7 +13,6 @@ import { scene } from './basicAuditScene';
 import official from './authoredPassages.json';
 import ledger from './ledger.json';
 
-const authored = valueOf(loadAuthoredCatalog());
 const runtimeData = new URL('../../public/data/cards.ja.json', import.meta.url);
 const decoded = decodeCardDb(JSON.parse(readFileSync(runtimeData, 'utf8')));
 if (!decoded.ok) throw Error(decoded.reason);

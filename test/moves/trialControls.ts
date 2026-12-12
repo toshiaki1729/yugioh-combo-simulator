@@ -1,13 +1,15 @@
 import { expect } from 'vitest';
 import { applyNode } from '../../src/core';
-import { commitMoveDraft, type BookEditor } from '../../src/moves';
+import { commitMoveDraft, openBookBranch, type BookEditor } from '../../src/moves';
 import { valueOf } from '../core/helpers/branchRoute';
 import { academy, beast, burnish, diactorus, fineMelt, graflare, litera, maecenas, medius } from '../fixtures/routes/artmageScenario';
 import type { runMedius } from '../fixtures/trials/medius';
 import { ash, findCard, impermanence, maiden, nervedo, ogre, resolution } from '../fixtures/trials/trialBook';
-import { prepareSpentAsh, type runVidrium } from '../fixtures/trials/vidrium';
+import { summonMaiden } from '../fixtures/trials/maiden';
+import type { runVidrium } from '../fixtures/trials/vidrium';
 import { instance, play } from './routeChoices';
 import { checkTrialResponse } from './trialResponses';
+import { checkLanding } from './windowForkScene';
 
 export function checkRevivedFusion(editor: BookEditor) {
   const { session } = editor;
@@ -189,11 +191,14 @@ export function checkMediusResponses(trial: ReturnType<typeof runMedius>) {
   checkTrialResponse(trial.spent, nodes.at(-1)!.executable.id, ogre, 'N', 'usage-limit-reached');
 }
 
-export function checkVidriumResponses(trial: ReturnType<typeof runVidrium>, blocked: BookEditor) {
+export function checkVidriumResponses(trial: ReturnType<typeof runVidrium>) {
   checkSecondLink(trial.impermanence, impermanence, maiden);
   // T1-Q04 の対照。乙女だけが発動した時点で幽鬼うさぎが未使用なら応答できる。
   checkTrialResponse(trial.hand, trial.hand.session.nodes[1].executable.id, ogre, 'Y');
-  const spent = prepareSpentAsh(blocked);
+  const landed = checkLanding(trial.missed);
+  const { catalog, getCard } = landed.session;
+  const reopened = valueOf(openBookBranch(landed.book, landed.ref.id, catalog, getCard));
+  const spent = summonMaiden(reopened, [maiden, nervedo]);
   expect(spent.session.state.usages.filter(row => row.subject.player === 'opponent')).toMatchObject([
     { subject: { scope: 'cardName', konamiId: ash }, consumed: 1, reservations: [] },
   ]);

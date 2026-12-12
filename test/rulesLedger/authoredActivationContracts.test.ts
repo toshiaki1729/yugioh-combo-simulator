@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { applyNode, checkEffectSummonForm, getExpectedUsageTransitions, queryResponseEligibility, startOpening, type ChainLink,
   type EffectDefinition, type ExecutableNode, type ClauseAction, type EffectClause, type Selector, type GameState, type InstanceId, type Location,
   type Player } from '../../src/core';
-import { loadAuthoredCatalog } from '../../src/catalog/loadAuthoredCatalog';
+import { auditedCatalog as catalog } from './auditedCatalog';
 import { commitMoveDraft, getRouteArchive, startRouteSession, type DraftAnswer, type DraftQuestion, type RouteSession } from '../../src/moves';
 import { valueOf } from '../core/helpers/branchRoute';
 import { ash, impermanence, ogre, query, respond, scene as handTrapScene, section, send }
@@ -13,7 +13,6 @@ import { activationDraft, directActivation, fieldMonster, fieldSpellTrap, prepar
   prepareTriggerEvent } from './activationAuditScene';
 import { replayAction, scene } from './basicAuditScene';
 
-const catalog = valueOf(loadAuthoredCatalog());
 const forest = { zone: 'fieldSpell', player: 'self', controller: 'self', position: 'spellTrap',
   face: 'up', occurrenceId: 'occurrence:academy' } as const;
 const ownGraveyard = { zone: 'graveyard', player: 'self' } as const;

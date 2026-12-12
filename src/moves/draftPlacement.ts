@@ -18,6 +18,10 @@ type Card = GameState['cards'][number];
 type Face = FieldPlacement['face'];
 type EffectSummon = { isLink: boolean | undefined };
 
+function isPendulumSlot(slot: FieldSlot) {
+  return slot.zone === 'spellTrap' && (slot.slot === 0 || slot.slot === SPELL_TRAP_ZONE_COUNT - 1);
+}
+
 /** 効果を使う側と、定義に書かれた相対的な側から、記録する側を決める。 */
 export function readSide(actor: Player, side?: 'actor' | 'other') {
   if (side !== 'other') return actor;
@@ -102,8 +106,12 @@ export function* pickPlacement(frame: PlacementFrame, card: Card,
     frame.legend.byHand || (keepsSlot && card.location.zone === 'hand'
       && zones.length === 1 && zones[0] === 'fieldSpell'));
   const from = card.location;
-  const choices = keepsSlot && 'occurrenceId' in from && from.face === 'down'
-    ? open.filter(slot => sharesSlot(slot, from)) : open;
+  const isScale = keepsSlot && frame.activationPoint?.link.effect.domain === 'pendulum';
+  let choices = open;
+  if (isScale) choices = open.filter(isPendulumSlot);
+  else if (keepsSlot && 'occurrenceId' in from && from.face === 'down') {
+    choices = open.filter(slot => sharesSlot(slot, from));
+  }
   const slot = keepsSlot ? yield* pickActivationSlot(frame, card, choices)
     : (yield* pickOperand(frame, 'slot', choices.map(slotCandidate))).slot;
   const occurrenceId = 'occurrenceId' in from ? from.occurrenceId
@@ -116,11 +124,11 @@ export function* pickPlacement(frame: PlacementFrame, card: Card,
   const selectedFace = yield* pickFace(frame, face);
   const field = { controller, occurrenceId, face: selectedFace };
   if (slot.zone === 'fieldSpell') return { ...field, ...slot, position: 'spellTrap' };
+  if (isScale) return { ...field, ...slot, position: 'pendulum' };
   const pendulum = readCardProperties(card.identity, frame.session.catalog).hasType('pendulum');
   const positions = [{ id: 'spellTrap', position: 'spellTrap' as const },
     { id: 'pendulum', position: 'pendulum' as const }];
-  const canPlaceScale = selectedFace === 'up' && pendulum !== false
-    && (slot.slot === 0 || slot.slot === SPELL_TRAP_ZONE_COUNT - 1);
+  const canPlaceScale = selectedFace === 'up' && pendulum !== false && isPendulumSlot(slot);
   const chosen = yield* pickOperand(frame, 'position', canPlaceScale ? positions
     : positions.slice(0, 1));
   return { ...field, ...slot, position: chosen.position };

@@ -52,6 +52,7 @@ export const historyCardMessages = {
   'trap-hand-method-excluded': (card: string) => `${card}はこの時点では手札から発動できません。`,
   'trap-hand-method-unknown': (card: string) => `${card}を手札から発動できるか、カードの定義とこれまでの手順からは確かめられません。`,
   'hand-activation-placement': (card: string) => `手札から${card}を発動するときは、自分の手札から自分の魔法＆罠ゾーンかフィールドゾーンに表側表示で置いてください。`,
+  'pendulum-zone-required': (card: string) => `${card}はペンデュラムゾーンで発動してください。`,
   'description-needs-manual': (card: string) => `${card}についてプレイヤーが記述した効果や手順は、手動処理で記録してください。`,
   'description-restriction': (card: string) => `${card}の手動処理では新しい制約を追加できません。`,
   'future-set-turn': (card: string) => `${card}をセットしたターンが現在のターンより後になっています。`,
@@ -162,7 +163,7 @@ export function failNode(
     || code === 'permission-condition-unmet' || code === 'set-turn-invalid'
     || code === 'monster-response-forbidden' || code === 'response-priority-required'
     || code === 'response-source-invalid' || code === 'hand-activation-placement'
-    || code === 'trap-hand-method-excluded') {
+    || code === 'pendulum-zone-required' || code === 'trap-hand-method-excluded') {
     status = '条件を満たさない';
   }
   const reason = messages[code](code in historyCardMessages ? cardSubject : detail, clauseKey);

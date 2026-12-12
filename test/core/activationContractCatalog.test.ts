@@ -102,12 +102,12 @@ it('decodes independent pre-cost operands and explicit ordered and simultaneous 
   expect(decode({ kind: 'processGroup', order: 'ordered', clauseKeys: ['absent'] }).ok).toBe(false);
 });
 
-it('requires evidence-backed contracts on the 30 activated current authored definitions', () => {
+it('requires evidence-backed contracts on all activated current definitions', () => {
   const catalog = valueOf(loadAuthoredCatalog());
   const activated = catalog.cards.flatMap(card => card.effects).filter(effect =>
     effect.timing.opportunity !== 'continuous' && effect.timing.opportunity !== 'procedure');
   const evidence = new Set(catalog.evidence.map(row => row.id));
-  expect(activated).toHaveLength(30);
+  expect(activated).toHaveLength(34);
   for (const { konamiId, effectKey, activationContract } of activated) {
     const name = String(konamiId) + ' ' + effectKey;
     expect(activationContract, name).toBeDefined();

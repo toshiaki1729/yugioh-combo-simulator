@@ -1,17 +1,19 @@
 import { expect } from 'vitest';
+import artmage from '../../../data/catalog/artmage.json';
+import trialCards from '../../../data/catalog/trial-cards.json';
 import { createCardDb, type CardData } from '../../../src/carddb';
 import { assembleCatalog } from '../../../src/catalog/assembleCatalog';
+import { loadAuthoredCatalog } from '../../../src/catalog/loadAuthoredCatalog';
 import { addCard, convertDeckDraft, createDeckDraft, setRegistration } from '../../../src/deck';
 import { createSpecifiedPicks, makeSpecifiedOpening, pickOpeningCard } from '../../../src/opening';
 import { annotateBookBranch, BASELINE_BRANCH_ID, createRouteBook, openBookBranch,
   listWarnedResponsePoints, startWindowForkDraft, type BookEditor, type DraftRequest } from '../../../src/moves';
-import { catalog } from '../../core/helpers/artmageScene';
 import { valueOf } from '../../core/helpers/branchRoute';
 import { unwrap } from '../../opening/fixtures';
 import { inspectAction } from '../../moves/chainScene';
 import { select } from '../../moves/draftScene';
 import { instance } from '../../moves/routeChoices';
-import { checkLanding, commitDraft, playBook } from '../../moves/windowForkScene';
+import { activateResponse, checkLanding, commitDraft, playBook } from '../../moves/windowForkScene';
 import { academy, beast, burnish, diactorus, fineMelt, graflare, litera, maecenas, medius } from '../routes/artmageScenario';
 
 export const nervedo = 22520, maiden = 22138, terminus = 22565, vidrium = 22519;
@@ -20,6 +22,7 @@ export const resolution = { kind: 'resolution' } as const;
 const main = [medius, beast, academy, graflare, burnish, maecenas, litera, fineMelt, nervedo, terminus, vidrium];
 const extra = [diactorus, maiden];
 export const ordinary = 90001, prohibiting = 90002;
+const catalog = valueOf(loadAuthoredCatalog({ artmage, trialCards }));
 const cards: CardData[] = [
   { konamiId: ordinary, name: 'Ordinary', kinds: ['spell'], property: 'quickPlay' },
   { konamiId: prohibiting, name: 'Prohibiting', kinds: ['spell'], property: 'quickPlay' },
@@ -27,9 +30,6 @@ const cards: CardData[] = [
     konamiId, name, kinds: [attributes.kinds![0]], monsterTypes: attributes.monsterTypes as CardData['monsterTypes'],
     level: attributes.level, property: konamiId === academy ? 'field' : undefined,
   })),
-  { konamiId: terminus, name: '絶解なる獄神門－テルミナス', kinds: ['spell'], property: 'normal' },
-  { konamiId: vidrium, name: '混絶獄神ヴィードリウム', kinds: ['monster'], level: 12,
-    monsterTypes: ['special', 'pendulum', 'effect'], race: '天使族', attribute: 'dark' },
   { konamiId: veiler, name: 'エフェクト・ヴェーラー', kinds: ['monster'], monsterTypes: ['effect', 'tuner'] },
   { konamiId: droll, name: 'ドロール＆ロックバード', kinds: ['monster'], monsterTypes: ['effect'] },
 ];
@@ -84,18 +84,34 @@ export function describe(editor: BookEditor, request: DraftRequest, reason: stri
   return next;
 }
 
-export function forkUnmarked(editor: BookEditor, index: number, cid: number, reason: string, shouldUseDefinition = false) {
+export function negateSearch(editor: BookEditor, nodeId: string) {
+  const response = activateResponse(editor, nodeId, ash);
+  const [first, second] = response.session.state.chain!.links;
+  expect(second.link).toMatchObject({ number: 2, actor: 'opponent', effect: { konamiId: ash } });
+  expect(response.session.nodes.at(-1)!.executable.clauses.flatMap(row => row.operations)).toMatchObject([
+    { kind: 'move', card: second.link.source, cause: 'cost', reason: 'discard',
+      to: { zone: 'graveyard', player: 'opponent' } },
+  ]);
+  const negated = playBook(response, resolution);
+  expect(negated.session.nodes.at(-1)!.executable.clauses.flatMap(row => row.operations)).toEqual([
+    { kind: 'negateEffect', linkId: first.link.id },
+  ]);
+  const closed = playBook(negated, resolution);
+  expect(closed.session.state.chain).toBeNull();
+  const skipped = closed.session.nodes.at(-2)!.executable.clauses;
+  expect(skipped.length).toBeGreaterThan(0);
+  for (const clause of skipped) {
+    expect(clause).toMatchObject({ status: 'skipped', operations: [] });
+    expect(clause).not.toHaveProperty('nodeId');
+  }
+  return closed;
+}
+
+export function forkUnmarked(editor: BookEditor, index: number, cid: number, reason: string) {
   const { session } = editor;
   const point = valueOf(listWarnedResponsePoints(editor.book, editor.ref, [cid], session.catalog, session.getCard))[index];
   expect(point.marked).toBe(false);
   const fork = valueOf(startWindowForkDraft(editor, point, [cid]));
-  if (shouldUseDefinition) {
-    const defined = inspectAction(fork.editor.session, fork.draft.request, question => {
-      if (question.kind === 'declareName') return { kind: 'name', konamiId: cid };
-      if (question.kind === 'effect') return select(question.candidates[0].id);
-    });
-    return playBook(commitDraft(fork.editor, defined.draft), resolution);
-  }
   const notes = { playerChoice: reason, evidenceNote: reason };
   const action = inspectAction(fork.editor.session, fork.draft.request, question => {
     if (question.kind === 'declareName') return { kind: 'name', konamiId: cid };
@@ -105,11 +121,11 @@ export function forkUnmarked(editor: BookEditor, index: number, cid: number, rea
     if (question.kind === 'destination') return select('graveyard');
     if (question.kind === 'operand') return select(question.candidates.find(c => c.card?.instanceId === question.source?.instanceId)!.id);
     if (question.kind === 'moveCause') return select('cost');
-    if (question.kind === 'moveReason') return select(cid === ash ? 'discard' : 'send');
+    if (question.kind === 'moveReason') return select('send');
   });
   const paid = commitDraft(fork.editor, action.draft);
   expect(paid.session.nodes.at(-1)?.executable).toMatchObject({ actor: 'opponent', processing: { mode: 'manual', playerChoice: cid === veiler ? '8933 / 22138' : reason },
-    clauses: [{ operations: [{ kind: 'move', cause: 'cost', reason: cid === ash ? 'discard' : 'send',
+    clauses: [{ operations: [{ kind: 'move', cause: 'cost', reason: 'send',
       to: { zone: 'graveyard', player: 'opponent' } }] }] });
   return describe(paid, resolution, reason);
 }

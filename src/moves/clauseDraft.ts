@@ -164,15 +164,15 @@ function* collectClauseChoices(frame: EffectFrame, entry: EffectClause, choices:
 }
 
 function* walkClause(frame: EffectFrame, entry: EffectClause, applied: Set<string>,
-  previous: Map<string, ClauseOutcome>, choices: RecordedChoice[] = []): Walk<ClauseOutcome> {
+  removals: Map<string, NonNullable<ReturnType<typeof getDeckRemoval>>>,
+  choices: RecordedChoice[] = []): Walk<ClauseOutcome> {
   const initial = { clauseKey: entry.key, phase: frame.phase, status: 'applied', operations: [],
     choices } as const;
   const reasons = moveMessages.clauseReasons;
   const skip = { ...initial, status: 'skipped', code: 'condition-skipped',
     reason: reasons['condition-skipped'] } as const;
-  const prior = entry.requiresApplied && previous.get(entry.requiresApplied);
   const { enabled, followup } = readClausePrerequisite(entry, applied,
-    prior ? getDeckRemoval(prior) : undefined);
+    entry.requiresApplied ? removals.get(entry.requiresApplied) : undefined, removals.size > 0);
   if (!enabled) return skip;
   const gate = entry.whenOption;
   if (gate) {
@@ -229,13 +229,13 @@ export function* walkClauses(frame: EffectFrame, pending?: ChainState['links'][n
       code, reason, choices: [], operations: [] }));
   }
   const start = frame.operations.length;
-  const { entries, outcomes, applied, previous, dependencies, remember, earlierChoices } =
+  const { entries, outcomes, applied, removals, dependencies, remember, earlierChoices } =
     yield* prepareClauseWalk(frame, pending);
   for (const entry of entries) {
     frame.clause = { before: [], after: [], operations: [] };
     frame.legend = makeLegend(frame, entry);
     frame.preceding = dependencies.get(entry.requiresApplied ?? '') ?? [];
-    const result = yield* walkClause(frame, entry, applied, previous,
+    const result = yield* walkClause(frame, entry, applied, removals,
       entry === entries[0] ? earlierChoices : undefined);
     outcomes.push(...frame.clause.before, result);
     appendFieldEntries(outcomes, frame.clause.after);

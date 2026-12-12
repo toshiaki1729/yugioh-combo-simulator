@@ -6,8 +6,8 @@ import { valueOf } from '../core/helpers/branchRoute';
 import { respond } from '../core/helpers/handTrapScene';
 import { endTurn } from '../core/helpers/ruleScenes';
 import { academy, beast, fineMelt, graflare, litera, maecenas, medius } from '../fixtures/routes/artmageScenario';
-import { responder, resolveSearch, search } from '../fixtures/trials/afterChain';
-import { placeAcademy, searchAcademy } from '../fixtures/trials/terminus';
+import { responder, resolveSearch } from '../fixtures/trials/afterChain';
+import { activateTerminus, placeAcademy, searchAcademy } from '../fixtures/trials/terminus';
 import { activate, ash, droll, findCard, openTrial, resolution, terminus } from '../fixtures/trials/trialBook';
 import { replayAction } from '../rulesLedger/basicAuditScene';
 import { inspectAction } from './chainScene';
@@ -54,16 +54,13 @@ function applyNoAdd(searched: BookEditor) {
 export function checkOptionalAddition() {
   // 試行とは逆に先に学都で手札に加え、同じ禁止が掛かった後で任意のサーチを処理する。
   const start = openTrial([terminus, academy, maecenas, fineMelt], [beast]);
-  const effects = start.session.catalog.cards.flatMap(card => card.effects);
-  const session = withEffects(start.session, ...effects, search);
-  const searched = searchAcademy(placeAcademy({ ...start, session }));
+  const searched = searchAcademy(placeAcademy(start));
   const blocked = applyNoAdd(searched);
   const free = { ...blocked, session: { ...blocked.session, state: {
     ...blocked.session.state, restrictions: searched.session.state.restrictions,
   } } };
   function run(editor: BookEditor, added?: number) {
-    const active = playBook(editor, { kind: 'activation', source: instance(session, terminus) },
-      { effect: search.effectKey, slot: 0 });
+    const active = activateTerminus(editor);
     expect(active.session.nodes.at(-1)!.historical.judgment.status).toBe('合法');
     const ended = resolveSearch(active, added);
     for (const intent of ['commit', 'replay'] as const) {
@@ -78,7 +75,7 @@ export function checkOptionalAddition() {
   expect(denied.resolved.clauses).toMatchObject([
     { clauseKey: 'send', status: 'applied' },
     { clauseKey: 'search', status: 'skipped', code: 'addition-prohibited', operations: [] },
-    { clauseKey: 'show', status: 'skipped', operations: [] },
+    { clauseKey: 'reveal', status: 'skipped', operations: [] },
     { clauseKey: 'shuffle', status: 'applied' },
   ]);
   const before = structuredClone(denied.state);

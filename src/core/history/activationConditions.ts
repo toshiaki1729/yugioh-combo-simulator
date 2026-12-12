@@ -9,7 +9,7 @@ import type { GameState } from '../state/gameState';
 import type { ChainLink } from './chain';
 import { evaluateConditions } from './evaluateConditions';
 import { CURRENT_EVALUATOR_VERSION, type ExecutableNode } from './history';
-import { activationConditionMessages } from './historyMessages';
+import { activationConditionMessages, historyCardMessages } from './historyMessages';
 import { getActivationSource } from './responseBinding';
 import { sharesSlot, isField } from '../state/locations';
 import { isEvaluatorAtLeast } from './history';
@@ -47,6 +47,14 @@ export function checkActivationConditions(state: GameState, catalog: Catalog,
   options: { evaluator?: string; declaredName?: number; getName?: CardNameResolver;
     recordedSourceFlips?: ReadonlySet<string> } = {},
 ): ActivationConditionResult {
+  if (effect.domain === 'pendulum' && !isCardActivation(effect)
+    && (source.location.zone !== 'spellTrap' || source.location.position !== 'pendulum')) {
+    const code = 'pendulum-zone-required';
+    const finding = { code, detail: source.instanceId, path: ['lifecycle', 'link', 'source'],
+      reason: historyCardMessages[code]('このカード') };
+    return { kind: 'disproved', status: '条件を満たさない',
+      finding: nameDiagnosticCard(finding, state, catalog, options.getName) };
+  }
   const result = evaluateConditions(state, catalog, effect, actor, source,
     options.evaluator ?? CURRENT_EVALUATOR_VERSION,
     { triggerSource, declaredName: options.declaredName,

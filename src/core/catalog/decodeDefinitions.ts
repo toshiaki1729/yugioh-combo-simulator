@@ -5,12 +5,13 @@ import {
 import type { Decoder } from '../decoding/decoder';
 import { fail } from '../decoding/messages';
 import {
-  clausePhase, duration, face, moveCause, moveReason, strings, summonMethod,
+  clausePhase, face, moveCause, moveReason, strings, summonMethod,
   negationPeriod, withSummonTreatments,
 } from '../decoding/vocabulary';
 import { decodeCardAttributes, zone } from '../state/decodeCards';
 import { decodeActivationContract, checkContractReferences } from './decodeActivationContract';
 import { decodeCondition } from './decodeCondition';
+import { decodeBattleRestriction, decodeRestrictionDefinition } from './restrictions';
 import { decodeSelector } from './decodeSelector';
 import { decodeEvidence } from './decodeEvidence';
 import { decodeOptionLabels } from './decodeOptionLabels';
@@ -18,7 +19,7 @@ import { checkTargetReferences, decodeTiming, domain, fieldZones, activationOppo
   from './decodeTiming';
 import type {
   CardDefinition, Catalog, ChoiceDefinition, ClauseAction, EffectClause,
-  EffectDefinition, EffectReference, RestrictionDefinition, UsagePolicy,
+  EffectDefinition, EffectReference, UsagePolicy,
 } from './definitions';
 
 const effectFields = {
@@ -27,14 +28,6 @@ const effectFields = {
 };
 /** 効果の識別子と参照する版を読む。 */
 const decodeEffectReference: Decoder<EffectReference> = object(effectFields);
-/** 禁止する行為と例外・有効期間を読む。 */
-const decodeRestrictionDefinition: Decoder<RestrictionDefinition> = variants('action', {
-  key: readString, forbidden: decodeSelector, exceptAny: optional(array(decodeSelector)),
-  sourceZones: optional(fieldZones), affectedSide: optional(literals('actor', 'other')),
-  starts: literals('activation', 'application', 'fieldEntry'), duration,
-}, { summon: { methods: optional(array(summonMethod)) },
-  activate: { appliesTo: optional(literals('target')) },
-  move: { to: optional(literals('hand')) } });
 
 const selected = { selector: decodeSelector };
 const relativeSide = optional(literals('actor', 'other'));
@@ -53,7 +46,8 @@ const actions = {
   reveal: { ...selected, recipient: relativeSide },
   draw: { count: readPositive, recipient: relativeSide },
   banishTop: { count: readPositive, face: optional(face) },
-  choose: {}, shuffle: { ruleDeck: relativeSide }, declareName: {},
+  choose: {}, shuffle: { ruleDeck: relativeSide, afterDeckRemoval: optional(readBoolean) },
+  declareName: {},
   negateActivation: { link: optional(literals('respondedLink')) },
   negateEffect: { link: optional(literals('respondedLink')) },
   checkPresence: { subject: literals('respondedLink', 'triggerSource', 'faceUpSourceInZone') },
@@ -132,6 +126,7 @@ const effectRecord = object({
   ...effectFields, grantSource: optional(decodeSelector),
   timing: decodeTiming(object({ condition: decodeCondition, opportunity: activationOpportunity })),
   activationContract: optional(decodeActivationContract),
+  battleRestriction: optional(decodeBattleRestriction),
   conditions: array(decodeCondition), clauses: uniqueArray(decodeEffectClause, clause => clause.key,
     ['key']),
   usage: uniqueArray(decodeUsagePolicy, policy => policy.key, ['key']), evidenceIds: strings,

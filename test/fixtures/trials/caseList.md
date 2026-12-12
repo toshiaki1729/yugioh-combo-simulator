@@ -36,7 +36,7 @@ The opening Spell/Trap stays anonymous on every line. S41 and S42 Set it for zer
 
 **T134 trial clauses.** In trial 1 only S49–50 use manual processing. The baseline and both Set lines have no manual moves. G Sets U automatically on both lines that summon G, so Ash cannot respond at W12 or W53. The six FE entries (T1-S08/S43, T2-S03/S10/S21/S29) are automatic activations of A. Placement succeeds and A resolves face-up. The entry warning is for A①'s separate additional Normal Summon permission (T103), never used in these trials.
 
-**T134 controls.** Trial 2 uses `runTerminus` with the manual send/search prefix for M and V until T128 and the manual Droll response until T133. The latter does not establish a no-add state, so S47–48 still draw L. In trial 3, `placeAndDestroy` supplies the V prefix until T128. `resolveTriggers` uses the actual definitions for H and N in both orders on separate lines until the branch check in T135. The hand line and its Impermanence comparison use the composed path.
+**T128 paths.** Trial 2 uses a resolution choice fork for V. The Ash sequences use the recorded definitions. T2-S44–46 and T3-S37–39 also retain separate manual controls in trialResponses.test.ts. There the described link leaves Ash timing undecidable (RU), and the skipped clause now replays. The synthetic send/search controls named for T130 have been replaced with the actual T effect. Droll is still manual until T133 and does not establish the no-add state, so S47–48 still draw L. Trial 3 uses the defined scale, P effect and monster trigger. The two H and N trigger orders still use separate lines until T136.
 
 **T137 regression controls.** R05 in trial 1 and R06 in trial 3 are additional manual inputs for the automatic H procedure. A in these rows refers to recognizing and checking the procedure. The player's description remains PD*. Both controls use the incremental manual questions, with discard and release entered separately as costs and no materials selected at the Special Summon prompt. `checkManualMaiden` checks the recorded material, events, usage, replay, undo and both trigger orders.
 
@@ -199,9 +199,9 @@ For this chainless procedure the manual cost answer corresponds to the definitio
 
 | ID | Needs | Owner | Card / effect / clause | Expected | Source | Observed | Ledger | Evidence | Screen | Control | Goal | Needs slices |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| T2-S01 | — | T128 | 22565 ① | Activate T slot 0 without declaring send or search target | 22565 | PD* | — | D | result | — | A | — |
-| T2-W01 | S01 | T133 | 22565 ① | YN | 12950 9279 Q24256 Q24174 | ?M | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T130:preceding |
-| T2-S02 | S01 | T128 | 22565 ① M | Send N from Deck to GY then add M, T to GY, attack limit dormant | 22565 22520 21419 | PD* | — | D | result | — | A | — |
+| T2-S01 | — | T128 | 22565 ① | Activate T slot 0 without declaring send or search target | 22565 | OK | — | D | result | — | A | — |
+| T2-W01 | S01 | T133 | 22565 ① | YN | 12950 9279 Q24256 Q24174 | YM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T130:preceding |
+| T2-S02 | S01 | T128 | 22565 ① M | Send N from Deck to GY then add M, T to GY, attack limit dormant | 22565 22520 21419 | OK | — | D | result | — | A | — |
 | T2-W02 | S02 | T133 | 22565 ① M | NY | 12950 9279 Q24256 Q24174 | NM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll |
 | T2-S03 | S02 | T134 | 21465 activate-field-spell | Activate A after both pass | 21465 | FE | — | D | result | Prefix T2-S02 → T128 | A | — |
 | T2-W03 | S03 | T133 | 21465 activate-field-spell | NN | 12950 9279 Q24256 Q24174 | NM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll |
@@ -215,7 +215,7 @@ For this chainless procedure the manual cost answer corresponds to the definitio
 | T2-W07 | S07 | T133 | 21420 summon-and-draw | YN | 12950 9279 Q24256 Q24174 | YM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T130:preceding T134:clauses |
 | T2-S08 | S07 | T134 | 21420 summon/draw | F slot 0, draw L. Hand B M G L, Search2 | 21420 | OK | — | D | result | Prefix T2-S07 → T128 | A | — |
 | T2-W08 | S08 | T133 | 21420 summon/draw | NY | 12950 9279 Q24256 Q24174 | NM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T134:clauses |
-| T2-S09 | S01 | T128 | 22565 ① V | Send N from Deck then add V, T to GY, attack limit dormant | 22565 22519 | PD* | — | D | result | — | A | — |
+| T2-S09 | S01 | T128 | 22565 ① V | Send N from Deck then add V, T to GY, attack limit dormant | 22565 22519 | OK | — | D | result | — | A | — |
 | T2-W09 | S09 | T133 | 22565 ① V | NY | 12950 9279 Q24256 Q24174 | NM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll |
 | T2-S10 | S09 | T134 | 21465 activate-field-spell | Activate A after both pass | 21465 | FE | — | D | result | Prefix T2-S09 → T128 | A | — |
 | T2-W10 | S10 | T133 | 21465 activate-field-spell | NN | 12950 9279 Q24256 Q24174 | NM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll |
@@ -229,11 +229,11 @@ For this chainless procedure the manual cost answer corresponds to the definitio
 | T2-W14 | S14 | T133 | 21420 summon-and-draw | YN | 12950 9279 Q24256 Q24174 | YM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T130:preceding T134:clauses |
 | T2-S15 | S14 | T134 | 21420 summon/draw | F slot 0, draw L. Hand B V G L, Search2 | 21420 | OK | — | D | result | Prefix T2-S14 → T128 | A | — |
 | T2-W15 | S15 | T133 | 21420 summon/draw | NY | 12950 9279 Q24256 Q24174 | NM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T134:clauses |
-| T2-S16 | S01 | T128 | 12950 quick-response/hand-cost | CL2 discard Ash before any target choice | 12950 22565 | PD* | — | D | result | Manual Ash → T128 | A | — |
-| T2-W16 | S16 | T133 | 12950 quick-response/hand-cost | NN | 12950 9279 Q24256 Q24174 | ?M | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T130:preceding |
-| T2-S17 | S16 | T128 | 12950 response | Negate entire T effect | 12950 | PD* note only | F-C84-DESCRIBED-NEGATE-EFFECT | D | result | Manual Ash → T128 | A | — |
+| T2-S16 | S01 | T128 | 12950 quick-response/hand-cost | CL2 discard Ash before any target choice | 12950 22565 | OK | — | D | result | — | A | — |
+| T2-W16 | S16 | T133 | 12950 quick-response/hand-cost | NN | 12950 9279 Q24256 Q24174 | NM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T130:preceding |
+| T2-S17 | S16 | T128 | 12950 response | Negate entire T effect | 12950 | OK | F-C84-DESCRIBED-NEGATE-EFFECT | D | result | — | A | — |
 | T2-W17 | S17 | T130 | 12950 response | X | 12950 9279 Q24256 Q24174 | X | — | W | no fork | Prefix T2-S17 → T128 | A | T127:responses T130:events |
-| T2-S18 | S17 | T128 | 22565 ① | No send, no search, T to GY, hand B A C F, Zero | 22565 12950 | PD* omitted both | — | D | result | — | A | — |
+| T2-S18 | S17 | T128 | 22565 ① | No send, no search, T to GY, hand B A C F, Zero | 22565 12950 | OK | — | D | result | — | A | — |
 | T2-W18 | S18 | T133 | 22565 ① | NN | 12950 9279 Q24256 Q24174 | NM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll |
 | T2-S19 | S02 | T133 | 9279 ① M | Yield, Droll CL1 send from hand to GY | 9279 Q24256 | PD* | — | D | result | — | A | — |
 | T2-W19 | S19 | T133 | 9279 ① M | NY | 12950 9279 Q24256 Q24174 Droll2 | ?M | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll |
@@ -267,7 +267,7 @@ For this chainless procedure the manual cost answer corresponds to the definitio
 | T2-W33 | S33 | T133 | 21420 summon-and-draw | YN | 12950 9279 Q24256 Q24174 | YM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T130:preceding T134:clauses T131:no-add |
 | T2-S34 | S33 | T133 | 21420 summon/draw | Summon F, cannot draw L. Hand B V C, Saved2 | 21420 9279 Q15790 | OK draw declined by player | — | D | result | — | A | — |
 | T2-W34 | S34 | T133 | 21420 summon/draw | NN | 12950 9279 Q24256 Q24174 | NM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T134:clauses T131:no-add |
-| T2-S35 | S01 | T128 | 22565 ① skip | Send N only, no add, T to GY | 22565 | PD* | — | D | result | — | A | — |
+| T2-S35 | S01 | T128 | 22565 ① skip | Send N only, no add, T to GY | 22565 | OK | — | D | result | — | A | — |
 | T2-W35 | S35 | T133 | 22565 ① skip | NN | 12950 9279 Q24256 Q24174 | NM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll |
 | T2-S36 | S02 | T130 | 90001 ordinary | Author CL1 first after add, allow Droll CL2 | Q24256 Q24174 | PD* legacy control, defined 90001 CL1 permits monster CL2 | F-ACT-B20-InitialPriority | D | result | Ordinary → T133 | A | — |
 | T2-W36 | S36 | T133 | 90001 ordinary | NY | 12950 9279 Q24256 Q24174 | ?M | — | W | marks | Ordinary → T133 | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T130:preceding |
@@ -285,33 +285,33 @@ For this chainless procedure the manual cost answer corresponds to the definitio
 | T2-W42 | S42 | T133 | 9279 forbidden CL2 | X | 12950 9279 Q24256 Q24174 | ?M | — | W | no fork | Prohibiting → T133 | A | T127:responses T130:events T130:prohibition T130:addition T133:droll |
 | T2-S43 | S42 | T133 | 9279 forbidden resolution | No resolution | Q24256 | PD* note accepted | — | D | result | Prohibiting → T133 | A | — |
 | T2-W43 | S43 | T133 | 9279 forbidden resolution | X | 12950 9279 Q24256 Q24174 | X | — | W | no fork | Prohibiting → T133 | A | T127:responses T130:events T130:prohibition T130:addition T133:droll |
-| T2-S44 | S01 | T128 | 12950 quick-response/hand-cost | Discard defined Ash against manual T | 12950 22565 | RU | — | D | result | Manual T → T128 | A | — |
+| T2-S44 | S01 | T128 | 12950 quick-response/hand-cost | Discard defined Ash against manual T | 12950 22565 | OK against defined T, RU against the retained manual T control | — | D | result | — | A | — |
 | T2-W44 | S44 | T133 | Ash CL2 | NN | 12950 9279 | NM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T130:preceding |
-| T2-S45 | S44 | T128 | 12950 response | Negate T | 12950 | OK | — | D | result | Manual T → T128 | A | — |
+| T2-S45 | S44 | T128 | 12950 response | Negate T | 12950 | OK | — | D | result | — | A | — |
 | T2-W45 | S45 | T130 | resolving | X | Q24174 | X | — | W | no fork | Prefix T2-S45 → T128 | A | T127:responses T130:events |
-| T2-S46 | S45 | T128 | 22565 ① negated | T in GY, N M V in Deck, no search | 12950 22565 | PD* skipped, chain closes | — | D | result | Manual T → T128 | A | — |
-| T2-W46 | S46 | T133 | T in GY, N M V in Deck. Composer/direct continue to A, landing and both response lists fail at close (R08) | NN | 12950 9279 | archive blocked | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll |
+| T2-S46 | S45 | T128 | 22565 ① negated | T in GY, N M V in Deck, no search | 12950 22565 | OK | — | D | result | — | A | — |
+| T2-W46 | S46 | T133 | T in GY, N M V in Deck | NN | 12950 9279 | NM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll |
 | T2-S47 | S25 | T133 | 21420 summon/draw | Even on request F may not draw L after Droll on M | 9279 21420 Q15790 | OK wrongly draws L | F-P81-DrawProhibition | D | draw unavailable | No-add M → T133 | A | — |
 | T2-W47 | S47 | T133 | no draw | NN | 12950 9279 Q24256 | NM | — | W | marks | No-add M → T133 | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T134:clauses T131:no-add |
 | T2-S48 | S33 | T133 | 21420 summon/draw | Even on request F may not draw L after Droll on V | 9279 21420 Q15790 | OK wrongly draws L | F-P81-DrawProhibition | D | draw unavailable | No-add V → T133 | A | — |
 | T2-W48 | S48 | T133 | no draw | NN | 12950 9279 Q24256 | NM | — | W | marks | No-add V → T133 | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T134:clauses T131:no-add |
-| T2-R08 | S46 | T128 | Negated T archive | Record landing and replay without diagnostic fields on skipped clause | Plan | Blocked at step 46 for landing and both response lists (W46), unexpected-field at nodes[22].executable.clauses[0].nodeId. Composer and direct commits close the chain, T in GY, N M V in Deck. Both then commit the S03 control, A face up in Field Zone. Manual Ash S16–18 for C02 | — | C | landing | Manual T → T128 | A | T127:responses T128:terminus |
+| T2-R08 | S46 | T128 | Negated T archive | Record landing and replay without diagnostic fields on skipped clause | Plan | Landing and both response lists reopen after Ash. T in GY and N M V in Deck | — | C | landing | — | A | T127:responses T128:terminus |
 | T2-R01 | S02 S09 | T130 | afterChain event a | Yield preserves actual add and both targets qualify | 9279 Q24256 | Both additions retained, turn player first, implicit yield allows opponent CL1 | F-ACT-B20-InitialPriority | D | result | yield after M or V, synthetic send/search [T128:terminus] and synthetic add responder [T133:droll] → T133 | A | T130:addition T130:priority T128:terminus T133:droll |
 | T2-R02 | S36 | T130 | ordinary b | Retain addition for CL2 | 9279 Q24256 | Ordinary 90001 preserves the previous addition at CL2 | — | D | result | ordinary CL1, synthetic send/search [T128:terminus] and synthetic add responder [T133:droll] → T133 | A | T130:addition T130:priority T128:terminus T133:droll |
 | T2-R03 | S40 | T130 | prohibition c | Block response from definition, not from starting chain | Q24256 | 90002 refuses monster CL2 by its pinned definition | — | D | result | prohibiting CL1, synthetic send/search [T128:terminus] and synthetic add responder [T133:droll] → T133 | A | T130:addition T130:priority T130:prohibition T128:terminus T133:droll |
 | T2-R04 | S35 S18 | T130 | no add d | No qualifying event even though effect includes add | 9279 | Send only and negated search create no add opportunity | — | D | result | send only or negated search, synthetic send/search [T128:terminus] and synthetic add responder [T133:droll] → T133 | A | T130:addition T128:terminus T133:droll |
 | T2-R05 | S37 S41 | T130 | expired e | Forget old event after next chain | 9279 Q24256 | No prior addition remains after 90001 or 90002 resolves | — | D | result | expiry after next chain, synthetic send/search [T128:terminus] and synthetic add responder [T133:droll] → T133 | A | T130:addition T130:priority T128:terminus T133:droll |
-| T2-Q01 | W01 | T128 | 12950 quick-response | Warn, fork and commit before send or search | 12950 22565 | Undecidable on described T, defined response commits RU | — | W | result | T CL1 after S01, Ash only → T133 | A | T127:responses T130:preceding T128:terminus |
+| T2-Q01 | W01 | T128 | 12950 quick-response | Warn, fork and commit before send or search | 12950 22565 | Marked at T CL1 and accepted with no resolution choices yet | — | W | result | T CL1 after S01, Ash only → T133 | A | T127:responses T130:preceding T128:terminus |
 | T2-Q02 | W02 W09 W36 W40 W35 W37 | T133 | 9279 | Mark and accept only a and b among timing controls | 9279 Q24256 | Manual-only in all five cases, manual entry accepts even c | — | W | result | Ordinary and Prohibiting → T133 | A | T127:responses T130:addition T130:priority T130:prohibition T128:terminus T133:droll |
 | T2-Q03 | S22 S30 | T131 | 21465 cost | Both drafts and core refuse before payment under no-add | 21465 9279 Q10803 | Both drafts and direct commits refuse before costs on synthetic no-add control | — | D | result | A face up after either search, synthetic no-add effect [T133:droll] → T133 | A | T127:costs T131:no-add T133:droll |
-| T2-R06 | S02 S09 | T128 | T resolution choice | Replace only the add while sharing the activation | 22565 Plan | Blocked at step 2, M in hand, N in GY, listBookChoices empty, startChoiceForkDraft returns missing-entry | — | D | result | — | A | T128:terminus |
-| T2-R07 | S09 S27 | T136 | V parent | Keep V search as parent of Droll and pin its landing | Plan | Blocked at step 9, V is independent baseline, no parent comparator | — | D | result | — | A | T128:terminus T133:droll T136:parent |
-| T2-U01 | C01 C02 C03 C04 C05 | T135 | Trial 2 | Offer fork before choosing, show cost refusal, disruptions first then hand and follow-ups | Plan | No screen run, manual searches lack choice | — | U | result | — | A | — |
-| T2-C01 | S08 S15 | T128 | M Search2 → V Search2 | Through S01, S09 replaces S02. V instead of M, same B G L and A F | Plan Concept | Blocked by R06, separate books | — | C | result | — | A | — |
-| T2-C02 | S08 S18 R08 | T128 | M Search2 → Ash Zero | Through S01, S44 instead of S02 (S16 control). A C F instead of M G L, B retained, no field | Plan Concept | T55 compares manual fork only, blocked by R08 | — | C | result | Manual Ash → T128 | A | — |
+| T2-R06 | S02 S09 | T128 | T resolution choice | Replace only the add while sharing the activation | 22565 Plan | Choice fork shares the activation and keeps the send of N while changing M to V | — | D | result | — | A | T128:terminus |
+| T2-R07 | S09 S27 | T136 | V parent | Keep V search as parent of Droll and pin its landing | Plan | V is a choice branch. Its Droll fork still compares with the M baseline only | — | D | result | — | A | T128:terminus T133:droll T136:parent |
+| T2-U01 | C01 C02 C03 C04 C05 | T135 | Trial 2 | Offer fork before choosing, show cost refusal, disruptions first then hand and follow-ups | Plan | No screen run | — | U | result | — | A | — |
+| T2-C01 | S08 S15 | T128 | M Search2 → V Search2 | Through S01, S09 replaces S02. V instead of M, same B G L and A F | Plan Concept | Only the hand differs (M → V). B G L remain in hand, A and F keep their positions and both restrictions are unchanged | — | C | result | — | A | — |
+| T2-C02 | S08 S18 R08 | T128 | M Search2 → Ash Zero | Through S01, S44 instead of S02 (S16 control). A C F instead of M G L, B retained, no field | Plan Concept | T55 compares the defined Ash fork with the M baseline | — | C | result | — | A | — |
 | T2-C03 | S08 S26 | T133 | M Search2 → M Droll Saved2 | Through S02, S19 instead of S03. Keep B M and C, lose G L | Plan Concept | T55 compares voluntary omissions | — | C | result | — | A | — |
-| T2-C04 | S15 S34 | T136 | V Search2 → V Droll Saved2 | Through S09, S27 instead of S10. Keep B V and C, lose G L | Plan Concept | T55 against independent V book only, blocked by R07 | — | C | result | — | A | — |
-| T2-C05 | S08 S34 | T136 | M Search2 → V Droll Saved2 | Through S01, S09 replaces S02. B V C instead of B M G L | Plan | Blocked by R06 R07 | — | C | result | — | A | — |
+| T2-C04 | S15 S34 | T136 | V Search2 → V Droll Saved2 | Through S09, S27 instead of S10. Keep B V and C, lose G L | Plan Concept | No comparison with V parent yet (R07) | — | C | result | — | A | — |
+| T2-C05 | S08 S34 | T136 | M Search2 → V Droll Saved2 | Through S01, S09 replaces S02. B V C instead of B M G L | Plan | Baseline comparison available. Parent comparison awaits R07 | — | C | result | — | A | — |
 
 ## 3 · ヴィードリウム and ネルヴェド · Ash / Impermanence / Veiler
 
@@ -323,17 +323,17 @@ For this chainless procedure the manual cost answer corresponds to the definitio
 | T3-W02 | S02 | T132 | 22138 set-spell-trap | NYY | 12950 13631 8933 Q24174 | NYM | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T129:maiden T130:order |
 | T3-S03 | S02 | T134 | 22138 select-set-zone/set-spell-trap | Set U, H alone, N C in GY, V M B in hand, Hand3 | 22138 | OK | — | D | result | — | A | — |
 | T3-W03 | S03 | T132 | 22138 select-set-zone/set-spell-trap | NYY | 12950 13631 8933 Q24174 | NYM | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T134:clauses T129:maiden T130:order |
-| T3-S04 | — | T128 | 22519 scale | Activate V from hand left P Zone | 22519 B13 B04 | PD* | — | D | result | — | A | — |
-| T3-W04 | S04 | T132 | 22519 scale | NNN | 12950 13631 8933 Q24174 | ?NM | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium |
-| T3-S05 | S04 | T128 | 22519 scale close | V remains a scale, no monster target | 22519 B13 | PD* | — | D | result | — | A | — |
+| T3-S04 | — | T128 | 22519 scale | Activate V from hand left P Zone | 22519 B13 B04 | OK | — | D | result | — | A | — |
+| T3-W04 | S04 | T132 | 22519 scale | NNN | 12950 13631 8933 Q24174 | NNM | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium |
+| T3-S05 | S04 | T128 | 22519 scale close | V remains a scale, no monster target | 22519 B13 | OK | — | D | result | — | A | — |
 | T3-W05 | S05 | T132 | 22519 scale close | NNN | 12950 13631 8933 Q24174 | NNM | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium |
-| T3-S06 | S05 | T128 | 22519 P① ●1 | Choose hand/GY summon option at activation, no Ash | 22519 12950 | PD* | — | D | result | — | A | — |
-| T3-W06 | S06 | T132 | 22519 P① ●1 | NNN | 12950 13631 8933 Q24174 | ?NM | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium |
-| T3-S07 | S06 | T128 | 22519 P① destroy/summon | Destroy V to EX+ and summon N from hand slot 0 simultaneously | 22519 B13 | PD* | — | D | result | — | A | — |
+| T3-S06 | S05 | T128 | 22519 P① ●1 | Choose hand/GY summon option at activation, no Ash | 22519 12950 | OK | — | D | result | — | A | — |
+| T3-W06 | S06 | T132 | 22519 P① ●1 | NNN | 12950 13631 8933 Q24174 | NNM | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium |
+| T3-S07 | S06 | T128 | 22519 P① destroy/summon | Destroy V to EX+ and summon N from hand slot 0 simultaneously | 22519 B13 | OK | — | D | result | — | A | — |
 | T3-W07 | S07 | T132 | 22519 P① destroy/summon | NYY | 12950 13631 8933 Q24174 | NYM | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium |
-| T3-S08 | S07 | T128 | 22519 monster ① | V CL1 in EX+ before ●, Ash legal, target N with field negation only | 22519 12950 | PD* | — | D | result | — | A | — |
-| T3-W08 | S08 | T132 | 22519 monster ① | YYY | 12950 13631 8933 Q24174 | ?YM | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium |
-| T3-S09 | S08 | T128 | 22519 monster ① search | Add T, leave V in EX+ | 22519 22565 | PD* | — | D | result | — | A | — |
+| T3-S08 | S07 | T128 | 22519 monster ① | V CL1 in EX+ before ●, Ash legal, target N with field negation only | 22519 12950 | OK | — | D | result | — | A | — |
+| T3-W08 | S08 | T132 | 22519 monster ① | YYY | 12950 13631 8933 Q24174 | YYM | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium |
+| T3-S09 | S08 | T128 | 22519 monster ① search | Add T, leave V in EX+ | 22519 22565 | OK | — | D | result | — | A | — |
 | T3-W09 | S09 | T132 | 22519 monster ① search | NYY | 12950 13631 8933 Q24174 | NYM | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium |
 | T3-S10 | S09 | T129 | 22138 discard-and-release/discard/special-summon (tribute) | Discard C, release N to EX+ as material, H slot 0 | 22138 Q24243 B13 | OK | F-C86.22138.discard-and-release.r1.ProcedureData | D | result | Prefix T3-S09 → T128 | A | — |
 | T3-W10 | S10 | T130 | 22138 discard-and-release/discard/special-summon (tribute) | X | 12950 13631 8933 Q24174 | X | — | W | no fork | Prefix T3-S10 → T128 | A | T127:responses T130:events T129:maiden T130:order |
@@ -373,38 +373,38 @@ For this chainless procedure the manual cost answer corresponds to the definitio
 | T3-W27 | S27 | T130 | 22520 recruit-from-deck-or-extra | X | 12950 13631 8933 Q24174 | X | — | W | no fork | Prefix T3-S27 → T128 | A | T127:responses T130:events |
 | T3-S28 | S27 | T134 | 22138 set-spell-trap | Set U, keep T, NoG3 | 22138 | OK | — | D | result | Prefix T3-S27 → T128 | A | — |
 | T3-W28 | S28 | T132 | 22138 set-spell-trap | NYY | 12950 13631 8933 Q24174 | NYM | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium T134:clauses T129:maiden T130:order |
-| T3-S29 | S08 | T128 | 12950 quick-response/hand-cost | Ash CL2 discard against V | 12950 22519 | PD* | — | D | result | Manual Ash → T128 | A | — |
-| T3-W29 | S29 | T132 | 12950 quick-response/hand-cost | NYY | 12950 13631 8933 Q24174 | ?YM | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium |
-| T3-S30 | S29 | T128 | 12950 response | Negate V search only | 12950 | PD* note only | F-C84-DESCRIBED-NEGATE-EFFECT | D | result | Manual Ash → T128 | A | — |
+| T3-S29 | S08 | T128 | 12950 quick-response/hand-cost | Ash CL2 discard against V | 12950 22519 | OK | — | D | result | — | A | — |
+| T3-W29 | S29 | T132 | 12950 quick-response/hand-cost | NYY | 12950 13631 8933 Q24174 | NYM | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium |
+| T3-S30 | S29 | T128 | 12950 response | Negate V search only | 12950 | OK | F-C84-DESCRIBED-NEGATE-EFFECT | D | result | — | A | — |
 | T3-W30 | S30 | T130 | 12950 response | X | 12950 13631 8933 Q24174 | X | — | W | no fork | Prefix T3-S30 → T128 | A | T127:responses T130:events |
-| T3-S31 | S30 | T128 | 22519 monster ① | No T, N remains, V EX+ | 22519 12950 | PD* add omitted | — | D | result | — | A | — |
+| T3-S31 | S30 | T128 | 22519 monster ① | No T, N remains, V EX+ | 22519 12950 | OK | — | D | result | — | A | — |
 | T3-W31 | S31 | T132 | 22519 monster ① | NYY | 12950 13631 8933 Q24174 | NYM | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium |
 | T3-S32 | S31 | T129 | 22138 discard-and-release/discard/special-summon (tribute) | C to GY, N EX+, H slot 0 | 22138 B13 Q24243 | OK | — | D | result | Prefix T3-S31 → T128 | A | — |
 | T3-W32 | S32 | T130 | 22138 discard-and-release/discard/special-summon (tribute) | X | 12950 13631 8933 Q24174 | X | — | W | no fork | Prefix T3-S32 → T128 | A | T127:responses T130:events T129:maiden T130:order |
 | T3-S33 | S32 | T130 | 22138 set-spell-trap | H CL1, N pending | 22138 Q24174 | OK | — | D | result | Prefix T3-S32 → T128 | A | — |
 | T3-W33 | S33 | T130 | 22138 set-spell-trap | X | 12950 13631 8933 Q24174 | X | — | W | no fork | Prefix T3-S33 → T128 | A | T127:responses T130:events T129:maiden T130:order |
 | T3-S34 | S33 | T130 | 22520 recruit-from-deck-or-extra | N CL2, second Ash forbidden by usage | 22520 12950 | OK | — | D | result | Prefix T3-S33 → T128 | A | — |
-| T3-W34 | S34 | T132 | 22520 recruit-from-deck-or-extra | NYY | 12950 13631 8933 Q24174 | YYM | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium T129:maiden T130:order |
+| T3-W34 | S34 | T132 | 22520 recruit-from-deck-or-extra | NYY | 12950 13631 8933 Q24174 | NYM | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium T129:maiden T130:order |
 | T3-S35 | S34 | T134 | 22520 recruit-from-deck | G slot 1 | 22520 21421 | OK | — | D | result | Prefix T3-S34 → T128 | A | — |
 | T3-W35 | S35 | T130 | 22520 recruit-from-deck | X | 12950 13631 8933 Q24174 | X | — | W | no fork | Prefix T3-S35 → T128 | A | T127:responses T130:events |
 | T3-S36 | S35 | T134 | 22138 set-spell-trap | Set U, keep M B only, Field3 | 22138 | OK | — | D | result | Prefix T3-S35 → T128 | A | — |
 | T3-W36 | S36 | T132 | 22138 set-spell-trap | NYY | 12950 13631 8933 Q24174 | NYM | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium T134:clauses T129:maiden T130:order |
-| T3-S37 | S08 | T128 | 12950 quick-response/hand-cost | Discard defined Ash on V | 12950 22519 | RU | — | D | result | Manual V → T128 | A | — |
+| T3-S37 | S08 | T128 | 12950 quick-response/hand-cost | Discard defined Ash on V | 12950 22519 | OK against defined V, RU against the retained manual V control | — | D | result | — | A | — |
 | T3-W37 | S37 | T132 | Ash CL2 | NYY | 12950 13631 8933 | NYM | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium |
-| T3-S38 | S37 | T128 | 12950 response | Negate V search | 12950 | OK | — | D | result | Manual V → T128 | A | — |
+| T3-S38 | S37 | T128 | 12950 response | Negate V search | 12950 | OK | — | D | result | — | A | — |
 | T3-W38 | S38 | T130 | resolving | X | Q24174 | X | — | W | no fork | Prefix T3-S38 → T128 | A | T127:responses T130:events |
-| T3-S39 | S38 | T128 | 22519 ① negated | V EX+, N in slot 0, T in Deck, can continue to ● | 12950 22519 | PD* skipped, chain closes | — | D | result | Manual V → T128 | A | — |
-| T3-W39 | S39 | T132 | V EX+, N slot 0, T in Deck. Composer/direct continue to H and N triggers, landing and both response lists fail at close (R05) | NYY | 12950 13631 8933 | archive blocked | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium |
+| T3-S39 | S38 | T128 | 22519 ① negated | V EX+, N in slot 0, T in Deck, can continue to ● | 12950 22519 | OK | — | D | result | — | A | — |
+| T3-W39 | S39 | T132 | V EX+, N slot 0, T in Deck | NYY | 12950 13631 8933 | NYM | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium |
 | T3-S40 | S23 | T132 | 22138 set-spell-trap | Even on request cannot Set U under Veiler | 8933 Q8398 | OK wrongly Sets U | F-C84-DESCRIBED-NEGATE-INSTANCE | D | no Set | — | A | — |
 | T3-W40 | S40 | T132 | negated H | NNN | 12950 13631 8933 | NYM | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T131:negation |
-| T3-R05 | S39 | T128 | Negated V archive | Record and replay this prefix before continuing | Plan | Blocked at step 39 for landing and both response lists (W39), unexpected-field at nodes[24].executable.clauses[0].nodeId. Composer and direct commits close the chain, V EX+, N slot 0, T in Deck. Both then commit the S32–34 control, H slot 0, N EX+, H CL1 and N CL2. Manual Ash S29–36 for C06 | — | C | landing | Manual V → T128 | A | T127:responses T128:vidrium |
+| T3-R05 | S39 | T128 | Negated V archive | Record and replay this prefix before continuing | Plan | Landing and both response lists reopen after Ash. V EX+, N slot 0, T in Deck | — | C | landing | — | A | T127:responses T128:vidrium |
 | T3-R06 | S09 | T137 | 22138 described procedure after V or at opening | Discard C, release N to EX+ from field or GY from hand, H in Extra Monster Zone 1, reject missing discard | 22138 22520 12950 Hand Q24243 B13 | PD* with H alone from hand, both orders from field, no intervening response, Ash only on N at CL2 | — | D | — | Prefix T3-S09 → T128 | A | T127:responses T129:maiden T130:events T130:order T130:preceding T137:manual-procedure |
 | T3-R01 | S01 S04 | T136 | opening decision | Fork before first action, reject identical next action | Plan | Blocked at step 1, no window or choice at opening, separate books | — | D | result | — | A | T129:maiden T128:vidrium T136:decision |
 | T3-R02 | S10 S15 | T136 | trigger decision | Share release and summon, replace trigger order, reject non-decision anchor | Plan Q24174 | Blocked at step 10, order stored on procedure, no order choice fork, separate books | — | D | result | — | A | T129:maiden T130:order T136:decision |
 | T3-Q01 | W12 W16 | T130 | 12950 immediate link | Can only on N last, no earlier response between triggers | 12950 Q24174 | Ash only on N last, no window between ordered triggers | — | W | result | H then N and N then H after S10, Ash only → T132 | A | T127:responses T130:preceding T130:order |
 | T3-Q02 | W04 W02 W24 | T132 | 8933 response | No target on scale, target H on CL1, no repeat on negated H | 8933 Q8398 | Manual-only throughout | — | W | result | — | A | T127:responses T131:negation T128:vidrium T132:veiler |
-| T3-Q03 | W34 | T127 | 12950 usage | Refuse second Ash before cost, even with valid preceding effect | 12950 | Cannot, usage-limit-reached before cost on spent control (T3-S39 without surplus diagnostic fields, R05). W34 after player-described Ash still lacks usage | F-C84-DESCRIBED-USAGE | W | result | Spent Ash after V, N CL2, Ash only → T132 | A | T127:responses |
-| T3-Q04 | W08 | T128 | 12950 response | Mark and accept on earlier V trigger | 12950 22519 | Undecidable, defined response commits RU | — | W | result | V trigger after S08, Ash only → T132 | A | T127:responses T130:preceding T128:vidrium |
+| T3-Q03 | W34 | T127 | 12950 usage | Refuse second Ash before cost, even with valid preceding effect | 12950 | Cannot, usage-limit-reached before cost on the composed early Ash branch | F-C84-DESCRIBED-USAGE | W | result | Spent Ash after V, N CL2, Ash only → T132 | A | T127:responses |
+| T3-Q04 | W08 | T128 | 12950 response | Mark and accept on earlier V trigger | 12950 22519 | Marked and accepted on V monster trigger at CL1 | — | W | result | V trigger after S08, Ash only → T132 | A | T127:responses T130:preceding T128:vidrium |
 | T3-R03 | S22 | T132 | 8933 lost target | If H leaves before resolution apply no negation | 8933 supplement | No structured target, separate control required | — | D | — | Departed H → T132 | A | T131:negation T132:veiler |
 | T3-R04 | S23 | T131 | 8933 active state | H already used ①, no further eligible field effect in Main Phase 1 | 22138 8933 | Synthetic targeted negation verified on T1-R02 | — | D | — | Paid field effect under synthetic targeted negation [T132:veiler] → T132 | A | T131:negation T132:veiler |
 | T3-U01 | C01 C02 C03 C04 C05 C06 C07 C08 C09 | T135 | Trial 3 | Choose own action and order, show link numbers, hits, GY vs EX+, parent and baseline | Plan | No screen run, two missing fork operations | — | U | result | — | A | — |
@@ -413,7 +413,7 @@ For this chainless procedure the manual cost answer corresponds to the definitio
 | T3-C03 | S03 S21 | T134 | Hand3 → Impermanence NoSet3 | Through S02, S19 replaces S03. No U, same V M B | Plan | T55 compares | — | C | result | — | A | — |
 | T3-C04 | S03 S24 | T132 | Hand3 → Veiler NoSet3 | Through S02, S22 replaces S03. No U, same V M B | Plan | T55 compares manually failed Set | — | C | result | — | A | — |
 | T3-C05 | S14 S28 | T136 | Field3 → Ash NoG3 | Through S12, S25 replaces S13. No G, same T M B | Plan | T55 compares in independent field book only | — | C | result | — | A | — |
-| T3-C06 | S14 S36 R05 | T136 | Field3 → early Ash Field3 | Through S08, S37 replaces S09 (S29 control). Lose T, keep G | Plan | T55 compares in independent field book with manual Ash, defined path blocked by R05 | — | C | result | Manual Ash → T128 | A | — |
+| T3-C06 | S14 S36 R05 | T136 | Field3 → early Ash Field3 | Through S08, S37 replaces S09 (S29 control). Lose T, keep G | Plan | T55 compares the defined early Ash fork in the field book. Opening fork awaits R01 | — | C | result | — | A | — |
 | T3-C07 | S03 S18 | T136 | Hand3 → reversed Field3 | Opening only, S04 replaces S01. T replaces V, gain G and N EX+ | Plan | Blocked by R01 R02 | — | C | result | — | A | — |
 | T3-C08 | S03 S28 | T136 | Hand3 → Ash NoG3 | Opening only, S04 replaces S01. T replaces V, N EX+, no G | Plan | Blocked by R01 | — | C | result | — | A | — |
 | T3-C09 | S03 S36 | T136 | Hand3 → early Ash Field3 | Opening only, S04 replaces S01. Lose V, gain G and N EX+ | Plan | Blocked by R01 | — | C | result | — | A | — |
