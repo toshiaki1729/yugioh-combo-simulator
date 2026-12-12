@@ -148,6 +148,7 @@ export function startActionRecording(session: RouteSession, isPreparingOrder = f
     if (!result.ok) return result;
     const { executable } = result;
     const judgment: Judgment = result.judgment ?? { scope: 'move', origin: 'recorded',
+      ...(result.checkedStates && { checkedStates: result.checkedStates }),
       status: moveMessages.unjudged, evidenceIds: [], finding: { code: 'move-not-evaluated',
         path: ['nodes', id], nodeId: id, reason: checked } };
     if (judgment.finding.unnamedCardIds?.length) {

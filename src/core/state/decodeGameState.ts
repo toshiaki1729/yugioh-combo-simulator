@@ -8,8 +8,8 @@ import { getCertainResultOwners, retainResultOwners } from './resultOwners';
 import type { Decoder, RecordPath } from '../decoding/decoder';
 import { decodeDeckRegistration } from '../deck/decodeDeck';
 import {
-  array, literals, nullable, object, optional, readBoolean, readCount, readPositive, readString,
-  uniqueArray, variants,
+  array, byPresence, literals, nullable, object, optional, readBoolean, readCount, readPositive,
+  readString, uniqueArray, variants,
 } from '../decoding/decoder';
 import {
   chainId, instanceId, linkId, negationPeriod, nodeId, occurrenceId, phase, player, strings,
@@ -22,7 +22,7 @@ import {
   decodeUsageTransition,
 } from '../operations/decodeOperations';
 import {
-  cardFields, decodeCardInstance, decodeFieldOccurrence, decodeLocation,
+  cardFields, decodeCardInstance, decodeFieldOccurrence, decodeLocatedCard, decodeLocation,
 } from './decodeCards';
 
 /** プレイヤーの残り回数と、各プレイヤーが知るデッキの順序を読む。 */
@@ -43,7 +43,7 @@ const histories = {
 };
 const candidates = uniqueArray(instanceId, id => id);
 const decodeNegatedEffects = array(object({ occurrence: decodeFieldOccurrence, ...negationPeriod,
-  turn: optional(readPositive) }));
+  turn: optional(readPositive), source: optional(decodeLocatedCard), startsAt: optional(nodeId) }));
 const order = object({ knownTop: array(readCount), unordered: array(readCount),
   knownBottom: array(readCount) });
 const layouts = array(object({ domains: array(candidates), bindings: array(candidates),
@@ -99,7 +99,9 @@ const readState: Decoder<GameState> = object({
     chainId: optional(chainId), linkId: optional(linkId),
     recordsDeckActions: optional(readBoolean),
     usageTransitions: array(decodeUsageTransition) }), entry => entry.nodeId)),
-  departedNegatedOccurrences: optional(uniqueArray(occurrenceId, id => id)),
+  departedNegatedOccurrences: optional(uniqueArray(
+    byPresence('startsAt', object({ occurrenceId, startsAt: nodeId }), occurrenceId),
+    entry => typeof entry === 'string' ? entry : entry.occurrenceId)),
   banishOnDeparture: optional(array(decodeFieldOccurrence)),
   ...histories, negatedEffects: decodeNegatedEffects,
   assumptions: strings, manualNodeIds: array(nodeId), unverifiedResolution: optional(nodeId),

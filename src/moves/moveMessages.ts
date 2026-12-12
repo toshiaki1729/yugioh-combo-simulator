@@ -21,6 +21,7 @@ export const moveMessages = {
   auxiliaryEffect: '召喚するカードの条件を確認する場合は、使う定義を選んでください',
   manualClause: 'この効果には自動で処理できない部分があります。手動処理で記録してください。',
   clauseReasons: {
+    'addition-prohibited': '現在の制約により、デッキからカードを手札に加えられません。',
     'condition-skipped': '先に選んだ内容または処理結果により、この処理は行いません。',
     'optional-declined': '任意の処理を行わないことを選びました。',
     'clause-failed': 'この処理をすべては適用できませんでした。',

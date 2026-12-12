@@ -1,15 +1,17 @@
-import type { Catalog, RestrictionDefinition, SummonMethod } from '../catalog/definitions';
+import type { Catalog, RestrictionDefinition, SummonMethod }
+  from '../catalog/definitions';
 import type { InstanceId, NodeId, Player } from '../identifiers';
 import { matchesRecord } from '../decoding/recordEquality';
 import { checkSelector } from '../judgment/checkSelector';
 import { findPendingDisposal } from './negatedCardActivation';
-import type { GameState } from '../state/gameState';
-import { findFieldOccurrence, isField, matchesLocation } from '../state/locations';
+import { stateChecks, type GameState } from '../state/gameState';
+import { findFieldOccurrence, hasOccurrenceNegation, isField, matchesLocation }
+  from '../state/locations';
 import type { ActiveRestriction } from './operations';
 import { isRestrictionSource } from './fieldEntry';
 import { failOperation, failUnknownFact, type OperationFailure } from './operationMessages';
 import type { ClauseOutcome } from '../history/history';
-import type { LocatedCard } from '../state/cards';
+import type { LocatedCard, Location } from '../state/cards';
 import { listCopyAlternatives } from '../state/copyAlternatives';
 import { CURRENT_EVALUATOR_VERSION, isEvaluatorAtLeast } from '../history/history';
 import { resolveOperationCard } from '../state/recordedSelection';
@@ -40,14 +42,23 @@ export function getActiveRestrictions(state: GameState, evaluator = CURRENT_EVAL
     }
     const zones = rule.definition.sourceZones;
     if (zones && !zones.includes(location.zone)) continue;
-    if (state.negatedEffects.some(({ occurrence }) => occurrence.occurrenceId === occurrenceId)) {
-      continue;
-    }
+    if (hasOccurrenceNegation(state, source, CURRENT_EVALUATOR_VERSION)) continue;
     let player = location.controller;
     if (affectedSide === 'other') player = player === 'self' ? 'opponent' : 'self';
     active.push({ ...rule, source: { instanceId, location }, player });
   }
   return active;
+}
+
+/** 候補ごとに同じ制約を参照しても、判定には一度だけ記録する。 */
+export function recordRestrictionChecks(state: GameState, rules: readonly ActiveRestriction[]) {
+  const checks = state[stateChecks];
+  if (checks) {
+    for (const { id, startsAt } of rules) {
+      checks.set('restriction:' + id, { kind: 'restriction', id, startsAt });
+    }
+  }
+  return rules;
 }
 
 /** 特殊召喚には融合召喚などの各種召喚と、別の方法として扱う召喚を含める。 */
@@ -57,17 +68,25 @@ export function matchesSummonMethod(methods: readonly SummonMethod[], method?: S
     || (value === 'special' && method !== 'normal'));
 }
 
+/** 行為者と手札に加える側が異なる場合も、移動先を限定した制約は受け手で照合する。 */
+export function matchesMoveRestriction(rule: ActiveRestriction, actor: Player,
+  recipient?: Player) {
+  const { definition, player } = rule;
+  return definition.action === 'move' && player === (definition.to ? recipient : actor);
+}
+
 /** 禁止条件に合っても、例外のどれかに合えばその操作を行える。 */
 export function checkRestrictions(state: GameState, catalog: Catalog, actor: Player,
   source: LocatedCard, action: RestrictionDefinition['action'], evaluator: string,
-  method?: SummonMethod, treatedAs?: SummonMethod) {
+  method?: SummonMethod, treatedAs?: SummonMethod, to?: Location) {
   const current = isEvaluatorAtLeast(evaluator, '7');
   const card = current && isField(source.location) ? findFieldOccurrence(state,
     { instanceId: source.instanceId, occurrenceId: source.location.occurrenceId }, evaluator)
     : state.cards.find(entry => entry.instanceId === source.instanceId);
   if (!card) return failOperation('instance-not-in-origin', source.instanceId);
-  const active = getActiveRestrictions(state, evaluator).filter(rule =>
-    rule.player === actor && rule.definition.action === action);
+  const active = getActiveRestrictions(state, evaluator).filter(rule => action === 'move'
+    ? matchesMoveRestriction(rule, actor, to?.zone === 'hand' ? to.player : undefined)
+    : rule.player === actor && rule.definition.action === action);
   if (!current) {
     return checkRestrictionsForCopy(state, catalog, card, active, method, treatedAs,
       undefined, evaluator);
@@ -110,6 +129,7 @@ export function checkRestrictionsForCopy(state: GameState, catalog: Catalog,
   method?: SummonMethod, treatedAs?: SummonMethod, aliases?: ReadonlySet<InstanceId>,
   evaluator = '7', original?: InstanceId) {
   let uncertain;
+  recordRestrictionChecks(state, rules);
   for (const rule of rules) {
     const def = rule.definition;
     if (def.action === 'summon' && def.methods && !matchesSummonMethod(def.methods, method,

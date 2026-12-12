@@ -17,6 +17,7 @@ import { isEvaluatorAtLeast } from '../history/history';
 import type { ClauseOutcome } from '../history/history';
 import { checkMainDeckBinding } from './checkMainDeckLocation';
 import { checkMaterialRequirements } from './fusionMaterials';
+import { getDepartureBanishment } from './attachedMaterials';
 import { prepareSummonUsage, type SummonAuthority } from './summonPolicy';
 
 type Summon = Extract<RecordedOperation, { kind: 'summon' }>;
@@ -112,7 +113,8 @@ export function checkSummon(state: GameState, operation: Summon, catalog: Catalo
 }
 
 /** 素材の出発元と行き先が召喚方法に合うかを照合する。 */
-export function permitsMaterial(operation: Summon, material: Summon['materials'][number]) {
+export function permitsMaterial(operation: Summon, material: Summon['materials'][number],
+  state: GameState) {
   const { method } = operation;
   const from = material.card.location;
   const to = material.to;
@@ -128,7 +130,8 @@ export function permitsMaterial(operation: Summon, material: Summon['materials']
       && card.location.occurrenceId === from.host.occurrenceId);
   }
   if (method === 'normal' || method === 'synchro' || method === 'link') {
-    return isMonsterZone && isReleased;
+    return isMonsterZone && (isReleased || (to.zone === 'banished'
+      && !!getDepartureBanishment(state, material.card, to.zone)));
   }
   return to.zone !== 'material';
 }
@@ -147,7 +150,7 @@ function applySummonMaterials(state: GameState, operation: Summon, catalog: Cata
     if (used.has(material.card.instanceId)) {
       return failOperation('summon-material-invalid', material.card.instanceId, path);
     }
-    if (!permitsMaterial(operation, material)) {
+    if (!permitsMaterial(operation, material, state)) {
       const current = state.cards.find(entry => entry.instanceId === material.card.instanceId);
       if (!current || !matchesLocation(current.location, material.card.location)) {
         return failOperation('instance-not-in-origin', material.card.instanceId,
@@ -197,6 +200,10 @@ export function applySummon(state: GameState, operation: Summon, catalog: Catalo
   const failure = applySummonMaterials(state, operation, catalog, actor, evaluator, isManualFusion)
     ?? relocateCard(state, card, to, 'summon', catalog, { actor, evaluator, vacating });
   if (failure) return failure;
+  if (authority?.summonAction?.banishOnDeparture && to.face === 'up') {
+    const occurrence = { instanceId: card.instanceId, occurrenceId: to.occurrenceId };
+    state.banishOnDeparture = [...state.banishOnDeparture ?? [], occurrence];
+  }
   if (usage) state.usages = usage.usages;
   if (method === 'normal') {
     const player = state.players[to.controller];

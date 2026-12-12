@@ -90,7 +90,8 @@ function checkSummonMaterials(requirement: Extract<ClauseAction, { kind: 'summon
       // ペンデュラムかどうかと、重ね直す素材の実際の重ね先は盤面の適用時に照合する。
       if (hasMaterialRules && requirement?.to === 'graveyard' && 'occurrenceId' in card.location
         && to.zone === 'extra' && to.face === 'up') continue;
-      if (requirement?.requiresSource && requirement.to === 'graveyard'
+      if ((requirement?.requiresSource || requirement?.releaseAsFusionMaterial)
+        && requirement.to === 'graveyard'
         && to.zone === 'banished' && to.face === 'up') continue;
       if (to.zone !== requirement?.to || (requirement.face
         && (!('face' in to) || to.face !== requirement.face))) return 'operation';
@@ -162,6 +163,10 @@ function matchesAction(action: ClauseAction, operation: Operation, actor: Player
       if (action.kind !== 'move' || action.reason !== operation.reason
         || action.cause !== operation.cause) return false;
       const { to } = operation;
+      // 離脱時の除外が適用される登場かどうかは移動の直前に検証する。
+      if (to.zone === 'banished' && to.face === 'up' && 'occurrenceId' in operation.card.location
+        && ['destroy', 'send', 'release', 'return', 'addToHand', 'place'].includes(action.reason)
+        && ['hand', 'deck', 'graveyard', 'extra'].includes(action.to)) return true;
       const redirectedReturn = action.returnsToExtraDeck && action.reason === 'return'
         && (action.to === 'hand' || action.to === 'deck')
         && to.zone === 'extra' && to.face === 'down';

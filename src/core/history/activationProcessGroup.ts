@@ -1,4 +1,5 @@
 import { planResolutionChoices } from './activationChoicePlan';
+import { checkActivationTargets } from './activationTargets';
 import { bindProcessChoices, visitResolutionChoices } from './activationChoiceBindings';
 import type { InstanceId } from '../identifiers';
 import { checkSelector } from '../judgment/checkSelector';
@@ -202,6 +203,17 @@ function searchProcesses(context: ProcessContext, processes: readonly ResolvedPr
         continue;
       }
       const operation = 'summon' in candidate ? candidate.summon : candidate;
+      const binding = facts.resolutionBinding;
+      if (binding?.activation.length) {
+        const entry = facts.effect.clauses.find(row => row.key === process.clauseKey)!;
+        const moves = entry.requiresApplied && binding.dependencies.get(entry.requiresApplied);
+        const failure = checkActivationTargets(binding.activation, facts.effect, entry,
+          operation, link.committedAt, [], moves || []);
+        if (failure) {
+          pending = combine('any', [pending, trialFailure(failure)]);
+          continue;
+        }
+      }
       const assigned = allocate(simultaneous ? context : facts,
         simultaneous ? used : { ...used, normal: [], places: [] }, card, operation);
       if ('kind' in assigned) { pending = combine('any', [pending, assigned]); continue; }

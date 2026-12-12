@@ -1,7 +1,8 @@
 import type { Diagnostic, Judgment, JudgmentStatus } from './judgment';
 import type { Decoder } from '../decoding/decoder';
-import { array, literals, object, optional, readCount, readString } from '../decoding/decoder';
-import { instanceId, nodeId, player, strings } from '../decoding/vocabulary';
+import { array, literals, object, optional, readCount, readString, variants }
+  from '../decoding/decoder';
+import { instanceId, nodeId, occurrenceId, player, strings } from '../decoding/vocabulary';
 
 const pathPart: Decoder<string | number> = (input, path) =>
   typeof input === 'number' ? readCount(input, path) : readString(input, path);
@@ -21,6 +22,11 @@ const decodeJudgment: Decoder<Judgment> = object({
   status: decodeJudgmentStatus, origin: literals('recorded', 'recomputed', 'manual'),
   scope: literals('move', 'clause', 'condition', 'invariant'),
   finding: decodeDiagnostic, evidenceIds: strings,
+  checkedStates: optional(array(variants('kind', {}, {
+    restriction: { id: readString, startsAt: nodeId },
+    negation: { occurrenceId, startsAt: optional(nodeId) },
+    banishOnDeparture: { occurrenceId },
+  }))),
 });
 
 export { decodeDiagnostic, decodeJudgment, decodeJudgmentStatus };

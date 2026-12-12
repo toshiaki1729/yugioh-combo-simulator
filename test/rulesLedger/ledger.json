@@ -4754,7 +4754,7 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15790&request_locale=ja"
       ],
       "expected": "ドロール＆ロックバード適用中、手札抹殺は発動できません。ライトロード・セイント ミネルバ①は発動して上から 3 枚を墓地に送り、該当カードがあってもドローしません。",
-      "tests": []
+      "tests": [{"file":"test/rulesLedger/drawProhibition.test.ts","title":"[P17] F-P81-DrawProhibition refuses Card Destruction before placement (Q12854)"},{"file":"test/rulesLedger/drawProhibition.test.ts","title":"[P17] F-P81-DrawProhibition resolves Minerva through the top three but prevents its draw (Q15790)"}]
     },
     {
       "id": "P17.AddProhibition",
@@ -5818,6 +5818,8 @@
       ],
       "expected": "発動そのものを禁じる制約ではリンクを作れません。解決時に発動した効果が無効になるだけなら発動は「合法」で、チェーンを作り解決の処理を適用しません。",
       "tests": [
+        {"file":"test/moves/trialNegation.test.ts","title":"T1-R02 T3-R04 Paid field effect under synthetic targeted negation pays and uses its limit [P25]"},
+        {"file":"test/moves/trialNegation.test.ts","title":"T1-R02 carries the same negation start through a self-release cost and resolution [P25]"},
         {
           "file": "test/rulesLedger/activationContract.test.ts",
           "title": "[P25] applies a blanket prohibition to the intersection of action and choice selectors"
@@ -112176,7 +112178,7 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21419/return-and-revive@1/definition","src/catalog/loadAuthoredCatalog.ts#loadAuthoredCatalog","src/core/operations/effectPlacement.ts#findEffectDefinition","src/core/history/bindClauses.ts#checkTiming","src/core/history/usageRules.ts#applyUsageRules","src/moves/effectCandidates.ts#listDraftEffects","src/core/archive/rejudgeBranch.ts#rejudgeBranch"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21419","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21419&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17200&request_locale=ja"],
-      "tests": [
+      "tests": [{"file":"test/rulesLedger/banishOnDeparture.test.ts","title":"[C86.21419.return-and-revive.r1] [C86.21419.return-and-revive.r1.clause:banish-on-departure] T1-S46 banishes the revived monster on destruction unless Book of Moon reset it"},
         {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21419.return-and-revive.r1.activation] [C86.21419.return-and-revive.r1] checks a returnable monster before reviving"}
       ],
       "expected": "墓地の起動効果。 手札または自分のモンスターゾーン（表側）から実際にデッキ・EXデッキへ戻せるモンスター１体と、戻した後の自身の適法な特殊召喚。 解決で１体を選ぶ。手札のカードは相手に確認させる。戻しと蘇生は同時扱い。処理でトークンを選ぶと消滅し、蘇生しない。蘇生した個体に離場除外を適用し、表側でモンスターゾーンに存在しなくなれば解除する。",
@@ -112283,7 +112285,7 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21419/return-and-revive@1/banish-on-departure","src/core/history/bindClauses.ts#bindOutcome","src/core/history/applyClauses.ts#applyClauses","src/moves/clauseDraft.ts#walkClauses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21419","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21419&request_locale=ja"],
-      "tests": [],
+      "tests": [{"file":"test/rulesLedger/banishOnDeparture.test.ts","title":"[C86.21419.return-and-revive.r1] [C86.21419.return-and-revive.r1.clause:banish-on-departure] T1-S46 banishes the revived monster on destruction unless Book of Moon reset it"}],
       "expected": "この効果で蘇生したメディウスが表側でモンスターゾーンに残っている間に場を離れる場合、除外します。先に裏側表示になった場合はこの適用を失います。",
       "definitionItem": {"konamiId":21419,"effectKey":"return-and-revive","revision":"1","section":"clause","item":"banish-on-departure"},
       "closingOwner": "T103",
@@ -126262,7 +126264,8 @@
         "P17"
       ],
       "owner": "T103",
-      "status": "open",
+      "status": "closed",
+      "closingTest": {"file":"test/rulesLedger/drawProhibition.test.ts","title":"[P17] F-P81-DrawProhibition refuses Card Destruction before placement (Q12854)"},
       "reproduction": "両者に捨てられる手札 1 枚以上と必要なデッキ枚数がある手札抹殺を、ドロールの適用有無だけ変えて発動します。現行の action='activate'・'move'・'summon' にはドローそのものの禁止を結び付けられず、下書き・applyNode は発動を止めません。別の対照は、取り除く素材 1 枚とデッキ上 3 枚にライトロード 1 枚を用意したミネルバで、発動と墓地送りは維持し、ドローだけを防ぐ必要があります。",
       "expected": "ドロール＆ロックバード適用中、手札抹殺は発動できません。ライトロード・セイント ミネルバ①は発動して上から 3 枚を墓地に送り、該当カードがあってもドローしません。",
       "sources": [
@@ -127411,7 +127414,8 @@
       "id": "F-C86.21419.return-and-revive.r1.Departure",
       "owner": "T103",
       "rowIds": ["C86.21419.return-and-revive.r1","C86.21419.return-and-revive.r1.clause:banish-on-departure"],
-      "status": "open",
+      "status": "closed",
+      "closingTest": {"file":"test/rulesLedger/banishOnDeparture.test.ts","title":"[C86.21419.return-and-revive.r1] [C86.21419.return-and-revive.r1.clause:banish-on-departure] T1-S46 banishes the revived monster on destruction unless Book of Moon reset it"},
       "reproduction": "自分ターンのメインフェイズ１。自分の手札の「十二獣ラム」を戻すメディウス②でメディウスを蘇生し、適用が開始した盤面を準備する。自分は前ターンにセットした「激流葬」を続く自分の通常召喚成功時に発動する。対照では、召喚の前に自分の「月の書」で表側のメディウスを裏側守備にしておく。どちらも同じ個体を「激流葬」で破壊する。",
       "expected": "表側のまま破壊された個体は除外されます。裏側守備にした対照では置換が解除され、墓地へ送られます。",
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21419","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21419&request_locale=ja"],

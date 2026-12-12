@@ -16,7 +16,7 @@ import { checkPlayerDescription } from '../manual/playerDescribed';
 import { recordManualProcessing } from '../manual/recordManualProcessing';
 import { applyUsageRules } from './usageRules';
 import { checkOpeningReservations, checkReservedCost } from '../operations/moveRules';
-import { checkChoiceInstances, checkChoiceSelectors } from './selectedCard';
+import { checkChoiceSelectors } from './selectedCard';
 import { checkActionSelector } from './bindActions';
 import { checkBoundOperations, prepareClauseChoices, type ObserveChoice }
   from './activationTargets';
@@ -26,38 +26,15 @@ import { findEffectDefinition } from '../operations/effectPlacement';
 import type { GameState } from '../state/gameState';
 import type { ActivationChoices, ChainLink, LinkResolution, RecordedChoice } from './chain';
 import { usesResponseRules, type ClauseOutcome, type ExecutableNode } from './history';
-import { describeAppliedClause, failNode, locateFailure } from './historyMessages';
-import { getActivationSource, matchesPresence } from './responseBinding';
+import { describeAppliedClause, locateFailure } from './historyMessages';
+import { getActivationSource } from './responseBinding';
 import { getConfirmedSetViewer } from './searchResults';
 import { getRuleCleanup } from './materialCleanup';
 import { getClauseBinding } from './bindingReferences';
-import { checkClauseShape } from './checkClauseShape';
-import { checkMandatoryTargets } from './mandatoryTargets';
-import { canPerformMandatorySummon } from './activationContract';
+import { checkClauseResult, checkClauseShape } from './checkClauseShape';
 import type { refuseInapplicableActivation } from './applyActivationContract';
 import { observeOperationReferences, observeRecordedReferences }
   from '../state/recordedReferenceUses';
-
-function checkClauseResult(state: GameState, node: ExecutableNode, index: number,
-  catalog: Catalog, entry: EffectClause | undefined, binding: ReturnType<typeof startBinding>,
-  link?: ChainLink, declaredName?: number) {
-  const clause = node.clauses[index];
-  const respondedLink = link && binding.respondedLink;
-  const missing = checkChoiceInstances(state, clause, node, index)
-    ?? checkMandatoryTargets(state, catalog, entry, clause, node, link, declaredName, index);
-  if (missing) return missing;
-  const triggerSource = getActivationSource(state, respondedLink) ?? null;
-  const missedSummon = clause.status === 'failed' && entry?.capability === 'supported'
-    && entry.action.kind === 'summon' && entry.action.materials?.requiresSource
-    && link && binding.main && canPerformMandatorySummon({ state, catalog, link, triggerSource,
-      effect: binding.main, declaredName, evaluator: node.versions.evaluator }, entry);
-  if (missedSummon || !matchesPresence(state, clause, entry, link, respondedLink, node.id,
-    node.versions.evaluator, catalog, declaredName)) {
-    return failNode('clause-outcome-invalid', node.id, ['clauses', index],
-      clause.clauseKey, clause.clauseKey);
-  }
-  return { ok: true, triggerSource } as const;
-}
 
 function applyClauseOperations(state: GameState, node: ExecutableNode, index: number,
   catalog: Catalog, entry: EffectClause | undefined, before: GameState['cards'],

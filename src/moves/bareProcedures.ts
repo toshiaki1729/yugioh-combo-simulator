@@ -41,7 +41,7 @@ function summonOperations(session: RouteSession, answer: Exclude<BareProcedure,
   const destinations = selected.map(material => {
     const source = locateCard(material);
     const destination: Location = method === 'xyz' ? { zone: 'material', host }
-      : getReleasedMaterialDestination(material, session.catalog);
+      : getReleasedMaterialDestination(material, session.catalog, session.state);
     return { card: source, to: destination };
   });
   const cleanup = method === 'xyz' ? [] : releaseAttachedMaterials(attached);

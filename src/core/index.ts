@@ -36,6 +36,7 @@ export { getConcealedSlotIdentity } from './state/copyAlternatives';
 export { nameDiagnosticCard } from './judgment/nameDiagnosticCard';
 export { getKnownCardName } from './state/cardProperties';
 export { matchesSummonMethod } from './operations/restrictions';
+export { isAdditionProhibited } from './operations/handAddition';
 export { getDeckRemoval, readClausePrerequisite, canRecordFailure, getConfirmedSetViewer }
   from './history/searchResults';
 export { getActivationSource, getRespondedLink, matchesPresence } from './history/responseBinding';
@@ -161,6 +162,7 @@ export { getDeckOperands } from './operations/operations';
 export { failAbsentDeckCard } from './state/queryDeckPresence';
 export { bindChoiceInstances } from './state/deckCopyExchange';
 export { findPendingDisposal } from './operations/negatedCardActivation';
+export { getDepartureBanishment } from './operations/attachedMaterials';
 export { getReleasedMaterialDestination, listAttachedMaterials, releaseAttachedMaterials }
   from './operations/attachedMaterials';
 export type { MovementEvent } from './history/movementEvents';

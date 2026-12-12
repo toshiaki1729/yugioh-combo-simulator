@@ -4,7 +4,9 @@ import type { InstanceId } from '../identifiers';
 import { checkSelector } from '../judgment/checkSelector';
 import type { SelectorIntersection } from '../judgment/intersectSelectors';
 import type { ProcessMaterials } from './activationOperationFacts';
-import { checkRestrictionsForCopy, getActiveRestrictions } from '../operations/restrictions';
+import { isAdditionProhibited } from '../operations/handAddition';
+import { checkRestrictionsForCopy, getActiveRestrictions,
+  matchesMoveRestriction } from '../operations/restrictions';
 import { getDeckTopMove } from '../operations/takeDeckTop';
 import { checkRelocationDestination } from '../operations/relocationDestination';
 import { checkReservedInstance } from '../operations/moveRules';
@@ -20,7 +22,7 @@ import { MAIN_MONSTER_ZONE_COUNT } from '../state/locations';
 import { checkProcessPermissions, checkProcessProhibition } from './activationProcessRestrictions';
 import { checkProcessGroup } from './activationProcessGroup';
 import type { ResponseSearch } from './responseSearch';
-import type { ChainLink } from './chain';
+import type { ActivationChoices, ChainLink } from './chain';
 import type { ClauseOutcome } from './history';
 import { combine, type Verdict } from './evaluateConditions';
 
@@ -28,6 +30,10 @@ import { combine, type Verdict } from './evaluateConditions';
 export interface ProcessContext {
   effect: EffectDefinition;
   activationClauses?: readonly ClauseOutcome[];
+  resolutionBinding?: {
+    activation: readonly ActivationChoices[];
+    dependencies: ReadonlyMap<string, ClauseOutcome['operations']>;
+  };
   readResolutionOption?(
     choice: Extract<ChoiceDefinition, { kind: 'option' }>,
   ): string | undefined;
@@ -184,6 +190,7 @@ export function checkDeckTopProcess(context: ProcessContext, action: DeckTopActi
   const { state, link, catalog, evaluator } = context;
   const other = link.actor === 'self' ? 'opponent' : 'self';
   const player = action.kind === 'draw' && action.recipient === 'other' ? other : link.actor;
+  if (isAdditionProhibited(state, link.actor, action)) return verdictFor(false);
   const remaining = state.players[player].remainingDeckCount;
   if (remaining === null) return { kind: 'undecidable', cause: 'fact', finding: failUnknownFact(
     link.source.instanceId, 'remainingDeckCount', ['remainingDeckCount']).diagnostic };
@@ -193,7 +200,7 @@ export function checkDeckTopProcess(context: ProcessContext, action: DeckTopActi
   const middleCount = Math.min(action.count - top.length, order.unordered.length);
   const bottom = order.knownBottom.slice(0, action.count - top.length - middleCount);
   const rules = getActiveRestrictions(state, evaluator).filter(rule =>
-    rule.player === link.actor && rule.definition.action === 'move');
+    matchesMoveRestriction(rule, link.actor, action.kind === 'draw' ? player : undefined));
   const selector: Selector = { side: player === link.actor ? 'actor' : 'other', zones: ['deck'] };
   const fixed = evaluate([...top, ...bottom], top.length + bottom.length);
   const possible = evaluate(order.unordered, middleCount);

@@ -8,12 +8,12 @@ import type { FieldPlacement, Location } from '../state/cards';
 import type { GameState } from '../state/gameState';
 import { createTrialOccurrenceId, isField, EXTRA_MONSTER_ZONE_COUNT, MAIN_MONSTER_ZONE_COUNT,
   matchesLocatedOccurrence, SPELL_TRAP_ZONE_COUNT } from '../state/locations';
-import { listAttachedMaterials, getReleasedMaterialDestination }
+import { getDepartureBanishment, listAttachedMaterials, getReleasedMaterialDestination }
   from '../operations/attachedMaterials';
 import { readProcessDomain, type CardProcess, type ProcessContext } from './activationProcessFacts';
 import { compareRecordedReferences } from '../state/recordedCards';
 import { chooseCardSets, prepareOperand } from './activationProcessWitness';
-import { getSummonDestinationFace } from './history';
+import { getSummonDestinationFace, type ClauseOutcome } from './history';
 
 type Card = GameState['cards'][number];
 type Summon = Extract<RecordedOperation, { kind: 'summon' }>;
@@ -65,6 +65,11 @@ export function* listMaterialHosts(state: GameState) {
 
 function* moveDestinations(context: ProcessContext, action: Move, card: Card): Generator<Location> {
   const { to, destinationFace, reason } = action;
+  const replacement = getDepartureBanishment(context.state, card, to);
+  if (replacement && reason !== 'banish') {
+    yield replacement;
+    return;
+  }
   const player = action.destinationSide === 'other' ? otherPlayer[context.link.actor]
     : context.link.actor;
   if (to === 'material') {
@@ -138,7 +143,7 @@ function buildSummon(context: ProcessContext, action: SummonAction, card: Card,
   return { ...operation, materials: placements };
 }
 
-type TrialOperation = RecordedOperation | OperationFailure
+type TrialOperation = ClauseOutcome['operations'][number] | OperationFailure
   | { summon: Summon; chosenMaterials: readonly InstanceId[] };
 
 function summonPlacements(context: ProcessContext, action: SummonAction, card: Card) {

@@ -1,10 +1,10 @@
 import type { ChainLink } from '../history/chain';
 import type { Catalog, MoveReason } from '../catalog/definitions';
-import type { InstanceId, Player } from '../identifiers';
+import type { InstanceId, OccurrenceId, Player } from '../identifiers';
 import type { DeckKnowledge, RecordedOperation } from './operations';
 import type { FieldOccurrence, LocatedCard, Location } from '../state/cards';
 import type { GameState } from '../state/gameState';
-import { isField, matchesLocation } from '../state/locations';
+import { isField, matchesLocation, recordNegationCheck } from '../state/locations';
 import { projectOrders, updateLayoutDeck } from '../state/identityLayouts';
 import { retireReturnedResults } from '../state/recordedCards';
 import { observeInstances, selectLocatedInstance } from './deckObservations';
@@ -63,6 +63,23 @@ function getViewers(card: StateCard, to: Location, confirmedViewer?: Player): re
   return card.knownTo.includes(viewer) ? card.knownTo : [...card.knownTo, viewer];
 }
 
+function resetNegation(state: GameState, occurrenceId: OccurrenceId, isStillOnField: boolean) {
+  const matches = state.negatedEffects.filter(entry =>
+    entry.occurrence.occurrenceId === occurrenceId);
+  if (!matches.length) return;
+  const pending = isStillOnField ? undefined
+    : matches.find(entry => entry.negatesPendingAfterDeparture !== false);
+  const { startsAt } = pending ?? matches[0];
+  recordNegationCheck(state, occurrenceId, startsAt);
+  if (pending) {
+    const reference = startsAt ? { occurrenceId, startsAt } : occurrenceId;
+    state.departedNegatedOccurrences = [...state.departedNegatedOccurrences ?? [], reference];
+  }
+  state.negatedEffects = state.negatedEffects.filter(entry =>
+    entry.occurrence.occurrenceId !== occurrenceId
+    || (isStillOnField && entry.duration !== 'whileFaceUp' && !entry.resetsWhenFaceDown));
+}
+
 function commitLocation(state: GameState, card: StateCard, to: Location,
   options: MoveOptions & { evaluator: string }) {
   if (isField(to) && to.face === 'down') {
@@ -73,6 +90,12 @@ function commitLocation(state: GameState, card: StateCard, to: Location,
         row === pending ? reset : row) };
     }
   }
+  if (isField(card.location) && state.banishOnDeparture?.length
+    && !((to.zone === 'monster' || to.zone === 'extraMonster') && to.face === 'up')) {
+    const occurrence = card.location.occurrenceId;
+    state.banishOnDeparture = state.banishOnDeparture.filter(row =>
+      row.occurrenceId !== occurrence);
+  }
   if (isField(card.location) && (!isField(to) || to.face === 'down')) {
     const occurrence = card.location.occurrenceId;
     state.restrictions = state.restrictions.filter(({ source, definition }) => {
@@ -82,14 +105,7 @@ function commitLocation(state: GameState, card: StateCard, to: Location,
       }
       return definition.duration !== 'whileOnField' || isField(to);
     });
-    const shouldCarryOver = state.negatedEffects.some(entry =>
-      entry.occurrence.occurrenceId === occurrence && entry.negatesPendingAfterDeparture !== false);
-    if (!isField(to) && shouldCarryOver) {
-      state.departedNegatedOccurrences = [...state.departedNegatedOccurrences ?? [], occurrence];
-    }
-    state.negatedEffects = state.negatedEffects.filter(entry =>
-      entry.occurrence.occurrenceId !== occurrence
-      || (isField(to) && entry.duration !== 'whileFaceUp' && !entry.resetsWhenFaceDown));
+    resetNegation(state, occurrence, isField(to));
   }
   if (isField(card.location) && !isField(to)) {
     state.retiredOccurrences = [...state.retiredOccurrences ?? [], card.location.occurrenceId];
@@ -141,7 +157,8 @@ export function relocateCard(
   if (card.location.zone === 'side' || to.zone === 'side') {
     return failOperation('side-deck-in-duel', card.instanceId);
   }
-  const blocked = checkRestrictions(state, catalog, options.actor, card, 'move', options.evaluator);
+  const blocked = checkRestrictions(state, catalog, options.actor, card, 'move', options.evaluator,
+    undefined, undefined, to);
   if (blocked) return blocked;
   const destination = checkRelocationDestination(state, card, to, reason, catalog, options);
   if (!destination.ok) return destination;
@@ -155,7 +172,7 @@ function checkAndBindMoveSource(state: GameState, source: LocatedCard, to: Locat
     && state.cards.some(card => card.instanceId === source.instanceId
       && matchesLocation(card.location, source.location))) {
     const failure = checkRestrictions(state, catalog, options.actor, source, 'move',
-      options.evaluator);
+      options.evaluator, undefined, undefined, to);
     if (failure) return failure;
   }
   if (reason === 'summon' || options.isDeckTop) return;

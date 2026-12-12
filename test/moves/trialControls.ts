@@ -1,26 +1,24 @@
 import { expect } from 'vitest';
-import { applyNode, type GameState } from '../../src/core';
+import { applyNode } from '../../src/core';
 import { commitMoveDraft, type BookEditor } from '../../src/moves';
 import { valueOf } from '../core/helpers/branchRoute';
-import { beast, diactorus, medius } from '../fixtures/routes/artmageScenario';
+import { academy, beast, diactorus, fineMelt, graflare, litera, medius } from '../fixtures/routes/artmageScenario';
 import type { runMedius } from '../fixtures/trials/medius';
 import { ash, findCard, impermanence, maiden, nervedo, ogre, resolution } from '../fixtures/trials/trialBook';
 import { prepareSpentAsh, type runVidrium } from '../fixtures/trials/vidrium';
 import { instance, play } from './routeChoices';
 import { checkTrialResponse } from './trialResponses';
 
-// T1-S47・S48。T131 の離脱時の除外だけを S46 直後の登場に設定する。
 export function checkRevivedFusion(editor: BookEditor) {
   const { session } = editor;
   const { catalog } = session;
   const { instanceId, location } = findCard(editor, medius);
   if (location.zone !== 'monster') throw Error('Expected revived Medius');
-  const prepared: GameState = { ...session.state, banishOnDeparture: [
-    { instanceId, occurrenceId: location.occurrenceId },
-  ] };
+  const prepared = session.state;
+  expect(prepared.banishOnDeparture).toEqual([{ instanceId, occurrenceId: location.occurrenceId }]);
   const source = instance(session, beast);
   const target = instance(session, diactorus);
-  const active = play({ ...session, state: prepared }, { kind: 'activation', source }, { effect: 'fusion-summon' });
+  const active = play(session, { kind: 'activation', source }, { effect: 'fusion-summon' });
   const resolved = play(active, resolution, { options: { recipe: 'artmage-pair' }, slot: 0,
     cards: { 'cards/artmage-pair': [source, instanceId], 'operand/artmage-pair': target } });
   let state = prepared;
@@ -87,6 +85,22 @@ function checkSecondLink(editor: BookEditor, konamiId: number, first: number) {
       reason: konamiId === ash ? 'discard' : 'send' }]);
     expect(card?.location).toEqual({ zone: 'graveyard', player: 'opponent' });
   }
+  if (konamiId === impermanence) {
+    const negator = nodes[4].executable;
+    const [negation] = actions[4].before.negatedEffects;
+    expect(negation).toMatchObject({ occurrence: { instanceId: target }, startsAt: negator.id,
+      duration: 'endOfTurn', source: { instanceId: source.instanceId, location: card!.location } });
+    expect(negator.clauses.flatMap(row => row.operations)).toMatchObject([{ kind: 'negateInstance' }]);
+    const checked = { kind: 'negation', occurrenceId: negation.occurrence.occurrenceId, startsAt: negator.id };
+    const pending = actions[4].before;
+    const resolved = applyNode(pending, nodes[5].executable, catalog);
+    expect(resolved).toMatchObject({ ok: true, resolution: 'instanceNegated',
+      judgment: { checkedStates: [checked] } });
+    expect(nodes[5].historical.judgment.checkedStates).toEqual([checked]);
+    expect(nodes[5].executable.clauses.every(row => row.status === 'skipped' && !row.operations.length)).toBe(true);
+    expect(session.state.cards.find(row => row.instanceId === source.instanceId)?.location.zone).toBe('graveyard');
+    expect(session.state.negatedEffects).toEqual([negation]);
+  }
   const direct = applyNode(actions[2].before, activation, catalog, 'commit');
   expect(valueOf(direct)).toEqual(after);
   expect(direct).toMatchObject({ ok: true, clauses: activation.clauses, judgment: { status: '合法' } });
@@ -125,6 +139,19 @@ function checkAshResolution(editor: BookEditor) {
 }
 
 export function checkMediusResponses(trial: ReturnType<typeof runMedius>) {
+  for (const { session } of [trial.baseline, trial.ogre]) {
+    const field = instance(session, academy);
+    const limits = session.state.restrictions.filter(rule => rule.source.instanceId === field);
+    expect(limits).toHaveLength(3);
+    for (const [index, target] of [graflare, litera, fineMelt].entries()) {
+      const rule = limits[index];
+      expect(rule).toMatchObject({ player: 'self', definition: { action: 'summon', duration: 'endOfTurn' } });
+      const search = session.nodes.find(row => row.executable.id === rule.startsAt)!;
+      expect(search.executable.clauses.flatMap(row => row.operations)).toContainEqual(expect.objectContaining({
+        kind: 'move', card: expect.objectContaining({ instanceId: instance(session, target) }), reason: 'addToHand',
+      }));
+    }
+  }
   checkSecondLink(trial.ash, ash, medius);
   checkAshResolution(trial.ash);
   checkSecondLink(trial.impermanence, impermanence, medius);

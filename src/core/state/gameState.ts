@@ -2,16 +2,20 @@ import type { NegationPeriod, Phase } from '../catalog/definitions';
 import type { RulesContext } from '../catalog/evidence';
 import type { DeckRegistration } from '../deck/deck';
 import type { ChainState, OrderedTrigger, ResponseWindow } from '../history/chain';
+import type { CheckedState } from '../judgment/judgment';
 import type { MovementEvent } from '../history/movementEvents';
 import type { ChainId, InstanceId, LinkId, NodeId, OccurrenceId, Player, WindowId }
   from '../identifiers';
 import type {
   ActiveRestriction, DeckKnowledge, UsageCommitment, UsageSubject, UsageTransition,
 } from '../operations/operations';
-import type { CardInstance, FieldOccurrence, Location } from './cards';
+import type { CardInstance, FieldOccurrence, LocatedCard, Location } from './cards';
 
 /** 訂正の試算で、同じ文字列を使い直した枠と以前の枠を区別する。 */
 export const issuedDeckSlots = Symbol('issued-deck-slots');
+
+/** 一手の試算中だけ、各操作が照合した継続状態を集める。 */
+export const stateChecks = Symbol('state-checks');
 
 /** 手番の残りと、実数・各プレイヤーの知識を別々に残す。 */
 export interface PlayerState {
@@ -42,6 +46,7 @@ export interface DeckResultOrigins {
 
 /** 盤面は両者の個体につき現在地を一つだけ持つ。履歴から導く値。 */
 export interface GameState {
+  [stateChecks]?: Map<string, CheckedState>;
   [issuedDeckSlots]?: ReadonlySet<InstanceId>;
   rulesContext?: RulesContext;
   /** 枠ごとの候補を保持する evaluator 7 の盤面。 */
@@ -96,9 +101,12 @@ export interface GameState {
   restrictions: readonly ActiveRestriction[];
   /** 場を離れる場合に除外される登場。 */
   banishOnDeparture?: readonly FieldOccurrence[];
-  negatedEffects: readonly (NegationPeriod & { occurrence: FieldOccurrence; turn?: number })[];
+  negatedEffects: readonly (NegationPeriod & { occurrence: FieldOccurrence; turn?: number;
+    source?: LocatedCard; startsAt?: NodeId })[];
   /** 場を離れても無効が続くと定義された、解決待ちの効果の発動元。 */
-  departedNegatedOccurrences?: readonly OccurrenceId[];
+  departedNegatedOccurrences?: readonly (OccurrenceId | {
+    occurrenceId: OccurrenceId; startsAt: NodeId;
+  })[];
   assumptions: readonly string[];
   manualNodeIds: readonly NodeId[];
   /** 解決した効果の詳細が不明なら、発動元が場を離れても外部の許可を排除できない。 */

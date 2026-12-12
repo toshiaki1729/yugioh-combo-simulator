@@ -234,7 +234,8 @@ export function judgeBinding(node: ExecutableNode, binding: Binding, catalog: Ca
     const entry = definition?.clauses.find(entry => entry.key === clause.clauseKey);
     if (!entry || clause.status === 'skipped') continue;
     if (entry.capability === 'unsupported'
-      || (clause.status === 'failed' && entry.action.kind !== 'checkPresence')) {
+      || (clause.status === 'failed' && entry.action.kind !== 'checkPresence'
+        && clause.code !== 'addition-prohibited')) {
       const { status, diagnostic } = failNode('binding-unsupported', node.id, ['clauses', index],
         clause.clauseKey, clause.clauseKey);
       return { status, origin: 'recomputed', scope: 'clause', finding: diagnostic,

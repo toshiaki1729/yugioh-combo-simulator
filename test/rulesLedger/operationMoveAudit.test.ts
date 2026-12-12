@@ -185,14 +185,15 @@ function withNegatedActivation() {
 }
 
 it('marks negation only on a pending link and on the matching face-up occurrence [V83.negatedCardActivation.applyLinkNegation.wrapper.S56bf0215a9c9620e] [V83.negatedCardActivation.applyLinkNegation.failOperation.1] [V83.applyOperations.applyInstanceNegation.wrapper.S70e5dc2c9ec0ac9d] [V83.applyOperations.applyInstanceNegation.failOperation.1] [V83.applyOperations.applyInstanceNegation.failOperation.2]', () => {
-  const { board, negated, negate, occurrence } = withNegatedActivation();
+  const { board, negated, negate, occurrence, source } = withNegatedActivation();
   expect(negated.chain?.links[0]).toMatchObject({ status: 'activationNegated',
     cleanupSource: occurrence, disposalNode: operationFrame.nodeId });
   expect(preview(negated, [negate])).toMatchObject({ ok: false, status: 'ルール上不可能',
     diagnostic: { code: 'pending-link-missing', path: ['operations', 0, 'linkId'] } });
   const instance = { kind: 'negateInstance', duration: 'endOfTurn', occurrence } as const;
   expect(valueOf(preview(board, [instance])).negatedEffects).toEqual([
-    { duration: 'endOfTurn', occurrence, turn: board.turn },
+    { duration: 'endOfTurn', occurrence, turn: board.turn, source: at(source),
+      startsAt: operationFrame.nodeId },
   ]);
   expect(preview(board, [{ ...instance, occurrence: { ...occurrence, occurrenceId: 'occurrence:missing' } }]))
     .toMatchObject({ ok: false, status: 'ルール上不可能', diagnostic: { code: 'negation-source-missing' } });

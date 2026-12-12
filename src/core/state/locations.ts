@@ -1,6 +1,6 @@
 import type { InstanceId, NodeId, OccurrenceId } from '../identifiers';
 import type { FieldOccurrence, FieldPlacement, FieldSlot, LocatedCard, Location } from './cards';
-import type { GameState } from './gameState';
+import { stateChecks, type GameState } from './gameState';
 import { isEvaluatorAtLeast } from '../history/history';
 
 /** 各プレイヤーのメインモンスターゾーンの数。 */
@@ -86,11 +86,23 @@ export function findFieldOccurrence(
       reference, { instanceId, occurrenceId: location.occurrenceId }, evaluator));
 }
 
+/** 場を離れた後も、無効を適用した手順を同じ登場から参照する。 */
+export function recordNegationCheck(state: GameState, occurrenceId: OccurrenceId,
+  startsAt?: NodeId) {
+  state[stateChecks]?.set(occurrenceId, { kind: 'negation', occurrenceId,
+    ...(startsAt && { startsAt }) });
+}
+
 /** 個体 ID が変わっても、同じ登場に記録した無効を引き継ぐ。 */
 export function hasOccurrenceNegation(state: GameState,
   { instanceId, location }: Pick<LocatedCard, 'instanceId' | 'location'>, evaluator: string) {
-  return isField(location) && state.negatedEffects.some(({ occurrence }) => matchesOccurrence(
-    occurrence, { instanceId, occurrenceId: location.occurrenceId }, evaluator));
+  if (!isField(location)) return false;
+  const { occurrenceId } = location;
+  const match = state.negatedEffects.find(({ occurrence }) => matchesOccurrence(
+    occurrence, { instanceId, occurrenceId }, evaluator));
+  if (!match) return false;
+  recordNegationCheck(state, occurrenceId, match.startsAt);
+  return true;
 }
 
 /** 場の所在を保持する参照が同じ登場を指すかを確かめる。 */

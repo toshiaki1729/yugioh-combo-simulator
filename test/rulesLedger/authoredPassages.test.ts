@@ -50,7 +50,7 @@ it('indexes each independently transcribed passage and each historical revision'
   const ownersByRow = new Map<string, Set<string>>();
   // 解消後も T87 当時の本文目録で担当を参照します。
   const auditedFindings = ledger.findings.filter(finding =>
-    finding.status === 'open' || (['T91', 'T101', 'T102'].includes(finding.owner) && finding.status === 'closed'));
+    finding.status === 'open' || (['T91', 'T101', 'T102', 'T103'].includes(finding.owner) && finding.status === 'closed'));
   for (const finding of auditedFindings) {
     for (const id of finding.rowIds) {
       const owners = ownersByRow.get(id) ?? new Set();

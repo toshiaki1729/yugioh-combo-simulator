@@ -167,6 +167,85 @@
           "effectKey": "return-and-revive",
           "printedLabel": "②",
           "domain": "monster",
+          "revision": "4",
+          "timing": {"phases": ["main1", "main2"], "opportunity": "open"},
+          "conditions": [
+            {
+              "kind": "present",
+              "selector": {"side": "actor", "zones": ["graveyard"], "relation": "effectSource"},
+              "minimum": 1
+            }
+          ],
+          "clauses": [
+            {
+              "key": "return-monster",
+              "simultaneousGroup": "return-monster",
+              "phase": "resolution",
+              "isMandatory": true,
+              "choices": [],
+              "capability": "supported",
+              "evidenceId": "card-21419",
+              "action": {
+                "kind": "move",
+                "selector": {
+                  "side": "actor",
+                  "zones": ["hand", "monster", "extraMonster"],
+                  "attributes": {
+                    "kinds": ["monster"]
+                  },
+                  "faceUpWhenPublic": true
+                },
+                "to": "deck",
+                "reason": "return",
+                "cause": "effect",
+                "returnsToExtraDeck": true
+              }
+            },
+            {
+              "key": "revive",
+              "simultaneousGroup": "return-monster",
+              "phase": "resolution",
+              "isMandatory": true,
+              "choices": [],
+              "capability": "supported",
+              "evidenceId": "card-21419",
+              "action": {
+                "kind": "summon",
+                "method": "special",
+                "banishOnDeparture": true,
+                "selector": {"side": "actor", "zones": ["graveyard"], "relation": "effectSource"}
+              },
+              "requiresApplied": "return-monster"
+            }
+          ],
+          "usage": [
+            {
+              "key": "return-and-revive",
+              "scope": "cardName",
+              "period": "turn",
+              "limit": 1,
+              "reserveAt": "activation",
+              "consumeOn": "use"
+            }
+          ],
+          "evidenceIds": ["card-21419", "supplement-21419", "md-application-21419"],
+          "activationContract": {
+            "obligation": "optional",
+            "requirement": {
+              "kind": "processGroup",
+              "order": "ordered",
+              "clauseKeys": ["return-monster", "revive"]
+            },
+            "evidenceIds": ["card-21419", "supplement-21419"]
+          }
+        }
+      ],
+      "previousEffects": [
+        {
+          "konamiId": 21419,
+          "effectKey": "return-and-revive",
+          "printedLabel": "②",
+          "domain": "monster",
           "revision": "3",
           "timing": {"phases": ["main1", "main2"], "opportunity": "open"},
           "conditions": [
@@ -247,9 +326,7 @@
             },
             "evidenceIds": ["card-21419", "supplement-21419"]
           }
-        }
-      ],
-      "previousEffects": [
+        },
         {
           "konamiId": 21419,
           "effectKey": "return-and-revive",

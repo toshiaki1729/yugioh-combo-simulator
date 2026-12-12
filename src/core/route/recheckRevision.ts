@@ -130,7 +130,9 @@ export function recheckRevision(archive: ReadArchive, branch: Branch, prefix: Ga
     }
     steps.set(node.id, { ...identity, status: 'replayed', state: result.value,
       judgment: result.judgment });
-    checked.set(node.id, revisionRecord(result.executable, result.judgment, true));
+    const record = revisionRecord(result.executable, result.judgment, true);
+    if (result.checkedStates) record.historical.judgment.checkedStates = result.checkedStates;
+    checked.set(node.id, record);
   }
   return { steps, checked, failures };
 }

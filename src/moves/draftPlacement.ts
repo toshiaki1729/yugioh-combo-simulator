@@ -1,5 +1,5 @@
 import { checkEffectSummonForm, checkMainDeckBinding, checkMoveRules, permitsMonsterForm,
-  readCardProperties, sharesSlot, SPELL_TRAP_ZONE_COUNT,
+  getDepartureBanishment, readCardProperties, sharesSlot, SPELL_TRAP_ZONE_COUNT,
   type FieldPlacement,
   type FieldSlot, type MoveCause, type MoveReason,
   type GameState, type InstanceId, type Location, type Player } from '../core';
@@ -131,6 +131,8 @@ export function* pickDestination(frame: PlacementFrame, card: Card, zone: Locati
   player: Player | null, face?: Face, keepsSlot = false,
   move?: { reason: MoveReason; cause: MoveCause; replacesFieldSpell?: boolean }): Walk<Location> {
   frame.legend = { ...frame.legend, operand: cardCandidate(frame, card).card, destination: zone };
+  const replacement = getDepartureBanishment(frame.state, card, zone);
+  if (replacement && move?.reason !== 'banish') return replacement;
   if (zone === 'material') return { zone, host: yield* pickHost(frame) };
   if (zone === 'banished') return { zone, player, face: yield* pickFace(frame, face) };
   if (!player) return yield* stopDraft(draftProblem(frame, 'draft-no-candidate'));

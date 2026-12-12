@@ -128,7 +128,9 @@ export type RestrictionDefinition = {
 } & (
   /** special は融合・儀式などを含む特殊召喚全体を指す。 */
   | { action: 'summon'; methods?: readonly SummonMethod[] }
-  | { action: 'activate' | 'move' }
+  | { action: 'activate' }
+  /** 手札への移動に限る場合、制約がかかるのは手札に加える側。 */
+  | { action: 'move'; to?: 'hand' }
 );
 
 /** 共通処理が受け取る選択や移動先。複数の処理は節を並べて表す。 */
@@ -137,7 +139,7 @@ export type ClauseAction =
       destinationSide?: 'actor' | 'other'; destinationFace?: 'up' | 'down';
       grantsSetTurnActivation?: boolean; returnsToExtraDeck?: boolean }
   | ({ kind: 'summon'; selector: Selector; destinationSide?: 'actor' | 'other';
-      destinationFace?: 'up' | 'down';
+      destinationFace?: 'up' | 'down'; banishOnDeparture?: boolean;
       materials?: { choiceKey: string; to: Location['zone']; face?: 'up' | 'down';
         requiresSource?: boolean; releaseAsFusionMaterial?: boolean } }
       & SummonSpecification<'effect'>)

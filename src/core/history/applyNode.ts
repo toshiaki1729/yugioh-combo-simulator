@@ -1,9 +1,9 @@
 import type { ResponseSearch } from './responseSearch';
 import type { Catalog } from '../catalog/definitions';
-import type { Diagnostic, Judgment } from '../judgment/judgment';
+import type { CheckedState, Diagnostic, Judgment } from '../judgment/judgment';
 import { failOperation, type OperationFailure }
   from '../operations/operationMessages';
-import type { GameState } from '../state/gameState';
+import { stateChecks, type GameState } from '../state/gameState';
 import { observeRecordedReferences } from '../state/recordedReferenceUses';
 import { checkRecordedReferences } from '../state/recordedSelection';
 import type { CardNameResolver } from './activationConditions';
@@ -32,6 +32,7 @@ type AppliedNode = {
   resolution?: LinkResolution;
   negation?: Diagnostic;
   judgment?: Judgment;
+  checkedStates?: Judgment['checkedStates'];
 };
 
 /** 失敗した手順でも、当時の判定と分けて現在の診断を表示できる。 */
@@ -156,21 +157,26 @@ export function evaluateNode(state: GameState, node: ExecutableNode, catalog: Ca
   if (intent !== 'replay') {
     node = { ...node, versions: { ...node.versions, evaluator: CURRENT_EVALUATOR_VERSION } };
   }
-  const result = reduceNode(state, node, catalog, intent, shared, getName, observe, search);
+  const checks = new Map<string, CheckedState>();
+  const result = reduceNode({ ...state, [stateChecks]: checks }, node, catalog, intent, shared,
+    getName, observe, search);
+  const provenance = checks.size && isEvaluatorAtLeast(node.versions.evaluator, '7')
+    ? { checkedStates: [...checks.values()] } : {};
   if (result.ok) {
-    if (!result.judgment) return result;
+    delete result.value[stateChecks];
+    if (!result.judgment) return { ...result, ...provenance };
     const finding = nameDiagnosticCard(result.judgment.finding, result.value, catalog, getName);
-    return { ...result, judgment: { ...result.judgment, finding } };
+    return { ...result, judgment: { ...result.judgment, ...provenance, finding } };
   }
   const { status } = result;
   const diagnostic = nameDiagnosticCard(result.diagnostic, state, catalog, getName);
   if (result.judgment) return { ...result, diagnostic,
-    judgment: { ...result.judgment, finding: diagnostic } };
+    judgment: { ...result.judgment, ...provenance, finding: diagnostic } };
   let scope: Judgment['scope'] = diagnostic.clauseKey || diagnostic.code === 'definition-missing'
     ? 'clause' : 'invariant';
   if (['activation-condition-unmet', 'activation-source-face-down', 'hand-activation-placement',
     'trap-hand-method-excluded', 'trap-hand-method-unknown']
     .includes(diagnostic.code)) scope = 'condition';
-  return { ...result, diagnostic, judgment: { origin: 'recomputed', status, scope,
+  return { ...result, diagnostic, judgment: { ...provenance, origin: 'recomputed', status, scope,
     finding: diagnostic, evidenceIds: [] } };
 }

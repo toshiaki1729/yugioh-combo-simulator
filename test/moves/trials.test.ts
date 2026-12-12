@@ -15,6 +15,7 @@ import { select } from './draftScene';
 import { instance } from './routeChoices';
 import { checkMediusResponses, checkRevivedFusion, checkVidriumResponses } from './trialControls';
 import { checkMediusTriggers, checkVidriumTriggers } from './trialTriggers';
+import { checkNoAddControl, checkOptionalAddition } from './trialNoAdd';
 import { commitDraft, playBook } from './windowForkScene';
 
 it('T126 gives each step a window and each contract row an owner, source, evidence and reachable prerequisites', () => {
@@ -176,7 +177,7 @@ it('T1 reproduces the baseline and continues the three Medius forks (S02, S06, S
   }
 }, 15000);
 
-it('T2 records both searches, the skipped add and manual responses', () => {
+it('T2-S06/S13/S20/S28, S23–24/S31–32, W23–24/W31–32 and Q03 preserve the first search and refuse the second before costs', () => {
   const { first, second, skipped, ash } = runTerminus();
   checkPath(skipped, 'T2-S35');
   checkPath(ash, 'T2-S18');
@@ -196,14 +197,14 @@ it('T2 records both searches, the skipped add and manual responses', () => {
   }
   const zones = ['fieldSpell', 'graveyard', 'monster', 'hand'];
   checkFork(first.baseline, ash, zones, [medius, graflare, litera], [academy, maecenas, fineMelt], ['墓地のメセナ②', 'なし']);
-  for (const { baseline, droll, added, drawn } of [first, second]) {
+  for (const { baseline, droll, searched, drawn } of [first, second]) {
     const isFirst = baseline === first.baseline;
     checkPath(baseline, isFirst ? 'T2-S08' : 'T2-S15');
     checkPath(droll, isFirst ? 'T2-S26' : 'T2-S34');
-    checkPath(added, isFirst ? 'T2-S24' : 'T2-S32');
+    checkNoAddControl(searched, isFirst ? medius : vidrium);
     checkPath(drawn, isFirst ? 'T2-S47' : 'T2-S48');
     expect(findCard(droll, maecenas).location.zone).toBe('hand');
-    expect(findCard(added, maecenas).location.zone).toBe('graveyard');
+    expect(findCard(baseline, maecenas).location.zone).toBe('graveyard');
     expect(findCard(droll, isFirst ? medius : vidrium).location.zone).toBe('hand');
     const original = checkFork(baseline, droll, zones, [graflare, litera], [maecenas], ['墓地のメセナ②', 'なし（メセナを温存）']);
     const advanced = isFirst
@@ -215,6 +216,8 @@ it('T2 records both searches, the skipped add and manual responses', () => {
   expect(second.baseline.ref.id).toBe(BASELINE_BRANCH_ID);
   expect(valueOf(compareBookBranch(second.droll.book, second.droll.ref.id)).before?.ref.id).toBe(BASELINE_BRANCH_ID);
 });
+
+it('T2 no-add permits a send with an optional search but blocks only the addition', checkOptionalAddition);
 
 it('T2 distinguishes author-first, prohibited-response and expired Droll controls', () => {
   for (const cid of [ordinary, prohibiting] as const) {

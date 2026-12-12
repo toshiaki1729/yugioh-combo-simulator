@@ -5,7 +5,8 @@ import { confirmHandSource, confirmHiddenSelection, describeUnnamedSelection,
   checkActivationConditions, checkSelector, findEffectDefinition, getDeclaredChoiceName,
   isCardActivation,
   findPendingDisposal, getActivationSource, getRespondedLink, type ChainLink,
-  type EffectDefinition, type EffectReference, type GameState, type LocatedCard, type Player,
+  type EffectClause, type EffectDefinition, type EffectReference,
+  type GameState, type LocatedCard, type Player,
   type Selector } from '../core';
 import { describeRouteDiagnostic, getBoardCardName } from './board';
 import { locate, cardCandidate } from './draftQuestions';
@@ -189,4 +190,14 @@ export function listSelectorCandidates(frame: SelectorFrame, selector: Selector,
 /** 現在のプレビューから個体を取り直し、過去の所在を流用しない。 */
 export function findDraftCard(state: GameState, card: LocatedCard['instanceId']) {
   return state.cards.find(entry => entry.instanceId === card);
+}
+
+/** 選択中の節と操作の範囲を表示する。 */
+export function makeLegend(frame: EffectFrame, entry: EffectClause) {
+  const action = entry.capability === 'supported' ? entry.action : undefined;
+  return { action: action?.kind ?? 'manual' as const, effect: pinEffect(frame.effect),
+    clauseKey: entry.key, source: frame.source, sourceText: entry.sourceText,
+    ...(action && 'selector' in action && { zones: action.selector.zones }),
+    ...(action && 'count' in action && { quantity: action.count }),
+    ...(action && 'to' in action && { destination: action.to }) };
 }

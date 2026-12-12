@@ -80,33 +80,9 @@ function continueOgre(editor: BookEditor) {
   expect(findCard(editor, maiden).location).toMatchObject({ zone: 'extra', face: 'down' });
   expect(findCard(editor, medius).location.zone).toBe('monster');
   const revived = editor;
-  // T131 が蘇生後の除外を記録するまで、通しの経路だけ従来の手動処理を残す。
-  // T1-S47・S48 の現行定義は revived から除外を設定した準備盤面で確かめる。
-  const previous = getEffect(beast, 'fusion-summon', '4');
-  const { catalog } = editor.session;
-  const cards = catalog.cards.map(row => row.konamiId !== beast ? row : {
-    ...row, effects: row.effects.map(effect => effect.effectKey === previous.effectKey ? previous : effect),
-  });
-  editor = activate({ ...editor, session: { ...editor.session, catalog: { ...catalog, cards } } },
-    beast, 'fusion-summon');
-  editor = { ...editor, session: { ...editor.session, catalog } };
-  const destinations = ['graveyard', 'banished'];
-  const fusion = inspectAction(editor.session, resolution, question => {
-    switch (question.kind) {
-      case 'option': return select('other-materials');
-      case 'manualClause': return select(question.clauseKey === 'verify-materials'
-        || question.candidates.some(c => c.id === 'remove') ? 'finish' : 'summon');
-      case 'manualNotes': return { kind: 'notes', notes: { playerChoice: '21423 + 21419', evidenceNote: '21419 ②' } };
-      case 'summonMethod': return select('fusion');
-      case 'operand': return select(card(diactorus));
-      case 'materials': return select(card(beast), card(medius));
-      case 'slot': return select('monster/self/0');
-      case 'position': return select('attack');
-      case 'destination': return select(destinations.shift()!);
-      case 'face': return select('up');
-    }
-  });
-  editor = commitDraft(editor, fusion.draft);
+  editor = activate(editor, beast, 'fusion-summon');
+  editor = playBook(editor, resolution, { options: { recipe: 'artmage-pair' }, slot: 0,
+    cards: { 'cards/artmage-pair': [card(beast), card(medius)], 'operand/artmage-pair': card(diactorus) } });
   expect(findCard(editor, beast).location.zone).toBe('graveyard');
   expect(findCard(editor, medius).location).toMatchObject({ zone: 'banished', face: 'up' });
   const defined = activate(editor, beast, 'search-spell-trap', 'respond');

@@ -17,7 +17,7 @@ const fromDeck = { ...deck, konamiIds: [nervedo] };
 const target = { ...deck, konamiIds: [medius, vidrium] };
 
 // T128・T133 の実カード定義が入るまで、実際に解決した操作と誘発の時点だけを再現する。
-const search = definition([
+export const search = definition([
   placement,
   clause('send', { kind: 'move', selector: fromDeck, to: 'graveyard', reason: 'send', cause: 'effect' },
     { phase: 'resolution', choices: [selectorChoice('sent', fromDeck)] }),
@@ -30,7 +30,7 @@ const search = definition([
     { phase: 'resolution', requiresApplied: 'send' }),
 ], { ...spell, konamiId: terminus, effectKey: 'send-and-search' });
 
-const responder = definition([
+export const responder = definition([
   clause('send-self', { kind: 'move', selector: fromHand, to: 'graveyard', reason: 'send', cause: 'cost' }),
 ], { konamiId: droll, effectKey: 'after-add', timing: { opportunity: 'response', phases: ['main1'] },
   conditions: [{ kind: 'addedFromDeckToHand', side: 'other' }] });

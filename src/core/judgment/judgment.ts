@@ -1,4 +1,4 @@
-import type { InstanceId, NodeId, Player } from '../identifiers';
+import type { InstanceId, NodeId, OccurrenceId, Player } from '../identifiers';
 
 /** 訂正理由の手と回数を、現在の手順から求めるための位置。 */
 export interface DrawCorrectionReference {
@@ -24,6 +24,12 @@ export interface Diagnostic {
   clauseKey?: string;
 }
 
+/** 制約は生成した手順と ID、個体への適用は同じ登場を参照する。 */
+export type CheckedState =
+  | { kind: 'restriction'; id: string; startsAt: NodeId }
+  | { kind: 'negation'; occurrenceId: OccurrenceId; startsAt?: NodeId }
+  | { kind: 'banishOnDeparture'; occurrenceId: OccurrenceId };
+
 /** 検査した範囲と根拠を、当時の結果と再判定の双方に残す。 */
 export interface Judgment {
   status: JudgmentStatus;
@@ -31,4 +37,5 @@ export interface Judgment {
   scope: 'move' | 'clause' | 'condition' | 'invariant';
   finding: Diagnostic;
   evidenceIds: readonly string[];
+  checkedStates?: readonly CheckedState[];
 }

@@ -8,6 +8,7 @@ import { applyInstanceNegation, applyLinkNegation, checkDisposalOperation }
 import { CURRENT_EVALUATOR_VERSION, type ClauseOutcome, type LifecyclePoint }
   from '../history/history';
 import { checkDeclarationSpelling } from '../history/declarationRules';
+import { getActivationSource } from '../history/responseBinding';
 import { expireRestriction, startRestriction } from './restrictions';
 import type { ChainLink } from '../history/chain';
 import type { Diagnostic, Judgment } from '../judgment/judgment';
@@ -33,7 +34,6 @@ import { observeOrdinarySet } from './setKnowledge';
 
 type OperationFrame = Omit<OperationContext, 'catalog'> & {
   vacating?: InstanceId; grantsSetTurnActivation?: boolean; confirmedViewer?: Player };
-
 type Operation<K extends RecordedOperation['kind']> = Extract<RecordedOperation, { kind: K }>;
 
 /** 下書き・発動時の確認・確定で、同じ節から操作の許可を取り出す。 */
@@ -137,7 +137,8 @@ function reduceOperation(state: GameState, operation: RecordedOperation, catalog
       context?.nodeId, evaluator);
     case 'negateActivation': return applyLinkNegation(state, operation.linkId, 'activationNegated',
       context?.nodeId, evaluator);
-    case 'negateInstance': return applyInstanceNegation(state, operation, evaluator);
+    case 'negateInstance': return applyInstanceNegation(state, operation, evaluator,
+      getActivationSource(state, link), context?.nodeId);
     case 'declareName': return applyDeclaration(state, operation, evaluator, actor, context?.phase);
     case 'applyRestriction':
       if (!actor || !context?.phase) return failOperation('operation-unsupported', operation.kind);

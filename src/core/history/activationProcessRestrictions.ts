@@ -1,8 +1,10 @@
 import type { Selector } from '../catalog/definitions';
 import { intersectSelectors } from '../judgment/intersectSelectors';
 import { bindDeclaredName, checkSelector } from '../judgment/checkSelector';
-import { checkRestrictions, checkRestrictionsForCopy, getActiveRestrictions, matchesSummonMethod }
+import { checkRestrictions, checkRestrictionsForCopy, getActiveRestrictions,
+  matchesMoveRestriction, matchesSummonMethod, recordRestrictionChecks }
   from '../operations/restrictions';
+import { getActionSide, getHandRecipient } from '../operations/handAddition';
 import { matchRestrictionSource } from '../operations/restrictionSource';
 import { isField } from '../state/locations';
 import type { InstanceId } from '../identifiers';
@@ -20,10 +22,15 @@ const disproved = { kind: 'disproved' } as const;
 /** 処理の種類と召喚方法に該当する制約を読む。 */
 export function getProcessRestrictions({ state, link, evaluator }: ProcessContext,
   action: CardProcess['action']) {
-  return getActiveRestrictions(state, evaluator).filter(rule => rule.player === link.actor
-    && (rule.definition.action === action.kind
-      || (rule.definition.action === 'move'
-        && ['summon', 'attach', 'detach'].includes(action.kind))));
+  const recipient = getHandRecipient(link.actor, action);
+  const rules = getActiveRestrictions(state, evaluator).filter(rule => {
+    if (rule.definition.action !== 'move') {
+      return rule.player === link.actor && rule.definition.action === action.kind;
+    }
+    return ['move', 'summon', 'attach', 'detach'].includes(action.kind)
+      && matchesMoveRestriction(rule, link.actor, recipient);
+  });
+  return recordRestrictionChecks(state, rules);
 }
 
 /** 候補として照合中の属性と元個体を、そのまま制約の判定に渡す。 */
@@ -94,14 +101,17 @@ export function checkProcessProhibition(context: ProcessContext, process: CardPr
   const scope = scopeOf(context, process);
   if (!scope) return satisfied;
   const { action } = process;
-  const rules = getProcessRestrictions(context, action).flatMap(({ definition, source }) => {
+  const active = getProcessRestrictions(context, action);
+  const rules = active.flatMap(({ definition, source, player }) => {
     if (definition.action === 'summon' && action.kind === 'summon' && definition.methods
       && !matchesSummonMethod(definition.methods, action.method, action.treatedAs)) return [];
     const { relation, forOwnFaceDownMaterial, ...forbidden } = definition.forbidden;
+    forbidden.side = getActionSide(forbidden.side, player, context.link.actor);
     const applies = compareScopeRelation(context, process, relation, source);
     if (applies.kind === 'disproved') return [];
     const exceptions = (definition.exceptAny ?? []).map(exception => {
       const { relation, forOwnFaceDownMaterial, ...selector } = exception;
+      selector.side = getActionSide(selector.side, player, context.link.actor);
       return { selector, applies: compareScopeRelation(context, process, relation, source) };
     });
     return [{ forbidden, applies, exceptions }];
@@ -114,7 +124,7 @@ export function checkProcessProhibition(context: ProcessContext, process: CardPr
   }
   // 発生元そのものは一枚だけなので、通常の範囲とは別に実際の所在・例外を照合する。
   const special: Verdict[] = [ordinary];
-  for (const rule of getProcessRestrictions(context, action)) {
+  for (const rule of active) {
     if (!rule.definition.exceptAny?.some(row => row.relation === 'effectSource')) continue;
     const ref = resolveRecordedReference(context.state, rule.source.instanceId);
     for (const index of ref.slots) {
@@ -124,11 +134,12 @@ export function checkProcessProhibition(context: ProcessContext, process: CardPr
         context.evaluator);
       if (match && match.status !== '情報不足') continue;
       const { state, catalog, link, evaluator } = context;
-      const actions = [...new Set(getProcessRestrictions(context, action).map(r =>
-        r.definition.action))];
+      const recipient = getHandRecipient(link.actor, action);
+      const actions = [...new Set(active.map(rule => rule.definition.action))];
       const checks = actions.map(kind => checkRestrictions(state, catalog, link.actor, card, kind,
         evaluator, action.kind === 'summon' ? action.method : undefined,
-        action.kind === 'summon' ? action.treatedAs : undefined));
+        action.kind === 'summon' ? action.treatedAs : undefined,
+        recipient && { zone: 'hand', player: recipient }));
       const blocked = checks.find(issue => issue && issue.status !== '情報不足')
         ?? checks.find(Boolean);
       if (blocked && blocked.status !== '情報不足') continue;

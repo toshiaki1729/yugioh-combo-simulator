@@ -31,23 +31,34 @@ function search(active: BookEditor, target?: number) {
   return result;
 }
 
-function continueSearch(editor: BookEditor, hasDroll: boolean) {
+export function placeAcademy(editor: BookEditor) {
+  const source = instance(editor.session, academy);
+  return playBook(playBook(editor, { kind: 'activation', source },
+    { effect: 'activate-field-spell', cards: { 'check-face-up-activation': source } }), resolution);
+}
+
+export function searchAcademy(editor: BookEditor) {
   const card = (cid: number) => instance(editor.session, cid);
-  const field = playBook(playBook(editor, { kind: 'activation', source: card(academy) },
-    { effect: 'activate-field-spell', cards: { 'check-face-up-activation': card(academy) } }), resolution);
-  const declared = playBook(field, { kind: 'activation', source: card(academy) },
+  const declared = playBook(editor, { kind: 'activation', source: card(academy) },
     { effect: 'declare-and-search', name: graflare, cards: { discard: card(maecenas) } });
   const added = playBook(declared, resolution, {
     cards: { 'check-academy-source': card(academy), search: card(graflare) } });
   expect(findCard(added, graflare).location.zone).toBe('hand');
-  // ドロールの記述だけでは禁止されないので、検索した試行とは別に、検索しない枝を残す。
-  const active = activate(hasDroll ? field : added, fineMelt, 'summon-and-draw');
+  expect(added.session.state.restrictions).toMatchObject([{ player: 'self',
+    source: { instanceId: card(academy) }, startsAt: added.session.nodes.at(-2)!.executable.id,
+    definition: { action: 'summon', methods: ['special'], duration: 'endOfTurn' } }]);
+  return added;
+}
+
+function continueSearch(editor: BookEditor, hasDroll: boolean) {
+  const field = placeAcademy(editor);
+  const active = activate(hasDroll ? field : searchAcademy(field), fineMelt, 'summon-and-draw');
   function summon(shouldDraw: boolean) {
     const action = inspectAction(active.session, resolution, question => {
       if (question.kind === 'slot') return select('monster/self/0');
       if (question.kind === 'position') return select('attack');
       if (question.kind === 'drawMode') return select('specified');
-      if (question.kind === 'drawCard') return select(card(litera));
+      if (question.kind === 'drawCard') return select(instance(active.session, litera));
       if (question.kind === 'clauseStatus' && question.clauseKey === 'draw' && !shouldDraw) return select('skip');
     });
     return commitDraft(active, action.draft);
@@ -57,7 +68,7 @@ function continueSearch(editor: BookEditor, hasDroll: boolean) {
   const landed = land(hasDroll ? summon(false) : drawn, hasDroll ? 'なし（メセナを温存）' : '墓地のメセナ②');
   expect(findCard(landed, fineMelt).location.zone).toBe('monster');
   expect(findCard(landed, litera).location.zone).toBe(hasDroll ? 'deck' : 'hand');
-  return { landed, added, drawn };
+  return { landed, drawn };
 }
 
 export function runPriorityControl(cid: typeof ordinary | typeof prohibiting) {
@@ -80,8 +91,8 @@ export function runTerminus() {
     const baseline = continueSearch(searched, false).landed;
     const answered = forkUnmarked(baseline, 1, droll, '9279');
     expect(findCard(answered, target).location.zone).toBe('hand');
-    const { landed, added, drawn } = continueSearch(answered, true);
-    return { baseline, droll: landed, added, drawn };
+    const { landed, drawn } = continueSearch(answered, true);
+    return { baseline, droll: landed, searched, drawn };
   }
   const first = line(medius);
   const negated = forkUnmarked(first.baseline, 0, ash, '12950');

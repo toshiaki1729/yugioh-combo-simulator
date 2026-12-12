@@ -1,5 +1,5 @@
 import { bindMaterialSelector, canRecordFailure, checkDeclarationSpelling, classifyLinkResolution,
-  CURRENT_EVALUATOR_VERSION, describeNegation, getDeckRemoval,
+  isAdditionProhibited, CURRENT_EVALUATOR_VERSION, describeNegation, getDeckRemoval,
   getDeclaredChoiceName, getRespondedLink, getTargetMinimum, matchesPresence,
   readClausePrerequisite, type ChainState, type ChoiceDefinition, type ClauseOutcome,
   type EffectClause, type InstanceId, type RecordedChoice, type Selector } from '../core';
@@ -8,7 +8,7 @@ import { describeDraftOptions, getPlacementOption } from './draftOptions';
 import { confirmDirectSelection, pickDeckCards } from './draftSearch';
 import { draftProblem, pick, pickCardName, recordCardChoice, stopDraft } from './draftQuestions';
 import type { Walk } from './draftTypes';
-import { listSelectorCandidates, pinEffect, type EffectFrame } from './effectCandidates';
+import { listSelectorCandidates, makeLegend, type EffectFrame } from './effectCandidates';
 import { moveMessages } from './moveMessages';
 import { walkManualList } from './manualDraft';
 import { appendFieldEntries } from './fieldEntryDraft';
@@ -75,15 +75,6 @@ function* readChoice(frame: EffectFrame, choice: ChoiceDefinition,
   const selected = yield* pick(frame, kind, candidates, minimum, maximum);
   const confirmed = yield* confirmDirectSelection(frame, selected.map(row => row.card));
   return recordCardChoice(frame, choice, confirmed.cards, undefined, confirmed.selected);
-}
-
-function makeLegend(frame: EffectFrame, entry: EffectClause) {
-  const action = entry.capability === 'supported' ? entry.action : undefined;
-  return { action: action?.kind ?? 'manual' as const, effect: pinEffect(frame.effect),
-    clauseKey: entry.key, source: frame.source, sourceText: entry.sourceText,
-    ...(action && 'selector' in action && { zones: action.selector.zones }),
-    ...(action && 'count' in action && { quantity: action.count }),
-    ...(action && 'to' in action && { destination: action.to }) };
 }
 
 function matchesDraftPresence(frame: EffectFrame, entry: EffectClause, outcome: ClauseOutcome) {
@@ -195,6 +186,11 @@ function* walkClause(frame: EffectFrame, entry: EffectClause, applied: Set<strin
     if (selected.optionKey !== gate.optionKey) return skip;
   }
   const action = entry.capability === 'supported' ? entry.action : undefined;
+  if (frame.phase === 'resolution' && action
+    && isAdditionProhibited(frame.state, frame.actor, action)) {
+    return { ...initial, status: entry.isMandatory ? 'failed' : 'skipped',
+      code: 'addition-prohibited', reason: reasons['addition-prohibited'] };
+  }
   const revealCards = action?.kind === 'reveal' ? followup : undefined;
   const status = yield* chooseStatus(frame, entry, initial, revealCards);
   if (status === 'skip') {

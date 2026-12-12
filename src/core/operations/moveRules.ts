@@ -4,6 +4,7 @@ import type { CardInstance, LocatedCard, Location } from '../state/cards';
 import { extraDeckTypes, readCardProperties } from '../state/cardProperties';
 import { isField } from '../state/locations';
 import { findPendingDisposal } from './negatedCardActivation';
+import { getDepartureBanishment } from './attachedMaterials';
 import { findEffectDefinition } from './effectPlacement';
 import { failOperation } from './operationMessages';
 import { getLocatedOperands, type RecordedOperation } from './operations';
@@ -147,6 +148,17 @@ function checkDiscardReplacement(card: LocatedCard, to: Location, reason: MoveRe
   }
 }
 
+function checkReturnDestination(card: LocatedCard, to: Location,
+  traits: ReturnType<typeof readCardProperties>) {
+  // 手札とメインデッキにある個体は、元々エクストラデッキのモンスターではない。
+  const isMainOrigin = card.location.zone === 'hand' || card.location.zone === 'deck';
+  const isExtra = isMainOrigin ? false : traits.hasType(...extraDeckTypes);
+  if (isExtra === undefined) return failOperation('extra-deck-type-unknown', card.instanceId);
+  if (isExtra !== (to.zone === 'extra') || (to.zone === 'extra' && to.face !== 'down')) {
+    return failOperation('return-destination-invalid', card.instanceId);
+  }
+}
+
 /** 移動の理由と具体的な移動先を照合し、行き先を変える共通ルールも確認する。 */
 export function checkMoveRules(
   card: LocatedCard & Pick<CardInstance, 'identity'>, to: Location, reason: MoveReason,
@@ -156,6 +168,12 @@ export function checkMoveRules(
 ) {
   const from = card.location;
   if (replacedBy) return checkDiscardReplacement(card, to, reason, catalog, replacedBy);
+  if (reason !== 'banish' && getDepartureBanishment(state, card, to.zone)) {
+    const canPay = cause !== 'cost' || reason === 'release' || reason === 'material';
+    if (!canPay) return failOperation('restriction-violated', card.instanceId);
+    if (reason !== 'discard' && to.zone === 'banished' && to.face === 'up') return;
+    return failOperation('move-action-invalid', card.instanceId);
+  }
   if (!permitsMove(reason, from, to, cause)) {
     return failOperation('move-action-invalid', card.instanceId);
   }
@@ -171,14 +189,7 @@ export function checkMoveRules(
     return;
   }
   if (to.zone === 'hand' || to.zone === 'deck' || (to.zone === 'extra' && reason === 'return')) {
-    // 手札とメインデッキにある個体は、元々エクストラデッキのモンスターではない。
-    const isMainOrigin = from.zone === 'hand' || from.zone === 'deck';
-    const isExtra = isMainOrigin ? false : traits.hasType(...extraDeckTypes);
-    if (isExtra === undefined) return failOperation('extra-deck-type-unknown', card.instanceId);
-    if (isExtra !== (to.zone === 'extra') || (to.zone === 'extra' && to.face !== 'down')) {
-      return failOperation('return-destination-invalid', card.instanceId);
-    }
-    return;
+    return checkReturnDestination(card, to, traits);
   }
   if (to.zone !== 'extra' && !(to.zone === 'graveyard' && isField(from))) return;
   if (to.zone === 'extra' && reason === 'material' && to.face === 'down') {

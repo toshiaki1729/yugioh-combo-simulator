@@ -1,6 +1,7 @@
 import type { LinkId, NodeId } from '../identifiers';
 import type { ClauseOutcome } from '../history/history';
-import { CURRENT_EVALUATOR_VERSION, usesResponseRules } from '../history/history';
+import { CURRENT_EVALUATOR_VERSION, isEvaluatorAtLeast, usesResponseRules }
+  from '../history/history';
 import type { LocatedCard } from '../state/cards';
 import type { GameState } from '../state/gameState';
 import { isField, matchesOccurrence, sharesSlot } from '../state/locations';
@@ -32,7 +33,8 @@ export function applyLinkNegation(state: GameState, linkId: LinkId,
 
 /** 表側で場にいると確かめられた登場にだけ、個体への無効を記録する。 */
 export function applyInstanceNegation(state: GameState,
-  operation: Extract<RecordedOperation, { kind: 'negateInstance' }>, evaluator: string) {
+  operation: Extract<RecordedOperation, { kind: 'negateInstance' }>, evaluator: string,
+  source?: LocatedCard, startsAt?: NodeId) {
   const { kind, ...negation } = operation;
   const { occurrence, duration } = negation;
   const resolved = resolveOperationCard(state, occurrence.instanceId, evaluator, ['occurrence']);
@@ -48,6 +50,7 @@ export function applyInstanceNegation(state: GameState,
   }
   const period = duration === 'endOfTurn' ? { turn: state.turn } : {};
   state.negatedEffects = [...state.negatedEffects, { ...negation, ...period,
+    ...(source && startsAt && isEvaluatorAtLeast(evaluator, '7') && { source, startsAt }),
     occurrence: { ...occurrence, instanceId: card.instanceId } }];
 }
 

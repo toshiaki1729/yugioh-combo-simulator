@@ -47,7 +47,8 @@ function getBinding(context: ContractContext, binding: ActivationBinding) {
   return choice?.kind === 'targets' ? choice.cards : [];
 }
 
-function getResolutionProcess(context: ContractContext, key: string):
+/** 発動時の選択を反映し、取り決めと解決時の選択肢の照合に使う処理を返す。 */
+export function getResolutionProcess(context: ContractContext, key: string):
   ResolvedProcess | undefined {
   const { effect } = context;
   const clause = findResolutionClause(effect, key);

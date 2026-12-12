@@ -1,7 +1,7 @@
 import type { InstanceId } from '../identifiers';
 import { addLinkReferences } from '../state/deckCopyExchange';
 import type { GameState } from '../state/gameState';
-import { hasOccurrenceNegation, isField } from '../state/locations';
+import { hasOccurrenceNegation, isField, recordNegationCheck } from '../state/locations';
 import type { OperationFailure } from '../operations/operationMessages';
 import { checkRecordedReferences } from '../state/recordedSelection';
 import type { ChainLink, ChainState, LinkResolution }
@@ -95,10 +95,16 @@ export function classifyLinkResolution(state: GameState,
   }
   const { instanceId } = next.link.source;
   const location = next.activationPlacement ?? next.link.source.location;
-  const isNegated = isField(location)
-    && (state.departedNegatedOccurrences?.includes(location.occurrenceId)
-      || hasOccurrenceNegation(state, { instanceId, location }, evaluator));
-  return isNegated ? 'instanceNegated' : 'normal';
+  if (!isField(location)) return 'normal';
+  const departed = state.departedNegatedOccurrences?.find(entry =>
+    (typeof entry === 'string' ? entry : entry.occurrenceId) === location.occurrenceId);
+  if (departed) {
+    recordNegationCheck(state, location.occurrenceId,
+      typeof departed === 'string' ? undefined : departed.startsAt);
+    return 'instanceNegated';
+  }
+  return hasOccurrenceNegation(state, { instanceId, location }, evaluator)
+    ? 'instanceNegated' : 'normal';
 }
 
 function resolveLink(state: GameState, node: LifecycleNode,
