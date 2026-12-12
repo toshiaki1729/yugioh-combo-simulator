@@ -8,6 +8,7 @@ import { commitMoveDraft, listWarnedResponsePoints, openBookBranch } from '../..
 import { describeRouteDiagnostic } from '../../src/moves/board';
 import { valueOf } from '../core/helpers/branchRoute';
 import { clause, definition, drive, reference, resolving, select, withEffects } from '../moves/draftScene';
+import { inspectAction } from '../moves/chainScene';
 import { db } from '../moves/scene';
 import { commitManualChoice, complete, draw, drawId, fromSession, grave, hand, main, manual,
   send } from '../moves/selectionScene';
@@ -387,7 +388,10 @@ it.each([
     const source = retired ? first : drawId;
     const state = roundTrip(redrawn.session.state);
     const snapshot = structuredClone(state);
-    const draft = drive(redrawn.session, request(source)).draft;
+    const { draft, read } = inspectAction(redrawn.session, request(source).request);
+    if (!retired && rule === 'restriction') {
+      expect(read).toMatchObject({ kind: 'refusal', diagnostic: { code: 'restriction-violated' } });
+    }
     const composed = commitMoveDraft(redrawn.session, draft);
     const activation = directActivation(state, source, effect);
     if (activation.lifecycle.kind !== 'activate') throw new Error('Expected activation');

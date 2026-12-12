@@ -18,6 +18,7 @@ it('[C85.Consumer.MarkText] names the proven card, exposes the missing fact, and
     const checked: CardResponseAnswer['effects'][number] = kind === 'can'
       ? { kind, code: 'response-available', reason: '', missingFacts: [], facts: { ...facts, clauses: [] } }
       : { kind, code: missing.code, reason: missing.reason,
+        diagnostic: { ...missing, status: kind === 'undecidable' ? '情報不足' : '条件を満たさない' },
         missingFacts: kind === 'undecidable' ? [missing] : [], facts };
     return { konamiId, kind, effects: [checked] };
   }

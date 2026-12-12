@@ -82,6 +82,8 @@ function allowHandInsteadOfSet(condition: Condition): Condition {
 function assessHandMethod(state: GameState, catalog: Catalog, link: ChainLink,
   definition: EffectDefinition, evaluator: string, outcomes?: readonly ClauseOutcome[]) {
   const origin = readOrigin(state, catalog, link, definition, outcomes);
+  // 手動の記述には、手札から発動する方法があるかだけを使い、個別の効果の条件は課さない。
+  if (link.effect.kind && origin === 'hand') return origin;
   if (origin === 'effect' || !definition.conditions.length) return origin;
   const triggerSource = getActivationSource(state, getRespondedLink(state, link)) ?? null;
   const isDisproved = (conditions: readonly Condition[]) => evaluateConditions(state, catalog,

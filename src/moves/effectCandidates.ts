@@ -85,11 +85,13 @@ export function listDraftEffects(session: RouteSession, source: LocatedCard, act
         diagnostic = { ...condition.finding, status: condition.status };
       }
       const pin = pinEffect(effect);
+      const finding: DraftDiagnostic | undefined = isOrderingTriggers
+        && condition.kind === 'undecidable'
+        ? { ...condition.finding, status: condition.status } : undefined;
       candidates.push({ id: JSON.stringify([card.instanceId, pin]), effect: pin,
         isCardActivation: isCardActivation(effect),
         label: getBoardCardName(session, card.identity), definition: effect, diagnostic,
-        ...(isOrderingTriggers && condition.kind === 'undecidable'
-          && { finding: { ...condition.finding, status: condition.status } }),
+        ...(finding && { finding }),
         effectLabel: effect.printedLabel ?? (granted ? moveMessages.grantedEffect : undefined),
         ...(granted && { grantSource: locate(card) }) });
     }

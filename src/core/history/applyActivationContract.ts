@@ -1,14 +1,37 @@
 import type { ResponseSearch } from './responseSearch';
-import type { Catalog } from '../catalog/definitions';
+import type { Catalog, EffectDefinition } from '../catalog/definitions';
+import { checkRestrictions } from '../operations/restrictions';
 import { findEffectDefinition } from '../operations/effectPlacement';
 import type { GameState } from '../state/gameState';
 import type { CardNameResolver } from './activationConditions';
 import { judgeActivationContract } from './activationContract';
 import type { ExecutableNode } from './history';
-import { isEvaluatorAtLeast } from './history';
+import { CURRENT_EVALUATOR_VERSION, isEvaluatorAtLeast } from './history';
 import type { Judgment } from '../judgment/judgment';
 import { getKnownCardName } from '../state/cardProperties';
-import { activationContractMessages } from './historyMessages';
+import { activationContractMessages, failNode } from './historyMessages';
+import type { ChainLink } from './chain';
+import { checkLinkTiming } from './responseBinding';
+import { checkSharedUsageLimit } from './usageRules';
+
+/** 対象や支払い方が決まる前でも、確定時と同じ検査で否定できる発動を返す。 */
+export function checkActivationBeforeCosts(state: GameState, effect: EffectDefinition,
+  link: ChainLink, catalog: Catalog) {
+  const evaluator = CURRENT_EVALUATOR_VERSION;
+  if (state.chain && !state.window) {
+    return failNode('window-mismatch', link.committedAt, ['lifecycle', 'respondsTo']);
+  }
+  const { actor, source } = link;
+  const blocked = checkRestrictions(state, catalog, actor, source, 'activate', evaluator);
+  if (state.window && blocked?.status === '条件を満たさない') return blocked;
+  const timing = checkLinkTiming(state, link, effect, catalog);
+  if (timing?.status === '条件を満たさない') return timing;
+  const spent = checkSharedUsageLimit(state, link, effect, evaluator);
+  if (spent) return spent;
+  const contract = judgeActivationContract(state, effect, link, catalog, evaluator);
+  const issue = refuseInapplicableActivation(contract) ?? blocked;
+  if (issue?.status === '条件を満たさない') return issue;
+}
 
 /** 必要な処理を確かめてから、仮に支払った状態を手順の結果として返す。 */
 export function stageActivationContract(state: GameState, node: ExecutableNode, catalog: Catalog,

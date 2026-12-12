@@ -13,6 +13,7 @@ import { activate, describe, findCard, maiden, openTrial, nervedo, ordinary, pro
 import { inspectAction } from './chainScene';
 import { select } from './draftScene';
 import { instance } from './routeChoices';
+import { checkMediusResponses, checkVidriumResponses } from './trialControls';
 import { commitDraft, playBook } from './windowForkScene';
 
 it('T126 gives each step a window and each contract row an owner, source, evidence and reachable prerequisites', () => {
@@ -118,8 +119,9 @@ function checkExtension(original: BookEditor, advanced: BookEditor, reply: BookE
     .toEqual(reply.session.state);
 }
 
-it('T1 reproduces the baseline and continues the three Medius forks', () => {
+it('T1 reproduces the baseline and continues the three Medius forks (S24–25, S27, S30, Q03–04)', () => {
   const trial = runMedius();
+  checkMediusResponses(trial);
   checkPath(trial.baseline, 'T1-S23');
   checkPath(trial.ash, 'T1-S41');
   checkPath(trial.impermanence, 'T1-S42');
@@ -222,7 +224,7 @@ it('T2 distinguishes author-first, prohibited-response and expired Droll control
   }
 });
 
-it('T3 distinguishes both release zones, both trigger orders and responses', () => {
+it('T3 distinguishes both release zones, both trigger orders and responses (S19, Q03)', () => {
   const trial = runVidrium();
   checkPath(trial.hand, 'T3-S03');
   checkPath(trial.field, 'T3-S14');
@@ -234,6 +236,7 @@ it('T3 distinguishes both release zones, both trigger orders and responses', () 
   checkPath(trial.earlyAsh, 'T3-S36');
   const blocked = checkBlockedAsh(trial.field, 4, 'T3-S38', 'T3-S39',
     editor => summonMaiden(editor, [maiden, nervedo]));
+  checkVidriumResponses(trial, blocked);
   expect(findCard(blocked, vidrium).location).toMatchObject({ zone: 'extra', face: 'up' });
   expect(findCard(blocked, nervedo).location.zone).toBe('monster');
   expect(findCard(blocked, terminus).location.zone).toBe('deck');

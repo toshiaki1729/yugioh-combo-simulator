@@ -51,7 +51,8 @@ export function queryResponseEligibility(state: GameState, window: ResponseWindo
     : introduceHandCard(board, handCard, catalog, undefined, card);
   if (invalid) {
     const { code, reason } = invalid.diagnostic;
-    return { kind: 'cannot', code, reason, facts, missingFacts: [] } as const;
+    return { kind: 'cannot', code, reason, facts, missingFacts: [],
+      diagnostic: { ...invalid.diagnostic, status: invalid.status } } as const;
   }
   const trials = listLegalResponses(board, window, link, definition, catalog);
   const first = trials.next();
@@ -66,5 +67,6 @@ export function queryResponseEligibility(state: GameState, window: ResponseWindo
   const missingFacts = result.missingFacts.map(fact => nameDiagnosticCard(fact, board, catalog));
   const reason = diagnostic.reason.includes(card) ? diagnostic.reason
     : responseMessages['response-detail'](card, diagnostic.reason);
-  return { kind: result.kind, code: diagnostic.code, reason, facts, missingFacts } as const;
+  return { kind: result.kind, code: diagnostic.code, reason, facts, missingFacts,
+    diagnostic: { ...diagnostic, reason } } as const;
 }

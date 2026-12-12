@@ -13,7 +13,7 @@ import { select } from './draftScene';
 const zoodiac = openFixtureBook(buildZoodiacSuenRoute(), catalog);
 const medius = openFixtureBook(buildMediusBaselineRoute(), fixtureCatalog);
 
-it('queries unwarned effects only while displaying the fork card question', () => {
+it('queries the full unwarned list only for the card question, then checks only the selected source', () => {
   const query = vi.spyOn(core, 'queryResponseEligibility');
   try {
     const point = valueOf(listBookResponsePoints(zoodiac))[0];
@@ -23,10 +23,14 @@ it('queries unwarned effects only while displaying the fork card question', () =
     expect(query).toHaveBeenCalledTimes(11);
     const chosen = answerMoveDraft(fork.draft, { kind: 'name', konamiId: 12950 });
     const effects = question(fork.editor, chosen);
-    expect(query).toHaveBeenCalledTimes(11);
+    expect(query).toHaveBeenCalledTimes(12);
     const continued = answerMoveDraft(chosen, select(effects.candidates[0].id));
     expect(readMoveDraft(fork.editor.session, continued).kind).toBe('complete');
-    expect(query).toHaveBeenCalledTimes(11);
+    expect(query).toHaveBeenCalledTimes(13);
+    for (const call of query.mock.calls.slice(11)) {
+      expect(call[2].konamiId).toBe(12950);
+      expect(call[4].source?.location).toEqual({ zone: 'hand', player: 'opponent' });
+    }
   } finally {
     query.mockRestore();
   }

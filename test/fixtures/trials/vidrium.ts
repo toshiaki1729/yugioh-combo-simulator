@@ -1,5 +1,6 @@
 import { expect } from 'vitest';
-import { type BookEditor } from '../../../src/moves';
+import { openBookBranch, type BookEditor } from '../../../src/moves';
+import { valueOf } from '../../core/helpers/branchRoute';
 import { hand, move } from '../../core/helpers/reducerBoards';
 import { inspectAction } from '../../moves/chainScene';
 import { select } from '../../moves/draftScene';
@@ -69,4 +70,21 @@ export function runVidrium() {
     veiler: land(afterVeiler, 'ノンフィニート②、墓地のメセナ②（セットなし）'), field,
     reverse: land(resolveTriggers(summonMaiden(prefix, reversed), reversed), 'ノンフィニート②、墓地のメセナ②（グラフレアあり）'),
     ash: land(resolveTriggers(playBook(stopped, resolution), order, nervedo), 'ノンフィニート②、墓地のメセナ②（グラフレアなし）') };
+}
+
+// T3-Q03 の準備盤面。T128 が T3-R05 を解消するまでは、定義で灰流うららを使った
+// T3-S39 のスキップ節から診断専用の項目だけを除き、使用記録を含む盤面の一致を確かめる。
+export function prepareSpentAsh(blocked: BookEditor) {
+  const { book, session, ref } = blocked;
+  const { executable, historical } = session.nodes.at(-2)!;
+  const [clause] = executable.clauses;
+  if (clause.status !== 'skipped') throw Error('Expected skipped T3-S39');
+  const { clauseKey, phase, choices, operations, status, code, reason } = clause;
+  const record = { historical, executable: { ...executable, clauses: [
+    { clauseKey, phase, choices, operations, status, code, reason },
+  ] } };
+  const nodes = { ...book.nodes, [executable.id]: record };
+  const prefix = valueOf(openBookBranch({ ...book, nodes }, ref.id, session.catalog, session.getCard));
+  expect(prefix.session.state).toEqual(session.state);
+  return summonMaiden(prefix, [maiden, nervedo]);
 }

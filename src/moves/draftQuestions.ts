@@ -1,12 +1,30 @@
 import { bindChoiceInstances, checkReservedInstance, confirmHandSource } from '../core';
 import type { ChoiceDeckOrigin, Diagnostic, GameState, InstanceId, LocatedCard, Player,
   RecordedChoice, Selector } from '../core';
-import { getBoardCardName } from './board';
+import { describeRouteDiagnostic, getBoardCardName } from './board';
 import { groupDeckCandidates } from './groupDeckCandidates';
 import { moveMessages } from './moveMessages';
-import type { DraftCandidate, DraftDiagnostic, DraftFrame, QuestionKind, Walk } from './draftTypes';
+import type { DraftCandidate, DraftDiagnostic, DraftFrame, DraftQuestion, PendingDraftQuestion,
+  QuestionKind, Walk } from './draftTypes';
 
 type Problem = keyof typeof moveMessages.draftProblems;
+
+/** 表示する質問だけ、候補のグループと盤面に対応する診断を組み立てる。 */
+export function describeQuestion(frame: DraftFrame, pending: PendingDraftQuestion): DraftQuestion {
+  const { listCardGroups, continuationFor, ...question } = pending;
+  if (listCardGroups) {
+    const cardGroups = listCardGroups();
+    return { ...question, cardGroups, candidates: cardGroups.flatMap(group => group.candidates) };
+  }
+  const { session, state } = frame;
+  const diagnostic = question.diagnostic && describeRouteDiagnostic(session, state,
+    question.diagnostic);
+  const candidates = question.candidates.map(row => row.diagnostic
+    ? { ...row, diagnostic: describeRouteDiagnostic(session, state, row.diagnostic) } : row);
+  const groupedCandidates = groupDeckCandidates(frame, candidates);
+  return { ...question, ...(diagnostic && { diagnostic, notice: diagnostic.reason }), candidates,
+    ...(groupedCandidates && { groupedCandidates }) };
+}
 
 /** 診断が出た位置で回答の消費を止める。再開時は初手側から回答を読み直す。 */
 export function* stopDraft(diagnostic: DraftDiagnostic): Walk<never> {

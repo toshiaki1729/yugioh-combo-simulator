@@ -30,6 +30,7 @@ export { checkDeclaredName } from './history/declarationRules';
 export { checkDeclarationSpelling } from './history/declarationRules';
 export { buildDeclarationOperations, getDeclaredChoiceName } from './history/declarationRules';
 export { checkActivationConditions, isCardActivation } from './history/activationConditions';
+export { checkActivationBeforeCosts } from './history/applyActivationContract';
 export { getUnrevealedPaymentIdentity } from './history/hiddenPaymentBinding';
 export { getConcealedSlotIdentity } from './state/copyAlternatives';
 export { nameDiagnosticCard } from './judgment/nameDiagnosticCard';

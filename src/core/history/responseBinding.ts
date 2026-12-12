@@ -110,6 +110,16 @@ export function matchesResponseFieldSource(state: GameState,
     zones.includes(origin.zone) && (!face || face === origin.face));
 }
 
+/** 照会と入力で同じ発動元・応答先を使って、選択前の発動タイミングを確認する。 */
+export function checkLinkTiming(state: GameState, link: ChainLink, definition: EffectDefinition,
+  catalog: Catalog) {
+  const evaluator = CURRENT_EVALUATOR_VERSION;
+  const context = createActivationTimingContext(state, catalog, link.actor, link.source,
+    evaluator, link);
+  return checkActivationTiming(state, definition, getRespondedLink(state, link), link.committedAt,
+    matchActivationTiming(state, definition, context), evaluator, context);
+}
+
 /** コストや置く枠を選ぶ前の盤面で、発動の機会と応答先の登場を照合する。 */
 export function checkActivationTiming(state: GameState, definition: EffectDefinition,
   respondedLink: ChainLink | undefined, nodeId: NodeId,

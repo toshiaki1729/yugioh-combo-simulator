@@ -106,7 +106,10 @@ it('[C84.Request.WindowResponse] [C84.Filter.WindowAnchor] [C84.Filter.ResponseP
     .toMatchObject({ ok: false, diagnostic: { code: 'window-mismatch' } });
   const otherRoute = ineligible.editor.session;
   const otherPicked = answerMoveDraft(ineligible.draft, { kind: 'name', konamiId: ash });
-  expect(auditRead(otherRoute, otherPicked).candidates).toMatchObject([{ id: 'manual' }]);
+  const [unavailable, manual] = auditRead(otherRoute, otherPicked).candidates;
+  expect(manual.id).toBe('manual');
+  expect(commitBookDraft(ineligible.editor, answerMoveDraft(otherPicked, select(unavailable.id))))
+    .toMatchObject({ kind: 'refusal', diagnostic: { code: 'effect-timing-invalid' } });
   const state = otherRoute.state;
   const chainId = state.chain?.id ?? 'chain:audit-ineligible-response';
   const direct = { ...executable, parentId: state.history!.at(-1)!.nodeId,
@@ -272,8 +275,9 @@ it('[C84.Filter.ResponseDefinition] excludes a link-only reply from a summon win
   const linkWindow = valueOf(startWindowForkDraft(activated, points[1], []));
   const picked = { kind: 'name', konamiId: reply.konamiId } as const;
   const negative = answerMoveDraft(summonWindow.draft, picked);
-  expect(auditRead(summonWindow.editor.session, negative).candidates)
-    .toMatchObject([{ id: 'manual' }]);
+  const choices = auditRead(summonWindow.editor.session, negative).candidates;
+  expect(choices.filter(row => !row.diagnostic)).toMatchObject([{ id: 'manual' }]);
+  expect(choices.find(row => row.effect)?.diagnostic?.code).toBe('effect-timing-invalid');
   const positive = answerMoveDraft(linkWindow.draft, picked);
   const candidate = auditRead(linkWindow.editor.session, positive).candidates.find(row => row.effect)!;
   const child = commitDraft(linkWindow.editor, answerMoveDraft(positive, select(candidate.id)));

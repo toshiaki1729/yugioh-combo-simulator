@@ -6,16 +6,15 @@ import { closeChain, openLink, passWindow, recordDefinedStep, summarizeDefinedEf
 import { describeRouteDiagnostic, getBoardCardName } from './board';
 import { refuseMove } from './moveMessages';
 import { walkClauses } from './clauseDraft';
-import { activationSourceCandidate, draftProblem, pick, pickOperand, stopDraft }
+import { activationSourceCandidate, describeQuestion, draftProblem, pick, pickOperand, stopDraft }
   from './draftQuestions';
 import type { DraftAnswer, DraftCompletion, DraftFrame, DraftQuestion, DraftRequest, MoveDraft,
-  NameSearch, PendingDraftQuestion, Walk } from './draftTypes';
-import { hasController, listDraftEffects, pinEffect, projectActivationSources,
-  type EffectFrame } from './effectCandidates';
+  NameSearch, Walk } from './draftTypes';
+import { hasController, listDraftEffects, pinEffect, type EffectFrame } from './effectCandidates';
+import { needsPaymentCheck, prepareActivation } from './activationWindow';
 import { walkProcedure, walkSpecialProcedure } from './procedureDraft';
 import { startActionRecording, type RouteSession } from './routeSession';
 import { orderWindowTriggers } from './triggerDraft';
-import { groupDeckCandidates } from './groupDeckCandidates';
 import { prepareWindowResponse } from './windowResponse';
 import { guideChoiceDraft } from './choiceDraft';
 
@@ -112,9 +111,14 @@ function* walkMove(frame: DraftFrame, request: Exclude<DraftRequest, { kind: 'wi
     || findEffectDefinition(frame.session.catalog, row.effect) === effect) ?? [];
   const effectFrame: EffectFrame = Object.assign(frame, { effect, link, phase, source, actor, step,
     activation, choices: activation.flatMap(row => row.choices), preceding: [] });
-  if (phase === 'activation') projectActivationSources(effectFrame, link);
+  if (phase === 'activation') yield* prepareActivation(effectFrame, link, passId);
   const clauses = yield* walkClauses(effectFrame, pending);
-  const shouldRecord = commit || phase === 'resolution' || !!frame.manual.notes
+  // 対象や支払いで決まる取り決めは、回答がそろったプレビューでも確定と同じ検査を通す。
+  const contract = effect.activationContract;
+  const needsBinding = phase === 'activation' && contract?.obligation === 'optional'
+    && (needsPaymentCheck(contract.requirement)
+      || clauses.some(row => row.choices.some(choice => choice.kind === 'targets')));
+  const shouldRecord = commit || needsBinding || phase === 'resolution' || !!frame.manual.notes
     || !!frame.manual.needsNotes;
   if (shouldRecord || passId) {
     const card = step.state.cards.find(row => row.instanceId === source.instanceId);
@@ -202,6 +206,11 @@ function evaluateDraft(session: RouteSession, draft: MoveDraft, commit: boolean,
   if (!step.done) {
     if (!('kind' in step.value)) {
       const diagnostic = describeRouteDiagnostic(frame.session, frame.state, step.value);
+      if (draft.request.kind === 'activation' || draft.request.kind === 'windowResponse') {
+        preview.state = session.state;
+        preview.operations = [];
+        delete preview.automaticPlacement;
+      }
       return { kind: 'refusal', diagnostic, draft, preview } as const;
     }
     const question = describeQuestion(frame, step.value);
@@ -218,22 +227,6 @@ function evaluateDraft(session: RouteSession, draft: MoveDraft, commit: boolean,
   }
   return { kind: 'complete', ...step.value, draft, preview,
     ...(optionalQuestion && { optionalQuestion }) } as const;
-}
-
-function describeQuestion(frame: DraftFrame, pending: PendingDraftQuestion): DraftQuestion {
-  const { listCardGroups, continuationFor, ...question } = pending;
-  if (listCardGroups) {
-    const cardGroups = listCardGroups();
-    return { ...question, cardGroups, candidates: cardGroups.flatMap(group => group.candidates) };
-  }
-  const { session, state } = frame;
-  const diagnostic = question.diagnostic && describeRouteDiagnostic(session, state,
-    question.diagnostic);
-  const candidates = question.candidates.map(row => row.diagnostic
-    ? { ...row, diagnostic: describeRouteDiagnostic(session, state, row.diagnostic) } : row);
-  const groupedCandidates = groupDeckCandidates(frame, candidates);
-  return { ...question, ...(diagnostic && { diagnostic, notice: diagnostic.reason }), candidates,
-    ...(groupedCandidates && { groupedCandidates }) };
 }
 
 /** 同じ盤面と回答列から、次の質問・診断・完成したプレビューを再現する。 */

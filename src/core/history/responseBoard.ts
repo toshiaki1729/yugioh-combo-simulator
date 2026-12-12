@@ -15,9 +15,7 @@ import { failNode } from './historyMessages';
 import type { ResponseTrialChoices } from './responseClauses';
 import { prepareResponses, tryResponse } from './responseTrials';
 import { failResponse } from './responseMessages';
-import { checkActivationTiming, createActivationTimingContext, getActivationSource,
-  getRespondedLink, matchActivationTiming }
-  from './responseBinding';
+import { checkLinkTiming, getActivationSource, getRespondedLink } from './responseBinding';
 import { checkFixedHandPlacement } from './handActivationPlacement';
 import { checkTrapHandMethod } from './trapHandMethod';
 import { findMissingRequiredTarget } from './responseTargets';
@@ -26,7 +24,8 @@ import { checkActivationCopyFacts } from './activationCopyFacts';
 import { judgeActivationContract } from './activationContract';
 
 type RefusalStage = 'window' | 'timing' | 'source' | 'conditions' | 'cost' | 'commit';
-type TrialFailure = { ok: false; kind: 'cannot' | 'undecidable'; diagnostic: Diagnostic;
+type TrialFailure = { ok: false; kind: 'cannot' | 'undecidable';
+  diagnostic: Diagnostic & { status: OperationFailure['status'] };
   missingFacts: Diagnostic[]; isSourceIndependent?: boolean };
 /** 成立した発動記録、または不成立の診断と不足した情報。 */
 export type TrialResult = TrialFailure | { ok: true; clauses: ClauseOutcome[] };
@@ -82,7 +81,8 @@ function judgeRefusal(issue: OperationFailure, stage: RefusalStage, link: ChainL
     const isSourceIndependent = stage === 'timing' || stage === 'conditions'
       || (stage === 'window' && diagnostic.code !== 'restriction-violated')
       || diagnostic.code === 'life-point-payment-invalid';
-    return { ok: false, kind: 'cannot', diagnostic, missingFacts: [], isSourceIndependent };
+    return { ok: false, kind: 'cannot', diagnostic: { ...diagnostic, status: issue.status },
+      missingFacts: [], isSourceIndependent };
   }
   const missingFacts: Diagnostic[] = [];
   if (unbound) missingFacts.push(unbound);
@@ -102,16 +102,14 @@ function judgeRefusal(issue: OperationFailure, stage: RefusalStage, link: ChainL
   for (const key of keys) {
     missingFacts.push(failResponse('activation-cost-unverified', key).diagnostic);
   }
-  return { ok: false, kind: 'undecidable', diagnostic: missingFacts[0], missingFacts };
+  const status = unknown && !unbound ? issue.status : '情報不足';
+  return { ok: false, kind: 'undecidable', missingFacts,
+    diagnostic: { ...missingFacts[0], status } };
 }
 
 function checkResponseTiming(state: GameState, link: ChainLink, definition: EffectDefinition,
   catalog: Catalog, rows: readonly EffectClause[]) {
-  const responded = getRespondedLink(state, link);
-  const context = createActivationTimingContext(state, catalog, link.actor, link.source,
-    CURRENT_EVALUATOR_VERSION, link);
-  const timing = checkActivationTiming(state, definition, responded, link.committedAt,
-    matchActivationTiming(state, definition, context), CURRENT_EVALUATOR_VERSION, context);
+  const timing = checkLinkTiming(state, link, definition, catalog);
   if (timing) return timing;
   const placement = checkFixedHandPlacement(rows, link, catalog)
     ?? checkTrapHandMethod(state, link, catalog, CURRENT_EVALUATOR_VERSION);
@@ -179,7 +177,7 @@ function* findResponse(state: GameState, window: ResponseWindow, link: ChainLink
       failure.missingFacts.push(finding);
     }
     if (conditions.status === '情報不足' && failure.diagnostic.code === 'activation-cost-unverified') {
-      failure.diagnostic = finding;
+      failure.diagnostic = { ...finding, status: conditions.status };
     }
   }
   return failure;
@@ -216,8 +214,8 @@ function* findResponse(state: GameState, window: ResponseWindow, link: ChainLink
         && issue.diagnostic.code !== 'activation-cost-unverified')) unknown = issue;
     }
     if (unknown || !hasRefusedOption) return unknown;
-    return { ok: false, kind: 'cannot', missingFacts: [],
-      diagnostic: failResponse('response-options-refused').diagnostic };
+    const { diagnostic, status } = failResponse('response-options-refused');
+    return { ok: false, kind: 'cannot', diagnostic: { ...diagnostic, status }, missingFacts: [] };
   }
 }
 
