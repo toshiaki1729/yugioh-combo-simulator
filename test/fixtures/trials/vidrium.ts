@@ -64,7 +64,7 @@ export function runVidrium() {
   const interrupted = forkUnmarked(field, 4, ash, '12950');
   const missed = describe(interrupted, resolution, '22519 / 12950');
   const stopped = activateResponse(field, first.session.nodes.at(-1)!.executable.id, ash);
-  return { unnegated,
+  return { start, prefix, unnegated,
     earlyAsh: land(resolveTriggers(summonMaiden(missed, order), order), 'ノンフィニート②、墓地のメセナ②（グラフレアあり）'),
     hand: fromHand, impermanence: land(negated, 'ノンフィニート②、墓地のメセナ②（セットなし）'),
     veiler: land(afterVeiler, 'ノンフィニート②、墓地のメセナ②（セットなし）'), field,

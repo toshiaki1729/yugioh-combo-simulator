@@ -47,6 +47,10 @@ export function summonMaiden(editor: BookEditor, order: number[]) {
   expect(findCard(next, nervedo).location).toMatchObject(destination === 'extra'
     ? { zone: 'extra', face: 'up' } : { zone: 'graveyard' });
   expect(next.session.state.cards.find(card => card.instanceId === cost)?.location.zone).toBe('graveyard');
+  return activateMaidenTriggers(next, order);
+}
+
+export function activateMaidenTriggers(next: BookEditor, order: number[]) {
   expect(next.session.state.pendingTriggers.map(row => row.effect.konamiId)).toEqual(order);
   return order.reduce((current, cid, index) => {
     const activated = activate(current, cid,

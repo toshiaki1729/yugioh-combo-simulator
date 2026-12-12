@@ -13,6 +13,8 @@ import { bindOutcome, checkCompleteness, checkTiming, judgeBinding, startBinding
 import { checkRestrictions } from '../operations/restrictions';
 import { checkDeclarations } from './declarationRules';
 import { checkPlayerDescription } from '../manual/playerDescribed';
+import { matchDescribedProcedure } from '../manual/describedProcedure';
+import type { SummonAuthority } from '../operations/summonPolicy';
 import { recordManualProcessing } from '../manual/recordManualProcessing';
 import { applyUsageRules } from './usageRules';
 import { checkOpeningReservations, checkReservedCost } from '../operations/moveRules';
@@ -41,7 +43,7 @@ function applyClauseOperations(state: GameState, node: ExecutableNode, index: nu
   entries: FieldEntryContext | undefined, moves: ClauseOutcome['operations'],
   binding: ReturnType<typeof startBinding>, cleanup: ReturnType<typeof getRuleCleanup>,
   eventGroup: number, origins?: readonly RecordedChoice[], link?: ChainLink,
-  declaredName?: number) {
+  declaredName?: number, procedure?: SummonAuthority) {
   const result = checkClauseResult(state, node, index, catalog, entry, binding, link, declaredName);
   if (!result.ok) return result;
   const { triggerSource } = result;
@@ -72,13 +74,15 @@ function applyClauseOperations(state: GameState, node: ExecutableNode, index: nu
     const action = entry?.capability === 'supported' ? entry.action : undefined;
     const frame = { actor: node.actor, nodeId: node.id, phase: clause.phase, path,
       ...getOperationAuthority(clause.effect ?? binding.main, action),
+      ...(operation.kind === 'summon' && procedure),
       evaluator: node.versions.evaluator,
       confirmedViewer: getConfirmedSetViewer(operation, moves, node.versions.evaluator) };
     const origins = state.cards;
     const failure = applyOperation(state, operation, catalog, link, frame, before,
       !!entries, entries);
     if (failure) return locateFailure(failure, node, clause, path);
-    recordMovementEvents(state, origins, node, eventGroup, operation, frame.summonAction);
+    recordMovementEvents(state, origins, node, procedure ? offset : eventGroup, operation,
+      frame.summonAction);
     if (operation.kind === 'reveal') observeRecordedReferences(state, operation, path);
     if (operation.kind === 'move' && operation.replacedBy) {
       judgment = describeReplacement(operation, node.id, path);
@@ -88,13 +92,31 @@ function applyClauseOperations(state: GameState, node: ExecutableNode, index: nu
   return { ok: true, judgment } as const;
 }
 
-function prepareClauses(state: GameState, node: ExecutableNode, catalog: Catalog,
-  resolution: LinkResolution | undefined, intent: 'commit' | 'replay', getName?: CardNameResolver) {
-  const binding = startBinding(state, node, catalog, intent, getName);
+function prepareOperations(state: GameState, node: ExecutableNode, catalog: Catalog,
+  binding: ReturnType<typeof startBinding>) {
   const invalid = checkPlayerDescription(state, node, catalog, binding.link)
     ?? binding.references.invalid
     ?? (node.lifecycle.kind === 'closeChain' ? checkChainCleanup(state, node) : undefined);
   if (invalid) return invalid;
+  const { lifecycle, clauses, actor } = node;
+  const [clause] = clauses;
+  if (lifecycle.kind === 'procedure' && lifecycle.description && clauses.length === 1
+    && !clause.choices.length) {
+    const match = matchDescribedProcedure(state, catalog, actor, lifecycle.description.source,
+      clause.operations, node.versions.evaluator);
+    if (match && !match.ok) return locateFailure(match, node, clause, ['clauses', 0, 'operations']);
+    if (match) return { ok: true as const, procedure: match.authority,
+      clauses: [{ ...clause, operations: match.operations }] };
+  }
+  return { ok: true as const, clauses };
+}
+
+function prepareClauses(state: GameState, node: ExecutableNode, catalog: Catalog,
+  resolution: LinkResolution | undefined, intent: 'commit' | 'replay', getName?: CardNameResolver) {
+  const binding = startBinding(state, node, catalog, intent, getName);
+  const operations = prepareOperations(state, node, catalog, binding);
+  if (!operations.ok) return operations;
+  node = { ...node, clauses: operations.clauses };
   const prepared = [];
   let unverified: Judgment | undefined = binding.conditions?.kind === 'undecidable'
     ? binding.conditions.judgment : undefined;
@@ -143,7 +165,8 @@ function prepareClauses(state: GameState, node: ExecutableNode, catalog: Catalog
       finding: issue.diagnostic,
       evidenceIds: findEffectDefinition(catalog, binding.permissionLink!.effect)!.evidenceIds };
   }
-  return { ok: true, prepared, binding, unverified, permission: issue } as const;
+  return { ok: true, prepared, binding, unverified, permission: issue,
+    procedure: operations.procedure } as const;
 }
 
 function checkOpenActivation(state: GameState, node: ExecutableNode, catalog: Catalog) {
@@ -176,7 +199,7 @@ export function applyClauses(state: GameState, node: ExecutableNode, catalog: Ca
   if (entries && 'ok' in entries) return entries;
   const restricted = inapplicable ?? checkOpenActivation(state, node, catalog);
   if (restricted) return restricted;
-  const recorded = [...node.clauses];
+  const recorded = prepared.map(row => row.clause);
   node = { ...node, clauses: recorded };
   const activationChoices: ActivationChoices[] = [];
   let judgment = unverified;
@@ -188,7 +211,8 @@ export function applyClauses(state: GameState, node: ExecutableNode, catalog: Ca
       evaluation, observe);
     if (!choices.ok) return choices;
     const applied = applyClauseOperations(state, node, index, catalog, entry, before,
-      entries, moves, binding, row.cleanup, row.eventGroup, choices.origins, link, declaredName);
+      entries, moves, binding, row.cleanup, row.eventGroup, choices.origins, link, declaredName,
+      plan.procedure);
     if (!applied.ok) return applied;
     judgment ??= choices.judgment ?? applied.judgment;
   }

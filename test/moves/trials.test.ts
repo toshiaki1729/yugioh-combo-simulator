@@ -6,6 +6,7 @@ import { valueOf } from '../core/helpers/branchRoute';
 import { academy, beast, burnish, diactorus, fineMelt, graflare, litera, maecenas, medius } from '../fixtures/routes/artmageScenario';
 import { checkBlockedAsh, checkPath, rows } from '../fixtures/trials/caseList';
 import { summonMaiden } from '../fixtures/trials/maiden';
+import { checkManualMaiden } from '../fixtures/trials/manualMaiden';
 import { runMedius, vandalism } from '../fixtures/trials/medius';
 import { runTerminus, runPriorityControl } from '../fixtures/trials/terminus';
 import { runVidrium } from '../fixtures/trials/vidrium';
@@ -22,7 +23,7 @@ it('T126 gives each step a window and each contract row an owner, source, eviden
   const ledger = JSON.parse(readFileSync(new URL('../rulesLedger/ledger.json', import.meta.url), 'utf8'));
   const findings = new Set(ledger.findings.map((finding: { id: string }) => finding.id));
   const cases = new Map(rows.map(row => [row.id, row]));
-  const order = ['T127', 'T129', 'T130', 'T131', 'T134', 'T128', 'T133', 'T136', 'T132', 'T135'];
+  const order = ['T127', 'T129', 'T130', 'T131', 'T134', 'T137', 'T128', 'T133', 'T136', 'T132', 'T135'];
   // 盤面を用意するだけでは、未実装の判定や状態を代替できない。
   const substitutes = [
     'negatedEffects [T131:negation]',
@@ -221,6 +222,22 @@ it('T2-S06/S13/S20/S28, S23–24/S31–32, W23–24/W31–32 and Q03 preserve th
   expect(second.baseline.ref.id).toBe(BASELINE_BRANCH_ID);
   expect(valueOf(compareBookBranch(second.droll.book, second.droll.ref.id)).before?.ref.id).toBe(BASELINE_BRANCH_ID);
 });
+
+it('T1-R05 recognizes the described procedure after Ogre with an anonymous Spell/Trap', () => {
+  const { recruited } = runMedius();
+  checkPath(recruited, 'T1-S32');
+  expect(recruited.session.opening.hand[1].card.identity).toMatchObject({
+    kind: 'anonymous', attributes: { kinds: ['spell', 'trap'] },
+  });
+  checkManualMaiden(recruited, 'extra');
+}, 15000);
+
+it('T3-R06 distinguishes both trigger orders and the hand release after a described procedure', () => {
+  const { start, prefix } = runVidrium();
+  checkPath(prefix, 'T3-S09');
+  checkManualMaiden(prefix, 'extra');
+  checkManualMaiden(start, 'graveyard');
+}, 15000);
 
 it('T2 no-add permits a send with an optional search but blocks only the addition', checkOptionalAddition);
 

@@ -1,5 +1,5 @@
 import { assumeDeckIdentity, confirmOperationOperands, getDeckOperands, applyOperation,
-  applyOperations, checkRemainingMaterials, CURRENT_EVALUATOR_VERSION,
+  applyOperations, checkRemainingMaterials, CURRENT_EVALUATOR_VERSION, matchDescribedProcedure,
   type GameState,
   type ClauseOutcome, type EffectClause } from '../core';
 import { draftProblem, findDraftCardName, stopDraft } from './draftQuestions';
@@ -25,9 +25,14 @@ function* checkManualInputs(frame: ManualFrame, operation: Operations[number]) {
 function* appendDescribed(frame: ManualFrame, operation: Operations[number]):
   Walk<DraftDiagnostic | undefined> {
   const { step, actor, phase, activationPoint: activation } = frame;
+  const described = [...frame.operations, operation];
+  const match = phase === 'procedure' && frame.source
+    ? matchDescribedProcedure(step.state, frame.session.catalog, actor, frame.source, described)
+    : undefined;
+  if (match && !match.ok) return yield* stopDraft({ ...match.diagnostic, status: match.status });
   const context = { nodeId: step.id, phase, actor, catalog: frame.session.catalog, activation,
-    isPlayerDescribed: true };
-  const operations = [...frame.operations, operation];
+    isPlayerDescribed: true, ...match?.authority };
+  const operations = match?.operations ?? described;
   const pendingPremises = new Set(frame.identityPremises);
   function prepare(state: GameState, index: number) {
     const op = operations[index];

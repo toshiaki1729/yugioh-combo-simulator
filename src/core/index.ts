@@ -59,6 +59,7 @@ export type * from './identifiers';
 export type * from './judgment/judgment';
 export type * from './manual/manual';
 export { describePlayerEffect } from './manual/playerDescribed';
+export { matchDescribedProcedure } from './manual/describedProcedure';
 export { recheckManualCommitment, recheckManualNode } from './manual/recheckManualNode';
 export { getMoveLabels } from './manual/manualLabels';
 export { getProcessingLabels } from './manual/manualLabels';

@@ -1,4 +1,4 @@
-import type { Catalog, ClauseAction, EffectReference } from '../catalog/definitions';
+import type { Catalog, ClauseAction, EffectReference, Selector } from '../catalog/definitions';
 import type { ClauseOutcome } from '../history/history';
 import { getRelevantUsages, getSubject, matchesUsageSubject } from '../history/usageSubject';
 import type { Player } from '../identifiers';
@@ -16,9 +16,11 @@ type Summon = Extract<RecordedOperation, { kind: 'summon' }>;
 export interface SummonAuthority {
   summonEffect?: EffectReference;
   summonAction?: Extract<ClauseAction, { kind: 'summon' }>;
+  describedMaterialSelector?: Selector;
 }
 
-function findPolicy(catalog: Catalog, identity: CardIdentity) {
+/** 召喚方法に共通の制限と、カード自身の手順を同じ定義から引く。 */
+export function findSummonPolicy(catalog: Catalog, identity: CardIdentity) {
   if (identity.kind !== 'known') return;
   const card = catalog.cards.find(entry => entry.konamiId === identity.konamiId);
   const definition = card?.effects.find(effect => effect.summonPolicy);
@@ -33,7 +35,7 @@ function findPolicy(catalog: Catalog, identity: CardIdentity) {
 export function getSummonFacts(operation: Summon, catalog: Catalog, identity: CardIdentity) {
   const method = operation.treatedAs ?? operation.method;
   const isFusionSummon = method === 'fusion';
-  const procedure = method === 'special' && findPolicy(catalog, identity)?.procedure;
+  const procedure = method === 'special' && findSummonPolicy(catalog, identity)?.procedure;
   const usesFusionMaterials = isFusionSummon || (procedure && procedure.clauses.some(entry =>
     entry.capability === 'supported' && entry.action.kind === 'summon'
     && entry.action.materials?.releaseAsFusionMaterial));
@@ -49,7 +51,7 @@ export function prepareSummonUsage(state: GameState, operation: Summon, catalog:
   authority?: SummonAuthority) {
   const { card, to } = operation;
   const source = state.cards.find(row => row.instanceId === card.instanceId);
-  const policy = source && findPolicy(catalog, source.identity);
+  const policy = source && findSummonPolicy(catalog, source.identity);
   if (!policy) return;
   const { definition, procedure, usage } = policy;
   const { summonEffect, summonAction } = authority ?? {};

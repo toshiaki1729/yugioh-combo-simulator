@@ -1,4 +1,5 @@
-import type { Catalog } from '../catalog/definitions';
+import type { Catalog, Selector } from '../catalog/definitions';
+import { checkSelectedCard } from '../history/selectedCard';
 import type { InstanceId } from '../identifiers';
 import type { CardIdentity, FieldPlacement, LocatedCard } from '../state/cards';
 import { extraDeckTypes, readCardProperties } from '../state/cardProperties';
@@ -9,7 +10,7 @@ import { failOperation } from './operationMessages';
 import type { ChainLink } from '../history/chain';
 import { checkDirectedSelector, findEffectClause } from './effectPlacement';
 import { selectLocatedInstance } from './deckObservations';
-import { checkReservedInstance } from './moveRules';
+import { checkMoveRules, checkReservedInstance } from './moveRules';
 import { checkRestrictions } from './restrictions';
 import type { Player } from '../identifiers';
 import { relocateCard } from './relocateCard';
@@ -173,11 +174,30 @@ function applySummonMaterials(state: GameState, operation: Summon, catalog: Cata
   }
 }
 
+function checkDescribedSummon(state: GameState, operation: Summon, catalog: Catalog,
+  actor: Player, evaluator: string, sourceSelector: Selector, materialSelector: Selector) {
+  const { card, materials } = operation;
+  const [material] = materials;
+  if (!material) return failOperation('summon-materials-missing', card.instanceId, ['materials']);
+  const released = state.cards.find(row => row.instanceId === material.card.instanceId);
+  return checkSelectedCard(state, sourceSelector, card.instanceId, catalog, actor, card,
+    card, undefined, undefined, true, evaluator)
+    ?? checkSelectedCard(state, materialSelector, material.card.instanceId, catalog, actor, card,
+      material.card, undefined, undefined, true, evaluator)
+    ?? (released && checkMoveRules(released, material.to, 'release', catalog, 'rule',
+      undefined, state, evaluator));
+}
+
 /** 素材を先に処理し、空いた枠に召喚できたときだけ回数を使う。 */
 export function applySummon(state: GameState, operation: Summon, catalog: Catalog,
   evaluator: string, link?: ChainLink, actor: Player = link?.actor ?? operation.to.controller,
   vacating?: InstanceId, phase?: ClauseOutcome['phase'], authority?: SummonAuthority) {
   const { card, method, to } = operation;
+  if (authority?.describedMaterialSelector && authority.summonAction) {
+    const issue = checkDescribedSummon(state, operation, catalog, actor, evaluator,
+      authority.summonAction.selector, authority.describedMaterialSelector);
+    if (issue) return issue;
+  }
   const selection = selectLocatedInstance(state, card, ['self', 'opponent'], evaluator);
   if (selection) return selection;
   const restriction = checkRestrictions(state, catalog, actor, card, 'summon', evaluator,
