@@ -7,9 +7,9 @@ import { academy, beast, burnish, diactorus, fineMelt, graflare, litera, maecena
 import { checkNegatedSearch, checkPath, rows } from '../fixtures/trials/caseList';
 import { checkManualMaiden } from '../fixtures/trials/manualMaiden';
 import { runMedius, vandalism } from '../fixtures/trials/medius';
-import { placeAcademy, runTerminus, runPriorityControl } from '../fixtures/trials/terminus';
+import { placeAcademy, runTerminus } from '../fixtures/trials/terminus';
 import { activateScale, runVidrium } from '../fixtures/trials/vidrium';
-import { activate, findCard, maiden, openTrial, nervedo, ordinary, prohibiting, terminus, vidrium } from '../fixtures/trials/trialBook';
+import { activate, droll, findCard, maiden, openTrial, nervedo, terminus, vidrium } from '../fixtures/trials/trialBook';
 import { inspectAction } from './chainScene';
 import { select } from './draftScene';
 import { instance } from './routeChoices';
@@ -182,7 +182,7 @@ it('T1 reproduces the baseline and three Medius forks with manual S49–50 only 
   }
 }, 15000);
 
-it('T2-S01–02/S09/S16–18/S35/S44–46, R06/R08, C01–02, S06/S13/S20/S28, S23–24/S31–32, W23–24/W31–32 and Q03 preserve the first search and refuse the second before costs', () => {
+it('T2-S01–02/S09/S16–18/S35/S44–46, R06/R08, C01–03, S06/S13/S19–20/S25–28/S33–34/S47–48, S23–24/S31–32, W23–24/W31–32 and Q03 preserve the first search and refuse the second before costs', () => {
   const { first, second, skipped, ash } = runTerminus();
   checkPath(skipped, 'T2-S35');
   checkPath(ash, 'T2-S18');
@@ -207,12 +207,12 @@ it('T2-S01–02/S09/S16–18/S35/S44–46, R06/R08, C01–02, S06/S13/S20/S28, S
       { source: instance(parent.session, medius), slot: 1 });
     checkExtension(parent, advanced, reply);
   }
-  for (const { baseline, droll, searched, drawn } of [first, second]) {
+  for (const { baseline, droll, field, summoning } of [first, second]) {
     const isFirst = baseline === first.baseline;
     checkPath(baseline, isFirst ? 'T2-S08' : 'T2-S15');
     checkPath(droll, isFirst ? 'T2-S26' : 'T2-S34');
-    checkNoAddControl(searched, isFirst ? medius : vidrium);
-    checkPath(drawn, isFirst ? 'T2-S47' : 'T2-S48');
+    checkNoAddControl(field, summoning, droll);
+    checkPath(droll, isFirst ? 'T2-S47' : 'T2-S48');
     expect(findCard(droll, maecenas).location.zone).toBe('hand');
     expect(findCard(baseline, maecenas).location.zone).toBe('graveyard');
     expect(findCard(droll, isFirst ? medius : vidrium).location.zone).toBe('hand');
@@ -226,6 +226,24 @@ it('T2-S01–02/S09/S16–18/S35/S44–46, R06/R08, C01–02, S06/S13/S20/S28, S
       ? playBook(original, { kind: 'procedure', procedure: 'normal' }, { source: instance(original.session, medius), slot: 1 })
       : activateScale(original);
     checkExtension(original, advanced, droll);
+  }
+  const comparison = valueOf(compareBookBranch(first.droll.book, first.droll.ref));
+  expect(first.droll.session.opening).toEqual(first.baseline.session.opening);
+  expect(comparison.after.reply).toMatchObject({
+    nodeId: first.baseline.session.actions[1].nodeIds.at(-1), konamiId: droll,
+  });
+  for (const side of ['before', 'after'] as const) {
+    const hand = comparison[side]!.landing!.cards.filter(card => card.location.zone === 'hand');
+    const expected = side === 'before' ? [beast, medius, graflare, litera] : [beast, medius, maecenas];
+    expect(hand.map(card => card.identity), 'T2-C03').toEqual(expect.arrayContaining(
+      expected.map(konamiId => ({ kind: 'known', konamiId }))));
+    expect(hand).toHaveLength(expected.length);
+    const resources = comparison.followUps[side]!;
+    const saved = resources.cards.find(card => card.instanceId === instance(first.baseline.session, maecenas));
+    expect(saved?.location.zone).toBe(side === 'before' ? 'graveyard' : 'hand');
+    const isSearchUnused = resources.unusedEffects!.some(row =>
+      row.effect.konamiId === academy && row.effect.effectKey === 'declare-and-search');
+    expect(isSearchUnused).toBe(side === 'after');
   }
   expect(second.baseline.ref.id).not.toBe(BASELINE_BRANCH_ID);
   expect(valueOf(compareBookBranch(second.droll.book, second.droll.ref.id)).before?.ref.id).toBe(BASELINE_BRANCH_ID);
@@ -248,15 +266,6 @@ it('T3-R06 distinguishes both trigger orders and the hand release after a descri
 }, 15000);
 
 it('T2 no-add permits a send with an optional search but blocks only the addition', checkOptionalAddition);
-
-it('T2 distinguishes author-first, prohibited-response and expired Droll controls', () => {
-  for (const cid of [ordinary, prohibiting] as const) {
-    const { ended, chained } = runPriorityControl(cid);
-    checkPath(ended, cid === ordinary ? 'T2-S37' : 'T2-S41');
-    checkPath(chained, cid === ordinary ? 'T2-S39' : 'T2-S43');
-    expect(chained.session.state.chain?.links).toHaveLength(2);
-  }
-});
 
 it('T3-S04–09/S29–31/S37–39 and R05 distinguish both release zones, both trigger orders and responses (S02, S11–12, S15–16, S19, S25–27, S33–34, Q01, Q03)', () => {
   const trial = runVidrium();

@@ -1,0 +1,187 @@
+{
+  "cards": [
+    {
+      "konamiId": 9279,
+      "name": "ドロール＆ロックバード",
+      "aliases": ["ドロール", "ドロバ"],
+      "attributes": {
+        "kinds": ["monster"],
+        "monsterTypes": ["effect"],
+        "hasCompleteMonsterTypes": true,
+        "race": "魔法使い族",
+        "attribute": "wind",
+        "level": 1,
+        "archetypes": []
+      },
+      "revision": "1",
+      "evidenceIds": ["card-9279", "supplement-9279", "md-application-9279"],
+      "effects": [
+        {
+          "konamiId": 9279,
+          "effectKey": "after-add",
+          "printedLabel": "①",
+          "domain": "monster",
+          "revision": "1",
+          "timing": {
+            "phases": ["standby", "main1", "battle", "main2", "end"],
+            "opportunity": "response"
+          },
+          "conditions": [
+            {"kind": "addedFromDeckToHand", "side": "other"},
+            {"kind": "outsideDamageStep"},
+            {"kind": "outsideCounterTrapResponse"}
+          ],
+          "activationContract": {
+            "obligation": "optional",
+            "requirement": {"kind": "none"},
+            "evidenceIds": ["card-9279", "supplement-9279", "qa-24256"]
+          },
+          "clauses": [
+            {
+              "key": "send-self",
+              "phase": "activation",
+              "isMandatory": true,
+              "choices": [],
+              "capability": "supported",
+              "evidenceId": "card-9279",
+              "action": {
+                "kind": "move",
+                "selector": {"side": "actor", "zones": ["hand"], "relation": "effectSource"},
+                "to": "graveyard",
+                "reason": "send",
+                "cause": "cost"
+              }
+            },
+            {
+              "key": "no-add-actor",
+              "phase": "resolution",
+              "isMandatory": true,
+              "choices": [],
+              "capability": "supported",
+              "evidenceId": "card-9279",
+              "action": {
+                "kind": "restrict",
+                "restriction": {
+                  "key": "no-add-actor",
+                  "affectedSide": "actor",
+                  "action": "move",
+                  "forbidden": {"side": "actor", "zones": ["deck"]},
+                  "to": "hand",
+                  "starts": "application",
+                  "duration": "endOfTurn"
+                }
+              }
+            },
+            {
+              "key": "no-add-other",
+              "phase": "resolution",
+              "isMandatory": true,
+              "choices": [],
+              "capability": "supported",
+              "evidenceId": "card-9279",
+              "action": {
+                "kind": "restrict",
+                "restriction": {
+                  "key": "no-add-other",
+                  "affectedSide": "other",
+                  "action": "move",
+                  "forbidden": {"side": "actor", "zones": ["deck"]},
+                  "to": "hand",
+                  "starts": "application",
+                  "duration": "endOfTurn"
+                }
+              }
+            }
+          ],
+          "usage": [],
+          "evidenceIds": [
+            "card-9279", "supplement-9279", "md-application-9279", "qa-24256",
+            "qa-24197", "qa-9476", "qa-10803", "qa-15790"
+          ]
+        }
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "card-9279",
+      "kind": "cardText",
+      "url": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9279",
+      "capturedOn": "2026-12-13",
+      "context": {"format": "OCG"},
+      "premises": [],
+      "isUnconfirmed": false,
+      "derivedFrom": []
+    },
+    {
+      "id": "supplement-9279",
+      "kind": "supplement",
+      "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=9279&request_locale=ja",
+      "capturedOn": "2026-12-13",
+      "context": {"format": "OCG"},
+      "premises": [],
+      "isUnconfirmed": false,
+      "derivedFrom": []
+    },
+    {
+      "id": "md-application-9279",
+      "kind": "application",
+      "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=9279&request_locale=ja",
+      "capturedOn": "2026-12-13",
+      "context": {"format": "MD"},
+      "premises": ["マスターデュエルでの再現は未確認です。"],
+      "isUnconfirmed": true,
+      "derivedFrom": ["card-9279", "supplement-9279"]
+    },
+    {
+      "id": "qa-24256",
+      "kind": "officialQa",
+      "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24256&request_locale=ja",
+      "capturedOn": "2026-12-13",
+      "context": {"format": "OCG"},
+      "premises": [],
+      "isUnconfirmed": false,
+      "derivedFrom": []
+    },
+    {
+      "id": "qa-24197",
+      "kind": "officialQa",
+      "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24197&request_locale=ja",
+      "capturedOn": "2026-12-13",
+      "context": {"format": "OCG"},
+      "premises": [],
+      "isUnconfirmed": false,
+      "derivedFrom": []
+    },
+    {
+      "id": "qa-9476",
+      "kind": "officialQa",
+      "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=9476&request_locale=ja",
+      "capturedOn": "2026-12-13",
+      "context": {"format": "OCG"},
+      "premises": [],
+      "isUnconfirmed": false,
+      "derivedFrom": []
+    },
+    {
+      "id": "qa-10803",
+      "kind": "officialQa",
+      "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=10803&request_locale=ja",
+      "capturedOn": "2026-12-13",
+      "context": {"format": "OCG"},
+      "premises": [],
+      "isUnconfirmed": false,
+      "derivedFrom": []
+    },
+    {
+      "id": "qa-15790",
+      "kind": "officialQa",
+      "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15790&request_locale=ja",
+      "capturedOn": "2026-12-13",
+      "context": {"format": "OCG"},
+      "premises": [],
+      "isUnconfirmed": false,
+      "derivedFrom": []
+    }
+  ]
+}

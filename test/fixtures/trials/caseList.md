@@ -36,7 +36,7 @@ The opening Spell/Trap stays anonymous on every line. S41 and S42 Set it for zer
 
 **T134 trial clauses.** In trial 1 only S49–50 use manual processing. The baseline and both Set lines have no manual moves. G Sets U automatically on both lines that summon G, so Ash cannot respond at W12 or W53. The six FE entries (T1-S08/S43, T2-S03/S10/S21/S29) are automatic activations of A. Placement succeeds and A resolves face-up. The entry warning is for A①'s separate additional Normal Summon permission (T103), never used in these trials.
 
-**T128 paths.** Trial 2 uses a resolution choice fork for V. The Ash sequences use the recorded definitions. T2-S44–46 and T3-S37–39 also retain separate manual controls in trialResponses.test.ts. There the described link leaves Ash timing undecidable (RU), and the skipped clause now replays. The synthetic send/search controls named for T130 have been replaced with the actual T effect. Droll is still manual until T133 and does not establish the no-add state, so S47–48 still draw L. Trial 3 uses the defined scale, P effect and monster trigger. The two H and N trigger orders still use separate lines until T136.
+**T128 paths.** Trial 2 uses a resolution choice fork for V. The Ash sequences use the recorded definitions. T2-S44–46 and T3-S37–39 also retain separate manual controls in trialResponses.test.ts. There the described link leaves Ash timing undecidable (RU), and the skipped clause now replays. The synthetic send/search controls named for T130 have been replaced with the actual T effect. Trial 3 uses the defined scale, P effect and monster trigger. The two H and N trigger orders still use separate lines until T136.
 
 **T137 regression controls.** R05 in trial 1 and R06 in trial 3 are additional manual inputs for the automatic H procedure. A in these rows refers to recognizing and checking the procedure. The player's description remains PD*. Both controls use the incremental manual questions, with discard and release entered separately as costs and no materials selected at the Special Summon prompt. `checkManualMaiden` checks the recorded material, events, usage, replay, undo and both trigger orders.
 
@@ -197,104 +197,106 @@ For this chainless procedure the manual cost answer corresponds to the definitio
 
 ## 2 · テルミナス · Ash / Droll
 
+**T133 paths.** The defined Droll replaces the synthetic responder and no-add controls on both search lines and the two Quick-Play controls. S47 and S48 test requests to draw on the same links as S26 and S34. The draft omits the draw question and refuses a draft carrying the unrestricted answers. Direct commit refuses the draw. S42 and S43 create no nodes. The V parent comparison remains with T136.
+
 | ID | Needs | Owner | Card / effect / clause | Expected | Source | Observed | Ledger | Evidence | Screen | Control | Goal | Needs slices |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | T2-S01 | — | T128 | 22565 ① | Activate T slot 0 without declaring send or search target | 22565 | OK | — | D | result | — | A | — |
-| T2-W01 | S01 | T133 | 22565 ① | YN | 12950 9279 Q24256 Q24174 | YM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T130:preceding |
+| T2-W01 | S01 | T133 | 22565 ① | YN | 12950 9279 Q24256 Q24174 | YN | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T130:preceding |
 | T2-S02 | S01 | T128 | 22565 ① M | Send N from Deck to GY then add M, T to GY, attack limit dormant | 22565 22520 21419 | OK | — | D | result | — | A | — |
-| T2-W02 | S02 | T133 | 22565 ① M | NY | 12950 9279 Q24256 Q24174 | NM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll |
+| T2-W02 | S02 | T133 | 22565 ① M | NY | 12950 9279 Q24256 Q24174 | NY | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll |
 | T2-S03 | S02 | T134 | 21465 activate-field-spell | Activate A after both pass | 21465 | FE | — | D | result | Prefix T2-S02 → T128 | A | — |
-| T2-W03 | S03 | T133 | 21465 activate-field-spell | NN | 12950 9279 Q24256 Q24174 | NM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll |
+| T2-W03 | S03 | T133 | 21465 activate-field-spell | NN | 12950 9279 Q24256 Q24174 | NN | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll |
 | T2-S04 | S03 | T134 | 21465 activate-field-spell | A stays face up | 21465 | OK | — | D | result | Prefix T2-S03 → T128 | A | — |
-| T2-W04 | S04 | T133 | 21465 activate-field-spell | NN | 12950 9279 Q24256 Q24174 | NM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll |
+| T2-W04 | S04 | T133 | 21465 activate-field-spell | NN | 12950 9279 Q24256 Q24174 | NN | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll |
 | T2-S05 | S04 | T134 | 21465 declare-and-search/discard/declare | Discard C, declare G | 21465 | OK | — | D | result | Prefix T2-S04 → T128 | A | — |
-| T2-W05 | S05 | T133 | 21465 declare-and-search/discard/declare | YN | 12950 9279 Q24256 Q24174 | YM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T130:preceding T134:clauses |
+| T2-W05 | S05 | T133 | 21465 declare-and-search/discard/declare | YN | 12950 9279 Q24256 Q24174 | YN | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T130:preceding T134:clauses |
 | T2-S06 | S05 | T131 | 21465 search/summon-limit | Add G, restrict Special Summons from outside the Extra Deck to 「アルトメギア」 monsters and 無垢なる者 メディウス | 21465 | OK | — | D | result | Prefix T2-S05 → T128 | A | — |
-| T2-W06 | S06 | T133 | 21465 search/summon-limit | NY | 12950 9279 Q24256 Q24174 | NM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T134:clauses |
+| T2-W06 | S06 | T133 | 21465 search/summon-limit | NY | 12950 9279 Q24256 Q24174 | NY | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T134:clauses |
 | T2-S07 | S06 | T134 | 21420 summon-and-draw | F in hand with A | 21420 | OK | — | D | result | Prefix T2-S06 → T128 | A | — |
-| T2-W07 | S07 | T133 | 21420 summon-and-draw | YN | 12950 9279 Q24256 Q24174 | YM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T130:preceding T134:clauses |
+| T2-W07 | S07 | T133 | 21420 summon-and-draw | YN | 12950 9279 Q24256 Q24174 | YN | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T130:preceding T134:clauses |
 | T2-S08 | S07 | T134 | 21420 summon/draw | F slot 0, draw L. Hand B M G L, Search2 | 21420 | OK | — | D | result | Prefix T2-S07 → T128 | A | — |
-| T2-W08 | S08 | T133 | 21420 summon/draw | NY | 12950 9279 Q24256 Q24174 | NM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T134:clauses |
+| T2-W08 | S08 | T133 | 21420 summon/draw | NY | 12950 9279 Q24256 Q24174 | NY | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T134:clauses |
 | T2-S09 | S01 | T128 | 22565 ① V | Send N from Deck then add V, T to GY, attack limit dormant | 22565 22519 | OK | — | D | result | — | A | — |
-| T2-W09 | S09 | T133 | 22565 ① V | NY | 12950 9279 Q24256 Q24174 | NM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll |
+| T2-W09 | S09 | T133 | 22565 ① V | NY | 12950 9279 Q24256 Q24174 | NY | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll |
 | T2-S10 | S09 | T134 | 21465 activate-field-spell | Activate A after both pass | 21465 | FE | — | D | result | Prefix T2-S09 → T128 | A | — |
-| T2-W10 | S10 | T133 | 21465 activate-field-spell | NN | 12950 9279 Q24256 Q24174 | NM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll |
+| T2-W10 | S10 | T133 | 21465 activate-field-spell | NN | 12950 9279 Q24256 Q24174 | NN | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll |
 | T2-S11 | S10 | T134 | 21465 activate-field-spell | A stays face up | 21465 | OK | — | D | result | Prefix T2-S10 → T128 | A | — |
-| T2-W11 | S11 | T133 | 21465 activate-field-spell | NN | 12950 9279 Q24256 Q24174 | NM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll |
+| T2-W11 | S11 | T133 | 21465 activate-field-spell | NN | 12950 9279 Q24256 Q24174 | NN | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll |
 | T2-S12 | S11 | T134 | 21465 declare-and-search/discard/declare | Discard C, declare G | 21465 | OK | — | D | result | Prefix T2-S11 → T128 | A | — |
-| T2-W12 | S12 | T133 | 21465 declare-and-search/discard/declare | YN | 12950 9279 Q24256 Q24174 | YM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T130:preceding T134:clauses |
+| T2-W12 | S12 | T133 | 21465 declare-and-search/discard/declare | YN | 12950 9279 Q24256 Q24174 | YN | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T130:preceding T134:clauses |
 | T2-S13 | S12 | T131 | 21465 search/summon-limit | Add G, restrict Special Summons from outside the Extra Deck to 「アルトメギア」 monsters and 無垢なる者 メディウス | 21465 | OK | — | D | result | Prefix T2-S12 → T128 | A | — |
-| T2-W13 | S13 | T133 | 21465 search/summon-limit | NY | 12950 9279 Q24256 Q24174 | NM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T134:clauses |
+| T2-W13 | S13 | T133 | 21465 search/summon-limit | NY | 12950 9279 Q24256 Q24174 | NY | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T134:clauses |
 | T2-S14 | S13 | T134 | 21420 summon-and-draw | F in hand with A | 21420 | OK | — | D | result | Prefix T2-S13 → T128 | A | — |
-| T2-W14 | S14 | T133 | 21420 summon-and-draw | YN | 12950 9279 Q24256 Q24174 | YM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T130:preceding T134:clauses |
+| T2-W14 | S14 | T133 | 21420 summon-and-draw | YN | 12950 9279 Q24256 Q24174 | YN | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T130:preceding T134:clauses |
 | T2-S15 | S14 | T134 | 21420 summon/draw | F slot 0, draw L. Hand B V G L, Search2 | 21420 | OK | — | D | result | Prefix T2-S14 → T128 | A | — |
-| T2-W15 | S15 | T133 | 21420 summon/draw | NY | 12950 9279 Q24256 Q24174 | NM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T134:clauses |
+| T2-W15 | S15 | T133 | 21420 summon/draw | NY | 12950 9279 Q24256 Q24174 | NY | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T134:clauses |
 | T2-S16 | S01 | T128 | 12950 quick-response/hand-cost | CL2 discard Ash before any target choice | 12950 22565 | OK | — | D | result | — | A | — |
-| T2-W16 | S16 | T133 | 12950 quick-response/hand-cost | NN | 12950 9279 Q24256 Q24174 | NM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T130:preceding |
+| T2-W16 | S16 | T133 | 12950 quick-response/hand-cost | NN | 12950 9279 Q24256 Q24174 | NN | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T130:preceding |
 | T2-S17 | S16 | T128 | 12950 response | Negate entire T effect | 12950 | OK | F-C84-DESCRIBED-NEGATE-EFFECT | D | result | — | A | — |
 | T2-W17 | S17 | T130 | 12950 response | X | 12950 9279 Q24256 Q24174 | X | — | W | no fork | Prefix T2-S17 → T128 | A | T127:responses T130:events |
 | T2-S18 | S17 | T128 | 22565 ① | No send, no search, T to GY, hand B A C F, Zero | 22565 12950 | OK | — | D | result | — | A | — |
-| T2-W18 | S18 | T133 | 22565 ① | NN | 12950 9279 Q24256 Q24174 | NM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll |
-| T2-S19 | S02 | T133 | 9279 ① M | Yield, Droll CL1 send from hand to GY | 9279 Q24256 | PD* | — | D | result | — | A | — |
-| T2-W19 | S19 | T133 | 9279 ① M | NY | 12950 9279 Q24256 Q24174 Droll2 | ?M | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll |
-| T2-S20 | S19 | T131 | 9279 no-add | First M stands, both players cannot add from Deck this turn | 9279 | PD* manual path, OK on synthetic no-add control | F-C84-DESCRIBED-RESTRICTION | D | result | No-add M → T133 | A | — |
-| T2-W20 | S20 | T133 | 9279 no-add | NN | 12950 9279 Q24256 Q24174 | NM | — | W | marks | No-add M → T133 | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T131:no-add |
+| T2-W18 | S18 | T133 | 22565 ① | NN | 12950 9279 Q24256 Q24174 | NN | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll |
+| T2-S19 | S02 | T133 | 9279 ① M | Yield, Droll CL1 send from hand to GY | 9279 Q24256 | OK | — | D | result | — | A | — |
+| T2-W19 | S19 | T133 | 9279 ① M | NY | 12950 9279 Q24256 Q24174 Droll2 | NY | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll |
+| T2-S20 | S19 | T131 | 9279 no-add | First M stands, both players cannot add from Deck this turn | 9279 | OK both restrictions start at resolution, M stays in hand | F-C84-DESCRIBED-RESTRICTION | D | result | No-add M → T133 | A | — |
+| T2-W20 | S20 | T133 | 9279 no-add | NN | 12950 9279 Q24256 Q24174 | NN | — | W | marks | No-add M → T133 | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T131:no-add |
 | T2-S21 | S20 | T134 | 21465 activate-field-spell | Activate A | 21465 | FE | — | D | result | Prefix T2-S20 → T133 | A | — |
-| T2-W21 | S21 | T133 | 21465 activate-field-spell | NN | 12950 9279 Q24256 Q24174 | NM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T131:no-add |
+| T2-W21 | S21 | T133 | 21465 activate-field-spell | NN | 12950 9279 Q24256 Q24174 | NN | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T131:no-add |
 | T2-S22 | S21 | T134 | 21465 activate-field-spell | A stays face up | 21465 | OK | — | D | result | Prefix T2-S21 → T133 | A | — |
-| T2-W22 | S22 | T133 | 21465 activate-field-spell | NN | 12950 9279 Q24256 Q24174 | NM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T131:no-add |
+| T2-W22 | S22 | T133 | 21465 activate-field-spell | NN | 12950 9279 Q24256 Q24174 | NN | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T131:no-add |
 | T2-S23 | S22 | T131 | 21465 declare-and-search/discard | Refuse before C or declaration, no new chain | 21465 9279 Q10803 | activation-applicability-unmet before discard or declaration | F-P81-DrawProhibition | D | result | No-add M → T133 | A | — |
 | T2-W23 | S23 | T131 | 21465 declare-and-search/discard | X | 12950 9279 Q24256 Q24174 | X | — | W | no fork | A face up on M line, synthetic no-add effect [T133:droll] → T133 | A | T127:responses T130:events T131:no-add T133:droll |
 | T2-S24 | S23 | T131 | 21465 search | No resolution or G | 21465 9279 Q10803 | No resolution or card added | — | D | result | No-add M → T133 | A | — |
 | T2-W24 | S24 | T131 | 21465 search | X | 12950 9279 Q24256 Q24174 | X | — | W | no fork | A face up on M line, synthetic no-add effect [T133:droll] → T133 | A | T127:responses T130:events T131:no-add T133:droll |
 | T2-S25 | S22 | T133 | 21420 summon-and-draw | F allowed, Ash still possible | 21420 Q15790 Q24162 | OK | — | D | result | — | A | — |
-| T2-W25 | S25 | T133 | 21420 summon-and-draw | YN | 12950 9279 Q24256 Q24174 | YM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T130:preceding T134:clauses T131:no-add |
-| T2-S26 | S25 | T133 | 21420 summon/draw | Summon F, cannot draw L. Hand B M C, Saved2 | 21420 9279 Q15790 | OK draw declined by player | F-P81-DrawProhibition | D | result | — | A | — |
-| T2-W26 | S26 | T133 | 21420 summon/draw | NN | 12950 9279 Q24256 Q24174 | NM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T134:clauses T131:no-add |
-| T2-S27 | S09 | T133 | 9279 ① V | Yield, Droll CL1 send from hand to GY | 9279 Q24256 | PD* | — | D | result | — | A | — |
-| T2-W27 | S27 | T133 | 9279 ① V | NY | 12950 9279 Q24256 Q24174 Droll2 | ?M | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll |
-| T2-S28 | S27 | T131 | 9279 no-add | V stays, neither player may add from Deck | 9279 | PD* manual path, OK on synthetic no-add control | F-C84-DESCRIBED-RESTRICTION | D | result | No-add V → T133 | A | — |
-| T2-W28 | S28 | T133 | 9279 no-add | NN | 12950 9279 Q24256 Q24174 | NM | — | W | marks | No-add V → T133 | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T131:no-add |
+| T2-W25 | S25 | T133 | 21420 summon-and-draw | YN | 12950 9279 Q24256 Q24174 | YN | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T130:preceding T134:clauses T131:no-add |
+| T2-S26 | S25 | T133 | 21420 summon/draw | Summon F, cannot draw L. Hand B M C, Saved2 | 21420 9279 Q15790 | OK draw skipped by addition-prohibited, B M C in hand | F-P81-DrawProhibition | D | result | — | A | — |
+| T2-W26 | S26 | T133 | 21420 summon/draw | NN | 12950 9279 Q24256 Q24174 | NN | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T134:clauses T131:no-add |
+| T2-S27 | S09 | T133 | 9279 ① V | Yield, Droll CL1 send from hand to GY | 9279 Q24256 | OK | — | D | result | — | A | — |
+| T2-W27 | S27 | T133 | 9279 ① V | NY | 12950 9279 Q24256 Q24174 Droll2 | NY | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll |
+| T2-S28 | S27 | T131 | 9279 no-add | V stays, neither player may add from Deck | 9279 | OK both restrictions start at resolution, V stays in hand | F-C84-DESCRIBED-RESTRICTION | D | result | No-add V → T133 | A | — |
+| T2-W28 | S28 | T133 | 9279 no-add | NN | 12950 9279 Q24256 Q24174 | NN | — | W | marks | No-add V → T133 | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T131:no-add |
 | T2-S29 | S28 | T134 | 21465 activate-field-spell | Activate A | 21465 | FE | — | D | result | Prefix T2-S28 → T133 | A | — |
-| T2-W29 | S29 | T133 | 21465 activate-field-spell | NN | 12950 9279 Q24256 Q24174 | NM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T131:no-add |
+| T2-W29 | S29 | T133 | 21465 activate-field-spell | NN | 12950 9279 Q24256 Q24174 | NN | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T131:no-add |
 | T2-S30 | S29 | T134 | 21465 activate-field-spell | A stays face up | 21465 | OK | — | D | result | Prefix T2-S29 → T133 | A | — |
-| T2-W30 | S30 | T133 | 21465 activate-field-spell | NN | 12950 9279 Q24256 Q24174 | NM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T131:no-add |
+| T2-W30 | S30 | T133 | 21465 activate-field-spell | NN | 12950 9279 Q24256 Q24174 | NN | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T131:no-add |
 | T2-S31 | S30 | T131 | 21465 declare-and-search/discard | Refuse before C or declaration | 21465 9279 Q10803 | activation-applicability-unmet before discard or declaration | — | D | result | No-add V → T133 | A | — |
 | T2-W31 | S31 | T131 | 21465 declare-and-search/discard | X | 12950 9279 Q24256 Q24174 | X | — | W | no fork | A face up on V line, synthetic no-add effect [T133:droll] → T133 | A | T127:responses T130:events T131:no-add T133:droll |
 | T2-S32 | S31 | T131 | 21465 search | No resolution or G | 21465 9279 Q10803 | No resolution or card added | — | D | result | No-add V → T133 | A | — |
 | T2-W32 | S32 | T131 | 21465 search | X | 12950 9279 Q24256 Q24174 | X | — | W | no fork | A face up on V line, synthetic no-add effect [T133:droll] → T133 | A | T127:responses T130:events T131:no-add T133:droll |
 | T2-S33 | S30 | T133 | 21420 summon-and-draw | F allowed | 21420 Q15790 | OK | — | D | result | — | A | — |
-| T2-W33 | S33 | T133 | 21420 summon-and-draw | YN | 12950 9279 Q24256 Q24174 | YM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T130:preceding T134:clauses T131:no-add |
-| T2-S34 | S33 | T133 | 21420 summon/draw | Summon F, cannot draw L. Hand B V C, Saved2 | 21420 9279 Q15790 | OK draw declined by player | — | D | result | — | A | — |
-| T2-W34 | S34 | T133 | 21420 summon/draw | NN | 12950 9279 Q24256 Q24174 | NM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T134:clauses T131:no-add |
+| T2-W33 | S33 | T133 | 21420 summon-and-draw | YN | 12950 9279 Q24256 Q24174 | YN | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T130:preceding T134:clauses T131:no-add |
+| T2-S34 | S33 | T133 | 21420 summon/draw | Summon F, cannot draw L. Hand B V C, Saved2 | 21420 9279 Q15790 | OK draw skipped by addition-prohibited, B V C in hand | — | D | result | — | A | — |
+| T2-W34 | S34 | T133 | 21420 summon/draw | NN | 12950 9279 Q24256 Q24174 | NN | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T134:clauses T131:no-add |
 | T2-S35 | S01 | T128 | 22565 ① skip | Send N only, no add, T to GY | 22565 | OK | — | D | result | — | A | — |
-| T2-W35 | S35 | T133 | 22565 ① skip | NN | 12950 9279 Q24256 Q24174 | NM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll |
-| T2-S36 | S02 | T130 | 90001 ordinary | Author CL1 first after add, allow Droll CL2 | Q24256 Q24174 | PD* legacy control, defined 90001 CL1 permits monster CL2 | F-ACT-B20-InitialPriority | D | result | Ordinary → T133 | A | — |
-| T2-W36 | S36 | T133 | 90001 ordinary | NY | 12950 9279 Q24256 Q24174 | ?M | — | W | marks | Ordinary → T133 | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T130:preceding |
-| T2-S37 | S36 | T130 | 90001 close | No fresh addition, prior opportunity expires | 9279 Q24256 | PD* legacy control, defined 90001 closes without a new addition | — | D | result | Ordinary → T133 | A | — |
-| T2-W37 | S37 | T133 | 90001 close | NN | 12950 9279 Q24256 Q24174 | NM | — | W | marks | Ordinary → T133 | A | T127:responses T130:addition T130:priority T128:terminus T133:droll |
-| T2-S38 | S36 | T133 | 9279 ordinary CL2 | Droll sends itself on CL2 | 9279 Q24256 | PD* | — | D | result | Ordinary → T133 | A | — |
-| T2-W38 | S38 | T133 | 9279 ordinary CL2 | NY | 12950 9279 Q24256 Q24174 Droll2 | ?M | — | W | marks | Ordinary → T133 | A | T127:responses T130:addition T130:priority T128:terminus T133:droll |
-| T2-S39 | S38 | T133 | 9279 ordinary resolution | No-add before CL1 resolves | 9279 | PD* note only | — | D | result | Ordinary → T133 | A | — |
+| T2-W35 | S35 | T133 | 22565 ① skip | NN | 12950 9279 Q24256 Q24174 | NN | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll |
+| T2-S36 | S02 | T130 | 90001 ordinary | Author CL1 first after add, allow Droll CL2 | Q24256 Q24174 | OK | F-ACT-B20-InitialPriority | D | result | Ordinary → T133 | A | — |
+| T2-W36 | S36 | T133 | 90001 ordinary | NY | 12950 9279 Q24256 Q24174 | NY | — | W | marks | Ordinary → T133 | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T130:preceding |
+| T2-S37 | S36 | T130 | 90001 close | No fresh addition, prior opportunity expires | 9279 Q24256 | OK | — | D | result | Ordinary → T133 | A | — |
+| T2-W37 | S37 | T133 | 90001 close | NN | 12950 9279 Q24256 Q24174 | NN | — | W | marks | Ordinary → T133 | A | T127:responses T130:addition T130:priority T128:terminus T133:droll |
+| T2-S38 | S36 | T133 | 9279 ordinary CL2 | Droll sends itself on CL2 | 9279 Q24256 | OK | — | D | result | Ordinary → T133 | A | — |
+| T2-W38 | S38 | T133 | 9279 ordinary CL2 | NY | 12950 9279 Q24256 Q24174 Droll2 | NY | — | W | marks | Ordinary → T133 | A | T127:responses T130:addition T130:priority T128:terminus T133:droll |
+| T2-S39 | S38 | T133 | 9279 ordinary resolution | No-add before CL1 resolves | 9279 | OK both restrictions apply before CL1 resolves | — | D | result | Ordinary → T133 | A | — |
 | T2-W39 | S39 | T130 | 9279 ordinary resolution | X | 12950 9279 Q24256 Q24174 | X | — | W | no fork | Ordinary → T133 | A | T127:responses T130:events |
-| T2-S40 | S02 | T130 | 90002 prohibits | Author CL1 first, forbid monster responses | Q24256 | PD* legacy control, defined 90002 CL1 forbids monster CL2 | F-ACT-B20-InitialPriority | D | result | Prohibiting → T133 | A | — |
-| T2-W40 | S40 | T133 | 90002 prohibits | NN | 12950 9279 Q24256 Q24174 | ?M | — | W | marks | Prohibiting → T133 | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T130:preceding T130:prohibition |
-| T2-S41 | S40 | T130 | 90002 close | Opportunity expires | 9279 Q24256 | PD* legacy control, defined 90002 closes without a new addition | — | D | result | Prohibiting → T133 | A | — |
-| T2-W41 | S41 | T133 | 90002 close | NN | 12950 9279 Q24256 Q24174 | NM | — | W | marks | Prohibiting → T133 | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T130:prohibition |
-| T2-S42 | S40 | T133 | 9279 forbidden CL2 | Refuse before sending, no new link | Q24256 | PD* wrongly accepted and paid | — | D | result | Prohibiting → T133 | A | — |
-| T2-W42 | S42 | T133 | 9279 forbidden CL2 | X | 12950 9279 Q24256 Q24174 | ?M | — | W | no fork | Prohibiting → T133 | A | T127:responses T130:events T130:prohibition T130:addition T133:droll |
-| T2-S43 | S42 | T133 | 9279 forbidden resolution | No resolution | Q24256 | PD* note accepted | — | D | result | Prohibiting → T133 | A | — |
+| T2-S40 | S02 | T130 | 90002 prohibits | Author CL1 first, forbid monster responses | Q24256 | OK | F-ACT-B20-InitialPriority | D | result | Prohibiting → T133 | A | — |
+| T2-W40 | S40 | T133 | 90002 prohibits | NN | 12950 9279 Q24256 Q24174 | NN | — | W | marks | Prohibiting → T133 | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T130:preceding T130:prohibition |
+| T2-S41 | S40 | T130 | 90002 close | Opportunity expires | 9279 Q24256 | OK | — | D | result | Prohibiting → T133 | A | — |
+| T2-W41 | S41 | T133 | 90002 close | NN | 12950 9279 Q24256 Q24174 | NN | — | W | marks | Prohibiting → T133 | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T130:prohibition |
+| T2-S42 | S40 | T133 | 9279 forbidden CL2 | Refuse before sending, no new link | Q24256 | monster-response-forbidden before payment, CL1 only | — | D | result | Prohibiting → T133 | A | — |
+| T2-W42 | S42 | T133 | 9279 forbidden CL2 | X | 12950 9279 Q24256 Q24174 | X | — | W | no fork | Prohibiting → T133 | A | T127:responses T130:events T130:prohibition T130:addition T133:droll |
+| T2-S43 | S42 | T133 | 9279 forbidden resolution | No resolution | Q24256 | No Droll link to resolve | — | D | result | Prohibiting → T133 | A | — |
 | T2-W43 | S43 | T133 | 9279 forbidden resolution | X | 12950 9279 Q24256 Q24174 | X | — | W | no fork | Prohibiting → T133 | A | T127:responses T130:events T130:prohibition T130:addition T133:droll |
 | T2-S44 | S01 | T128 | 12950 quick-response/hand-cost | Discard defined Ash against manual T | 12950 22565 | OK against defined T, RU against the retained manual T control | — | D | result | — | A | — |
-| T2-W44 | S44 | T133 | Ash CL2 | NN | 12950 9279 | NM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T130:preceding |
+| T2-W44 | S44 | T133 | Ash CL2 | NN | 12950 9279 | NN | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T130:preceding |
 | T2-S45 | S44 | T128 | 12950 response | Negate T | 12950 | OK | — | D | result | — | A | — |
 | T2-W45 | S45 | T130 | resolving | X | Q24174 | X | — | W | no fork | Prefix T2-S45 → T128 | A | T127:responses T130:events |
 | T2-S46 | S45 | T128 | 22565 ① negated | T in GY, N M V in Deck, no search | 12950 22565 | OK | — | D | result | — | A | — |
-| T2-W46 | S46 | T133 | T in GY, N M V in Deck | NN | 12950 9279 | NM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll |
-| T2-S47 | S25 | T133 | 21420 summon/draw | Even on request F may not draw L after Droll on M | 9279 21420 Q15790 | OK wrongly draws L | F-P81-DrawProhibition | D | draw unavailable | No-add M → T133 | A | — |
-| T2-W47 | S47 | T133 | no draw | NN | 12950 9279 Q24256 | NM | — | W | marks | No-add M → T133 | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T134:clauses T131:no-add |
-| T2-S48 | S33 | T133 | 21420 summon/draw | Even on request F may not draw L after Droll on V | 9279 21420 Q15790 | OK wrongly draws L | F-P81-DrawProhibition | D | draw unavailable | No-add V → T133 | A | — |
-| T2-W48 | S48 | T133 | no draw | NN | 12950 9279 Q24256 | NM | — | W | marks | No-add V → T133 | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T134:clauses T131:no-add |
+| T2-W46 | S46 | T133 | T in GY, N M V in Deck | NN | 12950 9279 | NN | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll |
+| T2-S47 | S25 | T133 | 21420 summon/draw | Even on request F may not draw L after Droll on M | 9279 21420 Q15790 | OK draw unavailable, forced draw refused | F-P81-DrawProhibition | D | draw unavailable | No-add M → T133 | A | — |
+| T2-W47 | S47 | T133 | no draw | NN | 12950 9279 Q24256 | NN | — | W | marks | No-add M → T133 | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T134:clauses T131:no-add |
+| T2-S48 | S33 | T133 | 21420 summon/draw | Even on request F may not draw L after Droll on V | 9279 21420 Q15790 | OK draw unavailable, forced draw refused | F-P81-DrawProhibition | D | draw unavailable | No-add V → T133 | A | — |
+| T2-W48 | S48 | T133 | no draw | NN | 12950 9279 Q24256 | NN | — | W | marks | No-add V → T133 | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T134:clauses T131:no-add |
 | T2-R08 | S46 | T128 | Negated T archive | Record landing and replay without diagnostic fields on skipped clause | Plan | Landing and both response lists reopen after Ash. T in GY and N M V in Deck | — | C | landing | — | A | T127:responses T128:terminus |
 | T2-R01 | S02 S09 | T130 | afterChain event a | Yield preserves actual add and both targets qualify | 9279 Q24256 | Both additions retained, turn player first, implicit yield allows opponent CL1 | F-ACT-B20-InitialPriority | D | result | yield after M or V, synthetic send/search [T128:terminus] and synthetic add responder [T133:droll] → T133 | A | T130:addition T130:priority T128:terminus T133:droll |
 | T2-R02 | S36 | T130 | ordinary b | Retain addition for CL2 | 9279 Q24256 | Ordinary 90001 preserves the previous addition at CL2 | — | D | result | ordinary CL1, synthetic send/search [T128:terminus] and synthetic add responder [T133:droll] → T133 | A | T130:addition T130:priority T128:terminus T133:droll |
@@ -302,14 +304,14 @@ For this chainless procedure the manual cost answer corresponds to the definitio
 | T2-R04 | S35 S18 | T130 | no add d | No qualifying event even though effect includes add | 9279 | Send only and negated search create no add opportunity | — | D | result | send only or negated search, synthetic send/search [T128:terminus] and synthetic add responder [T133:droll] → T133 | A | T130:addition T128:terminus T133:droll |
 | T2-R05 | S37 S41 | T130 | expired e | Forget old event after next chain | 9279 Q24256 | No prior addition remains after 90001 or 90002 resolves | — | D | result | expiry after next chain, synthetic send/search [T128:terminus] and synthetic add responder [T133:droll] → T133 | A | T130:addition T130:priority T128:terminus T133:droll |
 | T2-Q01 | W01 | T128 | 12950 quick-response | Warn, fork and commit before send or search | 12950 22565 | Marked at T CL1 and accepted with no resolution choices yet | — | W | result | T CL1 after S01, Ash only → T133 | A | T127:responses T130:preceding T128:terminus |
-| T2-Q02 | W02 W09 W36 W40 W35 W37 | T133 | 9279 | Mark and accept only a and b among timing controls | 9279 Q24256 | Manual-only in all five cases, manual entry accepts even c | — | W | result | Ordinary and Prohibiting → T133 | A | T127:responses T130:addition T130:priority T130:prohibition T128:terminus T133:droll |
-| T2-Q03 | S22 S30 | T131 | 21465 cost | Both drafts and core refuse before payment under no-add | 21465 9279 Q10803 | Both drafts and direct commits refuse before costs on synthetic no-add control | — | D | result | A face up after either search, synthetic no-add effect [T133:droll] → T133 | A | T127:costs T131:no-add T133:droll |
+| T2-Q02 | W02 W09 W36 W40 W35 W37 | T133 | 9279 | Mark and accept only a and b among timing controls | 9279 Q24256 | Y after either addition on yield or in response to ordinary CL1. N on prohibition, skipped or negated search and expiry | — | W | result | Ordinary and Prohibiting → T133 | A | T127:responses T130:addition T130:priority T130:prohibition T128:terminus T133:droll |
+| T2-Q03 | S22 S30 | T131 | 21465 cost | Both drafts and core refuse before payment under no-add | 21465 9279 Q10803 | Both drafts and direct commits refuse before costs after Droll resolves on either line | — | D | result | A face up after either search, synthetic no-add effect [T133:droll] → T133 | A | T127:costs T131:no-add T133:droll |
 | T2-R06 | S02 S09 | T128 | T resolution choice | Replace only the add while sharing the activation | 22565 Plan | Choice fork shares the activation and keeps the send of N while changing M to V | — | D | result | — | A | T128:terminus |
 | T2-R07 | S09 S27 | T136 | V parent | Keep V search as parent of Droll and pin its landing | Plan | V is a choice branch. Its Droll fork still compares with the M baseline only | — | D | result | — | A | T128:terminus T133:droll T136:parent |
 | T2-U01 | C01 C02 C03 C04 C05 | T135 | Trial 2 | Offer fork before choosing, show cost refusal, disruptions first then hand and follow-ups | Plan | No screen run | — | U | result | — | A | — |
 | T2-C01 | S08 S15 | T128 | M Search2 → V Search2 | Through S01, S09 replaces S02. V instead of M, same B G L and A F | Plan Concept | Only the hand differs (M → V). B G L remain in hand, A and F keep their positions and both restrictions are unchanged | — | C | result | — | A | — |
 | T2-C02 | S08 S18 R08 | T128 | M Search2 → Ash Zero | Through S01, S44 instead of S02 (S16 control). A C F instead of M G L, B retained, no field | Plan Concept | T55 compares the defined Ash fork with the M baseline | — | C | result | — | A | — |
-| T2-C03 | S08 S26 | T133 | M Search2 → M Droll Saved2 | Through S02, S19 instead of S03. Keep B M and C, lose G L | Plan Concept | T55 compares voluntary omissions | — | C | result | — | A | — |
+| T2-C03 | S08 S26 | T133 | M Search2 → M Droll Saved2 | Through S02, S19 instead of S03. Keep B M and C, lose G L | Plan Concept | T55 compares Search2 with Saved2 after the shared search. B M G L becomes B M C. C remains in hand instead of the GY, A and F stay on the field | — | C | result | — | A | — |
 | T2-C04 | S15 S34 | T136 | V Search2 → V Droll Saved2 | Through S09, S27 instead of S10. Keep B V and C, lose G L | Plan Concept | No comparison with V parent yet (R07) | — | C | result | — | A | — |
 | T2-C05 | S08 S34 | T136 | M Search2 → V Droll Saved2 | Through S01, S09 replaces S02. B V C instead of B M G L | Plan | Baseline comparison available. Parent comparison awaits R07 | — | C | result | — | A | — |
 

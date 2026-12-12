@@ -1,11 +1,12 @@
 import { expect, it } from 'vitest';
-import { applyNode, createInitialState, queryResponseEligibility } from '../../src/core';
-import { commitBookDraft, listBookResponsePoints, openBookBranch, readMoveDraft,
+import { applyNode, createInitialState, decodeCatalog, queryResponseEligibility } from '../../src/core';
+import { commitBookDraft, listBookResponsePoints, listWarnedResponsePoints, openBookBranch, readMoveDraft,
   startWindowForkDraft, type BookEditor } from '../../src/moves';
 import { valueOf } from '../core/helpers/branchRoute';
 import { graflare, medius } from '../fixtures/routes/artmageScenario';
 import { buildMediusBaselineRoute } from '../fixtures/routes/mediusBaseline';
-import { prepareSearch, resolveSearch } from '../fixtures/trials/afterChain';
+import { prepareSearch, resolveSearch, runPriorityControl } from '../fixtures/trials/afterChain';
+import { checkPath } from '../fixtures/trials/caseList';
 import { ash, droll, findCard, impermanence, nervedo, ordinary, prohibiting, resolution,
   terminus, vidrium } from '../fixtures/trials/trialBook';
 import { fixtureCatalog } from './bookMedius';
@@ -165,4 +166,89 @@ it('T2-R04, W17, W45 never open an add response on announcement, while resolving
 it('T2-S36–37, S40–41, W39, R05 follows the prohibition data when the control IDs are swapped, then expires the event', () => {
   checkQuickPlay(resolveSearch(prepareSearch(prohibiting, false), medius), prohibiting, false);
   checkQuickPlay(resolveSearch(prepareSearch(ordinary, true), medius), ordinary, true);
+});
+
+it('T2-Q02 requires the other player to add a card outside the Draw Phase', () => {
+  const { session: { state, catalog } } = resolveSearch(prepareSearch(ordinary), medius);
+  const effect = catalog.cards.find(card => card.konamiId === droll)!.effects[0];
+  const window = state.window!;
+  expect(queryResponseEligibility(state, window, effect, catalog, { player: 'opponent' }).kind).toBe('can');
+  expect(queryResponseEligibility(state, window, effect, catalog, { player: 'self' }))
+    .toMatchObject({ kind: 'cannot', code: 'activation-condition-unmet' });
+  const drawing = { ...state, phase: 'draw' as const };
+  expect(queryResponseEligibility(drawing, window, effect, catalog, { player: 'opponent' }))
+    .toMatchObject({ kind: 'cannot', code: 'effect-timing-invalid' });
+});
+
+it('T2-Q02 follows the addition and both restrictions with a different response CID and keys', () => {
+  const active = prepareSearch(ordinary);
+  const { catalog, getCard } = active.session;
+  const original = catalog.cards.find(card => card.konamiId === droll)!;
+  const konamiId = 99079;
+  const copy = { ...original, konamiId, name: 'Alternate', aliases: [],
+    effects: original.effects.map(effect => ({ ...effect, konamiId, effectKey: 'alternate',
+      clauses: effect.clauses.map((entry, index) => {
+        const key = 'alternate-' + index;
+        if (entry.capability !== 'supported' || entry.action.kind !== 'restrict') return { ...entry, key };
+        return { ...entry, key, action: { ...entry.action, restriction: { ...entry.action.restriction, key } } };
+      }),
+    })) };
+  const changed = valueOf(decodeCatalog({ ...catalog, cards: [...catalog.cards, copy] }));
+  const start = valueOf(openBookBranch(active.book, active.ref.id, changed, getCard));
+  const skipped = resolveSearch(start);
+  checkTrialResponse(skipped, skipped.session.nodes.at(-1)!.executable.id, konamiId, 'N');
+  const added = resolveSearch(start, medius);
+  const nodeId = added.session.nodes.at(-1)!.executable.id;
+  checkTrialResponse(added, nodeId, konamiId, 'Y');
+  const ended = playBook(activateResponse(added, nodeId, konamiId), resolution);
+  expect(ended.session.state.restrictions.map(rule => rule.player)).toEqual(['opponent', 'self']);
+  checkReplay(ended);
+});
+
+it('T2-S36–43, W42–43 distinguishes author-first, prohibited-response and expired Droll controls', () => {
+  const { ended, chained } = runPriorityControl(ordinary);
+  if (!chained) throw Error('Expected Droll CL2');
+  checkPath(ended, 'T2-S37');
+  checkPath(chained, 'T2-S39');
+  expect(chained.session.state.chain?.links).toMatchObject([
+    { status: 'pending', link: { number: 1, effect: { konamiId: ordinary } } },
+    { status: 'resolved', link: { number: 2, actor: 'opponent', effect: { konamiId: droll } } },
+  ]);
+  expect(chained.session.state.restrictions.map(rule => rule.player)).toEqual(['opponent', 'self']);
+  const [activation, , resolved] = chained.session.nodes.slice(-3).map(node => node.executable);
+  if (activation.lifecycle.kind !== 'activate') throw Error('Expected activation');
+  expect(activation.clauses.flatMap(clause => clause.operations)).toMatchObject([
+    { kind: 'move', cause: 'cost', reason: 'send', card: activation.lifecycle.link.source,
+      to: { zone: 'graveyard', player: 'opponent' } },
+  ]);
+
+  const { first, ended: expired } = runPriorityControl(prohibiting);
+  checkPath(expired, 'T2-S41');
+  const { session: { state, catalog, getCard } } = first;
+  const before = structuredClone(state);
+  const id = first.session.nodes.at(-1)!.executable.id;
+  checkTrialResponse(first, id, droll, 'N', 'monster-response-forbidden');
+  const { opens, link } = activation.lifecycle;
+  const cards = [ash, droll];
+  const points = valueOf(listBookResponsePoints(first));
+  const warned = valueOf(listWarnedResponsePoints(first.book, first.ref, cards, catalog, getCard));
+  for (const nodeId of [activation.id, resolved.id]) {
+    for (const list of [points, warned]) expect(list.some(row => row.nodeId === nodeId)).toBe(false);
+    const absent = { ...points.at(-1)!, nodeId, windowId: opens.id };
+    for (const ids of [cards, []]) expect(startWindowForkDraft(first, absent, ids).ok).toBe(false);
+  }
+  for (const cid of cards) {
+    const effect = catalog.cards.find(card => card.konamiId === cid)!.effects[0];
+    expect(queryResponseEligibility(state, opens, effect, catalog, { player: 'opponent' }))
+      .toMatchObject({ kind: 'cannot', code: 'window-mismatch' });
+  }
+  expect(commitBookDraft(first, { request: { kind: 'resolution', linkId: link.id }, answers: [] }))
+    .toMatchObject({ kind: 'refusal', diagnostic: { code: 'draft-link-missing' } });
+  const pass = expired.session.nodes[first.session.nodes.length].executable;
+  const passed = valueOf(applyNode(state, pass, catalog));
+  const snapshot = structuredClone(passed);
+  expect(applyNode(passed, { ...resolved, parentId: pass.id }, catalog))
+    .toMatchObject({ ok: false, diagnostic: { code: 'resolution-order-invalid' } });
+  expect(passed).toEqual(snapshot);
+  expect(state).toEqual(before);
 });

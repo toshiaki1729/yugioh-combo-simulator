@@ -2,13 +2,14 @@ import { expect } from 'vitest';
 import { answerMoveDraft, listBookChoices, startChoiceForkDraft, type BookEditor } from '../../../src/moves';
 import { valueOf } from '../../core/helpers/branchRoute';
 import { inspectAction } from '../../moves/chainScene';
-import { drive, select } from '../../moves/draftScene';
+import { deck, drive, select } from '../../moves/draftScene';
 import { instance } from '../../moves/routeChoices';
-import { commitDraft, playBook } from '../../moves/windowForkScene';
+import { replayAction } from '../../rulesLedger/basicAuditScene';
+import { activateResponse, commitDraft, playBook } from '../../moves/windowForkScene';
 import { academy, beast, fineMelt, graflare, litera, maecenas, medius } from '../routes/artmageScenario';
 import { resolveSearch } from './afterChain';
-import { activate, describe, droll, findCard, land, forkUnmarked, negateSearch,
-  nervedo, openTrial, ordinary, prohibiting, resolution, terminus, vidrium } from './trialBook';
+import { activate, droll, findCard, land, negateSearch,
+  nervedo, openTrial, resolution, terminus, vidrium } from './trialBook';
 
 export function activateTerminus(start: BookEditor) {
   const source = instance(start.session, terminus);
@@ -62,35 +63,53 @@ export function searchAcademy(editor: BookEditor) {
   return added;
 }
 
+export function applyNoAdd(searched: BookEditor, parent = searched) {
+  const { session } = searched;
+  const active = activateResponse(parent, session.nodes.at(-1)!.executable.id, droll);
+  expect(active.session.nodes.slice(0, session.nodes.length)).toEqual(session.nodes);
+  const link = active.session.state.chain!.links[0].link;
+  expect(link).toMatchObject({ actor: 'opponent', number: 1, effect: { konamiId: droll },
+    source: { location: { zone: 'hand', player: 'opponent' } } });
+  expect(active.session.nodes.at(-1)!.executable.clauses.flatMap(row => row.operations)).toEqual([
+    { kind: 'move', card: link.source, cause: 'cost', reason: 'send',
+      to: { zone: 'graveyard', player: 'opponent' } },
+  ]);
+  expect(active.session.state.restrictions).toEqual(session.state.restrictions);
+  const ended = playBook(active, resolution);
+  const applied = ended.session.nodes.at(-2)!;
+  expect(applied.historical.judgment.status).toBe('合法');
+  const { state } = ended.session;
+  const restrictions = state.restrictions.slice(session.state.restrictions.length);
+  expect(restrictions.map(rule => rule.player)).toEqual(['opponent', 'self']);
+  for (const rule of restrictions) {
+    expect(rule).toMatchObject({ startsAt: applied.executable.id, source: link.source,
+      definition: { action: 'move', to: 'hand', forbidden: deck, duration: 'endOfTurn' } });
+  }
+  for (const intent of ['commit', 'replay'] as const) {
+    expect(replayAction(session, ended.session, intent)).toEqual(state);
+  }
+  return ended;
+}
+
+export function chooseDraw(active: BookEditor) {
+  return inspectAction(active.session, resolution, question => {
+    if (question.kind === 'slot') return select('monster/self/0');
+    if (question.kind === 'position') return select('attack');
+    if (question.kind === 'drawMode') return select('specified');
+    if (question.kind === 'drawCard') return select(instance(active.session, litera));
+  });
+}
+
 function continueSearch(editor: BookEditor, hasDroll: boolean) {
   const field = placeAcademy(editor);
   const active = activate(hasDroll ? field : searchAcademy(field), fineMelt, 'summon-and-draw');
-  function summon(shouldDraw: boolean) {
-    const action = inspectAction(active.session, resolution, question => {
-      if (question.kind === 'slot') return select('monster/self/0');
-      if (question.kind === 'position') return select('attack');
-      if (question.kind === 'drawMode') return select('specified');
-      if (question.kind === 'drawCard') return select(instance(active.session, litera));
-      if (question.kind === 'clauseStatus' && question.clauseKey === 'draw' && !shouldDraw) return select('skip');
-    });
-    return commitDraft(active, action.draft);
-  }
-  const drawn = summon(true);
-  expect(findCard(drawn, litera).location.zone).toBe('hand');
-  const landed = land(hasDroll ? summon(false) : drawn, hasDroll ? 'なし（メセナを温存）' : '墓地のメセナ②');
+  const action = chooseDraw(active);
+  expect(action.questions.some(question => question.clauseKey === 'draw')).toBe(!hasDroll);
+  const summoned = commitDraft(active, action.draft);
+  const landed = land(summoned, hasDroll ? 'なし（メセナを温存）' : '墓地のメセナ②');
   expect(findCard(landed, fineMelt).location).toMatchObject({ zone: 'monster', slot: 0, face: 'up', position: 'attack' });
   expect(findCard(landed, litera).location.zone).toBe(hasDroll ? 'deck' : 'hand');
-  return { landed, drawn };
-}
-
-export function runPriorityControl(cid: typeof ordinary | typeof prohibiting) {
-  const start = openTrial([terminus, academy, maecenas, fineMelt, cid], []);
-  const active = activateTerminus(start);
-  const searched = resolveSearch(active, medius);
-  const first = describe(searched, { kind: 'manualActivation', source: instance(start.session, cid),
-    description: { domain: 'spellTrap', activation: 'sendToGraveyard' } }, cid === ordinary ? 'ordinary' : 'no monster responses (Q24256)', 'respond');
-  const ended = describe(first, resolution, String(cid));
-  return { ended, chained: forkUnmarked(ended, 2, droll, '9279') };
+  return { field, active, landed };
 }
 
 export function runTerminus() {
@@ -98,10 +117,10 @@ export function runTerminus() {
   const active = activateTerminus(start);
   function line(searched: BookEditor, target: number) {
     const baseline = continueSearch(searched, false).landed;
-    const answered = forkUnmarked(baseline, 1, droll, '9279');
+    const answered = applyNoAdd(searched, baseline);
     expect(findCard(answered, target).location.zone).toBe('hand');
-    const { landed, drawn } = continueSearch(answered, true);
-    return { baseline, droll: landed, searched, drawn };
+    const { field, active: summoning, landed } = continueSearch(answered, true);
+    return { baseline, droll: landed, field, summoning };
   }
   const first = line(resolveSearch(active, medius), medius);
   const second = line(changeSearch(first.baseline), vidrium);

@@ -1,55 +1,20 @@
 import { expect } from 'vitest';
-import { applyNode, decodeCatalog, queryResponseEligibility } from '../../src/core';
-import { commitBookDraft, listBookResponsePoints, listWarnedResponsePoints, openBookBranch,
+import { applyNode, queryResponseEligibility } from '../../src/core';
+import { commitBookDraft, listBookResponsePoints, listWarnedResponsePoints,
   startWindowForkDraft, type BookEditor } from '../../src/moves';
 import { valueOf } from '../core/helpers/branchRoute';
 import { respond } from '../core/helpers/handTrapScene';
 import { endTurn } from '../core/helpers/ruleScenes';
 import { academy, beast, fineMelt, graflare, litera, maecenas, medius } from '../fixtures/routes/artmageScenario';
-import { responder, resolveSearch } from '../fixtures/trials/afterChain';
-import { activateTerminus, placeAcademy, searchAcademy } from '../fixtures/trials/terminus';
-import { activate, ash, droll, findCard, openTrial, resolution, terminus } from '../fixtures/trials/trialBook';
+import { resolveSearch } from '../fixtures/trials/afterChain';
+import { activateTerminus, applyNoAdd, chooseDraw, placeAcademy, searchAcademy } from '../fixtures/trials/terminus';
+import { ash, droll, findCard, openTrial, resolution, terminus } from '../fixtures/trials/trialBook';
+import { expectDirectRefusal, expectDraftRefusal } from '../rulesLedger/activationAuditScene';
 import { replayAction } from '../rulesLedger/basicAuditScene';
 import { inspectAction } from './chainScene';
-import { clause, deck, select, withEffects } from './draftScene';
+import { select } from './draftScene';
 import { instance } from './routeChoices';
-import { activateResponse, checkLanding, playBook } from './windowForkScene';
-
-// T133 の定義が入るまで、T130 の誘発条件とコストに両者の制約を付ける。
-const sides = ['actor', 'other'] as const;
-const noAdd = { ...responder, revision: 'no-add', clauses: [...responder.clauses,
-  ...sides.map(affectedSide => {
-    const key = 'no-add-' + affectedSide;
-    return clause(key, { kind: 'restrict', restriction: {
-      action: 'move', to: 'hand', key, affectedSide, forbidden: deck,
-      starts: 'application', duration: 'endOfTurn',
-    } }, { phase: 'resolution' });
-  }),
-] };
-
-function applyNoAdd(searched: BookEditor) {
-  const { session } = searched;
-  const effects = session.catalog.cards.flatMap(card => card.effects);
-  const synthetic = withEffects(session, ...effects, noAdd);
-  const catalog = valueOf(decodeCatalog(JSON.parse(JSON.stringify(synthetic.catalog))));
-  const prepared = valueOf(openBookBranch(searched.book, searched.ref.id, catalog, session.getCard));
-  const active = activateResponse(prepared, session.nodes.at(-1)!.executable.id, droll);
-  const ended = playBook(active, resolution);
-  const applied = ended.session.nodes.at(-2)!;
-  expect(applied.historical.judgment.status).toBe('合法');
-  const { state } = ended.session;
-  const restrictions = state.restrictions.slice(session.state.restrictions.length);
-  expect(restrictions.map(rule => rule.player)).toEqual(['opponent', 'self']);
-  const source = active.session.state.chain!.links[0].link.source;
-  for (const rule of restrictions) {
-    expect(rule).toMatchObject({ startsAt: applied.executable.id, source,
-      definition: { action: 'move', to: 'hand', forbidden: deck, duration: 'endOfTurn' } });
-  }
-  for (const intent of ['commit', 'replay'] as const) {
-    expect(replayAction(prepared.session, ended.session, intent)).toEqual(state);
-  }
-  return ended;
-}
+import { commitDraft } from './windowForkScene';
 
 export function checkOptionalAddition() {
   // 試行とは逆に先に学都で手札に加え、同じ禁止が掛かった後で任意のサーチを処理する。
@@ -114,10 +79,7 @@ function checkAbsentResponses(field: BookEditor, allowed: BookEditor) {
   }
 }
 
-export function checkNoAddControl(searched: BookEditor, target: number) {
-  const answered = applyNoAdd(searched);
-  expect(findCard(answered, target).location.zone).toBe('hand');
-  const field = placeAcademy(answered);
+export function checkNoAddControl(field: BookEditor, active: BookEditor, landed: BookEditor) {
   const { session } = field;
   const { state, catalog } = session;
   const before = structuredClone(state);
@@ -156,17 +118,26 @@ export function checkNoAddControl(searched: BookEditor, target: number) {
   expect(findCard(field, graflare).location.zone).toBe('deck');
   expect(endTurn(state, catalog).restrictions).toEqual([]);
 
-  const active = activate(field, fineMelt, 'summon-and-draw');
-  const summoned = playBook(active, resolution, { slot: 0 });
-  expect(summoned.session.nodes.at(-2)!.historical.judgment.checkedStates).toContainEqual(checked);
-  expect(summoned.session.nodes.at(-2)!.executable.clauses.find(row => row.clauseKey === 'draw'))
+  const resolved = landed.session.nodes.at(-2)!;
+  expect(resolved.historical.judgment.checkedStates).toContainEqual(checked);
+  expect(resolved.executable.clauses.find(row => row.clauseKey === 'draw'))
     .toMatchObject({ status: 'skipped', code: 'addition-prohibited', operations: [] });
-  expect(findCard(summoned, fineMelt).location.zone).toBe('monster');
-  expect(findCard(summoned, litera).location.zone).toBe('deck');
-  expect(replayAction(field.session, summoned.session)).toEqual(summoned.session.state);
-  const landed = checkLanding(summoned);
+  expect(replayAction(field.session, landed.session)).toEqual(landed.session.state);
   expect(landed.session.nodes.at(-1)!.historical.landing!.restrictions).toEqual([
     ...state.restrictions, expect.objectContaining({ player: 'opponent',
       definition: expect.objectContaining({ action: 'activate', appliesTo: 'target' }) }),
   ]);
+
+  // 同じリンクで制約がなければ通るドローを、制約下の下書きと直接の記録でも試す。
+  const unrestricted = { ...active, session: { ...active.session,
+    state: { ...active.session.state, restrictions: [] } } };
+  const draw = chooseDraw(unrestricted);
+  const drawn = commitDraft(unrestricted, draw.draft);
+  expect(findCard(drawn, litera).location.zone).toBe('hand');
+  expect(replayAction(unrestricted.session, drawn.session)).toEqual(drawn.session.state);
+  expectDraftRefusal(active.session, draw.draft, 'draft-answer-invalid');
+  const [passNode, attempted] = drawn.session.nodes.slice(active.session.nodes.length)
+    .map(row => row.executable);
+  const resolving = valueOf(applyNode(active.session.state, passNode, catalog));
+  expectDirectRefusal({ ...active.session, state: resolving }, attempted, 'restriction-violated');
 }

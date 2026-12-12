@@ -1,5 +1,6 @@
 import { expect } from 'vitest';
 import artmage from '../../../data/catalog/artmage.json';
+import handTraps from '../../../data/catalog/hand-traps.json';
 import trialCards from '../../../data/catalog/trial-cards.json';
 import { createCardDb, type CardData } from '../../../src/carddb';
 import { assembleCatalog } from '../../../src/catalog/assembleCatalog';
@@ -22,7 +23,7 @@ export const resolution = { kind: 'resolution' } as const;
 const main = [medius, beast, academy, graflare, burnish, maecenas, litera, fineMelt, nervedo, terminus, vidrium];
 const extra = [diactorus, maiden];
 export const ordinary = 90001, prohibiting = 90002;
-const catalog = valueOf(loadAuthoredCatalog({ artmage, trialCards }));
+const catalog = valueOf(loadAuthoredCatalog({ artmage, trialCards, handTraps }));
 const cards: CardData[] = [
   { konamiId: ordinary, name: 'Ordinary', kinds: ['spell'], property: 'quickPlay' },
   { konamiId: prohibiting, name: 'Prohibiting', kinds: ['spell'], property: 'quickPlay' },
@@ -31,7 +32,6 @@ const cards: CardData[] = [
     level: attributes.level, property: konamiId === academy ? 'field' : undefined,
   })),
   { konamiId: veiler, name: 'エフェクト・ヴェーラー', kinds: ['monster'], monsterTypes: ['effect', 'tuner'] },
-  { konamiId: droll, name: 'ドロール＆ロックバード', kinds: ['monster'], monsterTypes: ['effect'] },
 ];
 const database = createCardDb({ version: 1, generatedAt: '2026-12-12T00:00:00Z', cards });
 const trialCatalog = assembleCatalog([...main, ...extra, veiler, droll, ordinary, prohibiting], database, catalog).catalog;

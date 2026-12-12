@@ -4,10 +4,12 @@ import { commitBookDraft, listBookResponsePoints, listWarnedResponsePoints, star
 import { valueOf } from '../core/helpers/branchRoute';
 import { respond } from '../core/helpers/handTrapScene';
 import { academy, beast, fineMelt, maecenas, medius } from '../fixtures/routes/artmageScenario';
+import { runPriorityControl } from '../fixtures/trials/afterChain';
 import { rows } from '../fixtures/trials/caseList';
 import { runMedius } from '../fixtures/trials/medius';
-import { activateTerminus } from '../fixtures/trials/terminus';
-import { ash, describe, findCard, impermanence, nervedo, ogre, openTrial, resolution, terminus, vidrium } from '../fixtures/trials/trialBook';
+import { activateTerminus, runTerminus } from '../fixtures/trials/terminus';
+import { ash, describe, droll, findCard, impermanence, nervedo, ogre, openTrial, ordinary,
+  prohibiting, resolution, terminus, vidrium } from '../fixtures/trials/trialBook';
 import { activateSearch, placeAndDestroy } from '../fixtures/trials/vidrium';
 import { activateResponse, checkLanding, playBook } from './windowForkScene';
 import { inspectAction } from './chainScene';
@@ -15,16 +17,19 @@ import { select } from './draftScene';
 import { instance } from './routeChoices';
 import { checkClosedWindow, checkTrialResponse } from './trialResponses';
 
-const cards = [ash, impermanence, ogre];
+const mediusResponses = [ash, impermanence, ogre];
+const searchResponses = [ash, droll];
 const paths = new Map<string, { editor: BookEditor; index: number; warnings: WarnedResponsePoint[][] }>();
 
-beforeAll(() => {
-  const trial = runMedius();
-  function indexPath(editor: BookEditor, tip: string) {
-    const { actions, catalog, getCard } = editor.session;
-    const warnings = cards.map(cid =>
-      valueOf(listWarnedResponsePoints(editor.book, editor.ref, [cid], catalog, getCard)));
-    let id = tip;
+function getResponses(id: string) {
+  return id.startsWith('T2-') ? searchResponses : mediusResponses;
+}
+
+function indexPath(editor: BookEditor, tip: string, ...alternateTips: string[]) {
+  const { actions, catalog, getCard } = editor.session;
+  const warnings = getResponses(tip).map(cid =>
+    valueOf(listWarnedResponsePoints(editor.book, editor.ref, [cid], catalog, getCard)));
+  for (let id of [tip, ...alternateTips]) {
     for (let index = actions.length - 1; index >= 0; index--) {
       const step = rows.find(row => row.id === id)!;
       const window = step.id.replace('-S', '-W');
@@ -33,6 +38,10 @@ beforeAll(() => {
     }
     expect(id).toBeUndefined();
   }
+}
+
+beforeAll(() => {
+  const trial = runMedius();
   indexPath(trial.baseline, 'T1-S23');
   indexPath(trial.ash, 'T1-S41');
   indexPath(trial.impermanence, 'T1-S42');
@@ -41,21 +50,45 @@ beforeAll(() => {
   indexPath(trial.defined, 'T1-S63');
 }, 20000);
 
-// W40 は発動自体を拒否するので T1-S40 と一緒に検証する。
-const windows = rows.filter(row => row.trial === 'T1' && row.id.includes('-W') && row.id !== 'T1-W40');
+beforeAll(() => {
+  const { first, second, skipped, ash } = runTerminus();
+  indexPath(first.baseline, 'T2-S08');
+  indexPath(second.baseline, 'T2-S15');
+  indexPath(ash, 'T2-S18', 'T2-S46');
+  indexPath(first.droll, 'T2-S26', 'T2-S47');
+  indexPath(second.droll, 'T2-S34', 'T2-S48');
+  indexPath(skipped, 'T2-S35');
+  const { ended, chained } = runPriorityControl(ordinary);
+  indexPath(ended, 'T2-S37');
+  indexPath(chained!, 'T2-S39');
+  indexPath(runPriorityControl(prohibiting).ended, 'T2-S41');
+}, 20000);
+
+// 発動自体を拒否する T1-W40、T2-W23–24、31–32、42–43 は各手の拒否と一緒に検証する。
+const windows = rows.filter(row => row.id.includes('-W') && (
+  (row.trial === 'T1' && row.id !== 'T1-W40') || (row.trial === 'T2' && row.expected !== 'X')));
 const ashExclusions = rows.find(row => row.id === 'T1-Q02')!.prerequisites;
+const drollControls = rows.find(row => row.id === 'T2-Q02')!.prerequisites;
 const checks = windows.flatMap(row => row.expected === 'X' ? [{ ...row, position: -1, cid: 'closed' }]
-  : cards.map((cid, position) => ({ ...row, position, cid: String(cid) })));
+  : getResponses(row.id).map((cid, position) => ({ ...row, position, cid: String(cid) })));
 
 it.each(checks)('$owner $id $cid agrees across marks, groups, drafts and direct commits ($expected)', row => {
   const { editor, index, warnings } = paths.get(row.id)!;
+  const cards = getResponses(row.id);
   if (row.expected === 'X') return checkClosedWindow(editor, index, cards, warnings);
   const nodeId = editor.session.actions[index].nodeIds.at(-1)!;
-  expect(row.expected).toMatch(/^[YN?]{3}$/);
+  const cid = cards[row.position];
+  expect(row.expected).toMatch(row.trial === 'T2' ? /^[YN]{2}$/ : /^[YN?]{3}$/);
   const expected = row.expected[row.position] as 'Y' | 'N' | '?';
-  if (cards[row.position] === ash && ashExclusions.includes(row.id)) expect(expected, 'T1-Q02').toBe('N');
-  const reason = row.id === 'T1-W01' && expected === 'N' ? 'effect-timing-invalid' : undefined;
-  checkTrialResponse(editor, nodeId, cards[row.position], expected, reason, warnings[row.position]);
+  if (cid === ash && ashExclusions.includes(row.id)) expect(expected, 'T1-Q02').toBe('N');
+  if (cid === droll && drollControls.includes(row.id)) {
+    const isEligible = ['T2-W02', 'T2-W09', 'T2-W36'].includes(row.id);
+    expect(expected, 'T2-Q02').toBe(isEligible ? 'Y' : 'N');
+  }
+  let reason;
+  if (row.id === 'T1-W01' && expected === 'N') reason = 'effect-timing-invalid';
+  if (row.id === 'T2-W40') reason = 'monster-response-forbidden';
+  checkTrialResponse(editor, nodeId, cid, expected, reason, warnings[row.position]);
 });
 
 it('T1-Q03 still refuses before placement when only the contract checks target availability', () => {
@@ -79,9 +112,9 @@ it('T1-Q03 still refuses before placement when only the contract checks target a
 it('T1-Q01 refuses a Deck target at Medius CL1 without placing Impermanence or publishing a fork', () => {
   const { editor, index, warnings } = paths.get('T1-W02')!;
   const nodeId = editor.session.actions[index].nodeIds.at(-1)!;
-  const point = warnings[cards.indexOf(impermanence)].find(row => row.nodeId === nodeId)!;
+  const point = warnings[mediusResponses.indexOf(impermanence)].find(row => row.nodeId === nodeId)!;
   const original = JSON.stringify(editor.book);
-  const fork = valueOf(startWindowForkDraft(editor, point, cards));
+  const fork = valueOf(startWindowForkDraft(editor, point, mediusResponses));
   const { session } = fork.editor;
   const { state, catalog } = session;
   const before = structuredClone(state);
