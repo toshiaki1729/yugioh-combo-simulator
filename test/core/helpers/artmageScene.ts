@@ -120,13 +120,23 @@ export function activateSpellTrap(state: GameState, source: LocatedCard, effect:
   return activateEffect(state, source, effect, name, outcomes, actor);
 }
 
-export function installBeast(card: LocatedCard, slot: number, startsAt: NodeId, phase: 'resolution' | 'procedure') {
-  const effect = reference(21423, 'fusion-only-from-extra');
-  const limit = getEffect(21423, effect.effectKey).clauses.find(entry => entry.phase === phase)!;
+function installRestriction(effect: EffectReference, id: string, player: Player, card: LocatedCard,
+  slot: number, startsAt: NodeId, phase: 'resolution' | 'procedure') {
+  const limit = getEffect(effect.konamiId, effect.effectKey).clauses.find(entry => entry.phase === phase)!;
   if (limit.capability !== 'supported' || limit.action.kind !== 'restrict') throw new Error('Expected field restriction');
   const source = { instanceId: card.instanceId, location: monster(card, slot) };
-  return { ...clause(limit.key, phase, { kind: 'applyRestriction', restriction: { id: 'beast-limit',
-    player: 'self', startsAt, source, definition: limit.action.restriction } }), effect };
+  return { ...clause(limit.key, phase, { kind: 'applyRestriction', restriction: {
+    id, player, startsAt, source, definition: limit.action.restriction } }), effect };
+}
+
+export function installBeast(card: LocatedCard, slot: number, startsAt: NodeId, phase: 'resolution' | 'procedure') {
+  return installRestriction(reference(21423, 'fusion-only-from-extra'), 'beast-limit', 'self',
+    card, slot, startsAt, phase);
+}
+
+export function installFineMelt(card: LocatedCard, slot: number, startsAt: NodeId) {
+  return installRestriction(reference(21420, 'target-protection'), 'fine-melt-protection', 'opponent',
+    card, slot, startsAt, 'resolution');
 }
 
 export function placeBeast(board: GameState, beast: LocatedCard, slot: number) {

@@ -33,14 +33,19 @@ function search(active: BookEditor, target?: number) {
 
 export function placeAcademy(editor: BookEditor) {
   const source = instance(editor.session, academy);
-  return playBook(playBook(editor, { kind: 'activation', source },
-    { effect: 'activate-field-spell', cards: { 'check-face-up-activation': source } }), resolution);
+  const activated = playBook(editor, { kind: 'activation', source },
+    { effect: 'activate-field-spell', cards: { 'check-face-up-activation': source } });
+  expect(findCard(activated, academy).location).toMatchObject({ zone: 'fieldSpell', face: 'up' });
+  const result = playBook(activated, resolution);
+  expect(findCard(result, academy).location).toEqual(findCard(activated, academy).location);
+  return result;
 }
 
 export function searchAcademy(editor: BookEditor) {
   const card = (cid: number) => instance(editor.session, cid);
   const declared = playBook(editor, { kind: 'activation', source: card(academy) },
     { effect: 'declare-and-search', name: graflare, cards: { discard: card(maecenas) } });
+  expect(findCard(declared, maecenas).location.zone).toBe('graveyard');
   const added = playBook(declared, resolution, {
     cards: { 'check-academy-source': card(academy), search: card(graflare) } });
   expect(findCard(added, graflare).location.zone).toBe('hand');
@@ -66,7 +71,7 @@ function continueSearch(editor: BookEditor, hasDroll: boolean) {
   const drawn = summon(true);
   expect(findCard(drawn, litera).location.zone).toBe('hand');
   const landed = land(hasDroll ? summon(false) : drawn, hasDroll ? 'なし（メセナを温存）' : '墓地のメセナ②');
-  expect(findCard(landed, fineMelt).location.zone).toBe('monster');
+  expect(findCard(landed, fineMelt).location).toMatchObject({ zone: 'monster', slot: 0, face: 'up', position: 'attack' });
   expect(findCard(landed, litera).location.zone).toBe(hasDroll ? 'deck' : 'hand');
   return { landed, drawn };
 }

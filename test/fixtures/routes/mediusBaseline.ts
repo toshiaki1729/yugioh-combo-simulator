@@ -2,7 +2,7 @@ import {
   createRouteArchive, projectLanding, readArchive, replayBranch, startOpening,
   type Branch, type ClauseOutcome, type ExecutableNode, type HistoryNode, type LocatedCard,
 } from '../../../src/core';
-import { activateEffect, activateSpellTrap, catalog, getEffect, installBeast, reference, selectCard, skip }
+import { activateEffect, activateSpellTrap, catalog, getEffect, installBeast, installFineMelt, reference, selectCard, skip }
   from '../../core/helpers/artmageScene';
 import { valueOf } from '../../core/helpers/branchRoute';
 import { createFixtureHistory } from '../../core/helpers/fixtureHistory';
@@ -166,6 +166,7 @@ export function buildMediusBaselineRoute(setRevision = '3') {
   const candidates = history.state.cards.filter(card => card.location.zone === 'deck').map(card => card.instanceId);
   resolve(38, 'ファインメルトを特殊召喚し、カードを 1 枚引きました。', [
     resolution('summon', summon(card(fineMelt), monster(card(fineMelt), 3), 'special')),
+    installFineMelt(card(fineMelt), 3, 'node:resolve-link:fine-melt'),
     resolution('draw', { kind: 'draw', player: 'self', results: [{ kind: 'unknown', resultId: 'instance:draw', candidates }] })]);
   close(39, null);
 

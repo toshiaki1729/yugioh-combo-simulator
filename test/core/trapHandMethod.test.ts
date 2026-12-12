@@ -60,7 +60,7 @@ it.each(['missing', 'empty'])('retains a %s automatic resolution after chain clo
 });
 
 it('activates Mesena ② from its graveyard instance and pays the banish cost', () => {
-  const start = startBoard([21419, 21486, 21422, 21421, 21420]);
+  const start = startBoard([21419, 21486, 21422, 21420, 21421]);
   const field = valueOf(applyOperations(start, [move(start.cards[1], graveyard, 'send', 'effect'),
     summon(start.cards[2], monster(start.cards[2], 1), 'special'),
     summon(start.cards[4], { ...monster(start.cards[4], 0), player: 'opponent',

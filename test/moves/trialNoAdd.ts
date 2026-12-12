@@ -168,5 +168,8 @@ export function checkNoAddControl(searched: BookEditor, target: number) {
   expect(findCard(summoned, litera).location.zone).toBe('deck');
   expect(replayAction(field.session, summoned.session)).toEqual(summoned.session.state);
   const landed = checkLanding(summoned);
-  expect(landed.session.nodes.at(-1)!.historical.landing!.restrictions).toEqual(state.restrictions);
+  expect(landed.session.nodes.at(-1)!.historical.landing!.restrictions).toEqual([
+    ...state.restrictions, expect.objectContaining({ player: 'opponent',
+      definition: expect.objectContaining({ action: 'activate', appliesTo: 'target' }) }),
+  ]);
 }

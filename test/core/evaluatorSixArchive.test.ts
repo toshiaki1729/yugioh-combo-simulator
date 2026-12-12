@@ -190,6 +190,7 @@ it('rejudges all T75 branches against the current authored catalog while retaini
         "blockedAt": "node:mesena",
         "branch": "branch:mesena",
         "changed": [
+          "node:normal-litera field-entry-unsupported → replayed-without-judgment",
           "node:mesena binding-complete → activation-applicability-unmet",
         ],
         "fixture": "mesena",

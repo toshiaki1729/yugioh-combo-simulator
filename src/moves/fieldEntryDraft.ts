@@ -27,13 +27,10 @@ function* recordEntryRequirements(frame: EntryFrame,
   const { catalog } = frame.session;
   const walked = new Set<EffectDefinition>();
   const outcomes: ClauseOutcome[] = [];
-  for (const { source, clause, rule, pin } of entries) {
+  for (const { source, clause, rule, pin, needsClauseWalk } of entries) {
     if (!rule) continue;
-    const definition = findEffectDefinition(catalog, pin)!;
-    const needsClauseWalk = definition.clauses.some(entry => entry.phase === frame.phase
-      && (entry.choices.length || entry.whenOption || entry.requiresApplied
-        || (entry.isMandatory && !entries.some(row => row.clause === entry && row.rule))));
     if (needsClauseWalk) {
+      const definition = findEffectDefinition(catalog, pin)!;
       if (walked.has(definition)) continue;
       walked.add(definition);
       outcomes.push(...yield* walkRelatedClauses(frame, definition, source));

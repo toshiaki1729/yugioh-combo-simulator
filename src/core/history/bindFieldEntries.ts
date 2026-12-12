@@ -10,6 +10,7 @@ import type { ClauseOutcome, ExecutableNode } from './history';
 import { failNode } from './historyMessages';
 import type { OccurrenceId } from '../identifiers';
 import { matchesRecord } from '../decoding/recordEquality';
+import { isPlayerDescribed } from '../manual/playerDescribed';
 
 /** 選択より前に登場したカードについては、該当する定義がなかった場合も引き継ぐ。 */
 export type SharedFieldPins = ReadonlyMap<OccurrenceId, readonly EffectReference[]>;
@@ -39,6 +40,7 @@ export function bindFieldEntries(node: ExecutableNode, catalog: Catalog,
   const skipped = prepared.flatMap(({ entry, clause }) => entry && clause.status === 'skipped'
     && (entry.whenOption || entry.requiresApplied) ? [entry] : []);
   const context: FieldEntryContext = { records: [], evaluator: node.versions.evaluator,
+    isPlayerDescribed: isPlayerDescribed(node, binding.link),
     phase: binding.phase, skipped: new Set(skipped), inspected: new Map(),
     occurrences: new Map(), bound,
     archived: archived ?? (versions && []), pinned: scopes ? [] : versions && pinned };

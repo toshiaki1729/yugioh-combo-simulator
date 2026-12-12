@@ -23,6 +23,7 @@ export function isRestrictionSource(location: GameState['cards'][number]['locati
 export interface FieldEntryContext {
   records: FieldEntryRecord[];
   evaluator: string;
+  isPlayerDescribed?: boolean;
   inspected?: Map<EffectDefinition, EffectReference>;
   occurrences?: Map<OccurrenceId, Set<EffectDefinition>>;
   pinned?: readonly EffectDefinition[];
@@ -70,16 +71,26 @@ function getRequirements(catalog: Catalog, id: number, location: FieldPlacement,
     const pin = { konamiId, revision, domain, printedLabel, effectKey };
     context?.inspected?.set(effect, pin);
     inspected.add(effect);
-    return entries.filter(({ clause, rule, zones }) => {
+    const applicable = entries.filter(({ clause, rule, zones }) => {
       if (context?.skipped?.has(clause) || (zones && !zones.includes(location.zone))) return false;
       const wasActive = prior && isField(prior) && prior.face === 'up'
         && (!zones || zones.includes(prior.zone));
       if (wasActive) return false;
       // 同じ制約の手順用と解決用の節は、その手で処理する方に結び付ける。
-      return !rule || !context?.phase || clause.phase === context.phase
-        || !entries.some(row => row.clause.phase === context.phase
-          && matchesRecord(rule, row.rule));
-    }).map(row => ({ ...row, pin }));
+      if (!rule || !context?.phase || clause.phase === context.phase) return true;
+      const equivalent = entries.filter(row => matchesRecord(rule, row.rule));
+      if (equivalent.some(row => row.clause.phase === context.phase)) return false;
+      // 手動で別の段階に登場させても、同じ制約を二重に適用しない。
+      return !context.isPlayerDescribed || equivalent[0].clause === clause;
+    });
+    const needsClauseWalk = effect.clauses.some(entry => {
+      const isEntryRule = applicable.some(row => row.clause === entry && row.rule);
+      if (entry.phase !== context?.phase && !isEntryRule) return false;
+      return entry.choices.length || entry.whenOption || entry.requiresApplied
+        || (entry.isMandatory && !isEntryRule);
+    });
+    const hasUsage = effect.usage.length > 0;
+    return applicable.map(row => ({ ...row, pin, needsClauseWalk, hasUsage }));
   });
 }
 
@@ -106,8 +117,8 @@ function* getMissingEntries(state: GameState, before: GameState['cards'], catalo
   context?: FieldEntryContext) {
   if (state.cards === before) return;
   for (const card of state.cards) {
-    for (const { clause, rule, pin, source } of findEntryRequirements(catalog, card, before,
-      context)) {
+    for (const entry of findEntryRequirements(catalog, card, before, context)) {
+      const { clause, rule, pin, source, needsClauseWalk, hasUsage } = entry;
       const { instanceId, location } = source;
       const record: FieldEntryRecord = {
         source: { instanceId, occurrenceId: location.occurrenceId },
@@ -120,7 +131,7 @@ function* getMissingEntries(state: GameState, before: GameState['cards'], catalo
       const installed = state.restrictions.some(({ source, definition }) =>
         isField(source.location) && source.location.occurrenceId === location.occurrenceId
         && matchesRecord(rule, definition));
-      if (!installed) yield { source, key: clause.key, rule };
+      if (!installed) yield { source, key: clause.key, rule, pin, needsClauseWalk, hasUsage };
     }
   }
 }
@@ -157,22 +168,29 @@ export function checkFieldEntries(state: GameState, before: GameState['cards'], 
   }
 }
 
-function entryRestriction(source: LocatedEntry, nodeId: NodeId): ActiveRestriction {
-  const { rule, key } = source;
-  const actor = source.source.location.controller;
+function entryRestriction(entry: LocatedEntry, nodeId: NodeId): ActiveRestriction {
+  const { rule, key, pin, source } = entry;
+  const actor = source.location.controller;
   const other = actor === 'self' ? 'opponent' : 'self';
-  return { id: key, startsAt: nodeId, source: source.source, definition: rule,
+  const id = `restriction:${JSON.stringify([source.location.occurrenceId, pin.effectKey, key])}`;
+  return { id, startsAt: nodeId, source, definition: rule,
     player: rule.affectedSide === 'other' ? other : actor };
 }
 
 type LocatedEntry = ReturnType<typeof getMissingEntries> extends Generator<infer Entry>
   ? Entry : never;
 
-/** 発動可否の試算では、登場に伴う定義済みの制約も仮の盤面に残す。 */
+/** 手動の記述には制約を入力させず、選択や使用回数の確認が不要なものだけを補う。 */
 export function installFieldEntryRestrictions(state: GameState, before: GameState['cards'],
   catalog: Catalog, nodeId: NodeId, context: FieldEntryContext) {
-  const rules = [...getMissingEntries(state, before, catalog, context)]
-    .map(entry => entryRestriction(entry, nodeId));
+  const rules: ActiveRestriction[] = [];
+  for (const entry of getMissingEntries(state, before, catalog, context)) {
+    // 同じ手順の途中で発生元が場を離れると、手順の末尾では検出できない。
+    if (context.isPlayerDescribed && (entry.needsClauseWalk || entry.hasUsage)) {
+      return failMissingEntry(entry.key, entry.source.instanceId);
+    }
+    rules.push(entryRestriction(entry, nodeId));
+  }
   if (rules.length) state.restrictions = [...state.restrictions, ...rules];
 }
 
@@ -180,6 +198,10 @@ export function installFieldEntryRestrictions(state: GameState, before: GameStat
 export function applyWithFieldEntries(state: GameState, before: GameState['cards'],
   catalog: Catalog, nodeId: NodeId, apply: (draft: GameState) => OperationFailure | undefined,
   context?: FieldEntryContext) {
+  if (context?.isPlayerDescribed) {
+    const prior = state.cards;
+    return apply(state) ?? installFieldEntryRestrictions(state, prior, catalog, nodeId, context);
+  }
   const missing = [...getMissingEntries(state, before, catalog, context)];
   if (!missing.length) return apply(state);
   const pending = missing.map(entry => entryRestriction(entry, nodeId));

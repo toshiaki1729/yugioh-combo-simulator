@@ -106,6 +106,8 @@ function checkAlternative(action: ClauseAction, preceding: EffectClause[] = []) 
   expect(replayAction(blocked, other)).toEqual(other.state);
   const resolved = other.nodes.at(-1)!.executable.clauses;
   if (preceding.length) {
+    const unrestricted = confirm(active, attempt(active, 'other'));
+    expect(replayAction(active, unrestricted)).toEqual(unrestricted.state);
     expect(resolved.slice(2, 4)).toMatchObject([
       { clauseKey: 'check', status: 'failed' }, { clauseKey: 'send', status: 'skipped' },
     ]);

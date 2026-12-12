@@ -20,9 +20,8 @@ import { checkOpeningReservations, checkReservedCost } from './moveRules';
 import { applyReveal } from './deckObservations';
 import { applyShuffle } from './applyShuffle';
 import { applyBanishTop, applyDraw } from './takeDeckTop';
-import { applyWithFieldEntries, checkFieldEntries, installFieldEntryRestrictions, judgeFieldEntries,
-  type FieldEntryContext }
-  from './fieldEntry';
+import { applyWithFieldEntries, checkFieldEntries, installFieldEntryRestrictions,
+  judgeFieldEntries, type FieldEntryContext } from './fieldEntry';
 import { findEffectDefinition } from './effectPlacement';
 import { applyPayment } from './applyPayment';
 import { applySummon } from './applySummon';
@@ -49,6 +48,7 @@ export function getOperationAuthority(effect?: EffectReference, action?: ClauseA
 /** 節の位置を渡すと、その節の操作番号まで診断に残す。 */
 export interface OperationContext extends SummonAuthority {
   catalog: Catalog;
+  isPlayerDescribed?: boolean;
   nodeId: NodeId;
   path?: Diagnostic['path'];
   actor?: Player;
@@ -224,8 +224,8 @@ function applyBatch(state: GameState, operations: readonly RecordedOperation[],
   const link = resolutionLink ?? context.activation?.link ?? pending;
   const reserved = checkOpeningReservations(draft, operations, effectLink, context.evaluator);
   if (reserved) return refuse(reserved, [...operationPath, ...reserved.diagnostic.path]);
-  const entries: FieldEntryContext = { records: [], phase: context.phase,
-    evaluator: context.evaluator ?? CURRENT_EVALUATOR_VERSION };
+  const { phase, isPlayerDescribed, evaluator = CURRENT_EVALUATOR_VERSION } = context;
+  const entries: FieldEntryContext = { records: [], phase, isPlayerDescribed, evaluator };
   let judgment;
   for (const [index, operation] of operations.entries()) {
     const failure = prepare?.(draft, index)

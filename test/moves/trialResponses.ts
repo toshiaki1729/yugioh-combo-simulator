@@ -127,7 +127,10 @@ export function checkTrialResponse(editor: BookEditor, nodeId: string, konamiId:
     if (!isWarned && expected === '?') {
       expect(groups[0].candidates.find(row => row.konamiId === konamiId)?.finding?.code).toBe(code);
     }
-    const target = konamiId === impermanence ? state.cards.find(row => row.location.zone === 'monster') : undefined;
+    // T1-W23/W62 では先頭の個体は保護されている。枠 0 のディアクトロスを対象にする。
+    const target = konamiId === impermanence
+      ? state.cards.find(row => row.location.zone === 'monster' && row.location.slot === 0)
+      : undefined;
     const direct = respond(state, definition, catalog, target);
     if (expected === 'N') expect(direct).toMatchObject({ ok: false, diagnostic: { code } });
     else expect(direct).toMatchObject({ ok: true, judgment: {

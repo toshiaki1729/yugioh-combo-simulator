@@ -22,8 +22,9 @@ export function describePlayerEffect(source: LocatedCard & { identity: CardIdent
 }
 
 /** 解決の記録だけを開いた場合も、手動で記述した効果と判別できる。 */
-export function isPlayerDescribed(node: ExecutableNode) {
+export function isPlayerDescribed(node: ExecutableNode, link?: ChainLink) {
   const point = node.lifecycle;
+  if (point.kind === 'resolve' && link?.effect.kind === 'playerDescribed') return true;
   if (point.kind === 'activate') return point.link.effect.kind === 'playerDescribed';
   return (point.kind === 'procedure' || point.kind === 'resolve') && !!point.description;
 }
@@ -44,7 +45,7 @@ export function checkPlayerDescription(state: GameState, node: ExecutableNode, c
   if (point.kind === 'resolve' && point.description && effect?.kind !== 'playerDescribed') {
     return failNode('link-mismatch', node.id, ['lifecycle', 'description'], point.linkId);
   }
-  if (!isPlayerDescribed(node) && effect?.kind !== 'playerDescribed') return;
+  if (!isPlayerDescribed(node, link)) return;
   const source = point.kind === 'procedure' ? point.description?.source : link?.source;
   const card = source && state.cards.find(entry => entry.instanceId === source.instanceId);
   const identity = card?.identity;

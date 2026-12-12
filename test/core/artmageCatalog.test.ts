@@ -13,7 +13,7 @@ import { fullDeck, partialDeck, spellTrap, start } from './helpers/openingDecks'
 import { context, faceUpExtra, graveyard, monster, move, specify, summon } from './helpers/reducerBoards';
 
 import { buildMaidenClauses, catalog, getEffect, reference, startBoard, activateEffect, resolveEffect, manualRecord,
-  pass, finishChain, skip, failClause, selectCard, openMedius, activateSpellTrap, placeBeast, installBeast } from './helpers/artmageScene';
+  pass, finishChain, skip, failClause, selectCard, openMedius, activateSpellTrap, placeBeast, installBeast, installFineMelt } from './helpers/artmageScene';
 
 const roster: [number, string, string[]][] = [
   [21419, '無垢なる者 メディウス', ['メディウス']],
@@ -396,6 +396,7 @@ it('reveals the Medius search to both players and requires a rule shuffle before
   const open = finishChain(resolved), student = open.cards[1];
   const pending = valueOf(applyNode(open, activateEffect(open, student, reference(21420, 'summon-and-draw'), 'draw'), catalog));
   const draw = valueOf(resolveEffect(pass(pending), [clause('summon', 'resolution', summon(student, monster(student, 1), 'special')),
+    installFineMelt(student, 1, 'node:resolve-link:draw'),
     clause('draw', 'resolution', { kind: 'draw', player: 'self', results: [
       { kind: 'unknown', resultId: 'instance:draw', candidates: [deck[0].instanceId, deck[2].instanceId] },
     ] })]));
@@ -658,7 +659,7 @@ it.each([
   [21469, 'place-or-search', false], [13631, 'negate-monster', false],
   [13631, 'negate-monster', true], [21486, 'recruit-and-protect', true],
 ] as const)('checks Set slot and applicable Set-turn rules for %i/%s', (konamiId, key, response) => {
-  const initial = startBoard([21419, konamiId, 21420, 21465, 21422],
+  const initial = startBoard([21419, konamiId, 21421, 21465, 21422],
     konamiId === 21469 ? [21423, 21465] : [21423]);
   const target = initial.cards[2];
   const opposingZone = { ...monster(target), player: 'opponent', controller: 'opponent' } as const;
@@ -913,7 +914,7 @@ it('refuses a release procedure following an actual Fusion Summon under the shar
   expect(open.cards.find(card => card.instanceId === discard.instanceId)?.location.zone).toBe('hand');
 });
 
-it('records Graphlare battle protection on entry without resolving a battle', () => {
+it('replays the former Graflare battle protection entry and omits it in Main Phase 1 today', () => {
   const opening = startBoard([21421, 21419, 21422, 21420, 21465]);
   const field = { zone: 'fieldSpell', player: 'self', controller: 'self', face: 'up',
     position: 'spellTrap', occurrenceId: 'occurrence:academy' } as const;
@@ -924,28 +925,32 @@ it('records Graphlare battle protection on entry without resolving a battle', ()
   const ready = pass(valueOf(applyNode(initial, node, catalog)));
   const outcomes = [clause('summon', 'resolution', summon(source, to, 'special')),
     ...['select-set-zone', 'reveal-before-set', 'set-field', 'set-spell-trap', 'shuffle-after-set-field', 'shuffle-after-set-spell-trap'].map(key => skip(key))];
-  const result = resolveEffect(ready, outcomes);
+  const current = resolveEffect(ready, outcomes);
+  expect(current).toMatchObject({ ok: true, judgment: { status: '合法' }, executable: { fieldEntries: [] } });
+  if (!current.ok) throw new Error(current.diagnostic.reason);
+  const protection = getEffect(21421, 'battle-protection', '2');
+  const previous = { ...catalog, cards: catalog.cards.map(card => card.konamiId !== 21421 ? card : {
+    ...card, effects: card.effects.map(effect => effect.effectKey === protection.effectKey ? protection : effect),
+    previousEffects: card.previousEffects?.filter(effect => effect !== protection),
+  }) };
+  const result = applyNode(ready, current.executable, previous, 'commit');
   expect(result).toMatchObject({ ok: true, judgment: { status: '自動判定未対応', evidenceIds: ['card-21421'],
     finding: { code: 'field-entry-unsupported', clauseKey: 'battle-protection' } } });
   if (!result.ok) throw new Error(result.diagnostic.reason);
   const record = result.executable;
   expect(record.fieldEntries).toEqual([{ source: { occurrenceId: to.occurrenceId, instanceId: source.instanceId },
-    effect: reference(21421, 'battle-protection'), clauseKey: 'battle-protection', capability: 'unsupported' }]);
+    effect: reference(21421, 'battle-protection', '2'), clauseKey: 'battle-protection', capability: 'unsupported' }]);
   expect(result.value.manualNodeIds).toEqual([]);
   expect(result.value.usages).toEqual(ready.usages);
   expect(record.clauses).toEqual(outcomes);
-  const old = catalog.cards.find(c => c.konamiId === 21421)!;
-  const updated = { ...catalog, cards: catalog.cards.map(c => c !== old ? c : { ...c,
-    effects: c.effects.filter(e => e.effectKey !== 'battle-protection'),
-    previousEffects: [...c.previousEffects ?? [], getEffect(21421, 'battle-protection')] }) };
-  expect(applyNode(ready, JSON.parse(JSON.stringify(record)), updated, 'replay')).toEqual(result);
-  expect(record.fieldEntryDefinitions).toEqual([reference(21421, 'battle-protection')]);
-  const empty = applyNode(ready, record, updated, 'commit');
+  expect(applyNode(ready, JSON.parse(JSON.stringify(record)), catalog, 'replay')).toEqual(result);
+  expect(record.fieldEntryDefinitions).toEqual([reference(21421, 'battle-protection', '2')]);
+  const empty = applyNode(ready, record, catalog, 'commit');
   expect(empty).toMatchObject({ ok: true, executable: { fieldEntries: [], fieldEntryDefinitions: [] } });
   if (!empty.ok) throw new Error(empty.diagnostic.reason);
-  expect(applyNode(ready, JSON.parse(JSON.stringify(empty.executable)), catalog, 'replay')).toEqual(empty);
+  expect(applyNode(ready, JSON.parse(JSON.stringify(empty.executable)), previous, 'replay')).toEqual(empty);
   const corrupted = JSON.stringify({ ...record, fieldEntries: [] });
-  for (const definitions of [catalog, updated]) {
+  for (const definitions of [previous, catalog]) {
     expect(applyNode(ready, JSON.parse(corrupted), definitions, 'replay')).toMatchObject({ ok: false,
       diagnostic: { code: 'field-entry-record-mismatch', path: ['fieldEntries'], clauseKey: 'battle-protection' } });
   }

@@ -72,8 +72,8 @@ export function resolveTriggers(editor: BookEditor, order: number[], negated?: n
     }
   }
   expect(findCard(editor, burnish).location).toMatchObject(negated === maiden
-    ? { zone: 'deck' } : { zone: 'spellTrap', face: 'down' });
-  expect(findCard(editor, graflare).location.zone).toBe(order.includes(nervedo) && negated !== nervedo
-    ? 'monster' : 'deck');
+    ? { zone: 'deck' } : { zone: 'spellTrap', face: 'down', slot: 0 });
+  expect(findCard(editor, graflare).location).toMatchObject(order.includes(nervedo) && negated !== nervedo
+    ? { zone: 'monster', slot: 1, face: 'up', position: 'attack' } : { zone: 'deck' });
   return editor;
 }

@@ -29,7 +29,7 @@ export function findMissingRequiredTarget(state: GameState, rows: readonly Effec
     if (!row.isMandatory || row.whenOption || row.requiresApplied || row.subjectChoice) continue;
     for (const choice of row.choices) {
       if (choice.kind !== 'targets' || !choice.minimum) continue;
-      const { selector } = choice;
+      const selector = { ...choice.selector, forTarget: true };
       const earlierCanMove = rows.slice(0, index).some(clause =>
         canChangeTargetZone(clause, selector, link, state));
       if (earlierCanMove) continue;

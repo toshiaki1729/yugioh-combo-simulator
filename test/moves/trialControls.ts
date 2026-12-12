@@ -2,7 +2,7 @@ import { expect } from 'vitest';
 import { applyNode } from '../../src/core';
 import { commitMoveDraft, type BookEditor } from '../../src/moves';
 import { valueOf } from '../core/helpers/branchRoute';
-import { academy, beast, diactorus, fineMelt, graflare, litera, medius } from '../fixtures/routes/artmageScenario';
+import { academy, beast, burnish, diactorus, fineMelt, graflare, litera, maecenas, medius } from '../fixtures/routes/artmageScenario';
 import type { runMedius } from '../fixtures/trials/medius';
 import { ash, findCard, impermanence, maiden, nervedo, ogre, resolution } from '../fixtures/trials/trialBook';
 import { prepareSpentAsh, type runVidrium } from '../fixtures/trials/vidrium';
@@ -139,10 +139,27 @@ function checkAshResolution(editor: BookEditor) {
 }
 
 export function checkMediusResponses(trial: ReturnType<typeof runMedius>) {
+  const baseline = trial.baseline.session;
+  const summoned = baseline.actions[3].before.cards.find(card => card.instanceId === instance(baseline, beast));
+  expect(summoned?.location, 'T1-S03').toMatchObject({ zone: 'monster', slot: 1, face: 'up', position: 'attack' });
+  const searched = baseline.actions[7].before.cards.find(card => card.instanceId === instance(baseline, academy));
+  expect(searched?.location, 'T1-S07').toMatchObject({ zone: 'hand' });
   for (const { session } of [trial.baseline, trial.ogre]) {
     const field = instance(session, academy);
     const limits = session.state.restrictions.filter(rule => rule.source.instanceId === field);
     expect(limits).toHaveLength(3);
+    const spell = instance(session, burnish);
+    const activation = session.nodes.find(({ executable: { lifecycle } }) =>
+      lifecycle.kind === 'activate' && lifecycle.link.source.instanceId === spell)!;
+    const set = session.actions.find(action => action.nodeIds.includes(activation.executable.id))!;
+    expect(set.before.cards.find(card => card.instanceId === spell)?.location, 'T1-S13/S54')
+      .toMatchObject({ zone: 'spellTrap', face: 'down', slot: 0 });
+    const recovered = instance(session, maecenas);
+    const sources = session.nodes.flatMap(({ executable }) => executable.clauses.flatMap(clause =>
+      clause.operations.flatMap(operation =>
+        operation.kind === 'move' && operation.card.instanceId === recovered && operation.to.zone === 'hand'
+          ? [operation.card.location.zone] : [])));
+    expect(sources, 'T1-S15/S19/S56/S58').toEqual(['deck', 'graveyard']);
     for (const [index, target] of [graflare, litera, fineMelt].entries()) {
       const rule = limits[index];
       expect(rule).toMatchObject({ player: 'self', definition: { action: 'summon', duration: 'endOfTurn' } });

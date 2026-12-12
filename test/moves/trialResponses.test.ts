@@ -35,11 +35,12 @@ beforeAll(() => {
   indexPath(trial.impermanence, 'T1-S42');
   indexPath(trial.spent, 'T1-S39');
   indexPath(trial.ogre, 'T1-S62');
+  indexPath(trial.defined, 'T1-S63');
 }, 20000);
 
-// W40 は発動自体を拒否するので T1-S40 と一緒に検証する。W49 は直前の効果が手動の対照。
-const windows = rows.filter(row => row.trial === 'T1' && row.id.includes('-W') && row.id !== 'T1-W40'
-  && (['T127', 'T129', 'T130'].includes(row.owner) || row.id === 'T1-W49'));
+// W40 は発動自体を拒否するので T1-S40 と一緒に検証する。
+const windows = rows.filter(row => row.trial === 'T1' && row.id.includes('-W') && row.id !== 'T1-W40');
+const ashExclusions = rows.find(row => row.id === 'T1-Q02')!.prerequisites;
 const checks = windows.flatMap(row => row.expected === 'X' ? [{ ...row, position: -1, cid: 'closed' }]
   : cards.map((cid, position) => ({ ...row, position, cid: String(cid) })));
 
@@ -49,6 +50,7 @@ it.each(checks)('$owner $id $cid agrees across marks, groups, drafts and direct 
   const nodeId = editor.session.actions[index].nodeIds.at(-1)!;
   expect(row.expected).toMatch(/^[YN?]{3}$/);
   const expected = row.expected[row.position] as 'Y' | 'N' | '?';
+  if (cards[row.position] === ash && ashExclusions.includes(row.id)) expect(expected, 'T1-Q02').toBe('N');
   const reason = row.id === 'T1-W01' && expected === 'N' ? 'effect-timing-invalid' : undefined;
   checkTrialResponse(editor, nodeId, cards[row.position], expected, reason, warnings[row.position]);
 });

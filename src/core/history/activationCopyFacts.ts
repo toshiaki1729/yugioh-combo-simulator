@@ -19,7 +19,8 @@ export function checkActivationCopyFacts(state: GameState, link: ChainLink, cata
     .filter(row => row.usage.length);
   if (!uses.length) return;
   const rules = getActiveRestrictions(state).filter(rule =>
-    rule.player === link.actor && rule.definition.action === 'activate');
+    rule.player === link.actor && rule.definition.action === 'activate'
+      && rule.definition.appliesTo !== 'target');
   const refs = new Set([...rules.map(rule => rule.source.instanceId),
     ...uses.flatMap(row => row.usage.map(usage => usage.id))]);
   const alternatives = listCopyAlternatives(state, link.actor, card, refs);

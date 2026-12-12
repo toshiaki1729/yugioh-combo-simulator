@@ -24,7 +24,7 @@ export function getTargetMinimum(state: GameState, catalog: Catalog, link: Chain
   declaredName?: number) {
   if (choice.kind !== 'targets' || !choice.requiredWhenAvailable
     || !isEvaluatorAtLeast(evaluator, '7')) return { ok: true, value: choice.minimum } as const;
-  const result = countRecordedMatches(state, catalog, choice.selector, 1, {
+  const result = countRecordedMatches(state, catalog, { ...choice.selector, forTarget: true }, 1, {
     actor: link.actor, source: link.source, evaluator, declaredName,
     triggerSource: getActivationSource(state, getRespondedLink(state, link)) ?? null,
   });

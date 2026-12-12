@@ -1,6 +1,6 @@
 import { expect } from 'vitest';
 import { applyNode, startOpening, type CardDefinition } from '../../../src/core';
-import { getRouteArchive, type BookEditor } from '../../../src/moves';
+import { commitBookDraft, getRouteArchive, type BookEditor } from '../../../src/moves';
 import { clause, step } from '../../core/helpers/historyNodes';
 import { hand, move } from '../../core/helpers/reducerBoards';
 import { getEffect, pass, selectCard } from '../../core/helpers/artmageScene';
@@ -86,12 +86,15 @@ function continueOgre(editor: BookEditor) {
   expect(findCard(editor, beast).location.zone).toBe('graveyard');
   expect(findCard(editor, medius).location).toMatchObject({ zone: 'banished', face: 'up' });
   const defined = activate(editor, beast, 'search-spell-trap', 'respond');
+  const before = structuredClone(defined.session.state);
   const attempted = inspectAction(defined.session, resolution, question => {
     if (question.kind === 'searchName') return { kind: 'name', konamiId: vandalism };
     if (question.kind === 'cards' || question.kind === 'operand') return select(card(vandalism));
   });
   const diagnostic = { code: 'selector-fact-unknown', status: '情報不足' };
   expect(attempted.read).toMatchObject({ kind: 'refusal', diagnostic });
+  expect(commitBookDraft(defined, attempted.draft), 'T1-R04').toMatchObject({ kind: 'refusal', diagnostic });
+  expect(defined.session.state, 'T1-R04').toEqual(before);
   const target = findCard(defined, vandalism);
   const add = move(target, hand, 'addToHand', 'effect');
   const reveal = { kind: 'reveal', card: { instanceId: target.instanceId, location: hand }, toPlayer: 'opponent' } as const;
@@ -104,12 +107,18 @@ function continueOgre(editor: BookEditor) {
     clause('shuffle-after-search', 'resolution', shuffle),
   ] });
   node.versions = { ...node.versions, definitions: [link.effect] };
+  const afterPass = structuredClone(state);
   expect(applyNode(state, node, defined.session.catalog, 'commit'))
     .toMatchObject({ ok: false, status: diagnostic.status, diagnostic: { code: diagnostic.code } });
+  expect(state, 'T1-R04').toEqual(afterPass);
   expect(findCard(defined, vandalism).location.zone).toBe('deck');
   // 初手の魔法・罠を特定せず、墓地のカードと名前が重ならない選択を手動で記録する。
   editor = describe(editor, { kind: 'manualActivation', source: card(beast), description: { domain: 'monster' } },
     '21423 ③', 'respond');
+  expect(editor.session.state.chain?.links, 'T1-S49').toMatchObject([{
+    link: { number: 1, source: { instanceId: card(beast), location: { zone: 'graveyard' } },
+      effect: { kind: 'playerDescribed', konamiId: beast } },
+  }]);
   editor = commitDraft(editor, { request: resolution, answers: [{ kind: 'manual', status: 'applied',
     operations: [add, reveal, shuffle], notes: {
       playerChoice: 'アルトメギア・ヴァンダリズム－襲撃－を選びました。',

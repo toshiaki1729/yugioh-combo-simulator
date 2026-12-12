@@ -138,8 +138,8 @@ export function evaluateConditions(state: GameState, catalog: Catalog,
           && entry.key === condition.clauseKey);
         const choice = clause?.choices.find(entry => entry.key === condition.choiceKey);
         if (choice?.kind !== 'targets') return { kind: 'undecidable', cause: 'unsupported' };
-        return evaluatePresence({ kind: 'present', selector: choice.selector,
-          minimum: choice.minimum }, state);
+        const selector = { ...choice.selector, forTarget: true };
+        return evaluatePresence({ kind: 'present', selector, minimum: choice.minimum }, state);
       }
     }
     if (condition.kind === 'outsideDamageStep' && usesResponseRules(evaluator)) {

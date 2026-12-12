@@ -1,7 +1,7 @@
 import { walkClauses } from './clauseDraft';
 import { pinEffect, type EffectFrame } from './effectCandidates';
 import { buildDefinitionUsage, passWindow, recordDefinedStep } from './recordEffect';
-import { startActionRecording } from './routeSession';
+import { startActionRecording, type RouteSession } from './routeSession';
 import { moveMessages, refuseMove } from './moveMessages';
 import { applyOperation, checkReservedInstance, type EffectDefinition, type FieldSlot }
   from '../core';
@@ -9,7 +9,8 @@ import { prepareBareProcedure, type BareProcedure } from './bareProcedures';
 import { appendFieldEntries, walkFieldEntries } from './fieldEntryDraft';
 import { getTributeCount, listProcedureCards, listProcedureMaterials, listProcedurePositions,
   listProcedureSlots, matchesProcedureSource, type ProcedureKind } from './procedureChoices';
-import { cardCandidate, draftProblem, pick, pickOperand, stopDraft } from './draftQuestions';
+import { cardCandidate, createDraftFrame, draftProblem, pick, pickOperand, stopDraft }
+  from './draftQuestions';
 import type { DraftCompletion, DraftFrame, Walk } from './draftTypes';
 
 /** 共有枠も含めて、ゾーンと枠の両方を回答で識別する。 */
@@ -119,16 +120,19 @@ export function* walkProcedure(frame: DraftFrame, kind: ProcedureKind): Walk<Dra
     && position !== 'spellTrap') {
     answer = { kind, card: selected.id, destination, materials, position };
   } else return yield* stopDraft(draftProblem(frame, 'draft-answer-invalid'));
-  return yield* recordBareDraft(frame, answer);
+  const result = yield* recordBareDraft(frame, answer, true);
+  if (!result.ok) return yield* stopDraft({ ...result.diagnostic, status: result.status });
+  const nodes = result.value.nodes.slice(session.nodes.length);
+  return { kind: 'procedure', session: result.value, nodes };
 }
 
-function* recordBareDraft(frame: DraftFrame, answer: BareProcedure): Walk<DraftCompletion> {
+function* recordBareDraft(frame: DraftFrame, answer: BareProcedure, isPreparingOrder: boolean) {
   const prepared = prepareBareProcedure(frame.session, answer);
   if (!prepared.ok) return yield* stopDraft(prepared.diagnostic);
   if (frame.state.pendingTriggers.length) {
     return yield* stopDraft(refuseMove('trigger-pending', ['pendingTriggers']).diagnostic);
   }
-  const recording = startActionRecording(frame.session, true);
+  const recording = startActionRecording(frame.session, isPreparingOrder);
   if (frame.state.window?.kind !== 'link') yield* passWindow(frame, recording);
   const step = recording.nextStep();
   const fields = prepared.value(step);
@@ -139,7 +143,12 @@ function* recordBareDraft(frame: DraftFrame, answer: BareProcedure): Walk<DraftC
     const before = frame.state.cards;
     const state = { ...frame.state, players: { ...frame.state.players } };
     const issue = applyOperation(state, op, frame.session.catalog, undefined, context, before);
-    if (issue) return yield* stopDraft({ ...issue.diagnostic, status: issue.status });
+    if (issue) {
+      // 操作単体の診断には、手順全体を照合したときのカード名と節の位置がない。
+      const result = recording.preview(step.id, fields);
+      if (!result.ok) return result;
+      return yield* stopDraft({ ...issue.diagnostic, status: issue.status });
+    }
     frame.operations.push(op);
     frame.state = state;
     appendFieldEntries(clauses, yield* walkFieldEntries(scope, before));
@@ -148,8 +157,19 @@ function* recordBareDraft(frame: DraftFrame, answer: BareProcedure): Walk<DraftC
     { id: step.id, actor: scope.actor, lifecycle: fields.lifecycle }, clauses);
   const failure = recording.record(step.id, { ...fields, clauses, ...usage,
     premises: frame.identityPremises });
-  if (failure) return yield* stopDraft({ ...failure.diagnostic, status: failure.status });
-  const session = recording.finish();
-  frame.state = session.state;
-  return { kind: 'procedure', session, nodes: session.nodes.slice(frame.session.nodes.length) };
+  if (failure) return failure;
+  frame.state = recording.state;
+  return { ok: true, value: recording.finish() } as const;
+}
+
+/** 登場時に追加の選択を要しない召喚・セットを、対話入力と同じ手順で確定する。 */
+export function commitBareProcedure(session: RouteSession, answer: BareProcedure) {
+  const frame = createDraftFrame(session);
+  const result = recordBareDraft(frame, answer, false).next();
+  if (result.done) return result.value;
+  if ('kind' in result.value) {
+    return { ok: false, diagnostic: draftProblem(frame, 'draft-answer-invalid') } as const;
+  }
+  const { status, ...diagnostic } = result.value;
+  return { ok: false, diagnostic, ...(status && { status }) } as const;
 }

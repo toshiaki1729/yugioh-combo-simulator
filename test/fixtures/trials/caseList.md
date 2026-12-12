@@ -34,6 +34,10 @@ The opening Spell/Trap stays anonymous on every line. S41 and S42 Set it for zer
 
 **Revived M (T1-S46–48).** The through route applies M②'s departure replacement at revival. The current B② uses that occurrence as Fusion Material automatically. `checkRevivedFusion` also tests the incorrect Graveyard destination directly.
 
+**T134 trial clauses.** In trial 1 only S49–50 use manual processing. The baseline and both Set lines have no manual moves. G Sets U automatically on both lines that summon G, so Ash cannot respond at W12 or W53. The six FE entries (T1-S08/S43, T2-S03/S10/S21/S29) are automatic activations of A. Placement succeeds and A resolves face-up. The entry warning is for A①'s separate additional Normal Summon permission (T103), never used in these trials.
+
+**T134 controls.** Trial 2 uses `runTerminus` with the manual send/search prefix for M and V until T128 and the manual Droll response until T133. The latter does not establish a no-add state, so S47–48 still draw L. In trial 3, `placeAndDestroy` supplies the V prefix until T128. `resolveTriggers` uses the actual definitions for H and N in both orders on separate lines until the branch check in T135. The hand line and its Impermanence comparison use the composed path.
+
 ## 1 · メディウス · Ash / Impermanence / Ogre
 
 | ID | Needs | Owner | Card / effect / clause | Expected | Source | Observed | Ledger | Evidence | Screen | Control | Goal | Needs slices |
@@ -61,8 +65,8 @@ The opening Spell/Trap stays anonymous on every line. S41 and S42 Set it for zer
 | T1-S11 | S10 | T131 | 21465 search/summon-limit | Add G, restrict Special Summons from outside the Extra Deck to 「アルトメギア」 monsters and 無垢なる者 メディウス | 21465 | OK | — | D | result | Prefix T1-S10 → T134 | A | — |
 | T1-W11 | S11 | T127 | 21465 search/summon-limit | NYN | 12950 13631 11708 Q24174 | NYN | — | W | marks | Prefix T1-S11 → T134 | A | T127:responses |
 | T1-S12 | S11 | T134 | 21421 summon-and-set | G in hand, A on field | 21421 | OK | — | D | result | — | A | — |
-| T1-W12 | S12 | T134 | 21421 summon-and-set | NYN | 12950 13631 11708 Q24174 | ?YN | — | W | marks | — | A | T127:responses T134:clauses |
-| T1-S13 | S12 | T134 | 21421 summon/select-set-zone/set-spell-trap | G slot 1, then Set U | 21421 | FE* | F-C86.21421.summon-and-set.r4.Zone | D | result | — | A | — |
+| T1-W12 | S12 | T134 | 21421 summon-and-set | NYN | 12950 13631 11708 Q24174 | NYN | — | W | marks | — | A | T127:responses T134:clauses |
+| T1-S13 | S12 | T134 | 21421 summon/select-set-zone/set-spell-trap | G slot 1, then Set U | 21421 | OK | F-C86.21421.summon-and-set.r4.Zone | D | result | — | A | — |
 | T1-W13 | S13 | T127 | 21421 summon/select-set-zone/set-spell-trap | NYN | 12950 13631 11708 Q24174 | NYN | — | W | marks | Prefix T1-S13 → T134 | A | T127:responses |
 | T1-S14 | S13 | T134 | 21469 place-or-search/activate-from-set | Activate Set Normal Spell U | 21469 B16 | OK | — | D | result | — | A | — |
 | T1-W14 | S14 | T127 | 21469 place-or-search/activate-from-set | YYN | 12950 13631 11708 Q24174 | YYN | — | W | marks | Prefix T1-S14 → T134 | A | T127:responses |
@@ -74,7 +78,7 @@ The opening Spell/Trap stays anonymous on every line. S41 and S42 Set it for zer
 | T1-W17 | S17 | T127 | 21465 search/summon-limit | NYN | 12950 13631 11708 Q24174 | NYN | — | W | marks | Prefix T1-S17 → T134 | A | T127:responses |
 | T1-S18 | S17 | T134 | 21422 summon-and-recover | L in hand with A | 21422 | OK | — | D | result | — | A | — |
 | T1-W18 | S18 | T127 | 21422 summon-and-recover | NYN | 12950 13631 11708 Q24174 | NYN | — | W | marks | Prefix T1-S18 → T134 | A | T127:responses |
-| T1-S19 | S18 | T134 | 21422 summon/recover | L slot 2, then return C from GY | 21422 | FE | — | D | result | — | A | — |
+| T1-S19 | S18 | T134 | 21422 summon/recover | L slot 2, then return C from GY | 21422 | OK | — | D | result | — | A | — |
 | T1-W19 | S19 | T127 | 21422 summon/recover | NYN | 12950 13631 11708 Q24174 | NYN | — | W | marks | Prefix T1-S19 → T134 | A | T127:responses |
 | T1-S20 | S19 | T134 | 21465 declare-and-search/discard/declare | Discard recovered C, declare F | 21465 | OK | — | D | result | — | A | — |
 | T1-W20 | S20 | T127 | 21465 declare-and-search/discard/declare | YYY | 12950 13631 11708 Q24174 | YYY | — | W | marks | Prefix T1-S20 → T134 | A | T127:responses |
@@ -82,7 +86,7 @@ The opening Spell/Trap stays anonymous on every line. S41 and S42 Set it for zer
 | T1-W21 | S21 | T127 | 21465 search/summon-limit | NYN | 12950 13631 11708 Q24174 | NYN | — | W | marks | Prefix T1-S21 → T134 | A | T127:responses |
 | T1-S22 | S21 | T134 | 21420 summon-and-draw | F in hand with A | 21420 | OK | — | D | result | — | A | — |
 | T1-W22 | S22 | T127 | 21420 summon-and-draw | YYN | 12950 13631 11708 Q24174 | YYN | — | W | marks | Prefix T1-S22 → T134 | A | T127:responses |
-| T1-S23 | S22 | T134 | 21420 summon/draw | F slot 3, draw one unknown, A D G L F, Base1 | 21420 Concept 7 Memo 39 | FE | F-C86.21420.target-protection.r2.Protection | D | result | — | A | — |
+| T1-S23 | S22 | T134 | 21420 summon/draw | F slot 3, draw one unknown, A D G L F, Base1 | 21420 Concept 7 Memo 39 | OK | F-C86.21420.target-protection.r2.Protection | D | result | — | A | — |
 | T1-W23 | S23 | T127 | 21420 summon/draw | NYN | 12950 13631 11708 Q24174 | NYN | — | W | marks | Prefix T1-S23 → T134 | A | T127:responses |
 | T1-S24 | S02 | T127 | 12950 quick-response/hand-cost | CL2 discard Ash | 12950 21419 | OK | — | D | result | Prefix T1-S02 → T130 | A | — |
 | T1-W24 | S24 | T127 | 12950 quick-response/hand-cost | NYN | 12950 13631 11708 Q24174 | NYN | — | W | marks | Prefix T1-S24 → T130 | A | T127:responses |
@@ -143,8 +147,8 @@ The opening Spell/Trap stays anonymous on every line. S41 and S42 Set it for zer
 | T1-S52 | S51 | T131 | 21465 search/summon-limit | Add G, restrict Special Summons from outside the Extra Deck to 「アルトメギア」 monsters and 無垢なる者 メディウス | 21465 | OK | — | D | result | Prefix T1-S51 → T134 | A | — |
 | T1-W52 | S52 | T134 | 21465 search/summon-limit | NYN | 12950 13631 11708 Q24174 | NYN | — | W | marks | — | A | T127:responses |
 | T1-S53 | S52 | T134 | 21421 summon-and-set | G① with A on field | 21421 | OK | — | D | result | — | A | — |
-| T1-W53 | S53 | T134 | 21421 summon-and-set | NYN | 12950 13631 11708 Q24174 | ?YN | — | W | marks | — | A | T127:responses T130:preceding T134:clauses |
-| T1-S54 | S53 | T134 | 21421 summon/select-set-zone/set-spell-trap | G slot 1 and Set U | 21421 | FE* | F-C86.21421.summon-and-set.r4.Zone | D | result | — | A | — |
+| T1-W53 | S53 | T134 | 21421 summon-and-set | NYN | 12950 13631 11708 Q24174 | NYN | — | W | marks | — | A | T127:responses T130:preceding T134:clauses |
+| T1-S54 | S53 | T134 | 21421 summon/select-set-zone/set-spell-trap | G slot 1 and Set U | 21421 | OK | F-C86.21421.summon-and-set.r4.Zone | D | result | — | A | — |
 | T1-W54 | S54 | T134 | 21421 summon/select-set-zone/set-spell-trap | NYN | 12950 13631 11708 Q24174 | NYN | — | W | marks | — | A | T127:responses T134:clauses |
 | T1-S55 | S54 | T134 | 21469 place-or-search/activate-from-set | Activate Set U | 21469 B16 | OK | — | D | result | — | A | — |
 | T1-W55 | S55 | T134 | 21469 place-or-search/activate-from-set | YYN | 12950 13631 11708 Q24174 | YYN | — | W | marks | — | A | T127:responses T134:clauses |
@@ -156,7 +160,7 @@ The opening Spell/Trap stays anonymous on every line. S41 and S42 Set it for zer
 | T1-W65 | S65 | T134 | 21465 search/summon-limit | NYN | 12950 13631 11708 Q24174 | NYN | — | W | marks | — | A | T127:responses T131:restrictions |
 | T1-S57 | S65 | T134 | 21422 summon-and-recover | L① with A on field | 21422 | OK | — | D | result | — | A | — |
 | T1-W57 | S57 | T134 | 21422 summon-and-recover | NYN | 12950 13631 11708 Q24174 | NYN | — | W | marks | — | A | T127:responses T134:clauses |
-| T1-S58 | S57 | T134 | 21422 summon/recover | L slot 2 and return C from GY | 21422 | FE | — | D | result | — | A | — |
+| T1-S58 | S57 | T134 | 21422 summon/recover | L slot 2 and return C from GY | 21422 | OK | — | D | result | — | A | — |
 | T1-W58 | S58 | T134 | 21422 summon/recover | NYN | 12950 13631 11708 Q24174 | NYN | — | W | marks | — | A | T127:responses T134:clauses |
 | T1-S59 | S58 | T134 | 21465 declare-and-search/discard/declare | Discard C again and declare F | 21465 | OK | — | D | result | — | A | — |
 | T1-W59 | S59 | T134 | 21465 declare-and-search/discard/declare | YYN | 12950 13631 11708 Q24174 | YYN | — | W | marks | — | A | T127:responses |
@@ -164,7 +168,7 @@ The opening Spell/Trap stays anonymous on every line. S41 and S42 Set it for zer
 | T1-W60 | S60 | T134 | 21465 search/summon-limit | NYN | 12950 13631 11708 Q24174 | NYN | — | W | marks | — | A | T127:responses |
 | T1-S61 | S60 | T134 | 21420 summon-and-draw | F① with A on field | 21420 | OK | — | D | result | — | A | — |
 | T1-W61 | S61 | T134 | 21420 summon-and-draw | YYN | 12950 13631 11708 Q24174 | YYN | — | W | marks | — | A | T127:responses T134:clauses |
-| T1-S62 | S61 | T134 | 21420 summon/draw | F slot 3, draw one unknown (26 → 25). A D G L F, M banished, N EX+, B J U C and opening Spell/Trap in GY, Ogre1 | 21420 Author | FE draw unknown, 25 left | — | D | result | — | A | — |
+| T1-S62 | S61 | T134 | 21420 summon/draw | F slot 3, draw one unknown (26 → 25). A D G L F, M banished, N EX+, B J U C and opening Spell/Trap in GY, Ogre1 | 21420 Author | OK draw unknown, 25 left | — | D | result | — | A | — |
 | T1-W62 | S62 | T134 | 21420 summon/draw | NYN | 12950 13631 11708 Q24174 | NYN | — | W | marks | — | A | T127:responses T134:clauses |
 | T1-S63 | S48 | T130 | 21423 search-spell-trap | Defined B③ control, CL1 after Fusion, Ash can chain | 21423 12950 | UC activation commits, resolution blocked at R04 | — | D | result | B in GY after Fusion S48 → T134 | A | — |
 | T1-W63 | S63 | T134 | 21423 search-spell-trap | YYN | 12950 13631 11708 Q24174 | YYN | — | W | marks | — | A | T127:responses T130:preceding T134:clauses |
@@ -173,7 +177,7 @@ The opening Spell/Trap stays anonymous on every line. S41 and S42 Set it for zer
 | T1-R02 | S28 | T131 | 13631 negate | Later unused field effect pays cost and uses limit but resolves negated, prohibited variant refuses before cost | Q8398 13631 P25 | Paid field effect resolves negated, activation prohibition blocks payment | — | D | — | Paid field effect → T131 | A | T127:costs T131:negation T131:prohibition |
 | T1-R03 | S33 | T129 | 22138 discard-and-release | Reject second H, face-down destination and revival even with unused allowance | 22138 Q24243 | Second summon, face-down placement and unused-limit revival refused | F-C86.22138.fusion-materials.r1.SummonPolicy | D | — | Unused H in GY → T129 | A | T129:maiden |
 | T1-Q01 | W02 | T127 | M responses | All three marked, selectable and committed, no charge on refusal | 12950 13631 11708 | YYY, three legal CL2 forks. Invalid Deck target refused without charge | — | W | result | M CL1 after S02 → T130 | A | T127:responses |
-| T1-Q02 | W04 W12 W45 W47 W53 | T134 | Ash | Prove cannot on B Fusion, G Set and M revival including its departure clause | 12950 21423 21421 21419 | W04, W45 and W47 cannot, W12 and W53 undecidable | — | W | result | — | A | T127:responses T129:fusion T130:preceding T131:departure T134:clauses |
+| T1-Q02 | W04 W12 W45 W47 W53 | T134 | Ash | Prove cannot on B Fusion, G Set and M revival including its departure clause | 12950 21423 21421 21419 | W04, W12, W45, W47 and W53 cannot | — | W | result | — | A | T127:responses T129:fusion T130:preceding T131:departure T134:clauses |
 | T1-Q03 | W29 | T127 | Impermanence | Only target already negated, refuse before placement | 13631 | Cannot, activation-condition-unmet before placement. Manual entry remains separate | — | W | result | After S29, M in negatedEffects [T131:negation] → T131 | A | T127:responses T131:negation |
 | T1-Q04 | S30 W39 | T127 | Ogre usage | Decline N, H alone CL1 is a field source, second Ogre refused | 11708 22138 | Cannot, usage-limit-reached before cost on H alone after S30 | — | W | result | Ogre spent after S32, H only → T134 | A | T127:responses |
 | T1-Q05 | S40 | T130 | 22138 set-spell-trap | Refuse H① in face-down Extra Deck before ● | 22138 | Refused in draft and direct commit, activation-condition-unmet | F-ACT-B17-TriggerEvent | D | result | Prefix T1-S40 → T134 | A | T130:events |
@@ -204,7 +208,7 @@ The opening Spell/Trap stays anonymous on every line. S41 and S42 Set it for zer
 | T2-W06 | S06 | T133 | 21465 search/summon-limit | NY | 12950 9279 Q24256 Q24174 | NM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T134:clauses |
 | T2-S07 | S06 | T134 | 21420 summon-and-draw | F in hand with A | 21420 | OK | — | D | result | Prefix T2-S06 → T128 | A | — |
 | T2-W07 | S07 | T133 | 21420 summon-and-draw | YN | 12950 9279 Q24256 Q24174 | YM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T130:preceding T134:clauses |
-| T2-S08 | S07 | T134 | 21420 summon/draw | F slot 0, draw L. Hand B M G L, Search2 | 21420 | FE | — | D | result | Prefix T2-S07 → T128 | A | — |
+| T2-S08 | S07 | T134 | 21420 summon/draw | F slot 0, draw L. Hand B M G L, Search2 | 21420 | OK | — | D | result | Prefix T2-S07 → T128 | A | — |
 | T2-W08 | S08 | T133 | 21420 summon/draw | NY | 12950 9279 Q24256 Q24174 | NM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T134:clauses |
 | T2-S09 | S01 | T128 | 22565 ① V | Send N from Deck then add V, T to GY, attack limit dormant | 22565 22519 | PD* | — | D | result | — | A | — |
 | T2-W09 | S09 | T133 | 22565 ① V | NY | 12950 9279 Q24256 Q24174 | NM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll |
@@ -218,7 +222,7 @@ The opening Spell/Trap stays anonymous on every line. S41 and S42 Set it for zer
 | T2-W13 | S13 | T133 | 21465 search/summon-limit | NY | 12950 9279 Q24256 Q24174 | NM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T134:clauses |
 | T2-S14 | S13 | T134 | 21420 summon-and-draw | F in hand with A | 21420 | OK | — | D | result | Prefix T2-S13 → T128 | A | — |
 | T2-W14 | S14 | T133 | 21420 summon-and-draw | YN | 12950 9279 Q24256 Q24174 | YM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T130:preceding T134:clauses |
-| T2-S15 | S14 | T134 | 21420 summon/draw | F slot 0, draw L. Hand B V G L, Search2 | 21420 | FE | — | D | result | Prefix T2-S14 → T128 | A | — |
+| T2-S15 | S14 | T134 | 21420 summon/draw | F slot 0, draw L. Hand B V G L, Search2 | 21420 | OK | — | D | result | Prefix T2-S14 → T128 | A | — |
 | T2-W15 | S15 | T133 | 21420 summon/draw | NY | 12950 9279 Q24256 Q24174 | NM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T134:clauses |
 | T2-S16 | S01 | T128 | 12950 quick-response/hand-cost | CL2 discard Ash before any target choice | 12950 22565 | PD* | — | D | result | Manual Ash → T128 | A | — |
 | T2-W16 | S16 | T133 | 12950 quick-response/hand-cost | NN | 12950 9279 Q24256 Q24174 | ?M | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T130:preceding |
@@ -240,7 +244,7 @@ The opening Spell/Trap stays anonymous on every line. S41 and S42 Set it for zer
 | T2-W24 | S24 | T131 | 21465 search | X | 12950 9279 Q24256 Q24174 | X | — | W | no fork | A face up on M line, synthetic no-add effect [T133:droll] → T133 | A | T127:responses T130:events T131:no-add T133:droll |
 | T2-S25 | S22 | T133 | 21420 summon-and-draw | F allowed, Ash still possible | 21420 Q15790 Q24162 | OK | — | D | result | — | A | — |
 | T2-W25 | S25 | T133 | 21420 summon-and-draw | YN | 12950 9279 Q24256 Q24174 | YM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T130:preceding T134:clauses T131:no-add |
-| T2-S26 | S25 | T133 | 21420 summon/draw | Summon F, cannot draw L. Hand B M C, Saved2 | 21420 9279 Q15790 | FE draw declined by player | F-P81-DrawProhibition | D | result | — | A | — |
+| T2-S26 | S25 | T133 | 21420 summon/draw | Summon F, cannot draw L. Hand B M C, Saved2 | 21420 9279 Q15790 | OK draw declined by player | F-P81-DrawProhibition | D | result | — | A | — |
 | T2-W26 | S26 | T133 | 21420 summon/draw | NN | 12950 9279 Q24256 Q24174 | NM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T134:clauses T131:no-add |
 | T2-S27 | S09 | T133 | 9279 ① V | Yield, Droll CL1 send from hand to GY | 9279 Q24256 | PD* | — | D | result | — | A | — |
 | T2-W27 | S27 | T133 | 9279 ① V | NY | 12950 9279 Q24256 Q24174 Droll2 | ?M | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll |
@@ -256,7 +260,7 @@ The opening Spell/Trap stays anonymous on every line. S41 and S42 Set it for zer
 | T2-W32 | S32 | T131 | 21465 search | X | 12950 9279 Q24256 Q24174 | X | — | W | no fork | A face up on V line, synthetic no-add effect [T133:droll] → T133 | A | T127:responses T130:events T131:no-add T133:droll |
 | T2-S33 | S30 | T133 | 21420 summon-and-draw | F allowed | 21420 Q15790 | OK | — | D | result | — | A | — |
 | T2-W33 | S33 | T133 | 21420 summon-and-draw | YN | 12950 9279 Q24256 Q24174 | YM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T130:preceding T134:clauses T131:no-add |
-| T2-S34 | S33 | T133 | 21420 summon/draw | Summon F, cannot draw L. Hand B V C, Saved2 | 21420 9279 Q15790 | FE draw declined by player | — | D | result | — | A | — |
+| T2-S34 | S33 | T133 | 21420 summon/draw | Summon F, cannot draw L. Hand B V C, Saved2 | 21420 9279 Q15790 | OK draw declined by player | — | D | result | — | A | — |
 | T2-W34 | S34 | T133 | 21420 summon/draw | NN | 12950 9279 Q24256 Q24174 | NM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T134:clauses T131:no-add |
 | T2-S35 | S01 | T128 | 22565 ① skip | Send N only, no add, T to GY | 22565 | PD* | — | D | result | — | A | — |
 | T2-W35 | S35 | T133 | 22565 ① skip | NN | 12950 9279 Q24256 Q24174 | NM | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll |
@@ -282,9 +286,9 @@ The opening Spell/Trap stays anonymous on every line. S41 and S42 Set it for zer
 | T2-W45 | S45 | T130 | resolving | X | Q24174 | X | — | W | no fork | Prefix T2-S45 → T128 | A | T127:responses T130:events |
 | T2-S46 | S45 | T128 | 22565 ① negated | T in GY, N M V in Deck, no search | 12950 22565 | PD* skipped, chain closes | — | D | result | Manual T → T128 | A | — |
 | T2-W46 | S46 | T133 | T in GY, N M V in Deck. Composer/direct continue to A, landing and both response lists fail at close (R08) | NN | 12950 9279 | archive blocked | — | W | marks | — | A | T127:responses T130:addition T130:priority T128:terminus T133:droll |
-| T2-S47 | S25 | T133 | 21420 summon/draw | Even on request F may not draw L after Droll on M | 9279 21420 Q15790 | FE wrongly draws L | F-P81-DrawProhibition | D | draw unavailable | No-add M → T133 | A | — |
+| T2-S47 | S25 | T133 | 21420 summon/draw | Even on request F may not draw L after Droll on M | 9279 21420 Q15790 | OK wrongly draws L | F-P81-DrawProhibition | D | draw unavailable | No-add M → T133 | A | — |
 | T2-W47 | S47 | T133 | no draw | NN | 12950 9279 Q24256 | NM | — | W | marks | No-add M → T133 | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T134:clauses T131:no-add |
-| T2-S48 | S33 | T133 | 21420 summon/draw | Even on request F may not draw L after Droll on V | 9279 21420 Q15790 | FE wrongly draws L | F-P81-DrawProhibition | D | draw unavailable | No-add V → T133 | A | — |
+| T2-S48 | S33 | T133 | 21420 summon/draw | Even on request F may not draw L after Droll on V | 9279 21420 Q15790 | OK wrongly draws L | F-P81-DrawProhibition | D | draw unavailable | No-add V → T133 | A | — |
 | T2-W48 | S48 | T133 | no draw | NN | 12950 9279 Q24256 | NM | — | W | marks | No-add V → T133 | A | T127:responses T130:addition T130:priority T128:terminus T133:droll T134:clauses T131:no-add |
 | T2-R08 | S46 | T128 | Negated T archive | Record landing and replay without diagnostic fields on skipped clause | Plan | Blocked at step 46 for landing and both response lists (W46), unexpected-field at nodes[22].executable.clauses[0].nodeId. Composer and direct commits close the chain, T in GY, N M V in Deck. Both then commit the S03 control, A face up in Field Zone. Manual Ash S16–18 for C02 | — | C | landing | Manual T → T128 | A | T127:responses T128:terminus |
 | T2-R01 | S02 S09 | T130 | afterChain event a | Yield preserves actual add and both targets qualify | 9279 Q24256 | Both additions retained, turn player first, implicit yield allows opponent CL1 | F-ACT-B20-InitialPriority | D | result | yield after M or V, synthetic send/search [T128:terminus] and synthetic add responder [T133:droll] → T133 | A | T130:addition T130:priority T128:terminus T133:droll |
@@ -332,7 +336,7 @@ The opening Spell/Trap stays anonymous on every line. S41 and S42 Set it for zer
 | T3-W11 | S11 | T130 | 22138 set-spell-trap | X | 12950 13631 8933 Q24174 | X | — | W | no fork | H then N → T135 | A | T127:responses T130:events T129:maiden T130:order |
 | T3-S12 | S11 | T130 | 22520 recruit-from-deck-or-extra | N② CL2, Ash legal, field negation targets H only | 22520 Q24174 | OK | F-C86.22520.recruit-from-deck-or-extra.r2.ExtraEntry | D | result | H then N → T135 | A | — |
 | T3-W12 | S12 | T132 | 22520 recruit-from-deck-or-extra | YYY | 12950 13631 8933 Q24174 | YYM | — | W | marks | H then N → T135 | A | T127:responses T130:preceding T132:veiler T128:vidrium T129:maiden T130:order |
-| T3-S13 | S12 | T134 | 22520 verify-recruit/recruit-from-deck | Summon G slot 1 | 22520 21421 | FE | — | D | result | H then N → T135 | A | — |
+| T3-S13 | S12 | T134 | 22520 verify-recruit/recruit-from-deck | Summon G slot 1 | 22520 21421 | OK | — | D | result | H then N → T135 | A | — |
 | T3-W13 | S13 | T130 | 22520 verify-recruit/recruit-from-deck | X | 12950 13631 8933 Q24174 | X | — | W | no fork | H then N → T135 | A | T127:responses T130:events |
 | T3-S14 | S13 | T134 | 22138 select-set-zone/set-spell-trap | Set U, H G, V N EX+, T M B in hand, Field3 | 22138 | OK | — | D | result | H then N → T135 | A | — |
 | T3-W14 | S14 | T132 | 22138 select-set-zone/set-spell-trap | NYY | 12950 13631 8933 Q24174 | NYM | — | W | marks | H then N → T135 | A | T127:responses T130:preceding T132:veiler T128:vidrium T134:clauses T129:maiden T130:order |
@@ -342,7 +346,7 @@ The opening Spell/Trap stays anonymous on every line. S41 and S42 Set it for zer
 | T3-W16 | S16 | T132 | 22138 set-spell-trap | NYY | 12950 13631 8933 Q24174 | NYM | — | W | marks | N then H → T135 | A | T127:responses T130:preceding T132:veiler T128:vidrium T129:maiden T130:order |
 | T3-S17 | S16 | T134 | 22138 select-set-zone/set-spell-trap | Set U before G | 22138 | OK | — | D | result | N then H → T135 | A | — |
 | T3-W17 | S17 | T130 | 22138 select-set-zone/set-spell-trap | X | 12950 13631 8933 Q24174 | X | — | W | no fork | N then H → T135 | A | T127:responses T130:events |
-| T3-S18 | S17 | T134 | 22520 verify-recruit/recruit-from-deck | G slot 1, same cards as S14, Field3 | 22520 21421 | FE | — | D | result | N then H → T135 | A | — |
+| T3-S18 | S17 | T134 | 22520 verify-recruit/recruit-from-deck | G slot 1, same cards as S14, Field3 | 22520 21421 | OK | — | D | result | N then H → T135 | A | — |
 | T3-W18 | S18 | T132 | 22520 verify-recruit/recruit-from-deck | NYY | 12950 13631 8933 Q24174 | NYM | — | W | marks | N then H → T135 | A | T127:responses T130:preceding T132:veiler T128:vidrium T134:clauses T129:maiden T130:order |
 | T3-S19 | S02 | T127 | 13631 negate-monster/activate-from-hand/target | CL2 Impermanence on H | 13631 | OK | — | D | result | Prefix T3-S02 → T130 | A | — |
 | T3-W19 | S19 | T132 | 13631 negate-monster/activate-from-hand/target | NNY | 12950 13631 8933 Q24174 | N?M | — | W | marks | — | A | T127:responses T130:preceding T132:veiler |
@@ -376,7 +380,7 @@ The opening Spell/Trap stays anonymous on every line. S41 and S42 Set it for zer
 | T3-W33 | S33 | T130 | 22138 set-spell-trap | X | 12950 13631 8933 Q24174 | X | — | W | no fork | Prefix T3-S33 → T128 | A | T127:responses T130:events T129:maiden T130:order |
 | T3-S34 | S33 | T130 | 22520 recruit-from-deck-or-extra | N CL2, second Ash forbidden by usage | 22520 12950 | OK | — | D | result | Prefix T3-S33 → T128 | A | — |
 | T3-W34 | S34 | T132 | 22520 recruit-from-deck-or-extra | NYY | 12950 13631 8933 Q24174 | YYM | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium T129:maiden T130:order |
-| T3-S35 | S34 | T134 | 22520 recruit-from-deck | G slot 1 | 22520 21421 | FE | — | D | result | Prefix T3-S34 → T128 | A | — |
+| T3-S35 | S34 | T134 | 22520 recruit-from-deck | G slot 1 | 22520 21421 | OK | — | D | result | Prefix T3-S34 → T128 | A | — |
 | T3-W35 | S35 | T130 | 22520 recruit-from-deck | X | 12950 13631 8933 Q24174 | X | — | W | no fork | Prefix T3-S35 → T128 | A | T127:responses T130:events |
 | T3-S36 | S35 | T134 | 22138 set-spell-trap | Set U, keep M B only, Field3 | 22138 | OK | — | D | result | Prefix T3-S35 → T128 | A | — |
 | T3-W36 | S36 | T132 | 22138 set-spell-trap | NYY | 12950 13631 8933 Q24174 | NYM | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium T134:clauses T129:maiden T130:order |

@@ -103,6 +103,7 @@ function checkFork(original: BookEditor, reply: BookEditor, zones: string[], rem
     const manual = editor.session.nodes.flatMap(({ executable }) =>
       executable.processing.mode === 'manual' ? [executable.id] : []);
     expect(model[side]?.landing?.manualNodeIds).toEqual(manual);
+    expect(editor.session.nodes.at(-1)!.historical.labels.includes('手動処理を含む')).toBe(manual.length > 0);
     const resources = model.followUps[side]!.cards;
     const available = model[side]!.landing!.cards.filter(card => card.owner === 'self' && card.use !== 'reserved');
     expect(resources).toEqual(available);
@@ -121,7 +122,7 @@ function checkExtension(original: BookEditor, advanced: BookEditor, reply: BookE
     .toEqual(reply.session.state);
 }
 
-it('T1 reproduces the baseline and continues the three Medius forks (S02, S06, S24–27, S30, S32–40, S46–48, S63, Q03–05)', () => {
+it('T1 reproduces the baseline and three Medius forks with manual S49–50 only (R04, Q03–05, C01–03)', () => {
   const trial = runMedius();
   checkRevivedFusion(trial.revived);
   checkMediusResponses(trial);
@@ -132,16 +133,23 @@ it('T1 reproduces the baseline and continues the three Medius forks (S02, S06, S
   checkPath(trial.defined, 'T1-S63');
   checkPath(trial.spent, 'T1-S39');
   checkMediusTriggers(trial);
-  for (const cid of [diactorus, graflare, litera, fineMelt]) expect(findCard(trial.baseline, cid).location.zone).toBe('monster');
-  expect(findCard(trial.baseline, academy).location.zone).toBe('fieldSpell');
-  for (const line of [trial.baseline, trial.ogre]) {
+  const drawIds = [trial.baseline, trial.ogre].map(line => {
+    expect(findCard(line, academy).location).toMatchObject({ zone: 'fieldSpell', face: 'up' });
+    for (const [slot, cid] of [diactorus, graflare, litera, fineMelt].entries()) {
+      expect(findCard(line, cid).location).toMatchObject({ zone: 'monster', slot, face: 'up', position: 'attack' });
+    }
+    const manual = line.session.nodes.filter(({ executable }) => executable.processing.mode === 'manual');
+    expect(manual.map(({ executable }) => executable.lifecycle.kind), 'T1-C03')
+      .toEqual(line === trial.ogre ? ['activate', 'resolve'] : []);
     const draw = line.session.nodes.at(-2)!.executable.clauses.flatMap(clause => clause.operations)
       .find(operation => operation.kind === 'draw');
     const result = draw?.results[0];
     if (result?.kind !== 'unknown') throw Error('Expected unknown draw');
     expect(result.candidates).toHaveLength(line === trial.baseline ? 28 : 26);
     expect(result.candidates.includes(instance(line.session, vandalism))).toBe(line === trial.baseline);
-  }
+    return result.resultId;
+  });
+  expect(drawIds[0], 'T1-C03').not.toBe(drawIds[1]);
   for (const reply of [trial.ash, trial.impermanence, trial.ogre]) {
     const destroyed = reply === trial.ogre;
     const opening = reply.session.opening.hand[1].card;
@@ -151,10 +159,7 @@ it('T1 reproduces the baseline and continues the three Medius forks (S02, S06, S
       expect(discard.location.zone).toBe('graveyard');
       expect(findCard(reply, nervedo).location).toMatchObject({ zone: 'extra', face: 'up' });
       expect(findCard(reply, medius).location).toMatchObject({ zone: 'banished', face: 'up' });
-      expect(findCard(reply, academy).location).toMatchObject({ zone: 'fieldSpell', face: 'up' });
-      for (const [slot, cid] of [diactorus, graflare, litera, fineMelt].entries()) {
-        expect(findCard(reply, cid).location).toMatchObject({ zone: 'monster', slot });
-      }
+      expect(findCard(reply, maiden).location).toMatchObject({ zone: 'extra', face: 'down' });
       for (const cid of [beast, vandalism, burnish, maecenas]) {
         expect(findCard(reply, cid).location.zone).toBe('graveyard');
       }

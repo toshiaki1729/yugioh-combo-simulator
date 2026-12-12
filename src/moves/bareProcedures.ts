@@ -141,9 +141,3 @@ export function prepareBareProcedure(session: RouteSession, answer: BareProcedur
   }
   return { ok: true, value: buildProcedure(session, answer, card, materials, name) } as const;
 }
-
-/** 選択した個体・素材・枠のまま、定義のない召喚・セットを一操作として確定する。 */
-export function commitBareProcedure(session: RouteSession, answer: BareProcedure) {
-  const step = prepareBareProcedure(session, answer);
-  return step.ok ? commitOpenAction(session, step.value) : step;
-}

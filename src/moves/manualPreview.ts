@@ -25,7 +25,8 @@ function* checkManualInputs(frame: ManualFrame, operation: Operations[number]) {
 function* appendDescribed(frame: ManualFrame, operation: Operations[number]):
   Walk<DraftDiagnostic | undefined> {
   const { step, actor, phase, activationPoint: activation } = frame;
-  const context = { nodeId: step.id, phase, actor, catalog: frame.session.catalog, activation };
+  const context = { nodeId: step.id, phase, actor, catalog: frame.session.catalog, activation,
+    isPlayerDescribed: true };
   const operations = [...frame.operations, operation];
   const pendingPremises = new Set(frame.identityPremises);
   function prepare(state: GameState, index: number) {
@@ -55,7 +56,8 @@ function* appendDescribed(frame: ManualFrame, operation: Operations[number]):
   const state = { ...frame.state, players: { ...frame.state.players } };
   const pending = state.chain?.links.filter(row => row.status !== 'resolved').at(-1)?.link;
   const failure = applyOperation(state, operation, context.catalog, activation?.link ?? pending,
-    context, step.state.cards);
+    context, step.state.cards, true, { records: [], phase, evaluator: CURRENT_EVALUATOR_VERSION,
+      isPlayerDescribed: true });
   if (failure) return yield* stopDraft({ ...failure.diagnostic, status: failure.status });
   frame.state = state;
   frame.operations.push(operation);

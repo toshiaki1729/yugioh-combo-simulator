@@ -47,6 +47,8 @@ export interface Selector {
   archetypeGroups?: readonly (readonly string[])[];
   /** 融合・儀式の素材選びでだけ下書きと確定処理が設定する。 */
   forOwnFaceDownMaterial?: boolean;
+  /** 発動時の対象選択でだけ、対象にできない制約を照合する。 */
+  forTarget?: boolean;
 }
 
 /** 応答先の解決に含まれる処理を、移動理由や召喚元まで指定して照合する。 */
@@ -128,7 +130,7 @@ export type RestrictionDefinition = {
 } & (
   /** special は融合・儀式などを含む特殊召喚全体を指す。 */
   | { action: 'summon'; methods?: readonly SummonMethod[] }
-  | { action: 'activate' }
+  | { action: 'activate'; appliesTo?: 'target' }
   /** 手札への移動に限る場合、制約がかかるのは手札に加える側。 */
   | { action: 'move'; to?: 'hand' }
 );

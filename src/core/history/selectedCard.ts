@@ -65,7 +65,9 @@ export function checkChoiceSelectors(state: GameState, definition: EffectClause,
     if (!expected || !('minimum' in expected)) continue;
     const effective = expected.selector.forEffectNegation && !responseRules
       ? { ...expected.selector, forEffectNegation: false } : expected.selector;
-    const selector = bindMaterialSelector(effective, definition, expected.key);
+    const selector = checkTargets && expected.kind === 'targets'
+      ? { ...effective, forTarget: true }
+      : bindMaterialSelector(effective, definition, expected.key);
     for (const [position, id] of choice.cards.entries()) {
       const player = getChoiceDeckPlayer(choice.fromDeck, position);
       const hand = choice.fromHand?.[position];

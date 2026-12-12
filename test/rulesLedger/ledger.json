@@ -2598,7 +2598,12 @@
         "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21422"
       ],
       "expected": "メインフェイズ 1 に登場した「神芸学徒 グラフレア」「神芸学徒 リテラ」の②は、戦闘が起きない手順の判定を変えません。",
-      "tests": []
+      "tests": [
+        {
+          "file": "test/rulesLedger/turnBoundary.test.ts",
+          "title": "[B24.Protection] [C86.21421.battle-protection.r2] [C86.21422.prevent-battle-damage.r2] [C86.21421.battle-protection.r2.condition:1] [C86.21422.prevent-battle-damage.r2.condition:1] [V83.fieldEntry.judgeFieldEntries.object.1] [V83.applyOperations.applyOperations.wrapper.Sb2a451afbcd5eb2b] revives Graflare and Litera in Main Phase 1 without applying their battle effects"
+        }
+      ]
     },
     {
       "id": "B25",
@@ -48036,6 +48041,10 @@
         {
           "file": "test/rulesLedger/operationPreviewAudit.test.ts",
           "title": "returns the field entry diagnostic as a judgment and replays its pinned record [V83.fieldEntry.judgeFieldEntries.object.1] [V83.fieldEntry.judgeFieldEntries.failOperation.1] [V83.applyOperations.applyOperations.wrapper.Sb2a451afbcd5eb2b] [V83.fieldEntry.judgeFieldEntries.wrapper.S9e58d8207a459ab6] [V83.fieldEntry.checkFieldEntries.failOperation.1]"
+        },
+        {
+          "file": "test/rulesLedger/turnBoundary.test.ts",
+          "title": "[B24.Protection] [C86.21421.battle-protection.r2] [C86.21422.prevent-battle-damage.r2] [C86.21421.battle-protection.r2.condition:1] [C86.21422.prevent-battle-damage.r2.condition:1] [V83.fieldEntry.judgeFieldEntries.object.1] [V83.applyOperations.applyOperations.wrapper.Sb2a451afbcd5eb2b] revives Graflare and Litera in Main Phase 1 without applying their battle effects"
         }
       ],
       "role": "origin",
@@ -53442,6 +53451,10 @@
         {
           "file": "test/rulesLedger/operationPreviewAudit.test.ts",
           "title": "returns the field entry diagnostic as a judgment and replays its pinned record [V83.fieldEntry.judgeFieldEntries.object.1] [V83.fieldEntry.judgeFieldEntries.failOperation.1] [V83.applyOperations.applyOperations.wrapper.Sb2a451afbcd5eb2b] [V83.fieldEntry.judgeFieldEntries.wrapper.S9e58d8207a459ab6] [V83.fieldEntry.checkFieldEntries.failOperation.1]"
+        },
+        {
+          "file": "test/rulesLedger/turnBoundary.test.ts",
+          "title": "[B24.Protection] [C86.21421.battle-protection.r2] [C86.21422.prevent-battle-damage.r2] [C86.21421.battle-protection.r2.condition:1] [C86.21422.prevent-battle-damage.r2.condition:1] [V83.fieldEntry.judgeFieldEntries.object.1] [V83.applyOperations.applyOperations.wrapper.Sb2a451afbcd5eb2b] revives Graflare and Litera in Main Phase 1 without applying their battle effects"
         }
       ],
       "role": "origin"
@@ -112538,6 +112551,10 @@
         {
           "file": "test/rulesLedger/triggerEvents.test.ts",
           "title": "[C86.21423.search-spell-trap.r2] [C86.21423.search-spell-trap.r2.condition:2] [C86.21423.search-spell-trap.r2.activation] accepts Beast sent from the hand but not the Deck"
+        },
+        {
+          "file": "test/rulesLedger/trialSearches.test.ts",
+          "title": "[C86.21423.search-spell-trap.r2] [C86.21423.search-spell-trap.r2.clause:check-graveyard-names] [C86.21423.search-spell-trap.r2.clause:search] [C86.21423.search-spell-trap.r2.activation] excludes a same-name Graveyard copy when resolving Beast with another legal search"
         }
       ],
       "expected": "自身が手札または場から墓地へ送られた場合の墓地誘発。デッキや素材からの墓地送りとは区別する。 デッキに、墓地に同名がない『アルトメギア』魔法・罠が少なくとも１枚必要。 対象を取らず、解決時の墓地とデッキを照合して１枚を加える。確認とシャッフルを行う。",
@@ -112575,6 +112592,10 @@
         {
           "file": "test/rulesLedger/triggerEvents.test.ts",
           "title": "[C86.21423.search-spell-trap.r2] [C86.21423.search-spell-trap.r2.condition:2] [C86.21423.search-spell-trap.r2.activation] accepts Beast sent from the hand but not the Deck"
+        },
+        {
+          "file": "test/rulesLedger/trialSearches.test.ts",
+          "title": "[C86.21423.search-spell-trap.r2] [C86.21423.search-spell-trap.r2.clause:check-graveyard-names] [C86.21423.search-spell-trap.r2.clause:search] [C86.21423.search-spell-trap.r2.activation] excludes a same-name Graveyard copy when resolving Beast with another legal search"
         }
       ],
       "expected": "デッキに、墓地に同名がない『アルトメギア』魔法・罠が少なくとも１枚必要。 自身が手札または場から墓地へ送られた場合の墓地誘発。デッキや素材からの墓地送りとは区別する。",
@@ -112641,7 +112662,12 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21423/search-spell-trap@2/check-graveyard-names","src/core/history/bindClauses.ts#bindOutcome","src/core/history/applyClauses.ts#applyClauses","src/moves/clauseDraft.ts#walkClauses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21423","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21423&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/trialSearches.test.ts",
+          "title": "[C86.21423.search-spell-trap.r2] [C86.21423.search-spell-trap.r2.clause:check-graveyard-names] [C86.21423.search-spell-trap.r2.clause:search] [C86.21423.search-spell-trap.r2.activation] excludes a same-name Graveyard copy when resolving Beast with another legal search"
+        }
+      ],
       "expected": "解決時の自分の墓地に、デッキから選ぶ魔法・罠と同名のカードがないことを確認します。",
       "definitionItem": {"konamiId":21423,"effectKey":"search-spell-trap","revision":"2","section":"clause","item":"check-graveyard-names"},
       "closingOwner": "T107",
@@ -112656,7 +112682,12 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21423/search-spell-trap@2/search","src/core/history/bindClauses.ts#bindOutcome","src/core/history/applyClauses.ts#applyClauses","src/moves/clauseDraft.ts#walkClauses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21423","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21423&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/trialSearches.test.ts",
+          "title": "[C86.21423.search-spell-trap.r2] [C86.21423.search-spell-trap.r2.clause:check-graveyard-names] [C86.21423.search-spell-trap.r2.clause:search] [C86.21423.search-spell-trap.r2.activation] excludes a same-name Graveyard copy when resolving Beast with another legal search"
+        }
+      ],
       "expected": "デッキから墓地に同名がない「アルトメギア」魔法・罠１枚を手札に加えます。",
       "definitionItem": {"konamiId":21423,"effectKey":"search-spell-trap","revision":"2","section":"clause","item":"search"},
       "closingOwner": "T107",
@@ -113493,7 +113524,11 @@
       "locations": ["data/catalog/artmage.json#21469/place-or-search@3/definition","src/catalog/loadAuthoredCatalog.ts#loadAuthoredCatalog","src/core/operations/effectPlacement.ts#findEffectDefinition","src/core/history/bindClauses.ts#checkTiming","src/core/history/usageRules.ts#applyUsageRules","src/moves/effectCandidates.ts#listDraftEffects","src/core/archive/rejudgeBranch.ts#rejudgeBranch"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21469","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21469&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24051&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24162&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=21904&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17200&request_locale=ja"],
       "tests": [
-        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21469.place-or-search.r3.activation] [C86.21469.place-or-search.r3] checks placement without Academy on the field and search with it (C24)"}
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21469.place-or-search.r3.activation] [C86.21469.place-or-search.r3] checks placement without Academy on the field and search with it (C24)"},
+        {
+          "file": "test/rulesLedger/trialSearches.test.ts",
+          "title": "[C86.21469.place-or-search.r3] [C86.21469.place-or-search.r3.clause:select-result] [C86.21469.place-or-search.r3.clause:check-academy] [C86.21469.place-or-search.r3.clause:check-absence-place-from-deck] [C86.21469.place-or-search.r3.clause:check-absence-place-from-graveyard] [C86.21469.place-or-search.r3.clause:place-from-deck] [C86.21469.place-or-search.r3.clause:place-from-graveyard] [C86.21469.place-or-search.r3.clause:search] resolves Burnish by Academy presence for both placement origins"
+        }
       ],
       "expected": "自分メインフェイズの通常魔法のカードの発動。 自分フィールドの表側『神芸学都アルトメギア』の有無に応じ、ない時はデッキ・墓地から同カードを表側で置けること、ある時はデッキから同名以外の『アルトメギア』カードを加えられること。置く行為は置かれるフィールド魔法のカードの発動ではない。 置く／サーチを発動時に宣言する選択肢ではない。解決時の表側の有無で切り替わり、表側の学都があれば置く処理に替えてサーチする。既存の別名フィールド魔法は置き換える。",
       "definitionItem": {"konamiId":21469,"effectKey":"place-or-search","revision":"3","section":"effect","item":"definition"},
@@ -113626,7 +113661,12 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21469/place-or-search@3/select-result","src/core/history/bindClauses.ts#bindOutcome","src/core/history/applyClauses.ts#applyClauses","src/moves/clauseDraft.ts#walkClauses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21469","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21469&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24051&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24162&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=21904&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/trialSearches.test.ts",
+          "title": "[C86.21469.place-or-search.r3] [C86.21469.place-or-search.r3.clause:select-result] [C86.21469.place-or-search.r3.clause:check-academy] [C86.21469.place-or-search.r3.clause:check-absence-place-from-deck] [C86.21469.place-or-search.r3.clause:check-absence-place-from-graveyard] [C86.21469.place-or-search.r3.clause:place-from-deck] [C86.21469.place-or-search.r3.clause:place-from-graveyard] [C86.21469.place-or-search.r3.clause:search] resolves Burnish by Academy presence for both placement origins"
+        }
+      ],
       "expected": "解決時に表側の学都の有無で配置か検索かを決め、プレイヤーが別の枝を選びません。",
       "definitionItem": {"konamiId":21469,"effectKey":"place-or-search","revision":"3","section":"clause","item":"select-result"},
       "closingOwner": "T107",
@@ -113640,7 +113680,12 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21469/place-or-search@3/check-academy","src/core/history/bindClauses.ts#bindOutcome","src/core/history/applyClauses.ts#applyClauses","src/moves/clauseDraft.ts#walkClauses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21469","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21469&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24051&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24162&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=21904&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/trialSearches.test.ts",
+          "title": "[C86.21469.place-or-search.r3] [C86.21469.place-or-search.r3.clause:select-result] [C86.21469.place-or-search.r3.clause:check-academy] [C86.21469.place-or-search.r3.clause:check-absence-place-from-deck] [C86.21469.place-or-search.r3.clause:check-absence-place-from-graveyard] [C86.21469.place-or-search.r3.clause:place-from-deck] [C86.21469.place-or-search.r3.clause:place-from-graveyard] [C86.21469.place-or-search.r3.clause:search] resolves Burnish by Academy presence for both placement origins"
+        }
+      ],
       "expected": "検索処理は、解決時に自分フィールドに学都が表側で存在する場合に限ります。",
       "definitionItem": {"konamiId":21469,"effectKey":"place-or-search","revision":"3","section":"clause","item":"check-academy"},
       "closingOwner": "T107",
@@ -113654,7 +113699,12 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21469/place-or-search@3/check-absence-place-from-deck","src/core/history/bindClauses.ts#bindOutcome","src/core/history/applyClauses.ts#applyClauses","src/moves/clauseDraft.ts#walkClauses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21469","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21469&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24051&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24162&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=21904&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/trialSearches.test.ts",
+          "title": "[C86.21469.place-or-search.r3] [C86.21469.place-or-search.r3.clause:select-result] [C86.21469.place-or-search.r3.clause:check-academy] [C86.21469.place-or-search.r3.clause:check-absence-place-from-deck] [C86.21469.place-or-search.r3.clause:check-absence-place-from-graveyard] [C86.21469.place-or-search.r3.clause:place-from-deck] [C86.21469.place-or-search.r3.clause:place-from-graveyard] [C86.21469.place-or-search.r3.clause:search] resolves Burnish by Academy presence for both placement origins"
+        }
+      ],
       "expected": "自分フィールドに表側の学都がなければデッキから置く枝を処理できます。あるなら代わりに検索します。",
       "definitionItem": {"konamiId":21469,"effectKey":"place-or-search","revision":"3","section":"clause","item":"check-absence-place-from-deck"},
       "closingOwner": "T107",
@@ -113669,7 +113719,12 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21469/place-or-search@3/check-absence-place-from-graveyard","src/core/history/bindClauses.ts#bindOutcome","src/core/history/applyClauses.ts#applyClauses","src/moves/clauseDraft.ts#walkClauses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21469","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21469&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24051&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24162&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=21904&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/trialSearches.test.ts",
+          "title": "[C86.21469.place-or-search.r3] [C86.21469.place-or-search.r3.clause:select-result] [C86.21469.place-or-search.r3.clause:check-academy] [C86.21469.place-or-search.r3.clause:check-absence-place-from-deck] [C86.21469.place-or-search.r3.clause:check-absence-place-from-graveyard] [C86.21469.place-or-search.r3.clause:place-from-deck] [C86.21469.place-or-search.r3.clause:place-from-graveyard] [C86.21469.place-or-search.r3.clause:search] resolves Burnish by Academy presence for both placement origins"
+        }
+      ],
       "expected": "自分フィールドに表側の学都がなければ墓地から置く枝を処理できます。あるなら代わりに検索します。",
       "definitionItem": {"konamiId":21469,"effectKey":"place-or-search","revision":"3","section":"clause","item":"check-absence-place-from-graveyard"},
       "closingOwner": "T107",
@@ -113684,7 +113739,12 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21469/place-or-search@3/place-from-deck","src/core/history/bindClauses.ts#bindOutcome","src/core/history/applyClauses.ts#applyClauses","src/moves/clauseDraft.ts#walkClauses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21469","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21469&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24051&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24162&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=21904&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/trialSearches.test.ts",
+          "title": "[C86.21469.place-or-search.r3] [C86.21469.place-or-search.r3.clause:select-result] [C86.21469.place-or-search.r3.clause:check-academy] [C86.21469.place-or-search.r3.clause:check-absence-place-from-deck] [C86.21469.place-or-search.r3.clause:check-absence-place-from-graveyard] [C86.21469.place-or-search.r3.clause:place-from-deck] [C86.21469.place-or-search.r3.clause:place-from-graveyard] [C86.21469.place-or-search.r3.clause:search] resolves Burnish by Academy presence for both placement origins"
+        }
+      ],
       "expected": "適格な配置の処理で、デッキの学都１枚を自分のフィールドゾーンに表側で置きます。",
       "definitionItem": {"konamiId":21469,"effectKey":"place-or-search","revision":"3","section":"clause","item":"place-from-deck"},
       "closingOwner": "T107",
@@ -113698,7 +113758,12 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21469/place-or-search@3/place-from-graveyard","src/core/history/bindClauses.ts#bindOutcome","src/core/history/applyClauses.ts#applyClauses","src/moves/clauseDraft.ts#walkClauses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21469","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21469&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24051&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24162&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=21904&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/trialSearches.test.ts",
+          "title": "[C86.21469.place-or-search.r3] [C86.21469.place-or-search.r3.clause:select-result] [C86.21469.place-or-search.r3.clause:check-academy] [C86.21469.place-or-search.r3.clause:check-absence-place-from-deck] [C86.21469.place-or-search.r3.clause:check-absence-place-from-graveyard] [C86.21469.place-or-search.r3.clause:place-from-deck] [C86.21469.place-or-search.r3.clause:place-from-graveyard] [C86.21469.place-or-search.r3.clause:search] resolves Burnish by Academy presence for both placement origins"
+        }
+      ],
       "expected": "適格な配置の処理で、墓地の学都１枚を自分のフィールドゾーンに表側で置きます。",
       "definitionItem": {"konamiId":21469,"effectKey":"place-or-search","revision":"3","section":"clause","item":"place-from-graveyard"},
       "closingOwner": "T107",
@@ -113712,7 +113777,12 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21469/place-or-search@3/search","src/core/history/bindClauses.ts#bindOutcome","src/core/history/applyClauses.ts#applyClauses","src/moves/clauseDraft.ts#walkClauses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21469","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21469&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24051&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24162&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=21904&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/trialSearches.test.ts",
+          "title": "[C86.21469.place-or-search.r3] [C86.21469.place-or-search.r3.clause:select-result] [C86.21469.place-or-search.r3.clause:check-academy] [C86.21469.place-or-search.r3.clause:check-absence-place-from-deck] [C86.21469.place-or-search.r3.clause:check-absence-place-from-graveyard] [C86.21469.place-or-search.r3.clause:place-from-deck] [C86.21469.place-or-search.r3.clause:place-from-graveyard] [C86.21469.place-or-search.r3.clause:search] resolves Burnish by Academy presence for both placement origins"
+        }
+      ],
       "expected": "表側の学都がある場合は、同名の改変以外の「アルトメギア」カード１枚をデッキから手札に加えます。",
       "definitionItem": {"konamiId":21469,"effectKey":"place-or-search","revision":"3","section":"clause","item":"search"},
       "closingOwner": "T107",
@@ -113935,7 +114005,11 @@
       "locations": ["data/catalog/artmage.json#21421/summon-and-set@4/definition","src/catalog/loadAuthoredCatalog.ts#loadAuthoredCatalog","src/core/operations/effectPlacement.ts#findEffectDefinition","src/core/history/bindClauses.ts#checkTiming","src/core/history/usageRules.ts#applyUsageRules","src/moves/effectCandidates.ts#listDraftEffects","src/core/archive/rejudgeBranch.ts#rejudgeBranch"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21421","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21421&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17200&request_locale=ja"],
       "tests": [
-        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21421.summon-and-set.r4.activation] [C86.21421.summon-and-set.r4] needs a Monster Zone but not a candidate for the optional tail"}
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21421.summon-and-set.r4.activation] [C86.21421.summon-and-set.r4] needs a Monster Zone but not a candidate for the optional tail"},
+        {
+          "file": "test/moves/trialSets.test.ts",
+          "title": "[C86.21421.summon-and-set.r4] [C86.21421.summon-and-set.r4.clause:select-set-zone] [C86.21421.summon-and-set.r4.clause:set-field] [C86.21421.summon-and-set.r4.clause:set-spell-trap] sets Burnish only in a Spell & Trap Zone after summoning Graflare"
+        }
       ],
       "expected": "自分メインフェイズの手札の起動効果。自分フィールドの表側の『アルトメギア』カードが必要。 自身を手札から特殊召喚できること。後段に使う魔法カードや枠は発動時には不要。 対象を取らず、自身の特殊召喚後に任意でデッキから同系魔法をセットする。フィールド魔法と他の魔法で行き先を区別する。『アルトメギア』カードが解決までに消えても処理する。",
       "definitionItem": {"konamiId":21421,"effectKey":"summon-and-set","revision":"4","section":"effect","item":"definition"},
@@ -114047,7 +114121,12 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21421/summon-and-set@4/select-set-zone","src/core/history/bindClauses.ts#bindOutcome","src/core/history/applyClauses.ts#applyClauses","src/moves/clauseDraft.ts#walkClauses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21421","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21421&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/moves/trialSets.test.ts",
+          "title": "[C86.21421.summon-and-set.r4] [C86.21421.summon-and-set.r4.clause:select-set-zone] [C86.21421.summon-and-set.r4.clause:set-field] [C86.21421.summon-and-set.r4.clause:set-spell-trap] sets Burnish only in a Spell & Trap Zone after summoning Graflare"
+        }
+      ],
       "expected": "自身を出せた場合に限り、任意でデッキの「アルトメギア」魔法１枚を選び、その種類に合う枠にセットできます。",
       "definitionItem": {"konamiId":21421,"effectKey":"summon-and-set","revision":"4","section":"clause","item":"select-set-zone"},
       "closingOwner": "T107",
@@ -114081,7 +114160,12 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21421/summon-and-set@4/set-field","src/core/history/bindClauses.ts#bindOutcome","src/core/history/applyClauses.ts#applyClauses","src/moves/clauseDraft.ts#walkClauses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21421","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21421&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/moves/trialSets.test.ts",
+          "title": "[C86.21421.summon-and-set.r4] [C86.21421.summon-and-set.r4.clause:select-set-zone] [C86.21421.summon-and-set.r4.clause:set-field] [C86.21421.summon-and-set.r4.clause:set-spell-trap] sets Burnish only in a Spell & Trap Zone after summoning Graflare"
+        }
+      ],
       "expected": "自身の特殊召喚後の任意処理で、フィールド魔法を選んだ場合だけフィールドゾーンにセットします。",
       "definitionItem": {"konamiId":21421,"effectKey":"summon-and-set","revision":"4","section":"clause","item":"set-field"},
       "closingOwner": "T107",
@@ -114095,7 +114179,12 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21421/summon-and-set@4/set-spell-trap","src/core/history/bindClauses.ts#bindOutcome","src/core/history/applyClauses.ts#applyClauses","src/moves/clauseDraft.ts#walkClauses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21421","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21421&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/moves/trialSets.test.ts",
+          "title": "[C86.21421.summon-and-set.r4] [C86.21421.summon-and-set.r4.clause:select-set-zone] [C86.21421.summon-and-set.r4.clause:set-field] [C86.21421.summon-and-set.r4.clause:set-spell-trap] sets Burnish only in a Spell & Trap Zone after summoning Graflare"
+        }
+      ],
       "expected": "自身の特殊召喚後の任意処理で、フィールド魔法以外を選んだ場合は魔法＆罠ゾーンにセットします。",
       "definitionItem": {"konamiId":21421,"effectKey":"summon-and-set","revision":"4","section":"clause","item":"set-spell-trap"},
       "closingOwner": "T107",
@@ -114148,7 +114237,12 @@
       "reason": "メインフェイズ１で誤って適用しない判定を確認します。戦闘の操作は範囲外です。",
       "locations": ["data/catalog/artmage.json#21421/battle-protection@2/definition","src/catalog/loadAuthoredCatalog.ts#loadAuthoredCatalog","src/core/operations/effectPlacement.ts#findEffectDefinition","src/core/history/bindClauses.ts#checkTiming","src/core/history/usageRules.ts#applyUsageRules","src/moves/effectCandidates.ts#listDraftEffects","src/core/archive/rejudgeBranch.ts#rejudgeBranch"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21421","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21421&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/turnBoundary.test.ts",
+          "title": "[B24.Protection] [C86.21421.battle-protection.r2] [C86.21422.prevent-battle-damage.r2] [C86.21421.battle-protection.r2.condition:1] [C86.21422.prevent-battle-damage.r2.condition:1] [V83.fieldEntry.judgeFieldEntries.object.1] [V83.applyOperations.applyOperations.wrapper.Sb2a451afbcd5eb2b] revives Graflare and Litera in Main Phase 1 without applying their battle effects"
+        }
+      ],
       "expected": "表側の自身が１ターンに１度戦闘で破壊されない。メインフェイズでは戦闘破壊が発生しない。",
       "definitionItem": {"konamiId":21421,"effectKey":"battle-protection","revision":"2","section":"effect","item":"definition"},
       "closingOwner": "T107",
@@ -114168,7 +114262,12 @@
       "reason": "メインフェイズ１で誤って適用しない判定を確認します。戦闘の操作は範囲外です。",
       "locations": ["data/catalog/artmage.json#21421/battle-protection@2/condition:1","src/core/history/evaluateConditions.ts#evaluateConditions","src/moves/effectCandidates.ts#listDraftEffects","src/core/history/responseBoard.ts#listLegalResponses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21421","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21421&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/turnBoundary.test.ts",
+          "title": "[B24.Protection] [C86.21421.battle-protection.r2] [C86.21422.prevent-battle-damage.r2] [C86.21421.battle-protection.r2.condition:1] [C86.21422.prevent-battle-damage.r2.condition:1] [V83.fieldEntry.judgeFieldEntries.object.1] [V83.applyOperations.applyOperations.wrapper.Sb2a451afbcd5eb2b] revives Graflare and Litera in Main Phase 1 without applying their battle effects"
+        }
+      ],
       "expected": "表側のグラフレア自身が戦闘で破壊される場合の効果です。メインフェイズ１の登場時に未確認の戦闘処理を要求せず、効果による破壊を防ぎません。",
       "definitionItem": {"konamiId":21421,"effectKey":"battle-protection","revision":"2","section":"condition","item":"condition:1"},
       "closingOwner": "T107",
@@ -114445,7 +114544,12 @@
       "reason": "メインフェイズ１で誤って適用しない判定を確認します。戦闘の操作は範囲外です。",
       "locations": ["data/catalog/artmage.json#21422/prevent-battle-damage@2/definition","src/catalog/loadAuthoredCatalog.ts#loadAuthoredCatalog","src/core/operations/effectPlacement.ts#findEffectDefinition","src/core/history/bindClauses.ts#checkTiming","src/core/history/usageRules.ts#applyUsageRules","src/moves/effectCandidates.ts#listDraftEffects","src/core/archive/rejudgeBranch.ts#rejudgeBranch"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21422","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21422&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/turnBoundary.test.ts",
+          "title": "[B24.Protection] [C86.21421.battle-protection.r2] [C86.21422.prevent-battle-damage.r2] [C86.21421.battle-protection.r2.condition:1] [C86.21422.prevent-battle-damage.r2.condition:1] [V83.fieldEntry.judgeFieldEntries.object.1] [V83.applyOperations.applyOperations.wrapper.Sb2a451afbcd5eb2b] revives Graflare and Litera in Main Phase 1 without applying their battle effects"
+        }
+      ],
       "expected": "自身の戦闘で受ける戦闘ダメージを０にする。メインフェイズでは戦闘ダメージが発生しない。",
       "definitionItem": {"konamiId":21422,"effectKey":"prevent-battle-damage","revision":"2","section":"effect","item":"definition"},
       "closingOwner": "T107",
@@ -114465,7 +114569,12 @@
       "reason": "メインフェイズ１で誤って適用しない判定を確認します。戦闘の操作は範囲外です。",
       "locations": ["data/catalog/artmage.json#21422/prevent-battle-damage@2/condition:1","src/core/history/evaluateConditions.ts#evaluateConditions","src/moves/effectCandidates.ts#listDraftEffects","src/core/history/responseBoard.ts#listLegalResponses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21422","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21422&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/turnBoundary.test.ts",
+          "title": "[B24.Protection] [C86.21421.battle-protection.r2] [C86.21422.prevent-battle-damage.r2] [C86.21421.battle-protection.r2.condition:1] [C86.21422.prevent-battle-damage.r2.condition:1] [V83.fieldEntry.judgeFieldEntries.object.1] [V83.applyOperations.applyOperations.wrapper.Sb2a451afbcd5eb2b] revives Graflare and Litera in Main Phase 1 without applying their battle effects"
+        }
+      ],
       "expected": "表側のリテラ自身の戦闘で発生する自分への戦闘ダメージに適用する効果です。メインフェイズ１の登場時には処理せず、効果によるダメージを防ぎません。",
       "definitionItem": {"konamiId":21422,"effectKey":"prevent-battle-damage","revision":"2","section":"condition","item":"condition:1"},
       "closingOwner": "T107",
@@ -115553,6 +115662,10 @@
         {
           "file": "test/rulesLedger/triggerEvents.test.ts",
           "title": "[C86.22520.recruit-from-deck-or-extra.r2] [C86.22520.recruit-from-deck-or-extra.r2.condition:2] [C86.22520.recruit-from-deck-or-extra.r2.condition:1] [C86.22520.recruit-from-deck-or-extra.r2.activation] requires Nerved to have just entered the face-up Extra Deck"
+        },
+        {
+          "file": "test/rulesLedger/trialRecruit.test.ts",
+          "title": "[C86.22520.recruit-from-deck-or-extra.r2] [C86.22520.recruit-from-deck-or-extra.r2.clause:verify-recruit] [C86.22520.recruit-from-deck-or-extra.r2.clause:recruit-from-deck] [C86.22520.recruit-from-deck-or-extra.r2.clause:recruit-from-other] recruits only a different matching monster from the Deck or face-up Extra Deck"
         }
       ],
       "expected": "自身が表側でEXデッキに加わった場合の、表側EXデッキでの誘発。一時除外からの帰還も該当する。 デッキまたは表側EXデッキに自身と別名の『獄神』または『アルトメギア』モンスターが１体以上あり、適法に特殊召喚できること。 対象を取らず、解決時に個体と出所を決める。表側EXデッキの候補は行き先も確認する。",
@@ -115656,7 +115769,12 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#22520/recruit-from-deck-or-extra@2/verify-recruit","src/core/history/bindClauses.ts#bindOutcome","src/core/history/applyClauses.ts#applyClauses","src/moves/clauseDraft.ts#walkClauses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22520","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22520&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24271&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/trialRecruit.test.ts",
+          "title": "[C86.22520.recruit-from-deck-or-extra.r2] [C86.22520.recruit-from-deck-or-extra.r2.clause:verify-recruit] [C86.22520.recruit-from-deck-or-extra.r2.clause:recruit-from-deck] [C86.22520.recruit-from-deck-or-extra.r2.clause:recruit-from-other] recruits only a different matching monster from the Deck or face-up Extra Deck"
+        }
+      ],
       "expected": "同名のネルヴェドを除く、「獄神」または「アルトメギア」の適格なモンスターを解決時に選びます。",
       "definitionItem": {"konamiId":22520,"effectKey":"recruit-from-deck-or-extra","revision":"2","section":"clause","item":"verify-recruit"},
       "closingOwner": "T107",
@@ -115671,7 +115789,12 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#22520/recruit-from-deck-or-extra@2/recruit-from-deck","src/core/history/bindClauses.ts#bindOutcome","src/core/history/applyClauses.ts#applyClauses","src/moves/clauseDraft.ts#walkClauses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22520","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22520&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24271&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/trialRecruit.test.ts",
+          "title": "[C86.22520.recruit-from-deck-or-extra.r2] [C86.22520.recruit-from-deck-or-extra.r2.clause:verify-recruit] [C86.22520.recruit-from-deck-or-extra.r2.clause:recruit-from-deck] [C86.22520.recruit-from-deck-or-extra.r2.clause:recruit-from-other] recruits only a different matching monster from the Deck or face-up Extra Deck"
+        }
+      ],
       "expected": "デッキから出す場合は、選んだ適格なモンスター１体を自分フィールドに特殊召喚します。",
       "definitionItem": {"konamiId":22520,"effectKey":"recruit-from-deck-or-extra","revision":"2","section":"clause","item":"recruit-from-deck"},
       "closingOwner": "T107",
@@ -115685,7 +115808,12 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#22520/recruit-from-deck-or-extra@2/recruit-from-other","src/core/history/bindClauses.ts#bindOutcome","src/core/history/applyClauses.ts#applyClauses","src/moves/clauseDraft.ts#walkClauses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22520","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22520&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24271&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/rulesLedger/trialRecruit.test.ts",
+          "title": "[C86.22520.recruit-from-deck-or-extra.r2] [C86.22520.recruit-from-deck-or-extra.r2.clause:verify-recruit] [C86.22520.recruit-from-deck-or-extra.r2.clause:recruit-from-deck] [C86.22520.recruit-from-deck-or-extra.r2.clause:recruit-from-other] recruits only a different matching monster from the Deck or face-up Extra Deck"
+        }
+      ],
       "expected": "EXデッキから出す場合は、選んだ表側の適格なモンスター１体を許される枠に特殊召喚します。",
       "definitionItem": {"konamiId":22520,"effectKey":"recruit-from-deck-or-extra","revision":"2","section":"clause","item":"recruit-from-other"},
       "closingOwner": "T107",
@@ -116029,6 +116157,10 @@
         {
           "file": "test/rulesLedger/triggerEvents.test.ts",
           "title": "[B17.TriggerEvent] [C84.Filter.TriggerSummonEvent] [C86.21419.on-summon.r3] [C86.22138.set-spell-trap.r3] [C86.12749.on-normal-summon.r1] [C86.21419.on-summon.r3.condition:1] [C86.12749.on-normal-summon.r1.condition:1] [C86.22138.set-spell-trap.r3.condition:1] binds the trigger to the Normal Summoned copy, never another summon or Set"
+        },
+        {
+          "file": "test/moves/trialSets.test.ts",
+          "title": "[C86.22138.set-spell-trap.r3] [C86.22138.set-spell-trap.r3.clause:select-set-zone] [C86.22138.set-spell-trap.r3.clause:set-field] [C86.22138.set-spell-trap.r3.clause:set-spell-trap] sets Academy and Maecenas only in their respective zones after summoning Maiden"
         }
       ],
       "expected": "自身の特殊召喚成功後、モンスターゾーンで誘発する。融合と●の手順の両方を含む。 デッキに『アルトメギア』の魔法・罠があり、その種類に合う合法なセット先が必要。フィールド魔法と他の魔法・罠を区別する。 対象を取らず、解決で１枚をセットする。デッキをシャッフルする。",
@@ -116102,7 +116234,12 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#22138/set-spell-trap@3/select-set-zone","src/core/history/bindClauses.ts#bindOutcome","src/core/history/applyClauses.ts#applyClauses","src/moves/clauseDraft.ts#walkClauses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22138","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22138&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/moves/trialSets.test.ts",
+          "title": "[C86.22138.set-spell-trap.r3] [C86.22138.set-spell-trap.r3.clause:select-set-zone] [C86.22138.set-spell-trap.r3.clause:set-field] [C86.22138.set-spell-trap.r3.clause:set-spell-trap] sets Academy and Maecenas only in their respective zones after summoning Maiden"
+        }
+      ],
       "expected": "適格な「アルトメギア」魔法・罠１枚をデッキから選び、種類が許す枠にセットします。",
       "definitionItem": {"konamiId":22138,"effectKey":"set-spell-trap","revision":"3","section":"clause","item":"select-set-zone"},
       "closingOwner": "T107",
@@ -116117,7 +116254,12 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#22138/set-spell-trap@3/set-field","src/core/history/bindClauses.ts#bindOutcome","src/core/history/applyClauses.ts#applyClauses","src/moves/clauseDraft.ts#walkClauses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22138","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22138&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/moves/trialSets.test.ts",
+          "title": "[C86.22138.set-spell-trap.r3] [C86.22138.set-spell-trap.r3.clause:select-set-zone] [C86.22138.set-spell-trap.r3.clause:set-field] [C86.22138.set-spell-trap.r3.clause:set-spell-trap] sets Academy and Maecenas only in their respective zones after summoning Maiden"
+        }
+      ],
       "expected": "デッキで選んだフィールド魔法１枚だけをフィールドゾーンにセットできます。",
       "definitionItem": {"konamiId":22138,"effectKey":"set-spell-trap","revision":"3","section":"clause","item":"set-field"},
       "closingOwner": "T107",
@@ -116131,7 +116273,12 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#22138/set-spell-trap@3/set-spell-trap","src/core/history/bindClauses.ts#bindOutcome","src/core/history/applyClauses.ts#applyClauses","src/moves/clauseDraft.ts#walkClauses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22138","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22138&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {
+          "file": "test/moves/trialSets.test.ts",
+          "title": "[C86.22138.set-spell-trap.r3] [C86.22138.set-spell-trap.r3.clause:select-set-zone] [C86.22138.set-spell-trap.r3.clause:set-field] [C86.22138.set-spell-trap.r3.clause:set-spell-trap] sets Academy and Maecenas only in their respective zones after summoning Maiden"
+        }
+      ],
       "expected": "デッキで選んだフィールド魔法以外の該当の魔法・罠を魔法＆罠ゾーンにセットします。",
       "definitionItem": {"konamiId":22138,"effectKey":"set-spell-trap","revision":"3","section":"clause","item":"set-spell-trap"},
       "closingOwner": "T107",
@@ -124910,7 +125057,11 @@
         "V83.applyOperations.applyOperations.wrapper.Sb2a451afbcd5eb2b"
       ],
       "owner": "T107",
-      "status": "open",
+      "status": "closed",
+      "closingTest": {
+        "file": "test/rulesLedger/turnBoundary.test.ts",
+        "title": "[B24.Protection] [C86.21421.battle-protection.r2] [C86.21422.prevent-battle-damage.r2] [C86.21421.battle-protection.r2.condition:1] [C86.21422.prevent-battle-damage.r2.condition:1] [V83.fieldEntry.judgeFieldEntries.object.1] [V83.applyOperations.applyOperations.wrapper.Sb2a451afbcd5eb2b] revives Graflare and Litera in Main Phase 1 without applying their battle effects"
+      },
       "reproduction": "先攻メインフェイズ 1 に「死者蘇生」に相当する処理を定義し、自分の墓地の「神芸学徒 グラフレア」または「神芸学徒 リテラ」を空いている自分のモンスターゾーンに出します。同一の発動・解決を、出すモンスターの②だけを読み込む場合と②を読み込まない場合で下書きと applyNode の両方で比較します。②を読む方だけ解決に field-entry-unsupported が付きます。すでに場にいるグラフレアを効果破壊する対照に違いはありません。",
       "expected": "メインフェイズ 1 に登場した「神芸学徒 グラフレア」「神芸学徒 リテラ」の②は、戦闘が起きない手順の判定を変えません。",
       "sources": [
@@ -128175,7 +128326,11 @@
       "id": "F-C86.21423.search-spell-trap.r2.GraveyardName",
       "owner": "T107",
       "rowIds": ["C86.21423.search-spell-trap.r2","C86.21423.search-spell-trap.r2.clause:check-graveyard-names","C86.21423.search-spell-trap.r2.clause:search","C86.21423.search-spell-trap.r2.activation"],
-      "status": "open",
+      "status": "closed",
+      "closingTest": {
+        "file": "test/rulesLedger/trialSearches.test.ts",
+        "title": "[C86.21423.search-spell-trap.r2] [C86.21423.search-spell-trap.r2.clause:check-graveyard-names] [C86.21423.search-spell-trap.r2.clause:search] [C86.21423.search-spell-trap.r2.activation] excludes a same-name Graveyard copy when resolving Beast with another legal search"
+      },
       "reproduction": "『手札抹殺』で手札の獄神獣を墓地へ送り、③の解決時にデッキから『アルトメギア・バーニッシュ－改変－』を選ぶ。同名１枚が墓地にある試行ではデッキに別の候補『神芸学都アルトメギア』も残す。定義のチェックが未対応で、デッキの選択に墓地の同名の除外条件がない。",
       "expected": "同名カードが墓地にない場合は改変を選べます。墓地に同名がある試行では、別の候補があっても改変を選ぶことは「条件を満たさない」です。",
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21423","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21423&request_locale=ja"],
@@ -129271,7 +129426,11 @@
       "id": "F-C86.21469.place-or-search.r3.Branch",
       "owner": "T107",
       "rowIds": ["C86.21469.place-or-search.r3","C86.21469.place-or-search.r3.clause:select-result","C86.21469.place-or-search.r3.clause:check-academy","C86.21469.place-or-search.r3.clause:check-absence-place-from-deck","C86.21469.place-or-search.r3.clause:check-absence-place-from-graveyard","C86.21469.place-or-search.r3.clause:place-from-deck","C86.21469.place-or-search.r3.clause:place-from-graveyard","C86.21469.place-or-search.r3.clause:search"],
-      "status": "open",
+      "status": "closed",
+      "closingTest": {
+        "file": "test/rulesLedger/trialSearches.test.ts",
+        "title": "[C86.21469.place-or-search.r3] [C86.21469.place-or-search.r3.clause:select-result] [C86.21469.place-or-search.r3.clause:check-academy] [C86.21469.place-or-search.r3.clause:check-absence-place-from-deck] [C86.21469.place-or-search.r3.clause:check-absence-place-from-graveyard] [C86.21469.place-or-search.r3.clause:place-from-deck] [C86.21469.place-or-search.r3.clause:place-from-graveyard] [C86.21469.place-or-search.r3.clause:search] resolves Burnish by Academy presence for both placement origins"
+      },
       "reproduction": "自分ターンのメインフェイズ１。手札から「アルトメギア・バーニッシュ－改変－」を発動し、デッキに「神芸学徒 グラフレア」と「神芸学都アルトメギア」を１枚ずつ残します。別個体の学都が自分のフィールドゾーンに表側表示である盤面と、その１枚が手札にありフィールドゾーンが空の盤面を用意します。それぞれで、デッキの学都を置く選択とグラフレアを加える選択を、下書きと直接確定の両方で試します。 配置元を墓地に変える試行では、選ぶ学都を墓地に１枚置き、別個体の学都が自分のフィールドゾーンに表側である状態と、同じカードが手札にありフィールドゾーンが空の状態で、墓地から置く枝を選びます。",
       "expected": "表側表示の学都がある場合はグラフレアを手札に加え、ない場合は学都を表側で置きます。解決時の盤面が許す枝だけを処理します。 置くか加えるかを発動時の自由選択として宣言しません。 表側の学都がなく墓地の学都を置く場合は、その墓地の個体をフィールドゾーンへ置きます。",
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21469","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21469&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24051&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24162&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=21904&request_locale=ja"],
@@ -130037,7 +130196,11 @@
       "id": "F-C86.21421.summon-and-set.r4.Zone",
       "owner": "T107",
       "rowIds": ["C86.21421.summon-and-set.r4","C86.21421.summon-and-set.r4.clause:select-set-zone","C86.21421.summon-and-set.r4.clause:set-field","C86.21421.summon-and-set.r4.clause:set-spell-trap"],
-      "status": "open",
+      "status": "closed",
+      "closingTest": {
+        "file": "test/moves/trialSets.test.ts",
+        "title": "[C86.21421.summon-and-set.r4] [C86.21421.summon-and-set.r4.clause:select-set-zone] [C86.21421.summon-and-set.r4.clause:set-field] [C86.21421.summon-and-set.r4.clause:set-spell-trap] sets Burnish only in a Spell & Trap Zone after summoning Graflare"
+      },
       "reproduction": "自分メインフェイズ１。表側の神芸学徒 リテラが自分のモンスターゾーンにおり、フィールドゾーンと魔法＆罠ゾーンに空きがあり、デッキに神芸学都アルトメギアとアルトメギア・バーニッシュ－改変－があります。手札のグラフレア①を発動して特殊召喚し、デッキのバーニッシュをフィールドゾーンにセットする枝を試します。対照は同じカードを魔法＆罠ゾーンにセットする解決です。",
       "expected": "バーニッシュをフィールドゾーンにセットする枝は「条件を満たさない」です。魔法＆罠ゾーンへセットする枝では、デッキから取り出した後にデッキをシャッフルします。",
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21421","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21421&request_locale=ja"],
@@ -132328,7 +132491,11 @@
       "id": "F-C86.22520.recruit-from-deck-or-extra.r2.Candidate",
       "owner": "T107",
       "rowIds": ["C86.22520.recruit-from-deck-or-extra.r2","C86.22520.recruit-from-deck-or-extra.r2.clause:verify-recruit","C86.22520.recruit-from-deck-or-extra.r2.clause:recruit-from-deck","C86.22520.recruit-from-deck-or-extra.r2.clause:recruit-from-other"],
-      "status": "open",
+      "status": "closed",
+      "closingTest": {
+        "file": "test/rulesLedger/trialRecruit.test.ts",
+        "title": "[C86.22520.recruit-from-deck-or-extra.r2] [C86.22520.recruit-from-deck-or-extra.r2.clause:verify-recruit] [C86.22520.recruit-from-deck-or-extra.r2.clause:recruit-from-deck] [C86.22520.recruit-from-deck-or-extra.r2.clause:recruit-from-other] recruits only a different matching monster from the Deck or face-up Extra Deck"
+      },
       "reproduction": "別々の試行でネルヴェド②の解決を用意し、自分のデッキに適格な『アルトメギアの獄神獣』、同名の『獄神影獣－ネルヴェド』、テーマ外『十二獣ラム』と、裏側EXに『神芸獄徒 ディアクトロス』を置く。各１体を順に選ぶ。verify-recruit は未対応でその選択はモンスターであることしか指定しない。 デッキの獄神獣を発動可能な候補として残し、EXデッキ側では表側の「獄神影機－ゼグレド」、表側の同名ネルヴェド、表側の「オッドアイズ・ペンデュラム・ドラゴン」、裏側の「神芸獄徒 ディアクトロス」を別々に準備し、空きEXモンスターゾーンに出す枝で選びます。",
       "expected": "デッキの獄神獣と表側EXデッキのゼグレドが候補です。同名、テーマ外、裏側EXデッキの融合モンスターは選べません。",
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22520","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22520&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24271&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22521","https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=11213"],
@@ -133103,7 +133270,11 @@
       "id": "F-C86.22138.set-spell-trap.r3.SetType",
       "owner": "T107",
       "rowIds": ["C86.22138.set-spell-trap.r3","C86.22138.set-spell-trap.r3.clause:select-set-zone","C86.22138.set-spell-trap.r3.clause:set-field","C86.22138.set-spell-trap.r3.clause:set-spell-trap"],
-      "status": "open",
+      "status": "closed",
+      "closingTest": {
+        "file": "test/moves/trialSets.test.ts",
+        "title": "[C86.22138.set-spell-trap.r3] [C86.22138.set-spell-trap.r3.clause:select-set-zone] [C86.22138.set-spell-trap.r3.clause:set-field] [C86.22138.set-spell-trap.r3.clause:set-spell-trap] sets Academy and Maecenas only in their respective zones after summoning Maiden"
+      },
       "reproduction": "適法な特殊召喚で乙女①を発動した後、デッキの『アルトメギア・メセナ－覚醒－』または『神芸学都アルトメギア』を別々に選ぶ。各試行で空いたフィールドゾーン・魔法＆罠ゾーン両方を用意し、２か所を順に指定する。select-set-zone は未対応で各配置節の対象は同じ魔法・罠セレクターを持つ。",
       "expected": "メセナは魔法＆罠ゾーン、学都はフィールドゾーンにのみセットでき、逆の指定は「条件を満たさない」です。",
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22138","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22138&request_locale=ja"],

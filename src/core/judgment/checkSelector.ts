@@ -9,6 +9,7 @@ import { findFieldOccurrence, hasOccurrenceNegation, isField, matchesLocatedOccu
   matchesLocation, matchesOccurrence } from '../state/locations';
 import { failUnknownFact, failOperation } from '../operations/operationMessages';
 import { findPendingDisposal } from '../operations/negatedCardActivation';
+import { checkTargetRestrictions } from '../operations/restrictions';
 import { listDeclaredNameIds } from '../deck/copyRules';
 import { usesUnavailableTraits } from './selectorVisibility';
 import { CURRENT_EVALUATOR_VERSION, isEvaluatorAtLeast } from '../history/history';
@@ -224,4 +225,6 @@ export function checkSelector(state: GameState, selector: Selector,
   if (mismatch) return failOperation('selector-mismatch', instanceId, [mismatch[0]]);
   const unknown = checks.find(([, match]) => match === undefined);
   if (unknown) return failUnknownFact(instanceId, unknown[0], [unknown[0]]);
+  return actor && selector.forTarget
+    ? checkTargetRestrictions(state, catalog, actor, card, evaluator) : undefined;
 }

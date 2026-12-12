@@ -4,10 +4,17 @@ import type { ChoiceDeckOrigin, Diagnostic, GameState, InstanceId, LocatedCard, 
 import { describeRouteDiagnostic, getBoardCardName } from './board';
 import { groupDeckCandidates } from './groupDeckCandidates';
 import { moveMessages } from './moveMessages';
+import type { RouteSession } from './routeSession';
 import type { DraftCandidate, DraftDiagnostic, DraftFrame, DraftQuestion, PendingDraftQuestion,
   QuestionKind, Walk } from './draftTypes';
 
 type Problem = keyof typeof moveMessages.draftProblems;
+
+/** 名前から補った定義は、この入力が確定した経路にだけ引き継ぐ。 */
+export function createDraftFrame(session: RouteSession): DraftFrame {
+  return { session: { ...session, catalog: { ...session.catalog } }, state: session.state,
+    identityPremises: [], operations: [], legend: {}, selectedInstances: new Set(), manual: {} };
+}
 
 /** 表示する質問だけ、候補のグループと盤面に対応する診断を組み立てる。 */
 export function describeQuestion(frame: DraftFrame, pending: PendingDraftQuestion): DraftQuestion {

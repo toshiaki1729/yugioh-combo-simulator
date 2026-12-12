@@ -83,6 +83,43 @@ it('[B24] [B24.Defense] [B24.DamageKind] [B25] [B32.Battle] keeps a prepared bat
   ]);
 });
 
+it('[B24.Protection] [C86.21421.battle-protection.r2] [C86.21422.prevent-battle-damage.r2] [C86.21421.battle-protection.r2.condition:1] [C86.21422.prevent-battle-damage.r2.condition:1] [V83.fieldEntry.judgeFieldEntries.object.1] [V83.applyOperations.applyOperations.wrapper.Sb2a451afbcd5eb2b] revives Graflare and Litera in Main Phase 1 without applying their battle effects', () => {
+  const catalog = valueOf(decodeCatalog(artmage));
+  const revive = definition([clause('revive', { kind: 'summon', method: 'special',
+    selector: { side: 'actor', zones: ['graveyard'], attributes: { kinds: ['monster'] } } },
+  { phase: 'resolution' })]);
+  for (const cid of [21421, 21422]) {
+    const printed = catalog.cards.find(card => card.konamiId === cid)!;
+    const protection = printed.effects.find(effect => effect.printedLabel === '②')!;
+    expect(protection.timing.phases).toEqual(['battle']);
+    const initial = scene([90001, cid, 90002, 90003, 90004]);
+    const [source, target] = initial.opening.hand.map(row => row.card.instanceId);
+    const ready = prepareCard(prepareCard(initial, source, fieldMonster(0)), target,
+      { zone: 'graveyard', player: 'self' });
+    const prepared = { ...ready, catalog: { ...ready.catalog, cards: [...ready.catalog.cards, printed] } };
+    const judgments = [withEffects(prepared, revive), withEffects(prepared, revive, protection)]
+      .map(route => {
+        const active = confirm(route, activationDraft(route, source));
+        const resolved = confirm(active, inspectAction(active, resolution, question => {
+          if (question.kind === 'operand') return select(target);
+          if (question.kind === 'slot') return select(question.candidates[0].id);
+          if (question.kind === 'position') return select('attack');
+        }).draft);
+        const direct = resolved.nodes.reduce((state, { executable }) => {
+          const result = applyNode(state, executable, route.catalog, 'commit');
+          if (executable.lifecycle.kind === 'resolve') expect(result.judgment?.status).toBe('合法');
+          return valueOf(result);
+        }, route.state);
+        expect(direct).toEqual(resolved.state);
+        expect(resolved.state.cards.find(card => card.instanceId === target)?.location)
+          .toMatchObject({ zone: 'monster', player: 'self', face: 'up' });
+        expect(resolved.nodes.at(-2)!.historical.judgment.status).toBe('合法');
+        return resolved.nodes.map(node => node.historical.judgment);
+      });
+    expect(judgments[1]).toEqual(judgments[0]);
+  }
+});
+
 it('[B26] [B26.HandLimit] [B26.Ouka] cannot enter an End Phase operation or activate its effect in Main Phase 1', () => {
   const effect = definition([], { timing: { opportunity: 'open', phases: ['end'] } });
   const route = withEffects(scene(), effect);

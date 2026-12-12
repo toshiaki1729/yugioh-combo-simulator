@@ -37,7 +37,8 @@ function* selectCards(state: GameState, entry: Extract<EffectClause, { capabilit
   const minimum = getTargetMinimum(state, catalog, link, choice, CURRENT_EVALUATOR_VERSION,
     declaredName);
   if (!minimum.ok) return minimum;
-  const trials = chooseResponseCards(state, selector, minimum.value, choice.maximum,
+  const selected = choice.kind === 'targets' ? { ...selector, forTarget: true } : selector;
+  const trials = chooseResponseCards(state, selected, minimum.value, choice.maximum,
     catalog, link, requiresSource && choice.maximum > 0, declaredName);
   for (let next = trials.next(); ; next = trials.next()) {
     if (next.done) return next.value;

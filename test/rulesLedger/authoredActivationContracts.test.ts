@@ -666,9 +666,8 @@ describe('artmage.json', () => {
       const [pass, resolved] = done.session.nodes.slice(route.nodes.length);
       const ready = valueOf(applyNode(route.state, pass.executable, route.catalog));
       const direct = applyNode(ready, resolved.executable, route.catalog);
-      expect(direct).toMatchObject({ ok: true, executable: { fieldEntries: [
-        { capability: 'unsupported', clauseKey: 'battle-protection' },
-      ] } });
+      expect(direct).toMatchObject({ ok: true, judgment: { status: '合法' },
+        executable: { processing: { mode: 'automatic' }, fieldEntries: [] } });
       const replayed = valueOf(direct);
       expect(replayed.cards.find(card => card.instanceId === candidate.instanceId)?.location)
         .toMatchObject({ zone: right === 'field' ? 'fieldSpell' : 'spellTrap', face: 'down' });

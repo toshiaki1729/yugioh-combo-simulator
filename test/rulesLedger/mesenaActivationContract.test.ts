@@ -244,7 +244,11 @@ it('rejudges the first changed Mesena node and its suffix while preserving the l
   expect(landing).toBeDefined();
   expect(sameLanding()).toEqual(landing);
   const report = valueOf(rejudgeBranch(archiveWithSibling, suffix, catalog));
-  expect(report.changed[0]).toMatchObject({ nodeId: pin.id,
+  expect(report.changed[0]).toMatchObject({ nodeId: 'node:normal-litera',
+    previous: { judgment: { finding: { code: 'field-entry-unsupported' } } },
+    current: { judgment: { finding: { code: 'replayed-without-judgment' } } },
+  });
+  expect(report.changed[1]).toMatchObject({ nodeId: pin.id,
     previous: { judgment: { status: '合法' } },
     current: { judgment: { status: '条件を満たさない' } },
   });

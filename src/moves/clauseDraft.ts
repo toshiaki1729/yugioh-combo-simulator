@@ -36,9 +36,10 @@ function* readChoice(frame: EffectFrame, choice: ChoiceDefinition,
     if (issue) return yield* stopDraft({ ...issue.diagnostic, status: issue.status });
     return { kind, choiceKey, konamiId };
   }
-  const selector = isMoveCost && subjectSelector ? { ...choice.selector,
-    zones: choice.selector.zones.filter(zone => subjectSelector.zones.includes(zone)) }
-    : choice.selector;
+  const scope = frame.phase === 'activation' && kind === 'targets'
+    ? { ...choice.selector, forTarget: true } : choice.selector;
+  const selector = isMoveCost && subjectSelector ? { ...scope,
+    zones: scope.zones.filter(zone => subjectSelector.zones.includes(zone)) } : scope;
   frame.legend = { ...frame.legend, zones: selector.zones };
   const declaredName = getDeclaredChoiceName(frame.choices);
   const bound = frame.phase === 'activation' && frame.link

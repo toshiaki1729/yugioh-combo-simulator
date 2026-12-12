@@ -7,7 +7,7 @@ import { activateSpellTrap, catalog, getEffect, reference } from '../core/helper
 import { inspectAction } from '../moves/chainScene';
 import { clause, definition, reference as pin, select } from '../moves/draftScene';
 import { play } from '../moves/routeChoices';
-import { directActivation, fieldMonster, fieldSpellTrap, prepareCard,
+import { directActivation, expectDirectRefusal, expectDraftRefusal, fieldMonster, fieldSpellTrap, prepareCard,
   spellTrapActivation } from './activationAuditScene';
 import { replayAction, scene } from './basicAuditScene';
 
@@ -544,23 +544,25 @@ it('[C86.11708.quick-response.r4.clause:identify-source] [C86.11708.quick-respon
     const session = activation.session;
     const destination = cid === medius ? 'graveyard' : 'extra';
     const opposite = cid === medius ? 'extra' : 'graveyard';
+    const refused = opposite === 'extra' ? 'extra-deck-destination-invalid' : 'pendulum-must-enter-extra';
     for (const choice of [destination, opposite]) {
       const { draft } = inspectAction(session, { kind: 'resolution' }, q => {
         if (q.kind === 'cards' || q.kind === 'operand') return select(source);
         if (q.kind === 'option') return select(choice);
         if (q.kind === 'face') return select('up');
       });
-      const composed = commitMoveDraft(session, draft);
       if (choice === opposite) {
-        const code = choice === 'extra' ? 'extra-deck-destination-invalid' : 'pendulum-must-enter-extra';
-        expect(composed).toMatchObject({ kind: 'refusal', diagnostic: { code } });
+        expectDraftRefusal(session, draft, refused);
         continue;
       }
+      const composed = commitMoveDraft(session, draft);
       if (composed.kind !== 'complete') throw Error('Expected Ogre resolution');
       const [pass, resolve] = composed.session.nodes.slice(session.nodes.length).map(row => row.executable);
+      expect(resolve.processing.mode).toBe('automatic');
       const passed = applyNode(session.state, pass, catalog);
       if (!passed.ok) throw Error(passed.diagnostic.code);
       const applied = applyNode(passed.value, resolve, catalog);
+      expect(applied).toMatchObject({ ok: true, judgment: { status: '合法' } });
       const expected = { instanceId: source, location: { zone: destination,
         ...(destination === 'extra' && { face: 'up' }) } };
       expect(composed.session.state.cards.find(card => card.instanceId === source)).toMatchObject(expected);
@@ -573,8 +575,16 @@ it('[C86.11708.quick-response.r4.clause:identify-source] [C86.11708.quick-respon
             ? { zone: 'extra' as const, face: 'up' as const }
             : { zone: 'graveyard' as const }) } } : operation),
       })) };
-      expect(applyNode(passed.value, wrong, catalog)).toMatchObject({ ok: false,
-        diagnostic: { code: 'clause-operation-invalid' } });
+      const pending = { ...session, state: passed.value };
+      expectDirectRefusal(pending, wrong, 'clause-operation-invalid');
+      // T1-S31: 移動先だけでなく、選択肢と適用する節も入れ替えた場合を確かめる。
+      const [identify, graveyard, extra] = wrong.clauses;
+      const choices = identify.choices.map(item => item.kind === 'option'
+        ? { ...item, optionKey: opposite } : item);
+      expectDirectRefusal(pending, { ...wrong, clauses: [
+        { ...identify, choices }, { ...extra, clauseKey: graveyard.clauseKey },
+        { ...graveyard, clauseKey: extra.clauseKey },
+      ] }, refused);
     }
     for (const [location, shouldDestroy] of [
       [{ ...fieldMonster(0), face: 'down', position: 'defense' }, true],

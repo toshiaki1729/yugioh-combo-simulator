@@ -32,7 +32,8 @@ const decodeRestrictionDefinition: Decoder<RestrictionDefinition> = variants('ac
   key: readString, forbidden: decodeSelector, exceptAny: optional(array(decodeSelector)),
   sourceZones: optional(fieldZones), affectedSide: optional(literals('actor', 'other')),
   starts: literals('activation', 'application', 'fieldEntry'), duration,
-}, { summon: { methods: optional(array(summonMethod)) }, activate: {},
+}, { summon: { methods: optional(array(summonMethod)) },
+  activate: { appliesTo: optional(literals('target')) },
   move: { to: optional(literals('hand')) } });
 
 const selected = { selector: decodeSelector };

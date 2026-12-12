@@ -68,12 +68,16 @@ export function checkClauseResult(state: GameState, node: ExecutableNode, index:
     && entry?.capability === 'supported' && isAdditionProhibited(state, node.actor, entry.action);
   if (claimsProhibition && (clause.phase !== 'resolution' || clause.operations.length
     || !isProhibited)) return invalid();
+  if (!matchesPresence(state, clause, entry, link, respondedLink, node.id,
+    node.versions.evaluator, catalog, declaredName)) return invalid();
   if (clause.status === 'failed' && entry?.capability === 'supported' && link && binding.main) {
     const context = { state, catalog, link, triggerSource, effect: binding.main, declaredName,
       evaluator: node.versions.evaluator };
     const requiresSource = entry.action.kind === 'summon' && entry.action.materials?.requiresSource;
     if (requiresSource && canPerformMandatorySummon(context, entry)) return invalid();
-    if (entry.isMandatory && entry.whenOption && isProhibited) {
+    // 実行可能な別の処理があれば、前提の成立しない方を選んで処理を省けない。
+    if (entry.isMandatory && entry.whenOption
+      && (isProhibited || isOptionPrerequisite(entry, binding.main))) {
       const group = binding.groups.get(binding.main)!;
       const activationClauses = binding.main.clauses.flatMap(({ key, phase }) => {
         if (phase !== 'activation') return [];
@@ -83,18 +87,34 @@ export function checkClauseResult(state: GameState, node: ExecutableNode, index:
           choices: recorded?.choices ?? [] }];
       });
       const facts = { ...context, activationClauses, resolutionBinding: group };
-      if (!canChooseAlternative(facts, entry.whenOption)) {
+      const { choiceKey, optionKey } = entry.whenOption;
+      const excluded = entry.action.kind === 'choose' ? undefined : optionKey;
+      if (!canChooseAlternative(facts, choiceKey, excluded)) {
         return { ok: true, triggerSource } as const;
       }
+      if (!isProhibited) return invalid();
       const choice = group.choices.find(row => row.choiceKey === entry.subjectChoice);
       const subject = choice && 'cards' in choice ? choice.cards[0] : link.source.instanceId;
       return locateFailure(failOperation('restriction-violated', subject), node, clause,
         ['clauses', index]);
     }
   }
-  if (!matchesPresence(state, clause, entry, link, respondedLink, node.id,
-    node.versions.evaluator, catalog, declaredName)) return invalid();
   return { ok: true, triggerSource } as const;
+}
+
+// 独立した処理が残るなら、選択肢全体が不発になったとは限らない。
+function isOptionPrerequisite(step: EffectClause, effect: EffectDefinition) {
+  const gate = step.whenOption;
+  if (!gate || step.capability !== 'supported'
+    || (step.action.kind !== 'choose' && step.action.kind !== 'checkPresence')) return false;
+  const blocked = new Set([step.key]);
+  for (const row of effect.clauses) {
+    if (row === step || row.phase !== 'resolution' || row.whenOption?.choiceKey !== gate.choiceKey
+      || row.whenOption.optionKey !== gate.optionKey) continue;
+    if (!row.requiresApplied || !blocked.has(row.requiresApplied)) return false;
+    blocked.add(row.key);
+  }
+  return blocked.size > 1;
 }
 
 // 後続が参照する選択と存在確認は、その処理の試算に含まれる。
@@ -110,15 +130,14 @@ function isProcessPrerequisite(step: EffectClause, steps: readonly EffectClause[
 }
 
 /** 発動時の選択は固定し、解決時の別の選択肢は実行できないと確かめた場合だけ除く。 */
-function canChooseAlternative(context: ProcessContext,
-  gate: NonNullable<EffectClause['whenOption']>) {
+function canChooseAlternative(context: ProcessContext, choiceKey: string, excluded?: string) {
   const { effect, activationClauses } = context;
   const rows = effect.clauses.filter(row => row.phase === 'resolution');
-  const choice = rows.flatMap(row => row.choices).find(row => row.key === gate.choiceKey);
+  const choice = rows.flatMap(row => row.choices).find(row => row.key === choiceKey);
   if (choice?.kind !== 'option') return false;
   const contract = { effect, before: context, clauses: activationClauses };
   return choice.optionKeys.some(option => {
-    if (option === gate.optionKey) return false;
+    if (option === excluded) return false;
     const steps = rows.filter(row => row.isMandatory && row.whenOption?.choiceKey === choice.key
       && row.whenOption.optionKey === option);
     const impossible = new Set<string>();

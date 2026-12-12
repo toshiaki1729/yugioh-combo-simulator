@@ -6,7 +6,8 @@ export {
   listProcedureCards, listProcedureMaterials, listProcedureSlots, listProcedurePositions,
   getTributeCount, type ProcedureKind,
 } from './procedureChoices';
-export { commitBareProcedure, commitOpenAction, type BareProcedure } from './bareProcedures';
+export { commitOpenAction, type BareProcedure } from './bareProcedures';
+export { commitBareProcedure } from './procedureDraft';
 export { startMoveDraft, answerMoveDraft, backMoveDraft, cancelMoveDraft, readMoveDraft,
   commitMoveDraft } from './moveDraft';
 export { isCardActivationLink, listDraftEffects } from './effectCandidates';

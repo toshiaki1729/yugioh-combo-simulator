@@ -6,8 +6,8 @@ import { closeChain, openLink, passWindow, recordDefinedStep, summarizeDefinedEf
 import { describeRouteDiagnostic, getBoardCardName } from './board';
 import { refuseMove } from './moveMessages';
 import { walkClauses } from './clauseDraft';
-import { activationSourceCandidate, describeQuestion, draftProblem, pick, pickOperand, stopDraft }
-  from './draftQuestions';
+import { activationSourceCandidate, createDraftFrame, describeQuestion, draftProblem, pick,
+  pickOperand, stopDraft } from './draftQuestions';
 import type { DraftAnswer, DraftCompletion, DraftFrame, DraftQuestion, DraftRequest, MoveDraft,
   NameSearch, Walk } from './draftTypes';
 import { hasController, listDraftEffects, pinEffect, type EffectFrame } from './effectCandidates';
@@ -180,11 +180,8 @@ function* reviewMove(frame: DraftFrame, request: DraftRequest, commit: boolean) 
 
 function evaluateDraft(session: RouteSession, draft: MoveDraft, commit: boolean,
   searchCards?: NameSearch) {
-  // 名前から補った定義は、この入力が確定した経路にだけ引き継ぐ。
-  const frame: DraftFrame = { session: { ...session, catalog: { ...session.catalog } },
-    state: session.state,
-    identityPremises: [], operations: [], legend: {},
-    selectedInstances: new Set(), searchCards, manual: {} };
+  const frame = createDraftFrame(session);
+  frame.searchCards = searchCards;
   if ('source' in draft.request && draft.request.source) {
     frame.selectedInstances.add(draft.request.source);
   }

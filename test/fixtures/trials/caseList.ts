@@ -55,6 +55,15 @@ export function checkPath(editor: BookEditor, tip: string) {
       const status = { OK: '合法', RU: '情報不足', UC: '情報不足' }[token] ?? '自動判定未対応';
       expect(historical.judgment.status, step.id).toBe(status);
       if (result.judgment) expect(result.judgment.status, step.id).toBe(status);
+      if (step.owner === 'T134' && step.goal === 'A') {
+        expect(manual, step.id).toBe(false);
+        if (token === 'FE') {
+          expect(result.judgment?.finding.clauseKey, step.id).toBe('additional-normal-summon');
+          expect(executable.lifecycle, step.id).toMatchObject({
+            kind: 'activate', link: { effect: { effectKey: 'activate-field-spell' } },
+          });
+        } else expect(status, step.id).toBe('合法');
+      }
       expect(executable.processing.mode === 'manual', step.id).toBe(manual);
       expect(historical.labels.includes('手動処理'), step.id).toBe(manual);
       if (executable.lifecycle.kind === 'activate') {

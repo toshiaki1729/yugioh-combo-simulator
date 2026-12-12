@@ -202,9 +202,11 @@ it('archives the paper OCG evidence and leaves MD reproduction and the draw unco
 it('rejects changing only the memo 21 Set destination to face-up under the revised definition', () => {
   const archived = buildMediusBaselineRoute(getEffect(graflare, 'summon-and-set').revision);
   const replay = valueOf(replayBranch(valueOf(readArchive(archived)), archived.index.baseline, catalog));
-  expect(projectLanding(replay, archived.index.baseline, catalog)).toEqual(projectLanding(route, saved.index.baseline, catalog));
+  const previous = projectLanding(route, saved.index.baseline, catalog);
+  expect(previous.manualNodeIds).toEqual(['node:resolve-link:set-spell']);
+  expect(projectLanding(replay, archived.index.baseline, catalog)).toEqual({ ...previous, manualNodeIds: [] });
   const original = replay.path.find(node => node.id === 'node:resolve-link:set-spell')!;
-  expect(original.versions.definitions[0].revision).toBe('7');
+  expect(original.versions.definitions[0].revision).toBe('8');
   expect(route.path.find(node => node.id === original.id)?.versions.definitions[0].revision).toBe('3');
   let parent = createInitialState(archived.openings[0]);
   for (const node of replay.path) {

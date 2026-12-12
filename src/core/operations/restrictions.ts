@@ -11,7 +11,7 @@ import type { ActiveRestriction } from './operations';
 import { isRestrictionSource } from './fieldEntry';
 import { failOperation, failUnknownFact, type OperationFailure } from './operationMessages';
 import type { ClauseOutcome } from '../history/history';
-import type { LocatedCard, Location } from '../state/cards';
+import type { CardIdentity, LocatedCard, Location } from '../state/cards';
 import { listCopyAlternatives } from '../state/copyAlternatives';
 import { CURRENT_EVALUATOR_VERSION, isEvaluatorAtLeast } from '../history/history';
 import { resolveOperationCard } from '../state/recordedSelection';
@@ -86,7 +86,8 @@ export function checkRestrictions(state: GameState, catalog: Catalog, actor: Pla
   if (!card) return failOperation('instance-not-in-origin', source.instanceId);
   const active = getActiveRestrictions(state, evaluator).filter(rule => action === 'move'
     ? matchesMoveRestriction(rule, actor, to?.zone === 'hand' ? to.player : undefined)
-    : rule.player === actor && rule.definition.action === action);
+    : rule.player === actor && rule.definition.action === action
+      && !(rule.definition.action === 'activate' && rule.definition.appliesTo === 'target'));
   if (!current) {
     return checkRestrictionsForCopy(state, catalog, card, active, method, treatedAs,
       undefined, evaluator);
@@ -123,11 +124,20 @@ export function checkRestrictionSelectors<T>(forbidden: T, exceptions: readonly 
   return prohibition ?? permitted.find(result => result?.status === '情報不足') ?? reject();
 }
 
+/** 発動元の制限とは別に、選択する対象が受ける保護を照合する。 */
+export function checkTargetRestrictions(state: GameState, catalog: Catalog, actor: Player,
+  card: LocatedCard & { identity: CardIdentity }, evaluator: string) {
+  const rules = getActiveRestrictions(state, evaluator).filter(({ player, definition }) =>
+    player === actor && definition.action === 'activate' && definition.appliesTo === 'target');
+  return checkRestrictionsForCopy(state, catalog, card, rules, undefined, undefined,
+    undefined, evaluator);
+}
+
 /** 一つの配置で確認できる発生元を使って制約を照合する。 */
 export function checkRestrictionsForCopy(state: GameState, catalog: Catalog,
-  card: GameState['cards'][number], rules: readonly ActiveRestriction[],
+  card: LocatedCard & { identity: CardIdentity }, rules: readonly ActiveRestriction[],
   method?: SummonMethod, treatedAs?: SummonMethod, aliases?: ReadonlySet<InstanceId>,
-  evaluator = '7', original?: InstanceId) {
+  evaluator = '7', original?: InstanceId): OperationFailure | undefined {
   let uncertain;
   recordRestrictionChecks(state, rules);
   for (const rule of rules) {
