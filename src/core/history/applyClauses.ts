@@ -19,7 +19,7 @@ import { checkChoiceInstances, checkChoiceSelectors } from './selectedCard';
 import { checkActionSelector } from './bindActions';
 import { checkBoundOperations, prepareClauseChoices, type ObserveChoice }
   from './activationTargets';
-import { applyOperation, checkRemainingMaterials, describeReplacement }
+import { applyOperation, checkRemainingMaterials, describeReplacement, getOperationAuthority }
   from '../operations/applyOperations';
 import { findEffectDefinition } from '../operations/effectPlacement';
 import type { GameState } from '../state/gameState';
@@ -32,26 +32,41 @@ import { getRuleCleanup } from './materialCleanup';
 import { getClauseBinding } from './bindingReferences';
 import { checkClauseShape } from './checkClauseShape';
 import { checkMandatoryTargets } from './mandatoryTargets';
+import { canPerformMandatorySummon } from './activationContract';
 import type { refuseInapplicableActivation } from './applyActivationContract';
 import { observeOperationReferences, observeRecordedReferences }
   from '../state/recordedReferenceUses';
+
+function checkClauseResult(state: GameState, node: ExecutableNode, index: number,
+  catalog: Catalog, entry: EffectClause | undefined, binding: ReturnType<typeof startBinding>,
+  link?: ChainLink, declaredName?: number) {
+  const clause = node.clauses[index];
+  const respondedLink = link && binding.respondedLink;
+  const missing = checkChoiceInstances(state, clause, node, index)
+    ?? checkMandatoryTargets(state, catalog, entry, clause, node, link, declaredName, index);
+  if (missing) return missing;
+  const triggerSource = getActivationSource(state, respondedLink) ?? null;
+  const missedSummon = clause.status === 'failed' && entry?.capability === 'supported'
+    && entry.action.kind === 'summon' && entry.action.materials?.requiresSource
+    && link && binding.main && canPerformMandatorySummon({ state, catalog, link, triggerSource,
+      effect: binding.main, declaredName, evaluator: node.versions.evaluator }, entry);
+  if (missedSummon || !matchesPresence(state, clause, entry, link, respondedLink, node.id,
+    node.versions.evaluator, catalog, declaredName)) {
+    return failNode('clause-outcome-invalid', node.id, ['clauses', index],
+      clause.clauseKey, clause.clauseKey);
+  }
+  return { ok: true, triggerSource } as const;
+}
 
 function applyClauseOperations(state: GameState, node: ExecutableNode, index: number,
   catalog: Catalog, entry: EffectClause | undefined, before: GameState['cards'],
   entries: FieldEntryContext | undefined, moves: ClauseOutcome['operations'],
   binding: ReturnType<typeof startBinding>, cleanup: ReturnType<typeof getRuleCleanup>,
   origins?: readonly RecordedChoice[], link?: ChainLink, declaredName?: number) {
+  const result = checkClauseResult(state, node, index, catalog, entry, binding, link, declaredName);
+  if (!result.ok) return result;
+  const { triggerSource } = result;
   const clause = node.clauses[index];
-  const respondedLink = link && binding.respondedLink;
-  const missing = checkChoiceInstances(state, clause, node, index)
-    ?? checkMandatoryTargets(state, catalog, entry, clause, node, link, declaredName, index);
-  if (missing) return missing;
-  if (!matchesPresence(state, clause, entry, link, respondedLink, node.id,
-    node.versions.evaluator, catalog, declaredName)) {
-    return failNode('clause-outcome-invalid', node.id, ['clauses', index],
-      clause.clauseKey, clause.clauseKey);
-  }
-  const triggerSource = getActivationSource(state, respondedLink) ?? null;
   const selected = entry && checkChoiceSelectors(state, entry, node, index, catalog,
     link?.source, declaredName, triggerSource, undefined, origins);
   if (selected?.failure) return selected.failure;
@@ -76,10 +91,9 @@ function applyClauseOperations(state: GameState, node: ExecutableNode, index: nu
     const mismatch = checkRestrictionSource(state, operation, clause, link, node, path);
     if (mismatch) return mismatch;
     const action = entry?.capability === 'supported' ? entry.action : undefined;
-    const grantsSetTurnActivation = action?.kind === 'move' && action.reason === 'place'
-      && action.cause === 'effect' && action.grantsSetTurnActivation;
     const frame = { actor: node.actor, nodeId: node.id, phase: clause.phase, path,
-      grantsSetTurnActivation, evaluator: node.versions.evaluator,
+      ...getOperationAuthority(clause.effect ?? binding.main, action),
+      evaluator: node.versions.evaluator,
       confirmedViewer: getConfirmedSetViewer(operation, moves, node.versions.evaluator) };
     const failure = applyOperation(state, operation, catalog, link, frame, before,
       !!entries, entries);
@@ -180,7 +194,7 @@ export function applyClauses(state: GameState, node: ExecutableNode, catalog: Ca
   const recorded = [...node.clauses];
   node = { ...node, clauses: recorded };
   const activationChoices: ActivationChoices[] = [];
-  let judgment: Judgment | undefined;
+  let judgment = unverified;
   for (const row of prepared) {
     const { index, entry, link, suppliesPrerequisite, declaredName, moves } = row;
     const choices = prepareClauseChoices(state, node, index, catalog, entry, suppliesPrerequisite,
@@ -210,7 +224,7 @@ export function applyClauses(state: GameState, node: ExecutableNode, catalog: Ca
     return { ok: false, status: missing.status, diagnostic: missing.finding } as const;
   }
   judgment ??= entries && judgeFieldEntries(entries, node.id, catalog);
-  judgment = committed.judgment ?? judgeBinding(node, binding, catalog, unverified ?? judgment);
+  judgment = committed.judgment ?? judgeBinding(saved.node, binding, catalog, judgment);
   const clauses = node.clauses.map(clause => clause.status === 'applied' && !clause.reason?.trim()
     ? { ...clause, reason: describeAppliedClause(clause.clauseKey) } : clause);
   return { ...committed, value: state, clauses, activationChoices,

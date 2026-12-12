@@ -32,6 +32,8 @@ The opening Spell/Trap stays anonymous on every line. S41 and S42 Set it for zer
 
 **Controls and later work.** A control named “Prefix” uses the exact board through the specified Needs rows, with their card locations, pending links, usage and restrictions. Build that prefix using today's fixture or a prepared board. The arrow names the slice that replaces the control. S01 in trial 1 already commits, so T135 owns only how its unsupported result is presented. T1-S49–50 stay labeled manual under T108 because a note cannot establish the discarded card’s identity. T1-S63 and R04 check the defined alternative independently. T135 verifies the fully composed route in every case. A consumer test restricted to one trap needs only that trap’s verdict. The W row owns the complete vector. The ordinary and prohibiting Quick-Play controls require synthetic definitions at T130. T3 uses only V P① ●1. The alternative ●2 remains manual outside the trials (T128, 2026-12-12 PLAN 25 point 6). No row requests its implementation.
 
+**Revived M (T1-S47–48).** `checkRevivedFusion` uses the S46 board with the banish-on-departure state prepared on that occurrence of M. The current B② activation and resolution both pass automatically, including the replacement destination. T131 supplies this state through S46. Until then, to keep the whole route replayable through the landing, only the through-route fixture pins revision 4 of B② and records the destinations manually via `other-materials`. Its results are listed first and its response window is W47. T134 replaces the prepared prefix with the composed path.
+
 ## 1 · メディウス · Ash / Impermanence / Ogre
 
 | ID | Needs | Owner | Card / effect / clause | Expected | Source | Observed | Ledger | Evidence | Screen | Control | Goal | Needs slices |
@@ -42,10 +44,10 @@ The opening Spell/Trap stays anonymous on every line. S41 and S42 Set it for zer
 | T1-W02 | S02 | T130 | 21419 on-summon | YYY | 12950 13631 11708 Q24174 | YYY | — | W | marks | — | A | T127:responses T130:preceding |
 | T1-S03 | S02 | T134 | 21419 select/summon | B from Deck slot 1 | 21419 21423 | OK | — | D | result | — | A | — |
 | T1-W03 | S03 | T127 | 21419 select/summon | NYN | 12950 13631 11708 Q24174 | NYN | — | W | marks | Prefix T1-S03 → T134 | A | T127:responses |
-| T1-S04 | S03 | T129 | 21423 fusion-summon | ② with legal pair present | 21423 21443 Memo 9 corrected | AC | F-C86.21423.fusion-summon.r2.Materials | D | result | Prefix T1-S03 → T134 | A | — |
-| T1-W04 | S04 | T129 | 21423 fusion-summon | NYY | 12950 13631 11708 Q24174 | ?YY | — | W | marks | Prefix T1-S04 → T134 | A | T127:responses T129:fusion |
-| T1-S05 | S04 | T129 | 21423 verify-materials/artmage-pair + 21443 verify-fusion-materials | B + M to GY, Fusion Summon D slot 0 | 21423 21443 B09 | BU* | F-C86.21443.fusion-materials.r1.ProcedureData | D | result | Prefix T1-S04 → T134 | A | — |
-| T1-W05 | S05 | T127 | 21423 verify-materials/artmage-pair + 21443 verify-fusion-materials | NYN | 12950 13631 11708 Q24174 | NYN | — | W | marks | Prefix T1-S05 → T134 | A | T127:responses |
+| T1-S04 | S03 | T129 | 21423 fusion-summon | ② with legal pair present | 21423 21443 Memo 9 corrected | OK | F-C86.21423.fusion-summon.r2.Materials | D | result | Prefix T1-S03 → T134 | A | — |
+| T1-W04 | S04 | T129 | 21423 fusion-summon | NYY | 12950 13631 11708 Q24174 | NYY | — | W | marks | Prefix T1-S04 → T134 | A | T127:responses T129:fusion |
+| T1-S05 | S04 | T129 | 21423 verify-materials/artmage-pair + 21443 fusion-materials | B + M to GY, Fusion Summon D slot 0 | 21423 21443 B09 | OK | F-C86.21443.fusion-materials.r1.ProcedureData | D | result | Prefix T1-S04 → T134 | A | — |
+| T1-W05 | S05 | T127 | 21423 verify-materials/artmage-pair + 21443 fusion-materials | NYN | 12950 13631 11708 Q24174 | NYN | — | W | marks | Prefix T1-S05 → T134 | A | T127:responses |
 | T1-S06 | S05 | T130 | 21423 search-spell-trap | GY trigger ③ from field, not Deck | 21423 | TR | F-C86.21423.search-spell-trap.r2.Trigger | D | result | Prefix T1-S05 → T134 | A | — |
 | T1-W06 | S06 | T127 | 21423 search-spell-trap | YYN | 12950 13631 11708 Q24174 | YYN | — | W | marks | Prefix T1-S06 → T134 | A | T127:responses |
 | T1-S07 | S06 | T134 | 21423 check-graveyard-names/search | A to hand, no same name in GY | 21423 | OK | F-C86.21423.search-spell-trap.r2.GraveyardName | D | result | — | A | — |
@@ -100,8 +102,8 @@ The opening Spell/Trap stays anonymous on every line. S41 and S42 Set it for zer
 | T1-W31 | S31 | T130 | 11708 identify-source/response | X | 12950 13631 11708 Q24174 | X | — | W | no fork | Prefix T1-S31 → T134 | A | T127:responses T130:events |
 | T1-S32 | S31 | T130 | 21419 select/summon | CL1 summons N from Deck slot 0 | 21419 Memo 191 | OK | — | D | result | Prefix T1-S31 → T134 | A | — |
 | T1-W32 | S32 | T127 | 21419 select/summon | NYN | 12950 13631 11708 Q24174 | NYN | — | W | marks | Prefix T1-S32 → T134 | A | T127:responses |
-| T1-S33 | S32 | T129 | 22138 discard-and-release/verify-summon-limit/discard/verify-tribute/release-to-extra/special-summon | Discard opening Spell/Trap, release N to EX+, then H slot 0, no chain, proper non-Fusion, material and shared limit | 22138 22520 Q24243 B13 Memo 192 | PR* | F-C86.22138.discard-and-release.r1.ProcedureData F-C86.22138.fusion-materials.r1.SharedLimit | D | result | Prefix T1-S32 → T134 | A | — |
-| T1-W33 | S33 | T130 | 22138 discard-and-release/verify-summon-limit/discard/verify-tribute/release-to-extra/special-summon | X | 12950 13631 11708 Q24174 | X | — | W | no fork | Prefix T1-S33 → T134 | A | T127:responses T129:maiden T130:order |
+| T1-S33 | S32 | T129 | 22138 discard-and-release/discard/special-summon (tribute) | Discard opening Spell/Trap, release N to EX+, then H slot 0, no chain, proper non-Fusion, material and shared limit | 22138 22520 Q24243 B13 Memo 192 | OK | F-C86.22138.discard-and-release.r1.ProcedureData F-C86.22138.fusion-materials.r1.SharedLimit | D | result | Prefix T1-S32 → T134 | A | — |
+| T1-W33 | S33 | T130 | 22138 discard-and-release/discard/special-summon (tribute) | X | 12950 13631 11708 Q24174 | X | — | W | no fork | Prefix T1-S33 → T134 | A | T127:responses T129:maiden T130:order |
 | T1-S34 | S33 | T130 | 22138 set-spell-trap | Order H① CL1, N② pending | 22138 Q24174 | TR | — | D | result | Prefix T1-S33 → T134 | A | — |
 | T1-W34 | S34 | T130 | 22138 set-spell-trap | X | 12950 13631 11708 Q24174 | X | — | W | no fork | Prefix T1-S34 → T134 | A | T127:responses T129:maiden T130:order |
 | T1-S35 | S34 | T130 | 22520 recruit-from-deck-or-extra | N② CL2 from EX+ | 22520 Q24174 | TR | F-C86.22520.recruit-from-deck-or-extra.r2.ExtraEntry | D | result | Prefix T1-S34 → T134 | A | — |
@@ -110,7 +112,7 @@ The opening Spell/Trap stays anonymous on every line. S41 and S42 Set it for zer
 | T1-W36 | S36 | T130 | 22520 verify-recruit/recruit-from-deck | X | 12950 13631 11708 Q24174 | X | — | W | no fork | Prefix T1-S36 → T134 | A | T127:responses T130:events |
 | T1-S37 | S36 | T134 | 22138 select-set-zone/set-field | Set A face down in Field Zone, H B, N EX+, M and discard in GY | 22138 Author | OK | F-C86.22138.set-spell-trap.r3.SetType | D | result | — | A | — |
 | T1-W37 | S37 | T127 | 22138 select-set-zone/set-field | NYN | 12950 13631 11708 Q24174 | NYN | — | W | marks | Prefix T1-S37 → T134 | A | T127:responses |
-| T1-S38 | S32 | T129 | 22138 discard-and-release | As S33 but order H alone, decline N | 22138 22520 Q24243 B13 | PR* | — | D | — | Ogre spent after S32, H only → T134 | A | — |
+| T1-S38 | S32 | T129 | 22138 discard-and-release | As S33 but order H alone, decline N | 22138 22520 Q24243 B13 | OK | — | D | — | Ogre spent after S32, H only → T134 | A | — |
 | T1-W38 | S38 | T130 | H pending | X | Q24174 | X | — | W | — | Ogre spent after S32, H only → T134 | A | T127:responses T129:maiden T130:order |
 | T1-S39 | S38 | T130 | 22138 set-spell-trap | H CL1 alone | 22138 Q24174 | TR | — | D | — | Ogre spent after S32, H only → T134 | A | — |
 | T1-W39 | S39 | T127 | spent Ogre | NYN | 12950 13631 11708 Q24174 | NYN | — | W | — | Ogre spent after S32, H only → T134 | A | T127:responses |
@@ -128,10 +130,10 @@ The opening Spell/Trap stays anonymous on every line. S41 and S42 Set it for zer
 | T1-W45 | S45 | T134 | 21419 return-and-revive | NYN | 12950 13631 11708 Q24174 | ?YN | — | W | marks | — | A | T127:responses T130:preceding T131:departure T134:clauses |
 | T1-S46 | S45 | T131 | 21419 return-monster/revive/banish-on-departure | Return H face down to Extra Deck and revive M slot 0 simultaneously. Banish M on departure | 21419 supplement | BU* no automatic replacement, S48 selects banishment | F-C86.21419.return-and-revive.r1.Departure | D | result | H and B on field, M in GY after S45 → T134 | A | — |
 | T1-W46 | S46 | T134 | 21419 return-monster/revive/banish-on-departure | NYN | 12950 13631 11708 Q24174 | NYN | — | W | marks | — | A | T127:responses T131:departure |
-| T1-S47 | S46 | T129 | 21423 fusion-summon | B② with B and revived M | 21423 21443 | AC | F-C86.21423.fusion-summon.r2.Materials | D | result | Revived M with departure replacement and B after S46 → T134 | A | — |
+| T1-S47 | S46 | T129 | 21423 fusion-summon | B② with B and revived M | 21423 21443 | AC on legacy r4 path, OK on prepared control | F-C86.21423.fusion-summon.r2.Materials | D | result | Revived M with departure replacement and B after S46 → T134 | A | — |
 | T1-W47 | S47 | T134 | 21423 fusion-summon | NYN | 12950 13631 11708 Q24174 | ?YN | — | W | marks | — | A | T127:responses T129:fusion T130:preceding T131:departure |
-| T1-S48 | S47 | T129 | 21423 verify-materials/other-materials + 21443 fusion-materials | B to GY, M banished face up instead of GY, D Fusion Summoned slot 0 | 21419 21423 supplement 21443 B09 | BU* material destinations chosen manually | F-C86.21443.fusion-materials.r1.ProcedureData | D | result | Revived M with departure replacement and B after S46 → T134 | A | — |
-| T1-W48 | S48 | T134 | 21423 verify-materials/other-materials + 21443 fusion-materials | NYN | 12950 13631 11708 Q24174 | NYN | — | W | marks | — | A | T127:responses T129:fusion T131:departure |
+| T1-S48 | S47 | T129 | 21423 verify-materials/artmage-pair + 21443 fusion-materials | B to GY, M banished face up instead of GY, D Fusion Summoned slot 0 | 21419 21423 supplement 21443 B09 | BU* on legacy r4 path, OK with automatic banishment on prepared control | F-C86.21443.fusion-materials.r1.ProcedureData | D | result | Revived M with departure replacement and B after S46 → T134 | A | — |
+| T1-W48 | S48 | T134 | 21423 verify-materials/artmage-pair + 21443 fusion-materials | NYN | 12950 13631 11708 Q24174 | NYN | — | W | marks | — | A | T127:responses T129:fusion T131:departure |
 | T1-S49 | S48 | T134 | 21423 search-spell-trap | B③ CL1 from GY, manual declaration for unnamed discard, see R04 | 21423 Author Manual | PD* | F-C86.21423.search-spell-trap.r2.Trigger | D | Show 手動処理, opening discard still unnamed | — | L T108 | — |
 | T1-W49 | S49 | T134 | 21423 search-spell-trap | ?YN | 12950 13631 11708 Q24174 Manual | ?YN | — | W | marks | — | A | T127:responses T130:preceding T134:clauses |
 | T1-S50 | S49 | T134 | 21423 check-graveyard-names/search | Player checks the chosen name differs from the discard. Add J, reveal that copy to the opponent and shuffle | 21423 21468 Author Manual | PD* add J, reveal, shuffle and record the manual name check. Discard remains anonymous | F-C86.21423.search-spell-trap.r2.GraveyardName | D | Show 手動処理, opening discard still unnamed | — | L T108 | — |
@@ -169,9 +171,9 @@ The opening Spell/Trap stays anonymous on every line. S41 and S42 Set it for zer
 | T1-R04 | S63 | T134 | 21423 check-graveyard-names | Refuse unproved J selection with unnamed discard, preserve J in Deck, offer manual S49–50 | 21423 Plan | Blocked at defined resolution after S63, draft and direct selector-fact-unknown, B and discard in GY, J in Deck | F-C86.21423.search-spell-trap.r2.GraveyardName | D | result | — | A | T130:events T134:clauses |
 | T1-R01 | S03 | T131 | 21423 fusion-only-from-extra/limit-extra-summons | Fusion monsters only while B face up and active, ends at S05 or negation | 21423 Q8398 | Restriction recorded, S05 allowed, negated variant untested | — | D | restriction | B active/negated after S03 → T134 | A | T129:fusion T131:extra-limit T131:negation |
 | T1-R02 | S28 | T131 | 13631 negate | Later unused field effect pays cost and uses limit but resolves negated, prohibited variant refuses before cost | Q8398 13631 P25 | M has no later field effect | — | D | — | Paid field effect → T131 | A | T127:costs T131:negation T131:prohibition |
-| T1-R03 | S33 | T129 | 22138 discard-and-release | Reject second H, face-down destination and revival even with unused allowance | 22138 Q24243 | Manual limit verification only on path | F-C86.22138.fusion-materials.r1.SummonPolicy | D | — | Unused H in GY → T129 | A | T129:maiden |
+| T1-R03 | S33 | T129 | 22138 discard-and-release | Reject second H, face-down destination and revival even with unused allowance | 22138 Q24243 | Second summon, face-down placement and unused-limit revival refused | F-C86.22138.fusion-materials.r1.SummonPolicy | D | — | Unused H in GY → T129 | A | T129:maiden |
 | T1-Q01 | W02 | T127 | M responses | All three marked, selectable and committed, no charge on refusal | 12950 13631 11708 | YYY, three legal CL2 forks. Invalid Deck target refused without charge | — | W | result | M CL1 after S02 → T130 | A | T127:responses |
-| T1-Q02 | W04 W12 W45 W47 W53 | T134 | Ash | Prove cannot on B Fusion, G Set and M revival including its departure clause | 12950 21423 21421 21419 | All five undecidable | — | W | result | — | A | T127:responses T129:fusion T130:preceding T131:departure T134:clauses |
+| T1-Q02 | W04 W12 W45 W47 W53 | T134 | Ash | Prove cannot on B Fusion, G Set and M revival including its departure clause | 12950 21423 21421 21419 | W04 cannot, other four undecidable on the current routes | — | W | result | — | A | T127:responses T129:fusion T130:preceding T131:departure T134:clauses |
 | T1-Q03 | W29 | T127 | Impermanence | Only target already negated, refuse before placement | 13631 | Cannot, activation-condition-unmet before placement. Manual entry remains separate | — | W | result | After S29, M in negatedEffects [T131:negation] → T131 | A | T127:responses T131:negation |
 | T1-Q04 | S30 W39 | T127 | Ogre usage | Decline N, H alone CL1 is a field source, second Ogre refused | 11708 22138 | Cannot, usage-limit-reached before cost on H alone after S30 | — | W | result | Ogre spent after S32, H only → T134 | A | T127:responses |
 | T1-Q05 | S40 | T130 | 22138 set-spell-trap | Refuse H① in face-down Extra Deck before ● | 22138 | Screen and composer offer, core accepts TR | F-ACT-B17-TriggerEvent | D | result | Prefix T1-S40 → T134 | A | T130:events |
@@ -306,8 +308,8 @@ The opening Spell/Trap stays anonymous on every line. S41 and S42 Set it for zer
 
 | ID | Needs | Owner | Card / effect / clause | Expected | Source | Observed | Ledger | Evidence | Screen | Control | Goal | Needs slices |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| T3-S01 | — | T129 | 22138 discard-and-release/discard/verify-tribute/release-to-graveyard/special-summon | Discard C, release N from hand as material to GY, H slot 0, no N② | 22138 22520 Hand Q24243 B13 | PR* N② absent from order candidates | F-C87.22138.HandRelease | D | result | — | A | — |
-| T3-W01 | S01 | T130 | 22138 discard-and-release/discard/verify-tribute/release-to-graveyard/special-summon | X | 12950 13631 8933 Q24174 | X | — | W | no fork | — | A | T127:responses T130:events T129:maiden T130:order |
+| T3-S01 | — | T129 | 22138 discard-and-release/discard/special-summon (tribute) | Discard C, release N from hand as material to GY, H slot 0, no N② | 22138 22520 Hand Q24243 B13 | OK N② absent from order candidates | F-C87.22138.HandRelease | D | result | — | A | — |
+| T3-W01 | S01 | T130 | 22138 discard-and-release/discard/special-summon (tribute) | X | 12950 13631 8933 Q24174 | X | — | W | no fork | — | A | T127:responses T130:events T129:maiden T130:order |
 | T3-S02 | S01 | T130 | 22138 set-spell-trap | H alone CL1, no Ash on Set | 22138 12950 | TR | — | D | result | — | A | — |
 | T3-W02 | S02 | T132 | 22138 set-spell-trap | NYY | 12950 13631 8933 Q24174 | NYM | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T129:maiden T130:order |
 | T3-S03 | S02 | T134 | 22138 select-set-zone/set-spell-trap | Set U, H alone, N C in GY, V M B in hand, Hand3 | 22138 | OK | — | D | result | — | A | — |
@@ -324,8 +326,8 @@ The opening Spell/Trap stays anonymous on every line. S41 and S42 Set it for zer
 | T3-W08 | S08 | T132 | 22519 monster ① | YYY | 12950 13631 8933 Q24174 | ?YM | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium |
 | T3-S09 | S08 | T128 | 22519 monster ① search | Add T, leave V in EX+ | 22519 22565 | PD* | — | D | result | — | A | — |
 | T3-W09 | S09 | T132 | 22519 monster ① search | NYY | 12950 13631 8933 Q24174 | NYM | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium |
-| T3-S10 | S09 | T129 | 22138 discard-and-release/discard/verify-tribute/release-to-extra/special-summon | Discard C, release N to EX+ as material, H slot 0 | 22138 Q24243 B13 | PR* | F-C86.22138.discard-and-release.r1.ProcedureData | D | result | Prefix T3-S09 → T128 | A | — |
-| T3-W10 | S10 | T130 | 22138 discard-and-release/discard/verify-tribute/release-to-extra/special-summon | X | 12950 13631 8933 Q24174 | X | — | W | no fork | Prefix T3-S10 → T128 | A | T127:responses T130:events T129:maiden T130:order |
+| T3-S10 | S09 | T129 | 22138 discard-and-release/discard/special-summon (tribute) | Discard C, release N to EX+ as material, H slot 0 | 22138 Q24243 B13 | OK | F-C86.22138.discard-and-release.r1.ProcedureData | D | result | Prefix T3-S09 → T128 | A | — |
+| T3-W10 | S10 | T130 | 22138 discard-and-release/discard/special-summon (tribute) | X | 12950 13631 8933 Q24174 | X | — | W | no fork | Prefix T3-S10 → T128 | A | T127:responses T130:events T129:maiden T130:order |
 | T3-S11 | S10 | T130 | 22138 set-spell-trap | H① CL1, pending N② | 22138 Q24174 | TR | — | D | result | H then N → T135 | A | — |
 | T3-W11 | S11 | T130 | 22138 set-spell-trap | X | 12950 13631 8933 Q24174 | X | — | W | no fork | H then N → T135 | A | T127:responses T130:events T129:maiden T130:order |
 | T3-S12 | S11 | T130 | 22520 recruit-from-deck-or-extra | N② CL2, Ash legal, field negation targets H only | 22520 Q24174 | TR | F-C86.22520.recruit-from-deck-or-extra.r2.ExtraEntry | D | result | H then N → T135 | A | — |
@@ -368,8 +370,8 @@ The opening Spell/Trap stays anonymous on every line. S41 and S42 Set it for zer
 | T3-W30 | S30 | T130 | 12950 response | X | 12950 13631 8933 Q24174 | X | — | W | no fork | Prefix T3-S30 → T128 | A | T127:responses T130:events |
 | T3-S31 | S30 | T128 | 22519 monster ① | No T, N remains, V EX+ | 22519 12950 | PD* add omitted | — | D | result | — | A | — |
 | T3-W31 | S31 | T132 | 22519 monster ① | NYY | 12950 13631 8933 Q24174 | NYM | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium |
-| T3-S32 | S31 | T129 | 22138 discard-and-release/release-to-extra | C to GY, N EX+, H slot 0 | 22138 B13 Q24243 | PR* | — | D | result | Prefix T3-S31 → T128 | A | — |
-| T3-W32 | S32 | T130 | 22138 discard-and-release/release-to-extra | X | 12950 13631 8933 Q24174 | X | — | W | no fork | Prefix T3-S32 → T128 | A | T127:responses T130:events T129:maiden T130:order |
+| T3-S32 | S31 | T129 | 22138 discard-and-release/discard/special-summon (tribute) | C to GY, N EX+, H slot 0 | 22138 B13 Q24243 | OK | — | D | result | Prefix T3-S31 → T128 | A | — |
+| T3-W32 | S32 | T130 | 22138 discard-and-release/discard/special-summon (tribute) | X | 12950 13631 8933 Q24174 | X | — | W | no fork | Prefix T3-S32 → T128 | A | T127:responses T130:events T129:maiden T130:order |
 | T3-S33 | S32 | T130 | 22138 set-spell-trap | H CL1, N pending | 22138 Q24174 | TR | — | D | result | Prefix T3-S32 → T128 | A | — |
 | T3-W33 | S33 | T130 | 22138 set-spell-trap | X | 12950 13631 8933 Q24174 | X | — | W | no fork | Prefix T3-S33 → T128 | A | T127:responses T130:events T129:maiden T130:order |
 | T3-S34 | S33 | T130 | 22520 recruit-from-deck-or-extra | N CL2, second Ash forbidden by usage | 22520 12950 | TR | — | D | result | Prefix T3-S33 → T128 | A | — |

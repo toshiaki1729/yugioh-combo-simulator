@@ -112331,7 +112331,9 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21423/fusion-summon@2/definition","src/catalog/loadAuthoredCatalog.ts#loadAuthoredCatalog","src/core/operations/effectPlacement.ts#findEffectDefinition","src/core/history/bindClauses.ts#checkTiming","src/core/history/usageRules.ts#applyUsageRules","src/moves/effectCandidates.ts#listDraftEffects","src/core/archive/rejudgeBranch.ts#rejudgeBranch"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21423","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21423&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=17200&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/fusionRecipes.test.ts","title":"[C86.21423.fusion-summon.r2] [C86.21423.fusion-summon.r2.clause:verify-materials] [C86.21423.fusion-summon.r2.clause:artmage-pair] [C86.21423.fusion-summon.r2.clause:nerva-trio] [C86.21423.fusion-summon.r2.clause:other-materials] [C86.21423.fusion-summon.r2.activation] [C87.21444.FusionMaterials] checks all three Beast recipes at announcement and resolution"}
+      ],
       "expected": "両者のメインフェイズにモンスターゾーンで発動できる誘発即時効果。直接チェーン限定ではない。 表側の発動元を含め、手札・フィールドに足りる適格な素材があり、『アルトメギア』融合モンスターまたは『創獄神ネルヴァ』１体を適法に融合召喚できる組があること。 融合先と素材は解決時に選ぶ。素材が手札・場から離れた後に融合召喚する。墓地以外に移動する適法な置換でも素材処理は成立する。",
       "definitionItem": {"konamiId":21423,"effectKey":"fusion-summon","revision":"2","section":"effect","item":"definition"},
       "closingOwner": "T101",
@@ -112356,7 +112358,8 @@
       "locations": ["data/catalog/artmage.json#21423/fusion-summon@2/activation","src/core/history/activationConditions.ts#judgeActivationConditions","src/moves/effectCandidates.ts#listDraftEffects","src/moves/moveDraft.ts#commitMoveDraft","src/core/history/responseBoard.ts#listLegalResponses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21423","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21423&request_locale=ja"],
       "tests": [
-        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21423.fusion-summon.r2.activation] keeps unverified Fusion material applicability visible"},
+        {"file":"test/rulesLedger/fusionRecipes.test.ts","title":"[C86.21423.fusion-summon.r2] [C86.21423.fusion-summon.r2.clause:verify-materials] [C86.21423.fusion-summon.r2.clause:artmage-pair] [C86.21423.fusion-summon.r2.clause:nerva-trio] [C86.21423.fusion-summon.r2.clause:other-materials] [C86.21423.fusion-summon.r2.activation] [C87.21444.FusionMaterials] checks all three Beast recipes at announcement and resolution"},
+        {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[C86.21423.fusion-summon.r2.activation] refuses the Beast without a Fusion Monster in the Extra Deck"},
         {"file":"test/rulesLedger/authoredActivationContracts.test.ts","title":"[P21.UnreadRequirement] [C86.21419.on-summon.r3.activation] [C86.21419.return-and-revive.r1.activation] [C86.21423.fusion-summon.r2.activation] [C86.21423.search-spell-trap.r2.activation] [C86.21443.change-position.r1.activation] [C86.21443.recruit-medius.r2.activation] [C86.21465.declare-and-search.r3.activation] [C86.21469.place-or-search.r3.activation] [C86.21421.summon-and-set.r4.activation] [C86.21421.destroy-spell-trap.r1.activation] [C86.21422.summon-and-recover.r1.activation] [C86.21422.summon-and-return.r1.activation] [C86.21420.summon-and-draw.r1.activation] [C86.21420.weaken-monsters.r1.activation] [C86.22520.destroy-and-summon-nerva.r1.activation] [C86.22520.recruit-from-deck-or-extra.r2.activation] [C86.22138.set-spell-trap.r3.activation] [C86.22138.opponent-turn-fusion.r1.activation] [C86.12950.quick-response.r4.activation] [C86.13631.negate-monster.r4.activation] [C86.11708.quick-response.r4.activation] [C86.12749.on-normal-summon.r1.activation] [C86.12749.granted-summon.r2.activation] [C86.12786.search-beast-warrior.r1.activation] requires a contract for commit, composer and the response query on evaluator 7"}
       ],
       "expected": "表側の発動元を含め、手札・フィールドに足りる適格な素材があり、『アルトメギア』融合モンスターまたは『創獄神ネルヴァ』１体を適法に融合召喚できる組があること。 両者のメインフェイズにモンスターゾーンで発動できる誘発即時効果。直接チェーン限定ではない。",
@@ -112403,7 +112406,9 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21423/fusion-summon@2/verify-materials","src/core/history/bindClauses.ts#bindOutcome","src/core/history/applyClauses.ts#applyClauses","src/moves/clauseDraft.ts#walkClauses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21423","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21423&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/fusionRecipes.test.ts","title":"[C86.21423.fusion-summon.r2] [C86.21423.fusion-summon.r2.clause:verify-materials] [C86.21423.fusion-summon.r2.clause:artmage-pair] [C86.21423.fusion-summon.r2.clause:nerva-trio] [C86.21423.fusion-summon.r2.clause:other-materials] [C86.21423.fusion-summon.r2.activation] [C87.21444.FusionMaterials] checks all three Beast recipes at announcement and resolution"}
+      ],
       "expected": "解決時に選ぶ融合先に対し、手札・フィールドから獄神獣自身を含む適格な組を融合素材にします。",
       "definitionItem": {"konamiId":21423,"effectKey":"fusion-summon","revision":"2","section":"clause","item":"verify-materials"},
       "closingOwner": "T101",
@@ -112418,7 +112423,9 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21423/fusion-summon@2/artmage-pair","src/core/history/bindClauses.ts#bindOutcome","src/core/history/applyClauses.ts#applyClauses","src/moves/clauseDraft.ts#walkClauses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21423","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21423&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&request_locale=ja&fid=23817"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/fusionRecipes.test.ts","title":"[C86.21423.fusion-summon.r2] [C86.21423.fusion-summon.r2.clause:verify-materials] [C86.21423.fusion-summon.r2.clause:artmage-pair] [C86.21423.fusion-summon.r2.clause:nerva-trio] [C86.21423.fusion-summon.r2.clause:other-materials] [C86.21423.fusion-summon.r2.activation] [C87.21444.FusionMaterials] checks all three Beast recipes at announcement and resolution"}
+      ],
       "expected": "２体を指定する「アルトメギア」融合モンスターを選んだ場合、その融合モンスターが指定する異なる２個体を使用します。「マクロコスモス」下では素材は表側除外されます。",
       "definitionItem": {"konamiId":21423,"effectKey":"fusion-summon","revision":"2","section":"clause","item":"artmage-pair"},
       "closingOwner": "T101",
@@ -112432,7 +112439,9 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21423/fusion-summon@2/nerva-trio","src/core/history/bindClauses.ts#bindOutcome","src/core/history/applyClauses.ts#applyClauses","src/moves/clauseDraft.ts#walkClauses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21423","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21423&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&request_locale=ja&fid=23817"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/fusionRecipes.test.ts","title":"[C86.21423.fusion-summon.r2] [C86.21423.fusion-summon.r2.clause:verify-materials] [C86.21423.fusion-summon.r2.clause:artmage-pair] [C86.21423.fusion-summon.r2.clause:nerva-trio] [C86.21423.fusion-summon.r2.clause:other-materials] [C86.21423.fusion-summon.r2.activation] [C87.21444.FusionMaterials] checks all three Beast recipes at announcement and resolution"}
+      ],
       "expected": "「創獄神ネルヴァ」を選んだ場合、獄神獣を含む各「アルトメギア」モンスター３体で融合召喚します。「マクロコスモス」下では素材は表側除外されます。",
       "definitionItem": {"konamiId":21423,"effectKey":"fusion-summon","revision":"2","section":"clause","item":"nerva-trio"},
       "closingOwner": "T101",
@@ -112446,7 +112455,9 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21423/fusion-summon@2/other-materials","src/core/history/bindClauses.ts#bindOutcome","src/core/history/applyClauses.ts#applyClauses","src/moves/clauseDraft.ts#walkClauses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21423","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21423&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/fusionRecipes.test.ts","title":"[C86.21423.fusion-summon.r2] [C86.21423.fusion-summon.r2.clause:verify-materials] [C86.21423.fusion-summon.r2.clause:artmage-pair] [C86.21423.fusion-summon.r2.clause:nerva-trio] [C86.21423.fusion-summon.r2.clause:other-materials] [C86.21423.fusion-summon.r2.activation] [C87.21444.FusionMaterials] checks all three Beast recipes at announcement and resolution"}
+      ],
       "expected": "２体の融合先とネルヴァに限らず、実際の融合先の素材指定に従います。",
       "definitionItem": {"konamiId":21423,"effectKey":"fusion-summon","revision":"2","section":"clause","item":"other-materials"},
       "closingOwner": "T101",
@@ -112617,7 +112628,9 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21443/fusion-materials@1/definition","src/catalog/loadAuthoredCatalog.ts#loadAuthoredCatalog","src/core/operations/effectPlacement.ts#findEffectDefinition","src/core/history/bindClauses.ts#checkTiming","src/core/history/usageRules.ts#applyUsageRules","src/moves/effectCandidates.ts#listDraftEffects","src/core/archive/rejudgeBranch.ts#rejudgeBranch"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21443","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21443&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/fusionRecipes.test.ts","title":"[C86.21443.fusion-materials.r1] [C86.21443.fusion-materials.r1.clause:verify-fusion-materials] requires Medius for Diactorus"}
+      ],
       "expected": "『無垢なる者 メディウス』と『アルトメギア』モンスターの別個体各１体を要求する融合素材の指定。",
       "definitionItem": {"konamiId":21443,"effectKey":"fusion-materials","revision":"1","section":"effect","item":"definition"},
       "closingOwner": "T101",
@@ -112636,7 +112649,9 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#21443/fusion-materials@1/verify-fusion-materials","src/core/history/bindClauses.ts#bindOutcome","src/core/history/applyClauses.ts#applyClauses","src/moves/clauseDraft.ts#walkClauses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21443","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21443&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/fusionRecipes.test.ts","title":"[C86.21443.fusion-materials.r1] [C86.21443.fusion-materials.r1.clause:verify-fusion-materials] requires Medius for Diactorus"}
+      ],
       "expected": "「無垢なる者 メディウス」と「アルトメギア」モンスターを異なる個体各１体用います。",
       "definitionItem": {"konamiId":21443,"effectKey":"fusion-materials","revision":"1","section":"clause","item":"verify-fusion-materials"},
       "closingOwner": "T101",
@@ -115596,7 +115611,11 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#22138/fusion-materials@1/definition","src/catalog/loadAuthoredCatalog.ts#loadAuthoredCatalog","src/core/operations/effectPlacement.ts#findEffectDefinition","src/core/history/bindClauses.ts#checkTiming","src/core/history/usageRules.ts#applyUsageRules","src/moves/effectCandidates.ts#listDraftEffects","src/core/archive/rejudgeBranch.ts#rejudgeBranch"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22138","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22138&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/fusionRecipes.test.ts","title":"[C86.22138.fusion-materials.r1] [C86.22138.fusion-materials.r1.clause:verify-fusion-materials] requires two Artmage monsters for Maiden"},
+        {"file":"test/moves/maidenProcedure.test.ts","title":"[C86.22138.fusion-materials.r1] [C86.22138.fusion-materials.r1.condition:2] [C86.22138.fusion-materials.r1.clause:verify-summon-limit] [C86.22138.discard-and-release.r1.clause:verify-summon-limit] shares the successful summon limit across both methods"},
+        {"file":"test/moves/maidenProcedure.test.ts","title":"[C86.22138.fusion-materials.r1] [C86.22138.fusion-materials.r1.condition:1] [C86.22138.discard-and-release.r1.condition:1] refuses revival even with an unused limit"}
+      ],
       "expected": "『アルトメギア』モンスター２体。融合または固有手順による特殊召喚のみで、特殊召喚は同名でターンに１度。正規手順の後でも蘇生できない。",
       "definitionItem": {"konamiId":22138,"effectKey":"fusion-materials","revision":"1","section":"effect","item":"definition"},
       "closingOwner": "T101",
@@ -115615,7 +115634,9 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#22138/fusion-materials@1/condition:1","src/core/history/evaluateConditions.ts#evaluateConditions","src/moves/effectCandidates.ts#listDraftEffects","src/core/history/responseBoard.ts#listLegalResponses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22138","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22138&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/moves/maidenProcedure.test.ts","title":"[C86.22138.fusion-materials.r1] [C86.22138.fusion-materials.r1.condition:1] [C86.22138.discard-and-release.r1.condition:1] refuses revival even with an unused limit"}
+      ],
       "expected": "正規に融合召喚または●で特殊召喚された個体でも、墓地から別の効果で特殊召喚できません。",
       "definitionItem": {"konamiId":22138,"effectKey":"fusion-materials","revision":"1","section":"condition","item":"condition:1"},
       "closingOwner": "T101",
@@ -115630,7 +115651,9 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#22138/fusion-materials@1/condition:2","src/core/history/evaluateConditions.ts#evaluateConditions","src/moves/effectCandidates.ts#listDraftEffects","src/core/history/responseBoard.ts#listLegalResponses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22138","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22138&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/moves/maidenProcedure.test.ts","title":"[C86.22138.fusion-materials.r1] [C86.22138.fusion-materials.r1.condition:2] [C86.22138.fusion-materials.r1.clause:verify-summon-limit] [C86.22138.discard-and-release.r1.clause:verify-summon-limit] shares the successful summon limit across both methods"}
+      ],
       "expected": "同名で特殊召喚できる回数は、融合召喚と●を通じて１ターンに１度です。",
       "definitionItem": {"konamiId":22138,"effectKey":"fusion-materials","revision":"1","section":"condition","item":"condition:2"},
       "closingOwner": "T101",
@@ -115645,7 +115668,9 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#22138/fusion-materials@1/verify-fusion-materials","src/core/history/bindClauses.ts#bindOutcome","src/core/history/applyClauses.ts#applyClauses","src/moves/clauseDraft.ts#walkClauses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22138","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22138&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/fusionRecipes.test.ts","title":"[C86.22138.fusion-materials.r1] [C86.22138.fusion-materials.r1.clause:verify-fusion-materials] requires two Artmage monsters for Maiden"}
+      ],
       "expected": "融合召喚には別個体の「アルトメギア」モンスター２体を使います。",
       "definitionItem": {"konamiId":22138,"effectKey":"fusion-materials","revision":"1","section":"clause","item":"verify-fusion-materials"},
       "closingOwner": "T101",
@@ -115660,7 +115685,9 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#22138/fusion-materials@1/verify-summon-limit","src/core/history/bindClauses.ts#bindOutcome","src/core/history/applyClauses.ts#applyClauses","src/moves/clauseDraft.ts#walkClauses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22138","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22138&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/moves/maidenProcedure.test.ts","title":"[C86.22138.fusion-materials.r1] [C86.22138.fusion-materials.r1.condition:2] [C86.22138.fusion-materials.r1.clause:verify-summon-limit] [C86.22138.discard-and-release.r1.clause:verify-summon-limit] shares the successful summon limit across both methods"}
+      ],
       "expected": "カード名で共有する特殊召喚の上限を確認してから、このカードをEXデッキから出します。",
       "definitionItem": {"konamiId":22138,"effectKey":"fusion-materials","revision":"1","section":"clause","item":"verify-summon-limit"},
       "closingOwner": "T101",
@@ -115675,7 +115702,9 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#22138/discard-and-release@1/definition","src/catalog/loadAuthoredCatalog.ts#loadAuthoredCatalog","src/core/operations/effectPlacement.ts#findEffectDefinition","src/core/history/bindClauses.ts#checkTiming","src/core/history/usageRules.ts#applyUsageRules","src/moves/effectCandidates.ts#listDraftEffects","src/core/archive/rejudgeBranch.ts#rejudgeBranch"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22138","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22138&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24243&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/moves/maidenProcedure.test.ts","title":"[C86.22138.discard-and-release.r1] [C86.22138.discard-and-release.r1.condition:1] [C86.22138.discard-and-release.r1.clause:verify-tribute] [C86.22138.discard-and-release.r1.clause:release-to-graveyard] [C86.22138.discard-and-release.r1.clause:release-to-extra] [C86.22138.discard-and-release.r1.clause:special-summon] [C87.22138.HandRelease] [C87.22138.FaceDownRelease] checks the discard and release procedure"}
+      ],
       "expected": "手札の魔法・罠１枚を捨て、レベル７以上の『アルトメギア』モンスター１体を融合素材としてリリースし、EXデッキから出すチェーンを作らない手順。召喚を融合召喚としては扱わない。",
       "definitionItem": {"konamiId":22138,"effectKey":"discard-and-release","revision":"1","section":"effect","item":"definition"},
       "closingOwner": "T101",
@@ -115695,7 +115724,10 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#22138/discard-and-release@1/condition:1","src/core/history/evaluateConditions.ts#evaluateConditions","src/moves/effectCandidates.ts#listDraftEffects","src/core/history/responseBoard.ts#listLegalResponses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22138","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22138&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24243&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/moves/maidenProcedure.test.ts","title":"[C86.22138.discard-and-release.r1] [C86.22138.discard-and-release.r1.condition:1] [C86.22138.discard-and-release.r1.clause:verify-tribute] [C86.22138.discard-and-release.r1.clause:release-to-graveyard] [C86.22138.discard-and-release.r1.clause:release-to-extra] [C86.22138.discard-and-release.r1.clause:special-summon] [C87.22138.HandRelease] [C87.22138.FaceDownRelease] checks the discard and release procedure"},
+        {"file":"test/moves/maidenProcedure.test.ts","title":"[C86.22138.fusion-materials.r1] [C86.22138.fusion-materials.r1.condition:1] [C86.22138.discard-and-release.r1.condition:1] refuses revival even with an unused limit"}
+      ],
       "expected": "特殊召喚方法を融合召喚とこの●の手順に限ります。本人を他の方法で墓地から特殊召喚できません。",
       "definitionItem": {"konamiId":22138,"effectKey":"discard-and-release","revision":"1","section":"condition","item":"condition:1"},
       "closingOwner": "T101",
@@ -115710,7 +115742,9 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#22138/discard-and-release@1/verify-summon-limit","src/core/history/bindClauses.ts#bindOutcome","src/core/history/applyClauses.ts#applyClauses","src/moves/clauseDraft.ts#walkClauses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22138","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22138&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24243&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/moves/maidenProcedure.test.ts","title":"[C86.22138.fusion-materials.r1] [C86.22138.fusion-materials.r1.condition:2] [C86.22138.fusion-materials.r1.clause:verify-summon-limit] [C86.22138.discard-and-release.r1.clause:verify-summon-limit] shares the successful summon limit across both methods"}
+      ],
       "expected": "そのターンに同名カードを既に特殊召喚していれば、●の手順でさらに特殊召喚できません。",
       "definitionItem": {"konamiId":22138,"effectKey":"discard-and-release","revision":"1","section":"clause","item":"verify-summon-limit"},
       "closingOwner": "T101",
@@ -115753,7 +115787,9 @@
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22138&request_locale=ja",
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24243&request_locale=ja"
       ],
-      "tests": [],
+      "tests": [
+        {"file":"test/moves/maidenProcedure.test.ts","title":"[C86.22138.discard-and-release.r1] [C86.22138.discard-and-release.r1.condition:1] [C86.22138.discard-and-release.r1.clause:verify-tribute] [C86.22138.discard-and-release.r1.clause:release-to-graveyard] [C86.22138.discard-and-release.r1.clause:release-to-extra] [C86.22138.discard-and-release.r1.clause:special-summon] [C87.22138.HandRelease] [C87.22138.FaceDownRelease] checks the discard and release procedure"}
+      ],
       "expected": "レベル７以上で「アルトメギア」に該当する適格なモンスター１体を、この手順の融合素材としてリリースします。適格なモンスターは手札または自分のモンスターゾーン（裏側表示を含む）からリリースできます。",
       "definitionItem": {
         "konamiId": 22138,
@@ -115830,7 +115866,9 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#22138/discard-and-release@1/release-to-graveyard","src/core/history/bindClauses.ts#bindOutcome","src/core/history/applyClauses.ts#applyClauses","src/moves/clauseDraft.ts#walkClauses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22138","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22138&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24243&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/moves/maidenProcedure.test.ts","title":"[C86.22138.discard-and-release.r1] [C86.22138.discard-and-release.r1.condition:1] [C86.22138.discard-and-release.r1.clause:verify-tribute] [C86.22138.discard-and-release.r1.clause:release-to-graveyard] [C86.22138.discard-and-release.r1.clause:release-to-extra] [C86.22138.discard-and-release.r1.clause:special-summon] [C87.22138.HandRelease] [C87.22138.FaceDownRelease] checks the discard and release procedure"}
+      ],
       "expected": "適格なモンスターを融合素材としてリリースし、通常の行き先へ送ってから乙女を特殊召喚します。",
       "definitionItem": {"konamiId":22138,"effectKey":"discard-and-release","revision":"1","section":"clause","item":"release-to-graveyard"},
       "closingOwner": "T101",
@@ -115844,7 +115882,9 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#22138/discard-and-release@1/release-to-extra","src/core/history/bindClauses.ts#bindOutcome","src/core/history/applyClauses.ts#applyClauses","src/moves/clauseDraft.ts#walkClauses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22138","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22138&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24243&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/moves/maidenProcedure.test.ts","title":"[C86.22138.discard-and-release.r1] [C86.22138.discard-and-release.r1.condition:1] [C86.22138.discard-and-release.r1.clause:verify-tribute] [C86.22138.discard-and-release.r1.clause:release-to-graveyard] [C86.22138.discard-and-release.r1.clause:release-to-extra] [C86.22138.discard-and-release.r1.clause:special-summon] [C87.22138.HandRelease] [C87.22138.FaceDownRelease] checks the discard and release procedure"}
+      ],
       "expected": "リリースしたペンデュラムの行き先は直前の所在と置換に従い、任意に墓地・EXデッキを選びません。",
       "definitionItem": {"konamiId":22138,"effectKey":"discard-and-release","revision":"1","section":"clause","item":"release-to-extra"},
       "closingOwner": "T101",
@@ -115858,7 +115898,9 @@
       "scope": "in",
       "locations": ["data/catalog/artmage.json#22138/discard-and-release@1/special-summon","src/core/history/bindClauses.ts#bindOutcome","src/core/history/applyClauses.ts#applyClauses","src/moves/clauseDraft.ts#walkClauses"],
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22138","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22138&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24243&request_locale=ja"],
-      "tests": [],
+      "tests": [
+        {"file":"test/moves/maidenProcedure.test.ts","title":"[C86.22138.discard-and-release.r1] [C86.22138.discard-and-release.r1.condition:1] [C86.22138.discard-and-release.r1.clause:verify-tribute] [C86.22138.discard-and-release.r1.clause:release-to-graveyard] [C86.22138.discard-and-release.r1.clause:release-to-extra] [C86.22138.discard-and-release.r1.clause:special-summon] [C87.22138.HandRelease] [C87.22138.FaceDownRelease] checks the discard and release procedure"}
+      ],
       "expected": "手札の捨て札と正しいリリースができた場合に、チェーンを作らず乙女をEXデッキから特殊召喚します。融合召喚としては扱いません。",
       "definitionItem": {"konamiId":22138,"effectKey":"discard-and-release","revision":"1","section":"clause","item":"special-summon"},
       "closingOwner": "T101",
@@ -119590,7 +119632,9 @@
         "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21444",
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21444&request_locale=ja"
       ],
-      "tests": [],
+      "tests": [
+        {"file":"test/rulesLedger/fusionRecipes.test.ts","title":"[C86.21423.fusion-summon.r2] [C86.21423.fusion-summon.r2.clause:verify-materials] [C86.21423.fusion-summon.r2.clause:artmage-pair] [C86.21423.fusion-summon.r2.clause:nerva-trio] [C86.21423.fusion-summon.r2.clause:other-materials] [C86.21423.fusion-summon.r2.activation] [C87.21444.FusionMaterials] checks all three Beast recipes at announcement and resolution"}
+      ],
       "expected": "通常の融合手順は「アルトメギア」モンスターの別個体をちょうど３体要求します。ネルヴェド①の融合召喚扱いの特殊召喚は素材を選ぶ手順と区別します。",
       "cardName": "創獄神ネルヴァ",
       "definitionItem": {
@@ -120916,7 +120960,9 @@
         "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21420",
         "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21421"
       ],
-      "tests": [],
+      "tests": [
+        {"file":"test/moves/maidenProcedure.test.ts","title":"[C86.22138.discard-and-release.r1] [C86.22138.discard-and-release.r1.condition:1] [C86.22138.discard-and-release.r1.clause:verify-tribute] [C86.22138.discard-and-release.r1.clause:release-to-graveyard] [C86.22138.discard-and-release.r1.clause:release-to-extra] [C86.22138.discard-and-release.r1.clause:special-summon] [C87.22138.HandRelease] [C87.22138.FaceDownRelease] checks the discard and release procedure"}
+      ],
       "cardName": "神芸なる知恵の乙女",
       "definitionItem": {
         "konamiId": 22138,
@@ -121068,7 +121114,9 @@
         "src/moves/procedureDraft.ts#walkSpecialProcedure",
         "src/core/history/applyNode.ts#applyNode"
       ],
-      "tests": [],
+      "tests": [
+        {"file":"test/moves/maidenProcedure.test.ts","title":"[C86.22138.discard-and-release.r1] [C86.22138.discard-and-release.r1.condition:1] [C86.22138.discard-and-release.r1.clause:verify-tribute] [C86.22138.discard-and-release.r1.clause:release-to-graveyard] [C86.22138.discard-and-release.r1.clause:release-to-extra] [C86.22138.discard-and-release.r1.clause:special-summon] [C87.22138.HandRelease] [C87.22138.FaceDownRelease] checks the discard and release procedure"}
+      ],
       "sources": [
         "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22138",
         "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22138&request_locale=ja",
@@ -127417,7 +127465,8 @@
       "id": "F-C86.21423.fusion-summon.r2.Materials",
       "owner": "T101",
       "rowIds": ["C86.21423.fusion-summon.r2","C86.21423.fusion-summon.r2.clause:verify-materials","C86.21423.fusion-summon.r2.clause:artmage-pair","C86.21423.fusion-summon.r2.clause:nerva-trio","C86.21423.fusion-summon.r2.clause:other-materials","C86.21423.fusion-summon.r2.activation","C87.21444.FusionMaterials"],
-      "status": "open",
+      "status": "closed",
+      "closingTest": {"file":"test/rulesLedger/fusionRecipes.test.ts","title":"[C86.21423.fusion-summon.r2] [C86.21423.fusion-summon.r2.clause:verify-materials] [C86.21423.fusion-summon.r2.clause:artmage-pair] [C86.21423.fusion-summon.r2.clause:nerva-trio] [C86.21423.fusion-summon.r2.clause:other-materials] [C86.21423.fusion-summon.r2.activation] [C87.21444.FusionMaterials] checks all three Beast recipes at announcement and resolution"},
       "reproduction": "自分メインフェイズ１。自分のモンスターゾーンに表側の「アルトメギアの獄神獣」、裏側EXデッキの融合先は１枚だけで、②は未使用です。空きモンスターゾーンを用意します。融合先が「神芸獄徒 ディアクトロス」の場合は、手札の唯一の追加素材が「無垢なる者 メディウス」の盤面と「十二獣ラム」に替えた盤面で発動します。解決を比べる試行ではメディウスとラムを両方手札に残して発動し、獄神獣とメディウスを選ぶ対照と、獄神獣とラムを選ぶ試行を分けます。 融合先が「創獄神ネルヴァ」の場合は、獄神獣に加えて手札の「神芸学徒 グラフレア」「神芸学徒 リテラ」が揃う盤面と、リテラだけをラムに替えた盤面で発動します。解決で素材を選ぶ試行ではリテラとラムの両方を手札に残して適格な組がある状態で発動します。獄神獣とグラフレアに加え、リテラを選ぶ対照とラムを選ぶ試行を同じ融合先・行き先で比べます。 「その他」の素材指定を入力する枝は、自分の表側の獄神獣と手札の「神芸学徒 グラフレア」「神芸学徒 リテラ」、裏側EXデッキの「神芸なる知恵の乙女」を用意し、解決時にその枝を選びます。グラフレアだけを「無垢なる者 メディウス」に替える試行でもリテラが手札に残るため、乙女の融合召喚の発動条件は維持されます。",
       "expected": "メディウスまたは必要な３体目がいないため、用意した融合先を出す素材の組が一つもない盤面では、②の発動は「条件を満たさない」です。適格な組を選べる盤面では発動できます。解決では、ディアクトロスには獄神獣とメディウスを選び、ネルヴァには獄神獣を含めて３体の「アルトメギア」モンスターを選びます。どちらの組にもラムは選べません。 乙女に対しては２体の「アルトメギア」モンスターという本文の指定を適用し、メディウスはその２体には数えません。「その他」の入力からも融合先自身の素材指定を照合します。",
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21423","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21423&request_locale=ja","https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21444","https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22138"],
@@ -128172,7 +128221,8 @@
       "id": "F-C86.21443.fusion-materials.r1.ProcedureData",
       "owner": "T101",
       "rowIds": ["C86.21443.fusion-materials.r1","C86.21443.fusion-materials.r1.clause:verify-fusion-materials"],
-      "status": "open",
+      "status": "closed",
+      "closingTest": {"file":"test/rulesLedger/fusionRecipes.test.ts","title":"[C86.21443.fusion-materials.r1] [C86.21443.fusion-materials.r1.clause:verify-fusion-materials] requires Medius for Diactorus"},
       "reproduction": "裏側EXのディアクトロスに対し、場の獄神獣②を発動して、手札のメディウスと獄神獣を素材にする対照と、手札を『十二獣ラム』に替える試行を作る。ディアクトロスの verify-fusion-materials は未対応で交差する素材名と必要個体数を判定しない。",
       "expected": "対照の２体だけが当該融合先の素材として適格です。ラムを入れた組を拒否します。",
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21443","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21443&request_locale=ja"],
@@ -132568,7 +132618,8 @@
       "id": "F-C86.22138.fusion-materials.r1.SummonPolicy",
       "owner": "T101",
       "rowIds": ["C86.22138.fusion-materials.r1","C86.22138.fusion-materials.r1.condition:1","C86.22138.discard-and-release.r1.condition:1"],
-      "status": "open",
+      "status": "closed",
+      "closingTest": {"file":"test/moves/maidenProcedure.test.ts","title":"[C86.22138.fusion-materials.r1] [C86.22138.fusion-materials.r1.condition:1] [C86.22138.discard-and-release.r1.condition:1] refuses revival even with an unused limit"},
       "reproduction": "自分ターンのメインフェイズ１、そのターンの同名の特殊召喚回数は未使用。前のターンに正規融合召喚し、その後「激流葬」で破壊され墓地へ送られた「神芸なる知恵の乙女」を、自分の手札の「死者蘇生」の対象にする。自分の墓地には別の適格な対象も置き、同じ履歴でディアクトロスを対象にする場合と比較する。",
       "expected": "正規の方法で出した後も乙女は死者蘇生で特殊召喚できません。蘇生できるディアクトロスは対照で選べます。",
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22138","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22138&request_locale=ja"],
@@ -132681,7 +132732,8 @@
         "C86.22138.discard-and-release.r1.clause:special-summon",
         "C87.22138.HandRelease"
       ],
-      "status": "open",
+      "status": "closed",
+      "closingTest": {"file":"test/moves/maidenProcedure.test.ts","title":"[C86.22138.discard-and-release.r1] [C86.22138.discard-and-release.r1.condition:1] [C86.22138.discard-and-release.r1.clause:verify-tribute] [C86.22138.discard-and-release.r1.clause:release-to-graveyard] [C86.22138.discard-and-release.r1.clause:release-to-extra] [C86.22138.discard-and-release.r1.clause:special-summon] [C87.22138.HandRelease] [C87.22138.FaceDownRelease] checks the discard and release procedure"},
       "reproduction": "裏側EXに乙女、手札に『アルトメギア・バーニッシュ－改変－』、表側の自分の場にレベル１０のネルヴェドを置き、改変を捨ててネルヴェドをリリースする。対照不適格試行は場の１枚を同テーマ・レベル４のグラフレアに替える。レベルとテーマ、融合素材としての扱いと融合召喚との区別・共通使用回数は未対応。",
       "expected": "ネルヴェドの試行は正規の●による特殊召喚で融合召喚扱いではありません。レベル４の試行は「条件を満たさない」です。適格なモンスターは手札または自分のモンスターゾーン（裏側表示を含む）からリリースできます。",
       "sources": [
@@ -134476,7 +134528,8 @@
       "id": "F-C86.22138.fusion-materials.r1.MaterialRecipe",
       "owner": "T101",
       "rowIds": ["C86.22138.fusion-materials.r1","C86.22138.fusion-materials.r1.clause:verify-fusion-materials"],
-      "status": "open",
+      "status": "closed",
+      "closingTest": {"file":"test/rulesLedger/fusionRecipes.test.ts","title":"[C86.22138.fusion-materials.r1] [C86.22138.fusion-materials.r1.clause:verify-fusion-materials] requires two Artmage monsters for Maiden"},
       "reproduction": "自分ターンのメインフェイズ１、表側の「アルトメギアの獄神獣」と手札の「神芸学徒 リテラ」、裏側EXデッキの「神芸なる知恵の乙女」、空きモンスターゾーンを準備します。獄神獣②で、獄神獣とリテラを素材に乙女を融合召喚する試行と、リテラを手札の「無垢なる者 メディウス」に替えた対照を、乙女の素材確認節まで入力します。",
       "expected": "最初の試行では別個体の「アルトメギア」モンスター２体を素材に使用できます。メディウスは「アルトメギア」モンスターではないため、対照の組は「条件を満たさない」です。",
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22138","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&request_locale=ja&cid=22138"],
@@ -134635,7 +134688,8 @@
       "id": "F-C86.22138.fusion-materials.r1.SharedLimit",
       "owner": "T101",
       "rowIds": ["C86.22138.fusion-materials.r1","C86.22138.fusion-materials.r1.condition:2","C86.22138.fusion-materials.r1.clause:verify-summon-limit","C86.22138.discard-and-release.r1.clause:verify-summon-limit"],
-      "status": "open",
+      "status": "closed",
+      "closingTest": {"file":"test/moves/maidenProcedure.test.ts","title":"[C86.22138.fusion-materials.r1] [C86.22138.fusion-materials.r1.condition:2] [C86.22138.fusion-materials.r1.clause:verify-summon-limit] [C86.22138.discard-and-release.r1.clause:verify-summon-limit] shares the successful summon limit across both methods"},
       "reproduction": "自分ターンのメインフェイズ１。裏側EXデッキに「神芸なる知恵の乙女」があり、表側の「アルトメギアの獄神獣」「神芸学徒 リテラ」「神芸獄徒 ディアクトロス」と手札の「神芸学都アルトメギア」を準備します。獄神獣とリテラを素材にする獄神獣②および、学都を捨ててレベル８のディアクトロスをリリースする●の手順を別々に試します。それぞれの試行で、同じターンに乙女の別個体を先に融合召喚した場合、先に●で出した場合、まだ出していない場合を比較します。 同じ方法を続ける対照も作ります。●を２回試す場合は１回目に学都とディアクトロス、２回目に改変とレベル１０の「獄神影獣－ネルヴェド」を使います。融合召喚を２回試す場合は、２回目に「融合」と「神芸学徒 グラフレア」「神芸学徒 ファインメルト」を使います。",
       "expected": "融合召喚と●の手順は同名の１ターンに１度の特殊召喚上限を共有します。素材やリリースが適格でも、そのターンにいずれかの方法で別個体を特殊召喚していれば、２回目は「条件を満たさない」です。",
       "sources": ["https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22138","https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&request_locale=ja&cid=22138","https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22520","https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=4837"],
@@ -136214,7 +136268,8 @@
     {
       "id": "F-C87.22138.FaceDownRelease",
       "owner": "T101",
-      "status": "open",
+      "status": "closed",
+      "closingTest": {"file":"test/moves/maidenProcedure.test.ts","title":"[C86.22138.discard-and-release.r1] [C86.22138.discard-and-release.r1.condition:1] [C86.22138.discard-and-release.r1.clause:verify-tribute] [C86.22138.discard-and-release.r1.clause:release-to-graveyard] [C86.22138.discard-and-release.r1.clause:release-to-extra] [C86.22138.discard-and-release.r1.clause:special-summon] [C87.22138.HandRelease] [C87.22138.FaceDownRelease] checks the discard and release procedure"},
       "rowIds": [
         "C87.22138.FaceDownRelease",
         "C86.22138.discard-and-release.r1",
@@ -136290,7 +136345,8 @@
     {
       "id": "F-C87.22138.HandRelease",
       "owner": "T101",
-      "status": "open",
+      "status": "closed",
+      "closingTest": {"file":"test/moves/maidenProcedure.test.ts","title":"[C86.22138.discard-and-release.r1] [C86.22138.discard-and-release.r1.condition:1] [C86.22138.discard-and-release.r1.clause:verify-tribute] [C86.22138.discard-and-release.r1.clause:release-to-graveyard] [C86.22138.discard-and-release.r1.clause:release-to-extra] [C86.22138.discard-and-release.r1.clause:special-summon] [C87.22138.HandRelease] [C87.22138.FaceDownRelease] checks the discard and release procedure"},
       "rowIds": [
         "C87.22138.HandRelease",
         "C86.22138.discard-and-release.r1",

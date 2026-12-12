@@ -6,6 +6,7 @@ import { matchesRecord } from '../decoding/recordEquality';
 import type { Judgment } from '../judgment/judgment';
 import { nameDiagnosticCard } from '../judgment/nameDiagnosticCard';
 import { intersectSelectors } from '../judgment/intersectSelectors';
+import { bindMaterialSelector } from '../judgment/checkSelector';
 import { findEffectDefinition } from '../operations/effectPlacement';
 import type { GameState } from '../state/gameState';
 import { getKnownCardName } from '../state/cardProperties';
@@ -84,7 +85,8 @@ function getProcessMaterials(context: ContractContext,
   const [choice] = listProcessSubjects(context.effect, entry, key);
   if (!choice || !('minimum' in choice)) return;
   const selected = getClause(context, choice.clauseKey)?.choices.find(row => row.choiceKey === key);
-  return { ...choice, bound: selected && 'cards' in selected ? selected.cards : undefined,
+  return { ...choice, selector: bindMaterialSelector(choice.selector, entry, choice.key),
+    bound: selected && 'cards' in selected ? selected.cards : undefined,
     choiceId: JSON.stringify([choice.clauseKey, choice.key]) };
 }
 
@@ -163,6 +165,20 @@ function evaluateProcessRequirement(requirement: ProcessRequirement,
       return checkProcess(facts, process, binding && getBinding(context, binding));
     }
   }
+}
+
+/** 解決時に選ぶ召喚方法のどれかが成立するなら、不発にはできない。 */
+export function canPerformMandatorySummon(context: ProcessContext, entry: EffectClause) {
+  const { effect } = context;
+  const choiceKey = entry.whenOption?.choiceKey;
+  return effect.clauses.some(row => {
+    if (row !== entry && (!choiceKey || row.whenOption?.choiceKey !== choiceKey)) return false;
+    if (row.phase !== 'resolution' || !row.isMandatory || row.capability !== 'supported'
+      || row.action.kind !== 'summon') return false;
+    const process = getResolutionProcess({ effect, before: context }, row.key);
+    return process && tryResolutionOptions(context, facts =>
+      checkProcess(facts, process)).kind === 'satisfied';
+  });
 }
 
 /** 前提を適用した盤面と、選択・支払いを照合した仮の盤面を使い分ける。 */

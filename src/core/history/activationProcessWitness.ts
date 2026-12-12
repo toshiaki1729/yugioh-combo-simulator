@@ -1,6 +1,6 @@
 import type { InstanceId } from '../identifiers';
 import type { Diagnostic, JudgmentStatus } from '../judgment/judgment';
-import { validateResolutionOperations } from '../operations/applyOperations';
+import { getOperationAuthority, validateResolutionOperations } from '../operations/applyOperations';
 import { listAttachedMaterials, releaseAttachedMaterials } from '../operations/attachedMaterials';
 import type { RecordedOperation } from '../operations/operations';
 import { getRecordedDeckTop } from '../operations/recordedDeckOperations';
@@ -9,13 +9,28 @@ import type { GameState } from '../state/gameState';
 import { hasRecordedInstance } from '../state/introduceCard';
 import { resolveRecordedReference } from '../state/recordedCards';
 import { isField } from '../state/locations';
+import { getHiddenOrigin } from '../state/confirmDeckSelection';
 import { bindRecordedSlot, checkRecordedSelection, confirmRecordedSelections,
   refuseUnresolvedReference } from '../state/recordedSelection';
-import { checkDeckTopProcess, type ProcessContext, type ResolvedProcess }
+import { checkDeckTopProcess, type CardProcess, type ProcessContext, type ResolvedProcess }
   from './activationProcessFacts';
 import type { Verdict } from './evaluateConditions';
 import { buildFieldSpellPlacement } from '../operations/fieldSpellReplacement';
 import { isEvaluatorAtLeast } from './history';
+
+type Card = GameState['cards'][number];
+
+/** 具体的な選択を試すため、指定枚数の異なる候補の組を順に作る。 */
+export function* chooseCardSets(cards: readonly Card[], count: number, first = 0,
+  chosen: readonly Card[] = []): Generator<readonly Card[]> {
+  if (chosen.length === count) {
+    yield chosen;
+    return;
+  }
+  for (let index = first; index <= cards.length - (count - chosen.length); index++) {
+    yield* chooseCardSets(cards, count, index + 1, [...chosen, cards[index]]);
+  }
+}
 
 /** 操作が返した判定から、成立を確認できなかった理由を引き継ぐ。 */
 export function trialFailure(issue: { status: JudgmentStatus; diagnostic: Diagnostic }): Verdict {
@@ -61,23 +76,24 @@ export function prepareOperand(context: ProcessContext, card: LocatedCard) {
 
 /** 解決時のリンクと節の情報を保ち、実際の操作と同じ経路で候補を試す。 */
 export function applyWitness(context: ProcessContext, operation: RecordedOperation,
-  vacating?: InstanceId, grantsSetTurnActivation?: boolean) {
-  const { state, catalog, link, evaluator } = context;
+  vacating?: InstanceId, action?: CardProcess['action']) {
+  const { catalog, link, evaluator } = context;
+  let { state } = context;
   if (operation.kind === 'summon' && operation.materials.length) {
     const cards = [operation.card, ...operation.materials.map(row => row.card)];
-    const origins = cards.map(({ location }) => location.zone === 'hand' || location.zone === 'deck'
-      ? { zone: location.zone, player: location.player } as const : null);
+    const origins = cards.map(card => getHiddenOrigin(card.location));
     const bindings = confirmRecordedSelections(state, origins, cards.map(row => row.instanceId),
       catalog, evaluator);
     if (!bindings.ok) return bindings;
+    state = bindings.value;
   }
   const cleanup = releaseAttachedMaterials(releasedMaterials(state, operation));
   const movements = isEvaluatorAtLeast(evaluator, '7') && operation.kind === 'move'
     && operation.reason === 'place' && operation.cause === 'effect'
     ? buildFieldSpellPlacement(state, operation) : [operation];
   return validateResolutionOperations(state, [...cleanup, ...movements], { catalog,
-    nodeId: link.committedAt,
-    actor: link.actor, evaluator, phase: 'resolution', link, vacating, grantsSetTurnActivation });
+    nodeId: link.committedAt, actor: link.actor, evaluator, phase: 'resolution', link, vacating,
+    ...getOperationAuthority(context.effect, action) });
 }
 
 /** 最後の操作で場に出たカードの未確認の永続効果は、その操作の可否を変えない。 */

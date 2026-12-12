@@ -72,6 +72,9 @@ function checkSummonMaterials(requirement: Extract<ClauseAction, { kind: 'summon
   clause: ClauseOutcome, earlier: readonly RecordedChoice[], hasMaterialRules: boolean) {
   const choices = [...earlier, ...clause.choices].filter(choice =>
     choice.choiceKey === requirement?.choiceKey);
+  if (requirement?.requiresSource && clause.status === 'failed') {
+    return choices.length || clause.operations.length ? 'outcome' : undefined;
+  }
   if (requirement && (choices.length !== 1 || !('cards' in choices[0]))) return 'choice';
   const selected = choices[0];
   const materials = new Set(selected && 'cards' in selected ? selected.cards : []);
@@ -87,6 +90,8 @@ function checkSummonMaterials(requirement: Extract<ClauseAction, { kind: 'summon
       // ペンデュラムかどうかと、重ね直す素材の実際の重ね先は盤面の適用時に照合する。
       if (hasMaterialRules && requirement?.to === 'graveyard' && 'occurrenceId' in card.location
         && to.zone === 'extra' && to.face === 'up') continue;
+      if (requirement?.requiresSource && requirement.to === 'graveyard'
+        && to.zone === 'banished' && to.face === 'up') continue;
       if (to.zone !== requirement?.to || (requirement.face
         && (!('face' in to) || to.face !== requirement.face))) return 'operation';
     }

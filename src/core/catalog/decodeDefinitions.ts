@@ -38,7 +38,8 @@ const selected = { selector: decodeSelector };
 const relativeSide = optional(literals('actor', 'other'));
 const summonFields = {
   ...selected, destinationSide: relativeSide, destinationFace: optional(face),
-  materials: optional(object({ choiceKey: readString, to: zone, face: optional(face) })),
+  materials: optional(object({ choiceKey: readString, to: zone, face: optional(face),
+    requiresSource: optional(readBoolean), releaseAsFusionMaterial: optional(readBoolean) })),
 };
 const actions = {
   move: { ...selected, to: zone, reason: moveReason, cause: moveCause,
@@ -66,12 +67,15 @@ const decodeClauseAction: Decoder<ClauseAction> = byPresence('requiredField', ob
   kind: literals('checkPresence'), subject: literals('condition'), condition: decodeCondition,
 }), withSummonTreatments(variants('kind', {}, actions), summonFields, literals('effect'))));
 const cardChoice = { ...selected, minimum: readCount, maximum: readCount };
+const identityFields = {
+  attributes: optional(decodeCardAttributes), konamiIds: optional(array(readPositive)),
+};
 const choice = variants('kind', { key: readString }, {
   cards: cardChoice, targets: { ...cardChoice, requiredWhenAvailable: optional(readBoolean) },
   option: { optionKeys: strings,
     optionLabels: optional(decodeOptionLabels) },
-  declareName: { selector: optional(object({ attributes: optional(decodeCardAttributes),
-    konamiIds: optional(array(readPositive)), relation: optional(literals('effectSource')) })),
+  declareName: { selector: optional(object({ ...identityFields,
+    relation: optional(literals('effectSource')) })),
     distinctWithin: optional(readString),
     period: optional(literals('turn', 'duel')) },
 });
@@ -115,6 +119,9 @@ const decodeUsagePolicy: Decoder<UsagePolicy> = object({
 });
 
 const effectRecord = object({
+  fusionMaterials: optional(array(object(identityFields))),
+  summonPolicy: optional(object({ methods: array(summonMethod), procedureKey: readString,
+    usage: decodeUsagePolicy })),
   permitsQuickPlayFromHand: optional(object({ sourceZones: fieldZones, selector: decodeSelector })),
   canActivateOnSetTurn: optional(readBoolean), requiresSourceCleanup: optional(readBoolean),
   discardReplacement: optional(object({ to: literals('banished'), face, evidenceId: readString })),
@@ -180,7 +187,24 @@ const card = object({
 const decodeCardDefinition: Decoder<CardDefinition> = (input, path = []) => {
   const result = card(input, path);
   if (!result.ok) return result;
-  const { konamiId } = result.value;
+  const { konamiId, effects } = result.value;
+  for (const [index, effect] of effects.entries()) {
+    const { fusionMaterials, summonPolicy } = effect;
+    const at = [...path, 'effects', index];
+    if (fusionMaterials && !fusionMaterials.length) {
+      return fail('missing-entry', [...at, 'fusionMaterials'], 'fusionMaterials');
+    }
+    if (!summonPolicy) continue;
+    const { procedureKey, usage } = summonPolicy;
+    const procedures = effects.filter(candidate => candidate.domain === 'procedure'
+      && candidate.timing.opportunity === 'procedure' && candidate.effectKey === procedureKey);
+    if (procedures.length !== 1) {
+      return fail('invalid-choice', [...at, 'summonPolicy', 'procedureKey'], procedureKey);
+    }
+    if (usage.reserveAt !== 'procedure' || usage.consumeOn !== 'application') {
+      return fail('invalid-choice', [...at, 'summonPolicy', 'usage'], usage.key);
+    }
+  }
   const identities = new Set<string>();
   for (const key of ['effects', 'previousEffects'] as const) {
     for (const [index, effect] of (result.value[key] ?? []).entries()) {

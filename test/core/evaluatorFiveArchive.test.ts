@@ -45,6 +45,18 @@ it.each(fixtures)('rejudges evaluator-5 %s with the current catalog', (_, frozen
   for (const branch of archive.branches.map(valueOf)) {
     const before = frozen.branches.find(row => row.id === branch.id)!;
     const review = valueOf(rejudgeBranch(archive, branch, current));
+    if (branch.id === 'branch:medius-baseline') {
+      expect(review.blockedAt).toMatchObject({ code: 'clause-unbound', nodeId: 'node:resolve-link:fusion',
+        clauseKey: 'verify-fusion-materials' });
+      expect(review.awaitingRecheck).toHaveLength(45);
+      continue;
+    }
+    if (branch.id === 'branch:medius-ogre') {
+      expect(review.blockedAt).toMatchObject({ code: 'clause-unbound', nodeId: 'node:non-finito',
+        clauseKey: 'verify-summon-limit' });
+      expect(review.awaitingRecheck).toEqual([]);
+      continue;
+    }
     expect(review.blockedAt ?? null).toBe(before.blockedAt);
     expect(review.awaitingRecheck).toEqual([]);
   }

@@ -206,7 +206,8 @@ function evaluateDraft(session: RouteSession, draft: MoveDraft, commit: boolean,
   if (!step.done) {
     if (!('kind' in step.value)) {
       const diagnostic = describeRouteDiagnostic(frame.session, frame.state, step.value);
-      if (draft.request.kind === 'activation' || draft.request.kind === 'windowResponse') {
+      if (draft.request.kind === 'activation' || draft.request.kind === 'windowResponse'
+        || draft.request.kind === 'specialProcedure') {
         preview.state = session.state;
         preview.operations = [];
         delete preview.automaticPlacement;

@@ -65,7 +65,7 @@ function getRequirements(catalog: Catalog, id: number, location: FieldPlacement,
   context?.occurrences?.set(occurrenceId, inspected);
   return getEntryEffects(catalog, id, occurrenceId, context).flatMap(effect => {
     const entries = getEntryClauses(effect);
-    if (!entries.length) return [];
+    if (!entries.length && !effect.fusionMaterials && !effect.summonPolicy) return [];
     const { konamiId, revision, domain, printedLabel, effectKey } = effect;
     const pin = { konamiId, revision, domain, printedLabel, effectKey };
     context?.inspected?.set(effect, pin);

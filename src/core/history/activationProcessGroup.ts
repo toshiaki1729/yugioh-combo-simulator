@@ -208,8 +208,7 @@ function searchProcesses(context: ProcessContext, processes: readonly ResolvedPr
       const vacancy = simultaneous && assigned.vacancies.length > used.vacancies.length
         ? assigned.vacancies.at(-1) : undefined;
       if (vacancy && !vacatable.has(vacancy)) continue;
-      const trial = applyWitness(facts, operation, vacancy,
-        process.action.kind === 'move' && process.action.grantsSetTurnActivation);
+      const trial = applyWitness(facts, operation, vacancy, process.action);
       const issue = getWitnessFailure(trial, hasFollowingProcess || index + 1 < requests.length);
       if (issue) { pending = combine('any', [pending, trialFailure(issue)]); continue; }
       if (!trial.ok) continue;

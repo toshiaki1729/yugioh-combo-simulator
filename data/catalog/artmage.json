@@ -726,6 +726,289 @@
           "effectKey": "fusion-summon",
           "printedLabel": "②",
           "domain": "monster",
+          "revision": "5",
+          "timing": {
+            "phases": ["main1", "main2"],
+            "opportunity": ["open", "response"]
+          },
+          "conditions": [
+            {
+              "kind": "present",
+              "selector": {
+                "side": "actor",
+                "zones": ["monster", "extraMonster"],
+                "relation": "effectSource",
+                "face": "up"
+              },
+              "minimum": 1
+            }
+          ],
+          "clauses": [
+            {
+              "key": "verify-materials",
+              "phase": "resolution",
+              "isMandatory": true,
+              "choices": [
+                {
+                  "key": "recipe",
+                  "kind": "option",
+                  "optionKeys": ["artmage-pair", "nerva-trio"],
+                  "optionLabels": {
+                    "artmage-pair": "「アルトメギア」融合モンスター（素材 2 体）",
+                    "nerva-trio": "創獄神ネルヴァ（素材 3 体）"
+                  }
+                }
+              ],
+              "capability": "supported",
+              "evidenceId": "card-21423",
+              "action": {
+                "kind": "checkPresence",
+                "subject": "condition",
+                "condition": {
+                  "kind": "present",
+                  "selector": {
+                    "side": "actor",
+                    "zones": ["monster", "extraMonster"],
+                    "relation": "effectSource"
+                  },
+                  "minimum": 1
+                }
+              }
+            },
+            {
+              "key": "artmage-pair",
+              "phase": "resolution",
+              "isMandatory": true,
+              "choices": [
+                {
+                  "key": "artmage-pair-materials",
+                  "kind": "cards",
+                  "selector": {
+                    "side": "actor",
+                    "zones": ["hand", "monster", "extraMonster"],
+                    "attributes": {
+                      "kinds": ["monster"]
+                    }
+                  },
+                  "minimum": 2,
+                  "maximum": 2
+                }
+              ],
+              "capability": "supported",
+              "evidenceId": "card-21423",
+              "action": {
+                "kind": "summon",
+                "method": "fusion",
+                "selector": {
+                  "side": "actor",
+                  "zones": ["extra"],
+                  "face": "down",
+                  "attributes": {
+                    "archetypes": ["アルトメギア"],
+                    "monsterTypes": ["fusion"]
+                  }
+                },
+                "materials": {
+                  "choiceKey": "artmage-pair-materials",
+                  "to": "graveyard",
+                  "requiresSource": true
+                }
+              },
+              "whenOption": {
+                "choiceKey": "recipe",
+                "optionKey": "artmage-pair"
+              },
+              "requiresApplied": "verify-materials"
+            },
+            {
+              "key": "nerva-trio",
+              "phase": "resolution",
+              "isMandatory": true,
+              "choices": [
+                {
+                  "key": "nerva-trio-materials",
+                  "kind": "cards",
+                  "selector": {
+                    "side": "actor",
+                    "zones": ["hand", "monster", "extraMonster"],
+                    "attributes": {
+                      "kinds": ["monster"]
+                    }
+                  },
+                  "minimum": 3,
+                  "maximum": 3
+                }
+              ],
+              "capability": "supported",
+              "evidenceId": "card-21423",
+              "action": {
+                "kind": "summon",
+                "method": "fusion",
+                "selector": {
+                  "side": "actor",
+                  "zones": ["extra"],
+                  "face": "down",
+                  "konamiIds": [21444]
+                },
+                "materials": {
+                  "choiceKey": "nerva-trio-materials",
+                  "to": "graveyard",
+                  "requiresSource": true
+                }
+              },
+              "whenOption": {
+                "choiceKey": "recipe",
+                "optionKey": "nerva-trio"
+              },
+              "requiresApplied": "verify-materials"
+            }
+          ],
+          "usage": [
+            {
+              "key": "fusion-summon",
+              "scope": "cardName",
+              "period": "turn",
+              "limit": 1,
+              "reserveAt": "activation",
+              "consumeOn": "use"
+            }
+          ],
+          "evidenceIds": ["card-21423", "supplement-21423", "md-application-21423"],
+          "activationContract": {
+            "obligation": "optional",
+            "requirement": {
+              "kind": "any",
+              "requirements": [
+                {
+                  "kind": "process",
+                  "clauseKey": "artmage-pair"
+                },
+                {
+                  "kind": "process",
+                  "clauseKey": "nerva-trio"
+                }
+              ]
+            },
+            "evidenceIds": ["card-21423", "supplement-21423"]
+          }
+        },
+        {
+          "konamiId": 21423,
+          "effectKey": "search-spell-trap",
+          "printedLabel": "③",
+          "domain": "monster",
+          "revision": "3",
+          "timing": {"phases": ["draw", "standby", "main1", "battle", "main2", "end"], "opportunity": "trigger"},
+          "conditions": [
+            {
+              "kind": "present",
+              "selector": {"side": "actor", "zones": ["graveyard"], "relation": "effectSource"},
+              "minimum": 1
+            },
+            {
+              "kind": "unsupported",
+              "sourceText": "このカードが手札・フィールドから墓地へ送られた場合に発動できる。",
+              "evidenceId": "card-21423"
+            }
+          ],
+          "clauses": [
+            {
+              "key": "check-graveyard-names",
+              "phase": "resolution",
+              "isMandatory": true,
+              "choices": [
+                {
+                  "key": "spell-trap",
+                  "kind": "cards",
+                  "selector": {
+                    "side": "actor",
+                    "zones": ["deck"],
+                    "attributes": {
+                      "archetypes": ["アルトメギア"],
+                      "kinds": ["spell", "trap"]
+                    },
+                    "excludeNamesInOwnGraveyard": true
+                  },
+                  "minimum": 1,
+                  "maximum": 1
+                }
+              ],
+              "capability": "supported",
+              "evidenceId": "card-21423",
+              "action": {
+                "kind": "choose"
+              }
+            },
+            {
+              "key": "search",
+              "phase": "resolution",
+              "isMandatory": true,
+              "choices": [],
+              "capability": "supported",
+              "evidenceId": "card-21423",
+              "action": {
+                "kind": "move",
+                "selector": {
+                  "side": "actor",
+                  "zones": ["deck"],
+                  "attributes": {"archetypes": ["アルトメギア"], "kinds": ["spell", "trap"]}
+                },
+                "to": "hand",
+                "reason": "addToHand",
+                "cause": "effect"
+              },
+              "subjectChoice": "spell-trap",
+              "requiresApplied": "check-graveyard-names"
+            },
+            {
+              "key": "reveal-added-card",
+              "phase": "resolution",
+              "isMandatory": true,
+              "choices": [],
+              "evidenceId": "confirm-search",
+              "requiresApplied": "search",
+              "subjectChoice": "spell-trap",
+              "capability": "supported",
+              "action": {"kind": "reveal", "selector": {"zones": ["hand"], "side": "actor"}, "recipient": "other"}
+            },
+            {
+              "key": "shuffle-after-search",
+              "phase": "resolution",
+              "isMandatory": true,
+              "choices": [],
+              "evidenceId": "shuffle-after-search",
+              "requiresApplied": "search",
+              "capability": "supported",
+              "action": {"kind": "shuffle", "ruleDeck": "actor"}
+            }
+          ],
+          "usage": [
+            {
+              "key": "search-spell-trap",
+              "scope": "cardName",
+              "period": "turn",
+              "limit": 1,
+              "reserveAt": "activation",
+              "consumeOn": "use"
+            }
+          ],
+          "evidenceIds": ["card-21423", "supplement-21423", "md-application-21423", "shuffle-after-search", "confirm-search"],
+          "activationContract": {
+            "obligation": "optional",
+            "requirement": {
+              "kind": "process",
+              "clauseKey": "search"
+            },
+            "evidenceIds": ["card-21423", "supplement-21423"]
+          }
+        }
+      ],
+      "previousEffects": [
+        {
+          "konamiId": 21423,
+          "effectKey": "fusion-summon",
+          "printedLabel": "②",
+          "domain": "monster",
           "revision": "4",
           "timing": {
             "phases": [
@@ -921,118 +1204,6 @@
             ]
           }
         },
-        {
-          "konamiId": 21423,
-          "effectKey": "search-spell-trap",
-          "printedLabel": "③",
-          "domain": "monster",
-          "revision": "3",
-          "timing": {"phases": ["draw", "standby", "main1", "battle", "main2", "end"], "opportunity": "trigger"},
-          "conditions": [
-            {
-              "kind": "present",
-              "selector": {"side": "actor", "zones": ["graveyard"], "relation": "effectSource"},
-              "minimum": 1
-            },
-            {
-              "kind": "unsupported",
-              "sourceText": "このカードが手札・フィールドから墓地へ送られた場合に発動できる。",
-              "evidenceId": "card-21423"
-            }
-          ],
-          "clauses": [
-            {
-              "key": "check-graveyard-names",
-              "phase": "resolution",
-              "isMandatory": true,
-              "choices": [
-                {
-                  "key": "spell-trap",
-                  "kind": "cards",
-                  "selector": {
-                    "side": "actor",
-                    "zones": ["deck"],
-                    "attributes": {
-                      "archetypes": ["アルトメギア"],
-                      "kinds": ["spell", "trap"]
-                    },
-                    "excludeNamesInOwnGraveyard": true
-                  },
-                  "minimum": 1,
-                  "maximum": 1
-                }
-              ],
-              "capability": "supported",
-              "evidenceId": "card-21423",
-              "action": {
-                "kind": "choose"
-              }
-            },
-            {
-              "key": "search",
-              "phase": "resolution",
-              "isMandatory": true,
-              "choices": [],
-              "capability": "supported",
-              "evidenceId": "card-21423",
-              "action": {
-                "kind": "move",
-                "selector": {
-                  "side": "actor",
-                  "zones": ["deck"],
-                  "attributes": {"archetypes": ["アルトメギア"], "kinds": ["spell", "trap"]}
-                },
-                "to": "hand",
-                "reason": "addToHand",
-                "cause": "effect"
-              },
-              "subjectChoice": "spell-trap",
-              "requiresApplied": "check-graveyard-names"
-            },
-            {
-              "key": "reveal-added-card",
-              "phase": "resolution",
-              "isMandatory": true,
-              "choices": [],
-              "evidenceId": "confirm-search",
-              "requiresApplied": "search",
-              "subjectChoice": "spell-trap",
-              "capability": "supported",
-              "action": {"kind": "reveal", "selector": {"zones": ["hand"], "side": "actor"}, "recipient": "other"}
-            },
-            {
-              "key": "shuffle-after-search",
-              "phase": "resolution",
-              "isMandatory": true,
-              "choices": [],
-              "evidenceId": "shuffle-after-search",
-              "requiresApplied": "search",
-              "capability": "supported",
-              "action": {"kind": "shuffle", "ruleDeck": "actor"}
-            }
-          ],
-          "usage": [
-            {
-              "key": "search-spell-trap",
-              "scope": "cardName",
-              "period": "turn",
-              "limit": 1,
-              "reserveAt": "activation",
-              "consumeOn": "use"
-            }
-          ],
-          "evidenceIds": ["card-21423", "supplement-21423", "md-application-21423", "shuffle-after-search", "confirm-search"],
-          "activationContract": {
-            "obligation": "optional",
-            "requirement": {
-              "kind": "process",
-              "clauseKey": "search"
-            },
-            "evidenceIds": ["card-21423", "supplement-21423"]
-          }
-        }
-      ],
-      "previousEffects": [
         {
           "konamiId": 21423,
           "effectKey": "fusion-only-from-extra",
@@ -1823,22 +1994,26 @@
           "effectKey": "fusion-materials",
           "printedLabel": null,
           "domain": "procedure",
-          "revision": "1",
-          "timing": {"opportunity": "continuous", "phases": ["draw", "standby", "main1", "battle", "main2", "end"]},
+          "revision": "2",
+          "timing": {
+            "opportunity": "continuous",
+            "phases": ["draw", "standby", "main1", "battle", "main2", "end"]
+          },
           "conditions": [],
-          "clauses": [
-            {
-              "key": "verify-fusion-materials",
-              "phase": "resolution",
-              "isMandatory": true,
-              "choices": [],
-              "capability": "unsupported",
-              "sourceText": "「無垢なる者 メディウス」＋「アルトメギア」モンスター",
-              "evidenceId": "card-21443"
-            }
-          ],
+          "clauses": [],
           "usage": [],
-          "evidenceIds": ["card-21443", "supplement-21443", "md-application-21443"]
+          "evidenceIds": ["card-21443", "supplement-21443", "md-application-21443"],
+          "fusionMaterials": [
+            {
+              "konamiIds": [21419]
+            },
+            {
+              "attributes": {
+                "kinds": ["monster"],
+                "archetypes": ["アルトメギア"]
+              }
+            }
+          ]
         },
         {
           "konamiId": 21443,
@@ -2109,6 +2284,28 @@
         }
       ],
       "previousEffects": [
+        {
+          "konamiId": 21443,
+          "effectKey": "fusion-materials",
+          "printedLabel": null,
+          "domain": "procedure",
+          "revision": "1",
+          "timing": {"opportunity": "continuous", "phases": ["draw", "standby", "main1", "battle", "main2", "end"]},
+          "conditions": [],
+          "clauses": [
+            {
+              "key": "verify-fusion-materials",
+              "phase": "resolution",
+              "isMandatory": true,
+              "choices": [],
+              "capability": "unsupported",
+              "sourceText": "「無垢なる者 メディウス」＋「アルトメギア」モンスター",
+              "evidenceId": "card-21443"
+            }
+          ],
+          "usage": [],
+          "evidenceIds": ["card-21443", "supplement-21443", "md-application-21443"]
+        },
         {
           "konamiId": 21443,
           "effectKey": "recruit-medius",
@@ -9349,67 +9546,54 @@
           "effectKey": "fusion-materials",
           "printedLabel": null,
           "domain": "procedure",
-          "revision": "1",
-          "timing": {"opportunity": "continuous", "phases": ["draw", "standby", "main1", "battle", "main2", "end"]},
-          "conditions": [
-            {
-              "kind": "unsupported",
-              "sourceText": "特殊召喚がこれらの方法に限られます。(これらの方法で特殊召喚したのち墓地へ送られている場合または表側で除外されている場合でも、他の効果で特殊召喚できません。)",
-              "evidenceId": "supplement-22138"
-            },
-            {
-              "kind": "unsupported",
-              "sourceText": "「神芸なる知恵の乙女」は１ターンに１度、融合召喚及び以下の方法でのみ特殊召喚できる。",
-              "evidenceId": "card-22138"
-            }
-          ],
-          "clauses": [
-            {
-              "key": "verify-fusion-materials",
-              "phase": "resolution",
-              "isMandatory": true,
-              "choices": [],
-              "capability": "unsupported",
-              "sourceText": "「アルトメギア」モンスター×２",
-              "evidenceId": "card-22138"
-            },
-            {
-              "key": "verify-summon-limit",
-              "phase": "resolution",
-              "isMandatory": true,
-              "choices": [],
-              "capability": "unsupported",
-              "sourceText": "「神芸なる知恵の乙女」は１ターンに１度、融合召喚及び以下の方法でのみ特殊召喚できる。",
-              "evidenceId": "card-22138"
-            }
-          ],
+          "revision": "2",
+          "timing": {
+            "opportunity": "continuous",
+            "phases": ["draw", "standby", "main1", "battle", "main2", "end"]
+          },
+          "conditions": [],
+          "clauses": [],
           "usage": [],
-          "evidenceIds": ["card-22138", "supplement-22138", "md-application-22138"]
+          "evidenceIds": ["card-22138", "supplement-22138", "md-application-22138"],
+          "fusionMaterials": [
+            {
+              "attributes": {
+                "kinds": ["monster"],
+                "archetypes": ["アルトメギア"]
+              }
+            },
+            {
+              "attributes": {
+                "kinds": ["monster"],
+                "archetypes": ["アルトメギア"]
+              }
+            }
+          ],
+          "summonPolicy": {
+            "methods": ["fusion"],
+            "procedureKey": "discard-and-release",
+            "usage": {
+              "key": "summon-once",
+              "scope": "cardName",
+              "period": "turn",
+              "limit": 1,
+              "reserveAt": "procedure",
+              "consumeOn": "application"
+            }
+          }
         },
         {
           "konamiId": 22138,
           "effectKey": "discard-and-release",
           "printedLabel": null,
           "domain": "procedure",
-          "revision": "1",
-          "timing": {"phases": ["main1", "main2"], "opportunity": "procedure"},
-          "conditions": [
-            {
-              "kind": "unsupported",
-              "sourceText": "特殊召喚がこれらの方法に限られます。(これらの方法で特殊召喚したのち墓地へ送られている場合または表側で除外されている場合でも、他の効果で特殊召喚できません。)",
-              "evidenceId": "supplement-22138"
-            }
-          ],
+          "revision": "2",
+          "timing": {
+            "phases": ["main1", "main2"],
+            "opportunity": "procedure"
+          },
+          "conditions": [],
           "clauses": [
-            {
-              "key": "verify-summon-limit",
-              "phase": "procedure",
-              "isMandatory": true,
-              "choices": [],
-              "evidenceId": "card-22138",
-              "capability": "unsupported",
-              "sourceText": "「神芸なる知恵の乙女」は１ターンに１度、融合召喚及び以下の方法でのみ特殊召喚できる。"
-            },
             {
               "key": "discard",
               "phase": "procedure",
@@ -9419,14 +9603,20 @@
               "evidenceId": "card-22138",
               "action": {
                 "kind": "move",
-                "selector": {"side": "actor", "zones": ["hand"], "attributes": {"kinds": ["spell", "trap"]}},
+                "selector": {
+                  "side": "actor",
+                  "zones": ["hand"],
+                  "attributes": {
+                    "kinds": ["spell", "trap"]
+                  }
+                },
                 "to": "graveyard",
                 "reason": "discard",
-                "cause": "cost"
+                "cause": "rule"
               }
             },
             {
-              "key": "verify-tribute",
+              "key": "special-summon",
               "phase": "procedure",
               "isMandatory": true,
               "choices": [
@@ -9436,83 +9626,37 @@
                   "selector": {
                     "side": "actor",
                     "zones": ["hand", "monster", "extraMonster"],
-                    "attributes": {"kinds": ["monster"]}
+                    "attributes": {
+                      "kinds": ["monster"],
+                      "archetypes": ["アルトメギア"]
+                    },
+                    "minLevel": 7
                   },
                   "minimum": 1,
                   "maximum": 1
-                },
-                {"key": "tribute-destination", "kind": "option", "optionKeys": ["graveyard", "extra"]}
+                }
               ],
-              "capability": "unsupported",
-              "sourceText": "手札の魔法・罠カード１枚を捨て、自分の手札・フィールドのレベル７以上の「アルトメギア」モンスター１体をリリースした場合にＥＸデッキから特殊召喚できる。",
-              "evidenceId": "card-22138"
-            },
-            {
-              "key": "release-to-graveyard",
-              "phase": "procedure",
-              "isMandatory": true,
-              "choices": [],
-              "capability": "supported",
-              "evidenceId": "card-22138",
-              "action": {
-                "kind": "move",
-                "selector": {
-                  "side": "actor",
-                  "zones": ["hand", "monster", "extraMonster"],
-                  "attributes": {"kinds": ["monster"]}
-                },
-                "to": "graveyard",
-                "reason": "release",
-                "cause": "cost"
-              },
-              "subjectChoice": "tribute",
-              "whenOption": {"choiceKey": "tribute-destination", "optionKey": "graveyard"}
-            },
-            {
-              "key": "release-to-extra",
-              "phase": "procedure",
-              "isMandatory": true,
-              "choices": [],
-              "capability": "supported",
-              "evidenceId": "card-22138",
-              "action": {
-                "kind": "move",
-                "selector": {
-                  "side": "actor",
-                  "zones": ["hand", "monster", "extraMonster"],
-                  "attributes": {"kinds": ["monster"]}
-                },
-                "to": "extra",
-                "reason": "release",
-                "cause": "cost"
-              },
-              "subjectChoice": "tribute",
-              "whenOption": {"choiceKey": "tribute-destination", "optionKey": "extra"}
-            },
-            {
-              "key": "special-summon",
-              "phase": "procedure",
-              "isMandatory": true,
-              "choices": [],
               "capability": "supported",
               "evidenceId": "card-22138",
               "action": {
                 "kind": "summon",
                 "method": "special",
-                "selector": {"side": "actor", "zones": ["extra"], "konamiIds": [22138], "face": "down"}
+                "selector": {
+                  "side": "actor",
+                  "zones": ["extra"],
+                  "konamiIds": [22138],
+                  "face": "down"
+                },
+                "destinationFace": "up",
+                "materials": {
+                  "choiceKey": "tribute",
+                  "to": "graveyard",
+                  "releaseAsFusionMaterial": true
+                }
               }
             }
           ],
-          "usage": [
-            {
-              "key": "summon-once",
-              "scope": "cardName",
-              "period": "turn",
-              "limit": 1,
-              "reserveAt": "procedure",
-              "consumeOn": "application"
-            }
-          ],
+          "usage": [],
           "evidenceIds": ["card-22138", "supplement-22138", "qa-24243", "md-application-22138"]
         },
         {
@@ -9821,6 +9965,177 @@
         }
       ],
       "previousEffects": [
+        {
+          "konamiId": 22138,
+          "effectKey": "fusion-materials",
+          "printedLabel": null,
+          "domain": "procedure",
+          "revision": "1",
+          "timing": {"opportunity": "continuous", "phases": ["draw", "standby", "main1", "battle", "main2", "end"]},
+          "conditions": [
+            {
+              "kind": "unsupported",
+              "sourceText": "特殊召喚がこれらの方法に限られます。(これらの方法で特殊召喚したのち墓地へ送られている場合または表側で除外されている場合でも、他の効果で特殊召喚できません。)",
+              "evidenceId": "supplement-22138"
+            },
+            {
+              "kind": "unsupported",
+              "sourceText": "「神芸なる知恵の乙女」は１ターンに１度、融合召喚及び以下の方法でのみ特殊召喚できる。",
+              "evidenceId": "card-22138"
+            }
+          ],
+          "clauses": [
+            {
+              "key": "verify-fusion-materials",
+              "phase": "resolution",
+              "isMandatory": true,
+              "choices": [],
+              "capability": "unsupported",
+              "sourceText": "「アルトメギア」モンスター×２",
+              "evidenceId": "card-22138"
+            },
+            {
+              "key": "verify-summon-limit",
+              "phase": "resolution",
+              "isMandatory": true,
+              "choices": [],
+              "capability": "unsupported",
+              "sourceText": "「神芸なる知恵の乙女」は１ターンに１度、融合召喚及び以下の方法でのみ特殊召喚できる。",
+              "evidenceId": "card-22138"
+            }
+          ],
+          "usage": [],
+          "evidenceIds": ["card-22138", "supplement-22138", "md-application-22138"]
+        },
+        {
+          "konamiId": 22138,
+          "effectKey": "discard-and-release",
+          "printedLabel": null,
+          "domain": "procedure",
+          "revision": "1",
+          "timing": {"phases": ["main1", "main2"], "opportunity": "procedure"},
+          "conditions": [
+            {
+              "kind": "unsupported",
+              "sourceText": "特殊召喚がこれらの方法に限られます。(これらの方法で特殊召喚したのち墓地へ送られている場合または表側で除外されている場合でも、他の効果で特殊召喚できません。)",
+              "evidenceId": "supplement-22138"
+            }
+          ],
+          "clauses": [
+            {
+              "key": "verify-summon-limit",
+              "phase": "procedure",
+              "isMandatory": true,
+              "choices": [],
+              "evidenceId": "card-22138",
+              "capability": "unsupported",
+              "sourceText": "「神芸なる知恵の乙女」は１ターンに１度、融合召喚及び以下の方法でのみ特殊召喚できる。"
+            },
+            {
+              "key": "discard",
+              "phase": "procedure",
+              "isMandatory": true,
+              "choices": [],
+              "capability": "supported",
+              "evidenceId": "card-22138",
+              "action": {
+                "kind": "move",
+                "selector": {"side": "actor", "zones": ["hand"], "attributes": {"kinds": ["spell", "trap"]}},
+                "to": "graveyard",
+                "reason": "discard",
+                "cause": "cost"
+              }
+            },
+            {
+              "key": "verify-tribute",
+              "phase": "procedure",
+              "isMandatory": true,
+              "choices": [
+                {
+                  "key": "tribute",
+                  "kind": "cards",
+                  "selector": {
+                    "side": "actor",
+                    "zones": ["hand", "monster", "extraMonster"],
+                    "attributes": {"kinds": ["monster"]}
+                  },
+                  "minimum": 1,
+                  "maximum": 1
+                },
+                {"key": "tribute-destination", "kind": "option", "optionKeys": ["graveyard", "extra"]}
+              ],
+              "capability": "unsupported",
+              "sourceText": "手札の魔法・罠カード１枚を捨て、自分の手札・フィールドのレベル７以上の「アルトメギア」モンスター１体をリリースした場合にＥＸデッキから特殊召喚できる。",
+              "evidenceId": "card-22138"
+            },
+            {
+              "key": "release-to-graveyard",
+              "phase": "procedure",
+              "isMandatory": true,
+              "choices": [],
+              "capability": "supported",
+              "evidenceId": "card-22138",
+              "action": {
+                "kind": "move",
+                "selector": {
+                  "side": "actor",
+                  "zones": ["hand", "monster", "extraMonster"],
+                  "attributes": {"kinds": ["monster"]}
+                },
+                "to": "graveyard",
+                "reason": "release",
+                "cause": "cost"
+              },
+              "subjectChoice": "tribute",
+              "whenOption": {"choiceKey": "tribute-destination", "optionKey": "graveyard"}
+            },
+            {
+              "key": "release-to-extra",
+              "phase": "procedure",
+              "isMandatory": true,
+              "choices": [],
+              "capability": "supported",
+              "evidenceId": "card-22138",
+              "action": {
+                "kind": "move",
+                "selector": {
+                  "side": "actor",
+                  "zones": ["hand", "monster", "extraMonster"],
+                  "attributes": {"kinds": ["monster"]}
+                },
+                "to": "extra",
+                "reason": "release",
+                "cause": "cost"
+              },
+              "subjectChoice": "tribute",
+              "whenOption": {"choiceKey": "tribute-destination", "optionKey": "extra"}
+            },
+            {
+              "key": "special-summon",
+              "phase": "procedure",
+              "isMandatory": true,
+              "choices": [],
+              "capability": "supported",
+              "evidenceId": "card-22138",
+              "action": {
+                "kind": "summon",
+                "method": "special",
+                "selector": {"side": "actor", "zones": ["extra"], "konamiIds": [22138], "face": "down"}
+              }
+            }
+          ],
+          "usage": [
+            {
+              "key": "summon-once",
+              "scope": "cardName",
+              "period": "turn",
+              "limit": 1,
+              "reserveAt": "procedure",
+              "consumeOn": "application"
+            }
+          ],
+          "evidenceIds": ["card-22138", "supplement-22138", "qa-24243", "md-application-22138"]
+        },
         {
           "konamiId": 22138,
           "effectKey": "set-spell-trap",
@@ -12293,10 +12608,58 @@
       },
       "revision": "1",
       "evidenceIds": ["card-21444"],
-      "effects": []
+      "effects": [
+        {
+          "konamiId": 21444,
+          "effectKey": "fusion-materials",
+          "printedLabel": null,
+          "domain": "procedure",
+          "revision": "1",
+          "timing": {
+            "opportunity": "continuous",
+            "phases": ["draw", "standby", "main1", "battle", "main2", "end"]
+          },
+          "conditions": [],
+          "clauses": [],
+          "usage": [],
+          "evidenceIds": ["card-21444", "md-application-21444"],
+          "fusionMaterials": [
+            {
+              "attributes": {
+                "kinds": ["monster"],
+                "archetypes": ["アルトメギア"]
+              }
+            },
+            {
+              "attributes": {
+                "kinds": ["monster"],
+                "archetypes": ["アルトメギア"]
+              }
+            },
+            {
+              "attributes": {
+                "kinds": ["monster"],
+                "archetypes": ["アルトメギア"]
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "evidence": [
+    {
+      "id": "md-application-21444",
+      "kind": "application",
+      "url": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21444",
+      "capturedOn": "2026-12-12",
+      "context": {
+        "format": "MD"
+      },
+      "premises": ["マスターデュエルでの再現は未確認です。"],
+      "isUnconfirmed": true,
+      "derivedFrom": ["card-21444"]
+    },
     {
       "id": "card-21419",
       "kind": "cardText",

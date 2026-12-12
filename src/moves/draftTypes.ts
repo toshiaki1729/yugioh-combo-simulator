@@ -101,6 +101,7 @@ export interface DraftCandidate {
 
 /** 処理の入力と選択枚数をそのまま描画するための見出しの要素。 */
 export interface DraftLegend {
+  legendText?: string;
   byHand?: boolean;
   reason?: Extract<ClauseAction, { kind: 'move' }>['reason'];
   cause?: Extract<ClauseAction, { kind: 'move' }>['cause'];
@@ -120,7 +121,6 @@ export interface DraftLegend {
 /** 名前の検索だけは経路の外から注入したカードデータも候補に含める。 */
 export interface DraftQuestion extends DraftLegend {
   isOptional?: boolean;
-  legendText?: string;
   notice?: string;
   diagnostic?: DraftDiagnostic;
   code?: 'manual-required';

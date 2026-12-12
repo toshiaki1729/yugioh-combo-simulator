@@ -1,4 +1,4 @@
-import type { Catalog, EffectClause, Selector } from '../catalog/definitions';
+import type { Catalog, Selector } from '../catalog/definitions';
 import type { Player } from '../identifiers';
 import type { GameState } from '../state/gameState';
 import type { CardIdentity, LocatedCard } from '../state/cards';
@@ -10,7 +10,10 @@ import { findFieldOccurrence, hasOccurrenceNegation, isField, matchesLocatedOccu
 import { failUnknownFact, failOperation } from '../operations/operationMessages';
 import { findPendingDisposal } from '../operations/negatedCardActivation';
 import { listDeclaredNameIds } from '../deck/copyRules';
+import { usesUnavailableTraits } from './selectorVisibility';
 import { CURRENT_EVALUATOR_VERSION, isEvaluatorAtLeast } from '../history/history';
+
+export { bindMaterialSelector } from './selectorVisibility';
 
 /** 宣言した名前とセレクターの CID の共通部分を確かめる。 */
 export function bindDeclaredName(state: GameState, selector: Selector, name: number,
@@ -58,10 +61,11 @@ export function checkSelectorIdentity(selector: Selector, identity: CardIdentity
     : [identity];
   const required = selector.attributes ?? {};
   const keys = Object.keys(required) as (keyof typeof required)[];
-  const maxLevel = current ? selector.maxLevel : undefined;
+  const { minLevel, maxLevel } = current ? selector : {};
   if (!selector.konamiIds && !selector.excludedKonamiIds && !keys.length
     && !selector.forEffectNegation && !selector.forPositionChange && !selector.archetypeGroups
-    && maxLevel === undefined && !(current && (selector.canNormalSummon !== undefined
+    && minLevel === undefined && maxLevel === undefined
+    && !(current && (selector.canNormalSummon !== undefined
       || selector.spellTrapSetZone))) {
     return checks;
   }
@@ -100,9 +104,10 @@ export function checkSelectorIdentity(selector: Selector, identity: CardIdentity
       facts.push(['konamiIds', card?.kind === 'known'
         ? !selector.excludedKonamiIds.includes(card.konamiId) : undefined]);
     }
-    if (maxLevel !== undefined) {
+    if (minLevel !== undefined || maxLevel !== undefined) {
       const level = properties?.attributes?.level;
-      const matches = level === undefined ? undefined : level <= maxLevel;
+      const matches = level === undefined ? undefined
+        : level >= (minLevel ?? -Infinity) && level <= (maxLevel ?? Infinity);
       facts.push(['level', properties && lacksMonsterAttribute('level', properties)
         ? false : matches]);
     }
@@ -129,33 +134,6 @@ export function checkSelectorIdentity(selector: Selector, identity: CardIdentity
   if (possible.length && possible.length === candidates.length) return checks;
   const distinguishing = candidates.flat().find(([, value]) => value === false);
   return [[distinguishing?.[0] ?? 'konamiIds', undefined]];
-}
-
-function usesUnavailableTraits(selector: Selector, card: LocatedCard, isSource: boolean,
-  actor?: Player) {
-  const { location } = card;
-  if (!('face' in location) || location.face !== 'down') return false;
-  const asksForTraits = selector.konamiIds || selector.excludedKonamiIds
-    || selector.relation === 'declaredName'
-    || selector.maxLevel !== undefined || selector.forEffectNegation || selector.archetypeGroups
-    || selector.canNormalSummon !== undefined || selector.spellTrapSetZone
-    || Object.keys(selector.attributes ?? {}).length > 0;
-  if (!asksForTraits) return false;
-  if (location.zone === 'banished') return true;
-  if (!isField(location)) return false;
-  const isMonsterZone = location.zone === 'monster' || location.zone === 'extraMonster';
-  const selectsSource = selector.relation === 'effectSource' && isSource;
-  return !(location.controller === actor
-    && (selectsSource || (isMonsterZone && selector.forOwnFaceDownMaterial)));
-}
-
-/** 自分の裏側モンスターを融合・儀式の素材にする場合は、素材の条件を照合できる。 */
-export function bindMaterialSelector(selector: Selector, clause: EffectClause, key: string) {
-  if (clause.capability !== 'supported' || clause.action.kind !== 'summon') return selector;
-  const { method, treatedAs, materials } = clause.action;
-  const summon = treatedAs ?? method;
-  return (summon === 'fusion' || summon === 'ritual') && materials?.choiceKey === key
-    ? { ...selector, forOwnFaceDownMaterial: true } : selector;
 }
 
 function checkSelectorRelation(checks: [string, boolean | undefined][], selector: Selector,

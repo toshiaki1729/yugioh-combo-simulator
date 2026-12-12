@@ -77,6 +77,9 @@ export const operationCardMessages = {
   'normal-summon-exhausted': (card: string) => `通常召喚の回数が残っていないため、${card}を通常召喚・セットできません。`,
   'summon-location-invalid': (card: string) => `${card}の召喚元か召喚先のゾーンが正しくありません。`,
   'summon-position-invalid': (card: string) => `${card}の召喚時の表示形式が正しくありません。`,
+  'summon-policy-violated': (card: string) => `${card}はこの方法では特殊召喚できません。`,
+  'summon-limit-reached': (card: string) => `${card}は特殊召喚の回数が上限に達しています。`,
+  'fusion-materials-mismatch': (card: string) => `選んだ素材では${card}を融合召喚できません。`,
   'summon-link-type-unknown': (card: string) => `${card}がリンクモンスターかどうか不明なため、守備表示で特殊召喚できるか確認できません。`,
   'extra-deck-main-zone-invalid': (card: string) => `${card}はエクストラデッキのモンスターであるため、手札やメインデッキには存在できません。`,
   'summon-material-invalid': (card: string) => `${card}を指定した素材として処理できません。`,
@@ -139,6 +142,8 @@ export function failOperation(
     status = '情報不足';
   }
   if (code === 'restriction-violated' || code === 'selector-mismatch'
+    || code === 'summon-policy-violated' || code === 'summon-limit-reached'
+    || code === 'fusion-materials-mismatch'
     || code === 'declaration-name-replaced'
     || code === 'reserved-hand-cost' || code === 'reserved-hand-choice'
     || code === 'reserved-summon-material') status = '条件を満たさない';

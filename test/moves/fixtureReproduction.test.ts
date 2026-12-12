@@ -14,7 +14,7 @@ import evaluatorFour from './evaluatorFourActivations.json';
 
 const intendedChanges: Record<string, string[]> = {
   'node:grant': ['自動判定未対応', 'binding-unsupported'],
-  'node:fusion': ['自動判定未対応', 'activation-applicability-unsupported'],
+  'node:fusion': ['合法', 'binding-complete'],
   'node:set-spell': ['合法', 'binding-complete'],
   'node:search': ['合法', 'binding-complete'],
   'node:litera': ['合法', 'binding-complete'],

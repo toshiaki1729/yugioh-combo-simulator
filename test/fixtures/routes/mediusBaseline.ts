@@ -114,14 +114,10 @@ export function buildMediusBaselineRoute(setRevision = '3') {
   const pair = [card(beast), card(medius)];
   resolve(10, '獄神獣とメディウスを素材にディアクトロスを融合召喚しました。', [
     { ...resolution('verify-materials'), choices: [option('recipe', 'artmage-pair')] },
-    { ...resolution('verify-fusion-materials'), effect: reference(diactorus, 'fusion-materials') },
     { ...resolution('artmage-pair', summon(card(diactorus), monster(card(diactorus)), 'fusion',
       pair.map(({ instanceId, location }) => ({ card: { instanceId, location }, to: graveyard })))),
       choices: [{ kind: 'cards', choiceKey: 'artmage-pair-materials', cards: pair.map(c => c.instanceId) }] },
-    skip('nerva-trio'), skip('other-materials')], {
-    evidenceNote: '獄神獣自身を含むこの 2 体が、ディアクトロスの指定素材に合うことを確認しました。',
-    evidenceIds: ['card-21423', 'supplement-21423', 'card-21443'],
-  });
+    skip('nerva-trio')]);
   close(10, null);
 
   activate(activateEffect(history.state, card(beast), reference(beast, 'search-spell-trap'), 'beast-search'), [11], 107);

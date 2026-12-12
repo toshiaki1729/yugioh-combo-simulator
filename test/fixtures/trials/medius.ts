@@ -79,8 +79,17 @@ function continueOgre(editor: BookEditor) {
   editor = playBook(editor, resolution, { slot: 0, cards: { 'return-monster': card(maiden), revive: card(medius) } });
   expect(findCard(editor, maiden).location).toMatchObject({ zone: 'extra', face: 'down' });
   expect(findCard(editor, medius).location.zone).toBe('monster');
-  editor = activate(editor, beast, 'fusion-summon');
-  // 定義のペアは両方とも墓地へ送るため、蘇生したメディウスだけ除外する処理を手動で記録する。
+  const revived = editor;
+  // T131 が蘇生後の除外を記録するまで、通しの経路だけ従来の手動処理を残す。
+  // T1-S47・S48 の現行定義は revived から除外を設定した準備盤面で確かめる。
+  const previous = getEffect(beast, 'fusion-summon', '4');
+  const { catalog } = editor.session;
+  const cards = catalog.cards.map(row => row.konamiId !== beast ? row : {
+    ...row, effects: row.effects.map(effect => effect.effectKey === previous.effectKey ? previous : effect),
+  });
+  editor = activate({ ...editor, session: { ...editor.session, catalog: { ...catalog, cards } } },
+    beast, 'fusion-summon');
+  editor = { ...editor, session: { ...editor.session, catalog } };
   const destinations = ['graveyard', 'banished'];
   const fusion = inspectAction(editor.session, resolution, question => {
     switch (question.kind) {
@@ -169,5 +178,5 @@ function continueOgre(editor: BookEditor) {
   expect(editor.session.state.players.self.remainingDeckCount).toBe(26);
   editor = playBook(editor, resolution, { slot: 3 });
   expect(editor.session.state.players.self.remainingDeckCount).toBe(25);
-  return { defined, ogre: land(editor, 'ディアクトロス②、グラフレア③、ファインメルト③、リテラ③、墓地のメセナ②（メディウスは除外）') };
+  return { revived, defined, ogre: land(editor, 'ディアクトロス②、グラフレア③、ファインメルト③、リテラ③、墓地のメセナ②（メディウスは除外）') };
 }

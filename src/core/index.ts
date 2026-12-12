@@ -103,6 +103,8 @@ export { getCandidates, matchInstances } from './state/instanceAssignments';
 export { confirmDeckSelection, confirmRecordedDeckChoices } from './state/confirmDeckSelection';
 export { sharesSlot } from './state/locations';
 export { permitsMonsterForm } from './state/locations';
+export { getSummonFacts } from './operations/summonPolicy';
+export { getOperationAuthority } from './operations/applyOperations';
 export { checkEffectSummonForm } from './operations/applySummon';
 export { checkMainDeckBinding, checkMainDeckLocation } from './operations/checkMainDeckLocation';
 export { findFieldOccurrence } from './state/locations';

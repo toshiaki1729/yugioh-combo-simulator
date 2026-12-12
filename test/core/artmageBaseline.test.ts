@@ -87,7 +87,10 @@ it('reveals the selected deck card before the memo 21 Set and preserves its iden
     ok: false, diagnostic: { code: 'clause-choice-invalid' } });
 });
 
-it('replays Medius baseline steps 1–7 with two manual resolutions and five opponent-confirmed searches', () => {
+it('replays Medius baseline steps 1–7 with one manual resolution and five opponent-confirmed searches', () => {
+  for (const id of ['node:fusion', 'node:resolve-link:fusion']) {
+    expect(saved.nodes.find(row => row.executable.id === id)?.historical.judgment.status).toBe('合法');
+  }
   const manual = saved.nodes.flatMap(({ executable, historical }) => {
     if (executable.processing.mode !== 'manual') return [];
     expect(historical.labels).toContain('手動処理');
@@ -100,7 +103,6 @@ it('replays Medius baseline steps 1–7 with two manual resolutions and five opp
     return [[executable.id, clauses.map(clause => clause.clauseKey)]];
   });
   expect(manual).toEqual([
-    ['node:resolve-link:fusion', ['verify-materials', 'verify-fusion-materials']],
     ['node:resolve-link:set-spell', ['select-set-zone']],
   ]);
   const manualIds = manual.map(([id]) => id);

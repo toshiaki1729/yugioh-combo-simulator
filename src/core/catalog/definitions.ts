@@ -32,6 +32,7 @@ export interface Selector {
   zones: readonly Location['zone'][];
   side: 'actor' | 'other' | 'either';
   attributes?: CardAttributes;
+  minLevel?: number;
   maxLevel?: number;
   konamiIds?: readonly number[];
   excludedKonamiIds?: readonly number[];
@@ -135,7 +136,8 @@ export type ClauseAction =
       grantsSetTurnActivation?: boolean; returnsToExtraDeck?: boolean }
   | ({ kind: 'summon'; selector: Selector; destinationSide?: 'actor' | 'other';
       destinationFace?: 'up' | 'down';
-      materials?: { choiceKey: string; to: Location['zone']; face?: 'up' | 'down' } }
+      materials?: { choiceKey: string; to: Location['zone']; face?: 'up' | 'down';
+        requiresSource?: boolean; releaseAsFusionMaterial?: boolean } }
       & SummonSpecification<'effect'>)
   | { kind: 'attach' | 'detach'; selector: Selector }
   | { kind: 'reveal'; selector: Selector; recipient?: 'actor' | 'other' }
@@ -201,6 +203,10 @@ export interface ResponseFieldSource {
 
 /** 番号・領域・条件・コスト・選択・解決を定義の版ごとに保存する。 */
 export interface EffectDefinition extends EffectReference {
+  /** どちらのプレイヤーのどの領域から素材を選べるかは、融合召喚を行う効果が定める。 */
+  fusionMaterials?: readonly Pick<Selector, 'attributes' | 'konamiIds'>[];
+  /** 融合召喚と指定の召喚手順に限り、成功した回数を共有する。 */
+  summonPolicy?: { methods: readonly SummonMethod[]; procedureKey: string; usage: UsagePolicy };
   /** 付与元となる個体の条件。省略した付与効果は発動元のエクシーズ素材から得る。 */
   grantSource?: Selector;
   /** 発動したカードが同じ登場のまま場に残っていれば、チェーン終了時に場を離れる。 */

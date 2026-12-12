@@ -66,7 +66,9 @@ export function* walkSpecialProcedure(frame: DraftFrame): Walk<DraftCompletion> 
     const issue = checkReservedInstance(frame.state, card.instanceId, [], 'reserved-hand-choice');
     return [{ ...cardCandidate(frame, card), procedures, diagnostic: issue?.diagnostic }];
   });
+  frame.legend = { legendText: moveMessages.specialProcedureSource };
   const [chosen] = yield* pick(frame, 'source', candidates);
+  frame.legend = { source: chosen.card };
   return yield* walkAuthoredProcedure(frame, chosen.procedures, chosen, 'special');
 }
 

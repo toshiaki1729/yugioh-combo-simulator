@@ -17,22 +17,28 @@ export function summonMaiden(editor: BookEditor, order: number[]) {
   const action = inspectAction(session, { kind: 'specialProcedure' }, question => {
     switch (question.kind) {
       case 'source': return select(source);
-      case 'manualClause': return select('finish');
-      case 'manualNotes': return { kind: 'notes', notes: {
-        playerChoice: '22138 / 22520', evidenceNote: '24243' } };
       case 'cards': case 'operand': return select(question.clauseKey === 'discard' ? cost : tribute);
-      case 'option': return select(destination);
       case 'slot': return select(question.candidates.find(candidate => candidate.slot?.zone === 'monster')!.id);
       case 'position': return select('attack');
     }
   });
-  if (action.read.kind !== 'complete') throw Error('Missing trigger preview');
+  if (action.read.kind !== 'complete') throw Error(JSON.stringify(action.read));
   const offered = action.read.optionalQuestion!.candidates.flatMap(row => row.effect?.konamiId ?? []);
   expect(offered).toContain(maiden);
   expect(offered.includes(nervedo)).toBe(destination === 'extra');
   const ordered = orderTriggers(session, action, ...order.map(cid => instance(session, cid)));
   const next = valueOf(commitBookAction(editor, () => ({ ok: true, value: ordered })));
-  expect(findCard(next, maiden).location.zone).toBe('monster');
+  expect(next.session.state.chain).toBeNull();
+  expect(next.session.nodes.at(-1)).toMatchObject({
+    executable: { lifecycle: { kind: 'procedure' }, processing: { mode: 'automatic' },
+      clauses: [
+        { clauseKey: 'discard', operations: [{ kind: 'move', card: { instanceId: cost }, reason: 'discard' }] },
+        { clauseKey: 'special-summon', operations: [{ kind: 'summon', method: 'special',
+          card: { instanceId: source }, materials: [{ card: { instanceId: tribute }, to: { zone: destination } }] }] },
+      ] },
+    historical: { judgment: { status: '合法' } },
+  });
+  expect(findCard(next, maiden).location).toMatchObject({ zone: 'monster', slot: 0, face: 'up', position: 'attack' });
   expect(findCard(next, nervedo).location).toMatchObject(destination === 'extra'
     ? { zone: 'extra', face: 'up' } : { zone: 'graveyard' });
   expect(next.session.state.cards.find(card => card.instanceId === cost)?.location.zone).toBe('graveyard');

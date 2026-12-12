@@ -56,7 +56,9 @@ export function intersectSelectors(action: Selector, choice: Selector = action):
   const attributes = intersectAttributes(action.attributes, choice.attributes);
   if (attributes === null) return null;
   const cap = Math.min(action.maxLevel ?? Infinity, choice.maxLevel ?? Infinity);
-  if (attributes?.level !== undefined && attributes.level > cap) return null;
+  const floor = Math.max(action.minLevel ?? -Infinity, choice.minLevel ?? -Infinity);
+  if (floor > cap || (attributes?.level !== undefined
+    && (attributes.level > cap || attributes.level < floor))) return null;
   const excluded = combineValues(action.excludedKonamiIds, choice.excludedKonamiIds);
   const konamiIds = intersectValues(action.konamiIds, choice.konamiIds)
     ?.filter(id => !excluded?.includes(id));
@@ -68,6 +70,7 @@ export function intersectSelectors(action: Selector, choice: Selector = action):
   const relation = relations.includes('declaredName') ? 'declaredName' : relations[0];
   const selector: Selector = {
     zones, side, attributes, konamiIds, relation,
+    minLevel: floor === -Infinity || attributes?.level !== undefined ? undefined : floor,
     maxLevel: cap === Infinity || attributes?.level !== undefined ? undefined : cap,
     excludedKonamiIds: konamiIds ? undefined : excluded,
     face: action.face ?? choice.face,

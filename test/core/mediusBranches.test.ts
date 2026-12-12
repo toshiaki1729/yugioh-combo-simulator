@@ -73,7 +73,7 @@ it.each(['ash', 'impermanence'] as const)('records the distinct %s negation and 
   expect(route.branch.notes?.stopReason).toContain('この手順を止めました。');
 });
 
-it('destroys Medius, resolves link 1 at memo 191 and ends at the manual procedure of memo 192', () => {
+it('destroys Medius, resolves link 1 at memo 191 and ends at the automatic procedure of memo 192', () => {
   const route = routes.get('branch:medius-ogre')!;
   const [destroy, recruit] = route.path.filter(node => node.lifecycle.kind === 'resolve');
   expect(destroy.memo).toEqual(memo(8));
@@ -89,13 +89,14 @@ it('destroys Medius, resolves link 1 at memo 191 and ends at the manual procedur
   const discard = saved.openings[0].hand[1].card.instanceId;
   expect(final.clauses.flatMap(row => row.operations)).toMatchObject([
     { kind: 'move', card: { instanceId: discard, location: { zone: 'hand' } }, to: graveyard, reason: 'discard' },
-    { kind: 'move', card: { instanceId: card(22520).instanceId, location: { zone: 'monster' } }, reason: 'release', to: faceUpExtra },
-    { kind: 'summon', method: 'special', card: { instanceId: card(22138).instanceId }, to: { zone: 'monster' } }]);
+    { kind: 'summon', method: 'special', card: { instanceId: card(22138).instanceId }, to: { zone: 'monster' },
+      materials: [{ card: { instanceId: card(22520).instanceId, location: { zone: 'monster' } }, to: faceUpExtra }] }]);
   expect(card(22520).location).toEqual(faceUpExtra);
   expect(card(22138).location.zone).toBe('monster');
   expect(route.state.cards.find(c => c.instanceId === discard)?.location).toEqual(graveyard);
-  expect(route.state.manualNodeIds).toEqual([final.id]);
-  expect(final.processing).toMatchObject({ mode: 'manual', manualClauses: [{ clauseKey: 'verify-summon-limit' }, { clauseKey: 'verify-tribute' }] });
+  expect(route.state.manualNodeIds).toEqual([]);
+  expect(final.processing).toEqual({ mode: 'automatic' });
+  expect(saved.nodes.find(row => row.executable.id === final.id)?.historical.judgment.status).toBe('合法');
   expect(route.branch.memo).toEqual([...memo(3, 8, 191, 192), { ...memo(193)[0], status: 'unexplored' }]);
   expect(route.branch.notes?.stopReason).toContain('「省略」');
 });

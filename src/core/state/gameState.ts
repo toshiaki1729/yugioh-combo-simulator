@@ -90,6 +90,8 @@ export interface GameState {
     reservations: readonly UsageCommitment[]; consumed: number }[];
   declarations: readonly { player: Player; historyKey: string; turn: number; konamiId: number }[];
   restrictions: readonly ActiveRestriction[];
+  /** 場を離れる場合に除外される登場。 */
+  banishOnDeparture?: readonly FieldOccurrence[];
   negatedEffects: readonly (NegationPeriod & { occurrence: FieldOccurrence; turn?: number })[];
   /** 場を離れても無効が続くと定義された、解決待ちの効果の発動元。 */
   departedNegatedOccurrences?: readonly OccurrenceId[];

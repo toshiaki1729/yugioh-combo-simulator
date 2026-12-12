@@ -4,7 +4,7 @@ import { applyNode, applyOperations, decodeCatalog, type ClauseOutcome, type Eff
 import { valueOf } from './branchRoute';
 import { activation, clause, step } from './historyNodes';
 import { fullDeck, start } from './openingDecks';
-import { context, monster, move, specify, summon } from './reducerBoards';
+import { context, graveyard, monster, move, specify, summon } from './reducerBoards';
 
 export const catalog = valueOf(decodeCatalog(data));
 
@@ -78,6 +78,14 @@ export function failClause(key: string): ClauseOutcome {
 
 export function selectCard(key: string, phase: ClauseOutcome['phase'], choiceKey: string, card: LocatedCard): ClauseOutcome {
   return { ...clause(key, phase), choices: [{ kind: 'cards', choiceKey, cards: [card.instanceId] }] };
+}
+
+export function buildMaidenClauses(discard: LocatedCard, tribute: LocatedCard, target: LocatedCard,
+  destination: LocatedCard['location'], slot = 0): ClauseOutcome[] {
+  const material = { card: { instanceId: tribute.instanceId, location: tribute.location }, to: destination };
+  return [clause('discard', 'procedure', move(discard, graveyard, 'discard', 'rule')),
+    { ...selectCard('special-summon', 'procedure', 'tribute', tribute),
+      operations: [summon(target, monster(target, slot), 'special', [material])] }];
 }
 
 export function openMedius(board: GameState) {

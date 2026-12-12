@@ -7,12 +7,12 @@ import { extraDeckTypes, readCardProperties } from '../state/cardProperties';
 import type { FieldPlacement, Location } from '../state/cards';
 import type { GameState } from '../state/gameState';
 import { createTrialOccurrenceId, isField, EXTRA_MONSTER_ZONE_COUNT, MAIN_MONSTER_ZONE_COUNT,
-  SPELL_TRAP_ZONE_COUNT } from '../state/locations';
+  matchesLocatedOccurrence, SPELL_TRAP_ZONE_COUNT } from '../state/locations';
 import { listAttachedMaterials, getReleasedMaterialDestination }
   from '../operations/attachedMaterials';
 import { readProcessDomain, type CardProcess, type ProcessContext } from './activationProcessFacts';
 import { compareRecordedReferences } from '../state/recordedCards';
-import { prepareOperand } from './activationProcessWitness';
+import { chooseCardSets, prepareOperand } from './activationProcessWitness';
 import { getSummonDestinationFace } from './history';
 
 type Card = GameState['cards'][number];
@@ -97,18 +97,6 @@ function* moveDestinations(context: ProcessContext, action: Move, card: Card): G
   } else yield { zone: to, player: holder };
 }
 
-/** 具体的な選択を試すため、指定枚数の異なる候補の組を順に作る。 */
-export function* chooseCardSets(cards: readonly Card[], count: number, first = 0,
-  chosen: readonly Card[] = []): Generator<readonly Card[]> {
-  if (chosen.length === count) {
-    yield chosen;
-    return;
-  }
-  for (let index = first; index <= cards.length - (count - chosen.length); index++) {
-    yield* chooseCardSets(cards, count, index + 1, [...chosen, cards[index]]);
-  }
-}
-
 function materialDestination(card: Card, operation: Summon,
   requirement: NonNullable<SummonAction['materials']>, context: ProcessContext):
   Location | undefined {
@@ -117,7 +105,9 @@ function materialDestination(card: Card, operation: Summon,
     occurrenceId: operation.to.occurrenceId } };
   if (card.owner === null || to === 'monster' || to === 'spellTrap' || to === 'fieldSpell'
     || to === 'extraMonster') return;
-  if (to === 'graveyard') return getReleasedMaterialDestination(card, context.catalog);
+  if (to === 'graveyard') {
+    return getReleasedMaterialDestination(card, context.catalog, context.state);
+  }
   if (to === 'extra' || to === 'banished') {
     return { zone: to, player: card.owner, face: face ?? 'up' };
   }
@@ -196,8 +186,13 @@ function* summonOperations(context: ProcessContext, process: CardProcess,
   }
   const minimum = choice?.bound?.length ?? choice?.minimum ?? 0;
   const maximum = choice?.bound?.length ?? choice?.maximum ?? 0;
+  const source = action.materials?.requiresSource
+    ? eligible.find(row => matchesLocatedOccurrence(row, link.source, evaluator)) : undefined;
+  if (action.materials?.requiresSource && !source) return;
+  const others = source ? eligible.filter(row => row !== source) : eligible;
   for (let count = minimum; count <= Math.min(maximum, eligible.length); count++) {
-    for (const materials of chooseCardSets(eligible, count)) {
+    if (source && count === 0) continue;
+    for (const materials of chooseCardSets(others, count, 0, source ? [source] : [])) {
       if (choice?.bound?.some(id => !materials.some(material =>
         compareRecordedReferences(state, id, material.instanceId) === 'same'))) continue;
       for (const to of placements) {

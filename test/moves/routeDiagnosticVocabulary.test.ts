@@ -44,6 +44,7 @@ const operationCodes = [
   'instance-not-in-origin', 'field-slot-invalid', 'field-slot-occupied',
   'field-occurrence-invalid', 'destination-owner-mismatch', 'location-unchanged',
   'normal-summon-exhausted', 'summon-location-invalid', 'summon-position-invalid', 'summon-material-invalid',
+  'summon-limit-reached', 'summon-policy-violated', 'fusion-materials-mismatch',
   'life-point-payment-invalid', 'material-host-invalid', 'material-not-attached',
   'material-host-left', 'pendulum-must-enter-extra', 'extra-deck-destination-invalid',
   'pendulum-type-unknown', 'pendulum-scale-type-invalid', 'replacement-evidence-missing',

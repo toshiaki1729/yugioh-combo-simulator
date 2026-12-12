@@ -8,11 +8,10 @@ import { compareRecordedReferences } from '../state/recordedCards';
 import { confirmRecordedSelections } from '../state/recordedSelection';
 import { couldChangeChoiceBoard } from './activationChoiceDependencies';
 import type { ChoiceCheckpoint } from './activationChoicePlan';
-import { chooseCardSets } from './activationOperationFacts';
 import { checkProcessCount, type CardProcess, type ProcessContext, type ResolvedProcess }
   from './activationProcessFacts';
 import { hasPersistentProhibition } from './activationProcessRestrictions';
-import { trialFailure } from './activationProcessWitness';
+import { chooseCardSets, trialFailure } from './activationProcessWitness';
 import { combine, type Verdict } from './evaluateConditions';
 import { activationContractMessages as messages } from './historyMessages';
 import { takeSearchStep } from './responseSearch';

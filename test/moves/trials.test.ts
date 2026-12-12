@@ -13,7 +13,7 @@ import { activate, describe, findCard, maiden, openTrial, nervedo, ordinary, pro
 import { inspectAction } from './chainScene';
 import { select } from './draftScene';
 import { instance } from './routeChoices';
-import { checkMediusResponses, checkVidriumResponses } from './trialControls';
+import { checkMediusResponses, checkRevivedFusion, checkVidriumResponses } from './trialControls';
 import { commitDraft, playBook } from './windowForkScene';
 
 it('T126 gives each step a window and each contract row an owner, source, evidence and reachable prerequisites', () => {
@@ -119,8 +119,9 @@ function checkExtension(original: BookEditor, advanced: BookEditor, reply: BookE
     .toEqual(reply.session.state);
 }
 
-it('T1 reproduces the baseline and continues the three Medius forks (S24–25, S27, S30, Q03–04)', () => {
+it('T1 reproduces the baseline and continues the three Medius forks (S24–25, S27, S30, S47–48, Q03–04)', () => {
   const trial = runMedius();
+  checkRevivedFusion(trial.revived);
   checkMediusResponses(trial);
   checkPath(trial.baseline, 'T1-S23');
   checkPath(trial.ash, 'T1-S41');
@@ -246,7 +247,7 @@ it('T3 distinguishes both release zones, both trigger orders and responses (S19,
     expect(line.ref.id).toBe(BASELINE_BRANCH_ID);
     const procedure = line.session.nodes.find(row => row.executable.lifecycle.kind === 'procedure')!.executable;
     const choices = valueOf(listBookChoices(line, procedure.id));
-    expect(choices.map(row => row.choiceKey)).toEqual(['tribute', 'tribute-destination']);
+    expect(choices.map(row => row.choiceKey)).toEqual(['tribute']);
     if (procedure.lifecycle.kind !== 'procedure') throw Error('Missing procedure');
     expect(procedure.lifecycle.triggerOrder?.map(row => row.effect.konamiId))
       .toEqual(line === trial.field ? [maiden, nervedo] : [nervedo, maiden]);

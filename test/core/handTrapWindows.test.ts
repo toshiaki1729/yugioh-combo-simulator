@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
-import { queryResponseEligibility, readArchive, rejudgeBranch, replayBranch, type GameState } from '../../src/core';
+import { decodeCatalog, queryResponseEligibility, readArchive, rejudgeBranch, replayBranch, type GameState } from '../../src/core';
+import catalogs from '../fixtures/routes/evaluatorSix/catalogs.json';
 import { catalog } from '../fixtures/routes/zoodiacScenario';
 import { rebindDefinitions } from '../../src/core/archive/rebindDefinitions';
 import { valueOf } from './helpers/branchRoute';
@@ -98,12 +99,13 @@ it('keeps missing link semantics and hidden target types undecidable at the Medi
 it('replays each pinned hand trap and rejudges its activation against the new revision', () => {
   for (const frozen of [medius, zoodiac]) {
     const archive = valueOf(readArchive(frozen.archive));
+    const recorded = valueOf(decodeCatalog(frozen === medius ? catalogs.medius : catalogs.zoodiac));
     for (const branch of archive.branches.map(valueOf).filter(row => row.fork)) {
-      const replay = valueOf(replayBranch(archive, branch, catalog));
+      const replay = valueOf(replayBranch(archive, branch, recorded));
       const activation = replay.path.find(node => node.lifecycle.kind === 'activate' && node.actor === 'opponent')!;
       expect(activation.versions.definitions[0].revision).toBe('3');
       const result = valueOf(rejudgeBranch(archive, branch, catalog));
-      expect(result.blockedAt).toBeUndefined();
+      expect(result.blockedAt?.nodeId).toBe(branch.id === 'branch:medius-ogre' ? 'node:non-finito' : undefined);
       expect(rebindDefinitions(activation, catalog, replay.path).executable.versions.definitions[0].revision).toBe('5');
       const changes = result.changed.filter(row => row.nodeId === activation.id);
       if (branch.id === 'branch:ogre') {

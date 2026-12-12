@@ -1,5 +1,5 @@
 import { getPreviewEffectLink } from './previewEffectLink';
-import type { Catalog } from '../catalog/definitions';
+import type { Catalog, ClauseAction, EffectReference } from '../catalog/definitions';
 import { operationBoundaryObserver, recordedUseObserver, type ObservedReferenceState }
   from '../state/recordedReferenceUses';
 import type { InstanceId, NodeId, Player } from '../identifiers';
@@ -25,6 +25,7 @@ import { applyWithFieldEntries, checkFieldEntries, installFieldEntryRestrictions
 import { findEffectDefinition } from './effectPlacement';
 import { applyPayment } from './applyPayment';
 import { applySummon } from './applySummon';
+import type { SummonAuthority } from './summonPolicy';
 import { failOperation, type OperationFailure } from './operationMessages';
 import type { RecordedOperation } from './operations';
 import { checkMaterialHost, hasMaterialHost, relocateCard } from './relocateCard';
@@ -35,8 +36,18 @@ type OperationFrame = Omit<OperationContext, 'catalog'> & {
 
 type Operation<K extends RecordedOperation['kind']> = Extract<RecordedOperation, { kind: K }>;
 
+/** 下書き・発動時の確認・確定で、同じ節から操作の許可を取り出す。 */
+export function getOperationAuthority(effect?: EffectReference, action?: ClauseAction) {
+  return {
+    summonEffect: effect,
+    summonAction: action?.kind === 'summon' ? action : undefined,
+    grantsSetTurnActivation: action?.kind === 'move' && action.reason === 'place'
+      && action.cause === 'effect' && action.grantsSetTurnActivation,
+  };
+}
+
 /** 節の位置を渡すと、その節の操作番号まで診断に残す。 */
-export interface OperationContext {
+export interface OperationContext extends SummonAuthority {
   catalog: Catalog;
   nodeId: NodeId;
   path?: Diagnostic['path'];
@@ -116,7 +127,7 @@ function reduceOperation(state: GameState, operation: RecordedOperation, catalog
       ?? observeOrdinarySet(state, operation, catalog, actor ?? state.turnPlayer, evaluator,
         context?.phase);
     case 'summon': return applySummon(state, operation, catalog, evaluator, link, actor,
-      context?.vacating, context?.phase);
+      context?.vacating, context?.phase, context);
     case 'attach':
       return applyAttach(state, operation, catalog, actor ?? state.turnPlayer, evaluator);
     case 'detach':

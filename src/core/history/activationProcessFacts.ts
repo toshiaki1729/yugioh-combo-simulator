@@ -7,6 +7,7 @@ import type { ProcessMaterials } from './activationOperationFacts';
 import { checkRestrictionsForCopy, getActiveRestrictions } from '../operations/restrictions';
 import { getDeckTopMove } from '../operations/takeDeckTop';
 import { checkRelocationDestination } from '../operations/relocationDestination';
+import { checkReservedInstance } from '../operations/moveRules';
 import { readKnownOrder } from '../state/retainDeckOrder';
 import { failUnknownFact, unnamedCardsDiagnostic }
   from '../operations/operationMessages';
@@ -96,6 +97,11 @@ function checkProcessSelection(context: ProcessContext, selector: Selector, card
 
 function qualifyCard(context: ProcessContext, process: CardProcess, card: Card,
   original: InstanceId) {
+  if (process.action.kind === 'move' && process.action.cause === 'summonMaterial') {
+    const reserved = checkReservedInstance(context.state, original, [], 'reserved-summon-material',
+      { actor: context.link.actor, card });
+    if (reserved) return reserved;
+  }
   const { selector, additionalRelation } = process.selection!;
   const relation = additionalRelation && checkProcessSelection(context,
     { zones: selector.zones, side: selector.side, relation: additionalRelation }, card);

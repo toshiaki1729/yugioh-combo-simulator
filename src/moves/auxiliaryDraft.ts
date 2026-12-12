@@ -31,6 +31,7 @@ export function* includeSummonCheck(frame: EffectFrame, card: GameState['cards']
     if (effect.domain !== 'procedure' || effect.timing.opportunity !== 'continuous'
       || included.has(effect)) continue;
     const entries = effect.clauses.filter(entry => entry.phase === frame.phase);
+    if (!entries.length) continue;
     const options: DraftCandidate[] = [];
     let diagnostic: DraftDiagnostic | undefined;
     for (const choice of entries.flatMap(entry => entry.choices)) {

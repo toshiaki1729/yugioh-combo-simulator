@@ -16,6 +16,8 @@ import { relocateCard } from './relocateCard';
 import { isEvaluatorAtLeast } from '../history/history';
 import type { ClauseOutcome } from '../history/history';
 import { checkMainDeckBinding } from './checkMainDeckLocation';
+import { checkMaterialRequirements } from './fusionMaterials';
+import { prepareSummonUsage, type SummonAuthority } from './summonPolicy';
 
 type Summon = Extract<RecordedOperation, { kind: 'summon' }>;
 const minimumSynchroMaterials = 2;
@@ -131,19 +133,9 @@ export function permitsMaterial(operation: Summon, material: Summon['materials']
   return to.zone !== 'material';
 }
 
-/** 素材を先に処理し、空いた枠に召喚できたときだけ通常召喚の回数を使う。 */
-export function applySummon(state: GameState, operation: Summon, catalog: Catalog,
-  evaluator: string, link?: ChainLink, actor: Player = link?.actor ?? operation.to.controller,
-  vacating?: InstanceId, phase?: ClauseOutcome['phase']) {
-  const selection = selectLocatedInstance(state, operation.card, ['self', 'opponent'], evaluator);
-  if (selection) return selection;
-  const restriction = checkRestrictions(state, catalog, actor, operation.card, 'summon', evaluator,
-    operation.method, operation.treatedAs);
-  if (restriction) return restriction;
-  const checksEffectForm = phase === 'resolution' && isEvaluatorAtLeast(evaluator, '7');
-  const invalid = checkSummon(state, operation, catalog, link, undefined, checksEffectForm);
-  if (invalid) return invalid;
-  const { card, method, to, materials } = operation;
+function applySummonMaterials(state: GameState, operation: Summon, catalog: Catalog,
+  actor: Player, evaluator: string, isManualFusion: boolean) {
+  const { card, to, materials } = operation;
   const host = { instanceId: card.instanceId, occurrenceId: to.occurrenceId };
   const used = new Set<InstanceId>([card.instanceId]);
   for (const [index, material] of materials.entries()) {
@@ -164,6 +156,11 @@ export function applySummon(state: GameState, operation: Summon, catalog: Catalo
       return failOperation('summon-material-invalid', material.card.instanceId, path);
     }
     used.add(material.card.instanceId);
+    // 手動の融合で墓地に残す素材は、所在だけを確かめて移動させない。
+    if (isManualFusion && material.card.location.zone === 'graveyard'
+      && matchesLocation(material.card.location, material.to)
+      && state.cards.some(row => row.instanceId === material.card.instanceId
+        && matchesLocation(row.location, material.to))) continue;
     const failure = relocateCard(state, material.card, material.to, 'material', catalog,
       { incomingHost: host, actor, evaluator });
     if (failure) {
@@ -171,8 +168,36 @@ export function applySummon(state: GameState, operation: Summon, catalog: Catalo
       return { ...failure, diagnostic: { ...diagnostic, path: [...path, ...diagnostic.path] } };
     }
   }
-  const failure = relocateCard(state, card, to, 'summon', catalog, { actor, evaluator, vacating });
+}
+
+/** 素材を先に処理し、空いた枠に召喚できたときだけ回数を使う。 */
+export function applySummon(state: GameState, operation: Summon, catalog: Catalog,
+  evaluator: string, link?: ChainLink, actor: Player = link?.actor ?? operation.to.controller,
+  vacating?: InstanceId, phase?: ClauseOutcome['phase'], authority?: SummonAuthority) {
+  const { card, method, to } = operation;
+  const selection = selectLocatedInstance(state, card, ['self', 'opponent'], evaluator);
+  if (selection) return selection;
+  const restriction = checkRestrictions(state, catalog, actor, card, 'summon', evaluator,
+    method, operation.treatedAs);
+  if (restriction) return restriction;
+  const checksEffectForm = phase === 'resolution' && isEvaluatorAtLeast(evaluator, '7');
+  const invalid = checkSummon(state, operation, catalog, link, undefined, checksEffectForm);
+  if (invalid) return invalid;
+  const requirements = authority?.summonAction?.materials;
+  if (requirements) {
+    const issue = checkMaterialRequirements(state, catalog, actor, requirements, operation,
+      link?.source, evaluator);
+    if (issue) return issue;
+  }
+  const isManualFusion = phase === 'resolution' && link?.effect.kind === 'playerDescribed'
+    && method === 'fusion';
+  const usage = prepareSummonUsage(state, operation, catalog, actor, evaluator, isManualFusion,
+    phase, authority);
+  if (usage && !usage.ok) return usage;
+  const failure = applySummonMaterials(state, operation, catalog, actor, evaluator, isManualFusion)
+    ?? relocateCard(state, card, to, 'summon', catalog, { actor, evaluator, vacating });
   if (failure) return failure;
+  if (usage) state.usages = usage.usages;
   if (method === 'normal') {
     const player = state.players[to.controller];
     state.players[to.controller] = {

@@ -1,13 +1,67 @@
 import { expect } from 'vitest';
-import { applyNode } from '../../src/core';
+import { applyNode, type GameState } from '../../src/core';
 import { commitMoveDraft, type BookEditor } from '../../src/moves';
 import { valueOf } from '../core/helpers/branchRoute';
-import { medius } from '../fixtures/routes/artmageScenario';
+import { beast, diactorus, medius } from '../fixtures/routes/artmageScenario';
 import type { runMedius } from '../fixtures/trials/medius';
-import { ash, impermanence, maiden, nervedo, ogre } from '../fixtures/trials/trialBook';
+import { ash, findCard, impermanence, maiden, nervedo, ogre, resolution } from '../fixtures/trials/trialBook';
 import { prepareSpentAsh, type runVidrium } from '../fixtures/trials/vidrium';
-import { instance } from './routeChoices';
+import { instance, play } from './routeChoices';
 import { checkTrialResponse } from './trialResponses';
+
+// T1-S47・S48。T131 の離脱時の除外だけを S46 直後の登場に設定する。
+export function checkRevivedFusion(editor: BookEditor) {
+  const { session } = editor;
+  const { catalog } = session;
+  const { instanceId, location } = findCard(editor, medius);
+  if (location.zone !== 'monster') throw Error('Expected revived Medius');
+  const prepared: GameState = { ...session.state, banishOnDeparture: [
+    { instanceId, occurrenceId: location.occurrenceId },
+  ] };
+  const source = instance(session, beast);
+  const target = instance(session, diactorus);
+  const active = play({ ...session, state: prepared }, { kind: 'activation', source }, { effect: 'fusion-summon' });
+  const resolved = play(active, resolution, { options: { recipe: 'artmage-pair' }, slot: 0,
+    cards: { 'cards/artmage-pair': [source, instanceId], 'operand/artmage-pair': target } });
+  let state = prepared;
+  for (const { historical, executable } of resolved.nodes.slice(session.nodes.length)) {
+    const direct = applyNode(state, executable, catalog, 'commit');
+    const kind = executable.lifecycle.kind;
+    if (kind === 'activate' || kind === 'resolve') {
+      const id = kind === 'activate' ? 'T1-S47' : 'T1-S48';
+      expect(executable.processing.mode, id).toBe('automatic');
+      const judgment = { status: '合法', finding: { code: 'binding-complete' } };
+      expect(historical.judgment, id).toMatchObject(judgment);
+      expect(direct, id).toMatchObject({ ok: true, judgment });
+    }
+    if (kind === 'resolve') {
+      const wrong = structuredClone(executable);
+      const operations = wrong.clauses.flatMap(clause => clause.operations);
+      expect(operations).toMatchObject([{ kind: 'summon', method: 'fusion',
+        card: { instanceId: target }, to: { zone: 'monster', slot: 0, face: 'up', position: 'attack' },
+        materials: [
+          { card: { instanceId: source }, to: { zone: 'graveyard' } },
+          { card: { instanceId }, to: { zone: 'banished', face: 'up' } },
+        ] }]);
+      const fusion = operations[0];
+      if (fusion.kind !== 'summon') throw Error('Expected Fusion Summon');
+      fusion.materials[1].to = { zone: 'graveyard', player: 'self' };
+      const before = structuredClone(state);
+      expect(applyNode(state, wrong, catalog, 'commit')).toMatchObject({
+        ok: false, diagnostic: { code: 'summon-material-invalid' },
+      });
+      expect(state).toEqual(before);
+    }
+    const replayed = valueOf(applyNode(state, executable, catalog, 'replay'));
+    state = valueOf(direct);
+    expect(replayed).toEqual(state);
+  }
+  expect(state).toEqual(resolved.state);
+  const placed = (id: string) => state.cards.find(card => card.instanceId === id)!.location;
+  expect(placed(target)).toMatchObject({ zone: 'monster', slot: 0, face: 'up', position: 'attack' });
+  expect(placed(source)).toEqual({ zone: 'graveyard', player: 'self' });
+  expect(placed(instanceId)).toEqual({ zone: 'banished', player: 'self', face: 'up' });
+}
 
 function checkSecondLink(editor: BookEditor, konamiId: number, first: number) {
   const { session } = editor;

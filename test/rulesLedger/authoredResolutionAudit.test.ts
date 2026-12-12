@@ -495,15 +495,9 @@ it('[C86.22138.discard-and-release.r1.clause:discard] charges a hand Spell for M
     { kind: 'specialProcedure' }, question => {
       if (question.kind === 'source') return select(source.instanceId);
       if (question.kind === 'operand' && question.clauseKey === 'discard') return select(payment);
-      if (question.kind === 'cards' && question.clauseKey === 'verify-tribute') return select(tribute.instanceId);
-      if (question.kind === 'option') return select('graveyard');
+      if (question.kind === 'cards' && question.choiceKey === 'tribute') return select(tribute.instanceId);
       if (question.kind === 'slot') return select(question.candidates[0].id);
       if (question.kind === 'position') return select('attack');
-      if (question.kind === 'manualClause') return select('finish');
-      if (question.kind === 'manualNotes') return { kind: 'notes', notes: {
-        playerChoice: '手札を１枚捨ててディアクトロスをリリースします。',
-        evidenceNote: 'カードの本文を確認しました。',
-      } };
     }).draft;
   const composed = commitMoveDraft(prepared, draft(prepared, spell.instanceId));
   if (composed.kind !== 'complete') throw Error(JSON.stringify(composed));
@@ -519,14 +513,15 @@ it('[C86.22138.discard-and-release.r1.clause:discard] charges a hand Spell for M
   expect(applyNode(prepared.state, trapResult.session.nodes.at(-1)!.executable, catalog))
     .toMatchObject({ ok: true, value: { cards: expect.arrayContaining([expect.objectContaining(discardedTrap)]) } });
   const grave = { zone: 'graveyard', player: 'self' } as const;
-  for (const [route, payment, location, code] of [
-    [prepared, monster.instanceId, monster.location, 'selector-mismatch'],
-    [prepareCard(prepared, spell.instanceId, grave), spell.instanceId, grave, 'draft-answer-invalid'],
+  for (const [route, payment, location] of [
+    [prepared, monster.instanceId, monster.location],
+    [prepareCard(prepared, spell.instanceId, grave), spell.instanceId, grave],
   ] as const) {
     const direct = { ...node, clauses: node.clauses.map(clause => clause.clauseKey === 'discard'
       ? { ...clause, operations: clause.operations.map(operation => operation.kind === 'move'
         ? { ...operation, card: { instanceId: payment, location } } : operation) } : clause) };
-    expect(commitMoveDraft(route, draft(route, payment))).toMatchObject({ kind: 'refusal', diagnostic: { code } });
+    expect(commitMoveDraft(route, draft(route, payment))).toMatchObject({ kind: 'refusal',
+      diagnostic: { code: 'selector-mismatch' } });
     expect(applyNode(route.state, direct, catalog)).toMatchObject({ ok: false,
       diagnostic: { code: 'selector-mismatch', clauseKey: 'discard' } });
   }

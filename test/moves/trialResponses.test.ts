@@ -40,11 +40,12 @@ beforeAll(() => {
 
 // W02 は Q01、W49 は直前の効果が手動の対照。解決中・誘発の順序指定中の空白も照合する。
 const controls = ['T1-W02', 'T1-W25', 'T1-W28', 'T1-W31', 'T1-W33', 'T1-W34', 'T1-W36', 'T1-W38', 'T1-W49'];
-const windows = rows.filter(row => (row.owner === 'T127' && row.id.includes('-W')) || controls.includes(row.id));
+const windows = rows.filter(row => (['T127', 'T129'].includes(row.owner) && row.id.includes('-W'))
+  || controls.includes(row.id));
 const checks = windows.flatMap(row => row.expected === 'X' ? [{ ...row, position: -1, cid: 'closed' }]
   : cards.map((cid, position) => ({ ...row, position, cid: String(cid) })));
 
-it.each(checks)('T127 $id $cid agrees across marks, groups, drafts and direct commits ($expected)', row => {
+it.each(checks)('$owner $id $cid agrees across marks, groups, drafts and direct commits ($expected)', row => {
   const { editor, index, warnings } = paths.get(row.id)!;
   const { actions, state } = editor.session;
   const nodeId = actions[index].nodeIds.at(-1)!;

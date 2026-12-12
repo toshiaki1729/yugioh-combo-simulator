@@ -39,8 +39,7 @@ it.each(['ash', 'impermanence', 'ogre'])('reproduces the Medius %s response, res
     const recruit = instance(editor.session, 22520);
     editor = playBook(editor, resolution, { slot: 0, options: { destination: 'summon' }, cards: { select: recruit } });
     editor = playBook(editor, { kind: 'specialProcedure' }, { source: instance(editor.session, 22138),
-      slot: 0, cards: { discard: editor.session.opening.hand[1].card.instanceId, 'verify-tribute': recruit },
-      options: { 'tribute-destination': 'extra' } });
+      slot: 0, cards: { discard: editor.session.opening.hand[1].card.instanceId, 'special-summon': recruit } });
   } else editor = playBook(editor, resolution);
   const landed = checkLanding(editor);
   expect(JSON.stringify(baseline.book)).toBe(original);

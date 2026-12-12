@@ -72,6 +72,7 @@ export function checkReservedCost(state: GameState, operation: RecordedOperation
   }
   if (operation.kind === 'summon' || operation.kind === 'attach'
     || (operation.kind === 'move' && (operation.reason === 'place'
+      || (operation.cause === 'rule' && operation.reason === 'discard')
       || operation.reason === 'material' || operation.cause === 'summonMaterial'))) {
     const effectLink = operation.kind === 'move' && operation.cause === 'effect' ? link : undefined;
     return checkReservedHandChoice(state, operation.card, evaluator, ['card'], effectLink, actor);

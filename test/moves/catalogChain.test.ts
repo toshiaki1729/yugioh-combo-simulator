@@ -28,7 +28,7 @@ it('records the single Zoodiac Normal Summon trigger and activates it directly f
     link: { source: field.state.pendingTriggers[0].source, effect: effects.send } });
 });
 
-it('recruits the Artmage beast and offers the summoned Fusion monster’s material check before placement', () => {
+it('recruits the Artmage beast and validates the Fusion materials automatically', () => {
   const archive = buildMediusBaselineRoute();
   const start = valueOf(startRouteSession(archive.decks[0], archive.openings[0], artmage, () => undefined));
   const source = start.opening.hand[0].card.instanceId;
@@ -57,28 +57,19 @@ it('recruits the Artmage beast and offers the summoned Fusion monster’s materi
   const fusion = confirm(closed, next.draft);
   const targetCopy = findCards(fusion,diactorus,'extra')[0].instanceId;
   const attempt = inspectAction(fusion, { kind: 'resolution' }, q => {
-    if (q.kind === 'manualNotes') return explanation;
     if (q.kind === 'option') return select('artmage-pair');
-    if (q.kind === 'manualClause') {
-      expect(q.code).toBe('manual-required');
-      return { kind: 'manual', operations: [], status: 'applied' };
-    }
     if (q.kind === 'cards') return select(target.instanceId, findCards(fusion,medius,'monster')[0].instanceId);
     if (q.kind === 'operand') return select(targetCopy);
-    if (q.kind === 'auxiliaryEffect') {
-      expect(q.candidates).toMatchObject([{ effect: { konamiId: diactorus, effectKey: 'fusion-materials' },
-        description: [{ action: 'manual', sourceText: '「無垢なる者 メディウス」＋「アルトメギア」モンスター' }] }]);
-      return select(q.candidates[0].id);
-    }
     if (q.kind === 'slot') return select('monster/self/0');
     if (q.kind === 'position') return select('attack');
   });
-  const manual = attempt.questions.filter(q => q.kind === 'manualClause');
-  expect(manual.map(q => [q.effect?.konamiId,q.clauseKey])).toEqual([
-    [beast,'verify-materials'],[diactorus,'verify-fusion-materials']]);
-  expect(attempt.questions.filter(q => q.kind === 'manualNotes')).toHaveLength(1);
   expect(attempt.read.kind).toBe('complete');
-  expect(confirm(fusion, attempt.draft).state.chain).toBeNull();
+  const summoned = confirm(fusion, attempt.draft);
+  expect(summoned.state.chain).toBeNull();
+  expect(summoned.nodes.at(-2)).toMatchObject({
+    executable: { processing: { mode: 'automatic' } },
+    historical: { judgment: { status: '合法' } },
+  });
   expect(attempt.read.preview.operations).toMatchObject([{ kind: 'summon', method: 'fusion', card: { instanceId: targetCopy } }]);
   expect(fusion.state.window?.kind).toBe('link');
 });

@@ -4,7 +4,7 @@ import { findEffectDefinition } from '../operations/effectPlacement';
 import { failUnknownFact, type OperationFailure }
   from '../operations/operationMessages';
 import type { GameState } from '../state/gameState';
-import { checkBindingReferences, findResolvingLink, getBindingDefinitions }
+import { checkBindingReferences, collectBindingEvidence, findResolvingLink, getBindingDefinitions }
   from './bindingReferences';
 import { checkRecordedChoiceShape, checkQuantity } from './bindActions';
 import { materialRuleVersion } from './materialCleanup';
@@ -190,6 +190,11 @@ export function bindOutcome(node: ExecutableNode, index: number,
 /** 復号済みの限定された定義すべてについて、省略された必須の節を調べる。 */
 export function checkCompleteness(binding: Binding, node: ExecutableNode) {
   for (const [def, group] of binding.groups) {
+    if (binding.phase === 'procedure' && binding.main !== def && def.clauses.some(entry =>
+      entry.capability === 'supported' && entry.action.kind === 'summon'
+      && entry.action.materials?.releaseAsFusionMaterial)) {
+      return failNode('clause-unbound', node.id, ['clauses'], def.effectKey);
+    }
     const missing = def.clauses.find(entry => entry.isMandatory && entry.phase === binding.phase
       && !group.seen.has(entry.key));
     if (missing) return failNode('clause-missing', node.id, ['clauses'], missing.key, missing.key);
@@ -236,8 +241,5 @@ export function judgeBinding(node: ExecutableNode, binding: Binding, catalog: Ca
         evidenceIds: [entry.evidenceId] };
     }
   }
-  const evidence = definitions.flatMap(definition => [...definition.evidenceIds,
-    ...definition.clauses.filter(entry => binding.groups.get(definition)?.seen.has(entry.key))
-      .map(entry => entry.evidenceId)]);
-  return describeBinding(node.id, [...new Set(evidence)]);
+  return describeBinding(node.id, collectBindingEvidence(binding, node, catalog));
 }

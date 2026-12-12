@@ -164,14 +164,12 @@ describe('artmage.json', () => {
     expectPoolRefusal(check(21465));
   });
 
-  it('[C86.21423.fusion-summon.r2.activation] keeps unverified Fusion material applicability visible', () => {
+  it('[C86.21423.fusion-summon.r2.activation] refuses the Beast without a Fusion Monster in the Extra Deck', () => {
     const ability = effect(21423, 'fusion-summon');
     const scene = authoredScene([21423, 21419, 90001, 90002, 90003], [12950]);
     const source = scene.state.cards[0].instanceId;
     const result = attempt(prepareCard(scene, source, fieldMonster(0)), source, ability);
-    expect(result.direct).toMatchObject({ ok: true, judgment: { status: '自動判定未対応',
-      finding: { code: 'activation-applicability-unsupported' } } });
-    expect(result.composed).toMatchObject({ kind: 'complete' });
+    expectPoolRefusal(result);
   });
 
   it('[C86.21443.change-position.r1.activation] [C86.21443.change-position.r1] [C86.21443.change-position.r1.clause:target] distinguishes a valid monster from a Link target', () => {
@@ -1192,12 +1190,14 @@ function resolveSummonClause(entry: EffectClause, cid: number, origin: typeof su
   if (entry.capability !== 'supported' || entry.action.kind !== 'summon') {
     throw Error('Expected a summon clause');
   }
-  // 選んだ分岐の召喚節だけを実行して、各効果の表示形式を照合する。
+  // 発動元を素材に含める融合召喚では、その登場と融合先の素材指定も必要になる。
+  const needsSource = entry.action.materials?.requiresSource;
   const isolated = { ...entry, whenOption: undefined, requiresApplied: undefined, subjectChoice: undefined };
   const isSource = entry.action.selector.relation === 'effectSource';
   const deck = origin === 'deck';
-  const scene = authoredScene([isSource ? cid : 90001, deck || isSource ? 90001 : cid,
-    90001, 90006, 90007], deck ? [cid] : []);
+  const scene = needsSource ? authoredScene([21423, cid, 21419, 21421, 21422], [])
+    : authoredScene([isSource ? cid : 90001, deck || isSource ? 90001 : cid,
+      90001, 90006, 90007], deck ? [cid] : []);
   const source = scene.state.cards[0];
   const subject = isSource ? source : deck
     ? scene.state.cards.find(card => card.location.zone === 'deck')! : scene.state.cards[1];
@@ -1210,14 +1210,22 @@ function resolveSummonClause(entry: EffectClause, cid: number, origin: typeof su
   const ability = definition([isolated], { konamiId: isSource ? cid : 90001 });
   const located = board.state.cards.find(card => card.instanceId === subject.instanceId)!;
   const prepared = prepare?.(board, located) ?? board;
-  const activation = attempt(withEffects(prepared, ability), source.instanceId, ability);
+  const activation = needsSource
+    ? attempt(prepareCard(prepared, source.instanceId, fieldMonster(0)), source.instanceId,
+      effect(21423, 'fusion-summon'))
+    : attempt(withEffects(prepared, ability), source.instanceId, ability);
   if (activation.composed.kind !== 'complete') throw Error(JSON.stringify(activation.composed));
   const route = activation.composed.session;
   const resolve = (position: 'attack' | 'defense' | 'down') => {
     const inspected = inspectAction(route, { kind: 'resolution' }, question => {
+      if (needsSource && question.kind === 'option') return select(entry.whenOption!.optionKey);
       if (question.kind === 'operand') return select(subject.instanceId);
       if (question.kind === 'slot') return select(question.candidates[0].id);
       if (question.kind === 'cards') {
+        if (needsSource) {
+          const materials = question.minimum === 2 ? [0, 2] : [0, 3, 4];
+          return select(...materials.map(index => scene.state.cards[index].instanceId));
+        }
         return select(...question.candidates.filter(candidate => !candidate.diagnostic)
           .slice(0, question.minimum).map(candidate => candidate.id));
       }

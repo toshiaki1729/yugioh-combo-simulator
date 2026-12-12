@@ -78,7 +78,12 @@ it('rejudges all T75 branches against the current authored catalog while retaini
       evidence: [...new Map([...old.evidence, ...current.evidence].map(row => [row.id, row])).values()] };
     const archive = valueOf(readArchive(frozen.archive));
     for (const ref of archive.index.branches) {
-      const replay = valueOf(replayBranch(archive, ref, catalog));
+      const hasOldProcedure = ref.id === 'branch:medius-ogre';
+      if (hasOldProcedure) {
+        expect(replayBranch(archive, ref, catalog)).toMatchObject({ ok: false,
+          diagnostic: { nodeId: 'node:non-finito', code: 'summon-policy-violated' } });
+      }
+      const replay = valueOf(replayBranch(archive, ref, hasOldProcedure ? old : catalog));
       const original = frozen.branches.find(row => row.id === ref.id && row.revision === ref.revision)!;
       expect(replay.state).toEqual(original.state);
       expect(replay.judgments).toEqual(original.judgments);
@@ -93,17 +98,14 @@ it('rejudges all T75 branches against the current authored catalog while retaini
   expect(results).toMatchInlineSnapshot(`
     [
       {
-        "awaiting": 0,
-        "blockedAt": undefined,
+        "awaiting": 45,
+        "blockedAt": "node:resolve-link:fusion",
         "branch": "branch:medius-baseline",
         "changed": [
-          "node:fusion binding-complete → activation-applicability-unsupported",
-          "node:resolve-link:beast-search binding-unsupported → binding-complete",
+          "node:resolve-link:fusion binding-unsupported → clause-unbound",
         ],
         "fixture": "medius",
-        "wordingOnly": [
-          "node:beast-search activation-not-evaluated → activation-not-evaluated",
-        ],
+        "wordingOnly": [],
       },
       {
         "awaiting": 0,
@@ -123,9 +125,11 @@ it('rejudges all T75 branches against the current authored catalog while retaini
       },
       {
         "awaiting": 0,
-        "blockedAt": undefined,
+        "blockedAt": "node:non-finito",
         "branch": "branch:medius-ogre",
-        "changed": [],
+        "changed": [
+          "node:non-finito procedure-not-evaluated → clause-unbound",
+        ],
         "fixture": "medius",
         "wordingOnly": [],
       },
@@ -150,17 +154,14 @@ it('rejudges all T75 branches against the current authored catalog while retaini
         "wordingOnly": [],
       },
       {
-        "awaiting": 0,
-        "blockedAt": undefined,
+        "awaiting": 45,
+        "blockedAt": "node:resolve-link:fusion",
         "branch": "branch:baseline",
         "changed": [
-          "node:fusion binding-complete → activation-applicability-unsupported",
-          "node:resolve-link:beast-search binding-unsupported → binding-complete",
+          "node:resolve-link:fusion binding-unsupported → clause-unbound",
         ],
         "fixture": "ashWindowFork",
-        "wordingOnly": [
-          "node:beast-search activation-not-evaluated → activation-not-evaluated",
-        ],
+        "wordingOnly": [],
       },
       {
         "awaiting": 0,

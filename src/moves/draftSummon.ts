@@ -45,7 +45,7 @@ export function* buildSummon(frame: EffectFrame, entry: Entry, card: Card,
       target = { zone: 'material', host: { instanceId: card.instanceId,
         occurrenceId: to.occurrenceId } };
     } else if (requirement!.to === 'graveyard' && material.owner) {
-      target = getReleasedMaterialDestination(material, frame.session.catalog);
+      target = getReleasedMaterialDestination(material, frame.session.catalog, frame.state);
     } else {
       target = yield* pickDestination(frame, material, requirement!.to, material.owner,
         requirement!.face, false, { reason: 'material', cause: 'summonMaterial' });

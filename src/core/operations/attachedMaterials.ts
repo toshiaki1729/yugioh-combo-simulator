@@ -2,12 +2,20 @@ import type { Catalog } from '../catalog/definitions';
 import type { InstanceId } from '../identifiers';
 import { readCardProperties } from '../state/cardProperties';
 import type { GameState } from '../state/gameState';
+import { CURRENT_EVALUATOR_VERSION } from '../history/history';
+import { matchesOccurrence } from '../state/locations';
 
 type Card = GameState['cards'][number];
 
 /** 場から墓地に送る素材は、ペンデュラムなら表側のエクストラデッキに置く。 */
-export function getReleasedMaterialDestination(card: Card, catalog: Catalog) {
+export function getReleasedMaterialDestination(card: Card, catalog: Catalog, state?: GameState) {
   const player = card.owner!;
+  const { instanceId, location } = card;
+  if ('occurrenceId' in location && state?.banishOnDeparture?.some(occurrence =>
+    matchesOccurrence(occurrence, { instanceId, occurrenceId: location.occurrenceId },
+      CURRENT_EVALUATOR_VERSION))) {
+    return { zone: 'banished', face: 'up', player } as const;
+  }
   if ('occurrenceId' in card.location && readCardProperties(card.identity, catalog)
     .hasType('pendulum')) return { zone: 'extra', face: 'up', player } as const;
   return { zone: 'graveyard', player } as const;

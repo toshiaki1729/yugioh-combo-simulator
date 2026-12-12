@@ -9,7 +9,8 @@ import type { Selector } from './definitions';
 export const decodeSelector: Decoder<Selector> = object({
   zones: array(zone), side: literals('actor', 'other', 'either'),
   attributes: optional(decodeCardAttributes), konamiIds: optional(array(readPositive)),
-  maxLevel: optional(readPositive), face: optional(face), forEffectNegation: optional(readBoolean),
+  minLevel: optional(readPositive), maxLevel: optional(readPositive),
+  face: optional(face), forEffectNegation: optional(readBoolean),
   excludedKonamiIds: optional(array(readPositive)),
   forPositionChange: optional(readBoolean), faceUpWhenPublic: optional(readBoolean),
   canNormalSummon: optional(readBoolean),

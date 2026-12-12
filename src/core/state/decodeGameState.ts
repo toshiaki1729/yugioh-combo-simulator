@@ -90,6 +90,7 @@ const readState: Decoder<GameState> = object({
     recordsDeckActions: optional(readBoolean),
     usageTransitions: array(decodeUsageTransition) }), entry => entry.nodeId)),
   departedNegatedOccurrences: optional(uniqueArray(occurrenceId, id => id)),
+  banishOnDeparture: optional(array(decodeFieldOccurrence)),
   ...histories, negatedEffects: decodeNegatedEffects,
   assumptions: strings, manualNodeIds: array(nodeId), unverifiedResolution: optional(nodeId),
 });

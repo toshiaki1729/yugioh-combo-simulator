@@ -8,8 +8,7 @@ import { describeDraftOptions, getPlacementOption } from './draftOptions';
 import { confirmDirectSelection, pickDeckCards } from './draftSearch';
 import { draftProblem, pick, pickCardName, recordCardChoice, stopDraft } from './draftQuestions';
 import type { Walk } from './draftTypes';
-import { listSelectorCandidates, pinEffect, type EffectFrame }
-  from './effectCandidates';
+import { listSelectorCandidates, pinEffect, type EffectFrame } from './effectCandidates';
 import { moveMessages } from './moveMessages';
 import { walkManualList } from './manualDraft';
 import { appendFieldEntries } from './fieldEntryDraft';
@@ -148,8 +147,9 @@ function* collectClauseChoices(frame: EffectFrame, entry: EffectClause, choices:
   revealCards: readonly InstanceId[] | undefined, status: Outcome) {
   const earlier = frame.choices;
   const subjectKey = getSubjectChoiceKey(entry);
-  const materialKey = entry.capability === 'supported' && entry.action.kind === 'summon'
-    ? entry.action.materials?.choiceKey : undefined;
+  const materials = entry.capability === 'supported' && entry.action.kind === 'summon'
+    ? entry.action.materials : undefined;
+  const materialKey = materials?.requiresSource ? undefined : materials?.choiceKey;
   for (const choice of entry.choices) {
     if (choices.some(row => row.choiceKey === choice.key)) continue;
     if (status === 'fail' && choice.key !== entry.subjectChoice && choice.key !== materialKey) {
