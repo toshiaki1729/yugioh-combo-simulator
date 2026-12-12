@@ -1,6 +1,6 @@
 import { expect } from 'vitest';
 import { queryResponseEligibility } from '../../src/core';
-import { answerMoveDraft, commitBookDraft, listWarnedResponsePoints, readMoveDraft,
+import { answerMoveDraft, commitBookDraft, listBookResponsePoints, listWarnedResponsePoints, readMoveDraft,
   startWindowForkDraft, type BookEditor, type MoveDraft, type WarnedResponsePoint } from '../../src/moves';
 import { valueOf } from '../core/helpers/branchRoute';
 import { respond } from '../core/helpers/handTrapScene';
@@ -12,7 +12,32 @@ import { commitDraft, question } from './windowForkScene';
 const verdicts = { Y: 'can', N: 'cannot', '?': 'undecidable' } as const;
 type Expected = keyof typeof verdicts;
 
-function checkManual(editor: BookEditor, draft: MoveDraft, konamiId: number) {
+export function checkClosedWindow(editor: BookEditor, index: number, cards: number[],
+  warnings?: WarnedResponsePoint[][]) {
+  const { actions, state, catalog, getCard } = editor.session;
+  const nodeId = actions[index].nodeIds.at(-1)!;
+  const after = actions[index + 1]?.before ?? state;
+  const point = { branch: editor.ref, nodeId, windowId: after.window?.id ?? 'window:absent',
+    firstPlayer: 'self', description: '', branchTiming: '' } as const;
+  expect(valueOf(listBookResponsePoints(editor)).some(entry => entry.nodeId === nodeId)).toBe(false);
+  const lists = warnings ?? [valueOf(listWarnedResponsePoints(editor.book, editor.ref, cards, catalog, getCard))];
+  for (const list of lists) expect(list.some(entry => entry.nodeId === nodeId)).toBe(false);
+  for (const warned of [cards, []]) expect(startWindowForkDraft(editor, point, warned).ok).toBe(false);
+  const before = structuredClone(after);
+  const code = after.window ? 'trigger-order-invalid' : 'window-mismatch';
+  const window = after.window ?? { kind: 'afterProcedure', id: point.windowId } as const;
+  for (const cid of cards) {
+    const definition = catalog.cards.find(card => card.konamiId === cid)!.effects[0];
+    const target = cid === impermanence
+      ? after.cards.find(card => card.location.zone === 'monster') ?? after.cards[0] : undefined;
+    expect(queryResponseEligibility(after, window, definition, catalog, { player: 'opponent' }))
+      .toMatchObject({ kind: 'cannot', code });
+    expect(respond(after, definition, catalog, target)).toMatchObject({ ok: false, diagnostic: { code } });
+  }
+  expect(after).toEqual(before);
+}
+
+function checkManual(editor: BookEditor, draft: MoveDraft, konamiId: number, reasonCode?: string) {
   const action = inspectAction(editor.session, draft.request, input => {
     switch (input.kind) {
       case 'declareName': return { kind: 'name', konamiId };
@@ -24,6 +49,12 @@ function checkManual(editor: BookEditor, draft: MoveDraft, konamiId: number) {
       case 'manualNotes': return { kind: 'notes', notes: { playerChoice: String(konamiId), evidenceNote: String(konamiId) } };
     }
   });
+  if (reasonCode === 'monster-response-forbidden') {
+    const refusal = { kind: 'refusal', diagnostic: { code: reasonCode }, preview: { operations: [] } };
+    expect(action.read).toMatchObject(refusal);
+    expect(commitBookDraft(editor, action.draft)).toMatchObject(refusal);
+    return;
+  }
   const manual = commitDraft(editor, action.draft);
   expect(manual.session.nodes.at(-1)).toMatchObject({
     executable: { actor: 'opponent', processing: { mode: 'manual' },
@@ -103,7 +134,7 @@ export function checkTrialResponse(editor: BookEditor, nodeId: string, konamiId:
       status: expected === 'Y' ? '合法' : '情報不足', finding: { code: expected === 'Y' ? 'binding-complete' : code },
     } });
     checkDraft(fork.editor, fork.draft, konamiId, expected, code);
-    if (expected !== 'Y' && !isWarned) checkManual(fork.editor, fork.draft, konamiId);
+    if (expected !== 'Y' && !isWarned) checkManual(fork.editor, fork.draft, konamiId, reasonCode);
     expect(state).toEqual(before);
   }
 }

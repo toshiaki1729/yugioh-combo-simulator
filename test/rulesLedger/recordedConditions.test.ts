@@ -140,7 +140,7 @@ it('[C86.9807.search-on-normal-summon.r1] [C86.9807.search-on-normal-summon.r1.c
   const effect = definitions.cards.find(card => card.konamiId === cid)!.effects.find(row =>
     row.effectKey === 'search-on-normal-summon')!;
   for (const [remaining, expected] of [
-    [cid, '自動判定未対応'], [ram, '条件を満たさない'],
+    [cid, '合法'], [ram, '条件を満たさない'],
   ] as const) {
     const route = { ...scene([cid, 12753, 12749, 21421, 21469], [remaining]), catalog: definitions };
     const source = route.opening.hand[0].card.instanceId;

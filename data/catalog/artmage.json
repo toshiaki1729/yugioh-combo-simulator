@@ -167,6 +167,94 @@
           "effectKey": "return-and-revive",
           "printedLabel": "②",
           "domain": "monster",
+          "revision": "3",
+          "timing": {"phases": ["main1", "main2"], "opportunity": "open"},
+          "conditions": [
+            {
+              "kind": "present",
+              "selector": {"side": "actor", "zones": ["graveyard"], "relation": "effectSource"},
+              "minimum": 1
+            }
+          ],
+          "clauses": [
+            {
+              "key": "return-monster",
+              "simultaneousGroup": "return-monster",
+              "phase": "resolution",
+              "isMandatory": true,
+              "choices": [],
+              "capability": "supported",
+              "evidenceId": "card-21419",
+              "action": {
+                "kind": "move",
+                "selector": {
+                  "side": "actor",
+                  "zones": ["hand", "monster", "extraMonster"],
+                  "attributes": {
+                    "kinds": ["monster"]
+                  },
+                  "faceUpWhenPublic": true
+                },
+                "to": "deck",
+                "reason": "return",
+                "cause": "effect",
+                "returnsToExtraDeck": true
+              }
+            },
+            {
+              "key": "revive",
+              "simultaneousGroup": "return-monster",
+              "phase": "resolution",
+              "isMandatory": true,
+              "choices": [],
+              "capability": "supported",
+              "evidenceId": "card-21419",
+              "action": {
+                "kind": "summon",
+                "method": "special",
+                "selector": {"side": "actor", "zones": ["graveyard"], "relation": "effectSource"}
+              },
+              "requiresApplied": "return-monster"
+            },
+            {
+              "key": "banish-on-departure",
+              "phase": "resolution",
+              "isMandatory": true,
+              "choices": [],
+              "capability": "unsupported",
+              "sourceText": "この効果で特殊召喚したこのカードは、フィールドから離れた場合に除外される。",
+              "evidenceId": "card-21419",
+              "requiresApplied": "revive"
+            }
+          ],
+          "usage": [
+            {
+              "key": "return-and-revive",
+              "scope": "cardName",
+              "period": "turn",
+              "limit": 1,
+              "reserveAt": "activation",
+              "consumeOn": "use"
+            }
+          ],
+          "evidenceIds": ["card-21419", "supplement-21419", "md-application-21419"],
+          "activationContract": {
+            "obligation": "optional",
+            "requirement": {
+              "kind": "processGroup",
+              "order": "ordered",
+              "clauseKeys": ["return-monster", "revive"]
+            },
+            "evidenceIds": ["card-21419", "supplement-21419"]
+          }
+        }
+      ],
+      "previousEffects": [
+        {
+          "konamiId": 21419,
+          "effectKey": "return-and-revive",
+          "printedLabel": "②",
+          "domain": "monster",
           "revision": "2",
           "timing": {"phases": ["main1", "main2"], "opportunity": "open"},
           "conditions": [
@@ -245,9 +333,7 @@
             },
             "evidenceIds": ["card-21419", "supplement-21419"]
           }
-        }
-      ],
-      "previousEffects": [
+        },
         {
           "konamiId": 21419,
           "effectKey": "on-summon",
@@ -897,6 +983,118 @@
           "effectKey": "search-spell-trap",
           "printedLabel": "③",
           "domain": "monster",
+          "revision": "4",
+          "timing": {"phases": ["draw", "standby", "main1", "battle", "main2", "end"], "opportunity": "trigger"},
+          "conditions": [
+            {
+              "kind": "present",
+              "selector": {"side": "actor", "zones": ["graveyard"], "relation": "effectSource"},
+              "minimum": 1
+            },
+            {
+              "kind": "moved",
+              "from": ["hand", "monster", "extraMonster", "spellTrap", "fieldSpell"],
+              "to": {"side": "actor", "zones": ["graveyard"], "relation": "effectSource"}
+            }
+          ],
+          "clauses": [
+            {
+              "key": "check-graveyard-names",
+              "phase": "resolution",
+              "isMandatory": true,
+              "choices": [
+                {
+                  "key": "spell-trap",
+                  "kind": "cards",
+                  "selector": {
+                    "side": "actor",
+                    "zones": ["deck"],
+                    "attributes": {
+                      "archetypes": ["アルトメギア"],
+                      "kinds": ["spell", "trap"]
+                    },
+                    "excludeNamesInOwnGraveyard": true
+                  },
+                  "minimum": 1,
+                  "maximum": 1
+                }
+              ],
+              "capability": "supported",
+              "evidenceId": "card-21423",
+              "action": {
+                "kind": "choose"
+              }
+            },
+            {
+              "key": "search",
+              "phase": "resolution",
+              "isMandatory": true,
+              "choices": [],
+              "capability": "supported",
+              "evidenceId": "card-21423",
+              "action": {
+                "kind": "move",
+                "selector": {
+                  "side": "actor",
+                  "zones": ["deck"],
+                  "attributes": {"archetypes": ["アルトメギア"], "kinds": ["spell", "trap"]}
+                },
+                "to": "hand",
+                "reason": "addToHand",
+                "cause": "effect"
+              },
+              "subjectChoice": "spell-trap",
+              "requiresApplied": "check-graveyard-names"
+            },
+            {
+              "key": "reveal-added-card",
+              "phase": "resolution",
+              "isMandatory": true,
+              "choices": [],
+              "evidenceId": "confirm-search",
+              "requiresApplied": "search",
+              "subjectChoice": "spell-trap",
+              "capability": "supported",
+              "action": {"kind": "reveal", "selector": {"zones": ["hand"], "side": "actor"}, "recipient": "other"}
+            },
+            {
+              "key": "shuffle-after-search",
+              "phase": "resolution",
+              "isMandatory": true,
+              "choices": [],
+              "evidenceId": "shuffle-after-search",
+              "requiresApplied": "search",
+              "capability": "supported",
+              "action": {"kind": "shuffle", "ruleDeck": "actor"}
+            }
+          ],
+          "usage": [
+            {
+              "key": "search-spell-trap",
+              "scope": "cardName",
+              "period": "turn",
+              "limit": 1,
+              "reserveAt": "activation",
+              "consumeOn": "use"
+            }
+          ],
+          "evidenceIds": ["card-21423", "supplement-21423", "md-application-21423", "shuffle-after-search", "confirm-search"],
+          "activationContract": {
+            "obligation": "optional",
+            "requirement": {
+              "kind": "process",
+              "clauseKey": "search"
+            },
+            "evidenceIds": ["card-21423", "supplement-21423"]
+          }
+        }
+      ],
+      "previousEffects": [
+        {
+          "konamiId": 21423,
+          "effectKey": "search-spell-trap",
+          "printedLabel": "③",
+          "domain": "monster",
           "revision": "3",
           "timing": {"phases": ["draw", "standby", "main1", "battle", "main2", "end"], "opportunity": "trigger"},
           "conditions": [
@@ -1001,9 +1199,7 @@
             },
             "evidenceIds": ["card-21423", "supplement-21423"]
           }
-        }
-      ],
-      "previousEffects": [
+        },
         {
           "konamiId": 21423,
           "effectKey": "fusion-summon",
@@ -9083,6 +9279,138 @@
           "effectKey": "recruit-from-deck-or-extra",
           "printedLabel": "②",
           "domain": "monster",
+          "revision": "4",
+          "timing": {"phases": ["draw", "standby", "main1", "battle", "main2", "end"], "opportunity": "trigger"},
+          "conditions": [
+            {
+              "kind": "present",
+              "selector": {"side": "actor", "zones": ["extra"], "relation": "effectSource", "face": "up"},
+              "minimum": 1
+            },
+            {
+              "kind": "moved",
+              "from": ["hand", "deck", "monster", "extraMonster", "spellTrap", "fieldSpell", "graveyard", "banished", "material"],
+              "to": {"side": "actor", "zones": ["extra"], "relation": "effectSource", "face": "up"}
+            }
+          ],
+          "clauses": [
+            {
+              "key": "verify-recruit",
+              "phase": "resolution",
+              "isMandatory": true,
+              "choices": [
+                {
+                  "key": "monster",
+                  "kind": "cards",
+                  "selector": {
+                    "side": "actor",
+                    "zones": ["deck", "extra"],
+                    "attributes": {
+                      "kinds": ["monster"]
+                    },
+                    "archetypeGroups": [["獄神", "アルトメギア"]],
+                    "excludedKonamiIds": [22520]
+                  },
+                  "minimum": 1,
+                  "maximum": 1
+                },
+                {
+                  "key": "origin",
+                  "kind": "option",
+                  "optionKeys": ["deck", "other"]
+                }
+              ],
+              "capability": "supported",
+              "evidenceId": "card-22520",
+              "action": {
+                "kind": "choose"
+              }
+            },
+            {
+              "key": "recruit-from-deck",
+              "phase": "resolution",
+              "isMandatory": true,
+              "choices": [],
+              "capability": "supported",
+              "evidenceId": "card-22520",
+              "action": {
+                "kind": "summon",
+                "method": "special",
+                "selector": {"side": "actor", "zones": ["deck"], "attributes": {"kinds": ["monster"]},
+                  "archetypeGroups": [["獄神", "アルトメギア"]],
+                  "excludedKonamiIds": [22520]
+                }
+              },
+              "subjectChoice": "monster",
+              "requiresApplied": "verify-recruit",
+              "whenOption": {"choiceKey": "origin", "optionKey": "deck"}
+            },
+            {
+              "key": "recruit-from-other",
+              "phase": "resolution",
+              "isMandatory": true,
+              "choices": [],
+              "capability": "supported",
+              "evidenceId": "card-22520",
+              "action": {
+                "kind": "summon",
+                "method": "special",
+                "selector": {"side": "actor", "zones": ["extra"], "attributes": {"kinds": ["monster"]},
+                  "archetypeGroups": [["獄神", "アルトメギア"]], "face": "up",
+                  "excludedKonamiIds": [22520]
+                }
+              },
+              "subjectChoice": "monster",
+              "requiresApplied": "verify-recruit",
+              "whenOption": {"choiceKey": "origin", "optionKey": "other"}
+            },
+            {
+              "key": "shuffle-after-recruit-from-deck",
+              "phase": "resolution",
+              "isMandatory": true,
+              "choices": [],
+              "evidenceId": "shuffle-after-search",
+              "requiresApplied": "recruit-from-deck",
+              "capability": "supported",
+              "action": {"kind": "shuffle", "ruleDeck": "actor"}
+            }
+          ],
+          "usage": [
+            {
+              "key": "recruit-from-deck-or-extra",
+              "scope": "cardName",
+              "period": "turn",
+              "limit": 1,
+              "reserveAt": "activation",
+              "consumeOn": "use"
+            }
+          ],
+          "evidenceIds": ["card-22520", "supplement-22520", "md-application-22520", "shuffle-after-search"],
+          "activationContract": {
+            "obligation": "optional",
+            "requirement": {
+              "kind": "any",
+              "requirements": [
+                {
+                  "kind": "process",
+                  "clauseKey": "recruit-from-deck"
+                },
+                {
+                  "kind": "process",
+                  "clauseKey": "recruit-from-other"
+                }
+              ]
+            },
+            "evidenceIds": ["card-22520", "supplement-22520"]
+          }
+        }
+      ],
+      "previousEffects": [
+        {
+          "konamiId": 22520,
+          "effectKey": "recruit-from-deck-or-extra",
+          "printedLabel": "②",
+          "domain": "monster",
           "revision": "3",
           "timing": {"phases": ["draw", "standby", "main1", "battle", "main2", "end"], "opportunity": "trigger"},
           "conditions": [
@@ -9203,9 +9531,7 @@
             },
             "evidenceIds": ["card-22520", "supplement-22520"]
           }
-        }
-      ],
-      "previousEffects": [
+        },
         {
           "konamiId": 22520,
           "effectKey": "recruit-from-deck-or-extra",

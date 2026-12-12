@@ -12,6 +12,7 @@ import type { LinkResolution } from './chain';
 import type { ClauseOutcome, ExecutableNode } from './history';
 import { advanceLifecycle } from './advanceLifecycle';
 import { finishLifecycle } from './finishLifecycle';
+import { finishMovementEvents } from './movementEvents';
 import type { ObserveChoice } from './activationTargets';
 import { applyClauses } from './applyClauses';
 import type { SharedFieldPins } from './bindFieldEntries';
@@ -34,7 +35,8 @@ type AppliedNode = {
 };
 
 /** 失敗した手順でも、当時の判定と分けて現在の診断を表示できる。 */
-export type NodeResult = (OperationFailure & { judgment: Judgment }) | AppliedNode;
+export type NodeResult = (OperationFailure & { judgment: Judgment;
+  requiredTriggers?: GameState['pendingTriggers'] }) | AppliedNode;
 
 function applyWithPlacement(draft: GameState, node: ExecutableNode, catalog: Catalog,
   resolution: LinkResolution | undefined, intent: 'commit' | 'replay' | 'rejudge',
@@ -74,6 +76,7 @@ function applyWithPlacement(draft: GameState, node: ExecutableNode, catalog: Cat
     reduced.judgment = { origin: 'recomputed', scope: 'condition', status: placement.status,
       finding: { ...placement.diagnostic, nodeId: node.id }, evidenceIds: [] };
   }
+  if (current) finishMovementEvents(reduced.value, node.lifecycle);
   return reduced;
 }
 

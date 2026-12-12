@@ -9,11 +9,11 @@ import type { Decoder, RecordPath } from '../decoding/decoder';
 import { decodeDeckRegistration } from '../deck/decodeDeck';
 import {
   array, literals, nullable, object, optional, readBoolean, readCount, readPositive, readString,
-  uniqueArray,
+  uniqueArray, variants,
 } from '../decoding/decoder';
 import {
   chainId, instanceId, linkId, negationPeriod, nodeId, occurrenceId, phase, player, strings,
-  windowId,
+  moveReason, summonMethod, treatedAsSummon, windowId,
 } from '../decoding/vocabulary';
 import { decodeChainState, decodeResponseWindow, decodeTriggerOrder } from '../history/decodeChain';
 import { hasValidLinkWindow } from '../history/checkLinkWindow';
@@ -62,6 +62,15 @@ const stateCard = object({ ...cardFields, owner: nullable(player), location: dec
 const resultOrigins = uniqueArray(object({ resultId: instanceId, originals: candidates }),
   entry => entry.resultId, ['resultId']);
 
+const events = optional(array(variants('kind', {
+  nodeId, actor: player, instanceId, from: decodeLocation, to: decodeLocation, group: readString,
+  chainId: optional(chainId), windowId: optional(windowId),
+}, {
+  summon: { method: summonMethod, treatedAs: optional(treatedAsSummon) },
+  move: { method: (input, path) => input === 'draw' || input === 'banishTop'
+    ? { ok: true, value: input } as const : moveReason(input, path) },
+})));
+
 const readState: Decoder<GameState> = object({
   turn: readPositive, turnPlayer: player, phase,
   rulesContext: optional(decodeRulesContext),
@@ -84,6 +93,7 @@ const readState: Decoder<GameState> = object({
   retiredOccurrences: optional(uniqueArray(occurrenceId, id => id)),
   reserved: array(instanceId), chain: nullable(decodeChainState),
   window: nullable(decodeResponseWindow),
+  windowEvents: events, chainEvents: events,
   pendingTriggers: decodeTriggerOrder,
   history: optional(uniqueArray(object({ nodeId, windowId: optional(windowId),
     chainId: optional(chainId), linkId: optional(linkId),

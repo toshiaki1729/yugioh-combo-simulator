@@ -102,6 +102,7 @@ it('rejudges all T75 branches against the current authored catalog while retaini
         "blockedAt": "node:resolve-link:fusion",
         "branch": "branch:medius-baseline",
         "changed": [
+          "node:medius activation-not-evaluated → binding-complete",
           "node:resolve-link:fusion binding-unsupported → clause-unbound",
         ],
         "fixture": "medius",
@@ -111,7 +112,9 @@ it('rejudges all T75 branches against the current authored catalog while retaini
         "awaiting": 0,
         "blockedAt": undefined,
         "branch": "branch:medius-ash",
-        "changed": [],
+        "changed": [
+          "node:medius activation-not-evaluated → binding-complete",
+        ],
         "fixture": "medius",
         "wordingOnly": [],
       },
@@ -119,7 +122,9 @@ it('rejudges all T75 branches against the current authored catalog while retaini
         "awaiting": 0,
         "blockedAt": undefined,
         "branch": "branch:medius-impermanence",
-        "changed": [],
+        "changed": [
+          "node:medius activation-not-evaluated → binding-complete",
+        ],
         "fixture": "medius",
         "wordingOnly": [],
       },
@@ -128,6 +133,7 @@ it('rejudges all T75 branches against the current authored catalog while retaini
         "blockedAt": "node:non-finito",
         "branch": "branch:medius-ogre",
         "changed": [
+          "node:medius activation-not-evaluated → binding-complete",
           "node:non-finito procedure-not-evaluated → clause-unbound",
         ],
         "fixture": "medius",
@@ -138,6 +144,7 @@ it('rejudges all T75 branches against the current authored catalog while retaini
         "blockedAt": undefined,
         "branch": "branch:suen",
         "changed": [
+          "node:send activation-not-evaluated → binding-complete",
           "node:search activation-not-evaluated → binding-complete",
         ],
         "fixture": "zoodiac",
@@ -148,6 +155,7 @@ it('rejudges all T75 branches against the current authored catalog while retaini
         "blockedAt": undefined,
         "branch": "branch:ogre",
         "changed": [
+          "node:send activation-not-evaluated → binding-complete",
           "node:ogre activation-not-evaluated → binding-complete",
         ],
         "fixture": "zoodiac",
@@ -158,6 +166,7 @@ it('rejudges all T75 branches against the current authored catalog while retaini
         "blockedAt": "node:resolve-link:fusion",
         "branch": "branch:baseline",
         "changed": [
+          "node:medius activation-not-evaluated → binding-complete",
           "node:resolve-link:fusion binding-unsupported → clause-unbound",
         ],
         "fixture": "ashWindowFork",
@@ -167,7 +176,9 @@ it('rejudges all T75 branches against the current authored catalog while retaini
         "awaiting": 0,
         "blockedAt": undefined,
         "branch": "branch:move-1",
-        "changed": [],
+        "changed": [
+          "node:medius activation-not-evaluated → binding-complete",
+        ],
         "fixture": "ashWindowFork",
         "wordingOnly": [
           "node:move-6 move-not-evaluated → move-not-evaluated",
@@ -232,6 +243,7 @@ it('rejudges all T75 branches against the current authored catalog while retaini
         "blockedAt": undefined,
         "branch": "branch:baseline",
         "changed": [
+          "node:send activation-not-evaluated → binding-complete",
           "node:search activation-not-evaluated → binding-complete",
         ],
         "fixture": "manualHandTrap",
@@ -242,6 +254,7 @@ it('rejudges all T75 branches against the current authored catalog while retaini
         "blockedAt": "node:move-3",
         "branch": "branch:move-1",
         "changed": [
+          "node:send activation-not-evaluated → binding-complete",
           "node:move-3 description-processed → trap-hand-method-excluded",
         ],
         "fixture": "manualHandTrap",

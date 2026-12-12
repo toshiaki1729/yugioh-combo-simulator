@@ -102,7 +102,7 @@ it('refuses an unknown Set kind and a resolution whose pinned definition is unav
 it('stores readable judgments through activation, resolution, and manual processing', () => {
   const session = reproduceZoodiac(buildZoodiacSuenRoute());
   const findings = session.nodes.map(row => row.historical.judgment.finding);
-  expect(findings.some(row => row.code === 'activation-not-evaluated')).toBe(true);
+  expect(findings.some(row => row.code === 'activation-not-evaluated')).toBe(false);
   for (const finding of findings) expect(finding.reason, finding.code).not.toMatch(internalId);
 });
 
@@ -179,11 +179,12 @@ it('rejudges old evaluator-3 wording on both branches without rewriting the arch
     expect(report.blockedAt).toBeUndefined();
     const changes = report.changed.map(row => [row.nodeId, row.previous.judgment.finding.code,
       row.current.judgment.finding.code]);
-    expect(changes).toEqual(valueOf(entry).id === 'branch:suen'
+    expect(changes[0]).toEqual(['node:send', 'activation-not-evaluated', 'binding-complete']);
+    expect(changes.slice(1)).toEqual(valueOf(entry).id === 'branch:suen'
       ? [['node:grant', 'activation-not-evaluated', 'binding-unsupported'],
         ['node:search', 'activation-not-evaluated', 'binding-complete']]
       : [['node:ogre', 'activation-not-evaluated', 'binding-complete']]);
-    const updated = report.wordingOnly.find(row => row.previous.judgment.finding.code === 'activation-not-evaluated');
+    const updated = report.changed.find(row => row.nodeId === 'node:send');
     expect(updated?.previous.judgment.finding.reason).toContain('node:');
     expect(updated?.current.judgment.finding.reason).not.toMatch(internalId);
     const original = archive.nodes.map(row => valueOf(row.historical)).find(row => row.nodeId === updated?.nodeId)!;

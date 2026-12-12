@@ -3,7 +3,7 @@ import * as selections from '../../src/core/state/confirmDeckSelection';
 import { applyNode, applyOperations, checkResponseWindow, decodeCatalog, queryResponseEligibility, type Condition,
   type EffectDefinition, type GameState, type Selector } from '../../src/core';
 import { scene } from '../moves/scene';
-import { activation, clause, close, commit, effect, pass, resolve, step, summonStarter } from './helpers/historyNodes';
+import { activation, clause, close, commit, effect, pass, resolve, step, summonStarter, createTriggerCatalog } from './helpers/historyNodes';
 import { context, monster } from './helpers/reducerBoards';
 import { valueOf } from './helpers/branchRoute';
 
@@ -40,11 +40,11 @@ it('keeps the recorded window through trigger ordering, its link and chain closu
   const { opening, source, procedure } = summonStarter();
   if (procedure.lifecycle.kind !== 'procedure') throw Error('procedure');
   const ordered = commit(opening, { ...procedure, lifecycle: { ...procedure.lifecycle,
-    triggerOrder: [{ effect, source }] } }).value;
+    triggerOrder: [{ effect, source }] } }, createTriggerCatalog(effect)).value;
   const { catalog, query } = setup(definition());
   expect(checkResponseWindow(ordered, ordered.window!, 'opponent', catalog)?.diagnostic.code).toBe('trigger-order-invalid');
   expect(query(ordered)).toMatchObject({ kind: 'cannot', code: 'trigger-order-invalid' });
-  const link = commit(ordered, activation(ordered, 'trigger', source)).value;
+  const link = commit(ordered, activation(ordered, 'trigger', source), createTriggerCatalog(effect)).value;
   expect(checkResponseWindow(link, link.window!, 'opponent', catalog)).toBeUndefined();
   expect(query(link).kind).toBe('can');
   const closed = close(resolve(pass(link)).value);
@@ -338,7 +338,7 @@ it('keeps definite window, activation, and payment refusals next to an unrelated
   const window = state.window!;
   if (procedure.lifecycle.kind !== 'procedure') throw Error('procedure');
   const pending = commit(opening, { ...procedure, lifecycle: {
-    ...procedure.lifecycle, triggerOrder: [{ effect, source }] } }).value;
+    ...procedure.lifecycle, triggerOrder: [{ effect, source }] } }, createTriggerCatalog(effect)).value;
   const stale = { ...window, id: 'window:stale' } as const;
   expect(queryResponseEligibility(state, stale, def, catalog, opponent))
     .toMatchObject({ kind: 'cannot', code: 'window-mismatch' });

@@ -23,9 +23,14 @@ export function summonMaiden(editor: BookEditor, order: number[]) {
     }
   });
   if (action.read.kind !== 'complete') throw Error(JSON.stringify(action.read));
-  const offered = action.read.optionalQuestion!.candidates.flatMap(row => row.effect?.konamiId ?? []);
+  const candidates = action.read.optionalQuestion!.candidates;
+  const offered = candidates.flatMap(row => row.effect?.konamiId ?? []);
   expect(offered).toContain(maiden);
   expect(offered.includes(nervedo)).toBe(destination === 'extra');
+  for (const row of candidates.filter(row => row.effect)) {
+    expect(row.triggerClass).toBe('turnOptional');
+    expect(row.finding).toBeUndefined();
+  }
   const ordered = orderTriggers(session, action, ...order.map(cid => instance(session, cid)));
   const next = valueOf(commitBookAction(editor, () => ({ ok: true, value: ordered })));
   expect(next.session.state.chain).toBeNull();
@@ -42,9 +47,17 @@ export function summonMaiden(editor: BookEditor, order: number[]) {
   expect(findCard(next, nervedo).location).toMatchObject(destination === 'extra'
     ? { zone: 'extra', face: 'up' } : { zone: 'graveyard' });
   expect(next.session.state.cards.find(card => card.instanceId === cost)?.location.zone).toBe('graveyard');
-  expect(next.session.state.pendingTriggers).toHaveLength(order.length);
-  return order.reduce((current, cid) => activate(current, cid,
-    cid === maiden ? 'set-spell-trap' : 'recruit-from-deck-or-extra', 'respond'), next);
+  expect(next.session.state.pendingTriggers.map(row => row.effect.konamiId)).toEqual(order);
+  return order.reduce((current, cid, index) => {
+    const activated = activate(current, cid,
+      cid === maiden ? 'set-spell-trap' : 'recruit-from-deck-or-extra', 'respond');
+    const { state, nodes } = activated.session;
+    expect(state.pendingTriggers.map(row => row.effect.konamiId)).toEqual(order.slice(index + 1));
+    expect(state.chain?.links.at(-1)).toMatchObject({ respondsTo: current.session.state.window,
+      link: { number: index + 1, effect: { konamiId: cid } } });
+    expect(nodes.at(-1)?.historical.judgment.status).toBe('合法');
+    return activated;
+  }, next);
 }
 
 export function resolveTriggers(editor: BookEditor, order: number[], negated?: number) {

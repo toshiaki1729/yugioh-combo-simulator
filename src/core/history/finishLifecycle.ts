@@ -10,6 +10,7 @@ import { checkHandActivationPermission, checkSource } from './checkSource';
 import { isEvaluatorAtLeast, usesLegacySpellRules } from './history';
 import type { ActivationChoices, ChainLink } from './chain';
 import type { ExecutableNode, LifecyclePoint } from './history';
+import { checkTriggerOrder } from './triggerOrder';
 import { failNode } from './historyMessages';
 
 // 手札で発動する効果と、発動のために手札から場に置いたカードを区別する。
@@ -178,8 +179,12 @@ export function finishLifecycle(state: GameState, node: ExecutableNode, catalog:
       node.versions.evaluator);
     if (failure) return failure;
   }
-  state.pendingTriggers = triggers;
   state.window = point.opens;
+  if (isEvaluatorAtLeast(node.versions.evaluator, '7')) {
+    const invalid = checkTriggerOrder(state, catalog, node, triggers);
+    if (invalid) return invalid;
+  }
+  state.pendingTriggers = triggers;
 }
 
 /** すでに場を離れたカードや、同じ個体の再登場には終了時の移動を適用しない。 */

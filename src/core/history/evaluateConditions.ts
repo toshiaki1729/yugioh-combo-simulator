@@ -15,6 +15,7 @@ import { findPendingDisposal } from '../operations/negatedCardActivation';
 import { responseMessages } from './responseMessages';
 import { evaluateRespondedEffect } from './respondedEffect';
 import { checkMonsterSourceFace } from './activationSourceFace';
+import { evaluateEvent } from './eventConditions';
 
 type PresenceCondition = Extract<Condition, { kind: 'present' | 'absent' }>;
 /** 条件を確かめた結果と、確かめられなかった事実。 */
@@ -145,6 +146,10 @@ export function evaluateConditions(state: GameState, catalog: Catalog,
       if (state.phase !== 'battle') return { kind: 'satisfied' };
       return { kind: 'undecidable', cause: 'fact', finding: { code: 'battle-step-unknown',
         path: ['phase'], reason: responseMessages['battle-step-unknown'] } };
+    }
+    if (isCurrent && (condition.kind === 'summoned' || condition.kind === 'moved'
+      || condition.kind === 'addedFromDeckToHand')) {
+      return evaluateEvent(state, condition, source, actor, catalog, evaluator);
     }
     if (isCurrent && condition.kind === 'turnPlayer') {
       return (actor === state.turnPlayer) === (condition.side === 'actor')

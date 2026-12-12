@@ -90,6 +90,8 @@ export interface DraftCandidate {
   effect?: EffectReference;
   isCardActivation?: boolean;
   effectLabel?: string;
+  triggerClass?: import('../core').TriggerClass;
+  isRequired?: boolean;
   number?: number;
   grantSource?: LocatedCard;
   description?: readonly OptionPart[];

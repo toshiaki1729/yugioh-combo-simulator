@@ -47,6 +47,8 @@ export const activationContractMessages = {
 
 /** カード名が分かる場合は、その名前を理由に使う。 */
 export const historyCardMessages = {
+  'monster-response-forbidden': (card: string) => `${card}の発動にチェーンしてモンスター効果を発動することはできません。`,
+  'response-priority-required': (card: string) => `${card}を発動できる順番ではありません。チェーンの処理後は、ターンプレイヤーが先に発動するかどうかを決め、見送った場合にだけ相手が発動できます。`,
   'trap-hand-method-excluded': (card: string) => `${card}はこの時点では手札から発動できません。`,
   'trap-hand-method-unknown': (card: string) => `${card}を手札から発動できるか、カードの定義とこれまでの手順からは確かめられません。`,
   'hand-activation-placement': (card: string) => `手札から${card}を発動するときは、自分の手札から自分の魔法＆罠ゾーンかフィールドゾーンに表側表示で置いてください。`,
@@ -158,6 +160,7 @@ export function failNode(
      || code === 'usage-limit-reached' || code === 'response-originals-refused'
       || code === 'declaration-repeated'
     || code === 'permission-condition-unmet' || code === 'set-turn-invalid'
+    || code === 'monster-response-forbidden' || code === 'response-priority-required'
     || code === 'response-source-invalid' || code === 'hand-activation-placement'
     || code === 'trap-hand-method-excluded') {
     status = '条件を満たさない';

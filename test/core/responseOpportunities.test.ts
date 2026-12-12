@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { applyNode, applyOperations, decodeGameState, type Duration } from '../../src/core';
 import { context, graveyard, hand, monster, move, summon } from './helpers/reducerBoards';
 import { activation, chainId, clause, close, commit, effect, openHistory, pass, resolve, response,
-  skipped, step, summonStarter } from './helpers/historyNodes';
+  skipped, step, summonStarter, createTriggerCatalog } from './helpers/historyNodes';
 
 it('opens separate summon and post-search windows and starts a fresh chain at the latter', () => {
   const { source, state } = summonStarter();
@@ -35,9 +35,10 @@ it('replays either chosen order of simultaneous triggers through JSON', () => {
   const second = { effect: { ...effect, effectKey: 'second-trigger' }, source: {
     instanceId: opening.cards[1].instanceId, location: hand } };
   if (procedure.lifecycle.kind !== 'procedure') throw new Error('expected procedure');
+  const catalog = createTriggerCatalog(first.effect, second.effect);
   for (const order of [[first, second], [second, first]]) {
     const node = { ...procedure, lifecycle: { ...procedure.lifecycle, triggerOrder: order } };
-    const state = commit(opening, node).value;
+    const state = commit(opening, node, catalog).value;
     expect(state.pendingTriggers).toEqual(order);
     expect(applyNode(state, step(state, 'node:early-pass', { kind: 'pass', window: state.window! }),
       context.catalog)).toMatchObject({ ok: false, diagnostic: { code: 'trigger-order-invalid' } });
@@ -47,7 +48,7 @@ it('replays either chosen order of simultaneous triggers through JSON', () => {
       const lifecycle = { ...node.lifecycle, link: { ...node.lifecycle.link, effect: trigger.effect } };
       expect(applyNode(current, response(current, 'interrupt'), context.catalog)).toMatchObject({
         ok: false, diagnostic: { code: 'trigger-order-invalid' } });
-      current = commit(current, { ...node, lifecycle }).value;
+      current = commit(current, { ...node, lifecycle }, catalog).value;
     }
     expect(current.pendingTriggers).toEqual([]);
     expect(current.chain!.links.map(entry => entry.link.effect.effectKey)).toEqual(order.map(entry => entry.effect.effectKey));

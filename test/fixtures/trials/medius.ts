@@ -59,7 +59,7 @@ export function runMedius() {
   const recruited = playBook(respond(ogre), resolution, {
     slot: 0, options: { destination: 'summon' }, cards: { select: recruit } });
   const order = [maiden, nervedo];
-  return { baseline, wrongZone: activate(recruited, maiden, 'set-spell-trap', 'respond'),
+  return { baseline, recruited,
     spent: summonMaiden(recruited, [maiden]),
     ash: setOpening(ash), impermanence: setOpening(impermanence),
     ...continueOgre(summonMaiden(recruited, order)) };

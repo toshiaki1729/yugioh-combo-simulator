@@ -12,6 +12,7 @@ it('[C85.Consumer.MarkText] names the proven card, exposes the missing fact, and
   function answer(konamiId: number, kind: 'can' | 'cannot' | 'undecidable'): CardResponseAnswer {
     const effect = fixtureCatalog.cards.find(card => card.konamiId === konamiId)!.effects[0];
     const facts = { effect, window, player: 'opponent' as const, phase: 'main1' as const,
+      firstPlayer: 'self' as const, windowEvents: [],
       source: { zone: 'hand', player: 'opponent' } as const, assumedInHand: true,
       conditions: effect.conditions, usage: effect.usage, uses: [],
       respondedLink: undefined, respondedActivationChoices: undefined };
@@ -23,6 +24,7 @@ it('[C85.Consumer.MarkText] names the proven card, exposes the missing fact, and
     return { konamiId, kind, effects: [checked] };
   }
   const point: WarnedResponsePoint = { branch: { id: 'branch:audit', revision: '1' },
+    firstPlayer: 'self',
     nodeId: 'node:audit', windowId: window.id, description: '応答時点', branchTiming: '応答時点',
     marked: true, cards: [answer(12950, 'can'), answer(13631, 'undecidable'), answer(11708, 'cannot')] };
   const dispatch = vi.fn();

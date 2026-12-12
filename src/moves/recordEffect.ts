@@ -1,6 +1,6 @@
 import { classifyLinkResolution, findEffectDefinition, getExpectedUsageTransitions,
   CURRENT_EVALUATOR_VERSION, findFieldOccurrence, findFieldSpellReplacement,
-  findPendingDisposal, isCardActivation,
+  findPendingDisposal, isCardActivation, recordResponsePriority,
   type Catalog, type ChainLink, type ClauseOutcome, type ExecutableNode, type GameState,
   type EffectDefinition, type LifecyclePoint, type NodeId,
   type UsageTransition } from '../core';
@@ -18,7 +18,8 @@ import { startActionRecording, type StepContext } from './routeSession';
 /** 発動の試算と確定で、同じ応答先とリンクの機会を使う。 */
 export function openLink(step: StepContext, link: ChainLink) {
   const window = step.state.window;
-  return { kind: 'activate', link, ...(window && { respondsTo: window }),
+  return { kind: 'activate', link,
+    ...(window && { respondsTo: recordResponsePriority(step.state, window, link.actor) }),
     opens: { kind: 'link', id: step.nextId('window'), chainId: link.chainId, linkId: link.id },
   } as const;
 }

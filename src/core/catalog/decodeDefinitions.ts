@@ -103,6 +103,7 @@ const decodeChoiceDefinition: Decoder<ChoiceDefinition> = (input, path = []) => 
 /** 自動判定未対応の節でも出典と原文を残す。 */
 const decodeEffectClause: Decoder<EffectClause> = variants('capability', {
   key: readString, phase: clausePhase, isMandatory: readBoolean,
+  simultaneousGroup: optional(readString),
   requiresApplied: optional(readString), subjectChoice: optional(readString),
   whenOption: optional(object({ choiceKey: readString, optionKey: readString })),
   choices: uniqueArray(decodeChoiceDefinition, choice => choice.key, ['key']),
@@ -146,6 +147,17 @@ const decodeEffectDefinition: Decoder<EffectDefinition> = (input, path = []) => 
   }
   const earlier = new Map<string, EffectClause>();
   for (const [index, clause] of result.value.clauses.entries()) {
+    const group = clause.simultaneousGroup;
+    if (group !== undefined) {
+      const position = [...path, 'clauses', index, 'simultaneousGroup'];
+      const anchor = result.value.clauses.find(entry => entry.key === group);
+      if (!anchor) return fail('missing-entry', position, group);
+      const hasPeer = result.value.clauses.some(entry =>
+        entry !== clause && entry.simultaneousGroup === group);
+      if (!hasPeer || anchor.simultaneousGroup !== group || anchor.phase !== clause.phase) {
+        return fail('simultaneous-group-invalid', position, group);
+      }
+    }
     if (clause.requiresApplied !== undefined) {
       const prior = earlier.get(clause.requiresApplied);
       if (!prior || !canReferencePhase(prior.phase, clause.phase)) {

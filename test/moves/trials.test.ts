@@ -14,6 +14,7 @@ import { inspectAction } from './chainScene';
 import { select } from './draftScene';
 import { instance } from './routeChoices';
 import { checkMediusResponses, checkRevivedFusion, checkVidriumResponses } from './trialControls';
+import { checkMediusTriggers, checkVidriumTriggers } from './trialTriggers';
 import { commitDraft, playBook } from './windowForkScene';
 
 it('T126 gives each step a window and each contract row an owner, source, evidence and reachable prerequisites', () => {
@@ -119,7 +120,7 @@ function checkExtension(original: BookEditor, advanced: BookEditor, reply: BookE
     .toEqual(reply.session.state);
 }
 
-it('T1 reproduces the baseline and continues the three Medius forks (S24–25, S27, S30, S47–48, Q03–04)', () => {
+it('T1 reproduces the baseline and continues the three Medius forks (S02, S06, S24–27, S30, S32–40, S46–48, S63, Q03–05)', () => {
   const trial = runMedius();
   checkRevivedFusion(trial.revived);
   checkMediusResponses(trial);
@@ -129,8 +130,7 @@ it('T1 reproduces the baseline and continues the three Medius forks (S24–25, S
   checkPath(trial.ogre, 'T1-S62');
   checkPath(trial.defined, 'T1-S63');
   checkPath(trial.spent, 'T1-S39');
-  checkPath(trial.wrongZone, 'T1-S40');
-  expect(findCard(trial.wrongZone, maiden).location).toMatchObject({ zone: 'extra', face: 'down' });
+  checkMediusTriggers(trial);
   for (const cid of [diactorus, graflare, litera, fineMelt]) expect(findCard(trial.baseline, cid).location.zone).toBe('monster');
   expect(findCard(trial.baseline, academy).location.zone).toBe('fieldSpell');
   for (const line of [trial.baseline, trial.ogre]) {
@@ -225,7 +225,7 @@ it('T2 distinguishes author-first, prohibited-response and expired Droll control
   }
 });
 
-it('T3 distinguishes both release zones, both trigger orders and responses (S19, Q03)', () => {
+it('T3 distinguishes both release zones, both trigger orders and responses (S02, S11–12, S15–16, S19, S25–27, S33–34, Q01, Q03)', () => {
   const trial = runVidrium();
   checkPath(trial.hand, 'T3-S03');
   checkPath(trial.field, 'T3-S14');
@@ -238,6 +238,7 @@ it('T3 distinguishes both release zones, both trigger orders and responses (S19,
   const blocked = checkBlockedAsh(trial.field, 4, 'T3-S38', 'T3-S39',
     editor => summonMaiden(editor, [maiden, nervedo]));
   checkVidriumResponses(trial, blocked);
+  checkVidriumTriggers(trial);
   expect(findCard(blocked, vidrium).location).toMatchObject({ zone: 'extra', face: 'up' });
   expect(findCard(blocked, nervedo).location.zone).toBe('monster');
   expect(findCard(blocked, terminus).location.zone).toBe('deck');

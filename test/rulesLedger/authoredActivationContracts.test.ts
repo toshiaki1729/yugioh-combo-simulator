@@ -9,7 +9,8 @@ import { ash, impermanence, ogre, query, respond, scene as handTrapScene, sectio
   from '../core/helpers/handTrapScene';
 import { at, clause, definition, reference, select, withEffects } from '../moves/draftScene';
 import { inspectAction } from '../moves/chainScene';
-import { activationDraft, directActivation, fieldMonster, fieldSpellTrap, prepareCard } from './activationAuditScene';
+import { activationDraft, directActivation, fieldMonster, fieldSpellTrap, prepareCard,
+  prepareTriggerEvent } from './activationAuditScene';
 import { replayAction, scene } from './basicAuditScene';
 
 const catalog = valueOf(loadAuthoredCatalog());
@@ -53,10 +54,12 @@ function attempt(route: RouteSession, source: InstanceId, ability: EffectDefinit
   return { direct, composed, node: recorded || node };
 }
 
-function trigger(route: RouteSession, source: InstanceId, ability: EffectDefinition) {
+function trigger(route: RouteSession, source: InstanceId, ability: EffectDefinition,
+  method?: 'normal' | 'special' | 'discard' | 'destroy') {
   const card = route.state.cards.find(row => row.instanceId === source)!;
-  return { ...route, state: { ...route.state,
-    window: { kind: 'afterProcedure', id: 'window:authored-trigger' } as const,
+  const window = { kind: 'afterProcedure', id: 'window:authored-trigger' } as const;
+  return { ...route, state: { ...route.state, window,
+    windowEvents: method ? [prepareTriggerEvent(window, card, method)] : [],
     pendingTriggers: [{ source: at(card), effect: reference(ability) }] } };
 }
 
@@ -125,7 +128,7 @@ describe('artmage.json', () => {
     const check = (candidate: number) => {
       const scene = authoredScene([21419, 21465, 90001, 90002, 90003], [candidate]);
       const source = scene.state.cards[0].instanceId;
-      return attempt(trigger(prepareCard(scene, source, fieldMonster(0)), source, ability), source, ability);
+      return attempt(trigger(prepareCard(scene, source, fieldMonster(0)), source, ability, 'normal'), source, ability);
     };
     expect(check(21423).direct.ok).toBe(true);
     expect(check(21423).composed.kind).toBe('complete');
@@ -156,7 +159,7 @@ describe('artmage.json', () => {
       const [source, other] = scene.state.cards;
       const prepared = prepareCard(prepareCard(scene, source.instanceId, ownGraveyard),
         other.instanceId, ownGraveyard);
-      return attempt(trigger(prepared, source.instanceId, ability), source.instanceId, ability);
+      return attempt(trigger(prepared, source.instanceId, ability, 'discard'), source.instanceId, ability);
     };
     const legal = check(21469);
     expect(legal.direct.ok).toBe(true);
@@ -757,7 +760,7 @@ describe('artmage.json', () => {
       const route = authoredScene([22520, 21465, 90001, 90002, 90003], [cid]);
       const source = route.state.cards[0].instanceId;
       const prepared = prepareCard(route, source, { zone: 'extra', player: 'self', face: 'up' });
-      return attempt(trigger(prepared, source, ability), source, ability);
+      return attempt(trigger(prepared, source, ability, 'destroy'), source, ability);
     }
     for (const candidate of [21421, 21423]) {
       const accepted = check(candidate);
@@ -774,7 +777,7 @@ describe('artmage.json', () => {
       const route = authoredScene([22138, 12950, 90001, 90002, 90003], [cid]);
       const source = route.state.cards[0].instanceId;
       const prepared = prepareCard(route, source, fieldMonster(0));
-      return attempt(trigger(prepared, source, ability), source, ability);
+      return attempt(trigger(prepared, source, ability, 'special'), source, ability);
     }
     for (const candidate of [21465, 21486]) {
       const accepted = check(candidate);
@@ -785,16 +788,14 @@ describe('artmage.json', () => {
   });
 
   it('sets a Field Spell over an occupied Field Zone and binds Set destinations to card subtype', () => {
-    const current = effect(22138, 'set-spell-trap');
-    // 特殊召喚の未対応条件を除き、セット先の条件だけを判定する。
-    const ability = { ...current, conditions: [] };
+    const ability = effect(22138, 'set-spell-trap');
     function prepare(cid: number, full: boolean) {
-      const initial = withEffects(authoredScene([22138, 21465, 90001, 90002, 90003], [cid]), ability);
+      const initial = authoredScene([22138, 21465, 90001, 90002, 90003], [cid]);
       const [source, old] = initial.state.cards;
       const prepared = prepareCard(prepareCard(initial, source.instanceId, fieldMonster(0)),
         old.instanceId, forest);
       const filled = { ...prepared, state: fillField(prepared.state, 'self') };
-      return { board: trigger(full ? filled : prepared, source.instanceId, ability), source, old };
+      return { board: trigger(full ? filled : prepared, source.instanceId, ability, 'special'), source, old };
     }
     const blocked = prepare(21469, true);
     expectPoolRefusal(attempt(blocked.board, blocked.source.instanceId, ability));
@@ -881,7 +882,7 @@ describe.each([
     const check = (remaining: number) => {
       const scene = authoredScene([cid, 12950, 90001, 90002, 90003], [remaining]);
       const source = scene.state.cards[0].instanceId;
-      return attempt(trigger(prepareCard(scene, source, fieldMonster(0)), source, ability), source, ability);
+      return attempt(trigger(prepareCard(scene, source, fieldMonster(0)), source, ability, 'normal'), source, ability);
     };
     const legal = check(candidate);
     expect(legal.direct.ok).toBe(true);

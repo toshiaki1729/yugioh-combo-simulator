@@ -49,6 +49,11 @@ export function matchActivationTiming(state: GameState, definition?: EffectDefin
   if (!definition) return 'unavailable';
   const base = matchOpportunities(state, definition.timing.opportunity);
   if (base === 'verified') return base;
+  // 順番を指定せず単独で発動する場合も、直前の出来事を発動条件で照合する。
+  if (base === 'unconfirmed' && context
+    && isEvaluatorAtLeast(context.evaluator ?? CURRENT_EVALUATOR_VERSION, '7')
+    && definition.conditions.some(condition => condition.kind === 'summoned'
+      || condition.kind === 'moved')) return 'verified';
   const conditional = getConditionalTiming(state, definition, context);
   if (!conditional || conditional.fact.kind === 'disproved') return base;
   const alternative = matchOpportunities(state, conditional.opportunity);

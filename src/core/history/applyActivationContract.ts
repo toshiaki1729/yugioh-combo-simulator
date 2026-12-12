@@ -13,6 +13,7 @@ import { activationContractMessages, failNode } from './historyMessages';
 import type { ChainLink } from './chain';
 import { checkLinkTiming } from './responseBinding';
 import { checkSharedUsageLimit } from './usageRules';
+import { checkResponseWindow } from './checkResponseWindow';
 
 /** 対象や支払い方が決まる前でも、確定時と同じ検査で否定できる発動を返す。 */
 export function checkActivationBeforeCosts(state: GameState, effect: EffectDefinition,
@@ -22,7 +23,9 @@ export function checkActivationBeforeCosts(state: GameState, effect: EffectDefin
     return failNode('window-mismatch', link.committedAt, ['lifecycle', 'respondsTo']);
   }
   const { actor, source } = link;
-  const blocked = checkRestrictions(state, catalog, actor, source, 'activate', evaluator);
+  const blocked = state.window
+    ? checkResponseWindow(state, state.window, actor, catalog, source, link.committedAt, link)
+    : checkRestrictions(state, catalog, actor, source, 'activate', evaluator);
   if (state.window && blocked?.status === '条件を満たさない') return blocked;
   const timing = checkLinkTiming(state, link, effect, catalog);
   if (timing?.status === '条件を満たさない') return timing;

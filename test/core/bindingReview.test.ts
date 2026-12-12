@@ -69,6 +69,24 @@ it('rejects absent, self and forward prerequisites at their catalog paths', () =
   }
 });
 
+it('requires a shared clause key and a single phase for simultaneous processing', () => {
+  const first = { ...cost, simultaneousGroup: cost.key };
+  const second = { ...first, key: 'second' };
+  const valid = data([first, second]);
+  expect(decodeCatalog(valid)).toStrictEqual({ ok: true, value: valid });
+  for (const [clauses, index, code] of [
+    [[{ ...first, simultaneousGroup: 'missing' }, { ...second, simultaneousGroup: 'missing' }],
+      0, 'missing-entry'],
+    [[first], 0, 'simultaneous-group-invalid'],
+    [[cost, second, { ...second, key: 'third' }], 1, 'simultaneous-group-invalid'],
+    [[first, { ...recruit, simultaneousGroup: first.key }], 1, 'simultaneous-group-invalid'],
+  ] as const) {
+    expect(decodeCatalog(data(clauses))).toMatchObject({ ok: false, diagnostic: {
+      code, path: ['cards', 2, 'effects', 0, 'clauses', index, 'simultaneousGroup'],
+    } });
+  }
+});
+
 it('binds the payer to the actor unless the definition specifies the other side', () => {
   for (const payer of ['actor', 'other'] as const) {
     const action = payer === 'actor' ? cost.action : { ...cost.action, payer };

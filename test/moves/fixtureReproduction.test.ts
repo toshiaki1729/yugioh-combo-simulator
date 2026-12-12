@@ -13,6 +13,9 @@ import { compareRoute } from './routeComparator';
 import evaluatorFour from './evaluatorFourActivations.json';
 
 const intendedChanges: Record<string, string[]> = {
+  'node:send': ['合法', 'binding-complete'],
+  'node:medius': ['合法', 'binding-complete'],
+  'node:beast-search': ['合法', 'binding-complete'],
   'node:grant': ['自動判定未対応', 'binding-unsupported'],
   'node:fusion': ['合法', 'binding-complete'],
   'node:set-spell': ['合法', 'binding-complete'],

@@ -1,5 +1,6 @@
 import { checkResponseWindow, createActivationTimingContext, matchActivationTiming,
   queryResponseEligibility, type LocatedCard } from '../core';
+import { describeRouteDiagnostic } from './board';
 import { findDraftCardName, locate, pick, stopDraft, draftProblem } from './draftQuestions';
 import type { DraftAnswer, DraftFrame, DraftRequest, Walk } from './draftTypes';
 import { hasResponseTiming, listDraftEffects } from './effectCandidates';
@@ -127,5 +128,11 @@ export function* prepareWindowResponse(frame: DraftFrame, request: Request) {
     return { recording, request: { kind: 'activation', actor, source }, effect: choice } as const;
   }
   const description = yield* describeResponse(frame, konamiId);
+  const refusal = checkResponseWindow(frame.state, window, actor, frame.session.catalog, card,
+    undefined, undefined, undefined, description.domain);
+  if (refusal) {
+    const diagnostic = describeRouteDiagnostic(frame.session, frame.state, refusal.diagnostic);
+    return yield* stopDraft({ ...diagnostic, status: refusal.status });
+  }
   return { recording, request: { kind: 'manualActivation', actor, source, description } } as const;
 }

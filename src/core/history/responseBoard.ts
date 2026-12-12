@@ -41,6 +41,8 @@ function isDefiniteRefusal(code: string, stage: RefusalStage, link: ChainLink,
   const entry = trial?.entry;
   switch (code) {
     case 'window-mismatch':
+    case 'response-priority-required':
+    case 'monster-response-forbidden':
     case 'trigger-order-invalid':
     case 'invalid-link-window':
     case 'duel-ended': return stage === 'window';
@@ -225,7 +227,7 @@ export function* listLegalResponses(board: GameState, window: ResponseWindow, li
   Generator<ClauseOutcome[], TrialFailure> {
   const { source, actor } = link;
   const issue = checkResponseWindow(board, window, actor, catalog, source, undefined, undefined,
-    CURRENT_EVALUATOR_VERSION);
+    CURRENT_EVALUATOR_VERSION, link.effect.domain);
   if (issue?.diagnostic.code === 'unnamed-cards') return judgeRefusal(issue, 'source', link);
   const unbound = definition && findUnboundSource(board, link, definition, catalog);
   if (issue?.diagnostic.factKey === 'copyRestriction') {

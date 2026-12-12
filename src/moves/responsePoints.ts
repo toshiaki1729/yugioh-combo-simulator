@@ -1,5 +1,6 @@
-import { checkResponseWindow, isCardActivation, findEffectDefinition, refuseRecord,
-  type DecodeResult, type GameState, type HistoryNode, type NodeId, type WindowId } from '../core';
+import { checkResponseWindow, getFirstResponsePlayer, isCardActivation, findEffectDefinition,
+  refuseRecord, type DecodeResult, type GameState, type HistoryNode, type NodeId, type Player,
+  type WindowId } from '../core';
 import { getBoardCardName } from './board';
 import { replayBookRevision } from './bookEditor';
 import { findBlockedAction } from './bookHistory';
@@ -14,6 +15,7 @@ export interface BookResponsePoint {
   branch: BookBranchRef;
   nodeId: NodeId;
   windowId: WindowId;
+  firstPlayer: Player;
   description: string;
   branchTiming: string;
 }
@@ -72,6 +74,7 @@ export function listBookResponsePoints(editor: Pick<BookEditor, 'book' | 'ref'>
       return;
     }
     const point = { branch: ref, nodeId, windowId: window.id,
+      firstPlayer: getFirstResponsePlayer(state),
       ...describeResponsePoint(session, book.nodes[nodeId], state) };
     points.push(point);
     visit?.(point, state);

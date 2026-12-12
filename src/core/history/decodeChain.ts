@@ -6,8 +6,8 @@ import { fail } from '../decoding/messages';
 import { isField } from '../state/locations';
 import { decodeEffectReference } from '../catalog/decodeDefinitions';
 import {
-  array, byPresence, literals, nullable, object, optional, readCount, readPositive, readString,
-  uniqueArray, variants,
+  array, byPresence, literals, nullable, object, optional, readBoolean, readCount, readPositive,
+  readString, uniqueArray, variants,
 } from '../decoding/decoder';
 import { chainId, instanceId, linkId, nodeId, player, windowId } from '../decoding/vocabulary';
 import { decodeFieldOccurrence, decodeFieldPlacement, decodeLocatedCard }
@@ -51,7 +51,8 @@ const decodeChainLink: Decoder<ChainLink> = object({
     effect: decodeEffectReference })),
   effect: byPresence('kind', describedEffect, decodeEffectReference),
 });
-const windows = { link: { chainId, linkId }, afterChain: { chainId }, afterProcedure: {} };
+const windows = { link: { chainId, linkId },
+  afterChain: { chainId, turnPlayerYielded: optional(readBoolean) }, afterProcedure: {} };
 const windowFields = { id: windowId };
 /** 選んだ発動順を盤面にも引き継ぐ。 */
 const decodeTriggerOrder = array(object({

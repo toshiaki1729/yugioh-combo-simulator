@@ -1,6 +1,7 @@
 import { expect } from 'vitest';
 import { applyNode, CURRENT_EVALUATOR_VERSION, type EffectDefinition, type ExecutableNode,
-  type GameState, type InstanceId, type LifecyclePoint, type Location, type Player,
+  type GameState, type InstanceId, type LifecyclePoint, type LocatedCard, type Location,
+  type MovementEvent, type Player,
   type ResponseWindow } from '../../src/core';
 import { commitMoveDraft, type DraftAnswer, type DraftQuestion, type MoveDraft,
   type RouteSession } from '../../src/moves';
@@ -28,6 +29,19 @@ export function prepareCard(route: RouteSession, instanceId: InstanceId, locatio
 export function fieldMonster(slot: number, player: Player = 'self') {
   return { zone: 'monster', position: 'attack', face: 'up', player, controller: player,
     slot, occurrenceId: `occurrence:${player}-monster-${slot}` } as const;
+}
+
+export function prepareTriggerEvent(window: ResponseWindow, card: LocatedCard,
+  method: 'normal' | 'special' | 'discard' | 'destroy'): MovementEvent {
+  const event = { actor: 'self', nodeId: 'node:trigger-event', group: 'trigger-event',
+    instanceId: card.instanceId, to: card.location, windowId: window.id,
+    ...('chainId' in window && { chainId: window.chainId }) } as const;
+  const hand = { zone: 'hand', player: 'self' } as const;
+  if (method === 'discard' || method === 'destroy') {
+    return { ...event, kind: 'move', method, from: method === 'discard' ? hand : fieldMonster(0) };
+  }
+  return { ...event, kind: 'summon', method, from: method === 'normal' ? hand
+    : { zone: 'extra', player: 'self', face: 'down' } };
 }
 
 export function fieldSpellTrap(slot: number, face: 'up' | 'down', player: Player = 'self') {

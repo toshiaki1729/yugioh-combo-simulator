@@ -6,7 +6,7 @@ import { getEffect, reference, activateSpellTrap, catalog }
   from '../core/helpers/artmageScene';
 import { inspectAction } from '../moves/chainScene';
 import { select } from '../moves/draftScene';
-import { directActivation, fieldMonster, fieldSpellTrap, prepareCard } from './activationAuditScene';
+import { directActivation, fieldMonster, fieldSpellTrap, prepareCard, prepareTriggerEvent } from './activationAuditScene';
 import { scene } from './basicAuditScene';
 
 it('[C86.21465.activate-field-spell.r1] [C86.21465.activate-field-spell.r1.clause:activate-card] [C86.21465.activate-field-spell.r1.clause:check-face-up-activation] [C86.21465.activate-field-spell.r1.activation] activates Academy with no search candidate and refuses the field effect from hand', () => {
@@ -411,9 +411,9 @@ it('[C86.21423.search-spell-trap.r2.condition:1] requires the Beast trigger to b
   const ability = getEffect(beast, key);
   for (const location of [ownGraveyard, fieldMonster(0)]) {
     const ready = prepareCard(base, id, location);
-    const route = { ...ready, state: { ...ready.state,
-      window: { kind: 'afterChain' as const, id: 'window:prepared-discard' as const,
-        chainId: 'chain:discard' as const },
+    const window = { kind: 'afterChain', id: 'window:prepared-discard', chainId: 'chain:discard' } as const;
+    const route = { ...ready, state: { ...ready.state, window,
+      windowEvents: [prepareTriggerEvent(window, { instanceId: id, location: ownGraveyard }, 'discard')],
     } };
     const outcome = attemptOpen(route, id, ability);
     if (location.zone === 'graveyard') {

@@ -2,6 +2,7 @@ import { array, literals, readCount, readString, variants } from '../decoding/de
 import type { Decoder, RecordPath } from '../decoding/decoder';
 import { fail } from '../decoding/messages';
 import { summonMethod } from '../decoding/vocabulary';
+import { zone } from '../state/decodeCards';
 import { decodeSelector } from './decodeSelector';
 import { responseConditions } from './decodeTiming';
 import type { Condition } from './definitions';
@@ -21,6 +22,8 @@ const condition = variants('kind', {}, {
   controlsNoCards: {}, targetAvailable: { clauseKey: readString, choiceKey: readString },
   ...responseConditions,
   summoned: { ...selected, methods: array(summonMethod) },
+  moved: { from: array(zone), to: decodeSelector },
+  addedFromDeckToHand: { side: literals('actor', 'other') },
   respondsTo: { operations: array(actionKind) }, all: group, any: group,
   unsupported: { sourceText: readString, evidenceId: readString },
 });

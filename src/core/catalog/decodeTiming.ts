@@ -64,6 +64,7 @@ export function checkTargetReferences(effect: EffectDefinition, path: RecordPath
 export const decodeTiming = (conditional: Decoder<EffectDefinition['timing']['conditional']>) =>
   object({
     phases: array(phase), opportunity, conditional: optional(conditional),
+    forbidsMonsterResponses: optional(readBoolean),
     responseFieldSource: optional(byPresence('anyOf', object({ anyOf: array(fieldSource) }),
       fieldSource)),
   });

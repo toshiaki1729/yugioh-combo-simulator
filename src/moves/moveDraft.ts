@@ -166,7 +166,7 @@ function* reviewMove(frame: DraftFrame, request: DraftRequest, commit: boolean) 
     const result = yield* walkMove(frame, prepared.request, recording, true, prepared.effect);
     return { result, session: recording.finish() };
   }
-  const recording = startActionRecording(frame.session);
+  const recording = startActionRecording(frame.session, true);
   const result = yield* walkMove(frame, request, recording, commit);
   const route = result.kind === 'procedure' ? result.session : recording.finish();
   if (request.kind === 'activation' || request.kind === 'manualActivation') {

@@ -80,8 +80,8 @@ it('replays one activation and one resolution that adds and reveals a second She
   const { archive, selectedIds, starter } = recordSearch(catalog, 1);
   const route = valueOf(replayBranch(archive, archive.index.baseline, catalog));
   expect(route.path.map(node => node.lifecycle.kind)).toEqual(['procedure', 'activate', 'pass', 'resolve', 'closeChain']);
-  expect(route.judgments).toContainEqual(expect.objectContaining({ status: '自動判定未対応',
-    finding: expect.objectContaining({ nodeId: 'node:search' }) }));
+  expect(route.judgments).toContainEqual(expect.objectContaining({ status: '合法',
+    finding: expect.objectContaining({ nodeId: 'node:search', code: 'binding-complete' }) }));
   expect(route.judgments).toContainEqual(expect.objectContaining({ status: '合法',
     finding: expect.objectContaining({ nodeId: 'node:resolve-search', code: 'binding-complete' }) }));
   expect(route.state.manualNodeIds).toEqual([]);

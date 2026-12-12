@@ -58,6 +58,7 @@ it('uses location wording only for a source zone or face mismatch', () => {
 });
 
 it.each([
+  ['summoned', { kind: 'summoned', methods: ['normal'], selector: hand }, 'disproved'],
   ['absent', { kind: 'absent', selector: hand }, 'disproved'],
   ['all(false, unknown)', { kind: 'all', conditions: [missing, uncertain] }, 'disproved'],
   ['any(false, unknown)', { kind: 'any', conditions: [missing, uncertain] }, 'undecidable'],
@@ -71,7 +72,6 @@ it.each([
 it.each([
   ['missing level', present({ ...hand, attributes: { level: 4 } }), '情報不足', 'selector-fact-unknown'],
   ['unselected name', present({ ...hand, zones: ['graveyard'], relation: 'declaredName' }), '情報不足', 'selector-fact-unknown'],
-  ['summoned', { kind: 'summoned', methods: ['normal'], selector: hand }, '自動判定未対応', 'activation-not-evaluated'],
   ['respondsTo', { kind: 'respondsTo', operations: ['draw'] }, '自動判定未対応', 'activation-not-evaluated'],
   ['unsupported', uncertain, '自動判定未対応', 'activation-not-evaluated'],
 ] as const)('records %s as a non-blocking condition finding', (_label, condition, status, code) => {

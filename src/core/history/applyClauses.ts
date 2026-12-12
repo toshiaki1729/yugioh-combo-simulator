@@ -1,4 +1,5 @@
 import { prepareRecordedOperands } from './applyPremises';
+import { recordMovementEvents } from './movementEvents';
 import { bindFieldEntries, checkRestrictionSource, finishFieldEntries, type SharedFieldPins }
   from './bindFieldEntries';
 import type { Catalog, EffectClause } from '../catalog/definitions';
@@ -62,7 +63,8 @@ function applyClauseOperations(state: GameState, node: ExecutableNode, index: nu
   catalog: Catalog, entry: EffectClause | undefined, before: GameState['cards'],
   entries: FieldEntryContext | undefined, moves: ClauseOutcome['operations'],
   binding: ReturnType<typeof startBinding>, cleanup: ReturnType<typeof getRuleCleanup>,
-  origins?: readonly RecordedChoice[], link?: ChainLink, declaredName?: number) {
+  eventGroup: number, origins?: readonly RecordedChoice[], link?: ChainLink,
+  declaredName?: number) {
   const result = checkClauseResult(state, node, index, catalog, entry, binding, link, declaredName);
   if (!result.ok) return result;
   const { triggerSource } = result;
@@ -95,9 +97,11 @@ function applyClauseOperations(state: GameState, node: ExecutableNode, index: nu
       ...getOperationAuthority(clause.effect ?? binding.main, action),
       evaluator: node.versions.evaluator,
       confirmedViewer: getConfirmedSetViewer(operation, moves, node.versions.evaluator) };
+    const origins = state.cards;
     const failure = applyOperation(state, operation, catalog, link, frame, before,
       !!entries, entries);
     if (failure) return locateFailure(failure, node, clause, path);
+    recordMovementEvents(state, origins, node, eventGroup, operation, frame.summonAction);
     if (operation.kind === 'reveal') observeRecordedReferences(state, operation, path);
     if (operation.kind === 'move' && operation.replacedBy) {
       judgment = describeReplacement(operation, node.id, path);
@@ -146,8 +150,12 @@ function prepareClauses(state: GameState, node: ExecutableNode, catalog: Catalog
       && definition.clauses.some(candidate => candidate.requiresApplied === clause.clauseKey);
     const names = group?.choices.filter(choice => choice.kind === 'declareName');
     const declaredName = names?.length === 1 ? names[0].konamiId : undefined;
-    prepared.push({ index, clause, entry, link, suppliesPrerequisite, declaredName,
-      moves, cleanup });
+    // 同じ手に補助効果が含まれても、同時に扱うのは同じ効果の節だけ。
+    const eventGroup: number = entry?.simultaneousGroup === undefined ? index
+      : prepared.find(other => other.definition === definition
+        && other.entry?.simultaneousGroup === entry.simultaneousGroup)?.index ?? index;
+    prepared.push({ index, clause, definition, entry, link, suppliesPrerequisite, declaredName,
+      moves, cleanup, eventGroup });
   }
   const issue = checkCompleteness(binding, node)
     ?? checkTiming(state, node, binding, catalog, intent);
@@ -203,7 +211,7 @@ export function applyClauses(state: GameState, node: ExecutableNode, catalog: Ca
       evaluation, observe);
     if (!choices.ok) return choices;
     const applied = applyClauseOperations(state, node, index, catalog, entry, before,
-      entries, moves, binding, row.cleanup, choices.origins, link, declaredName);
+      entries, moves, binding, row.cleanup, row.eventGroup, choices.origins, link, declaredName);
     if (!applied.ok) return applied;
     judgment ??= choices.judgment ?? applied.judgment;
   }

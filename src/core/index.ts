@@ -163,3 +163,6 @@ export { bindChoiceInstances } from './state/deckCopyExchange';
 export { findPendingDisposal } from './operations/negatedCardActivation';
 export { getReleasedMaterialDestination, listAttachedMaterials, releaseAttachedMaterials }
   from './operations/attachedMaterials';
+export type { MovementEvent } from './history/movementEvents';
+export { getFirstResponsePlayer, recordResponsePriority } from './history/checkResponseWindow';
+export { listTriggerCandidates, type TriggerClass } from './history/triggerOrder';

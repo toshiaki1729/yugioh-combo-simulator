@@ -7,27 +7,17 @@ import { getKnownCardName } from '../state/cardProperties';
 import type { LocatedCard } from '../state/cards';
 import type { GameState } from '../state/gameState';
 import { getHypotheticalHandCard, introduceHandCard } from './applyPremises';
-import type { ChainLink, ResponseWindow } from './chain';
+import { createQueryLink, type ResponseWindow } from './chain';
+import { getFirstResponsePlayer, recordResponsePriority } from './checkResponseWindow';
 import { listLegalResponses } from './responseBoard';
 import { responseMessages } from './responseMessages';
 import { checkMainDeckLocation } from '../operations/checkMainDeckLocation';
-
-function createQueryLink(state: GameState, source: LocatedCard, actor: Player,
-  effect: EffectReference): ChainLink {
-  let index = state.history?.length ?? 0;
-  while (state.history?.some(step => step.nodeId === `node:query-${index}`
-    || step.windowId === `window:query-${index}` || step.linkId === `link:query-${index}`
-    || step.chainId === `chain:query-${index}`) || state.window?.id === `window:query-${index}`
-    || state.chain?.links.some(entry => entry.link.id === `link:query-${index}`)) index++;
-  return { id: `link:query-${index}`, committedAt: `node:query-${index}`, actor, source, effect,
-    number: (state.chain?.links.length ?? 0) + 1,
-    chainId: state.chain?.id ?? `chain:query-${index}` };
-}
 
 /** 仮定した手札（または指定した手札・セット済みの個体）で、元の窓に応答できるか調べる。 */
 export function queryResponseEligibility(state: GameState, window: ResponseWindow,
   effect: EffectReference, catalog: Catalog, premise: { player: Player; source?: LocatedCard }) {
   const actor = premise.player;
+  window = recordResponsePriority(state, window, actor);
   const recorded = { ...(premise.source ? projectHandSource(state, premise.source, catalog, actor)
     : state) };
   const handCard = getHypotheticalHandCard(recorded, actor,
@@ -40,6 +30,8 @@ export function queryResponseEligibility(state: GameState, window: ResponseWindo
     printedLabel });
   const responded = window.kind === 'link' ? state.chain?.links.at(-1) : undefined;
   const facts = { player: actor, window, phase: state.phase, effect: link.effect,
+    firstPlayer: getFirstResponsePlayer(state), windowEvents: state.windowEvents,
+    ...(window.kind === 'afterChain' && { turnPlayerYielded: window.turnPlayerYielded }),
     source: source.location, assumedInHand: !premise.source, conditions: definition?.conditions,
     usage: definition?.usage, uses: state.usages.filter(row => row.subject.player === actor),
     respondedLink: responded?.link, respondedActivationChoices: responded?.activationChoices };

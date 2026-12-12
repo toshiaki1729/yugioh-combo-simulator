@@ -294,12 +294,16 @@ it('[P22.ExactCost] binds the post-payment requirement to the exact card used as
   }
 });
 
-function openRequiredTrigger(effect: EffectDefinition, remaining: number[]) {
+function openRequiredTrigger(effect: EffectDefinition, remaining: number[], canOrder = true) {
   const ready = withEffects(scene([90001, 90006, 90007, 90003, 90004], remaining), effect);
   const source = ready.opening.hand[0].card.instanceId;
-  const summonDraft = inspectAction(ready, normal,
-    question => question.kind === 'slot' ? select('monster/self/0') : select(source));
-  const summoned = orderTriggers(ready, summonDraft, source);
+  const summonDraft = inspectAction(ready, normal, question => {
+    if (question.kind === 'triggerOrder') return select(question.candidates[0].id);
+    return question.kind === 'slot' ? select('monster/self/0') : select(source);
+  });
+  // 発動できない任意効果は順番にも入れられない。順番を指定せずに発動の拒否を確認する。
+  const summoned = !canOrder || effect.activationContract?.obligation === 'mandatory'
+    ? confirm(ready, summonDraft.draft) : orderTriggers(ready, summonDraft, source);
   return { route: summoned, source };
 }
 
@@ -312,9 +316,9 @@ it('[P23] [P23.DeckExhaustedBanish] [P23.RequiredDraw] lets an established manda
           timing: { phases: ['main1'], opportunity: 'trigger' },
           activationContract: contract(process(operation.key), obligation),
         });
-        const { route, source } = openRequiredTrigger(effect, remaining);
-        verify(route, runActivation(route, source, effect), remaining.length
-          || obligation === 'mandatory' ? '合法' : '条件を満たさない');
+        const canActivate = remaining.length > 0 || obligation === 'mandatory';
+        const { route, source } = openRequiredTrigger(effect, remaining, canActivate);
+        verify(route, runActivation(route, source, effect), canActivate ? '合法' : '条件を満たさない');
       }
     }
   }
@@ -1486,7 +1490,7 @@ it('[P26.BanishActivationMinimum] requires all three deck cards for an optional 
     activationContract: contract(process('banish')),
   });
   for (let count = 0; count <= 3; count++) {
-    const { route, source } = openRequiredTrigger(effect, Array<number>(count).fill(90008));
+    const { route, source } = openRequiredTrigger(effect, Array<number>(count).fill(90008), count === 3);
     verify(route, runActivation(route, source, effect), count === 3 ? '合法' : '条件を満たさない');
   }
 });

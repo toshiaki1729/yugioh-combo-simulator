@@ -3,9 +3,9 @@ import { applyNode, createInitialState, describePlayerEffect, forkBranch, replay
   type ClauseOutcome, type ExecutableNode, type RouteArchive } from '../../src/core';
 import { commitBareProcedure, commitPlayerAction, getLandingProblem, getRouteArchive, getRouteStatus, recordLanding,
   startRouteSession, startWindowFork, undoPlayerAction, type ActionStep, type BareProcedure } from '../../src/moves';
-import { catalog as effectCatalog, readSaved, valueOf } from '../core/helpers/branchRoute';
+import { readSaved, valueOf } from '../core/helpers/branchRoute';
 import { manualNotes } from '../core/helpers/describedScene';
-import { effect } from '../core/helpers/historyNodes';
+import { effect, createTriggerCatalog } from '../core/helpers/historyNodes';
 import { db, monster, scene, spellTrap } from './scene';
 
 const route = scene();
@@ -138,7 +138,7 @@ it('preserves the returned judgment, blocks an open-chain landing, and passes af
 });
 
 it('requires the listed trigger before either passing or recording the landing', () => {
-  const session = valueOf(startRouteSession(route.deck, route.opening, effectCatalog, db.getCard));
+  const session = valueOf(startRouteSession(route.deck, route.opening, createTriggerCatalog(effect), db.getCard));
   const waiting = valueOf(commitPlayerAction(session, [({ state, nextId }) => ({
     lifecycle: { kind: 'procedure', opens: { kind: 'afterProcedure', id: nextId('window') },
       triggerOrder: [{ source: { instanceId: a, location: state.cards[0].location }, effect }] },

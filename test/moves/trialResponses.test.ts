@@ -1,6 +1,5 @@
 import { beforeAll, expect, it } from 'vitest';
-import { queryResponseEligibility } from '../../src/core';
-import { commitBookDraft, listBookResponsePoints, listWarnedResponsePoints, startWindowForkDraft,
+import { commitBookDraft, listWarnedResponsePoints, startWindowForkDraft,
   type BookEditor, type WarnedResponsePoint } from '../../src/moves';
 import { valueOf } from '../core/helpers/branchRoute';
 import { respond } from '../core/helpers/handTrapScene';
@@ -11,7 +10,7 @@ import { ash, impermanence, ogre } from '../fixtures/trials/trialBook';
 import { inspectAction } from './chainScene';
 import { select } from './draftScene';
 import { instance } from './routeChoices';
-import { checkTrialResponse } from './trialResponses';
+import { checkClosedWindow, checkTrialResponse } from './trialResponses';
 
 const cards = [ash, impermanence, ogre];
 const paths = new Map<string, { editor: BookEditor; index: number; warnings: WarnedResponsePoint[][] }>();
@@ -38,40 +37,16 @@ beforeAll(() => {
   indexPath(trial.ogre, 'T1-S62');
 }, 20000);
 
-// W02 は Q01、W49 は直前の効果が手動の対照。解決中・誘発の順序指定中の空白も照合する。
-const controls = ['T1-W02', 'T1-W25', 'T1-W28', 'T1-W31', 'T1-W33', 'T1-W34', 'T1-W36', 'T1-W38', 'T1-W49'];
-const windows = rows.filter(row => (['T127', 'T129'].includes(row.owner) && row.id.includes('-W'))
-  || controls.includes(row.id));
+// W40 は発動自体を拒否するので T1-S40 と一緒に検証する。W49 は直前の効果が手動の対照。
+const windows = rows.filter(row => row.trial === 'T1' && row.id.includes('-W') && row.id !== 'T1-W40'
+  && (['T127', 'T129', 'T130'].includes(row.owner) || row.id === 'T1-W49'));
 const checks = windows.flatMap(row => row.expected === 'X' ? [{ ...row, position: -1, cid: 'closed' }]
   : cards.map((cid, position) => ({ ...row, position, cid: String(cid) })));
 
 it.each(checks)('$owner $id $cid agrees across marks, groups, drafts and direct commits ($expected)', row => {
   const { editor, index, warnings } = paths.get(row.id)!;
-  const { actions, state } = editor.session;
-  const nodeId = actions[index].nodeIds.at(-1)!;
-  if (row.expected === 'X') {
-    const after = actions[index + 1]?.before ?? state;
-    const point = { branch: editor.ref, nodeId, windowId: after.window?.id ?? 'window:absent',
-      description: '', branchTiming: '' } as const;
-    expect(valueOf(listBookResponsePoints(editor)).some(entry => entry.nodeId === nodeId)).toBe(false);
-    for (const list of warnings) expect(list.some(entry => entry.nodeId === nodeId)).toBe(false);
-    for (const warned of [cards, []]) expect(startWindowForkDraft(editor, point, warned).ok).toBe(false);
-    const { catalog } = editor.session;
-    const before = structuredClone(after);
-    for (const cid of cards) {
-      const definition = catalog.cards.find(card => card.konamiId === cid)!.effects[0];
-      const target = cid === impermanence
-        ? after.cards.find(card => card.location.zone === 'monster') ?? after.cards[0] : undefined;
-      if (after.window) {
-        expect(queryResponseEligibility(after, after.window, definition, catalog, { player: 'opponent' }))
-          .toMatchObject({ kind: 'cannot', code: 'trigger-order-invalid' });
-      }
-      const code = after.window ? 'trigger-order-invalid' : 'window-mismatch';
-      expect(respond(after, definition, catalog, target)).toMatchObject({ ok: false, diagnostic: { code } });
-    }
-    expect(after).toEqual(before);
-    return;
-  }
+  if (row.expected === 'X') return checkClosedWindow(editor, index, cards, warnings);
+  const nodeId = editor.session.actions[index].nodeIds.at(-1)!;
   expect(row.expected).toMatch(/^[YN?]{3}$/);
   const expected = row.expected[row.position] as 'Y' | 'N' | '?';
   const reason = row.id === 'T1-W01' && expected === 'N' ? 'effect-timing-invalid' : undefined;

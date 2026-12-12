@@ -1,3 +1,4 @@
+import type { GameState } from '../state/gameState';
 import type { EffectReference } from '../catalog/definitions';
 import type { ChainId, InstanceId, LinkId, NodeId, Player, WindowId } from '../identifiers';
 import type { FieldOccurrence, FieldPlacement, LocatedCard } from '../state/cards';
@@ -56,10 +57,24 @@ export interface ChainLink {
   readonly effect: (EffectReference & { kind?: never }) | PlayerDescribedEffect;
 }
 
+/** 発動の可否だけを照会するため、記録内の識別子と重ならないリンクを作る。 */
+export function createQueryLink(state: GameState, source: LocatedCard, actor: Player,
+  effect: EffectReference): ChainLink {
+  let index = state.history?.length ?? 0;
+  while (state.history?.some(step => step.nodeId === `node:query-${index}`
+    || step.windowId === `window:query-${index}` || step.linkId === `link:query-${index}`
+    || step.chainId === `chain:query-${index}`) || state.window?.id === `window:query-${index}`
+    || state.chain?.links.some(entry => entry.link.id === `link:query-${index}`)) index++;
+  return { id: `link:query-${index}`, committedAt: `node:query-${index}`, actor, source, effect,
+    number: (state.chain?.links.length ?? 0) + 1,
+    chainId: state.chain?.id ?? `chain:query-${index}` };
+}
+
 /** 直接チェーンする機会と、チェーンを作らない手順の直後の機会を区別する。 */
 export type ResponseWindow = { id: WindowId } & (
   | { kind: 'link'; chainId: ChainId; linkId: LinkId }
-  | { kind: 'afterChain'; chainId: ChainId }
+  /** 応答先では、ターンプレイヤーが発動を見送ったことも記録できる。 */
+  | { kind: 'afterChain'; chainId: ChainId; turnPlayerYielded?: boolean }
   | { kind: 'afterProcedure' }
 );
 

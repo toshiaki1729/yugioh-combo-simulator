@@ -3,6 +3,7 @@ import { expect } from 'vitest';
 import { applyNode, createInitialState } from '../../../src/core';
 import { listBookResponsePoints, listWarnedResponsePoints, recordBookLanding, type BookEditor } from '../../../src/moves';
 import { valueOf } from '../../core/helpers/branchRoute';
+import { checkClosedWindow } from '../../moves/trialResponses';
 import { ash, describe, droll, forkUnmarked, impermanence, ogre, resolution, veiler } from './trialBook';
 
 const report = readFileSync(new URL('./caseList.md', import.meta.url), 'utf8');
@@ -67,6 +68,10 @@ export function checkPath(editor: BookEditor, tip: string) {
     const vector = point ? point.cards.map(card => symbols[card.kind]).join('') : 'X';
     expect(vector, window.id).toBe(window.observed);
     expect(point?.marked ?? false, window.id).toBe(vector.includes('Y'));
+    if (window.trial !== 'T1' && window.owner === 'T130' && window.expected === 'X') {
+      const defined = warned.filter(id => catalog.cards.find(card => card.konamiId === id)?.effects.length);
+      checkClosedWindow(editor, index - 1, defined, [points]);
+    }
     actual.delete(executable.id);
   }
   expect(actual.size, tip).toBe(0);

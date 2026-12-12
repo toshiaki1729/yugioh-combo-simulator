@@ -15,6 +15,7 @@ const historyCodes = [
   'description-placement', 'permission-condition-unmet', 'permission-condition-manual',
   'permission-zone-unknown', 'future-set-turn', 'set-slot-invalid', 'set-turn-invalid',
   'set-turn-unknown', 'response-source-invalid', 'grant-source-missing', 'manual-required',
+  'monster-response-forbidden', 'response-priority-required',
   'manual-record-invalid', 'manual-clause-mismatch', 'turn-end-invalid',
   'usage-transition-invalid', 'usage-limit-reached', 'declaration-repeated',
   'target-occurrence-mismatch', 'target-occurrence-unknown', 'definition-pin-mismatch',

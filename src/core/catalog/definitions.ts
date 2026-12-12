@@ -70,6 +70,8 @@ export type Condition =
       source: ResponseFieldSource; side?: 'actor' | 'other'; includesCardActivation?: boolean;
       sourceAtActivation?: boolean }
   | { kind: 'summoned'; selector: Selector; methods: readonly SummonMethod[] }
+  | { kind: 'moved'; from: readonly Location['zone'][]; to: Selector }
+  | { kind: 'addedFromDeckToHand'; side: 'actor' | 'other' }
   | { kind: 'respondsTo'; operations: readonly ClauseAction['kind'][] }
   | { kind: 'all' | 'any'; conditions: readonly Condition[] }
   | { kind: 'unsupported'; evidenceId: string; sourceText: string };
@@ -171,6 +173,8 @@ export type EffectClause = {
   phase: ClausePhase;
   isMandatory: boolean;
   requiresApplied?: string;
+  /** 同時に処理する節には、共通の目印としてそのうちの一つの節のキーを指定する。 */
+  simultaneousGroup?: string;
   subjectChoice?: string;
   whenOption?: { choiceKey: string; optionKey: string };
   choices: readonly ChoiceDefinition[];
@@ -217,6 +221,8 @@ export interface EffectDefinition extends EffectReference {
   activationContract?: ActivationContract;
   timing: {
     phases: readonly Phase[];
+    /** この発動に直接チェーンするモンスター効果を禁止する。 */
+    forbidsMonsterResponses?: boolean;
     responseFieldSource?: ResponseFieldSource | { anyOf: readonly ResponseFieldSource[] };
     opportunity: ActivationOpportunity | readonly ActivationOpportunity[] | 'continuous'
       | 'procedure';

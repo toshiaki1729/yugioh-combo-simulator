@@ -7,7 +7,7 @@ import { readMoveDraft, type RouteSession } from '../../src/moves';
 import { valueOf } from '../core/helpers/branchRoute';
 import { confirm, inspectAction } from '../moves/chainScene';
 import { at, clause, definition, reference, select } from '../moves/draftScene';
-import { activationDraft, fieldMonster, fieldSpellTrap, prepareCard }
+import { activationDraft, fieldMonster, fieldSpellTrap, prepareCard, prepareTriggerEvent }
   from './activationAuditScene';
 import { scene } from './basicAuditScene';
 
@@ -74,7 +74,10 @@ function prepareHistoricalActivation(effect: EffectDefinition) {
     const pendingTriggers = opportunity === 'trigger'
       ? [{ source: at(route.state.cards.find(card => card.instanceId === source)!), effect: reference(effect) }]
       : [];
-    route = { ...route, state: { ...route.state, window, pendingTriggers } };
+    const windowEvents = effect.conditions.some(condition => condition.kind === 'summoned')
+      ? [prepareTriggerEvent(window, pendingTriggers[0].source, effect.konamiId === 21419 ? 'normal' : 'special')]
+      : [];
+    route = { ...route, state: { ...route.state, window, pendingTriggers, windowEvents } };
   }
   return { route, source, cost, target, actor };
 }
@@ -173,7 +176,9 @@ function replayRevision(effect: EffectDefinition) {
     const { recordsDeckActions: _, ...legacy } = step;
     return legacy;
   });
-  expect(state).toEqual({ ...after.state, history });
+  // 判定 6 の手順では判定 7 の移動履歴は増えない。
+  const { windowEvents, chainEvents } = before.state;
+  expect(state).toEqual({ ...after.state, history, windowEvents, chainEvents });
 }
 
 for (const effect of oldEffects) {

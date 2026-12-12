@@ -2,6 +2,7 @@ import type { NegationPeriod, Phase } from '../catalog/definitions';
 import type { RulesContext } from '../catalog/evidence';
 import type { DeckRegistration } from '../deck/deck';
 import type { ChainState, OrderedTrigger, ResponseWindow } from '../history/chain';
+import type { MovementEvent } from '../history/movementEvents';
 import type { ChainId, InstanceId, LinkId, NodeId, OccurrenceId, Player, WindowId }
   from '../identifiers';
 import type {
@@ -81,6 +82,9 @@ export interface GameState {
   reserved: readonly InstanceId[];
   chain: ChainState | null;
   window: ResponseWindow | null;
+  /** 今の応答先の出来事と、解決を終えるまで次の応答に使えない出来事。 */
+  windowEvents?: readonly MovementEvent[];
+  chainEvents?: readonly MovementEvent[];
   pendingTriggers: readonly OrderedTrigger[];
   /** 開いた機会の識別子、発動・終了したチェーンの識別子、各手順の回数の変更。 */
   history?: readonly { nodeId: NodeId; windowId?: WindowId; chainId?: ChainId; linkId?: LinkId;

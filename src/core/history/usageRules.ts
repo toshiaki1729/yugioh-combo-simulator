@@ -80,11 +80,11 @@ function updateUsage(state: GameState, subject: UsageSubject, commitment: UsageC
 
 /** 支払いの候補にかかわらず確定する使用回数の上限を先に照合する。 */
 export function checkSharedUsageLimit(state: GameState, link: ChainLink,
-  definition: EffectDefinition, evaluator: string) {
+  definition: EffectDefinition, evaluator: string, hasFixedSource = false) {
   for (const policy of definition.usage) {
-    if (policy.reserveAt !== 'activation' || policy.scope === 'instance'
-      || policy.scope === 'occurrence'
-      || (policy.scope === 'cardName' && definition.domain === 'granted')) continue;
+    if (policy.reserveAt !== 'activation') continue;
+    if (!hasFixedSource && (policy.scope === 'instance' || policy.scope === 'occurrence'
+      || (policy.scope === 'cardName' && definition.domain === 'granted'))) continue;
     const subject = getSubject(state, link, policy, link.effect, link.source, evaluator);
     if (!subject) continue;
     const uses = getRelevantUsages(state, subject, policy, evaluator);

@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { applyNode, decodeCardDefinition, getSummonFacts, type CardDefinition, type EffectDefinition,
   type ExecutableNode } from '../../src/core';
-import { commitMoveDraft, startRouteSession, type RouteSession } from '../../src/moves';
+import { answerMoveDraft, commitMoveDraft, startRouteSession, type RouteSession } from '../../src/moves';
 import { catalog } from '../core/helpers/artmageScene';
 import { valueOf } from '../core/helpers/branchRoute';
 import { fullDeck, start } from '../core/helpers/openingDecks';
@@ -71,6 +71,23 @@ function checkSuccess(route: RouteSession, next: RouteSession) {
   return next;
 }
 
+it('refuses to queue the optional Set when the Deck is empty, through the draft and commit', () => {
+  const route = prepare([burnish, nervedo, medius, litera, beast]);
+  const before = structuredClone(route.state);
+  const action = attemptProcedure(route, burnish, nervedo);
+  if (action.read.kind !== 'complete') throw Error('Expected the optional trigger');
+  const candidate = action.read.optionalQuestion!.candidates.find(row => row.effect?.konamiId === maiden)!;
+  const node = confirm(route, action.draft).nodes[0].executable;
+  if (node.lifecycle.kind !== 'procedure') throw Error('Expected the summon');
+  const triggerOrder = [{ source: candidate.card!, effect: candidate.effect! }];
+  const diagnostic = { code: 'activation-applicability-unmet' };
+  expect(commitMoveDraft(route, answerMoveDraft(action.draft, select(candidate.id))))
+    .toMatchObject({ kind: 'refusal', diagnostic });
+  expect(applyNode(route.state, { ...node, lifecycle: { ...node.lifecycle, triggerOrder } },
+    route.catalog, 'commit')).toMatchObject({ ok: false, diagnostic });
+  expect(route.state).toEqual(before);
+});
+
 const procedureRows = [procedure, procedure + '.condition:1', ...['verify-tribute',
   'release-to-graveyard', 'release-to-extra', 'special-summon'].map(key => procedure + '.clause:' + key),
   'C87.22138.HandRelease', 'C87.22138.FaceDownRelease'];
@@ -103,6 +120,17 @@ it(procedureRows.map(row => '[' + row + ']').join(' ') + ' checks the discard an
     if (summon.kind !== 'summon') throw Error('Missing procedure summon');
     expect(summon).toMatchObject({ method: 'special', materials: [
       { card: { instanceId: released }, to: destination }], to: { face: 'up', slot: 3 } });
+    const window = { nodeId: node.id, actor: 'self', windowId: next.state.window!.id };
+    expect(next.state.windowEvents).toMatchObject([
+      { ...window, kind: 'move', method: 'discard', instanceId: instance(ready, burnish),
+        from: { zone: 'hand' }, to: graveyard },
+      { ...window, kind: 'move', method: 'release', instanceId: released,
+        from: summon.materials[0].card.location, to: destination },
+      { ...window, kind: 'summon', method: 'special', instanceId: summon.card.instanceId,
+        from: { zone: 'extra', face: 'down' }, to: summon.to },
+    ]);
+    const [, release, arrival] = next.state.windowEvents!;
+    expect(release.group).not.toBe(arrival.group);
     const facts = getSummonFacts(summon, ready.catalog, identity);
     expect(facts.isProperSummon).toBe(true);
     expect(facts.isFusionSummon).toBe(false);
@@ -230,6 +258,15 @@ function summonByFusion(ready: RouteSession, source: number, copy: number) {
   const summon = next.nodes.at(-2)!.executable.clauses.flatMap(row => row.operations)
     .find(operation => operation.kind === 'summon')!;
   expect(summon.card.instanceId).toBe(instance(ready, maiden, copy));
+  const events = next.state.windowEvents!.filter(event => event.nodeId === next.nodes.at(-2)!.executable.id);
+  expect(events).toMatchObject([
+    ...summon.materials.map(({ card, to }) => ({ kind: 'move', method: 'material',
+      instanceId: card.instanceId, from: card.location, to })),
+    { kind: 'summon', instanceId: summon.card.instanceId, from: summon.card.location,
+      method: 'fusion', to: summon.to },
+  ]);
+  expect(events[0].group).toBe(events[1].group);
+  expect(events[2].group).not.toBe(events[1].group);
   expect(getSummonFacts(summon, next.catalog, identity)).toMatchObject({
     isProperSummon: true, isFusionSummon: true, fusionMaterials: summon.materials.map(row => row.card),
   });

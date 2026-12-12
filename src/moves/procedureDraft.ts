@@ -27,7 +27,7 @@ function* walkAuthoredProcedure(frame: DraftFrame, procedures: readonly EffectDe
       effectLabel: effect.printedLabel ?? undefined };
   });
   const { definition: effect } = yield* pickOperand(frame, 'effect', rows);
-  const recording = startActionRecording(frame.session);
+  const recording = startActionRecording(frame.session, true);
   yield* passWindow(frame, recording);
   const step = recording.nextStep();
   const source = card.card;
@@ -128,7 +128,7 @@ function* recordBareDraft(frame: DraftFrame, answer: BareProcedure): Walk<DraftC
   if (frame.state.pendingTriggers.length) {
     return yield* stopDraft(refuseMove('trigger-pending', ['pendingTriggers']).diagnostic);
   }
-  const recording = startActionRecording(frame.session);
+  const recording = startActionRecording(frame.session, true);
   if (frame.state.window?.kind !== 'link') yield* passWindow(frame, recording);
   const step = recording.nextStep();
   const fields = prepared.value(step);
