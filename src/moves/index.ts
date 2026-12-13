@@ -22,6 +22,8 @@ export { listBookRevisions, restoreBookRevision, type BookHistoryEntry } from '.
 export { openBookBranch, replayBookRevision, commitBookAction, commitBookDraft, recordBookLanding }
   from './bookEditor';
 export { startBookFork, type BookForkRequest } from './bookFork';
+export { listBookDecisions, startDecisionFork, commitDecisionFork, commitDecisionForkDraft,
+  forkTriggerOrder, type DecisionFork } from './bookDecisions';
 export { listBookChoices, startChoiceForkDraft, type BookChoicePoint } from './bookChoices';
 export { getBookBranchName, getBookForkReview, renameBookBranch, listBookIntroducedCardIds }
   from './routeBook';

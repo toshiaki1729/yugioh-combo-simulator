@@ -57,12 +57,14 @@ const decodeLanding: Decoder<Landing> = object({
   criticalWindows: optional(array(windowId)),
   negatedEffects: optional(decodeNegatedEffects),
   baseline: optional(decodeBaseline),
+  parent: optional(decodeBaseline),
 });
 const choiceKeys = { choiceKey: readString, clauseKey: optional(readString) };
 const decodeChoiceOrigin = object({ nodeId, ...choiceKeys });
-/** 応答の機会からの分岐か、選択による分岐かを区別する。 */
+/** 応答の機会、節の選択、自分の操作や誘発順による分岐を区別する。 */
 const decodeForkPoint: Decoder<ForkPoint> = variants('kind', { nodeId }, {
   window: { windowId }, choice: { ...choiceKeys, alternativeNodeId: optional(nodeId) },
+  decision: { originNodeId: nodeId, decision: literals('action', 'triggerOrder') },
 });
 /** 元のメモへの参照と、手順を記録したかどうかを読む。 */
 const decodeMemoReference: Decoder<MemoReference> = object({
@@ -72,6 +74,7 @@ const decodeMemoReference: Decoder<MemoReference> = object({
 const decodeBranch: Decoder<Branch> = object({
   id: branchId, revision: readString, previousRevision: optional(readString),
   landingViewer: optional(player),
+  landingParent: optional(decodeBaseline),
   openingId: readString, context: decodeRulesContext,
   tip: nodeId, fork: nullable(decodeForkPoint), goal,
   criticalWindows: array(windowId), memo: array(decodeMemoReference),

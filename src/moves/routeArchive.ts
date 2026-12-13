@@ -89,7 +89,9 @@ function findLandingDiagnostic(session: RouteSession, archive: RouteArchive, rea
 export function recordLanding(session: RouteSession): DecodeResult<RouteSession> {
   const problem = getLandingProblem(session);
   if (problem) return { ok: false, diagnostic: problem };
-  const archive = getRouteArchive(session);
+  // 着地点を記録し直すときは、以前の着地点に固定した比較元を引き継がない。
+  const archive = getRouteArchive(session.bookContext
+    ? { ...session, nodes: clearTipLanding(session.nodes) } : session);
   const unreadable = (diagnostic: Diagnostic) => ({
     ok: false as const, diagnostic: { ...diagnostic, reason: moveMessages.landingRecordInvalid },
   });

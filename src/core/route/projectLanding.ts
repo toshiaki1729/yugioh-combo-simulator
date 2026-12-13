@@ -94,6 +94,9 @@ export function projectLanding({ state, branch, path }: ReplayedBranch, baseline
     .map(({ subject, turn, consumed }) => ({ subject, turn, consumed, reservations: [] }));
   const faceDownExtraCount = state.cards.filter(({ location }) => location.zone === 'extra'
     && location.face === 'down' && location.player === 'self').length;
+  const reference = { id: baseline.id, revision: baseline.revision, tip: baseline.tip };
+  // 親が無誘発ルートなら、共有手順の訂正で両方が改訂されても比較元は一つ。
+  const parent = branch.landingParent?.id === baseline.id ? reference : branch.landingParent;
   return { viewer, cards, faceDownExtraCount, usages, declarations: state.declarations,
     ...(countsDraws && { opponentDrawCount }),
     restrictions: getActiveRestrictions(state, path.at(-1)?.versions.evaluator),
@@ -101,6 +104,6 @@ export function projectLanding({ state, branch, path }: ReplayedBranch, baseline
     interruptionDetails: branch.notes?.interruptionDetails ?? [], unresolved: [...unresolved],
     ...(branch.notes?.stopReason !== undefined && { stopReason: branch.notes.stopReason }),
     ...(branch.goal && { goal: branch.goal }), criticalWindows: branch.criticalWindows,
-    baseline: { id: baseline.id, revision: baseline.revision, tip: baseline.tip },
+    baseline: reference, ...(parent && { parent }),
   } satisfies Landing;
 }

@@ -29,6 +29,10 @@ function describeCard(card: LocatedCard, landing: Landing) {
 function describeRestriction(rule: ActiveRestriction, landing: Landing) {
   const { definition, player, source } = rule;
   const { location } = source;
+  if (definition.starts === 'fieldEntry' && isField(location)) {
+    const occurrence = { instanceId: source.instanceId, occurrenceId: location.occurrenceId };
+    return { definition, player, source: describeOccurrence(occurrence, landing) };
+  }
   const hasCurrentSource = isField(location) && referencesRestrictionSource(rule)
     && findPlacement(landing, location.occurrenceId) !== undefined;
   return { definition, player, source: describeCard(source, landing), hasCurrentSource };

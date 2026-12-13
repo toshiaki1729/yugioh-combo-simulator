@@ -6,6 +6,7 @@ import { applyNode, collectCurrentNodes, collectEditScope, matchesRecord, refuse
 import { readBookArchive } from './bookArchive';
 import { matchesRecordedDraw } from '../core/route/drawCorrection';
 import { matchDrawResults } from './drawCorrespondence';
+import { getActionDefinitions } from './decisionAction';
 import type { ActionEdit } from './actionEdit';
 import type { BookRevision, RouteBook } from './routeBook';
 
@@ -36,14 +37,23 @@ function sameActionStep(before: ExecutableNode, after: ExecutableNode) {
     return matchesRecord(source, nextSource) && same && a.link.number === b.link.number;
   }
   if (a.kind === 'procedure' && b.kind === 'procedure') {
+    if (!matchesRecord(a.description, b.description)
+      || !matchesRecord(getActionDefinitions(before), getActionDefinitions(after))) return false;
+    // 誘発順を分けた召喚は、支払いを直しても同じ個体の同じ召喚に対応する。
+    // 各枝の誘発元と効果が残るかは発動順を引き継ぐときに照合する。
+    if (a.triggerOrder?.length) {
+      const summons = (node: ExecutableNode) => node.clauses.flatMap(row =>
+        row.operations.flatMap(op => op.kind === 'summon'
+          ? [[op.card.instanceId, op.method]] : []));
+      const original = summons(before);
+      if (original.length) return matchesRecord(original, summons(after));
+    }
     const identity = (node: ExecutableNode) => node.clauses.flatMap(row =>
       row.operations.filter(op => op.kind !== 'draw')
         .map(op => [row.clauseKey, op.kind, 'card' in op && op.card.instanceId,
         'method' in op && op.method, 'reason' in op && op.reason,
         'to' in op && 'face' in op.to && op.to.face]));
-    return matchesRecord(a.description, b.description)
-      && matchesRecord(before.versions.definitions, after.versions.definitions)
-      && matchesRecord(identity(before), identity(after));
+    return matchesRecord(identity(before), identity(after));
   }
   if (a.kind === 'pass' && b.kind === 'pass') return matchesRecord(a.window, b.window);
   if (a.kind === 'resolve' && b.kind === 'resolve') return a.linkId === b.linkId;

@@ -7,7 +7,7 @@ import { planDrawHolds } from '../core/route/drawCorrection';
 import { reissueSubmittedResults } from './actionResultIds';
 import { planActionEdit } from './actionEditPlan';
 import { recordLandingFacts } from './landingRecord';
-import { retainReplyMark } from './branchAnnotations';
+import { getComparisonReferences, retainReplyMark } from './branchAnnotations';
 import { actionEditMessages } from './actionEditMessages';
 import { readBookArchive } from './bookArchive';
 import { getWindowReplyName } from './responsePoints';
@@ -94,13 +94,14 @@ function checkRevisedPath(edit: ActionEdit, plan: EditPlan, value: BookRevision,
   if (!branch.tip) return refuseRecord('missing-entry', ['branches', 'tip']);
   const path = value.actions.flat().filter(id => plan.records.has(id));
   const rows = path.map(id => plan.staged.nodes[id]);
+  const commit = new Set([...submitted, ...plan.sharedOrders]);
   const drawHolds = reviewBookDrawHolds(edit, plan, value, archive, submitted);
   const check = recheckRevision(archive, { ...branch, tip: branch.tip }, edit.session.state,
-    rows, plan.previous, { commit: submitted, drawHolds }, edit.session.catalog);
+    rows, plan.previous, { commit, drawHolds }, edit.session.catalog);
   const nodes = { ...plan.staged.nodes };
   const steps: RecordedRevisionStep[] = [];
   for (const step of check.steps.values()) {
-    if (step.status === 'failed' && submitted.has(step.nodeId)) {
+    if (step.status === 'failed' && commit.has(step.nodeId)) {
       return { ok: false, diagnostic: step.diagnostic };
     }
     const row = check.checked.get(step.nodeId)!;
@@ -133,7 +134,8 @@ function checkRevisedPath(edit: ActionEdit, plan: EditPlan, value: BookRevision,
     || last.state.pendingTriggers.length) {
     return { ok: true, value: { ...value, edit: editRecord } };
   }
-  const replay = { state: last.state, branch: { ...branch, tip: branch.tip },
+  const replay = { state: last.state, branch: { ...branch, tip: branch.tip,
+    landingParent: getComparisonReferences(plan.staged, value).parent },
     path: pathNodes.map(row => row.executable) };
   const landing = projectSessionLanding(edit.session, replay, archive.index.baseline,
     old.landing.viewer);

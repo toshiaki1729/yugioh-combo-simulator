@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
-import { BASELINE_BRANCH_ID, compareBookBranch, listBookChoices, listBookResponsePoints,
+import { BASELINE_BRANCH_ID, compareBookBranch, getBookBranchName, getBookRevision,
+  listBookChoices, listBookResponsePoints,
   openBookBranch, type BookEditor } from '../../src/moves';
 import { valueOf } from '../core/helpers/branchRoute';
 import { academy, beast, burnish, diactorus, fineMelt, graflare, litera, maecenas, medius } from '../fixtures/routes/artmageScenario';
@@ -87,12 +88,17 @@ it('T126 gives each step a window and each contract row an owner, source, eviden
 function checkFork(original: BookEditor, reply: BookEditor, zones: string[], removed: (string | number)[],
   added: (string | number)[], interruptions: string[]) {
   const { catalog, getCard } = original.session;
-  const reopened = valueOf(openBookBranch(reply.book, BASELINE_BRANCH_ID, catalog, getCard));
+  const reopened = valueOf(openBookBranch(reply.book, original.ref.id, catalog, getCard));
   expect(reopened.session.state).toEqual(original.session.state);
   expect(reply.ref.id).not.toBe(original.ref.id);
-  const model = valueOf(compareBookBranch(reply.book, reply.ref.id));
+  const against = original.ref.id === BASELINE_BRANCH_ID ? 'baseline' : 'parent';
+  const model = valueOf(compareBookBranch(reply.book, reply.ref.id, against));
   expect(model.interruptions).toEqual({ before: interruptions[0], after: interruptions[1] });
-  expect(model.baseline).toMatchObject(original.ref);
+  const pin = { ...original.ref, tip: original.session.nodes.at(-1)!.executable.id };
+  expect(model.baseline).toEqual(pin);
+  expect(model.after.landing?.[against]).toEqual(pin);
+  expect(model.before?.ref).toEqual(original.ref);
+  expect(model.before?.name).toBe(getBookBranchName(valueOf(getBookRevision(original.book, original.ref))));
   expect(model.differences?.zones.map(row => row.zone).sort()).toEqual(zones.sort());
   expect(model.hand?.reserved).toEqual({ added: [], removed: [] });
   for (const key of ['removed', 'added'] as const) {
@@ -267,6 +273,48 @@ it('T3-R06 distinguishes both trigger orders and the hand release after a descri
 
 it('T2 no-add permits a send with an optional search but blocks only the addition', checkOptionalAddition);
 
+it('T3-R01/R02, C01/C02/C05–09 keep the opening and trigger forks in one book and compare both parents and the baseline', () => {
+  const { hand, prefix, field, reverse, ash, earlyAsh } = runVidrium();
+  const lines = [hand, field, reverse, earlyAsh, ash];
+  const book = JSON.parse(JSON.stringify(ash.book));
+  expect(Object.keys(book.heads).sort()).toEqual(lines.map(row => row.ref.id).sort());
+  for (const { ref, session } of lines) {
+    const reopened = valueOf(openBookBranch(book, ref.id, session.catalog, session.getCard));
+    expect(reopened.ref).toEqual(ref);
+    expect(reopened.session.state).toEqual(session.state);
+  }
+  expect(hand.session.nodes[0].executable.lifecycle.kind).toBe('procedure');
+  expect(field.session.nodes[0].executable.lifecycle).toMatchObject({
+    kind: 'activate', link: { effect: { konamiId: vidrium } },
+  });
+  expect(reverse.session.nodes.slice(0, prefix.session.nodes.length)).toEqual(prefix.session.nodes);
+  const fieldNote = 'ノンフィニート②、墓地のメセナ②（グラフレアあり）';
+  const handNote = 'ノンフィニート②、墓地のメセナ②';
+  const noRecruit = 'ノンフィニート②、墓地のメセナ②（グラフレアなし）';
+  const original = checkFork(field, reverse, [], [], [], [fieldNote, fieldNote]);
+  checkExtension(original, activate(original, burnish, 'place-or-search'), reverse);
+  for (const line of [field, reverse, ash, earlyAsh]) {
+    const parent = valueOf(getBookRevision(book, line.ref)).parent;
+    expect(parent).toEqual(line === field ? hand.ref : field.ref);
+    expect(findCard(line, nervedo).location).toMatchObject({ zone: 'extra', face: 'up' });
+    expect(findCard(line, vidrium).location).toMatchObject({ zone: 'extra', face: 'up' });
+    expect(findCard(line, graflare).location.zone).toBe(line === ash ? 'deck' : 'monster');
+    const zones = ['extra', 'graveyard', 'hand'];
+    if (line !== ash) zones.push('monster');
+    const baseline = checkFork(hand, line, zones, [vidrium], line === earlyAsh ? [] : [terminus],
+      [handNote, line === ash ? noRecruit : fieldNote]);
+    checkExtension(baseline, activate(baseline, burnish, 'place-or-search'), line);
+  }
+  for (const reply of [ash, earlyAsh]) {
+    const early = reply === earlyAsh;
+    expect(findCard(reply, terminus).location.zone).toBe(early ? 'deck' : 'hand');
+    const original = checkFork(field, reply,
+      early ? ['graveyard', 'hand'] : ['monster', 'graveyard'], early ? [terminus] : [], [],
+      [fieldNote, early ? fieldNote : noRecruit]);
+    checkExtension(original, activate(original, burnish, 'place-or-search'), reply);
+  }
+}, 15000);
+
 it('T3-S04–09/S29–31/S37–39 and R05 distinguish both release zones, both trigger orders and responses (S02, S11–12, S15–16, S19, S25–27, S33–34, Q01, Q03)', () => {
   const trial = runVidrium();
   checkPath(trial.hand, 'T3-S03');
@@ -287,7 +335,7 @@ it('T3-S04–09/S29–31/S37–39 and R05 distinguish both release zones, both t
   expect(trial.hand.session.opening).toEqual(trial.field.session.opening);
   expect(valueOf(listBookResponsePoints(openTrial([vidrium, maecenas, nervedo], [medius, beast])))).toEqual([]);
   for (const line of [trial.field, trial.reverse]) {
-    expect(line.ref.id).toBe(BASELINE_BRANCH_ID);
+    expect(line.ref.id).not.toBe(BASELINE_BRANCH_ID);
     const procedure = line.session.nodes.find(row => row.executable.lifecycle.kind === 'procedure')!.executable;
     const choices = valueOf(listBookChoices(line, procedure.id));
     expect(choices.map(row => row.choiceKey)).toEqual(['tribute']);
@@ -299,14 +347,6 @@ it('T3-S04–09/S29–31/S37–39 and R05 distinguish both release zones, both t
   for (const reply of [trial.impermanence, trial.veiler]) {
     expect(findCard(reply, burnish).location.zone).toBe('deck');
     const original = checkFork(trial.hand, reply, ['spellTrap', 'graveyard'], [], [], ['ノンフィニート②、墓地のメセナ②', 'ノンフィニート②、墓地のメセナ②（セットなし）']);
-    checkExtension(original, activate(original, burnish, 'place-or-search'), reply);
-  }
-  for (const reply of [trial.ash, trial.earlyAsh]) {
-    const early = reply === trial.earlyAsh;
-    expect(findCard(reply, terminus).location.zone).toBe(early ? 'deck' : 'hand');
-    const original = checkFork(trial.field, reply,
-      early ? ['graveyard', 'hand'] : ['monster', 'graveyard'], early ? [terminus] : [], [],
-      ['ノンフィニート②、墓地のメセナ②（グラフレアあり）', early ? 'ノンフィニート②、墓地のメセナ②（グラフレアあり）' : 'ノンフィニート②、墓地のメセナ②（グラフレアなし）']);
     checkExtension(original, activate(original, burnish, 'place-or-search'), reply);
   }
 }, 15000);

@@ -92,6 +92,37 @@ it('compares identical field cards, material hosts and effects across independen
   });
 });
 
+it('compares a fieldEntry restriction by the live source and affected player across positions and slots', () => {
+  function projectRestriction(landing: ReturnType<typeof makeLanding>, placement: FieldPlacement) {
+    const [target, source, material] = landing.cards;
+    const [rule] = landing.restrictions;
+    const definition = { ...rule.definition, starts: 'fieldEntry', duration: 'whileFaceUp' } as const;
+    const moved = { ...source, location: placement };
+    return { ...landing, cards: [target, moved, material], restrictions: [{
+      ...rule, definition, player: placement.controller,
+      source: { instanceId: source.instanceId, location: placement },
+    }] } satisfies Landing;
+  }
+  const original = projectRestriction(before, before.cards[1].location);
+  const location = after.cards[1].location;
+  for (const placement of [{ ...location, position: 'defense' }, { ...location, slot: 2 }] as const) {
+    const changed = projectRestriction(after, placement);
+    const difference = valueOf(compareLandings(original, changed));
+    expect(difference.zones).toEqual([
+      { zone: 'monster', removed: [original.cards[1]], added: [changed.cards[1]] },
+    ]);
+    expect(difference.restrictions).toEqual(unchanged);
+  }
+  const copy = makeLanding('node:alternative', 'instance:second');
+  for (const changed of [
+    projectRestriction(copy, copy.cards[1].location),
+    projectRestriction(after, { ...location, controller: 'opponent', player: 'opponent' }),
+  ]) {
+    expect(valueOf(compareLandings(original, changed)).restrictions)
+      .toEqual({ removed: original.restrictions, added: changed.restrictions });
+  }
+});
+
 it.each([
   ['the same source re-entering another slot', makeLanding('node:alternative', 'instance:first', 2)],
   ['another copy in the same slot', makeLanding('node:alternative', 'instance:second')],

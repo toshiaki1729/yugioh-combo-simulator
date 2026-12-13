@@ -35,6 +35,15 @@ export interface ReplayedBranch {
 /** 分岐元として指定した機会や選択が、その経路の手順に残っているか確かめる。 */
 export function findForkIndex(path: readonly ExecutableNode[], point: ForkPoint) {
   return path.findIndex(node => {
+    if (point.kind === 'decision') {
+      if (node.id !== point.nodeId || node.id === point.originNodeId) return false;
+      const { lifecycle } = node;
+      if (point.decision === 'triggerOrder') {
+        return 'triggerOrder' in lifecycle && !!lifecycle.triggerOrder?.length;
+      }
+      return node.actor === 'self' && (lifecycle.kind === 'activate'
+        || lifecycle.kind === 'procedure' || lifecycle.kind === 'resolve');
+    }
     if (point.kind === 'choice') {
       return node.id === (point.alternativeNodeId ?? point.nodeId)
         && !!locateChoice(node, point);

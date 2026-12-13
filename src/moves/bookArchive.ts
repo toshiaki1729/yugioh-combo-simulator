@@ -9,6 +9,7 @@ import { BASELINE_BRANCH_ID, getBookRevision, type BookActionViewProblem, type B
   type BookRevision, type RouteBook } from './routeBook';
 import { refuseMove } from './moveMessages';
 import { findBlockedAction } from './bookHistory';
+import { getComparisonReferences } from './branchAnnotations';
 
 type TipMember = { branch: Branch; landing?: Landing; pathConditions?: readonly string[] };
 
@@ -60,7 +61,8 @@ export function getBookArchive(book: RouteBook): DecodeResult<RouteArchive> {
   for (const value of Object.values(book.revisions)) {
     const { tip } = value.branch;
     if (!tip) continue;
-    const branch = { ...value.branch, tip };
+    const { parent: landingParent } = getComparisonReferences(book, value);
+    const branch = { ...value.branch, tip, ...(landingParent && { landingParent }) };
     if (value.branch === baseline) branches.unshift(branch);
     else branches.push(branch);
     const group = tips.get(tip) ?? [];

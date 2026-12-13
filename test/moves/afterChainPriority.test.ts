@@ -3,11 +3,12 @@ import { applyNode, createInitialState, decodeCatalog, queryResponseEligibility 
 import { commitBookDraft, listBookResponsePoints, listWarnedResponsePoints, openBookBranch, readMoveDraft,
   startWindowForkDraft, type BookEditor } from '../../src/moves';
 import { valueOf } from '../core/helpers/branchRoute';
-import { graflare, medius } from '../fixtures/routes/artmageScenario';
+import { academy, beast, fineMelt, graflare, maecenas, medius } from '../fixtures/routes/artmageScenario';
 import { buildMediusBaselineRoute } from '../fixtures/routes/mediusBaseline';
 import { prepareSearch, resolveSearch, runPriorityControl } from '../fixtures/trials/afterChain';
 import { checkPath } from '../fixtures/trials/caseList';
-import { ash, droll, findCard, impermanence, nervedo, ordinary, prohibiting, resolution,
+import { activateTerminus } from '../fixtures/trials/terminus';
+import { ash, droll, findCard, impermanence, nervedo, openTrial, ordinary, prohibiting, resolution,
   terminus, vidrium } from '../fixtures/trials/trialBook';
 import { fixtureCatalog } from './bookMedius';
 import { select } from './draftScene';
@@ -143,6 +144,28 @@ it('[B20.InitialPriority][V85.Query.InitialPriority] T2-R01–03 gives the autho
   expect(trap.session.nodes.at(-1)!.executable.clauses.flatMap(clause => clause.choices))
     .toContainEqual(expect.objectContaining({ kind: 'targets', cards: [target] }));
 }, 15000);
+
+it('T2-W27 Droll2 pays with two distinct copies in the same chain and expires the search on close', () => {
+  // Q&A 9476(B)、24174、24256。相手がもう 1 枚持つと仮定し、こちらは応答しない。
+  const opening = openTrial([terminus, academy, maecenas, fineMelt], [beast]);
+  const search = resolveSearch(activateTerminus(opening), vidrium);
+  const first = activateResponse(search, search.session.nodes.at(-1)!.executable.id, droll);
+  const second = activateResponse(first, first.session.nodes.at(-1)!.executable.id, droll);
+  const { cards, chain, restrictions, windowEvents } = second.session.state;
+  expect(windowEvents).toEqual(search.session.state.windowEvents);
+  expect(restrictions).toEqual([]);
+  const sources = chain!.links.map(({ link }) => link.source.instanceId);
+  expect(new Set(sources).size).toBe(2);
+  for (const source of sources) {
+    expect(cards.find(card => card.instanceId === source)).toMatchObject({
+      identity: { konamiId: droll }, location: { zone: 'graveyard', player: 'opponent' },
+    });
+  }
+  const closed = playBook(playBook(second, resolution), resolution);
+  checkReplay(closed);
+  checkTrialResponse(closed, closed.session.nodes.at(-1)!.executable.id,
+    droll, 'N', 'activation-condition-unmet');
+});
 
 it('T2-R04, W17, W45 never open an add response on announcement, while resolving, or after a skipped or negated search', () => {
   const active = prepareSearch(ordinary);

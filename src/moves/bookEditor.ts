@@ -29,9 +29,11 @@ export function stripBookLanding(record: HistoryNode): HistoryNode {
 function isRevisionReferenced(book: RouteBook, previous: BookRevision, isUndo: boolean) {
   const { branch } = previous;
   return Object.values(book.revisions).some(row => {
-    const baseline = row.landing?.baseline ?? row.stopped?.baseline;
-    if (row !== previous && baseline?.id === branch.id && baseline.revision === branch.revision
-      && baseline.tip === branch.tip) return true;
+    const comparison = row.landing ?? row.stopped;
+    if (row !== previous && [comparison?.baseline, comparison?.parent].some(pin =>
+      pin?.id === branch.id && pin.revision === branch.revision && pin.tip === branch.tip)) {
+      return true;
+    }
     const isRetained = row.branch.revision !== book.heads[row.branch.id];
     return isUndo && isRetained && row.parent?.id === branch.id
       && row.parent.revision === branch.revision;

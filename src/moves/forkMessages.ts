@@ -23,6 +23,12 @@ export const forkMessages = {
   afterChain: 'チェーンの処理後',
   baseline: '無誘発ルート',
   branch: '枝',
+  triggerBranch: (names: string) => `誘発効果の発動順: ${names}`,
+  decisionProblems: {
+    'decision-unavailable': 'ここでは自分の操作や誘発効果の発動順を選べません。',
+    'decision-unchanged': '元の手順とは別の操作を選ぶか、誘発効果の発動順を変えてください。',
+    'decision-order-invalid': '同時に発動する自分の誘発効果をすべて、発動順に 1 回ずつ選んでください。',
+  },
   branchName: (name: string, timing: string) => `${name}（${timing}）`,
   searchBranch: (name: string) => `別のサーチ先: ${name}`,
   choiceBranch: (description: string) => `別の選択: ${description}`,

@@ -46,6 +46,7 @@ it.each(['ash', 'impermanence', 'ogre'])('reproduces the Medius %s response, res
   const actual = landed.session.nodes.map(row => row.executable);
   expect(actual).toHaveLength(name === 'ogre' ? 9 : 7);
   const compareLanding = compareRoute(landed.session.opening, expected.path, actual, catalog);
-  compareLanding(fixture.nodes.find(row => row.executable.id === branch.tip)!.historical.landing!,
-    landed.session.nodes.at(-1)!.historical.landing!);
+  const { parent, ...landing } = landed.session.nodes.at(-1)!.historical.landing!;
+  expect(parent).toEqual({ ...baseline.ref, tip: baseline.session.nodes.at(-1)!.executable.id });
+  compareLanding(fixture.nodes.find(row => row.executable.id === branch.tip)!.historical.landing!, landing);
 });

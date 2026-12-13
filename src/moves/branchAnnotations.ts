@@ -52,12 +52,22 @@ export function retainReplyMark<T extends Omit<BookRevision, 'createdAt'>>(
     ...(row.landing && { landing: { ...row.landing, criticalWindows } }) };
 }
 
-/** 現在の無誘発ルートの版と先端を一組で固定する。 */
-export function getBaselineReference(book: RouteBook): BaselineReference | undefined {
-  const found = getBookRevision(book, BASELINE_BRANCH_ID);
+/** 比較元の枝の現行版と先端を一組で固定する。 */
+export function getBaselineReference(book: RouteBook, source = BASELINE_BRANCH_ID):
+  BaselineReference | undefined {
+  const found = getBookRevision(book, source);
   if (!found.ok) return;
   const { id, revision, tip } = found.value.branch;
   if (tip) return { id, revision, tip };
+}
+
+/** 着地点や停止の記録があれば、その時点の比較元に固定する。 */
+export function getComparisonReferences(book: RouteBook, row: BookRevision) {
+  if (row.stopped) return row.stopped;
+  if (row.landing) return row.landing;
+  const baseline = getBaselineReference(book);
+  const parent = row.parent && getBaselineReference(book, row.parent.id);
+  return { ...(baseline && { baseline }), ...(parent && { parent }) };
 }
 
 /** 停止した枝は再開するまで、編集用のセッションから着地・続行できない。 */
@@ -103,10 +113,11 @@ export function annotateBookBranch(book: RouteBook, id: BranchId, edit: BranchAn
     const { stopReason, ...remainingNotes } = notes;
     branch.notes = remainingNotes;
     if (edit.kind === 'stop' && edit.reason !== undefined) branch.notes.stopReason = edit.reason;
-    const baseline = stopped?.baseline ?? landing?.baseline ?? getBaselineReference(book);
+    const { baseline, parent } = getComparisonReferences(book, row);
     next = { ...rest, branch, change: { kind: 'revision' },
       ...(markedCard !== undefined && { markedCard }),
-      ...(edit.kind === 'stop' && { stopped: baseline ? { baseline } : {} }) };
+      ...(edit.kind === 'stop' && { stopped: {
+        ...(baseline && { baseline }), ...(parent && { parent }) } }) };
   }
   if (id === BASELINE_BRANCH_ID && next.landing && branch.tip) next = { ...next,
     landing: { ...next.landing, baseline: { id, revision: branch.revision, tip: branch.tip } } };

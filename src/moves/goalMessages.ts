@@ -17,6 +17,7 @@ export const goalMessages = {
   'empty-tier': 'この段階に条件を追加してください。',
   'empty-condition': 'この条件にカードの候補を追加してください。',
   'no-landing': 'この枝の着地点は記録されていません。',
+  'comparison-no-landing': '比較元の枝に着地点が記録されていないため、差分を表示できません。',
   'no-opponent-reply': '相手の誘発を記録した枝を選んでください。',
   'branch-stopped': 'この枝の停止を解除してから操作してください。',
   'breakdown-too-long': (limit: number) => `妨害の内訳は ${limit} 文字以内で入力してください。`,

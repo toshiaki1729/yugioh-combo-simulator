@@ -1,10 +1,12 @@
-import { collectPathConditions, forkBranch, refuseRecord, type BranchId, type Catalog,
-  type DecodeResult, type ForkPoint, type HistoryNode, type NodeId } from '../core';
+import { collectPathConditions, forkBranch, refuseRecord, type Branch, type BranchId,
+  type Catalog, type DecodeResult, type ForkPoint, type HistoryNode, type NodeId } from '../core';
 import type { CardLookup } from '../deck';
 import { readBookArchive } from './bookArchive';
 import { openBookBranch, replayBookRevision, stripBookLanding } from './bookEditor';
-import { getBookRevision, INITIAL_BRANCH_REVISION, writeBookHead, type BookEditor, type RouteBook }
-  from './routeBook';
+import { getBookRevision, INITIAL_BRANCH_REVISION, writeBookHead, type BookBranchRef,
+  type BookEditor, type BookRevision, type RouteBook } from './routeBook';
+import { forkMessages } from './forkMessages';
+import { getBoardCardName } from './board';
 import type { RouteSession } from './routeSession';
 
 /** 選択の分岐では、元の選択の直前の盤面で差し替える一手を入力する。 */
@@ -59,18 +61,35 @@ export function publishBookFork(book: RouteBook, source: BranchId,
     }
     if (prefix.length) actions.push(prefix);
   }
-  let nodes = book.nodes;
-  if (records.length) {
-    const alternative = { ...records[0], executable: path.at(-1)! };
-    nodes = { ...nodes, ...Object.fromEntries([alternative, ...records.slice(1)].map(row =>
-      [row.executable.id, stripBookLanding(row)])) };
-  }
   const { id, revision } = parent.value.branch;
+  const added = records.map((row, index) => index ? row : { ...row, executable: path.at(-1)! });
+  return storeBookFork(book, { branch, parent: { id, revision }, actions, derivedName },
+    added, counter, catalog, getCard);
+}
+
+/** 操作や誘発順を訂正した場合も、分岐先で実際に選んだ内容を枝名にする。 */
+export function getDecisionName(session: RouteSession, node: HistoryNode,
+  decision: Extract<ForkPoint, { kind: 'decision' }>['decision']) {
+  const point = node.executable.lifecycle;
+  if (decision === 'triggerOrder' && 'triggerOrder' in point && point.triggerOrder) {
+    const names = point.triggerOrder.map(({ effect }) => getBoardCardName(session,
+      { kind: 'known', konamiId: effect.konamiId }));
+    return forkMessages.triggerBranch(names.join(' → '));
+  }
+  return node.historical.summary;
+}
+
+/** どの分岐でも、操作の境界と経路の前提をまとめて保存し、再生してから返す。 */
+export function storeBookFork(book: RouteBook, fork: { branch: Branch; parent: BookBranchRef;
+  actions: BookRevision['actions']; derivedName?: string }, records: readonly HistoryNode[],
+  counter: bigint, catalog: Catalog, getCard: CardLookup): DecodeResult<BookEditor> {
+  const { branch, actions, parent, derivedName } = fork;
+  const nodes = { ...book.nodes };
+  for (const record of records) nodes[record.executable.id] = stripBookLanding(record);
   const tip = records.at(-1)?.executable.id ?? branch.tip;
   const pathConditions = collectPathConditions(actions.flat().map(id => nodes[id].executable));
   const staged = writeBookHead(book, { branch: { ...branch, tip, criticalWindows: [] },
-    parent: { id, revision },
-    actions, change: { kind: 'fork' }, ...(pathConditions.length && { pathConditions }),
+    parent, actions, change: { kind: 'fork' }, ...(pathConditions.length && { pathConditions }),
     ...(derivedName && { derivedName }) }, counter, nodes);
-  return openBookBranch(staged, next.id, catalog, getCard);
+  return openBookBranch(staged, branch.id, catalog, getCard);
 }

@@ -1,6 +1,6 @@
 import { branchKey, compareLandings, decodeExecutableNode, describeAttributePremise,
   routeMessages, type BranchId, type Landing } from '../core';
-import { getBaselineReference, getBookReply, hasLandingAnnotation } from './branchAnnotations';
+import { getComparisonReferences, getBookReply, hasLandingAnnotation } from './branchAnnotations';
 import { findBlockedAction } from './bookHistory';
 import { evaluateGoals } from './evaluateGoals';
 import { goalMessages } from './goalMessages';
@@ -120,20 +120,20 @@ function listReplies(book: RouteBook, selected: ReturnType<typeof getBookReply>)
   });
 }
 
-/** 分岐の着地時に固定した基準の版だけを読み、各項目を画面の順序で返す。 */
-export function compareBookBranch(book: RouteBook, target: BranchId | BookBranchRef) {
+/** 分岐の着地時に固定した無誘発ルートか分岐元の版と、画面の項目順に比べる。 */
+export function compareBookBranch(book: RouteBook, target: BranchId | BookBranchRef,
+  against: 'baseline' | 'parent' = 'baseline') {
   const selected = getBookRevision(book, target);
   if (!selected.ok) return selected;
   const row = selected.value;
   const after = readBookOutcome(book, row);
-  const current = getBaselineReference(book);
-  let pin = current;
-  if (row.stopped) pin = row.stopped.baseline;
-  else if (after.landing) pin = after.landing.baseline;
+  const source = against === 'parent' && row.parent ? row.parent.id : BASELINE_BRANCH_ID;
+  const pins = getComparisonReferences(book, row);
+  const pin = source === BASELINE_BRANCH_ID ? pins.baseline : pins.parent;
   const saved = pin && getBookRevision(book, pin);
-  const baseline = saved?.ok && pin?.id === BASELINE_BRANCH_ID
+  const baseline = saved?.ok && pin?.id === source
     && saved.value.branch.tip === pin.tip ? saved.value : undefined;
-  const head = getBookRevision(book, BASELINE_BRANCH_ID);
+  const head = getBookRevision(book, source);
   const annotations = baseline && head.ok ? getBaselineAnnotations(book, head.value, baseline)
     : undefined;
   const before = baseline && readBookOutcome(book, baseline);
@@ -149,6 +149,8 @@ export function compareBookBranch(book: RouteBook, target: BranchId | BookBranch
   if (compared && !compared.ok) return compared;
   const changes = compared?.value;
   return { ok: true as const, value: {
+    missingLanding: before?.landing ? undefined : { code: 'comparison-no-landing',
+      reason: goalMessages['comparison-no-landing'] },
     baseline: pin, baselineChanged: baseline && head.ok
       ? !matchesBookPath(head.value, baseline.branch.tip, baseline.actions) : undefined,
     before, after,
