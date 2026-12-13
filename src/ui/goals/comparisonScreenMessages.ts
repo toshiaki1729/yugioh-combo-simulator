@@ -8,6 +8,16 @@ export const comparisonScreenMessages = {
   compareLabel: (name: string) => `無誘発ルートと比べる（${name}）`,
   noBranches: 'まだ比べる枝はありません',
   comparisonHeading: (name: string) => `${name}と無誘発ルートの比較`,
+  /** 無誘発ルートのほかの枝から分かれた枝を、分かれた元の枝と比べる。 */
+  compareParent: '分岐元の枝と比べる',
+  compareParentLabel: (name: string, parent: string) => `分岐元の枝「${parent}」と比べる（${name}）`,
+  parentComparisonHeading: (name: string, parent: string) => `${name}と分岐元の枝「${parent}」の比較`,
+  /** 比べている側の枝と版。着地点を記録したときに固定した版。 */
+  comparedRevision: (name: string, revision: string | undefined) =>
+    (revision ? `比較対象の枝: ${name}（${revision}）` : `比較対象の枝: ${name}`),
+  parentChanged: 'この枝の着地点を記録した後に、分岐元の枝が変わりました。比べているのは、着地点を記録したときの分岐元の枝です。',
+  /** 片側の着地点に、手動処理で記録した手があるとき。 */
+  manualSide: (name: string, count: number) => `${name}には、手動処理で記録した手が ${count} 手あります。`,
   close: '比較を閉じる',
   headings: goalMessages.headings,
   baselineChanged: 'この枝の着地点を記録した後に、無誘発ルートが変わりました。比べているのは、着地点を記録したときの無誘発ルートです。',

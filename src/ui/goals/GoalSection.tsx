@@ -1,11 +1,11 @@
 import { useId, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import type { BranchId } from '../../core';
-import { BASELINE_BRANCH_ID } from '../../moves';
+import { branchKey, type BranchId } from '../../core';
+import { BASELINE_BRANCH_ID, type RouteBook } from '../../moves';
 import type { BookWorkspace } from '../route/bookWorkspace';
 import { listBranchNames } from '../route/branchRows';
 import type { RouteAction, RouteWorkspace } from '../route/routeWorkspace';
 import { comparisonScreenMessages as compareWords } from './comparisonScreenMessages';
-import { ComparisonView } from './ComparisonView';
+import { ComparisonView, type ComparisonTarget } from './ComparisonView';
 import { GoalEditor } from './GoalEditor';
 import { goalScreenMessages as words } from './goalScreenMessages';
 import './GoalSection.css';
@@ -16,55 +16,92 @@ export interface GoalSectionProps {
   dispatch: (action: RouteAction) => void;
 }
 
+/** 開いている比較。枝と、比べる相手（無誘発ルートか分岐元の枝）。 */
+interface Compared {
+  readonly id: BranchId;
+  readonly against: ComparisonTarget;
+}
+
+function getCompareKey({ id, against }: Compared) {
+  return `${id}:${against}`;
+}
+
 // 比較を開いたら見出しへ、閉じたら開いたボタンへフォーカスを移す。DOM との同期だけを行う。
-function useComparisonFocus(shown: BranchId | undefined) {
+function useComparisonFocus(shown: Compared | undefined) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
-  const closed = useRef<BranchId>();
+  const closed = useRef<string>();
   useLayoutEffect(() => {
     if (shown) {
       headingRef.current?.focus();
       return;
     }
-    const id = closed.current;
+    const key = closed.current;
     closed.current = undefined;
-    if (id) listRef.current?.querySelector<HTMLElement>(`[data-compare="${id}"]`)?.focus();
+    if (key) listRef.current?.querySelector<HTMLElement>(`[data-compare="${key}"]`)?.focus();
   }, [shown]);
-  return { headingRef, listRef, markClosed: (id: BranchId) => { closed.current = id; } };
+  return { headingRef, listRef,
+    markClosed: (compared: Compared) => { closed.current = getCompareKey(compared); } };
 }
 
 interface CompareListProps {
   ids: readonly BranchId[];
   names: ReadonlyMap<BranchId, string>;
+  /** 無誘発ルートのほかの枝から分かれた枝の、分岐元の枝。 */
+  parents: ReadonlyMap<BranchId, BranchId>;
   listRef: RefObject<HTMLUListElement>;
-  onOpen: (id: BranchId) => void;
+  onOpen: (compared: Compared) => void;
 }
 
-// 無誘発ルートのほかの今の枝を並べ、枝ごとに「無誘発ルートと比べる」を置く。
-function CompareList({ ids, names, listRef, onOpen }: CompareListProps) {
+// 無誘発ルートのほかの今の枝を並べ、枝ごとに「無誘発ルートと比べる」を置く。ほかの枝から分かれた
+// 枝には「分岐元の枝と比べる」も置く。
+function CompareList({ ids, names, parents, listRef, onOpen }: CompareListProps) {
   if (ids.length === 0) return <p className="MoveList-empty">{compareWords.noBranches}</p>;
   return (
     <ul className="GoalSection-branches" ref={listRef}>
-      {ids.map(id => (
-        <li className="GoalSection-branch" key={id}>
-          <span>{names.get(id)}</span>
-          <button type="button" data-compare={id}
-            aria-label={compareWords.compareLabel(names.get(id) ?? '')}
-            onClick={() => onOpen(id)}>
-            {compareWords.compare}
-          </button>
-        </li>
-      ))}
+      {ids.map(id => {
+        const name = names.get(id) ?? '';
+        const parent = parents.get(id);
+        return (
+          <li className="GoalSection-branch" key={id}>
+            <span>{name}</span>
+            <button type="button" data-compare={getCompareKey({ id, against: 'baseline' })}
+              aria-label={compareWords.compareLabel(name)}
+              onClick={() => onOpen({ id, against: 'baseline' })}>
+              {compareWords.compare}
+            </button>
+            {parent && (
+              <button type="button" data-compare={getCompareKey({ id, against: 'parent' })}
+                aria-label={compareWords.compareParentLabel(name, names.get(parent) ?? '')}
+                onClick={() => onOpen({ id, against: 'parent' })}>
+                {compareWords.compareParent}
+              </button>
+            )}
+          </li>
+        );
+      })}
     </ul>
   );
 }
 
+function listParents(routeBook: RouteBook, ids: readonly BranchId[]) {
+  const parents = new Map<BranchId, BranchId>();
+  for (const id of ids) {
+    const parent = routeBook.revisions[branchKey({ id, revision: routeBook.heads[id] })]?.parent;
+    if (parent && parent.id !== BASELINE_BRANCH_ID && routeBook.heads[parent.id]) {
+      parents.set(id, parent.id);
+    }
+  }
+  return parents;
+}
+
 function ComparisonArea({ book }: { book: BookWorkspace }) {
-  const [compared, setCompared] = useState<BranchId>();
+  const [compared, setCompared] = useState<Compared>();
   const routeBook = book.editor.book;
   const names = useMemo(() => listBranchNames(routeBook), [routeBook]);
   const ids = [...names.keys()].filter(id => id !== BASELINE_BRANCH_ID);
-  const shown = compared && routeBook.heads[compared] ? compared : undefined;
+  const parents = useMemo(() => listParents(routeBook, ids), [routeBook, names]);
+  const shown = compared && routeBook.heads[compared.id] ? compared : undefined;
   const { headingRef, listRef, markClosed } = useComparisonFocus(shown);
   function handleClose() {
     if (shown) markClosed(shown);
@@ -74,9 +111,10 @@ function ComparisonArea({ book }: { book: BookWorkspace }) {
     <div className="GoalSection-comparison">
       <h3 className="RouteSection-subheading">{compareWords.heading}</h3>
       {shown ? (
-        <ComparisonView book={book} id={shown} names={names} headingRef={headingRef}
-          onClose={handleClose} />
-      ) : <CompareList ids={ids} names={names} listRef={listRef} onOpen={setCompared} />}
+        <ComparisonView book={book} id={shown.id} against={shown.against} names={names}
+          headingRef={headingRef} onClose={handleClose} />
+      ) : <CompareList ids={ids} names={names} parents={parents} listRef={listRef}
+        onOpen={setCompared} />}
     </div>
   );
 }

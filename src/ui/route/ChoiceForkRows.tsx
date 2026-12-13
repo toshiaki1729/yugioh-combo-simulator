@@ -36,15 +36,27 @@ function ChoiceForkRow({ point, position, problem, dispatch }: {
   );
 }
 
+// 同じ節の選択（対象と行き先など）が、同じ説明と同じ理由で選び直せないときは、1 行だけ出す。
+function listShownPoints(points: readonly BookChoicePoint[]) {
+  const seen = new Set<string>();
+  return points.filter(({ description, diagnostic }) => {
+    if (!diagnostic) return true;
+    const key = JSON.stringify([description, diagnostic.reason]);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 /**
- * 操作の下に、記録した選択ごとに「別の選択で分岐する」を置く。選び直せない選択は、ボタンの代わりに
+ * 操作の下に、記録した選択ごとに「解決時に別の選択をする枝を作る」を置く。選び直せない選択は、ボタンの代わりに
  * 理由を出す。
  */
 export function ChoiceForkRows({ points, position, problemOf, dispatch }: ChoiceForkRowsProps) {
   if (points.length === 0) return null;
   return (
     <ul className="ChoiceFork-list">
-      {points.map(point => (
+      {listShownPoints(points).map(point => (
         <ChoiceForkRow key={getChoiceKey(point)} point={point} position={position}
           problem={problemOf(getChoiceKey(point))} dispatch={dispatch} />
       ))}

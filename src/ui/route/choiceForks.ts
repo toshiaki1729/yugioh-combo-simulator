@@ -6,7 +6,7 @@ import {
 import type { BookWorkspace } from './bookWorkspace';
 import { branchScreenMessages as messages } from './branchScreenMessages';
 
-/** 「別の選択で分岐する」のボタンを見分けるキー。フォーカスを戻す先にも使う。 */
+/** 「解決時に別の選択をする枝を作る」のボタンを見分けるキー。フォーカスを戻す先にも使う。 */
 export function getChoiceKey(point: Pick<BookChoicePoint, 'nodeId' | 'clauseKey' | 'choiceKey'>) {
   return `choice:${point.nodeId}:${point.clauseKey}:${point.choiceKey}`;
 }

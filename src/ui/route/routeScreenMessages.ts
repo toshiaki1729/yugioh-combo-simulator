@@ -46,7 +46,8 @@ export const routeScreenMessages = {
     : `残り ${total} 枚（名前あり ${named} 枚・種類だけ ${kindOnly} 枚・その他 ${other} 枚・不明 ${unknown} 枚）`),
   entries: {
     normalOrSet: '通常召喚・セットする', spellTrapSet: '魔法・罠をセットする',
-    extraSummon: 'エクストラデッキから召喚する', activation: '効果を発動する',
+    extraSummon: 'エクストラデッキから召喚する',
+    specialProcedure: 'カードに書かれた方法で特殊召喚する', activation: '効果を発動する',
     resolution: 'チェーンを解決する', manual: '手動処理で記録する',
   } satisfies Record<MoveEntry, string>,
   chainActivation: 'チェーンして発動する',
@@ -80,6 +81,11 @@ export const routeScreenMessages = {
   movesHeading: '手順',
   noMoves: 'まだ手順はありません',
   judgment: (status: JudgmentStatus) => `判定: ${status}`,
+  /** 発動に必要な処理を行えないと断ったときに添える、その時点でかかっている制約。 */
+  activeRestrictions: (lines: readonly string[]) =>
+    `この時点で適用されている制約: ${lines.join('、')}。`,
+  /** 記録した手の中で、行われなかった処理とその理由。 */
+  skippedClause: (reason: string) => `行われなかった処理: ${reason}`,
   /** 情報が足りずに止めた理由。判定の語を先に出し、理由と案内はそのまま続ける。 */
   informationMissing: (reason: string) => `情報不足: ${reason}`,
   undo: '最後の操作を取り消す',
@@ -97,14 +103,21 @@ export const routeScreenMessages = {
   usage: (label: string, consumed: number) => `${label}: ${consumed} 回`,
   /** 相手が使った回数に、使った側を添える。 */
   usageOwner: (label: string, player: string) => `${label}（${player}）`,
-  restriction: (label: string, action: 'summon' | 'activate' | 'move') =>
-    `${label}による${restrictionActions[action]}`,
+  /** 制約。同じカードが両者にかける制約を見分けるため、制限を受ける側を括弧で添える。 */
+  restriction: (label: string, action: RestrictedAction, player: 'self' | 'opponent') =>
+    `${label}による${restrictionActions[action]}（${restrictedPlayers[player]}）`,
   recorded: '手順を記録しました',
   undone: '最後の操作を取り消しました',
   landingRecorded: '着地点を記録しました',
   needsCardData: 'カードデータを読み込めなかったため、展開を入力できません。',
 };
 
-const restrictionActions = {
-  summon: '召喚制限', activate: '効果の発動制限', move: 'カードの移動制限',
+/** 制約が制限する操作。target は効果の対象にすること、addToHand は手札に加えること。 */
+export type RestrictedAction = 'summon' | 'activate' | 'target' | 'move' | 'addToHand';
+
+const restrictionActions: Record<RestrictedAction, string> = {
+  summon: '召喚制限', activate: '効果の発動制限', target: '効果の対象にすることの制限',
+  move: 'カードの移動制限', addToHand: '手札に加えることの制限',
 };
+
+const restrictedPlayers = { self: '自分が受ける', opponent: '相手が受ける' };

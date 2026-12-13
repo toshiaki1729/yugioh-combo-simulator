@@ -31,11 +31,16 @@ export function BoardZones({ board, level = 4 }: BoardZonesProps) {
   );
 }
 
-/** 今の盤面を、領域の一覧とデッキの残りの内訳で表示する。 */
+/**
+ * 今の盤面を、領域の一覧とデッキの残りの内訳で表示する。手動処理で記録した手を経た盤面には、
+ * 手順の一覧と着地点と同じ「手動処理を含む」を見出しの下に添える。
+ */
 export function RouteBoard({ session }: { session: RouteSession }) {
+  const isManual = session.nodes.some(node => node.executable.processing.mode === 'manual');
   return (
     <div className="RouteBoard">
       <h3 className="RouteSection-subheading">{messages.boardHeading}</h3>
+      {isManual && <p className="MoveNodes-labels">{messages.manualLanding}</p>}
       <BoardZones board={session} />
     </div>
   );

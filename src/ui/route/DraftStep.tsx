@@ -3,13 +3,14 @@ import { findEffectDefinition, type GameState, type InstanceId } from '../../cor
 import { readMoveDraft, type DraftQuestion } from '../../moves';
 import type { QuestionContext } from './actionWords';
 import { isUnknownOpponentCard, nameRouteCard } from './cardNames';
-import { describeDraftReason, type RowContext } from './candidateRows';
+import type { RowContext } from './candidateRows';
 import { describeResolvingLink } from './chainRows';
 import { ManualEditor } from './ManualEditor';
 import {
   canGoBack, readContinuation, readOpenQuestion, type DraftContext, type MoveForm,
 } from './moveFormState';
 import { QuestionOptions } from './QuestionOptions';
+import { describeRefusal } from './refusalReasons';
 import { ResponseCardOptions } from './ResponseCardOptions';
 import type { RouteAction } from './routeWorkspace';
 import { StepButtons, StepContinuation, StepProblem } from './StepButtons';
@@ -110,7 +111,7 @@ export function DraftStep({ context, form, dispatch }: DraftStepProps) {
     return (
       <>
         {heading}
-        <StepProblem text={describeDraftReason(read.diagnostic)} />
+        <StepProblem text={describeRefusal(read.diagnostic, context.session)} />
         <StepContinuation options={readContinuation(read)?.options} dispatch={dispatch} />
         <StepButtons canGoBack={isBackable} dispatch={dispatch} />
       </>

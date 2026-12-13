@@ -22,14 +22,27 @@ export function JudgmentLines({ judgment }: Pick<HistoricalView, 'judgment'>) {
   );
 }
 
-function MoveNode({ view, isJudgmentShown = true }: {
-  view: HistoricalView; isJudgmentShown?: boolean;
+// 選ばなかった選択肢の処理は、行われなかった理由として出さない。
+const unchosenCode = 'condition-skipped';
+
+// 行われなかった処理（制約で飛ばした引きなど）の理由。同じ理由と、判定の理由と同じ文は 1 回だけ出す。
+function listSkippedReasons(node: HistoryNode | undefined, view: HistoricalView) {
+  const reasons = node?.executable.clauses.flatMap(clause =>
+    (clause.status === 'applied' || clause.code === unchosenCode ? [] : [clause.reason])) ?? [];
+  return [...new Set(reasons)].filter(reason => reason && reason !== view.judgment.finding.reason);
+}
+
+function MoveNode({ view, node, isJudgmentShown = true }: {
+  view: HistoricalView; node?: HistoryNode; isJudgmentShown?: boolean;
 }) {
   const { summary, judgment, labels } = view;
   return (
     <div className="MoveNodes-node">
       <p className="MoveNodes-summary">{summary}</p>
       {isJudgmentShown && <JudgmentLines judgment={judgment} />}
+      {listSkippedReasons(node, view).map(reason => (
+        <p className="MoveNodes-reason" key={reason}>{messages.skippedClause(reason)}</p>
+      ))}
       {labels.length > 0 && <p className="MoveNodes-labels">{labels.join('・')}</p>}
     </div>
   );
@@ -43,7 +56,9 @@ export function MoveNodes({ nodes }: { nodes: readonly HistoryNode[] }) {
   const compact = main.length > 0 ? added : [];
   return (
     <div className="MoveNodes">
-      {shown.map(node => <MoveNode key={node.executable.id} view={node.historical} />)}
+      {shown.map(node => (
+        <MoveNode key={node.executable.id} view={node.historical} node={node} />
+      ))}
       {compact.length > 0 && (
         <ul className="MoveNodes-added">
           {compact.map(node => <li key={node.executable.id}>{node.historical.summary}</li>)}

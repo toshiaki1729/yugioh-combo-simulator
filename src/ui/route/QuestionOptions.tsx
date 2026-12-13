@@ -4,7 +4,8 @@ import type { QuestionContext } from './actionWords';
 import { canFilterRows, filterCandidateRows } from './candidateFilter';
 import { CandidateList } from './CandidateList';
 import {
-  listCandidateRows, listDisplayedRows, listSearchRows, shouldGroupByZone, type RowContext,
+  listCandidateRows, listDisplayedRows, listSearchRows, shouldGroupByZone, type CandidateRow,
+  type RowContext,
 } from './candidateRows';
 import { describeClauseLine, describeQuestion, isNoticeLegend } from './questionLegends';
 import { questionMessages } from './questionMessages';
@@ -67,6 +68,20 @@ function readClauseLine(question: DraftQuestion, context: QuestionContext) {
   return '';
 }
 
+// 誘発効果を選んだ順に、チェーン 1 から積んだときのチェーンを示す。選び直すたびに読み上げる。
+function TriggerChain({ rows, selection }: { rows: readonly CandidateRow[];
+  selection: readonly string[] }) {
+  const links = selection.flatMap((id, index) => {
+    const row = rows.find(entry => entry.id === id);
+    return row ? [questionMessages.triggerLink(index + 1, row.text)] : [];
+  });
+  return (
+    <p className="MoveForm-notice" aria-live="polite">
+      {links.length > 0 ? questionMessages.triggerChain(links) : ''}
+    </p>
+  );
+}
+
 /** 問いの見出し・注記・名前の検索欄と、候補の一覧を出す。 */
 export function QuestionOptions({
   question, context, selection, searchText, filterText = '', dispatch,
@@ -99,6 +114,9 @@ export function QuestionOptions({
       )}
       <CandidateList question={question} rows={[...shown, ...searchRows]} isByZone={isByZone}
         selection={selection} dispatch={dispatch} />
+      {question.kind === 'triggerOrder' && (
+        <TriggerChain rows={candidateRows} selection={selection} />
+      )}
     </fieldset>
   );
 }

@@ -11,7 +11,7 @@ import { getTreeRows, renderBookRoute } from './routeBranchScene';
 // S18 の選択の分岐を、絢嵐十二獣の無誘発ルートからキーボードだけで通す。ブルホーンの②でサーチした
 // 《絢嵐たるスエン》の代わりに、デッキに残る十二獣モルモラットを手札に加える枝を作る。
 const KEYBOARD_TEST_TIMEOUT = 120_000;
-const searchChoice = /^別の選択で分岐する（\d+ 手目: 手札に加える）$/u;
+const searchChoice = /^解決時に別の選択をする枝を作る（\d+ 手目: 手札に加える）$/u;
 
 function getChoiceRows() {
   return [...document.querySelectorAll('.MoveList .ChoiceFork')].map(row => row.textContent);
@@ -30,17 +30,17 @@ function readBaseline(route: ReturnType<typeof renderBookRoute>) {
 it('lists recorded choices with a fork button or the reason it cannot fork', () => {
   renderBookRoute();
   expect(getChoiceRows()).toEqual([
-    '選んだ処理: 墓地へ送る別の選択で分岐する',
+    '選んだ処理: 墓地へ送る解決時に別の選択をする枝を作る',
     '選んだ処理: 召喚する「十二獣ワイルドボウ」のこの処理では、ほかの選択肢がありません。',
     '選んだ処理: 素材を取り除く「十二獣モルモラット」のこの処理では、ほかの選択肢がありません。',
-    '選んだ処理: 処理を選ぶ別の選択で分岐する',
-    '選んだ処理: 召喚する別の選択で分岐する',
-    '選んだ処理: 召喚する別の選択で分岐する',
+    '選んだ処理: 処理を選ぶ解決時に別の選択をする枝を作る',
+    '選んだ処理: 召喚する解決時に別の選択をする枝を作る',
+    '選んだ処理: 召喚する解決時に別の選択をする枝を作る',
     '選んだ処理: 素材を取り除く「十二獣ブルホーン」のこの処理では、ほかの選択肢がありません。',
-    '選んだ処理: 手札に加える別の選択で分岐する',
+    '選んだ処理: 手札に加える解決時に別の選択をする枝を作る',
   ]);
   // 同じ処理の名前のボタンも、何手目かで見分けられる。
-  const names = getRoute().getAllByRole('button', { name: /^別の選択で分岐する（/u })
+  const names = getRoute().getAllByRole('button', { name: /^解決時に別の選択をする枝を作る（/u })
     .map(row => row.getAttribute('aria-label'));
   expect(new Set(names).size).toBe(names.length);
   expect(names).toHaveLength(5);

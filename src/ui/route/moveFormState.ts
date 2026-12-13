@@ -6,18 +6,22 @@ import {
 import type { BranchId } from '../../core';
 import type { CardSearchPanelProps } from '../cards/CardSearch';
 import type { StagedEdit } from './actionEditWorkspace';
-import { describeDraftReason } from './candidateRows';
 import {
   buildDraftAnswer, emptyInputs, restoreAnswer, type DraftInputs, type InputField,
 } from './draftAnswers';
 import { buildManualRequest, readManualRequest } from './manualFormState';
+import { describeRefusal } from './refusalReasons';
 import { routeScreenMessages as messages } from './routeScreenMessages';
 
 /** 手順の入力。通常召喚・セットとエクストラデッキからの召喚は、先に方法を選ぶ。 */
 export type ProcedureEntry = 'normalOrSet' | 'spellTrapSet' | 'extraSummon';
 
-/** 操作の選び方。効果の発動はチェーンの途中でも同じ入力で、解決はリンクごとに続ける。 */
-export type MoveEntry = ProcedureEntry | 'activation' | 'resolution' | 'manual';
+/**
+ * 操作の選び方。効果の発動はチェーンの途中でも同じ入力で、解決はリンクごとに続ける。
+ * specialProcedure は、カードに書かれた方法での特殊召喚（召喚の手順を定義したカードだけ）。
+ */
+export type MoveEntry = ProcedureEntry | 'activation' | 'resolution' | 'specialProcedure'
+  | 'manual';
 
 /** 入力欄の状態。下書きは回答列だけを持ち、問いと候補は描くたびに読み直す。 */
 export type MoveForm =
@@ -58,8 +62,9 @@ export const entryMethods: Record<ProcedureEntry, readonly ProcedureKind[]> = {
   extraSummon: ['synchro', 'xyz', 'link'],
 };
 
-const effectRequests: Record<'activation' | 'resolution', DraftRequest> = {
+const effectRequests: Record<'activation' | 'resolution' | 'specialProcedure', DraftRequest> = {
   activation: { kind: 'activation' }, resolution: { kind: 'resolution' },
+  specialProcedure: { kind: 'specialProcedure' },
 };
 
 /** 操作を選んでいない状態。 */
@@ -161,7 +166,7 @@ function answerQuestion(context: DraftContext, form: Extract<MoveForm, { stage: 
   const draft = answerMoveDraft(form.draft, built.answer);
   const next = readDraft(context, draft);
   if (next.kind === 'refusal') {
-    return { ...form, problem: describeDraftReason(next.diagnostic),
+    return { ...form, problem: describeRefusal(next.diagnostic, context.session),
       continuation: readContinuation(next) };
   }
   const selection = prepareSelection(readOpenQuestion(next));

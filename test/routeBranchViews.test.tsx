@@ -79,7 +79,7 @@ it('opens a branch that cannot be replayed as its recorded moves with the reason
     .toBeVisible();
   expect(getMoveSummaries().slice(-1)).toEqual(['灰流うららの①の効果を発動しました。']);
   expect(getRoute().queryByRole('heading', { name: '盤面' })).toBeNull();
-  expect(getRoute().queryByRole('button', { name: /^ここから分岐する/ })).toBeNull();
+  expect(getRoute().queryByRole('button', { name: /^相手の手札誘発を受ける枝を作る/ })).toBeNull();
   expect(getTreeRows()).toEqual(['無誘発ルート 停止', `-${ashBranch} 入力中 開いています`]);
   await tabUntil(user, '開く（無誘発ルート）');
   await user.keyboard('{Enter}');
@@ -101,7 +101,7 @@ it('lists an undecidable warned hand trap with its reason in a disclosure and ne
   expect(row).not.toHaveTextContent('この時点で撃てる誘発');
   const summary = within(row).getByText('確かめられない誘発');
   expect(summary.closest('details')).not.toHaveAttribute('open');
-  expect(within(row).getByRole('button', { name: /^ここから分岐する（/ })).toBeVisible();
+  expect(within(row).getByRole('button', { name: /^相手の手札誘発を受ける枝を作る（/ })).toBeVisible();
   // 折りたたみの見出しには Tab で届く。開閉はブラウザの details が行う（happy-dom は開かない）。
   await tabUntil(user, '確かめられない誘発');
   expect(summary).toHaveFocus();

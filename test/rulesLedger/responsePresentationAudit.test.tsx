@@ -39,7 +39,7 @@ it('[C85.Consumer.MarkText] names the proven card, exposes the missing fact, and
   expect(summary.closest('details')).not.toHaveAttribute('open');
   expect(screen.getByText(/無限泡影.*この罠を手札から発動できるか分かりません。/)).toBeInTheDocument();
   await user.tab();
-  expect(screen.getByRole('button', { name: /ここから分岐する/ })).toHaveFocus();
+  expect(screen.getByRole('button', { name: /相手の手札誘発を受ける枝を作る/ })).toHaveFocus();
   await user.keyboard('{Enter}');
   expect(dispatch).toHaveBeenCalledWith({ type: 'fork', nodeId: point.nodeId, windowId: window.id });
   rerender(<ResponsePointRow point={{ ...point, marked: false, cards: point.cards.slice(1) }}

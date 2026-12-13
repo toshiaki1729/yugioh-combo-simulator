@@ -200,7 +200,7 @@ function getWarnedCandidates() {
 }
 
 async function openFirstFork(user: UserEvent) {
-  await user.click(getRoute().getAllByRole('button', { name: /^ここから分岐する（/u })[0]);
+  await user.click(getRoute().getAllByRole('button', { name: /^相手の手札誘発を受ける枝を作る（/u })[0]);
   expect(document.querySelector('.MoveForm-step legend'))
     .toHaveTextContent('相手が発動するカードを選んでください');
 }

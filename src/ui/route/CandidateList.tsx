@@ -23,9 +23,17 @@ interface RowView {
   rank: number;
 }
 
+function joinNote({ row, rank }: RowView) {
+  return [row.note, rank ? questionMessages.triggerRank(rank) : ''].filter(Boolean).join('・');
+}
+
+// 読み上げる名前は、表示する名前・補足・理由を、見えている順につなげたもの。
+function describeOption(view: RowView) {
+  return [view.row.text, joinNote(view), view.row.reason].filter(Boolean).join('、');
+}
+
 function OptionText({ row, rank }: RowView) {
-  const note = [row.note, rank ? questionMessages.triggerRank(rank) : ''].filter(Boolean)
-    .join('・');
+  const note = joinNote({ row, rank });
   return (
     <span className="MoveForm-optionText">
       <span className="MoveForm-optionName">{row.text}</span>
@@ -66,7 +74,8 @@ export function CandidateList({
     return (
       <label className="MoveForm-option" key={row.id}>
         <input type={isMultiple ? 'checkbox' : 'radio'} name={name} value={row.id}
-          checked={isChecked} onChange={() => handleChange(row.id)} />
+          aria-label={describeOption({ row, rank })} checked={isChecked}
+          onChange={() => handleChange(row.id)} />
         <OptionText row={row} rank={rank} />
       </label>
     );

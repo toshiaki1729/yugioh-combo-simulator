@@ -30,7 +30,7 @@ function countButtons(pattern: RegExp) {
 }
 
 const changing = [/^最後の操作を取り消す$/u, /^この操作を直す（/u, /^この前に操作を入れる（/u,
-  /^ここから分岐する（/u, /^別の選択で分岐する（/u];
+  /^相手の手札誘発を受ける枝を作る（/u, /^解決時に別の選択をする枝を作る（/u];
 
 it('hides the controls that change or fork a stopped branch and offers them again after resume',
   async () => {

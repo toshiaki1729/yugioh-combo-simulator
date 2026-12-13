@@ -23,19 +23,39 @@ export const branchScreenMessages = {
   openLabel: (name: string) => `開く（${name}）`,
   renameLabel: (name: string) => `名前を変える（${name}）`,
   removeLabel: (name: string) => `この枝を削除する（${name}）`,
-  fork: 'ここから分岐する',
-  forkLabel: (point: string) => `ここから分岐する（${point}）`,
+  /** 相手の応答で分岐する。自分の選択・操作で分岐するボタンと見分けるため、作る枝を名前にする。 */
+  fork: '相手の手札誘発を受ける枝を作る',
+  forkLabel: (point: string) => `相手の手札誘発を受ける枝を作る（${point}）`,
   able: (names: readonly string[]) => `この時点で撃てる誘発: ${names.join('・')}`,
   undecidable: '確かめられない誘発',
   undecidableCard: (name: string, reason: string) => `${name}: ${reason}`,
   forkPoint: (point: string) => `分岐する時点: ${point}`,
-  choiceFork: '別の選択で分岐する',
+  choiceFork: '解決時に別の選択をする枝を作る',
   /** 同じ処理の名前が別の手にも出るため、何手目の選択かを添える。 */
   choiceForkLabel: (position: number, choice: string) =>
-    `別の選択で分岐する（${position} 手目: ${choice}）`,
+    `解決時に別の選択をする枝を作る（${position} 手目: ${choice}）`,
   /** 手の下に出す、記録した選択の説明（節の本文か処理の種類）。 */
   choicePoint: (choice: string) => `選んだ処理: ${choice}`,
   forkChoice: (choice: string) => `分岐する選択: ${choice}`,
+  /** 自分の別の操作で分岐する。同じボタンが手ごとに並ぶため、何手目のどの操作かを名前に添える。 */
+  decisionFork: '自分が別の操作をする枝を作る',
+  decisionForkLabel: (position: number, summary: string) =>
+    `自分が別の操作をする枝を作る（${position} 手目: ${summary}）`,
+  decisionPoint: (position: number, summary: string) =>
+    `分岐する時点: ${position} 手目「${summary}」（代わりの操作を入力）`,
+  /** 同時に発動する自分の誘発効果の発動順を変えた枝を作る。 */
+  orderFork: '誘発効果の発動順を変えた枝を作る',
+  orderForkLabel: (position: number, summary: string) =>
+    `誘発効果の発動順を変えた枝を作る（${position} 手目: ${summary}）`,
+  orderHeading: (position: number) => `${position} 手目の後に発動する誘発効果の順序`,
+  orderHint: '上から順に発動し、チェーン 1、チェーン 2 と積みます。入れ替えられるのは自分の誘発効果だけです。',
+  orderLink: (number: number, name: string) => `チェーン ${number}: ${name}`,
+  opponentTrigger: (name: string) => `${name}（相手）`,
+  moveEarlier: '前へ',
+  moveLater: '後へ',
+  moveEarlierLabel: (name: string) => `${name}を前へ`,
+  moveLaterLabel: (name: string) => `${name}を後へ`,
+  commitOrder: 'この順で枝を作る',
   choose: '選ぶ',
   chooseLabel: (name: string) => `選ぶ（${name}）`,
   branchCreated: '枝を作りました',

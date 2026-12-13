@@ -16,6 +16,7 @@ import type { InputField } from './draftAnswers';
 import { continuationKey, continueInForm } from './draftContinuation';
 import { hasBookActions, hasEarlierRevisionActions } from './moveLock';
 import { cancelEdit, commitEdit, reduceEditAction, type EditAction } from './editActions';
+import { reduceDecisionAction, type DecisionAction } from './decisionActions';
 import {
   advanceForm, backForm, chooseNameInForm, continueResolution, filterInForm, idleForm,
   inputInForm, searchInForm, selectInForm, startEntry, type DraftContext, type MoveEntry,
@@ -25,7 +26,7 @@ import { routeScreenMessages as messages } from './routeScreenMessages';
 
 /**
  * 操作の後にフォーカスを移す先。branch は開いた枝の見出し、tree は枝の一覧の見出し、element は
- * focusKey を持つ操作（押した「ここから分岐する」など）。
+ * focusKey を持つ操作（押した「相手の手札誘発を受ける枝を作る」など）。
  */
 export type RouteFocus = 'actions' | 'step' | 'moves' | 'landing' | 'branch' | 'tree' | 'element';
 
@@ -67,7 +68,7 @@ export type RouteAction =
   | { type: 'undo' } | { type: 'recordLanding' }
   /** 止めた下書きを、下書きが返した続け方（「その他」の 1 枚の仮定など）で続ける。 */
   | { type: 'continueDraft'; id: string }
-  | BookAction | EditAction | GoalAction;
+  | BookAction | EditAction | GoalAction | DecisionAction;
 
 const emptyCatalog: Catalog = { cards: [], evidence: [] };
 
@@ -126,10 +127,12 @@ function announceForm(route: RouteWorkspace, form: MoveForm): RouteWorkspace {
   return announce(route, { form }, 'step');
 }
 
-// 分岐の下書きを最初の問いより前へ戻すと、分岐をやめたのと同じにする。
+// 分岐の下書きを最初の問いより前へ戻すと、分岐をやめたのと同じにする。別の操作で分岐するときは、
+// 操作を選ぶボタンへ戻る（分岐をやめるのは「やめる」）。
 function handleBack(route: RouteWorkspace, context: DraftContext): RouteWorkspace {
   const form = backForm(context, route.form);
-  if (form.stage === 'idle' && route.book?.fork) return cancelFork(route, route.book);
+  const fork = route.book?.fork;
+  if (form.stage === 'idle' && fork && !fork.decision) return cancelFork(route, route.book!);
   return announce(route, { form }, form.stage === 'idle' ? 'actions' : 'step');
 }
 
@@ -198,6 +201,9 @@ export function reduceRoute(route: RouteWorkspace, action: RouteAction): RouteWo
       return reduceEditAction(route, action);
     case 'editGoals': case 'renameTier': case 'annotate': case 'draftBreakdown':
       return reduceGoalAction(route, action);
+    case 'decisionFork': case 'orderFork': case 'moveTrigger': case 'commitOrder':
+    case 'cancelOrder':
+      return reduceDecisionAction(route, action);
     default: return reduceBookAction(route, action);
   }
 }
