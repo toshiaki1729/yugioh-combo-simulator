@@ -315,14 +315,14 @@ it('T3-R01/R02, C01/C02/C05–09 keep the opening and trigger forks in one book 
   }
 }, 15000);
 
-it('T3-S04–09/S29–31/S37–39 and R05 distinguish both release zones, both trigger orders and responses (S02, S11–12, S15–16, S19, S25–27, S33–34, Q01, Q03)', () => {
+it('T3-S04–09/S22–24/S29–31/S37–39, C04 and R05 distinguish both release zones, both trigger orders and responses (S02, S11–12, S15–16, S19, S25–27, S33–34, Q01, Q03)', () => {
   const trial = runVidrium();
   checkPath(trial.hand, 'T3-S03');
   checkPath(trial.field, 'T3-S14');
   checkPath(trial.reverse, 'T3-S18');
   checkPath(trial.impermanence, 'T3-S21');
   checkPath(trial.veiler, 'T3-S24');
-  checkPath(trial.unnegated, 'T3-S40');
+  checkPath(trial.veiler, 'T3-S40');
   checkPath(trial.ash, 'T3-S28');
   checkPath(trial.earlyAsh, 'T3-S36');
   checkPath(trial.missed, 'T3-S31');

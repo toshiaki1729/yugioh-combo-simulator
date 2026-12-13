@@ -1,6 +1,6 @@
 import { bindMaterialSelector, canRecordFailure, checkDeclarationSpelling, classifyLinkResolution,
-  isAdditionProhibited, CURRENT_EVALUATOR_VERSION, describeNegation, getDeckRemoval,
-  getDeclaredChoiceName, getRespondedLink, getTargetMinimum, matchesPresence,
+  canNegateTarget, isAdditionProhibited, CURRENT_EVALUATOR_VERSION, describeNegation,
+  getDeckRemoval, getDeclaredChoiceName, getRespondedLink, getTargetMinimum, matchesPresence,
   readClausePrerequisite, type ChainState, type ChoiceDefinition, type ClauseOutcome,
   type EffectClause, type InstanceId, type RecordedChoice, type Selector } from '../core';
 import { applyDraftAction } from './draftActions';
@@ -86,6 +86,9 @@ function matchesDraftPresence(frame: EffectFrame, entry: EffectClause, outcome: 
 
 function* chooseStatus(frame: EffectFrame, entry: EffectClause, initial: ClauseOutcome,
   revealCards?: readonly InstanceId[]): Walk<Outcome> {
+  const canApply = canNegateTarget(frame.state, entry, frame.activation, frame.actor,
+    frame.session.catalog);
+  if (canApply !== undefined) return canApply ? 'apply' : 'fail';
   const alternatives: { id: Outcome }[] = [{ id: 'apply' }];
   if (!entry.isMandatory) alternatives.push({ id: 'skip' });
   if (frame.phase === 'resolution' && entry.capability === 'supported'

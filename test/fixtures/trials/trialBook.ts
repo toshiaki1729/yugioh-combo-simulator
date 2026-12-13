@@ -8,7 +8,7 @@ import { loadAuthoredCatalog } from '../../../src/catalog/loadAuthoredCatalog';
 import { addCard, convertDeckDraft, createDeckDraft, setRegistration } from '../../../src/deck';
 import { createSpecifiedPicks, makeSpecifiedOpening, pickOpeningCard } from '../../../src/opening';
 import { annotateBookBranch, BASELINE_BRANCH_ID, createRouteBook, openBookBranch,
-  listWarnedResponsePoints, startWindowForkDraft, type BookEditor, type DraftRequest } from '../../../src/moves';
+  type BookEditor, type DraftRequest } from '../../../src/moves';
 import { valueOf } from '../../core/helpers/branchRoute';
 import { unwrap } from '../../opening/fixtures';
 import { inspectAction } from '../../moves/chainScene';
@@ -31,7 +31,6 @@ const cards: CardData[] = [
     konamiId, name, kinds: [attributes.kinds![0]], monsterTypes: attributes.monsterTypes as CardData['monsterTypes'],
     level: attributes.level, property: konamiId === academy ? 'field' : undefined,
   })),
-  { konamiId: veiler, name: 'エフェクト・ヴェーラー', kinds: ['monster'], monsterTypes: ['effect', 'tuner'] },
 ];
 const database = createCardDb({ version: 1, generatedAt: '2026-12-12T00:00:00Z', cards });
 const trialCatalog = assembleCatalog([...main, ...extra, veiler, droll, ordinary, prohibiting], database, catalog).catalog;
@@ -105,27 +104,4 @@ export function negateSearch(editor: BookEditor, nodeId: string) {
     expect(clause).not.toHaveProperty('nodeId');
   }
   return closed;
-}
-
-export function forkUnmarked(editor: BookEditor, index: number, cid: number, reason: string) {
-  const { session } = editor;
-  const point = valueOf(listWarnedResponsePoints(editor.book, editor.ref, [cid], session.catalog, session.getCard))[index];
-  expect(point.marked).toBe(false);
-  const fork = valueOf(startWindowForkDraft(editor, point, [cid]));
-  const notes = { playerChoice: reason, evidenceNote: reason };
-  const action = inspectAction(fork.editor.session, fork.draft.request, question => {
-    if (question.kind === 'declareName') return { kind: 'name', konamiId: cid };
-    if (question.kind === 'effect') return select('manual');
-    if (question.kind === 'manualNotes') return { kind: 'notes', notes };
-    if (question.kind === 'manualClause') return select(question.candidates.some(c => c.id === 'remove') ? 'finish' : 'move');
-    if (question.kind === 'destination') return select('graveyard');
-    if (question.kind === 'operand') return select(question.candidates.find(c => c.card?.instanceId === question.source?.instanceId)!.id);
-    if (question.kind === 'moveCause') return select('cost');
-    if (question.kind === 'moveReason') return select('send');
-  });
-  const paid = commitDraft(fork.editor, action.draft);
-  expect(paid.session.nodes.at(-1)?.executable).toMatchObject({ actor: 'opponent', processing: { mode: 'manual', playerChoice: cid === veiler ? '8933 / 22138' : reason },
-    clauses: [{ operations: [{ kind: 'move', cause: 'cost', reason: 'send',
-      to: { zone: 'graveyard', player: 'opponent' } }] }] });
-  return describe(paid, resolution, reason);
 }

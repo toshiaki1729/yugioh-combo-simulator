@@ -55,7 +55,7 @@ export function checkPath(editor: BookEditor, tip: string) {
       const status = { OK: '合法', RU: '情報不足', UC: '情報不足' }[token] ?? '自動判定未対応';
       expect(historical.judgment.status, step.id).toBe(status);
       if (result.judgment) expect(result.judgment.status, step.id).toBe(status);
-      if (['T134', 'T128', 'T133'].includes(step.owner) && step.goal === 'A') {
+      if (['T134', 'T128', 'T133', 'T132'].includes(step.owner) && step.goal === 'A') {
         expect(manual, step.id).toBe(false);
         if (token === 'FE') {
           expect(result.judgment?.finding.clauseKey, step.id).toBe('additional-normal-summon');

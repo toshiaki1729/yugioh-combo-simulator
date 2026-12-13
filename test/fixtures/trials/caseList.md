@@ -317,103 +317,105 @@ For this chainless procedure the manual cost answer corresponds to the definitio
 
 ## 3 · ヴィードリウム and ネルヴェド · Ash / Impermanence / Veiler
 
+**T132 paths.** W19 allows Veiler while the opponent’s Trap is on the field. W22 permits a second Veiler before the first resolves. S40 attempts the Set that S24 prevents. R03 starts at the composed S22 and adds the test-only departure-control at CL3, releasing H as cost or destroying H at resolution. H has spent ① and has no further eligible field effect this turn. R04 therefore uses T131’s paid field effect control with the authored Veiler.
+
 | ID | Needs | Owner | Card / effect / clause | Expected | Source | Observed | Ledger | Evidence | Screen | Control | Goal | Needs slices |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | T3-S01 | — | T129 | 22138 discard-and-release/discard/special-summon (tribute) | Discard C, release N from hand as material to GY, H slot 0, no N② | 22138 22520 Hand Q24243 B13 | OK N② absent from order candidates | F-C87.22138.HandRelease | D | result | — | A | — |
 | T3-W01 | S01 | T130 | 22138 discard-and-release/discard/special-summon (tribute) | X | 12950 13631 8933 Q24174 | X | — | W | no fork | — | A | T127:responses T130:events T129:maiden T130:order |
 | T3-S02 | S01 | T130 | 22138 set-spell-trap | H alone CL1, no Ash on Set | 22138 12950 | OK | — | D | result | — | A | — |
-| T3-W02 | S02 | T132 | 22138 set-spell-trap | NYY | 12950 13631 8933 Q24174 | NYM | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T129:maiden T130:order |
+| T3-W02 | S02 | T132 | 22138 set-spell-trap | NYY | 12950 13631 8933 Q24174 | NYY | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T129:maiden T130:order |
 | T3-S03 | S02 | T134 | 22138 select-set-zone/set-spell-trap | Set U, H alone, N C in GY, V M B in hand, Hand3 | 22138 | OK | — | D | result | — | A | — |
-| T3-W03 | S03 | T132 | 22138 select-set-zone/set-spell-trap | NYY | 12950 13631 8933 Q24174 | NYM | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T134:clauses T129:maiden T130:order |
+| T3-W03 | S03 | T132 | 22138 select-set-zone/set-spell-trap | NYY | 12950 13631 8933 Q24174 | NYY | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T134:clauses T129:maiden T130:order |
 | T3-S04 | — | T128 | 22519 scale | Activate V from hand left P Zone | 22519 B13 B04 | OK | — | D | result | — | A | — |
-| T3-W04 | S04 | T132 | 22519 scale | NNN | 12950 13631 8933 Q24174 | NNM | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium |
+| T3-W04 | S04 | T132 | 22519 scale | NNN | 12950 13631 8933 Q24174 | NNN | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium |
 | T3-S05 | S04 | T128 | 22519 scale close | V remains a scale, no monster target | 22519 B13 | OK | — | D | result | — | A | — |
-| T3-W05 | S05 | T132 | 22519 scale close | NNN | 12950 13631 8933 Q24174 | NNM | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium |
+| T3-W05 | S05 | T132 | 22519 scale close | NNN | 12950 13631 8933 Q24174 | NNN | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium |
 | T3-S06 | S05 | T128 | 22519 P① ●1 | Choose hand/GY summon option at activation, no Ash | 22519 12950 | OK | — | D | result | — | A | — |
-| T3-W06 | S06 | T132 | 22519 P① ●1 | NNN | 12950 13631 8933 Q24174 | NNM | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium |
+| T3-W06 | S06 | T132 | 22519 P① ●1 | NNN | 12950 13631 8933 Q24174 | NNN | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium |
 | T3-S07 | S06 | T128 | 22519 P① destroy/summon | Destroy V to EX+ and summon N from hand slot 0 simultaneously | 22519 B13 | OK | — | D | result | — | A | — |
-| T3-W07 | S07 | T132 | 22519 P① destroy/summon | NYY | 12950 13631 8933 Q24174 | NYM | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium |
+| T3-W07 | S07 | T132 | 22519 P① destroy/summon | NYY | 12950 13631 8933 Q24174 | NYY | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium |
 | T3-S08 | S07 | T128 | 22519 monster ① | V CL1 in EX+ before ●, Ash legal, target N with field negation only | 22519 12950 | OK | — | D | result | — | A | — |
-| T3-W08 | S08 | T132 | 22519 monster ① | YYY | 12950 13631 8933 Q24174 | YYM | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium |
+| T3-W08 | S08 | T132 | 22519 monster ① | YYY | 12950 13631 8933 Q24174 | YYY | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium |
 | T3-S09 | S08 | T128 | 22519 monster ① search | Add T, leave V in EX+ | 22519 22565 | OK | — | D | result | — | A | — |
-| T3-W09 | S09 | T132 | 22519 monster ① search | NYY | 12950 13631 8933 Q24174 | NYM | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium |
+| T3-W09 | S09 | T132 | 22519 monster ① search | NYY | 12950 13631 8933 Q24174 | NYY | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium |
 | T3-S10 | S09 | T129 | 22138 discard-and-release/discard/special-summon (tribute) | Discard C, release N to EX+ as material, H slot 0 | 22138 Q24243 B13 | OK | F-C86.22138.discard-and-release.r1.ProcedureData | D | result | Prefix T3-S09 → T128 | A | — |
 | T3-W10 | S10 | T130 | 22138 discard-and-release/discard/special-summon (tribute) | X | 12950 13631 8933 Q24174 | X | — | W | no fork | Prefix T3-S10 → T128 | A | T127:responses T130:events T129:maiden T130:order |
 | T3-S11 | S10 | T130 | 22138 set-spell-trap | H① CL1, pending N② | 22138 Q24174 | OK | — | D | result | H then N → T135 | A | — |
 | T3-W11 | S11 | T130 | 22138 set-spell-trap | X | 12950 13631 8933 Q24174 | X | — | W | no fork | H then N → T135 | A | T127:responses T130:events T129:maiden T130:order |
 | T3-S12 | S11 | T130 | 22520 recruit-from-deck-or-extra | N② CL2, Ash legal, field negation targets H only | 22520 Q24174 | OK | F-C86.22520.recruit-from-deck-or-extra.r2.ExtraEntry | D | result | H then N → T135 | A | — |
-| T3-W12 | S12 | T132 | 22520 recruit-from-deck-or-extra | YYY | 12950 13631 8933 Q24174 | YYM | — | W | marks | H then N → T135 | A | T127:responses T130:preceding T132:veiler T128:vidrium T129:maiden T130:order |
+| T3-W12 | S12 | T132 | 22520 recruit-from-deck-or-extra | YYY | 12950 13631 8933 Q24174 | YYY | — | W | marks | H then N → T135 | A | T127:responses T130:preceding T132:veiler T128:vidrium T129:maiden T130:order |
 | T3-S13 | S12 | T134 | 22520 verify-recruit/recruit-from-deck | Summon G slot 1 | 22520 21421 | OK | — | D | result | H then N → T135 | A | — |
 | T3-W13 | S13 | T130 | 22520 verify-recruit/recruit-from-deck | X | 12950 13631 8933 Q24174 | X | — | W | no fork | H then N → T135 | A | T127:responses T130:events |
 | T3-S14 | S13 | T134 | 22138 select-set-zone/set-spell-trap | Set U, H G, V N EX+, T M B in hand, Field3 | 22138 | OK | — | D | result | H then N → T135 | A | — |
-| T3-W14 | S14 | T132 | 22138 select-set-zone/set-spell-trap | NYY | 12950 13631 8933 Q24174 | NYM | — | W | marks | H then N → T135 | A | T127:responses T130:preceding T132:veiler T128:vidrium T134:clauses T129:maiden T130:order |
+| T3-W14 | S14 | T132 | 22138 select-set-zone/set-spell-trap | NYY | 12950 13631 8933 Q24174 | NYY | — | W | marks | H then N → T135 | A | T127:responses T130:preceding T132:veiler T128:vidrium T134:clauses T129:maiden T130:order |
 | T3-S15 | S10 | T130 | 22520 recruit-from-deck-or-extra | Reverse, N② CL1, H pending, no fast response yet | 22520 Q24174 | OK | — | D | result | N then H → T135 | A | — |
 | T3-W15 | S15 | T130 | 22520 recruit-from-deck-or-extra | X | 12950 13631 8933 Q24174 | X | — | W | no fork | N then H → T135 | A | T127:responses T130:events T129:maiden T130:order |
 | T3-S16 | S15 | T130 | 22138 set-spell-trap | H① CL2 prevents Ash, field negation targets H | 22138 12950 Q24174 | OK | — | D | result | N then H → T135 | A | — |
-| T3-W16 | S16 | T132 | 22138 set-spell-trap | NYY | 12950 13631 8933 Q24174 | NYM | — | W | marks | N then H → T135 | A | T127:responses T130:preceding T132:veiler T128:vidrium T129:maiden T130:order |
+| T3-W16 | S16 | T132 | 22138 set-spell-trap | NYY | 12950 13631 8933 Q24174 | NYY | — | W | marks | N then H → T135 | A | T127:responses T130:preceding T132:veiler T128:vidrium T129:maiden T130:order |
 | T3-S17 | S16 | T134 | 22138 select-set-zone/set-spell-trap | Set U before G | 22138 | OK | — | D | result | N then H → T135 | A | — |
 | T3-W17 | S17 | T130 | 22138 select-set-zone/set-spell-trap | X | 12950 13631 8933 Q24174 | X | — | W | no fork | N then H → T135 | A | T127:responses T130:events |
 | T3-S18 | S17 | T134 | 22520 verify-recruit/recruit-from-deck | G slot 1, same cards as S14, Field3 | 22520 21421 | OK | — | D | result | N then H → T135 | A | — |
-| T3-W18 | S18 | T132 | 22520 verify-recruit/recruit-from-deck | NYY | 12950 13631 8933 Q24174 | NYM | — | W | marks | N then H → T135 | A | T127:responses T130:preceding T132:veiler T128:vidrium T134:clauses T129:maiden T130:order |
+| T3-W18 | S18 | T132 | 22520 verify-recruit/recruit-from-deck | NYY | 12950 13631 8933 Q24174 | NYY | — | W | marks | N then H → T135 | A | T127:responses T130:preceding T132:veiler T128:vidrium T134:clauses T129:maiden T130:order |
 | T3-S19 | S02 | T127 | 13631 negate-monster/activate-from-hand/target | CL2 Impermanence on H | 13631 | OK | — | D | result | Prefix T3-S02 → T130 | A | — |
-| T3-W19 | S19 | T132 | 13631 negate-monster/activate-from-hand/target | NNY | 12950 13631 8933 Q24174 | N?M | — | W | marks | — | A | T127:responses T130:preceding T132:veiler |
+| T3-W19 | S19 | T132 | 13631 negate-monster/activate-from-hand/target | NNY | 12950 13631 8933 Q24174 | NNY | — | W | marks | — | A | T127:responses T130:preceding T132:veiler |
 | T3-S20 | S19 | T131 | 13631 negate | Negate H on field this turn | 13631 Q8398 | OK | — | D | result | — | A | — |
 | T3-W20 | S20 | T130 | 13631 negate | X | 12950 13631 8933 Q24174 | X | — | W | no fork | Prefix T3-S20 → T131 | A | T127:responses T130:events |
 | T3-S21 | S20 | T131 | 22138 set-spell-trap | No U, Trap to GY, H remains, NoSet3 | 13631 22138 | OK | — | D | result | — | A | — |
-| T3-W21 | S21 | T132 | 22138 set-spell-trap | NNN | 12950 13631 8933 Q24174 | NNM | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T131:negation |
-| T3-S22 | S02 | T132 | 8933 ① | CL2 send Veiler, target H | 8933 | PD* target in note only | — | D | result | — | A | — |
-| T3-W22 | S22 | T132 | 8933 ① | NYY | 12950 13631 8933 Q24174 | ?YM | — | W | marks | — | A | T127:responses T130:preceding T132:veiler |
-| T3-S23 | S22 | T132 | 8933 ① negate | Negate H while face up through end of turn | 8933 Q8398 | PD* no state | F-C84-DESCRIBED-NEGATE-INSTANCE | D | result | — | A | — |
+| T3-W21 | S21 | T132 | 22138 set-spell-trap | NNN | 12950 13631 8933 Q24174 | NNN | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T131:negation |
+| T3-S22 | S02 | T132 | 8933 ① | CL2 send Veiler, target H | 8933 | OK send from hand as cost, target H at CL2 | — | D | result | — | A | — |
+| T3-W22 | S22 | T132 | 8933 ① | NYY | 12950 13631 8933 Q24174 | NYY | — | W | marks | — | A | T127:responses T130:preceding T132:veiler |
+| T3-S23 | S22 | T132 | 8933 ① negate | Negate H while face up through end of turn | 8933 Q8398 | OK H negated through end of turn | F-C84-DESCRIBED-NEGATE-INSTANCE | D | result | — | A | — |
 | T3-W23 | S23 | T130 | 8933 ① negate | X | 12950 13631 8933 Q24174 | X | — | W | no fork | Prefix T3-S23 → T132 | A | T127:responses T130:events |
-| T3-S24 | S23 | T132 | 22138 set-spell-trap | Negated, U stays in Deck, NoSet3 | 8933 Q8398 | BU player records failed clause | — | D | result | — | A | — |
-| T3-W24 | S24 | T132 | 22138 set-spell-trap | NNN | 12950 13631 8933 Q24174 | NYM | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T131:negation |
+| T3-S24 | S23 | T132 | 22138 set-spell-trap | Negated, U stays in Deck, NoSet3 | 8933 Q8398 | OK instanceNegated, U remains in Deck | — | D | result | — | A | — |
+| T3-W24 | S24 | T132 | 22138 set-spell-trap | NNN | 12950 13631 8933 Q24174 | NNN | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T131:negation |
 | T3-S25 | S12 | T130 | 12950 quick-response/hand-cost | Ash CL3 discard against N | 12950 22520 | OK | — | D | result | Prefix T3-S12 → T128 | A | — |
-| T3-W25 | S25 | T132 | 12950 quick-response/hand-cost | NYY | 12950 13631 8933 Q24174 | NYM | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium |
+| T3-W25 | S25 | T132 | 12950 quick-response/hand-cost | NYY | 12950 13631 8933 Q24174 | NYY | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium |
 | T3-S26 | S25 | T130 | 12950 response | Negate only CL2 | 12950 | OK | — | D | result | Prefix T3-S25 → T128 | A | — |
 | T3-W26 | S26 | T130 | 12950 response | X | 12950 13631 8933 Q24174 | X | — | W | no fork | Prefix T3-S26 → T128 | A | T127:responses T130:events |
 | T3-S27 | S26 | T130 | 22520 recruit-from-deck-or-extra | No G, N remains EX+ | 12950 22520 | OK | — | D | result | Prefix T3-S26 → T128 | A | — |
 | T3-W27 | S27 | T130 | 22520 recruit-from-deck-or-extra | X | 12950 13631 8933 Q24174 | X | — | W | no fork | Prefix T3-S27 → T128 | A | T127:responses T130:events |
 | T3-S28 | S27 | T134 | 22138 set-spell-trap | Set U, keep T, NoG3 | 22138 | OK | — | D | result | Prefix T3-S27 → T128 | A | — |
-| T3-W28 | S28 | T132 | 22138 set-spell-trap | NYY | 12950 13631 8933 Q24174 | NYM | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium T134:clauses T129:maiden T130:order |
+| T3-W28 | S28 | T132 | 22138 set-spell-trap | NYY | 12950 13631 8933 Q24174 | NYY | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium T134:clauses T129:maiden T130:order |
 | T3-S29 | S08 | T128 | 12950 quick-response/hand-cost | Ash CL2 discard against V | 12950 22519 | OK | — | D | result | — | A | — |
-| T3-W29 | S29 | T132 | 12950 quick-response/hand-cost | NYY | 12950 13631 8933 Q24174 | NYM | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium |
+| T3-W29 | S29 | T132 | 12950 quick-response/hand-cost | NYY | 12950 13631 8933 Q24174 | NYY | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium |
 | T3-S30 | S29 | T128 | 12950 response | Negate V search only | 12950 | OK | F-C84-DESCRIBED-NEGATE-EFFECT | D | result | — | A | — |
 | T3-W30 | S30 | T130 | 12950 response | X | 12950 13631 8933 Q24174 | X | — | W | no fork | Prefix T3-S30 → T128 | A | T127:responses T130:events |
 | T3-S31 | S30 | T128 | 22519 monster ① | No T, N remains, V EX+ | 22519 12950 | OK | — | D | result | — | A | — |
-| T3-W31 | S31 | T132 | 22519 monster ① | NYY | 12950 13631 8933 Q24174 | NYM | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium |
+| T3-W31 | S31 | T132 | 22519 monster ① | NYY | 12950 13631 8933 Q24174 | NYY | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium |
 | T3-S32 | S31 | T129 | 22138 discard-and-release/discard/special-summon (tribute) | C to GY, N EX+, H slot 0 | 22138 B13 Q24243 | OK | — | D | result | Prefix T3-S31 → T128 | A | — |
 | T3-W32 | S32 | T130 | 22138 discard-and-release/discard/special-summon (tribute) | X | 12950 13631 8933 Q24174 | X | — | W | no fork | Prefix T3-S32 → T128 | A | T127:responses T130:events T129:maiden T130:order |
 | T3-S33 | S32 | T130 | 22138 set-spell-trap | H CL1, N pending | 22138 Q24174 | OK | — | D | result | Prefix T3-S32 → T128 | A | — |
 | T3-W33 | S33 | T130 | 22138 set-spell-trap | X | 12950 13631 8933 Q24174 | X | — | W | no fork | Prefix T3-S33 → T128 | A | T127:responses T130:events T129:maiden T130:order |
 | T3-S34 | S33 | T130 | 22520 recruit-from-deck-or-extra | N CL2, second Ash forbidden by usage | 22520 12950 | OK | — | D | result | Prefix T3-S33 → T128 | A | — |
-| T3-W34 | S34 | T132 | 22520 recruit-from-deck-or-extra | NYY | 12950 13631 8933 Q24174 | NYM | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium T129:maiden T130:order |
+| T3-W34 | S34 | T132 | 22520 recruit-from-deck-or-extra | NYY | 12950 13631 8933 Q24174 | NYY | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium T129:maiden T130:order |
 | T3-S35 | S34 | T134 | 22520 recruit-from-deck | G slot 1 | 22520 21421 | OK | — | D | result | Prefix T3-S34 → T128 | A | — |
 | T3-W35 | S35 | T130 | 22520 recruit-from-deck | X | 12950 13631 8933 Q24174 | X | — | W | no fork | Prefix T3-S35 → T128 | A | T127:responses T130:events |
 | T3-S36 | S35 | T134 | 22138 set-spell-trap | Set U, keep M B only, Field3 | 22138 | OK | — | D | result | Prefix T3-S35 → T128 | A | — |
-| T3-W36 | S36 | T132 | 22138 set-spell-trap | NYY | 12950 13631 8933 Q24174 | NYM | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium T134:clauses T129:maiden T130:order |
+| T3-W36 | S36 | T132 | 22138 set-spell-trap | NYY | 12950 13631 8933 Q24174 | NYY | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium T134:clauses T129:maiden T130:order |
 | T3-S37 | S08 | T128 | 12950 quick-response/hand-cost | Discard defined Ash on V | 12950 22519 | OK against defined V, RU against the retained manual V control | — | D | result | — | A | — |
-| T3-W37 | S37 | T132 | Ash CL2 | NYY | 12950 13631 8933 | NYM | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium |
+| T3-W37 | S37 | T132 | Ash CL2 | NYY | 12950 13631 8933 | NYY | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium |
 | T3-S38 | S37 | T128 | 12950 response | Negate V search | 12950 | OK | — | D | result | — | A | — |
 | T3-W38 | S38 | T130 | resolving | X | Q24174 | X | — | W | no fork | Prefix T3-S38 → T128 | A | T127:responses T130:events |
 | T3-S39 | S38 | T128 | 22519 ① negated | V EX+, N in slot 0, T in Deck, can continue to ● | 12950 22519 | OK | — | D | result | — | A | — |
-| T3-W39 | S39 | T132 | V EX+, N slot 0, T in Deck | NYY | 12950 13631 8933 | NYM | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium |
-| T3-S40 | S23 | T132 | 22138 set-spell-trap | Even on request cannot Set U under Veiler | 8933 Q8398 | OK wrongly Sets U | F-C84-DESCRIBED-NEGATE-INSTANCE | D | no Set | — | A | — |
-| T3-W40 | S40 | T132 | negated H | NNN | 12950 13631 8933 | NYM | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T131:negation |
+| T3-W39 | S39 | T132 | V EX+, N slot 0, T in Deck | NYY | 12950 13631 8933 | NYY | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T128:vidrium |
+| T3-S40 | S23 | T132 | 22138 set-spell-trap | Even on request cannot Set U under Veiler | 8933 Q8398 | OK no Set choice, forced Set refused | F-C84-DESCRIBED-NEGATE-INSTANCE | D | no Set | — | A | — |
+| T3-W40 | S40 | T132 | negated H | NNN | 12950 13631 8933 | NNN | — | W | marks | — | A | T127:responses T130:preceding T132:veiler T131:negation |
 | T3-R05 | S39 | T128 | Negated V archive | Record and replay this prefix before continuing | Plan | Landing and both response lists reopen after Ash. V EX+, N slot 0, T in Deck | — | C | landing | — | A | T127:responses T128:vidrium |
 | T3-R06 | S09 | T137 | 22138 described procedure after V or at opening | Discard C, release N to EX+ from field or GY from hand, H in Extra Monster Zone 1, reject missing discard | 22138 22520 12950 Hand Q24243 B13 | PD* with H alone from hand, both orders from field, no intervening response, Ash only on N at CL2 | — | D | — | Prefix T3-S09 → T128 | A | T127:responses T129:maiden T130:events T130:order T130:preceding T137:manual-procedure |
 | T3-R01 | S01 S04 | T136 | opening decision | Fork before first action, reject identical next action | Plan | The opening fork starts with the V scale and retains the hand release on the baseline. An identical first action is refused | — | D | result | — | A | T129:maiden T128:vidrium T136:decision |
 | T3-R02 | S10 S15 | T136 | trigger decision | Share release and summon, replace trigger order, reject non-decision anchor | Plan Q24174 | Both branches share the release and summon. Correcting the summon updates both branches, preserving H then N on the field line and N then H on the child. A non-decision anchor is refused | — | D | result | — | A | T129:maiden T130:order T136:decision |
 | T3-Q01 | W12 W16 | T130 | 12950 immediate link | Can only on N last, no earlier response between triggers | 12950 Q24174 | Ash only on N last, no window between ordered triggers | — | W | result | H then N and N then H after S10, Ash only → T132 | A | T127:responses T130:preceding T130:order |
-| T3-Q02 | W04 W02 W24 | T132 | 8933 response | No target on scale, target H on CL1, no repeat on negated H | 8933 Q8398 | Manual-only throughout | — | W | result | — | A | T127:responses T131:negation T128:vidrium T132:veiler |
+| T3-Q02 | W04 W02 W24 | T132 | 8933 response | No target on scale, target H on CL1, no repeat on negated H | 8933 Q8398 | Mark and accept on H only before negation, refuse on scale and after negation | — | W | result | — | A | T127:responses T131:negation T128:vidrium T132:veiler |
 | T3-Q03 | W34 | T127 | 12950 usage | Refuse second Ash before cost, even with valid preceding effect | 12950 | Cannot, usage-limit-reached before cost on the composed early Ash branch | F-C84-DESCRIBED-USAGE | W | result | Spent Ash after V, N CL2, Ash only → T132 | A | T127:responses |
 | T3-Q04 | W08 | T128 | 12950 response | Mark and accept on earlier V trigger | 12950 22519 | Marked and accepted on V monster trigger at CL1 | — | W | result | V trigger after S08, Ash only → T132 | A | T127:responses T130:preceding T128:vidrium |
-| T3-R03 | S22 | T132 | 8933 lost target | If H leaves before resolution apply no negation | 8933 supplement | No structured target, separate control required | — | D | — | Departed H → T132 | A | T131:negation T132:veiler |
-| T3-R04 | S23 | T131 | 8933 active state | H already used ①, no further eligible field effect in Main Phase 1 | 22138 8933 | Synthetic targeted negation verified on T1-R02 | — | D | — | Paid field effect under synthetic targeted negation [T132:veiler] → T132 | A | T131:negation T132:veiler |
+| T3-R03 | S22 | T132 | 8933 lost target | If H leaves before resolution apply no negation | 8933 supplement | H leaves at CL3 before Veiler resolves. No negation, H resolves normally | — | D | — | Departed H → T132 | A | T131:negation T132:veiler |
+| T3-R04 | S23 | T131 | 8933 active state | H already used ①, no further eligible field effect in Main Phase 1 | 22138 8933 | T131 paid field effect control with defined Veiler. Discard and usage stand, the draw resolves negated. Self-release after negation also resolves negated | — | D | — | Paid field effect under synthetic targeted negation [T132:veiler] → T132 | A | T131:negation T132:veiler |
 | T3-U01 | C01 C02 C03 C04 C05 C06 C07 C08 C09 | T135 | Trial 3 | Choose own action and order, show link numbers, hits, GY vs EX+, parent and baseline | Plan | No screen run, two missing fork operations | — | U | result | — | A | — |
 | T3-C01 | S03 S14 | T136 | Hand3 → Field3 | Opening only, S04 instead of S01. V in hand becomes T, N in GY becomes EX+, gain G | Plan Concept | The field fork replaces V with T in hand, moves N from GY to EX+, adds V to EX+ and gains G | — | C | result | — | A | — |
 | T3-C02 | S14 S18 | T136 | Field3 → reversed Field3 | Through S10 before order, S15 replaces S11. Same landing cards and hand, Ash window lost | Plan Concept | Both orders have the same landing cards and hand. Ash can answer the last trigger only on the parent | — | C | result | — | A | — |
 | T3-C03 | S03 S21 | T134 | Hand3 → Impermanence NoSet3 | Through S02, S19 replaces S03. No U, same V M B | Plan | T55 compares | — | C | result | — | A | — |
-| T3-C04 | S03 S24 | T132 | Hand3 → Veiler NoSet3 | Through S02, S22 replaces S03. No U, same V M B | Plan | T55 compares manually failed Set | — | C | result | — | A | — |
+| T3-C04 | S03 S24 | T132 | Hand3 → Veiler NoSet3 | Through S02, S22 replaces S03. No U, same V M B | Plan | Automatic NoSet3, U remains in Deck, Veiler in opposing GY, same V M B in hand | — | C | result | — | A | — |
 | T3-C05 | S14 S28 | T136 | Field3 → Ash NoG3 | Through S12, S25 replaces S13. No G, same T M B | Plan | Compared with the field parent. Ash in the GY, G stays in the Deck, T M B in hand | — | C | result | — | A | — |
 | T3-C06 | S14 S36 R05 | T136 | Field3 → early Ash Field3 | Through S08, S37 replaces S09 (S29 control). Lose T, keep G | Plan | Compared with the field parent. Ash in the GY, T stays in the Deck, G still in slot 1 | — | C | result | — | A | — |
 | T3-C07 | S03 S18 | T136 | Hand3 → reversed Field3 | Opening only, S04 replaces S01. T replaces V, gain G and N EX+ | Plan | Compared with the hand baseline. T replaces V in hand, V and N in EX+, G in slot 1 | — | C | result | — | A | — |

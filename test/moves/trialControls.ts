@@ -4,7 +4,7 @@ import { commitMoveDraft, openBookBranch, type BookEditor } from '../../src/move
 import { valueOf } from '../core/helpers/branchRoute';
 import { academy, beast, burnish, diactorus, fineMelt, graflare, litera, maecenas, medius } from '../fixtures/routes/artmageScenario';
 import type { runMedius } from '../fixtures/trials/medius';
-import { ash, findCard, impermanence, maiden, nervedo, ogre, resolution } from '../fixtures/trials/trialBook';
+import { ash, findCard, impermanence, maiden, nervedo, ogre, resolution, veiler } from '../fixtures/trials/trialBook';
 import { summonMaiden } from '../fixtures/trials/maiden';
 import type { runVidrium } from '../fixtures/trials/vidrium';
 import { instance, play } from './routeChoices';
@@ -80,18 +80,19 @@ function checkSecondLink(editor: BookEditor, konamiId: number, first: number) {
   if (konamiId === impermanence) {
     expect(operations).toMatchObject([{ kind: 'move', card: source, reason: 'place', cause: 'rule' }]);
     expect(card?.location).toMatchObject({ zone: 'spellTrap', player: 'opponent', face: 'up' });
-    const choices = activation.clauses.flatMap(row => row.choices).filter(row => row.kind === 'targets');
-    expect(choices).toMatchObject([{ cards: [target] }]);
   } else {
     expect(operations).toMatchObject([{ kind: 'move', card: source, cause: 'cost',
       reason: konamiId === ash ? 'discard' : 'send' }]);
     expect(card?.location).toEqual({ zone: 'graveyard', player: 'opponent' });
   }
-  if (konamiId === impermanence) {
+  if (konamiId === impermanence || konamiId === veiler) {
+    const choices = activation.clauses.flatMap(row => row.choices).filter(row => row.kind === 'targets');
+    expect(choices).toMatchObject([{ cards: [target] }]);
     const negator = nodes[4].executable;
     const [negation] = actions[4].before.negatedEffects;
     expect(negation).toMatchObject({ occurrence: { instanceId: target }, startsAt: negator.id,
-      duration: 'endOfTurn', source: { instanceId: source.instanceId, location: card!.location } });
+      duration: 'endOfTurn', resetsWhenFaceDown: true, negatesPendingAfterDeparture: true,
+      source: { instanceId: source.instanceId, location: konamiId === veiler ? source.location : card!.location } });
     expect(negator.clauses.flatMap(row => row.operations)).toMatchObject([{ kind: 'negateInstance' }]);
     const checked = { kind: 'negation', occurrenceId: negation.occurrence.occurrenceId, startsAt: negator.id };
     const pending = actions[4].before;
@@ -193,6 +194,7 @@ export function checkMediusResponses(trial: ReturnType<typeof runMedius>) {
 
 export function checkVidriumResponses(trial: ReturnType<typeof runVidrium>) {
   checkSecondLink(trial.impermanence, impermanence, maiden);
+  checkSecondLink(trial.veiler, veiler, maiden);
   // T1-Q04 の対照。乙女だけが発動した時点で幽鬼うさぎが未使用なら応答できる。
   checkTrialResponse(trial.hand, trial.hand.session.nodes[1].executable.id, ogre, 'Y');
   const landed = checkLanding(trial.missed);

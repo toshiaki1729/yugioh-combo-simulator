@@ -4,12 +4,13 @@ import type { LocatedCard } from '../state/cards';
 import type { GameState } from '../state/gameState';
 import { findFieldOccurrence, isField, sharesSlot } from '../state/locations';
 import { findPendingDisposal } from '../operations/negatedCardActivation';
-import type { ChainLink } from './chain';
+import type { ActivationChoices, ChainLink } from './chain';
 import type { ClauseOutcome } from './history';
 import { activationContractMessages, failNode } from './historyMessages';
 import { CURRENT_EVALUATOR_VERSION, isEvaluatorAtLeast } from './history';
 import { evaluateConditions, type Verdict } from './evaluateConditions';
 import { findEffectDefinition } from '../operations/effectPlacement';
+import { checkSelector } from '../judgment/checkSelector';
 import { getKnownCardName } from '../state/cardProperties';
 
 interface TimingContext {
@@ -208,4 +209,26 @@ export function matchesPresence(state: GameState, clause: ClauseOutcome, entry?:
   if (fact.kind === 'undecidable') return false;
   return fact.kind === 'satisfied' ? clause.status === 'applied'
     : clause.status === 'failed' && clause.choices.length === 0;
+}
+
+/** 1 体を対象とする無効は、発動時の登場が解決時にも適用範囲にいるかで決まる。 */
+export function canNegateTarget(state: GameState, entry: EffectClause,
+  activation: readonly ActivationChoices[], actor: Player, catalog: Catalog,
+  evaluator = CURRENT_EVALUATOR_VERSION) {
+  if (entry.phase !== 'resolution' || !entry.isMandatory || !entry.subjectChoice
+    || entry.capability !== 'supported' || entry.action.kind !== 'negateInstance') return;
+  for (const group of activation) {
+    const choice = group.choices.find(row => row.choiceKey === entry.subjectChoice);
+    if (choice?.kind !== 'targets' || choice.cards.length !== 1) continue;
+    const [instanceId] = choice.cards;
+    const original = group.targetLocations?.find(row => row.instanceId === instanceId);
+    if (!original || !isField(original.location)) return;
+    const card = findFieldOccurrence(state, { instanceId,
+      occurrenceId: original.location.occurrenceId }, evaluator);
+    if (!card || !isField(card.location) || card.location.face !== 'up') return false;
+    const issue = checkSelector(state, entry.action.selector, card, catalog, actor,
+      undefined, undefined, undefined, undefined, evaluator);
+    if (!issue) return true;
+    if (issue.status !== '情報不足') return false;
+  }
 }

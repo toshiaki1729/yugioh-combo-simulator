@@ -74,6 +74,7 @@ export function startBinding(state: GameState, node: ExecutableNode, catalog: Ca
     conditions: judgeActivationConditions(state, catalog, node, main, respondedLink, getName),
     isLegacyReplay: isLegacyReplay(node, intent),
     timingContext, activationTiming: matchActivationTiming(state, main, timingContext),
+    verifiedFailures: new Set<number>(),
     hasOrderedTrigger: state.pendingTriggers.length > 0 };
 }
 
@@ -235,7 +236,7 @@ export function judgeBinding(node: ExecutableNode, binding: Binding, catalog: Ca
     if (!entry || clause.status === 'skipped') continue;
     if (entry.capability === 'unsupported'
       || (clause.status === 'failed' && entry.action.kind !== 'checkPresence'
-        && clause.code !== 'addition-prohibited')) {
+        && !binding.verifiedFailures.has(index) && clause.code !== 'addition-prohibited')) {
       const { status, diagnostic } = failNode('binding-unsupported', node.id, ['clauses', index],
         clause.clauseKey, clause.clauseKey);
       return { status, origin: 'recomputed', scope: 'clause', finding: diagnostic,

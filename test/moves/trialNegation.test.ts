@@ -1,6 +1,10 @@
 import { expect, it } from 'vitest';
-import { applyNode, decodeGameState, type ActiveRestriction } from '../../src/core';
+import handTraps from '../../data/catalog/hand-traps.json';
+import { applyNode, decodeCatalog, decodeGameState, introduceHandCard, type ActiveRestriction,
+  type ExecutableNode } from '../../src/core';
+import type { RouteSession } from '../../src/moves';
 import { valueOf } from '../core/helpers/branchRoute';
+import { veiler } from '../fixtures/trials/trialBook';
 import { drawOne, prepareIgnition } from '../rulesLedger/activationApplicabilityScene';
 import { activation, expectDirectRefusal, expectDraftRefusal, fieldMonster, prepareCard,
   resolution } from '../rulesLedger/activationAuditScene';
@@ -8,13 +12,20 @@ import { replayAction } from '../rulesLedger/basicAuditScene';
 import { confirm, inspectAction } from './chainScene';
 import { clause, definition, hand, select, selectorChoice, withEffects } from './draftScene';
 
-function preparePaidFieldEffect(cost = clause('payment', { kind: 'move', selector: hand,
-  reason: 'discard', cause: 'cost', to: 'graveyard' })) {
-  const { ready, source, effect } = prepareIgnition([
-    cost, drawOne,
-  ], { usage: [{ key: 'once', scope: 'cardName', period: 'turn', limit: 1,
-    reserveAt: 'activation', consumeOn: 'use' }] });
-  const [, issuer, payment] = ready.opening.hand.map(entry => entry.card.instanceId);
+function prepareVeiler(ready: RouteSession) {
+  const traps = valueOf(decodeCatalog(handTraps));
+  const catalog = { cards: [...ready.catalog.cards, ...traps.cards],
+    evidence: [...ready.catalog.evidence, ...traps.evidence] };
+  const window = { kind: 'afterProcedure', id: 'window:prepared-summon' } as const;
+  const state = { ...ready.state, window };
+  const issuer = { instanceId: 'instance:veiler', location: { zone: 'hand', player: 'opponent' } } as const;
+  expect(introduceHandCard(state, { ...issuer, owner: 'opponent',
+    identity: { kind: 'known', konamiId: veiler } }, catalog)).toBeUndefined();
+  return { route: { ...ready, catalog, state }, issuer, actor: 'opponent' as const };
+}
+
+function prepareSynthetic({ ready, effect }: ReturnType<typeof prepareIgnition>) {
+  const instanceId = ready.opening.hand[1].card.instanceId;
   const selector = { side: 'actor', zones: ['monster'], face: 'up', forEffectNegation: true } as const;
   const negate = definition([
     clause('select', { kind: 'choose' }, { choices: [{
@@ -25,22 +36,44 @@ function preparePaidFieldEffect(cost = clause('payment', { kind: 'move', selecto
   ], { konamiId: 90006, activationContract: { obligation: 'optional', evidenceIds: ['evidence'],
     requirement: { kind: 'process', clauseKey: 'negate',
       binding: { kind: 'target', clauseKey: 'select', choiceKey: 'target' } } } });
-  const route = prepareCard(withEffects(ready, effect, negate), issuer, fieldMonster(1));
-  const start = confirm(route, inspectAction(route, { ...activation, source: issuer },
+  const issuer = { instanceId, location: fieldMonster(1) };
+  const route = prepareCard(withEffects(ready, effect, negate), issuer.instanceId, issuer.location);
+  return { route, issuer, actor: 'self' as const };
+}
+
+type Negator = 'veiler' | 'synthetic';
+
+function preparePaidFieldEffect(negator: Negator, cost = clause('payment', { kind: 'move', selector: hand,
+  reason: 'discard', cause: 'cost', to: 'graveyard' })) {
+  const scene = prepareIgnition([
+    cost, drawOne,
+  ], { usage: [{ key: 'once', scope: 'cardName', period: 'turn', limit: 1,
+    reserveAt: 'activation', consumeOn: 'use' }] });
+  const { ready, source } = scene;
+  const payment = ready.opening.hand[2].card.instanceId;
+  const { route, issuer, actor } = negator === 'veiler' ? prepareVeiler(ready) : prepareSynthetic(scene);
+  const start = confirm(route, inspectAction(route, { ...activation, actor, source: issuer.instanceId },
     question => question.kind === 'targets' ? select(source) : undefined).draft);
+  if (negator === 'veiler') {
+    expect(start.nodes.at(-1)!.executable.clauses[0].operations).toMatchObject([{
+      kind: 'move', card: issuer, cause: 'cost', reason: 'send', to: { zone: 'graveyard', player: 'opponent' },
+    }]);
+  }
   const negated = confirm(start, inspectAction(start, resolution).draft);
   expect(replayAction(route, negated)).toEqual(negated.state);
   const startsAt = negated.nodes.at(-2)!.executable.id;
-  const provenance = { source: { instanceId: issuer, location: fieldMonster(1) }, startsAt };
+  const provenance = { source: issuer, startsAt };
   expect(negated.state.negatedEffects).toEqual([{ ...provenance, duration: 'endOfTurn',
     turn: negated.state.turn, resetsWhenFaceDown: true,
+    ...(negator === 'veiler' && { negatesPendingAfterDeparture: true }),
     occurrence: { instanceId: source, occurrenceId: fieldMonster(0).occurrenceId } }]);
   expect(valueOf(decodeGameState(negated.state))).toEqual(negated.state);
   return { negated, source, payment, provenance };
 }
 
-it('T1-R02 T3-R04 Paid field effect under synthetic targeted negation pays and uses its limit [P25]', () => {
-  const { negated, source, payment, provenance } = preparePaidFieldEffect();
+function checkPaidFieldEffect(negator: Negator) {
+  const scene = preparePaidFieldEffect(negator);
+  const { negated, source, payment, provenance } = scene;
   const request = { ...activation, source };
   const active = confirm(negated, inspectAction(negated, request,
     question => question.kind === 'operand' ? select(payment) : undefined).draft);
@@ -65,25 +98,31 @@ it('T1-R02 T3-R04 Paid field effect under synthetic targeted negation pays and u
   expect(closed.state.cards.find(card => card.instanceId === payment)?.location.zone).toBe('graveyard');
   expect(closed.state.players.self.remainingDeckCount).toBe(1);
   expect(closed.state.usages).toMatchObject([{ consumed: 1, reservations: [] }]);
+  checkProhibitedActivation(scene, pass, activate);
+}
 
+function checkProhibitedActivation({ negated, source, provenance }: ReturnType<typeof preparePaidFieldEffect>,
+  pass: ExecutableNode, activate: ExecutableNode) {
+  const { catalog } = negated;
   const restriction: ActiveRestriction = { ...provenance, id: 'restriction:lock', player: 'self',
     definition: { key: 'lock', action: 'activate', forbidden: { side: 'actor', zones: ['monster'] },
       starts: 'application', duration: 'endOfTurn' } };
   const blocked = { ...negated, state: { ...negated.state, restrictions: [restriction] } };
-  const attempt = inspectAction(blocked, request);
+  const attempt = inspectAction(blocked, { ...activation, source });
   expect(attempt.questions.map(question => question.kind)).toEqual(['effect']);
   expectDraftRefusal(blocked, attempt.draft, 'restriction-violated');
   const afterPass = valueOf(applyNode(blocked.state, pass, catalog));
   expect(applyNode(afterPass, activate, catalog)).toMatchObject({ ok: false,
     judgment: { checkedStates: [{ kind: 'restriction', id: restriction.id, startsAt: restriction.startsAt }] } });
   expectDirectRefusal({ ...blocked, state: afterPass }, activate, 'restriction-violated');
-});
+}
 
-it('T1-R02 carries the same negation start through a self-release cost and resolution [P25]', () => {
-  const { negated, source, provenance } = preparePaidFieldEffect(clause('release', {
+function checkSelfRelease(negator: Negator) {
+  const scene = preparePaidFieldEffect(negator, clause('release', {
     kind: 'move', reason: 'release', cause: 'cost', to: 'graveyard',
     selector: { side: 'actor', zones: ['monster'], relation: 'effectSource' },
   }));
+  const { negated, source, provenance } = scene;
   const active = confirm(negated, inspectAction(negated, { ...activation, source },
     question => question.kind === 'operand' ? select(source) : undefined).draft);
   const [pass, activate] = active.nodes.slice(negated.nodes.length).map(row => row.executable);
@@ -109,4 +148,14 @@ it('T1-R02 carries the same negation start through a self-release cost and resol
   expect(closed.nodes.at(-2)!.historical.judgment.checkedStates).toEqual(checkedStates);
   expect(closed.state.departedNegatedOccurrences).toBeUndefined();
   expect(replayAction(negated, closed, 'replay')).toEqual(closed.state);
-});
+  checkProhibitedActivation(scene, pass, activate);
+}
+
+it('T1-R02 T3-R04 Paid field effect under synthetic targeted negation pays and uses its limit [P25]',
+  () => checkPaidFieldEffect('synthetic'));
+it('T1-R02 carries the same negation start through a self-release cost and resolution [P25]',
+  () => checkSelfRelease('synthetic'));
+it('T3-R04 Veiler permits a later activation, discard and usage but negates the draw',
+  () => checkPaidFieldEffect('veiler'));
+it('T3-R04 Veiler still negates the field effect when its own activation cost releases the monster',
+  () => checkSelfRelease('veiler'));

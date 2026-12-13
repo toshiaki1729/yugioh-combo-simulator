@@ -39,7 +39,7 @@ export interface Selector {
   excludedKonamiIds?: readonly number[];
   relation?: 'effectSource' | 'itsMaterial' | 'triggerSource' | 'declaredName';
   face?: 'up' | 'down';
-  forEffectNegation?: boolean;
+  forEffectNegation?: boolean | 'effectMonster';
   forPositionChange?: boolean;
   canNormalSummon?: boolean;
   spellTrapSetZone?: 'fieldSpell' | 'spellTrap';

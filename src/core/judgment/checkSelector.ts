@@ -28,11 +28,20 @@ export function bindDeclaredName(state: GameState, selector: Selector, name: num
     !selector.konamiIds || selector.konamiIds.includes(id)) };
 }
 
-function canTargetMonsterForNegation(identity: CardIdentity, catalog: Catalog) {
+function canTargetMonsterForNegation(identity: CardIdentity | undefined, catalog: Catalog,
+  kind: Selector['forEffectNegation']) {
+  if (!identity) return;
   const { hasType, isMonster } = readCardProperties(identity, catalog);
   // 元が魔法・罠なら、モンスターゾーンで通常・効果のどちらとして扱うかは元の種類からは決まらない。
   if (isMonster === false) return undefined;
   if (hasType('token')) return false;
+  // 効果モンスターを指定する場合、通常モンスター扱いのデュアルは対象外。
+  if (kind === 'effectMonster') {
+    const isNormal = hasType('gemini', 'normal');
+    if (isNormal === undefined) return undefined;
+    if (isNormal) return false;
+    return hasType('effect');
+  }
   if (hasType('gemini')) return true;
   if (hasType('normal')) return hasType('gemini');
   if (hasType('effect') || (isMonster && hasType('normal', 'token') === false)) return true;
@@ -62,9 +71,10 @@ export function checkSelectorIdentity(selector: Selector, identity: CardIdentity
     : [identity];
   const required = selector.attributes ?? {};
   const keys = Object.keys(required) as (keyof typeof required)[];
+  const { forEffectNegation } = selector;
   const { minLevel, maxLevel } = current ? selector : {};
   if (!selector.konamiIds && !selector.excludedKonamiIds && !keys.length
-    && !selector.forEffectNegation && !selector.forPositionChange && !selector.archetypeGroups
+    && !forEffectNegation && !selector.forPositionChange && !selector.archetypeGroups
     && minLevel === undefined && maxLevel === undefined
     && !(current && (selector.canNormalSummon !== undefined
       || selector.spellTrapSetZone))) {
@@ -87,8 +97,8 @@ export function checkSelectorIdentity(selector: Selector, identity: CardIdentity
       const isLink = properties?.hasType('link');
       facts.push(['monsterTypes', isLink === undefined ? undefined : !isLink]);
     }
-    if (selector.forEffectNegation) {
-      facts.push(['monsterTypes', card && canTargetMonsterForNegation(card, catalog)]);
+    if (forEffectNegation) {
+      facts.push(['monsterTypes', canTargetMonsterForNegation(card, catalog, forEffectNegation)]);
     }
     for (const group of current ? selector.archetypeGroups ?? [] : []) {
       const memberships = group.map(archetype => card && matchCardAttributes(card,

@@ -1,16 +1,22 @@
 import { expect } from 'vitest';
-import { queryResponseEligibility } from '../../src/core';
+import { queryResponseEligibility, type EffectDefinition, type GameState } from '../../src/core';
 import { answerMoveDraft, commitBookDraft, listBookResponsePoints, listWarnedResponsePoints, readMoveDraft,
   startWindowForkDraft, type BookEditor, type MoveDraft, type WarnedResponsePoint } from '../../src/moves';
 import { valueOf } from '../core/helpers/branchRoute';
 import { respond } from '../core/helpers/handTrapScene';
-import { impermanence } from '../fixtures/trials/trialBook';
 import { inspectAction } from './chainScene';
 import { select } from './draftScene';
 import { commitDraft, question } from './windowForkScene';
 
 const verdicts = { Y: 'can', N: 'cannot', '?': 'undecidable' } as const;
 type Expected = keyof typeof verdicts;
+
+// T1-W23/W62 では先頭の個体は保護されている。対象がなければ不適切な個体を渡して拒否を確かめる。
+function getResponseTarget(state: GameState, definition: EffectDefinition) {
+  if (!definition.clauses.some(row => row.choices.some(choice => choice.kind === 'targets'))) return;
+  return state.cards.find(row => row.location.zone === 'monster' && row.location.slot === 0)
+    ?? state.cards[0];
+}
 
 export function checkClosedWindow(editor: BookEditor, index: number, cards: number[],
   warnings?: WarnedResponsePoint[][]) {
@@ -28,8 +34,7 @@ export function checkClosedWindow(editor: BookEditor, index: number, cards: numb
   const window = after.window ?? { kind: 'afterProcedure', id: point.windowId } as const;
   for (const cid of cards) {
     const definition = catalog.cards.find(card => card.konamiId === cid)!.effects[0];
-    const target = cid === impermanence
-      ? after.cards.find(card => card.location.zone === 'monster') ?? after.cards[0] : undefined;
+    const target = getResponseTarget(after, definition);
     expect(queryResponseEligibility(after, window, definition, catalog, { player: 'opponent' }))
       .toMatchObject({ kind: 'cannot', code });
     expect(respond(after, definition, catalog, target)).toMatchObject({ ok: false, diagnostic: { code } });
@@ -127,10 +132,7 @@ export function checkTrialResponse(editor: BookEditor, nodeId: string, konamiId:
     if (!isWarned && expected === '?') {
       expect(groups[0].candidates.find(row => row.konamiId === konamiId)?.finding?.code).toBe(code);
     }
-    // T1-W23/W62 では先頭の個体は保護されている。枠 0 のディアクトロスを対象にする。
-    const target = konamiId === impermanence
-      ? state.cards.find(row => row.location.zone === 'monster' && row.location.slot === 0)
-      : undefined;
+    const target = getResponseTarget(state, definition);
     const direct = respond(state, definition, catalog, target);
     if (expected === 'N') expect(direct).toMatchObject({ ok: false, diagnostic: { code } });
     else expect(direct).toMatchObject({ ok: true, judgment: {

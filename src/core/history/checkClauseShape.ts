@@ -11,7 +11,7 @@ import type { ChainLink, LinkResolution } from './chain';
 import type { ClauseOutcome, ExecutableNode } from './history';
 import { failNode, locateFailure, matchesNegationReason } from './historyMessages';
 import { checkMandatoryTargets } from './mandatoryTargets';
-import { getActivationSource, matchesPresence } from './responseBinding';
+import { canNegateTarget, getActivationSource, matchesPresence } from './responseBinding';
 import { checkChoiceInstances } from './selectedCard';
 
 /** 記録の段階・成否・選択が同じ節に属することを確かめる。 */
@@ -73,6 +73,13 @@ export function checkClauseResult(state: GameState, node: ExecutableNode, index:
   if (clause.status === 'failed' && entry?.capability === 'supported' && link && binding.main) {
     const context = { state, catalog, link, triggerSource, effect: binding.main, declaredName,
       evaluator: node.versions.evaluator };
+    if (entry.action.kind === 'negateInstance') {
+      const activation = binding.groups.get(binding.main)!.activation;
+      const canApply = canNegateTarget(state, entry, activation, node.actor, catalog,
+        node.versions.evaluator);
+      if (canApply || (canApply === false && clause.operations.length)) return invalid();
+      if (canApply === false) binding.verifiedFailures.add(index);
+    }
     const requiresSource = entry.action.kind === 'summon' && entry.action.materials?.requiresSource;
     if (requiresSource && canPerformMandatorySummon(context, entry)) return invalid();
     // 実行可能な別の処理があれば、前提の成立しない方を選んで処理を省けない。

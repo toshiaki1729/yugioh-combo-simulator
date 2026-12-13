@@ -9,8 +9,8 @@ import { rows } from '../fixtures/trials/caseList';
 import { runMedius } from '../fixtures/trials/medius';
 import { activateTerminus, runTerminus } from '../fixtures/trials/terminus';
 import { ash, describe, droll, findCard, impermanence, nervedo, ogre, openTrial, ordinary,
-  prohibiting, resolution, terminus, vidrium } from '../fixtures/trials/trialBook';
-import { activateSearch, placeAndDestroy } from '../fixtures/trials/vidrium';
+  prohibiting, resolution, terminus, veiler, vidrium } from '../fixtures/trials/trialBook';
+import { activateSearch, placeAndDestroy, runVidrium } from '../fixtures/trials/vidrium';
 import { activateResponse, checkLanding, playBook } from './windowForkScene';
 import { inspectAction } from './chainScene';
 import { select } from './draftScene';
@@ -19,9 +19,11 @@ import { checkClosedWindow, checkTrialResponse } from './trialResponses';
 
 const mediusResponses = [ash, impermanence, ogre];
 const searchResponses = [ash, droll];
+const vidriumResponses = [ash, impermanence, veiler];
 const paths = new Map<string, { editor: BookEditor; index: number; warnings: WarnedResponsePoint[][] }>();
 
 function getResponses(id: string) {
+  if (id.startsWith('T3-')) return vidriumResponses;
   return id.startsWith('T2-') ? searchResponses : mediusResponses;
 }
 
@@ -64,11 +66,24 @@ beforeAll(() => {
   indexPath(runPriorityControl(prohibiting).ended, 'T2-S41');
 }, 20000);
 
+beforeAll(() => {
+  const trial = runVidrium();
+  indexPath(trial.hand, 'T3-S03');
+  indexPath(trial.field, 'T3-S14');
+  indexPath(trial.reverse, 'T3-S18');
+  indexPath(trial.impermanence, 'T3-S21');
+  indexPath(trial.veiler, 'T3-S24', 'T3-S40');
+  indexPath(trial.ash, 'T3-S28');
+  indexPath(trial.earlyAsh, 'T3-S36');
+  indexPath(trial.missed, 'T3-S31', 'T3-S39');
+}, 20000);
+
 // 発動自体を拒否する T1-W40、T2-W23–24、31–32、42–43 は各手の拒否と一緒に検証する。
 const windows = rows.filter(row => row.id.includes('-W') && (
-  (row.trial === 'T1' && row.id !== 'T1-W40') || (row.trial === 'T2' && row.expected !== 'X')));
+  row.trial === 'T1' ? row.id !== 'T1-W40' : row.expected !== 'X'));
 const ashExclusions = rows.find(row => row.id === 'T1-Q02')!.prerequisites;
 const drollControls = rows.find(row => row.id === 'T2-Q02')!.prerequisites;
+const veilerControls = rows.find(row => row.id === 'T3-Q02')!.prerequisites;
 const checks = windows.flatMap(row => row.expected === 'X' ? [{ ...row, position: -1, cid: 'closed' }]
   : getResponses(row.id).map((cid, position) => ({ ...row, position, cid: String(cid) })));
 
@@ -84,6 +99,9 @@ it.each(checks)('$owner $id $cid agrees across marks, groups, drafts and direct 
   if (cid === droll && drollControls.includes(row.id)) {
     const isEligible = ['T2-W02', 'T2-W09', 'T2-W36'].includes(row.id);
     expect(expected, 'T2-Q02').toBe(isEligible ? 'Y' : 'N');
+  }
+  if (cid === veiler && veilerControls.includes(row.id)) {
+    expect(expected, 'T3-Q02').toBe(row.id === 'T3-W02' ? 'Y' : 'N');
   }
   let reason;
   if (row.id === 'T1-W01' && expected === 'N') reason = 'effect-timing-invalid';

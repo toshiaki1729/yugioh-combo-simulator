@@ -10,7 +10,9 @@ export const decodeSelector: Decoder<Selector> = object({
   zones: array(zone), side: literals('actor', 'other', 'either'),
   attributes: optional(decodeCardAttributes), konamiIds: optional(array(readPositive)),
   minLevel: optional(readPositive), maxLevel: optional(readPositive),
-  face: optional(face), forEffectNegation: optional(readBoolean),
+  face: optional(face),
+  forEffectNegation: optional<boolean | 'effectMonster'>((input, path) =>
+    input === 'effectMonster' ? { ok: true, value: input } : readBoolean(input, path)),
   excludedKonamiIds: optional(array(readPositive)),
   forPositionChange: optional(readBoolean), faceUpWhenPublic: optional(readBoolean),
   canNormalSummon: optional(readBoolean),

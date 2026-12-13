@@ -1,9 +1,10 @@
 import { expect, it } from 'vitest';
 import { createCardDb } from '../../src/carddb';
 import { queryResponseEligibility } from '../../src/core';
+import { loadAuthoredCatalog } from '../../src/catalog/loadAuthoredCatalog';
 import { assembleCatalog } from '../../src/catalog/assembleCatalog';
 import { answerMoveDraft, backMoveDraft, cancelMoveDraft, commitBookDraft, getBookBranchName,
-  getBookRevision, listBookResponsePoints, openBookBranch, readMoveDraft, renameBookBranch,
+  getBookRevision, listBookResponsePoints, listWarnedResponsePoints, openBookBranch, readMoveDraft, renameBookBranch,
   startWindowForkDraft, type BookEditor, type DraftAnswer } from '../../src/moves';
 import { valueOf } from '../core/helpers/branchRoute';
 import { buildZoodiacSuenRoute } from '../fixtures/routes/zoodiacSuen';
@@ -190,12 +191,12 @@ it('refuses an invalid Impermanence target without publishing the staged branch'
   expect(JSON.stringify(editor.book)).toBe(snapshot);
 });
 
-it('records the searched Veiler by manual processing outside both decks at a fixed non-link window', () => {
-  const baseline = start();
-  const cardInBook = baseline.session.state.cards.some(card => card.identity.kind === 'known' && card.identity.konamiId === veiler);
+function checkManualResponse(baseline: BookEditor, konamiId: number, displayName: string,
+  baseDefinition: typeof getBaseDefinition) {
+  const cardInBook = baseline.session.state.cards.some(card => card.identity.kind === 'known' && card.identity.konamiId === konamiId);
   expect(cardInBook).toBe(false);
-  expect(baseline.session.catalog.cards.some(card => card.konamiId === veiler)).toBe(false);
-  const child = activateResponse(baseline, 'node:wildbow', veiler, q => {
+  expect(baseline.session.catalog.cards.some(card => card.konamiId === konamiId)).toBe(false);
+  const child = activateResponse(baseline, 'node:wildbow', konamiId, q => {
     switch (q.kind) {
       case 'effect': return select('manual');
       case 'manualClause': return select(q.candidates.some(c => c.id === 'remove') ? 'finish' : 'move');
@@ -205,16 +206,36 @@ it('records the searched Veiler by manual processing outside both decks at a fix
       case 'destination': return select('graveyard');
       case 'manualNotes': return notes;
     }
-  }, undefined, getBaseDefinition);
+  }, undefined, baseDefinition);
   const activated = child.session.nodes.at(-1)!;
   expect(activated.historical.judgment.status).toBe('自動判定未対応');
   expect(activated.historical.labels).toContain('手動処理');
   expect(activated.executable).toMatchObject({ actor: 'opponent', lifecycle: { kind: 'activate',
-    link: { effect: { kind: 'playerDescribed', konamiId: veiler } } } });
+    link: { effect: { kind: 'playerDescribed', konamiId } } } });
   const landed = checkLanding(playBook(child, resolution));
   expect(landed.session.nodes.at(-1)!.historical.labels).toContain('手動処理を含む');
   expect(landed.session.nodes.at(-1)!.historical.landing!.cards).toContainEqual(expect.objectContaining(
-    { owner: 'opponent', location: { zone: 'graveyard', player: 'opponent' }, displayName: 'エフェクト・ヴェーラー' }));
+    { owner: 'opponent', location: { zone: 'graveyard', player: 'opponent' }, displayName }));
+}
+
+it('records the searched Veiler by manual processing outside both decks at a fixed non-link window', () => {
+  checkManualResponse(start(), veiler, 'エフェクト・ヴェーラー', getBaseDefinition);
+});
+
+it('T132 keeps the live Part A manual branch available with Maxx C after defining Veiler', () => {
+  const authored = valueOf(loadAuthoredCatalog());
+  const konamiId = 9455;
+  const name = '増殖するＧ';
+  const database = createCardDb({ version: 1, generatedAt: 'test', cards: [
+    { konamiId, kinds: ['monster'], name, monsterTypes: ['effect'] },
+  ] });
+  const baseline = openFixtureBook(fixture, authored, database.getCard);
+  const points = valueOf(listWarnedResponsePoints(baseline.book, baseline.ref, [veiler, konamiId],
+    authored, database.getCard));
+  const point = points.find(row => row.nodeId === 'node:wildbow')!;
+  expect(point.cards).toMatchObject([{ konamiId: veiler, kind: 'can' }, { konamiId, kind: 'manual-only' }]);
+  checkManualResponse(baseline, konamiId, name, id =>
+    assembleCatalog([id], database, { cards: [], evidence: [] }).catalog.cards[0]);
 });
 
 it('rejects comparing a response that pays its cost with the wrong introduced instance', () => {

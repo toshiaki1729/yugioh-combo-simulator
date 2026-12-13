@@ -100,6 +100,105 @@
           ]
         }
       ]
+    },
+    {
+      "konamiId": 8933,
+      "name": "エフェクト・ヴェーラー",
+      "aliases": ["ヴェーラー"],
+      "attributes": {
+        "kinds": ["monster"],
+        "monsterTypes": ["tuner", "effect"],
+        "hasCompleteMonsterTypes": true,
+        "race": "魔法使い族",
+        "attribute": "light",
+        "level": 1,
+        "archetypes": []
+      },
+      "revision": "1",
+      "evidenceIds": ["card-8933", "supplement-8933", "md-application-8933"],
+      "effects": [
+        {
+          "konamiId": 8933,
+          "effectKey": "negate-monster",
+          "printedLabel": "①",
+          "domain": "monster",
+          "revision": "1",
+          "timing": {"phases": ["main1", "main2"], "opportunity": "response"},
+          "conditions": [
+            {"kind": "turnPlayer", "side": "other"},
+            {"kind": "outsideCounterTrapResponse"},
+            {"kind": "targetAvailable", "clauseKey": "target", "choiceKey": "monster"}
+          ],
+          "activationContract": {
+            "obligation": "optional",
+            "requirement": {
+              "kind": "condition",
+              "condition": {"kind": "targetAvailable", "clauseKey": "target", "choiceKey": "monster"}
+            },
+            "evidenceIds": ["card-8933", "supplement-8933", "qa-12318"]
+          },
+          "clauses": [
+            {
+              "key": "send-self",
+              "phase": "activation",
+              "isMandatory": true,
+              "choices": [],
+              "capability": "supported",
+              "evidenceId": "qa-22147",
+              "action": {
+                "kind": "move",
+                "selector": {"side": "actor", "zones": ["hand"], "relation": "effectSource"},
+                "to": "graveyard",
+                "reason": "send",
+                "cause": "cost"
+              }
+            },
+            {
+              "key": "target",
+              "phase": "activation",
+              "isMandatory": true,
+              "choices": [
+                {
+                  "key": "monster",
+                  "kind": "targets",
+                  "selector": {
+                    "side": "other",
+                    "zones": ["monster", "extraMonster"],
+                    "face": "up",
+                    "forEffectNegation": "effectMonster"
+                  },
+                  "minimum": 1,
+                  "maximum": 1
+                }
+              ],
+              "capability": "supported",
+              "evidenceId": "card-8933",
+              "action": {"kind": "choose"}
+            },
+            {
+              "key": "negate",
+              "phase": "resolution",
+              "isMandatory": true,
+              "subjectChoice": "monster",
+              "choices": [],
+              "capability": "supported",
+              "evidenceId": "supplement-8933",
+              "action": {
+                "kind": "negateInstance",
+                "selector": {"side": "other", "zones": ["monster", "extraMonster"], "face": "up"},
+                "duration": "endOfTurn",
+                "resetsWhenFaceDown": true,
+                "negatesPendingAfterDeparture": true
+              }
+            }
+          ],
+          "usage": [],
+          "evidenceIds": [
+            "card-8933", "supplement-8933", "md-application-8933", "qa-22147",
+            "qa-12318", "qa-12821", "qa-12385", "qa-8398", "qa-12332"
+          ]
+        }
+      ]
     }
   ],
   "evidence": [
@@ -177,6 +276,96 @@
       "id": "qa-15790",
       "kind": "officialQa",
       "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15790&request_locale=ja",
+      "capturedOn": "2026-12-13",
+      "context": {"format": "OCG"},
+      "premises": [],
+      "isUnconfirmed": false,
+      "derivedFrom": []
+    },
+    {
+      "id": "card-8933",
+      "kind": "cardText",
+      "url": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=8933",
+      "capturedOn": "2026-12-13",
+      "context": {"format": "OCG"},
+      "premises": [],
+      "isUnconfirmed": false,
+      "derivedFrom": []
+    },
+    {
+      "id": "supplement-8933",
+      "kind": "supplement",
+      "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=8933&request_locale=ja",
+      "capturedOn": "2026-12-13",
+      "context": {"format": "OCG"},
+      "premises": [],
+      "isUnconfirmed": false,
+      "derivedFrom": []
+    },
+    {
+      "id": "md-application-8933",
+      "kind": "application",
+      "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=8933&request_locale=ja",
+      "capturedOn": "2026-12-13",
+      "context": {"format": "MD"},
+      "premises": ["マスターデュエルでの再現は未確認です。"],
+      "isUnconfirmed": true,
+      "derivedFrom": ["card-8933", "supplement-8933"]
+    },
+    {
+      "id": "qa-22147",
+      "kind": "officialQa",
+      "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=22147&request_locale=ja",
+      "capturedOn": "2026-12-13",
+      "context": {"format": "OCG"},
+      "premises": [],
+      "isUnconfirmed": false,
+      "derivedFrom": []
+    },
+    {
+      "id": "qa-12318",
+      "kind": "officialQa",
+      "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=12318&request_locale=ja",
+      "capturedOn": "2026-12-13",
+      "context": {"format": "OCG"},
+      "premises": [],
+      "isUnconfirmed": false,
+      "derivedFrom": []
+    },
+    {
+      "id": "qa-12821",
+      "kind": "officialQa",
+      "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=12821&request_locale=ja",
+      "capturedOn": "2026-12-13",
+      "context": {"format": "OCG"},
+      "premises": [],
+      "isUnconfirmed": false,
+      "derivedFrom": []
+    },
+    {
+      "id": "qa-12385",
+      "kind": "officialQa",
+      "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=12385&request_locale=ja",
+      "capturedOn": "2026-12-13",
+      "context": {"format": "OCG"},
+      "premises": [],
+      "isUnconfirmed": false,
+      "derivedFrom": []
+    },
+    {
+      "id": "qa-8398",
+      "kind": "officialQa",
+      "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=8398&request_locale=ja",
+      "capturedOn": "2026-12-13",
+      "context": {"format": "OCG"},
+      "premises": [],
+      "isUnconfirmed": false,
+      "derivedFrom": []
+    },
+    {
+      "id": "qa-12332",
+      "kind": "officialQa",
+      "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=12332&request_locale=ja",
       "capturedOn": "2026-12-13",
       "context": {"format": "OCG"},
       "premises": [],

@@ -40,6 +40,7 @@ export { isAdditionProhibited } from './operations/handAddition';
 export { getDeckRemoval, readClausePrerequisite, canRecordFailure, getConfirmedSetViewer }
   from './history/searchResults';
 export { getActivationSource, getRespondedLink, matchesPresence } from './history/responseBinding';
+export { canNegateTarget } from './history/responseBinding';
 export { matchActivationTiming } from './history/responseBinding';
 export { createActivationTimingContext } from './history/responseBinding';
 export { findEffectDefinition } from './operations/effectPlacement';

@@ -74,7 +74,8 @@ export function intersectSelectors(action: Selector, choice: Selector = action):
     maxLevel: cap === Infinity || attributes?.level !== undefined ? undefined : cap,
     excludedKonamiIds: konamiIds ? undefined : excluded,
     face: action.face ?? choice.face,
-    forEffectNegation: action.forEffectNegation || choice.forEffectNegation || undefined,
+    forEffectNegation: choice.forEffectNegation === 'effectMonster'
+      ? 'effectMonster' : action.forEffectNegation || choice.forEffectNegation || undefined,
     forPositionChange: action.forPositionChange || choice.forPositionChange || undefined,
     spellTrapSetZone: action.spellTrapSetZone ?? choice.spellTrapSetZone,
     canNormalSummon: action.canNormalSummon ?? choice.canNormalSummon,

@@ -57,6 +57,10 @@ function hasPossiblePermission(state: GameState, catalog: Catalog, evaluator: st
       && catalog.cards.find(row => row.konamiId === identity.konamiId);
     if (!card || !card.effects.length) return isOnField;
     return card.effects.some(effect => {
+      // 素材指定だけの定義は、罠を手札から発動する許可を与えない。
+      if (effect.domain === 'procedure' && effect.fusionMaterials && !effect.clauses.length) {
+        return false;
+      }
       if (effect.timing.opportunity !== 'continuous' || (effect.clauses.length
         && effect.clauses.every(row => row.capability === 'supported'))) return false;
       if (isOnField) return true;

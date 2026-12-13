@@ -2,13 +2,12 @@ import { expect } from 'vitest';
 import { commitDecisionFork, forkTriggerOrder, openBookBranch, startDecisionFork,
   type BookEditor } from '../../../src/moves';
 import { valueOf } from '../../core/helpers/branchRoute';
-import { inspectAction } from '../../moves/chainScene';
 import { select } from '../../moves/draftScene';
 import { instance, play } from '../../moves/routeChoices';
-import { activateResponse, commitDraft, playBook } from '../../moves/windowForkScene';
+import { activateResponse, playBook } from '../../moves/windowForkScene';
 import { beast, maecenas, medius } from '../routes/artmageScenario';
 import { activateMaidenTriggers, resolveTriggers, summonMaiden } from './maiden';
-import { activate, ash, findCard, impermanence, land, maiden, forkUnmarked, negateSearch,
+import { activate, ash, findCard, impermanence, land, maiden, negateSearch,
   nervedo, openTrial, resolution, terminus, veiler, vidrium } from './trialBook';
 
 export function activateScale(start: BookEditor, isOpeningFork = false) {
@@ -70,13 +69,10 @@ export function runVidrium() {
   const negate = activateResponse(fromHand, handWindow, impermanence,
     question => question.kind === 'targets' ? select(target) : undefined);
   const negated = resolveTriggers(playBook(negate, resolution), [maiden], maiden);
-  const sent = forkUnmarked(fromHand, 0, veiler, '8933 / 22138');
-  const failed = inspectAction(sent.session, resolution, question => {
-    if (question.kind === 'clauseStatus') return select('fail');
-    if (question.kind === 'option') return select('spell-trap');
-  });
-  const afterVeiler = commitDraft(sent, failed.draft);
-  const unnegated = resolveTriggers(sent, [maiden]);
+  const sent = activateResponse(fromHand, handWindow, veiler,
+    question => question.kind === 'targets' ? select(target) : undefined);
+  const afterVeiler = playBook(sent, resolution);
+  const noSet = resolveTriggers(afterVeiler, [maiden], maiden);
   const trigger = activateSearch(placeAndDestroy(fromHand, true));
   const prefix = playBook(trigger, resolution, { cards: { search: instance(start.session, terminus) } });
   expect(findCard(prefix, terminus).location.zone).toBe('hand');
@@ -93,9 +89,9 @@ export function runVidrium() {
   const missed = negateSearch(reopenField(reverse), trigger.session.nodes.at(-1)!.executable.id);
   const earlyAsh = land(resolveTriggers(summonMaiden(missed, order), order), 'ノンフィニート②、墓地のメセナ②（グラフレアあり）');
   const stopped = activateResponse(reopenField(earlyAsh), first.session.nodes.at(-1)!.executable.id, ash);
-  return { start, prefix, missed, unnegated,
+  return { start, prefix, missed, sent, afterVeiler,
     earlyAsh, reverse,
     hand: fromHand, impermanence: land(negated, 'ノンフィニート②、墓地のメセナ②（セットなし）'),
-    veiler: land(afterVeiler, 'ノンフィニート②、墓地のメセナ②（セットなし）'), field,
+    veiler: land(noSet, 'ノンフィニート②、墓地のメセナ②（セットなし）'), field,
     ash: land(resolveTriggers(playBook(stopped, resolution), order, nervedo), 'ノンフィニート②、墓地のメセナ②（グラフレアなし）') };
 }
