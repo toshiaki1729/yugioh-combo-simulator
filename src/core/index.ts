@@ -1,5 +1,6 @@
 export { array, literals, nullable, object, optional, readPositive, readString, uniqueArray }
   from './decoding/decoder';
+export { isObject, readBoolean, readCount, variants } from './decoding/decoder';
 export type * from './archive/archive';
 export type * from './catalog/definitions';
 export type * from './catalog/activationContract';
@@ -17,6 +18,7 @@ export { CURRENT_EVALUATOR_VERSION } from './history/history';
 export { isEvaluatorAtLeast } from './history/history';
 export { getSummonDestinationFace } from './history/history';
 export { getExpectedUsageTransitions } from './history/usageRules';
+export { getClauseReferences } from './history/bindingReferences';
 export { checkResponseWindow } from './history/checkResponseWindow';
 export { introduceHandCard } from './history/applyPremises';
 export { applyRecordedDeckChoice } from './history/applyPremises';
@@ -114,6 +116,7 @@ export { findFieldOccurrence } from './state/locations';
 export type * from './state/gameState';
 export { decodeArchiveIndex } from './archive/decodeIndex';
 export { branchKey, SAVE_FORMAT_VERSION } from './archive/decodeIndex';
+export { deckKey } from './archive/decodeIndex';
 export { fail as refuseRecord } from './decoding/messages';
 export { decodeRouteArchive, readArchive, type ReadArchive } from './archive/readArchive';
 export { getPathEvidenceIds } from './archive/checkArchiveIndex';
@@ -132,6 +135,7 @@ export {
   player as decodePlayer, summonMethod as decodeSummonMethod, windowId as decodeWindowId,
 } from './decoding/vocabulary';
 export * from './history/decodeChain';
+export { readNodeParts } from './history/decodeHistory';
 export {
   decodeClauseOutcome, decodeEvaluationVersions, decodeExecutableNode, decodeHistoricalView,
   decodeHistoryNode,

@@ -6,6 +6,7 @@ import {
 } from '../core';
 import { startRouteSession, type RouteSession } from './routeSession';
 import { forkMessages } from './forkMessages';
+import { refuseMove } from './moveMessages';
 import type { ActionEditRecord } from './actionEdit';
 import type { BaselineReference } from '../core';
 import type { LandingFacts } from './landingRecord';
@@ -57,6 +58,25 @@ export interface RouteBook {
   readonly revisions: Readonly<Record<string, BookRevision>>;
   readonly nodes: Readonly<Record<NodeId, HistoryNode>>;
   readonly goals: RouteGoals;
+  /** 読めない記録のあるルートだけで、再生用の断片と編集の制限を引き継ぐ。 */
+  readonly damage?: {
+    baseline: BaselineReference | null;
+    hasMissingBranchHeads: boolean;
+    held: ReadonlyMap<NodeId, Diagnostic>;
+    blocked: ReadonlyMap<string, Diagnostic>;
+    partialNodes: readonly (Partial<HistoryNode> & { id: NodeId })[];
+  };
+}
+
+/** 保存した両方の記録がそろわなくても、読める側だけを参照する。 */
+export function getBookNode(book: Pick<RouteBook, 'nodes' | 'damage'>, id: NodeId):
+  Partial<HistoryNode> | undefined {
+  return book.nodes[id] ?? book.damage?.partialNodes.find(row => row.id === id);
+}
+
+/** 読み取れない記録があるルートの編集を止める。 */
+export function refuseDamagedRoute(book: RouteBook) {
+  if (book.damage) return refuseMove('route-edit-unavailable', ['revisions']);
 }
 
 /** 読めない表示用記録を、操作とその中の手順に対応付ける。 */
@@ -79,11 +99,14 @@ export interface BookEditor {
     suffixProblems: readonly BookActionViewProblem[];
     label: string;
     forkProblem?: Diagnostic;
+    diagnostic?: Diagnostic;
   };
 }
 
 /** 保存した全版の前提から、再生用のカタログに足すカードを重複なく集める。 */
-export function listBookIntroducedCardIds(book: RouteBook): number[] {
+export function listBookIntroducedCardIds(book: {
+  nodes: Readonly<Record<NodeId, Partial<HistoryNode>>>;
+}): number[] {
   const ids = new Set<number>();
   for (const record of Object.values(book.nodes)) {
     const decoded = decodeExecutableNode(record?.executable);
@@ -161,6 +184,8 @@ export function getBookBranchName(value: BookRevision) {
 
 /** 空の名前に戻したときも、元の分岐名はそのまま使える。 */
 export function renameBookBranch(book: RouteBook, id: BranchId, name: string) {
+  const refused = refuseDamagedRoute(book);
+  if (refused) return refused;
   const found = getBookRevision(book, id);
   if (!found.ok) return found;
   const { customName, ...revision } = found.value;
@@ -171,6 +196,7 @@ export function renameBookBranch(book: RouteBook, id: BranchId, name: string) {
 /** ノード、現行版の参照、採番位置を一緒に差し替える。 */
 export function writeBookHead(book: RouteBook, value: Omit<BookRevision, 'createdAt'>,
   counter: bigint, nodes = book.nodes, initialActionCount = value.actions.length): RouteBook {
+  if (book.damage) return book;
   const { id, revision } = value.branch;
   const key = branchKey(value.branch);
   const prior = book.revisions[key];
@@ -185,6 +211,8 @@ export function writeBookHead(book: RouteBook, value: Omit<BookRevision, 'create
 
 /** 訂正の前に現行版を固定し、同じ経路を指す新しい版を編集対象にする。 */
 export function addBookRevision(book: RouteBook, id: BranchId): DecodeResult<RouteBook> {
+  const refused = refuseDamagedRoute(book);
+  if (refused) return refused;
   const found = getBookRevision(book, id);
   if (!found.ok) return found;
   const counter = BigInt(book.counter) + 1n;

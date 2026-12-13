@@ -1,7 +1,7 @@
 import { array, decodeCardAttributes, literals, nullable, object, optional, readPositive,
   readString, refuseRecord, type CardAttributes,
   uniqueArray, type Decoder, type DecodeResult } from '../core';
-import type { RouteBook } from './routeBook';
+import { refuseDamagedRoute, type RouteBook } from './routeBook';
 
 /** 手順の作者が指定できる領域。 */
 export const goalZones = ['field', 'monster', 'spellTrap', 'fieldSpell', 'hand', 'graveyard',
@@ -62,6 +62,8 @@ export function readGoalRevision(goals: RouteGoals, revision = goals.head):
 /** 旧版に触れず、変更した全文を新しい目標の版として確定する。 */
 export function saveRouteGoals(book: RouteBook, tiers: readonly GoalTier[]):
   DecodeResult<RouteBook> {
+  const refusal = refuseDamagedRoute(book);
+  if (refusal) return refusal;
   const counter = BigInt(book.counter) + 1n;
   const revision = `goals-${counter}`;
   const saved = decodeGoalRevision({ revision, tiers });
@@ -100,6 +102,8 @@ function editList<T>(items: readonly T[], edit: ListEdit<T>): DecodeResult<T[]> 
 
 /** 三段階の各一覧を元の順序を保って編集し、失敗した指示は公開しない。 */
 export function editRouteGoals(book: RouteBook, edit: GoalEdit): DecodeResult<RouteBook> {
+  const refusal = refuseDamagedRoute(book);
+  if (refusal) return refusal;
   const tiers = [...readGoalRevision(book.goals)?.tiers ?? []];
   if (edit.list === 'tiers') {
     const result = editList(tiers, edit);

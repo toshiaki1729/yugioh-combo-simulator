@@ -1,9 +1,9 @@
-import { branchKey, decodeExecutableNode, type BaselineReference, type BranchId,
+import { branchKey, decodeHistoryNode, type BaselineReference, type BranchId,
   type DecodeResult } from '../core';
 import { findBlockedAction } from './bookHistory';
 import { goalMessages as words } from './goalMessages';
-import { BASELINE_BRANCH_ID, getBookRevision, writeBookHead, type BookBranchRef, type BookRevision,
-  type RouteBook } from './routeBook';
+import { BASELINE_BRANCH_ID, getBookRevision, refuseDamagedRoute, writeBookHead,
+  type BookBranchRef, type BookRevision, type RouteBook } from './routeBook';
 
 /** 改行と空白を含む Unicode コードポイント数。 */
 export const MAX_INTERRUPTION_LENGTH = 2000;
@@ -19,19 +19,25 @@ export function hasLandingAnnotation(row: BookRevision) {
 }
 
 /** 枝を作った最初の相手の発動を特定する。同じ窓の別の応手に印を移さない。 */
-export function getBookReply(book: Pick<RouteBook, 'nodes'>,
+export function getBookReply(book: Pick<RouteBook, 'nodes' | 'damage'>,
   row: Pick<BookRevision, 'branch' | 'actions' | 'parent' | 'markedCard'>) {
   const { fork } = row.branch;
   if (fork?.kind !== 'window') return;
   const ids = row.actions.flat();
   const index = ids.indexOf(fork.nodeId);
   if (index < 0 || !ids[index + 1]) return;
-  const reply = decodeExecutableNode(book.nodes[ids[index + 1]]?.executable);
-  if (!reply.ok) return;
-  const point = reply.value.lifecycle;
+  const reply = decodeHistoryNode(book.nodes[ids[index + 1]]);
+  if (!reply.ok) {
+    // 誘発と窓の印は、手順とは別に枝の版にも記録されている。
+    if (book.damage && row.markedCard && row.branch.criticalWindows.includes(fork.windowId)) {
+      return { ...fork, konamiId: row.markedCard, marked: true, parent: row.parent };
+    }
+    return;
+  }
+  const point = reply.value.executable.lifecycle;
   if (point.kind !== 'activate' || point.link.actor !== 'opponent'
     || point.respondsTo?.id !== fork.windowId) return;
-  const source = reply.value.premises.flatMap(premise => premise.kind === 'introduce'
+  const source = reply.value.executable.premises.flatMap(premise => premise.kind === 'introduce'
     ? premise.cards : []).find(card => card.instanceId === point.link.source.instanceId);
   const konamiId = source?.identity.kind === 'known'
     ? source.identity.konamiId : point.link.effect.konamiId;
@@ -70,8 +76,9 @@ export function getComparisonReferences(book: RouteBook, row: BookRevision) {
   return { ...(baseline && { baseline }), ...(parent && { parent }) };
 }
 
-/** 停止した枝は再開するまで、編集用のセッションから着地・続行できない。 */
+/** 閲覧専用のルートや停止した枝は、編集用のセッションから着地・続行できない。 */
 export function checkBranchStop(book: RouteBook, ref: BookBranchRef) {
+  if (book.damage) return refuseDamagedRoute(book);
   if (book.revisions[branchKey(ref)]?.stopped) return { ok: false as const,
     diagnostic: { code: 'branch-stopped', reason: words['branch-stopped'], path: ['stopped'] } };
 }
@@ -79,6 +86,8 @@ export function checkBranchStop(book: RouteBook, ref: BookBranchRef) {
 /** 一つの枝だけの注記を新しい版に記録し、比較元を含む過去の版を保持する。 */
 export function annotateBookBranch(book: RouteBook, id: BranchId, edit: BranchAnnotation):
   DecodeResult<RouteBook> {
+  const refusal = refuseDamagedRoute(book);
+  if (refusal) return refusal;
   const found = getBookRevision(book, id);
   if (!found.ok) return found;
   const row = found.value;

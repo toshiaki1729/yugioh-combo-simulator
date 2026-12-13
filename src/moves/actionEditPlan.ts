@@ -1,10 +1,11 @@
 import { branchKey, matchesRecord, reviseNode, type Branch, type DecodeResult,
   type HistoryNode, type NodeId } from '../core';
 import { stripBookLanding } from './bookEditor';
-import { type BookBranchRef, type BookRevision, type RouteBook } from './routeBook';
+import { refuseDamagedRoute, type BookBranchRef, type BookRevision, type RouteBook }
+  from './routeBook';
 import { checkEditPath, rebindActionReferences, type ActionCorrespondence }
   from './actionCorrespondence';
-import type { ActionEdit } from './actionEdit';
+import type { ActionEdit, ActionEditPreview } from './actionEdit';
 import { actionEditMessages } from './actionEditMessages';
 import { commitPlayerAction, createStepSequence, type RouteSession } from './routeSession';
 import { getDecisionName } from './bookFork';
@@ -223,4 +224,19 @@ function finishPlan(edit: ActionEdit, counter: bigint, records: Map<NodeId, Hist
     forkReviews };
   return { ok: true, value: { staged, records, previous, revisions: [...revisions.values()],
     retained, sharedOrders } };
+}
+
+/** 確認した版に対してだけ、履歴・再確認状態・全枝の先端を同時に公開する。 */
+export function publishActionEdit(book: RouteBook, preview: ActionEditPreview,
+  createdAt = Date.now()): DecodeResult<RouteBook> {
+  const refusal = refuseDamagedRoute(book);
+  if (refusal) return refusal;
+  if (preview.base !== book) return { ok: false, diagnostic: { code: 'edit-preview-stale',
+    path: ['heads'], reason: actionEditMessages['edit-preview-stale'] } };
+  const revisions = { ...preview.result.revisions };
+  for (const ref of preview.revised) {
+    const key = branchKey(ref);
+    revisions[key] = { ...revisions[key], createdAt };
+  }
+  return { ok: true, value: { ...preview.result, revisions } };
 }

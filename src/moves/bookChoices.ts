@@ -6,7 +6,7 @@ import { choiceProblem, describeForkChoice } from './choiceDraft';
 import type { ChoiceDraftOrigin, DraftRequest, MoveDraft, NameSearch } from './draftTypes';
 import { forkMessages } from './forkMessages';
 import { readMoveDraft } from './moveDraft';
-import type { BookBranchRef, BookEditor } from './routeBook';
+import { refuseDamagedRoute, type BookBranchRef, type BookEditor } from './routeBook';
 import type { RouteSession } from './routeSession';
 
 /** 同じキーを持つ別の手順と区別するため、枝・版・節を一緒に返す。 */
@@ -92,6 +92,8 @@ export function listBookChoices(editor: BookEditor, nodeId: NodeId, searchCards?
 /** 選択の時点の盤面で下書きを開く。確定前は元の正本と採番位置を保つ。 */
 export function startChoiceForkDraft(editor: BookEditor, point: BookChoicePoint,
   searchCards?: NameSearch): DecodeResult<{ editor: BookEditor; draft: MoveDraft }> {
+  const refusal = refuseDamagedRoute(editor.book);
+  if (refusal) return refusal;
   if (!matchesRecord(editor.ref, point.branch)
     || editor.book.heads[editor.ref.id] !== editor.ref.revision) {
     return refuseRecord('missing-entry', ['revisions']);
@@ -114,6 +116,8 @@ export function startChoiceForkDraft(editor: BookEditor, point: BookChoicePoint,
 /** 選び直した節の結果から枝名を決め、後で入力した別のサーチと区別する。 */
 export function commitChoiceFork(editor: BookEditor, origin: ChoiceDraftOrigin,
   session: RouteSession): DecodeResult<BookEditor> {
+  const refusal = refuseDamagedRoute(editor.book);
+  if (refusal) return refusal;
   const records = session.nodes.slice(editor.session.nodes.length);
   const alternative = records[0].executable;
   const { clauseKey } = origin.clause;

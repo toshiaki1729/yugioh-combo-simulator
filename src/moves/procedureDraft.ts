@@ -164,6 +164,8 @@ function* recordBareDraft(frame: DraftFrame, answer: BareProcedure, isPreparingO
 
 /** 登場時に追加の選択を要しない召喚・セットを、対話入力と同じ手順で確定する。 */
 export function commitBareProcedure(session: RouteSession, answer: BareProcedure) {
+  const refusal = session.bookContext?.readOnly;
+  if (refusal) return { ok: false as const, diagnostic: refusal };
   const frame = createDraftFrame(session);
   const result = recordBareDraft(frame, answer, false).next();
   if (result.done) return result.value;

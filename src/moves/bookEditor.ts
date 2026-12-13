@@ -6,10 +6,11 @@ import {
 import type { CardLookup } from '../deck';
 import { getWindowReplyName } from './responsePoints';
 import { getBookArchive, readBookActionViews, readBookArchive } from './bookArchive';
-import { findBlockedAction } from './bookHistory';
+import { findBlockedAction, findReplayHold, isRevisionReferenced, readReplayActions }
+  from './bookHistory';
 import { actionEditMessages } from './actionEditMessages';
-import { getBookForkReview, getBookRevision, matchesBookPath, writeBookHead, type BookBranchRef,
-  type BookEditor, type BookRevision, type RouteBook } from './routeBook';
+import { getBookForkReview, getBookRevision, matchesBookPath, refuseDamagedRoute, writeBookHead,
+  type BookBranchRef, type BookEditor, type BookRevision, type RouteBook } from './routeBook';
 import { startRouteSession, type RouteSession } from './routeSession';
 import { recordLanding } from './routeArchive';
 import { commitMoveDraft, readMoveDraft } from './moveDraft';
@@ -24,20 +25,6 @@ export function stripBookLanding(record: HistoryNode): HistoryNode {
   const { landing, alternateLanding, landingBranches, ...history } = record.historical;
   const labels = getMoveLabels(record.executable);
   return { ...record, historical: { ...history, labels } };
-}
-
-function isRevisionReferenced(book: RouteBook, previous: BookRevision, isUndo: boolean) {
-  const { branch } = previous;
-  return Object.values(book.revisions).some(row => {
-    const comparison = row.landing ?? row.stopped;
-    if (row !== previous && [comparison?.baseline, comparison?.parent].some(pin =>
-      pin?.id === branch.id && pin.revision === branch.revision && pin.tip === branch.tip)) {
-      return true;
-    }
-    const isRetained = row.branch.revision !== book.heads[row.branch.id];
-    return isUndo && isRetained && row.parent?.id === branch.id
-      && row.parent.revision === branch.revision;
-  });
 }
 
 function storeSession(book: RouteBook, previous: BookRevision, session: RouteSession,
@@ -98,7 +85,9 @@ export function bindBookEditor(book: RouteBook, value: BookRevision, session: Ro
   const { id, revision } = value.branch;
   const ref = { id, revision };
   const forkReview = getBookForkReview(book, ref);
-  const bookContext = { ref, archiveFor: (working: RouteSession) => {
+  const readOnly = refuseDamagedRoute(book)?.diagnostic;
+  const bookContext = { ref, ...(readOnly && { readOnly }), archiveFor: (working: RouteSession) => {
+    if (book.damage) return getBookArchive(book);
     if (repair?.forkProblem) return { ok: false as const, diagnostic: repair.forkProblem };
     const stored = storeSession(book, value, working, undefined, repair);
     const archive = getBookArchive(stored.book);
@@ -113,13 +102,9 @@ function replayBookPath(book: RouteBook, revision: BookRevision,
   beforeNode?: (id: NodeId, state: GameState) => void,
   stopBefore?: NodeId): DecodeResult<{ editor: BookEditor; archive?: ReadArchive }> {
   const { branch, landing } = revision;
-  let { actions } = revision;
-  if (stopBefore) {
-    const index = actions.findIndex(group => group.includes(stopBefore));
-    if (index < 0) return refuseRecord('missing-entry', ['actions'], stopBefore);
-    const final = actions[index].slice(0, actions[index].indexOf(stopBefore));
-    actions = [...actions.slice(0, index), ...(final.length ? [final] : [])];
-  }
+  const range = readReplayActions(book, revision, stopBefore);
+  if (!range.ok) return range;
+  const { actions, failure } = range.value;
   const evidence = new Map([...catalog.evidence, ...book.evidence].map(row => [row.id, row]));
   const combined = { ...catalog, evidence: [...evidence.values()] };
   const start = startRouteSession(book.deck, book.opening, combined, getCard);
@@ -133,14 +118,15 @@ function replayBookPath(book: RouteBook, revision: BookRevision,
   const played = replayBranch(read.value, branch, combined, (node, state) => {
     if (starts.has(node.id)) snapshots.set(node.id, state);
     beforeNode?.(node.id, state);
-  }, stopBefore);
+  }, range.value.stopBefore);
   if (!played.ok) return played;
+  if (failure) return { ok: false, diagnostic: failure };
   const path = played.value.path.map(node => node.id);
   if (actions.some(group => !group.length) || !matchesRecord(actions.flat(), path)) {
     return refuseRecord('node-id-mismatch', ['actions']);
   }
-  const nodes = path.map(id => book.nodes[id]);
-  if (!stopBefore && landing) {
+  const nodes = path.flatMap(id => book.nodes[id] ?? []);
+  if (!stopBefore && landing && nodes.at(-1)?.executable.id === branch.tip) {
     const tip = nodes.at(-1)!;
     const labels = getMoveLabels(tip.executable, landing.manualNodeIds);
     nodes[nodes.length - 1] = { ...tip, historical: { ...tip.historical, landing, labels } };
@@ -176,8 +162,11 @@ export function openBookBranch(book: RouteBook, id: BranchId, catalog: Catalog,
   const { rows, problems } = readBookActionViews(book, archive, found.value, firstActionIndex);
   const fork = branch.fork;
   const anchor = fork?.kind === 'choice' ? fork.alternativeNodeId ?? fork.nodeId : fork?.nodeId;
-  const missingFork = anchor && !editor.session.nodes.some(row => row.executable.id === anchor);
+  const missingFork = anchor
+    && !editor.session.actions.some(action => action.nodeIds.includes(anchor));
+  const diagnostic = findReplayHold(book, actions[firstActionIndex]);
   const repair = { firstActionIndex, suffix: rows, suffixProblems: problems,
+    ...(diagnostic && { diagnostic }),
     label: actionEditMessages.review, ...(missingFork && { forkProblem: {
       code: 'repair-before-fork', reason: actionEditMessages['repair-before-fork'], path: ['fork'],
     } }) };
@@ -186,7 +175,10 @@ export function openBookBranch(book: RouteBook, id: BranchId, catalog: Catalog,
 
 /** 一操作が確定したときだけ、そのノードと操作境界を含む新しい正本を返す。 */
 export function commitBookAction(editor: BookEditor,
-  compose: (session: RouteSession) => DecodeResult<RouteSession>): DecodeResult<BookEditor> {
+  compose: (session: RouteSession) => DecodeResult<RouteSession>,
+  currentBook = editor.book): DecodeResult<BookEditor> {
+  const refusal = refuseDamagedRoute(currentBook) ?? refuseDamagedRoute(editor.book);
+  if (refusal) return refusal;
   if (editor.repair?.forkProblem) return { ok: false, diagnostic: editor.repair.forkProblem };
   const stopped = checkBranchStop(editor.book, editor.ref);
   if (stopped) return stopped;
@@ -202,10 +194,14 @@ export function commitBookAction(editor: BookEditor,
 }
 
 /** 通常の入力フォームの質問と拒否を返し、下書きが完成したときだけ正本を更新する。 */
-export function commitBookDraft(editor: BookEditor, draft: MoveDraft, searchCards?: NameSearch) {
-  const stopped = !draft.choiceFork && checkBranchStop(editor.book, editor.ref);
+export function commitBookDraft(editor: BookEditor, draft: MoveDraft, searchCards?: NameSearch,
+  currentBook = editor.book) {
+  const { book, ref } = editor;
+  const refusal = refuseDamagedRoute(currentBook) ?? refuseDamagedRoute(book);
+  const stopped = refusal ?? (!draft.choiceFork && checkBranchStop(book, ref));
   if (stopped) return { kind: 'refusal' as const, diagnostic: stopped.diagnostic, draft,
-    preview: readMoveDraft(editor.session, draft, searchCards).preview };
+    preview: refusal ? { state: editor.session.state, operations: [] }
+      : readMoveDraft(editor.session, draft, searchCards).preview };
   const result = commitMoveDraft(editor.session, draft, searchCards);
   if (result.kind !== 'complete') return result;
   if (draft.choiceFork) {
@@ -228,13 +224,17 @@ export function commitBookDraft(editor: BookEditor, draft: MoveDraft, searchCard
 /** 確定、取り消し、着地点のいずれも、編集用の盤面と正本を一緒に更新する。 */
 export function updateBookSession(editor: BookEditor, session: RouteSession,
   derivedName?: string): BookEditor {
+  if (editor.book.damage || session.bookContext?.readOnly) return editor;
   const previous = editor.book.revisions[branchKey(editor.ref)];
   const { book, value } = storeSession(editor.book, previous, session, derivedName, editor.repair);
   return bindBookEditor(book, value, session);
 }
 
 /** 入力と同じ経路・視点で着地点を記録し、兄弟の着地点を保つ。 */
-export function recordBookLanding(editor: BookEditor): DecodeResult<BookEditor> {
+export function recordBookLanding(editor: BookEditor, currentBook = editor.book):
+  DecodeResult<BookEditor> {
+  const refusal = refuseDamagedRoute(currentBook) ?? refuseDamagedRoute(editor.book);
+  if (refusal) return refusal;
   if (editor.repair?.forkProblem) return { ok: false, diagnostic: editor.repair.forkProblem };
   const stopped = checkBranchStop(editor.book, editor.ref);
   if (stopped) return stopped;

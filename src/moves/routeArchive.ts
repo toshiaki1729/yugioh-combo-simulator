@@ -87,6 +87,8 @@ function findLandingDiagnostic(session: RouteSession, archive: RouteArchive, rea
 
 /** 保存形式を読み戻して再生した着地点を、手順を増やさず先端に記録する。 */
 export function recordLanding(session: RouteSession): DecodeResult<RouteSession> {
+  const diagnostic = session.bookContext?.readOnly;
+  if (diagnostic) return { ok: false, diagnostic };
   const problem = getLandingProblem(session);
   if (problem) return { ok: false, diagnostic: problem };
   // 着地点を記録し直すときは、以前の着地点に固定した比較元を引き継がない。

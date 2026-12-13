@@ -3,8 +3,8 @@ import { collectPathConditions, forkBranch, refuseRecord, type Branch, type Bran
 import type { CardLookup } from '../deck';
 import { readBookArchive } from './bookArchive';
 import { openBookBranch, replayBookRevision, stripBookLanding } from './bookEditor';
-import { getBookRevision, INITIAL_BRANCH_REVISION, writeBookHead, type BookBranchRef,
-  type BookEditor, type BookRevision, type RouteBook } from './routeBook';
+import { getBookRevision, INITIAL_BRANCH_REVISION, refuseDamagedRoute, writeBookHead,
+  type BookBranchRef, type BookEditor, type BookRevision, type RouteBook } from './routeBook';
 import { forkMessages } from './forkMessages';
 import { getBoardCardName } from './board';
 import type { RouteSession } from './routeSession';
@@ -24,6 +24,8 @@ export function openChoicePrefix(book: RouteBook, source: BranchId,
 /** 分岐案を別の正本に作る。呼び出し元は相手の発動を確定した時点で採用できる。 */
 export function startBookFork(book: RouteBook, source: BranchId, request: BookForkRequest,
   catalog: Catalog, getCard: CardLookup): DecodeResult<BookEditor> {
+  const refusal = refuseDamagedRoute(book);
+  if (refusal) return refusal;
   if (request.kind === 'window') return publishBookFork(book, source, request, catalog, getCard);
   const { replace, ...point } = request;
   const prefix = openChoicePrefix(book, source, point.alternativeNodeId ?? point.nodeId,
@@ -44,6 +46,8 @@ export function publishBookFork(book: RouteBook, source: BranchId,
   point: Parameters<typeof forkBranch>[3], catalog: Catalog, getCard: CardLookup,
   records: readonly HistoryNode[] = [], counter = BigInt(book.counter), derivedName?: string):
   DecodeResult<BookEditor> {
+  const refusal = refuseDamagedRoute(book);
+  if (refusal) return refusal;
   const parent = getBookRevision(book, source);
   if (!parent.ok) return parent;
   const archive = readBookArchive(book);
@@ -83,6 +87,8 @@ export function getDecisionName(session: RouteSession, node: HistoryNode,
 export function storeBookFork(book: RouteBook, fork: { branch: Branch; parent: BookBranchRef;
   actions: BookRevision['actions']; derivedName?: string }, records: readonly HistoryNode[],
   counter: bigint, catalog: Catalog, getCard: CardLookup): DecodeResult<BookEditor> {
+  const refusal = refuseDamagedRoute(book);
+  if (refusal) return refusal;
   const { branch, actions, parent, derivedName } = fork;
   const nodes = { ...book.nodes };
   for (const record of records) nodes[record.executable.id] = stripBookLanding(record);
