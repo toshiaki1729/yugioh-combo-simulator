@@ -11,6 +11,7 @@
     "build:cards": "node scripts/build-cards.mjs",
     "preview": "vite preview",
     "test": "vitest run",
+    "test:rules-ledger": "node scripts/runRulesLedger.mjs",
     "lint:style": "node scripts/check-style.mjs"
   },
   "dependencies": {

@@ -1,19 +1,21 @@
 import type { InstanceId } from '../identifiers';
 import { addLinkReferences } from '../state/deckCopyExchange';
 import type { GameState } from '../state/gameState';
-import { isField } from '../state/locations';
+import { hasOccurrenceNegation, isField, recordNegationCheck } from '../state/locations';
 import type { OperationFailure } from '../operations/operationMessages';
+import { checkRecordedReferences } from '../state/recordedSelection';
 import type { ChainLink, ChainState, LinkResolution }
   from './chain';
 import type { Catalog } from '../catalog/definitions';
 import { checkResponseWindow, matchesWindow, matchesTrigger } from './checkResponseWindow';
-import { usesResponseRules } from './history';
+import { CURRENT_EVALUATOR_VERSION, isEvaluatorAtLeast, usesResponseRules } from './history';
 import type { ExecutableNode, LifecyclePoint } from './history';
 import { failNode } from './historyMessages';
 import { confirmHandSource } from '../state/confirmDeckSelection';
 import { checkSource } from './checkSource';
-import { checkReservedHandChoice } from '../operations/moveRules';
+import { checkReservedHandChoice, checkReservedInstance } from '../operations/moveRules';
 import { hasValidLinkWindow } from './checkLinkWindow';
+import { checkActivationCopyFacts } from './activationCopyFacts';
 
 export { matchesWindow } from './checkResponseWindow';
 
@@ -25,20 +27,26 @@ function checkSources(state: GameState, node: LifecycleNode, link: ChainLink, ca
     const source = link[field];
     if (!source) continue;
     const path = ['lifecycle', 'link', field];
+    if (isEvaluatorAtLeast(node.versions.evaluator, '7') && source.location.zone !== 'hand') {
+      const reserved = checkReservedInstance(state, source.instanceId, path, 'reserved-hand-choice',
+        { actor: node.actor, card: source });
+      if (reserved) return { ...reserved, diagnostic: { ...reserved.diagnostic, nodeId: node.id } };
+    }
     if (source.location.zone === 'hand' && usesResponseRules(node.versions.evaluator)) {
       if (field === 'source' && source.location.player !== link.actor) {
         return failNode('source-mismatch', node.id, path, source.instanceId);
       }
       const named = (field === 'grantSource' || link.effect.domain !== 'granted')
         && Boolean(link.effect.konamiId);
-      const result = confirmHandSource(state, source, catalog, link.actor, named);
+      const result = confirmHandSource(state, source, catalog, link.actor, named,
+        node.versions.evaluator);
       if (!result.ok) {
         return { ...result, diagnostic: { ...result.diagnostic, nodeId: node.id, path } };
       }
       Object.assign(state, result.value);
     }
     const failure = checkSource(state, source, node.id, path, [link.actor],
-      field === 'source' ? link.actor : undefined);
+      field === 'source' ? link.actor : undefined, node.versions.evaluator);
     if (failure) return failure;
   }
 }
@@ -63,28 +71,40 @@ function checkActivation(state: GameState, node: LifecycleNode,
     return failNode('trigger-order-invalid', node.id, ['lifecycle', 'link']);
   }
   const reserved = checkReservedHandChoice(state, link.source, node.versions.evaluator,
-    ['lifecycle', 'link', 'source']);
+    ['lifecycle', 'link', 'source'], undefined, node.actor);
   if (reserved) return { ...reserved, diagnostic: { ...reserved.diagnostic, nodeId: node.id } };
+  if (isEvaluatorAtLeast(node.versions.evaluator, '7')) {
+    const unresolved = checkRecordedReferences(state, [link.source.instanceId,
+      ...(link.grantSource ? [link.grantSource.instanceId] : [])], ['lifecycle', 'link']);
+    if (unresolved) return unresolved;
+    const issue = checkActivationCopyFacts(state, link, catalog);
+    if (issue) return issue;
+  }
   const sourceIssue = checkSources(state, node, link, catalog);
   if (sourceIssue || !response) return sourceIssue;
   const issue = checkResponseWindow(state, response, node.actor, catalog, link.source,
-    node.id, link);
+    node.id, link, node.versions.evaluator);
   if (issue) return { ...issue, diagnostic: { ...issue.diagnostic, nodeId: node.id } };
 }
 
 /** 未解決のリンクについて、発動時の登場にかかった無効も含めて判別する。 */
 export function classifyLinkResolution(state: GameState,
-  next: ChainState['links'][number]): LinkResolution {
+  next: ChainState['links'][number], evaluator = CURRENT_EVALUATOR_VERSION): LinkResolution {
   if (next.status === 'activationNegated' || next.status === 'effectNegated') {
     return next.status;
   }
   const { instanceId } = next.link.source;
   const location = next.activationPlacement ?? next.link.source.location;
-  const isNegated = isField(location)
-    && (state.departedNegatedOccurrences?.includes(location.occurrenceId)
-      || state.negatedEffects.some(({ occurrence }) => occurrence.instanceId === instanceId
-        && occurrence.occurrenceId === location.occurrenceId));
-  return isNegated ? 'instanceNegated' : 'normal';
+  if (!isField(location)) return 'normal';
+  const departed = state.departedNegatedOccurrences?.find(entry =>
+    (typeof entry === 'string' ? entry : entry.occurrenceId) === location.occurrenceId);
+  if (departed) {
+    recordNegationCheck(state, location.occurrenceId,
+      typeof departed === 'string' ? undefined : departed.startsAt);
+    return 'instanceNegated';
+  }
+  return hasOccurrenceNegation(state, { instanceId, location }, evaluator)
+    ? 'instanceNegated' : 'normal';
 }
 
 function resolveLink(state: GameState, node: LifecycleNode,
@@ -100,7 +120,7 @@ function resolveLink(state: GameState, node: LifecycleNode,
     addLinkReferences(bound, next);
     state.boundChoiceInstances = [...bound];
   }
-  const resolution = classifyLinkResolution(state, next);
+  const resolution = classifyLinkResolution(state, next, node.versions.evaluator);
   state.chain = { ...chain, links: chain.links.map(entry => entry === next
     ? { ...entry, status: 'resolved', resolution } : entry) };
   return resolution;

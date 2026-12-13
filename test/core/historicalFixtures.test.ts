@@ -1,26 +1,27 @@
-import { beforeAll, expect, it } from 'vitest';
+import { expect, it } from 'vitest';
 import {
-  CURRENT_EVALUATOR_VERSION, decodeCatalog, findEffectDefinition, getArchivedLanding, readArchive, rejudgeBranch, replayBranch,
+  decodeCatalog, findEffectDefinition, getArchivedLanding, readArchive, rejudgeBranch, replayBranch,
   type NodeId, type ReadArchive, type RouteArchive,
 } from '../../src/core';
 import { buildMediusBranches } from '../fixtures/routes/mediusBranches';
 import { buildZoodiacSuenRoute } from '../fixtures/routes/zoodiacSuen';
-import { catalog as zoodiacCatalog, ram } from '../fixtures/routes/zoodiacScenario';
-import { catalog as mediusCatalog } from './helpers/artmageScene';
+import { catalog as currentZoodiacCatalog, ram } from '../fixtures/routes/zoodiacScenario';
+import { catalog as currentMediusCatalog } from './helpers/artmageScene';
+import catalogs from '../fixtures/routes/evaluatorSix/catalogs.json';
+import medius from '../fixtures/routes/evaluatorSix/medius.json';
+import zoodiac from '../fixtures/routes/evaluatorSix/zoodiac.json';
 import { valueOf } from './helpers/branchRoute';
 
-let mediusText: string, zoodiacText: string;
-beforeAll(() => {
-  mediusText = JSON.stringify(buildMediusBranches());
-  zoodiacText = JSON.stringify(buildZoodiacSuenRoute());
-});
+const mediusText = JSON.stringify(medius.archive);
+const zoodiacText = JSON.stringify(zoodiac.archive);
+const mediusCatalog = valueOf(decodeCatalog(catalogs.medius));
+const zoodiacCatalog = valueOf(decodeCatalog(catalogs.zoodiac));
 
 function getView(read: ReadArchive, id: NodeId) {
   return valueOf(read.nodes.find(row => row.historical.ok && row.historical.value.nodeId === id)!.historical);
 }
 
-it('opens every saved Medius judgment, label, reason and landing with an empty catalog', () => {
-  const empty = valueOf(decodeCatalog({ cards: [], evidence: [] }));
+it('opens every saved Medius judgment, label, reason and landing without a catalog', () => {
   const saved: RouteArchive = JSON.parse(mediusText);
   const read = valueOf(readArchive(saved));
   expect(read.diagnostics).toEqual([]);
@@ -31,6 +32,16 @@ it('opens every saved Medius judgment, label, reason and landing with an empty c
   for (const branch of saved.branches) {
     const view = getView(read, branch.tip);
     expect(getArchivedLanding(view, branch)?.cards.length).toBeGreaterThan(0);
+    expect(getView(read, branch.tip)).toEqual(view);
+  }
+});
+
+it('reports why the current Medius reproduction cannot be rejudged with an empty catalog', () => {
+  const empty = valueOf(decodeCatalog({ cards: [], evidence: [] }));
+  const saved = buildMediusBranches();
+  const read = valueOf(readArchive(saved));
+  for (const branch of saved.branches) {
+    const view = getView(read, branch.tip);
     expect(valueOf(rejudgeBranch(read, branch, empty)).blockedAt?.code).toBe('summon-type-unknown');
     expect(getView(read, branch.tip)).toEqual(view);
   }
@@ -61,11 +72,11 @@ it.each(['Zoodiac leaf', 'Medius prefix'] as const)('isolates a corrupted %s in 
   }
 });
 
-it('follows the archived Ogre judgment to the MD premise and official OCG ruling after removal', () => {
-  const saved: RouteArchive = JSON.parse(mediusText);
+it('follows the current Ogre reproduction to the MD premise and official OCG ruling after removal', () => {
+  const saved = buildMediusBranches();
   const read = valueOf(readArchive(saved));
   const branch = saved.branches.find(row => row.id === 'branch:medius-ogre')!;
-  const removed = valueOf(decodeCatalog({ ...mediusCatalog, cards: mediusCatalog.cards.map(card =>
+  const removed = valueOf(decodeCatalog({ ...currentMediusCatalog, cards: currentMediusCatalog.cards.map(card =>
     card.konamiId === 11708 ? { ...card, effects: [], previousEffects: card.effects } : card) }));
   expect(replayBranch(read, branch, removed).ok).toBe(true);
   const report = valueOf(rejudgeBranch(read, branch, removed));
@@ -108,7 +119,7 @@ it('pins independent format, deck, rules, evaluator, effect and context versions
     }
     for (const entry of read.nodes) {
       const node = valueOf(entry.executable);
-      expect(node.versions).toMatchObject({ evaluator: CURRENT_EVALUATOR_VERSION, rules: '1' });
+      expect(node.versions).toMatchObject({ evaluator: '6', rules: '1' });
       expect(valueOf(entry.historical).versions).toEqual(node.versions);
       if (node.lifecycle.kind === 'activate') {
         expect(node.versions.definitions).toContainEqual(node.lifecycle.link.effect);
@@ -122,8 +133,10 @@ it('pins independent format, deck, rules, evaluator, effect and context versions
 });
 
 it('reports no changes for revision-only updates across both fixtures and all six tips', () => {
-  for (const [text, original] of [[mediusText, mediusCatalog], [zoodiacText, zoodiacCatalog]] as const) {
-    const read = valueOf(readArchive(JSON.parse(text)));
+  const fixtures = [[buildMediusBranches(), currentMediusCatalog],
+    [buildZoodiacSuenRoute(), currentZoodiacCatalog]] as const;
+  for (const [saved, original] of fixtures) {
+    const read = valueOf(readArchive(saved));
     const pins = read.nodes.flatMap(node => valueOf(node.executable).versions.definitions);
     const catalog = valueOf(decodeCatalog({ ...original, cards: original.cards.map(card => {
       const revisions = [...card.effects, ...card.previousEffects ?? []];

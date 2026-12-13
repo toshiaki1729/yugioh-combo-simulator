@@ -51,6 +51,7 @@ export interface Landing {
   goal?: Branch['goal'];
   criticalWindows?: readonly WindowId[];
   baseline?: BaselineReference;
+  parent?: BaselineReference;
 }
 
 /** 比較元のルートは、同じ識別子の改訂後にも当時の先端を指す。 */
@@ -66,6 +67,8 @@ export interface ChoiceOrigin {
 /** 節点の親子関係と、比較のために選んだ分岐点を分ける。 */
 export type ForkPoint =
   | { kind: 'window'; nodeId: NodeId; windowId: WindowId }
+  /** 分岐先の一手と、分岐元で別の操作または誘発順を選んだ一手。 */
+  | { kind: 'decision'; nodeId: NodeId; originNodeId: NodeId; decision: 'action' | 'triggerOrder' }
   | (ChoiceOrigin & { kind: 'choice';
       /** nodeId は元の選択を指し、別の選択を確定した一手をこちらに残す。 */
       alternativeNodeId?: NodeId });
@@ -85,6 +88,8 @@ export interface Branch {
   previousRevision?: string;
   /** 再確認を保留した版にも着地点の視点を引き継ぐ。 */
   landingViewer?: Player;
+  /** 同じ先端の盤面を共有しても、分岐元は枝の版ごとに異なる。 */
+  landingParent?: BaselineReference;
   openingId: string;
   context: RulesContext;
   tip: NodeId;

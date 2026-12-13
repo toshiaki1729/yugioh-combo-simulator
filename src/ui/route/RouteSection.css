@@ -520,3 +520,34 @@
 .RevisionHistory-row[aria-current] .RevisionHistory-name {
   font-weight: var(--font-weight-heading);
 }
+
+/* 誘発効果の発動順を並べ替えて分岐する欄。上から順にチェーン 1、2… と積む。 */
+.MoveList-order {
+  display: grid;
+  gap: var(--space-1);
+  justify-self: stretch;
+  min-width: 0;
+}
+
+.MoveList-orderHeading {
+  margin: 0;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-heading);
+}
+
+.MoveList-orderLinks {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.MoveList-orderLink {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

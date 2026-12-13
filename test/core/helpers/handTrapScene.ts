@@ -30,7 +30,9 @@ export function scene(clauses: EffectClause[] = [], domain: EffectReference['dom
   attributes: CardAttributes = { kinds: ['monster'], monsterTypes: ['effect'] }) {
   const board = summonStarter().state;
   const definition: EffectDefinition = { ...effect, domain, clauses, conditions: [], usage: [], evidenceIds: [],
-    timing: { phases: ['main1'], opportunity: 'response' } };
+    timing: { phases: ['main1'], opportunity: 'response' },
+    activationContract: { obligation: 'optional', requirement: { kind: 'none' },
+      evidenceIds: ['example'] } };
   const owner = { ...context.catalog.cards.find(row => row.konamiId === effect.konamiId)!, attributes,
     effects: [definition] };
   const catalog = valueOf(decodeCatalog({ cards: [owner, ...traps], evidence: authored.evidence }));
@@ -60,7 +62,7 @@ export function respond(state: GameState, definition: EffectDefinition, catalog:
     premises: [{ kind: 'introduce', cards: [source], evidenceIds: [], assumptions: [] }] };
   versioned.usageTransitions = definition.usage.flatMap(policy =>
     getExpectedUsageTransitions(state, versioned, definition, policy, true, source, link)!);
-  if (target) {
+  if (target && domain === 'spellTrap') {
     const to = { zone: 'spellTrap', player: 'opponent', controller: 'opponent', slot: 0,
       face: 'up', position: 'spellTrap', occurrenceId: 'occurrence:response' } as const;
     versioned.clauses = [{ ...clause('activation-origin', 'activation'),
@@ -71,9 +73,14 @@ export function respond(state: GameState, definition: EffectDefinition, catalog:
         choiceKey: 'check-face-up-activation-card', cards: [source.instanceId] }] },
       { ...clause('target', 'activation'), choices: [{ kind: 'targets', choiceKey: 'monster', cards: [target.instanceId] }] }];
   } else {
-    const [cost] = definition.clauses;
+    const [cost, selection] = definition.clauses;
     if (cost.capability !== 'supported' || cost.action.kind !== 'move') throw Error('expected a move cost');
-    versioned.clauses = [clause(cost.key, 'activation', move(source, { ...graveyard, player: 'opponent' }, cost.action.reason, 'cost'))];
+    const clauses = [clause(cost.key, 'activation', move(source, { ...graveyard, player: 'opponent' }, cost.action.reason, 'cost'))];
+    if (target) {
+      clauses.push({ ...clause(selection.key, 'activation'),
+        choices: [{ kind: 'targets', choiceKey: selection.choices[0].key, cards: [target.instanceId] }] });
+    }
+    versioned.clauses = clauses;
   }
   return applyNode(state, versioned, catalog);
 }

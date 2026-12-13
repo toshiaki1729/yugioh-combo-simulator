@@ -17,10 +17,20 @@ export function clause(key: string, action: ClauseAction, rest: Partial<Omit<Eff
 export function definition(clauses: EffectClause[], extra: Partial<EffectDefinition> = {}): EffectDefinition {
   return { konamiId: 90001, effectKey: 'ability', revision: '1', printedLabel: '①', domain: 'monster',
     timing: { opportunity: 'open', phases: ['main1'] }, clauses, conditions: [], usage: [],
-    evidenceIds: [], ...extra };
+    evidenceIds: [], ...extra,
+    activationContract: extra.activationContract ?? (['continuous', 'procedure'].includes(
+      extra.timing?.opportunity as string) ? undefined : {
+      obligation: 'optional', requirement: { kind: 'none' }, evidenceIds: ['evidence'],
+    }),
+  };
 }
 export function withEffects(session: RouteSession, ...effects: EffectDefinition[]): RouteSession {
-  return { ...session, catalog: { ...session.catalog, cards: session.catalog.cards.map(card =>
+  const evidence = session.catalog.evidence.some(row => row.id === 'evidence')
+    ? session.catalog.evidence : [...session.catalog.evidence, {
+      id: 'evidence', kind: 'application' as const, url: 'urn:test:draft-activation',
+      context: session.deck.context, premises: [], isUnconfirmed: false, derivedFrom: [], sourceRevision: '1',
+    }];
+  return { ...session, catalog: { evidence, cards: session.catalog.cards.map(card =>
     ({ ...card, effects: effects.filter(effect => effect.konamiId === card.konamiId) })) } };
 }
 export const select = (...ids: string[]): DraftAnswer => ({ kind: 'select', ids });

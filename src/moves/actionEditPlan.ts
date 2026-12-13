@@ -1,5 +1,5 @@
 import { branchKey, matchesRecord, reviseNode, type Branch, type DecodeResult,
-  type ForkPoint, type HistoryNode, type NodeId } from '../core';
+  type HistoryNode, type NodeId } from '../core';
 import { stripBookLanding } from './bookEditor';
 import { type BookBranchRef, type BookRevision, type RouteBook } from './routeBook';
 import { checkEditPath, rebindActionReferences, type ActionCorrespondence }
@@ -7,15 +7,24 @@ import { checkEditPath, rebindActionReferences, type ActionCorrespondence }
 import type { ActionEdit } from './actionEdit';
 import { actionEditMessages } from './actionEditMessages';
 import { commitPlayerAction, createStepSequence, type RouteSession } from './routeSession';
+import { getDecisionName } from './bookFork';
 import { buildWindowPass } from './bareProcedures';
-
-type GroupPlan = { before: NodeId[]; added: NodeId[]; after: readonly NodeId[] };
+import { checkForkAnchors, reviseFork, type GroupPlan } from './actionEditFork';
+import { mapTriggerOrders, rebindTriggerSource } from './actionEditTriggers';
 
 /** 分岐が操作の途中なら、実際に共有する最後の手順か、別の選択の直前までを差し替える。 */
 function splitGroup(edit: ActionEdit, group: readonly NodeId[], added: NodeId[],
-  mapping: ActionCorrespondence): GroupPlan | 'retain' | undefined {
+  mapping: ActionCorrespondence, orders: Set<NodeId>): GroupPlan | 'retain' | undefined {
   const { target } = edit;
-  if (group[0] !== target[0] && !mapping.counterparts.has(group[0])) return;
+  if (orders.has(group.at(-1)!)) {
+    if (edit.kind === 'insertBefore') return { before: added, added: [], after: group };
+    return { before: [], added: added.slice(0, -1), after: group.slice(-1) };
+  }
+  // 分岐先だけで操作を変えるとき、先行パスの一致だけで分岐元を直さない。
+  const fork = edit.book.revisions[branchKey(edit.ref)].branch.fork;
+  if (fork?.kind === 'decision' && target.includes(fork.nodeId) && !group.includes(fork.nodeId)) {
+    return;
+  }
   if (edit.kind === 'insertBefore') return { before: added, added: [], after: group };
   let i = 0;
   while (i < target.length && group[i] === target[i]) i++;
@@ -33,46 +42,6 @@ function splitGroup(edit: ActionEdit, group: readonly NodeId[], added: NodeId[],
   return { before: [], added: added.slice(0, added.indexOf(match.id)), after: group.slice(i) };
 }
 
-function reviseFork(point: ForkPoint | null, ids: Map<NodeId, NodeId>,
-  mapping: ActionCorrespondence): ForkPoint | null {
-  if (!point) return null;
-  const source = point.kind === 'choice' && point.alternativeNodeId
-    ? mapping.sources.get(point.alternativeNodeId) ?? point.nodeId : point.nodeId;
-  const nodeId = ids.get(source) ?? source;
-  if (point.kind === 'window') return { ...point, nodeId,
-    windowId: mapping.windows.get(point.windowId)?.id ?? point.windowId };
-  const alternative = point.alternativeNodeId;
-  return { ...point, nodeId, ...(alternative && {
-    alternativeNodeId: ids.get(alternative) ?? alternative }) };
-}
-
-function checkForkAnchors(edit: ActionEdit, value: BookRevision, group: GroupPlan,
-  mapping: ActionCorrespondence): GroupPlan | 'retain' {
-  if (edit.kind === 'insertBefore') return group;
-  const path = new Set(value.actions.flat());
-  let ancestor: BookRevision | undefined = value;
-  while (ancestor) {
-    const fork: ForkPoint | null = ancestor.branch.fork;
-    ancestor = ancestor.parent ? edit.book.revisions[branchKey(ancestor.parent)] : undefined;
-    if (!fork) continue;
-    const local = fork.kind === 'choice' ? fork.alternativeNodeId ?? fork.nodeId : fork.nodeId;
-    if (!path.has(local)) continue;
-    const origin = edit.target.includes(local) ? local : fork.nodeId;
-    if (!edit.target.includes(origin)) continue;
-    const match = mapping.matches.get(origin);
-    if (!match) return 'retain';
-    if (fork.kind === 'choice') {
-      if (!match.clauses.some(row => (!fork.clauseKey || row.clauseKey === fork.clauseKey)
-        && row.choices.some(choice => choice.choiceKey === fork.choiceKey))) return 'retain';
-    } else {
-      const end = group.added.indexOf(match.id);
-      if (end < 0 || !mapping.windows.has(fork.windowId)) return 'retain';
-      group = { ...group, added: group.added.slice(0, end + 1) };
-    }
-  }
-  return group;
-}
-
 function copySuffix(edit: ActionEdit, mapping: ActionCorrespondence,
   records: Map<NodeId, HistoryNode>, ids: Map<NodeId, NodeId>, next: ReturnType<
     typeof createStepSequence>, previous: Map<NodeId, NodeId>) {
@@ -80,7 +49,7 @@ function copySuffix(edit: ActionEdit, mapping: ActionCorrespondence,
     const copied = ids.get(id);
     if (copied) return copied;
     const record = edit.book.nodes[id];
-    let source = mapping.merged.get(id) ?? record.executable;
+    let source = mapping.merged.get(id) ?? rebindTriggerSource(record.executable, edit, mapping);
     const counterpart = mapping.sources.get(id);
     if (source.choiceOrigin && counterpart) {
       source = { ...source, choiceOrigin: { ...source.choiceOrigin, nodeId: counterpart } };
@@ -159,6 +128,8 @@ function reviseBranch(old: BookRevision, actions: BookRevision['actions'], revis
 export function planActionEdit(edit: ActionEdit, added: readonly HistoryNode[],
   session: RouteSession, mapping: ActionCorrespondence) {
   const { book } = edit;
+  const variants = mapTriggerOrders(edit, mapping);
+  if (!variants.ok) return variants;
   const window = session.state.window;
   const passed = window && window.kind !== 'link' && commitPlayerAction(session,
     [() => buildWindowPass(session.state, window)]);
@@ -175,9 +146,9 @@ export function planActionEdit(edit: ActionEdit, added: readonly HistoryNode[],
     const ref = { id, revision: book.heads[id] };
     const old = book.revisions[branchKey(ref)];
     const index = old.actions.findIndex(group => group[0] === edit.target[0]
-      || mapping.counterparts.has(group[0]));
+      || mapping.counterparts.has(group[0]) || variants.orders.has(group.at(-1)!));
     if (index < 0) continue;
-    const groupPlan = splitGroup(edit, old.actions[index], addedIds, mapping);
+    const groupPlan = splitGroup(edit, old.actions[index], addedIds, mapping, variants.orders);
     if (!groupPlan) continue;
     const plan = groupPlan === 'retain' ? groupPlan : checkForkAnchors(edit, old, groupPlan,
       mapping);
@@ -205,29 +176,37 @@ export function planActionEdit(edit: ActionEdit, added: readonly HistoryNode[],
     }
     records.set(match.id, { ...records.get(match.id)!, executable });
   }
+  const sharedOrders = new Set<NodeId>();
+  if (edit.kind === 'replace') variants.orders.forEach(id => sharedOrders.add(ids.get(id)!));
   return finishPlan(edit, next.counter, records, previous, revisions, retained, ids, mapping,
-    addedIds);
+    addedIds, sharedOrders);
 }
 
 function finishPlan(edit: ActionEdit, counter: bigint, records: Map<NodeId, HistoryNode>,
   previous: Map<NodeId, NodeId>, revisions: Map<Branch['id'], BookRevision>,
   retained: BookBranchRef[], ids: Map<NodeId, NodeId>,
-  mapping: ActionCorrespondence, submitted: NodeId[]): DecodeResult<{
+  mapping: ActionCorrespondence, submitted: NodeId[], sharedOrders: Set<NodeId>): DecodeResult<{
     staged: RouteBook; revisions: BookRevision[]; retained: BookBranchRef[];
-    records: Map<NodeId, HistoryNode>; previous: Map<NodeId, NodeId>;
+    records: Map<NodeId, HistoryNode>; previous: Map<NodeId, NodeId>; sharedOrders: Set<NodeId>;
   }> {
   const complete = [...revisions.values()].some(value =>
     value.actions.some(group => submitted.every((id, i) => group[i] === id)));
   if (!complete) return { ok: false, diagnostic: { code: 'edit-fork-lost',
     path: ['fork'], reason: actionEditMessages['edit-fork-lost'] } };
   const { book } = edit;
+  const replacement = submitted.map(id => records.get(id)!);
   const heads = { ...book.heads }, saved = { ...book.revisions };
   for (const [id, value] of revisions) {
     const parent = value.parent && revisions.get(value.parent.id)?.branch;
-    const fork = reviseFork(value.branch.fork, ids, mapping);
-    const followsParent = parent && (parent.previousRevision === value.parent?.revision
-      || (fork && revisions.get(parent.id)!.actions.some(group => group.includes(fork.nodeId))));
+    const fork = reviseFork(value.branch.fork, ids, mapping, edit, replacement);
+    const origin = fork?.kind === 'decision' ? fork.originNodeId : fork?.nodeId;
+    const followsParent = parent && ((fork?.kind !== 'decision'
+      && parent.previousRevision === value.parent?.revision)
+      || (origin && revisions.get(parent.id)!.actions.some(group => group.includes(origin))));
+    const name = fork?.kind === 'decision' && records.has(fork.nodeId)
+      && getDecisionName(edit.session, records.get(fork.nodeId)!, fork.decision);
     const updated = { ...value, branch: { ...value.branch, fork },
+      ...(name && { derivedName: name }),
       ...(followsParent && {
         parent: { id: parent.id, revision: parent.revision } }) };
     saved[branchKey(value.branch)] = updated;
@@ -243,6 +222,5 @@ function finishPlan(edit: ActionEdit, counter: bigint, records: Map<NodeId, Hist
     saveRevision: (BigInt(book.saveRevision) + 1n).toString(), evidence: [...evidence.values()],
     forkReviews };
   return { ok: true, value: { staged, records, previous, revisions: [...revisions.values()],
-    retained } };
+    retained, sharedOrders } };
 }
-

@@ -10,7 +10,7 @@ import { ogre, renderWarningsAndRoute } from './routeWarningsScene';
 // 表示と、分岐で選ぶカードのグループに、すぐに反映される。
 const KEYBOARD_TEST_TIMEOUT = 120_000;
 const ratTiming = '十二獣モルモラットの①の効果の発動に';
-const ratPoint = `ここから分岐する（${ratTiming}）`;
+const ratPoint = `相手の手札誘発を受ける枝を作る（${ratTiming}）`;
 const ashBranch = '灰流うらら（十二獣モルモラットの①の効果に）';
 
 function getRatPoint() {
@@ -46,7 +46,7 @@ it('changes the marks and the fork’s warned group at once, keeping the open br
   const opened = latest.route.book!.editor.ref;
   const tree = getTreeRows();
   expect(tree).toEqual(['無誘発ルート 停止 開いています', `-${ashBranch} 入力中`]);
-  expect(getRatPoint()).toBe(`${ratTiming}この時点で撃てる誘発: 灰流うらら・無限泡影ここから分岐する`);
+  expect(getRatPoint()).toBe(`${ratTiming}この時点で撃てる誘発: 灰流うらら・無限泡影相手の手札誘発を受ける枝を作る`);
   await openRatFork(user);
   expect(getCardGroups()).toEqual([['警戒している誘発', '灰流うらら', '無限泡影', 'エフェクト・ヴェーラー'],
     ['定義のある誘発', '幽鬼うさぎ'], ['名前で探す']]);
@@ -58,7 +58,7 @@ it('changes the marks and the fork’s warned group at once, keeping the open br
   await tabUntil(user, 'このデッキでは外す（無限泡影）', true);
   await user.keyboard('{Enter}');
   expect(button('外すのをやめる（無限泡影）')).toHaveFocus();
-  expect(getRatPoint()).toBe(`${ratTiming}この時点で撃てる誘発: 灰流うららここから分岐する`);
+  expect(getRatPoint()).toBe(`${ratTiming}この時点で撃てる誘発: 灰流うらら相手の手札誘発を受ける枝を作る`);
 
   // このデッキだけにうさぎを足す。
   await tabUntil(user, '誘発を追加する');
@@ -71,7 +71,7 @@ it('changes the marks and the fork’s warned group at once, keeping the open br
     .toHaveTextContent('幽鬼うさぎをこのデッキで警戒します');
   expect(getWarningRows()).toEqual(['灰流うらら', '無限泡影 このデッキでは外す', 'エフェクト・ヴェーラー',
     '幽鬼うさぎ このデッキだけ追加']);
-  expect(getRatPoint()).toBe(`${ratTiming}この時点で撃てる誘発: 灰流うらら・幽鬼うさぎここから分岐する`);
+  expect(getRatPoint()).toBe(`${ratTiming}この時点で撃てる誘発: 灰流うらら・幽鬼うさぎ相手の手札誘発を受ける枝を作る`);
 
   // 同じ枝・同じ版のまま。枝は減らない。分岐の問いは新しい「警戒している誘発」を使う。
   expect(latest.route.book!.editor.ref).toEqual(opened);
@@ -93,7 +93,7 @@ it('keeps another opened branch open when the warnings change, and drops only a 
   const opened = latest.route.book!.editor.ref;
   const books = latest.route.book!.editor.book;
   expect(opened.id).not.toBe('branch:baseline');
-  await tabUntil(user, 'ここから分岐する（灰流うららの①の効果の発動に）');
+  await tabUntil(user, '相手の手札誘発を受ける枝を作る（灰流うららの①の効果の発動に）');
   await user.keyboard('{Enter}');
   expect(getLegend()).toBe('相手が発動するカードを選んでください');
   await tabUntil(user, 'このデッキでは外す（灰流うらら）', true);

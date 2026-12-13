@@ -1,7 +1,5 @@
 import { expect, it } from 'vitest';
 import { queryResponseEligibility, type InstanceId, type RecordedOperation } from '../../src/core';
-import { projectCards } from '../../src/core/state/identityLayouts';
-import { projectCandidates } from '../../src/core/state/layoutBounds';
 import { getBookRevision, recordBookLanding, type BookEditor } from '../../src/moves';
 import { valueOf } from '../core/helpers/branchRoute';
 import { clause, definition, drive, hand, reference, resolving, select, withEffects } from './draftScene';
@@ -72,7 +70,7 @@ it.each(['unknown', 'revealed', 'specified'] as const)(
       const editor = complete(ended, { ...manual(session, ops),
         request: { kind: 'manualProcedure', source: witness } });
       const { answer, status } = queryAndRecord(editor, effect, sourceId);
-      const canPay = mode !== 'unknown' && actual === free;
+      const canPay = actual === free;
       expect(answer.kind).toBe(canPay ? 'can' : 'undecidable');
       expect(status).toBe(canPay ? 'proven-at-window' : 'unused-in-record');
       const { state, catalog } = editor.session;
@@ -95,7 +93,7 @@ it('keeps a known opening source and discard eligible after unrelated draw histo
   }
   const editor = complete(fromSession(session), manual(session, ops));
   const { state, catalog } = editor.session;
-  expect(state.limitedViews).toContain('self');
+  expect(state.layouts).toBeUndefined();
   const [sourceIdInHand, , payment] = session.opening.hand.map(row => row.card.instanceId);
   for (const id of [sourceIdInHand, payment]) {
     expect(state.cards.find(card => card.instanceId === id)?.possibleInstances?.self).toEqual([id]);
@@ -112,7 +110,7 @@ it('keeps a known opening source and discard eligible after unrelated draw histo
     source: { instanceId: sourceId, location: handLocation }, definition: { key: 'own', action: 'move',
       starts: 'activation', duration: 'endOfTurn', forbidden: { ...hand, relation: 'effectSource' } } } as const] };
   expect(queryResponseEligibility(limited, limited.window!, reference(effect), catalog,
-    { player: 'self', source }).kind).toBe('undecidable');
+    { player: 'self', source }).kind).toBe('can');
 });
 
 it.each([
@@ -159,7 +157,6 @@ it.each([
     const editor = complete(resolved, { ...procedure, request: { kind: 'manualProcedure', source: witness } });
     const { state, catalog } = editor.session;
     const draw = state.cards.find(card => card.instanceId === sourceId)!;
-    expect(new Set(draw.possibleInstances!.self)).toEqual(new Set(candidates));
     expect(draw.possibleInstances!.actual).toEqual([actual]);
     const query = (current: typeof state) => queryResponseEligibility(
       current, current.window!, reference(effect), catalog, { player: 'self', source });
@@ -179,19 +176,20 @@ it.each([
           forbidden: { ...hand, relation: 'effectSource' } },
       } as const));
       expect(query({ ...state, restrictions })).toMatchObject({
-        kind: 'cannot', code: 'response-originals-refused', missingFacts: [],
+        kind: 'cannot', code: actual === used ? 'usage-limit-reached' : 'restriction-violated',
+        missingFacts: [],
       });
     }
     if (scope === 'cardName') {
       expect(answer).toMatchObject({ kind: 'cannot', code: 'usage-limit-reached', missingFacts: [] });
       continue;
     }
-    expect(answer.kind).toBe('undecidable');
-    expect(query({ ...state, limitedViews: ['self'] }).kind).toBe('undecidable');
-    expect(queryAndRecord(editor, effect, sourceId).status).not.toBe('proven-at-window');
-    if (actual === used) {
-      expect(answer.missingFacts).toContainEqual(expect.objectContaining({ code: 'recorded-activation-unverified' }));
-    }
+    const expected = actual === used ? 'cannot'
+      : actual === reserved && reservesFirst ? 'undecidable' : 'can';
+    expect(answer.kind).toBe(expected);
+    expect(query({ ...state, limitedViews: ['self'] }).kind).toBe(expected);
+    expect(queryAndRecord(editor, effect, sourceId).status === 'proven-at-window')
+      .toBe(expected === 'can');
     if (actual === free) {
       const reveal = manual(session, [{ kind: 'reveal', card: source, observedInstanceId: actual, toPlayer: 'self' }]);
       const seen = complete(editor, { ...reveal, request: { kind: 'manualProcedure', source: witness } });
@@ -223,8 +221,7 @@ it('checks a source restriction on an unknown, revealed, or specified hand draw'
           duration: 'endOfTurn', action: 'activate', forbidden: { ...hand, relation: 'effectSource' } } } as const] };
       const before = structuredClone(board);
       const answer = queryResponseEligibility(board, board.window!, reference(response), catalog, { player: 'self', source });
-      if (mode === 'unknown') expect(answer.kind).toBe('undecidable');
-      else if (actual === restricted) expect(answer).toMatchObject({ kind: 'cannot', code: 'restriction-violated' });
+      if (actual === restricted) expect(answer).toMatchObject({ kind: 'cannot', code: 'restriction-violated' });
       else expect(answer.kind).toBe('can');
       expect(board).toEqual(before);
       if (mode === 'revealed') {
@@ -243,34 +240,27 @@ it('requires a common located payment across the possible originals of the hand 
   const [b, c, d] = [90007, 90005, 90008].map(id => findCards(base, id, 'deck')[0].instanceId);
   const effect = definition([discard('cost', [90007, 90008])], { timing, konamiId: 90006 });
   const session = withEffects(base, effect);
-  const { state, catalog } = complete(fromSession(session), manual(session, [
-    { kind: 'shuffle', player: 'self', outcome: 'specified', order: {
-      knownTop: [a1, b, c, a2, d], unordered: [], knownBottom: [] } },
-    { kind: 'draw', player: 'self', results: [
-      { kind: 'unknown', resultId: sourceId, candidates: [a1, a2] },
-      { kind: 'unknown', resultId: firstDraw, candidates: [b, c] },
-      { kind: 'unknown', resultId: secondDraw, candidates: [c, d] },
-    ] },
-  ])).session;
-  const first = state.layouts!.actual[0];
-  const swap = new Map([[a1, a2], [a2, a1], [b, c], [c, d], [d, b]]);
-  const second = { ...first, domains: first.domains.map(ids => ids.map(id => swap.get(id) ?? id)) };
   const source = { instanceId: sourceId, location: handLocation } as const;
-  for (const actual of [first, second]) {
-    for (const self of [[actual], [first, second]]) {
-      const board = { ...state, players: { ...state.players }, layouts: { ...state.layouts!, actual: [actual], self } };
-      projectCards(board, { actual: actual.domains, self: projectCandidates(self),
-        opponent: projectCandidates(board.layouts.opponent) });
-      const query = (cards: typeof catalog) => queryResponseEligibility(board, board.window!,
-        reference(effect), cards, { player: 'self', source });
-      expect(query(catalog).kind).toBe(self.length === 1 ? 'can' : 'undecidable');
-      const extra = { ...effect, clauses: [discard('cost', [90007, 90008, 90004])] };
-      const paid = query(withEffects(session, extra).catalog);
-      expect(paid.kind).toBe('can');
-      if (self.length === 2) expect(paid.facts).toMatchObject({ clauses: [{ operations: [
-        { card: { instanceId: base.opening.hand[4].card.instanceId } },
-      ] }] });
-    }
+  for (const [order, payment] of [[[a1, b, c, a2, d], firstDraw],
+    [[a2, c, d, a1, b], secondDraw]] as const) {
+    const { state, catalog } = complete(fromSession(session), manual(session, [
+      { kind: 'shuffle', player: 'self', outcome: 'specified', order: {
+        knownTop: order, unordered: [], knownBottom: [] } },
+      { kind: 'draw', player: 'self', results: [
+        { kind: 'unknown', resultId: sourceId, candidates: [a1, a2] },
+        { kind: 'unknown', resultId: firstDraw, candidates: [order[1]] },
+        { kind: 'unknown', resultId: secondDraw, candidates: [order[2]] },
+      ] },
+    ])).session;
+    const query = (cards: typeof catalog) => queryResponseEligibility(state, state.window!,
+      reference(effect), cards, { player: 'self', source });
+    expect(query(catalog)).toMatchObject({ kind: 'can', facts: { clauses: [{ operations: [
+      { card: { instanceId: payment, location: handLocation } },
+    ] }] } });
+    const extra = { ...effect, clauses: [discard('cost', [90007, 90008, 90004])] };
+    expect(query(withEffects(session, extra).catalog)).toMatchObject({
+      kind: 'can', facts: { clauses: [{ operations: [{ card: { location: handLocation } }] }] },
+    });
   }
 });
 
@@ -320,12 +310,12 @@ it.each([false, true])('checks the second fixed discard on every possible board,
     const cards = editor.session.state.cards;
     const firstPayment = cards.find(card => card.instanceId === firstDraw)!.possibleInstances!;
     const secondPayment = cards.find(card => card.instanceId === secondDraw)!.possibleInstances!;
-    expect(new Set(firstPayment.self)).toEqual(new Set([a, b]));
-    expect(new Set(secondPayment.self)).toEqual(new Set([firstC, secondC]));
+    expect(firstPayment.actual).toEqual([b]);
     expect(secondPayment.actual).toEqual([actual]);
     const { answer, status } = queryAndRecord(editor, effect, session.opening.hand[1].card.instanceId);
-    expect(answer.kind).toBe(reserved ? 'undecidable' : 'can');
-    expect(status).toBe(reserved ? 'unused-in-record' : 'proven-at-window');
+    const canPay = !reserved || actual !== firstC;
+    expect(answer.kind).toBe(canPay ? 'can' : 'undecidable');
+    expect(status).toBe(canPay ? 'proven-at-window' : 'unused-in-record');
   }
 });
 
@@ -341,18 +331,18 @@ it.each([false, true])('records the response only when the explicit drawn source
       const editor = complete(fromSession(session), manual(session, [returnToDeck(first), shuffle,
         { kind: 'draw', player: 'self', results: [{ kind: 'unknown', resultId: sourceId, candidates }] }]));
       const card = editor.session.state.cards.find(card => card.instanceId === sourceId)!;
-      expect(new Set(card.possibleInstances!.self)).toEqual(new Set(candidates));
       expect(new Set(card.possibleInstances!.actual)).toEqual(new Set(hasRecordedTop ? [candidates[0]] : candidates));
       const { answer, status } = queryAndRecord(editor, effect, sourceId);
-      expect(answer.kind).toBe(reserved ? 'undecidable' : 'can');
-      if (reserved) {
-        expect(answer.missingFacts).toContainEqual(expect.objectContaining({
-          code: 'response-source-reservation-unverified', detail: sourceId, path: ['source'],
-          reason: expect.stringContaining(session.getCard(effect.konamiId)!.name),
-        }));
-        if (hasRecordedTop && candidates[0] === first) expect(status).toBeUndefined();
-        else expect(status).toBe('unused-in-record');
-      } else expect(status).toBe('proven-at-window');
+      if (reserved && hasRecordedTop && candidates[0] === first) {
+        expect(answer.kind).not.toBe('can');
+        expect(status).toBeUndefined();
+      } else if (reserved && !hasRecordedTop) {
+        expect(answer.kind).toBe('undecidable');
+        expect(status).toBe('unused-in-record');
+      } else {
+        expect(answer.kind).toBe('can');
+        expect(status).toBe('proven-at-window');
+      }
     }
   }
 });

@@ -1,12 +1,12 @@
 import type { BranchId, NodeId, WindowId } from '../../core';
-import { commitBookDraft, type MoveDraft } from '../../moves';
+import { commitBookDraft, commitDecisionForkDraft, type MoveDraft } from '../../moves';
 import {
   createBookWorkspace, deleteInBook, openBranchInBook, recordLandingInBook, renameInBook,
   rewarnInBook, startForkInBook, undoInBook, type BookWorkspace,
 } from './bookWorkspace';
 import { branchScreenMessages as words } from './branchScreenMessages';
 import { editScreenMessages as editWords } from './editScreenMessages';
-import { describeDraftReason } from './candidateRows';
+import { describeRefusal } from './refusalReasons';
 import { startChoiceForkInBook } from './choiceForks';
 import { continueResolution, idleForm, startDraftEntry, type MoveForm } from './moveFormState';
 import { routeScreenMessages as messages } from './routeScreenMessages';
@@ -33,7 +33,7 @@ export function adopt(book: BookWorkspace): Pick<RouteWorkspace, 'book' | 'sessi
   return { book, session: book.editor.session };
 }
 
-/** 分岐の下書きをやめ、押した「ここから分岐する」「別の選択で分岐する」へフォーカスを戻す。 */
+/** 分岐の下書きをやめ、押した分岐のボタン（相手の誘発・解決時の選択）へフォーカスを戻す。 */
 export function cancelFork(route: RouteWorkspace, book: BookWorkspace): RouteWorkspace {
   const key = book.fork?.key;
   return announce(route, { form: idleForm, book: { ...book, fork: undefined }, focusKey: key },
@@ -44,7 +44,7 @@ function handleFork(route: RouteWorkspace, book: BookWorkspace,
   { nodeId, windowId }: Extract<BookAction, { type: 'fork' }>): RouteWorkspace {
   const point = book.points.find(row => row.nodeId === nodeId && row.windowId === windowId);
   if (!point) return route;
-  return beginFork(route, startForkInBook({ ...book, edit: undefined }, point));
+  return beginFork(route, startForkInBook({ ...book, edit: undefined, order: undefined }, point));
 }
 
 // 分岐の下書きは仮の正本の盤面で読む。最初の問いより前へ戻ると、分岐をやめる。
@@ -100,9 +100,12 @@ export function reduceBookAction(route: RouteWorkspace, action: BookAction): Rou
 export function commitInBook(route: RouteWorkspace, book: BookWorkspace,
   form: Extract<MoveForm, { stage: 'draft' }>): RouteWorkspace {
   const isFork = book.fork !== undefined;
-  const result = commitBookDraft(book.fork?.editor ?? book.editor, form.draft, route.searchCards);
+  const decision = book.fork?.decision;
+  const result = decision ? commitDecisionForkDraft(decision, form.draft, route.searchCards)
+    : commitBookDraft(book.fork?.editor ?? book.editor, form.draft, route.searchCards);
   if (result.kind === 'refusal') {
-    return { ...route, form: { ...form, problem: describeDraftReason(result.diagnostic) } };
+    const session = book.fork?.editor.session ?? book.editor.session;
+    return { ...route, form: { ...form, problem: describeRefusal(result.diagnostic, session) } };
   }
   if (result.kind !== 'complete') return route;
   const next = createBookWorkspace(result.editor, book.sources);

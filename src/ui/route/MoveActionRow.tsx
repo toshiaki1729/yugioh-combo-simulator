@@ -3,6 +3,7 @@ import type { RouteSession, WarnedResponsePoint } from '../../moves';
 import { getEditKey, summarizeAction } from './actionEditWorkspace';
 import { getPointKey, type BookWorkspace } from './bookWorkspace';
 import { ChoiceForkRows } from './ChoiceForkRows';
+import { DecisionRows } from './DecisionRows';
 import { editScreenMessages as words, type EditKind } from './editScreenMessages';
 import { MoveNodes } from './MoveNodes';
 import { ResponsePointRow } from './ResponsePointRow';
@@ -67,6 +68,10 @@ export function MoveActionRow(props: MoveActionRowProps) {
       )}
       {book && !isStopped && (
         <EditButtons session={session} index={index} book={book} dispatch={dispatch} />
+      )}
+      {book && !isStopped && book.decisions.get(index) && (
+        <DecisionRows decision={book.decisions.get(index)!} book={book} session={session}
+          summary={summarizeAction(session, index)} dispatch={dispatch} />
       )}
       {isLast && !isStopped && (
         <div className="MoveList-undoArea">

@@ -39,14 +39,14 @@ it.each(['ash', 'impermanence', 'ogre'])('reproduces the Medius %s response, res
     const recruit = instance(editor.session, 22520);
     editor = playBook(editor, resolution, { slot: 0, options: { destination: 'summon' }, cards: { select: recruit } });
     editor = playBook(editor, { kind: 'specialProcedure' }, { source: instance(editor.session, 22138),
-      slot: 0, cards: { discard: editor.session.opening.hand[1].card.instanceId, 'verify-tribute': recruit },
-      options: { 'tribute-destination': 'extra' } });
+      slot: 0, cards: { discard: editor.session.opening.hand[1].card.instanceId, 'special-summon': recruit } });
   } else editor = playBook(editor, resolution);
   const landed = checkLanding(editor);
   expect(JSON.stringify(baseline.book)).toBe(original);
   const actual = landed.session.nodes.map(row => row.executable);
   expect(actual).toHaveLength(name === 'ogre' ? 9 : 7);
   const compareLanding = compareRoute(landed.session.opening, expected.path, actual, catalog);
-  compareLanding(fixture.nodes.find(row => row.executable.id === branch.tip)!.historical.landing!,
-    landed.session.nodes.at(-1)!.historical.landing!);
+  const { parent, ...landing } = landed.session.nodes.at(-1)!.historical.landing!;
+  expect(parent).toEqual({ ...baseline.ref, tip: baseline.session.nodes.at(-1)!.executable.id });
+  compareLanding(fixture.nodes.find(row => row.executable.id === branch.tip)!.historical.landing!, landing);
 });

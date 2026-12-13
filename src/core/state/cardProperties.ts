@@ -12,6 +12,19 @@ export function getKnownCardName(catalog: Catalog, konamiId: number, fallback?: 
 /** 手札やメインデッキに戻す場合も、裏側のエクストラデッキに戻る種類。 */
 export const extraDeckTypes = ['fusion', 'synchro', 'xyz', 'link'] as const;
 
+/** 分類が分かる魔法・罠の通常のセット先を返す。 */
+export function getKnownSpellTrapSetZone(identity: CardIdentity, catalog: Catalog) {
+  const definition = identity.kind === 'known'
+    ? catalog.cards.find(card => card.konamiId === identity.konamiId) : undefined;
+  if (definition?.isFieldSpell !== undefined) {
+    return definition.isFieldSpell ? 'fieldSpell' : 'spellTrap';
+  }
+  if (definition?.isQuickPlaySpell) return 'spellTrap';
+  const kinds = identity.kind === 'anonymous' ? identity.attributes.kinds
+    : definition?.attributes.kinds;
+  if (kinds?.length && kinds.every(kind => kind === 'trap')) return 'spellTrap';
+}
+
 /** 無名枠では、分かっている種類に含まれないだけでは否定できない。 */
 export function readCardProperties(identity: CardIdentity, catalog: Catalog) {
   let attributes: CardAttributes | undefined;
@@ -32,7 +45,23 @@ export function readCardProperties(identity: CardIdentity, catalog: Catalog) {
     if (types && (attributes?.hasCompleteMonsterTypes ?? identity.kind === 'known')) return false;
     return undefined;
   }
-  return { attributes, isMonster, hasType };
+  const hasLevelOrRank = attributes?.level !== undefined || attributes?.rank !== undefined;
+  const isLink = !!attributes?.linkArrows?.length
+    || (hasType('link') ?? (hasLevelOrRank ? false : undefined));
+  return { attributes, isMonster, hasType, isLink };
+}
+
+/** 属性の値が不明な場合と、カードの種類からその属性がない場合を区別する。 */
+export function lacksMonsterAttribute(key: keyof CardAttributes,
+  { attributes, isMonster, hasType }: ReturnType<typeof readCardProperties>) {
+  if (key === 'race' || key === 'attribute') return isMonster === false;
+  if (key === 'level') return isMonster === false || hasType('xyz', 'link') === true
+    || attributes?.rank !== undefined || !!attributes?.linkArrows?.length;
+  if (key === 'rank') return hasType('xyz') === false || attributes?.level !== undefined
+    || !!attributes?.linkArrows?.length;
+  if (key === 'linkArrows') return hasType('link') === false || attributes?.level !== undefined
+    || attributes?.rank !== undefined;
+  return false;
 }
 
 /** 既知の不一致を優先し、不明な属性だけが残れば未確認とする。 */

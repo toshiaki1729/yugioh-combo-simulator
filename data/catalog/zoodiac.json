@@ -20,7 +20,7 @@
           "effectKey": "on-normal-summon",
           "printedLabel": "①",
           "domain": "monster",
-          "revision": "1",
+          "revision": "2",
           "timing": {
             "phases": ["draw", "standby", "main1", "battle", "main2", "end"],
             "opportunity": "trigger"
@@ -88,14 +88,22 @@
             }
           ],
           "usage": [],
-          "evidenceIds": ["card-12749", "supplement-12749", "shuffle-after-search"]
+          "evidenceIds": ["card-12749", "supplement-12749", "shuffle-after-search"],
+          "activationContract": {
+            "obligation": "optional",
+            "requirement": {
+              "kind": "process",
+              "clauseKey": "send"
+            },
+            "evidenceIds": ["card-12749", "supplement-12749"]
+          }
         },
         {
           "konamiId": 12749,
           "effectKey": "granted-summon",
           "printedLabel": null,
           "domain": "granted",
-          "revision": "2",
+          "revision": "3",
           "timing": {
             "phases": ["main1", "main2"],
             "opportunity": "open"
@@ -274,6 +282,283 @@
             "konamiIds": [
               12749
             ]
+          },
+          "activationContract": {
+            "obligation": "optional",
+            "requirement": {
+              "kind": "any",
+              "requirements": [
+                {
+                  "kind": "process",
+                  "clauseKey": "summon-from-deck"
+                },
+                {
+                  "kind": "process",
+                  "clauseKey": "summon-from-hand"
+                }
+              ]
+            },
+            "evidenceIds": ["card-12749", "supplement-12749", "qa-20082"]
+          }
+        }
+      ],
+      "previousEffects": [
+        {
+          "konamiId": 12749,
+          "effectKey": "on-normal-summon",
+          "printedLabel": "①",
+          "domain": "monster",
+          "revision": "1",
+          "timing": {
+            "phases": ["draw", "standby", "main1", "battle", "main2", "end"],
+            "opportunity": "trigger"
+          },
+          "conditions": [
+            {
+              "kind": "summoned",
+              "selector": {
+                "side": "actor",
+                "zones": ["monster", "extraMonster"],
+                "relation": "effectSource",
+                "face": "up"
+              },
+              "methods": ["normal"]
+            }
+          ],
+          "clauses": [
+            {
+              "key": "send",
+              "phase": "resolution",
+              "isMandatory": true,
+              "evidenceId": "card-12749",
+              "capability": "supported",
+              "action": {
+                "kind": "move",
+                "selector": {
+                  "side": "actor",
+                  "zones": ["deck"],
+                  "attributes": {
+                    "archetypes": ["十二獣"]
+                  }
+                },
+                "to": "graveyard",
+                "reason": "send",
+                "cause": "effect"
+              },
+              "choices": [
+                {
+                  "key": "card",
+                  "kind": "cards",
+                  "selector": {
+                    "side": "actor",
+                    "zones": ["deck"],
+                    "attributes": {
+                      "archetypes": ["十二獣"]
+                    }
+                  },
+                  "minimum": 1,
+                  "maximum": 1
+                }
+              ]
+            },
+            {
+              "key": "shuffle",
+              "phase": "resolution",
+              "isMandatory": true,
+              "evidenceId": "shuffle-after-search",
+              "capability": "supported",
+              "action": {
+                "kind": "shuffle",
+                "ruleDeck": "actor"
+              },
+              "choices": [],
+              "requiresApplied": "send"
+            }
+          ],
+          "usage": [],
+          "evidenceIds": ["card-12749", "supplement-12749", "shuffle-after-search"]
+        },
+        {
+          "konamiId": 12749,
+          "effectKey": "granted-summon",
+          "printedLabel": null,
+          "domain": "granted",
+          "revision": "2",
+          "timing": {
+            "phases": ["main1", "main2"],
+            "opportunity": "open"
+          },
+          "conditions": [
+            {
+              "kind": "present",
+              "minimum": 1,
+              "selector": {
+                "side": "actor",
+                "zones": ["monster", "extraMonster"],
+                "relation": "effectSource",
+                "face": "up",
+                "attributes": {
+                  "race": "獣戦士族",
+                  "monsterTypes": ["xyz"]
+                }
+              }
+            }
+          ],
+          "clauses": [
+            {
+              "key": "verify-material-grant",
+              "phase": "activation",
+              "isMandatory": true,
+              "choices": [],
+              "capability": "unsupported",
+              "sourceText": "このカードを素材として持っている、元々の種族が獣戦士族のＸモンスターは以下の効果を得る。",
+              "evidenceId": "qa-20082"
+            },
+            {
+              "key": "detach-cost",
+              "phase": "activation",
+              "isMandatory": true,
+              "choices": [
+                {
+                  "key": "material",
+                  "kind": "cards",
+                  "selector": {
+                    "side": "actor",
+                    "zones": ["material"],
+                    "relation": "itsMaterial"
+                  },
+                  "minimum": 1,
+                  "maximum": 1
+                }
+              ],
+              "subjectChoice": "material",
+              "requiresApplied": "verify-material-grant",
+              "capability": "supported",
+              "action": {
+                "kind": "detach",
+                "selector": {
+                  "side": "actor",
+                  "zones": ["material"],
+                  "relation": "itsMaterial"
+                }
+              },
+              "evidenceId": "supplement-12749"
+            },
+            {
+              "key": "select-origin",
+              "phase": "resolution",
+              "isMandatory": true,
+              "evidenceId": "card-12749",
+              "capability": "supported",
+              "action": {
+                "kind": "choose"
+              },
+              "choices": [
+                {
+                  "key": "origin",
+                  "kind": "option",
+                  "optionKeys": ["deck", "hand"]
+                }
+              ]
+            },
+            {
+              "key": "summon-from-deck",
+              "phase": "resolution",
+              "isMandatory": true,
+              "evidenceId": "qa-20082",
+              "capability": "supported",
+              "action": {
+                "kind": "summon",
+                "method": "special",
+                "selector": {
+                  "side": "actor",
+                  "zones": ["deck"],
+                  "konamiIds": [12749]
+                }
+              },
+              "choices": [
+                {
+                  "key": "copy-deck",
+                  "kind": "cards",
+                  "selector": {
+                    "side": "actor",
+                    "zones": ["deck"],
+                    "konamiIds": [12749]
+                  },
+                  "minimum": 1,
+                  "maximum": 1
+                }
+              ],
+              "requiresApplied": "select-origin",
+              "whenOption": {
+                "choiceKey": "origin",
+                "optionKey": "deck"
+              }
+            },
+            {
+              "key": "summon-from-hand",
+              "phase": "resolution",
+              "isMandatory": true,
+              "evidenceId": "qa-20082",
+              "capability": "supported",
+              "action": {
+                "kind": "summon",
+                "method": "special",
+                "selector": {
+                  "side": "actor",
+                  "zones": ["hand"],
+                  "konamiIds": [12749]
+                }
+              },
+              "choices": [
+                {
+                  "key": "copy-hand",
+                  "kind": "cards",
+                  "selector": {
+                    "side": "actor",
+                    "zones": ["hand"],
+                    "konamiIds": [12749]
+                  },
+                  "minimum": 1,
+                  "maximum": 1
+                }
+              ],
+              "requiresApplied": "select-origin",
+              "whenOption": {
+                "choiceKey": "origin",
+                "optionKey": "hand"
+              }
+            },
+            {
+              "key": "shuffle",
+              "phase": "resolution",
+              "isMandatory": true,
+              "evidenceId": "shuffle-after-search",
+              "capability": "supported",
+              "action": {
+                "kind": "shuffle",
+                "ruleDeck": "actor"
+              },
+              "choices": [],
+              "requiresApplied": "summon-from-deck"
+            }
+          ],
+          "usage": [
+            {
+              "key": "granted-summon",
+              "scope": "occurrence",
+              "limit": 1,
+              "period": "turn",
+              "reserveAt": "activation",
+              "consumeOn": "use"
+            }
+          ],
+          "evidenceIds": ["card-12749", "supplement-12749", "qa-20082", "shuffle-after-search"],
+          "grantSource": {
+            "side": "actor",
+            "zones": ["material"],
+            "relation": "itsMaterial",
+            "konamiIds": [12749]
           }
         }
       ]
@@ -457,6 +742,178 @@
           "effectKey": "search-beast-warrior",
           "printedLabel": "②",
           "domain": "monster",
+          "revision": "3",
+          "timing": {
+            "phases": [
+              "main1",
+              "main2"
+            ],
+            "opportunity": "open"
+          },
+          "conditions": [
+            {
+              "kind": "present",
+              "minimum": 1,
+              "selector": {
+                "side": "actor",
+                "zones": [
+                  "monster",
+                  "extraMonster"
+                ],
+                "relation": "effectSource",
+                "face": "up"
+              }
+            }
+          ],
+          "clauses": [
+            {
+              "key": "detach-cost",
+              "phase": "activation",
+              "isMandatory": true,
+              "evidenceId": "supplement-12786",
+              "capability": "supported",
+              "action": {
+                "kind": "detach",
+                "selector": {
+                  "side": "actor",
+                  "zones": [
+                    "material"
+                  ],
+                  "relation": "itsMaterial"
+                }
+              },
+              "choices": [
+                {
+                  "key": "material",
+                  "kind": "cards",
+                  "selector": {
+                    "side": "actor",
+                    "zones": [
+                      "material"
+                    ],
+                    "relation": "itsMaterial"
+                  },
+                  "minimum": 1,
+                  "maximum": 1
+                }
+              ]
+            },
+            {
+              "key": "add",
+              "phase": "resolution",
+              "isMandatory": true,
+              "evidenceId": "card-12786",
+              "capability": "supported",
+              "action": {
+                "kind": "move",
+                "selector": {
+                  "side": "actor",
+                  "zones": [
+                    "deck"
+                  ],
+                  "attributes": {
+                    "kinds": [
+                      "monster"
+                    ],
+                    "race": "獣戦士族"
+                  },
+                  "canNormalSummon": true
+                },
+                "to": "hand",
+                "reason": "addToHand",
+                "cause": "effect"
+              },
+              "choices": [
+                {
+                  "key": "monster",
+                  "kind": "cards",
+                  "selector": {
+                    "side": "actor",
+                    "zones": [
+                      "deck"
+                    ],
+                    "attributes": {
+                      "kinds": [
+                        "monster"
+                      ],
+                      "race": "獣戦士族"
+                    },
+                    "canNormalSummon": true
+                  },
+                  "minimum": 1,
+                  "maximum": 1
+                }
+              ]
+            },
+            {
+              "key": "reveal",
+              "phase": "resolution",
+              "isMandatory": true,
+              "evidenceId": "confirm-search",
+              "capability": "supported",
+              "action": {
+                "kind": "reveal",
+                "recipient": "other",
+                "selector": {
+                  "side": "actor",
+                  "zones": [
+                    "hand"
+                  ]
+                }
+              },
+              "choices": [],
+              "requiresApplied": "add",
+              "subjectChoice": "monster"
+            },
+            {
+              "key": "shuffle",
+              "phase": "resolution",
+              "isMandatory": true,
+              "evidenceId": "shuffle-after-search",
+              "capability": "supported",
+              "action": {
+                "kind": "shuffle",
+                "ruleDeck": "actor"
+              },
+              "choices": [],
+              "requiresApplied": "add"
+            }
+          ],
+          "usage": [
+            {
+              "key": "search-beast-warrior",
+              "scope": "occurrence",
+              "limit": 1,
+              "period": "turn",
+              "reserveAt": "activation",
+              "consumeOn": "use"
+            }
+          ],
+          "evidenceIds": [
+            "card-12786",
+            "supplement-12786",
+            "confirm-search",
+            "shuffle-after-search"
+          ],
+          "activationContract": {
+            "obligation": "optional",
+            "requirement": {
+              "kind": "process",
+              "clauseKey": "add"
+            },
+            "evidenceIds": [
+              "card-12786",
+              "supplement-12786"
+            ]
+          }
+        }
+      ],
+      "previousEffects": [
+        {
+          "konamiId": 12786,
+          "effectKey": "search-beast-warrior",
+          "printedLabel": "②",
+          "domain": "monster",
           "revision": "1",
           "timing": {
             "phases": ["main1", "main2"],
@@ -588,6 +1045,151 @@
             }
           ],
           "evidenceIds": ["card-12786", "supplement-12786", "confirm-search", "shuffle-after-search"]
+        },
+        {
+          "konamiId": 12786,
+          "effectKey": "search-beast-warrior",
+          "printedLabel": "②",
+          "domain": "monster",
+          "revision": "2",
+          "timing": {
+            "phases": ["main1", "main2"],
+            "opportunity": "open"
+          },
+          "conditions": [
+            {
+              "kind": "present",
+              "minimum": 1,
+              "selector": {
+                "side": "actor",
+                "zones": ["monster", "extraMonster"],
+                "relation": "effectSource",
+                "face": "up"
+              }
+            },
+            {
+              "kind": "unsupported",
+              "sourceText": "デッキから通常召喚可能な獣戦士族モンスター１体を手札に加える。",
+              "evidenceId": "card-12786"
+            }
+          ],
+          "clauses": [
+            {
+              "key": "detach-cost",
+              "phase": "activation",
+              "isMandatory": true,
+              "evidenceId": "supplement-12786",
+              "capability": "supported",
+              "action": {
+                "kind": "detach",
+                "selector": {
+                  "side": "actor",
+                  "zones": ["material"],
+                  "relation": "itsMaterial"
+                }
+              },
+              "choices": [
+                {
+                  "key": "material",
+                  "kind": "cards",
+                  "selector": {
+                    "side": "actor",
+                    "zones": ["material"],
+                    "relation": "itsMaterial"
+                  },
+                  "minimum": 1,
+                  "maximum": 1
+                }
+              ]
+            },
+            {
+              "key": "add",
+              "phase": "resolution",
+              "isMandatory": true,
+              "evidenceId": "card-12786",
+              "capability": "supported",
+              "action": {
+                "kind": "move",
+                "selector": {
+                  "side": "actor",
+                  "zones": ["deck"],
+                  "attributes": {
+                    "kinds": ["monster"],
+                    "race": "獣戦士族"
+                  }
+                },
+                "to": "hand",
+                "reason": "addToHand",
+                "cause": "effect"
+              },
+              "choices": [
+                {
+                  "key": "monster",
+                  "kind": "cards",
+                  "selector": {
+                    "side": "actor",
+                    "zones": ["deck"],
+                    "attributes": {
+                      "kinds": ["monster"],
+                      "race": "獣戦士族"
+                    }
+                  },
+                  "minimum": 1,
+                  "maximum": 1
+                }
+              ]
+            },
+            {
+              "key": "reveal",
+              "phase": "resolution",
+              "isMandatory": true,
+              "evidenceId": "confirm-search",
+              "capability": "supported",
+              "action": {
+                "kind": "reveal",
+                "recipient": "other",
+                "selector": {
+                  "side": "actor",
+                  "zones": ["hand"]
+                }
+              },
+              "choices": [],
+              "requiresApplied": "add",
+              "subjectChoice": "monster"
+            },
+            {
+              "key": "shuffle",
+              "phase": "resolution",
+              "isMandatory": true,
+              "evidenceId": "shuffle-after-search",
+              "capability": "supported",
+              "action": {
+                "kind": "shuffle",
+                "ruleDeck": "actor"
+              },
+              "choices": [],
+              "requiresApplied": "add"
+            }
+          ],
+          "usage": [
+            {
+              "key": "search-beast-warrior",
+              "scope": "occurrence",
+              "limit": 1,
+              "period": "turn",
+              "reserveAt": "activation",
+              "consumeOn": "use"
+            }
+          ],
+          "evidenceIds": ["card-12786", "supplement-12786", "confirm-search", "shuffle-after-search"],
+          "activationContract": {
+            "obligation": "optional",
+            "requirement": {
+              "kind": "process",
+              "clauseKey": "add"
+            },
+            "evidenceIds": ["card-12786", "supplement-12786"]
+          }
         }
       ]
     },

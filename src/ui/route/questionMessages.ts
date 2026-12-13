@@ -94,6 +94,9 @@ export const questionMessages = {
   triggerOrder: '発動する誘発効果を順に選んでください',
   triggerHint: '何も選ばなければ、誘発効果は発動しません。',
   triggerRank: (rank: number) => `${rank} 番目`,
+  /** 選んだ順に発動したときのチェーン。 */
+  triggerChain: (links: readonly string[]) => `この順で発動したときのチェーン: ${links.join('、')}`,
+  triggerLink: (number: number, name: string) => `チェーン ${number}: ${name}`,
   auxiliaryEffect: '召喚するカードの条件を確認する場合は、使う定義を選んでください',
   manualClause: '追加する操作を選んでください',
   manualSource: '処理を行うカードを選んでください',
@@ -107,6 +110,8 @@ export const questionMessages = {
   none: '選ばない',
   byName: 'カード名で指定',
   copyOrdinal: (number: number) => `${number} 枚目`,
+  /** 行き先を語に含まない処理（破壊など）の選択肢に、行き先を添える。 */
+  toDestination: (phrase: string, zone: string) => `${phrase}（${zone}へ）`,
   /**
    * 不明なドローの後で、どの履歴でも手札にあると分かる同名カードの代表の補足。デッキの同名の個体が
    * 代表として並ぶため、手札に何枚もあるようには読ませない。

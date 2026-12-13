@@ -10,7 +10,9 @@ function keepReferencedNodes(book: RouteBook): RouteBook {
   for (const revision of Object.values(book.revisions)) {
     for (const group of revision.actions) group.forEach(id => needed.add(id));
     if (revision.branch.fork) needed.add(revision.branch.fork.nodeId);
+    if (revision.branch.fork?.kind === 'decision') needed.add(revision.branch.fork.originNodeId);
     if (revision.landing?.baseline) needed.add(revision.landing.baseline.tip);
+    if (revision.landing?.parent) needed.add(revision.landing.parent.tip);
     if (!revision.edit) continue;
     for (const id of [...revision.edit.target, ...revision.edit.submitted]) needed.add(id);
     for (const step of revision.edit.steps) {
@@ -46,6 +48,7 @@ export function undoBookAction(editor: BookEditor): DecodeResult<BookEditor> {
   const shared = Object.values(book.revisions).some(({ branch, actions }) =>
     branch.id !== ref.id && branch.revision === book.heads[branch.id]
     && ((branch.fork && ids.has(branch.fork.nodeId))
+      || (branch.fork?.kind === 'decision' && ids.has(branch.fork.originNodeId))
       || actions.some(group => group.some(id => ids.has(id)))));
   if (shared) return refuseMove('undo-shared-action', ['actions']);
   const updated = updateBookSession(editor, undoPlayerAction(session));
@@ -89,7 +92,9 @@ export function deleteBookBranch(book: RouteBook, id: BranchId): DecodeResult<Ro
     if (branch.previousRevision) {
       kept.add(branchKey({ id: branch.id, revision: branch.previousRevision }));
     }
-    if (landing?.baseline) kept.add(branchKey(landing.baseline));
+    const comparison = landing ?? revision.stopped;
+    if (comparison?.baseline) kept.add(branchKey(comparison.baseline));
+    if (comparison?.parent) kept.add(branchKey(comparison.parent));
     if (revision.edit) kept.add(branchKey(revision.edit.source));
     if (revision.change.kind === 'restore') kept.add(branchKey(revision.change.source));
     const review = book.forkReviews?.[key];

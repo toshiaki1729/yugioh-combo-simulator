@@ -1,9 +1,11 @@
+import type { ClauseOutcome, ExecutableNode } from './history';
 import type { Diagnostic, Judgment } from '../judgment/judgment';
 import type { LinkId, NodeId } from '../identifiers';
 import type { Selector } from '../catalog/definitions';
 import type { Location } from '../state/cards';
 import type { LinkResolution } from './chain';
 import type { OperationFailure } from '../operations/operationMessages';
+import { responseMessages } from './responseMessages';
 
 const zones: Record<Location['zone'], string> = {
   hand: '手札', deck: 'デッキ', extra: 'エクストラデッキ', side: 'サイドデッキ',
@@ -27,13 +29,30 @@ export const activationConditionMessages = {
   },
   hidden: (zone: string) => `発動条件を確認するには、${zones[zone as Location['zone']]}にあるカードの情報が必要です。`,
   unsupported: () => 'この手順の発動条件は自動で判定していません。',
+  unreadSource: (name: string, sourceText: string) =>
+    `「${name}」の発動に関わる本文「${sourceText}」は、自動判定に対応していません。`,
+};
+
+/** 発動の取り決めで確認した結果を発動元の名前とともに示す。 */
+export const activationContractMessages = {
+  choiceSequence: '発動の取り決めだけでは、カードを選ぶ時点とそのカードを使う時点の盤面を確認できません。',
+  unmet: (name: string) => `「${name}」の発動に必要な処理を行えません。`,
+  unsupported: (name: string, reason?: string) => reason
+    ? `「${name}」の発動に必要な処理を自動で判定できません。${reason}`
+    : `「${name}」の発動に必要な処理を自動で判定できません。`,
+  missing: (name: string) => `「${name}」には、発動に必要な処理の判定ルールが登録されていません。`,
+  timing: (name: string) => `「${name}」の発動タイミングを自動で判定できません。`,
+  requiredTarget: '対象が選ばれていません。条件を満たすカードを対象に選んでください。',
 };
 
 /** カード名が分かる場合は、その名前を理由に使う。 */
 export const historyCardMessages = {
+  'monster-response-forbidden': (card: string) => `${card}の発動にチェーンしてモンスター効果を発動することはできません。`,
+  'response-priority-required': (card: string) => `${card}を発動できる順番ではありません。チェーンの処理後は、ターンプレイヤーが先に発動するかどうかを決め、見送った場合にだけ相手が発動できます。`,
   'trap-hand-method-excluded': (card: string) => `${card}はこの時点では手札から発動できません。`,
   'trap-hand-method-unknown': (card: string) => `${card}を手札から発動できるか、カードの定義とこれまでの手順からは確かめられません。`,
   'hand-activation-placement': (card: string) => `手札から${card}を発動するときは、自分の手札から自分の魔法＆罠ゾーンかフィールドゾーンに表側表示で置いてください。`,
+  'pendulum-zone-required': (card: string) => `${card}はペンデュラムゾーンで発動してください。`,
   'description-needs-manual': (card: string) => `${card}についてプレイヤーが記述した効果や手順は、手動処理で記録してください。`,
   'description-restriction': (card: string) => `${card}の手動処理では新しい制約を追加できません。`,
   'future-set-turn': (card: string) => `${card}をセットしたターンが現在のターンより後になっています。`,
@@ -49,6 +68,7 @@ export const historyCardMessages = {
   'chain-cleanup-missing': (card: string) => `チェーン終了時に場を離れる${card}の移動を記録してください。`,
   'history-card-missing': (card: string) => `${card}をこのルートの記録で確認できません。`,
   'source-mismatch': (card: string) => `${card}の所在または発動するプレイヤーが、記録と合いません。`,
+  'card-activation-face-up': (card: string) => `${card}はすでに場に表側表示で存在するため、発動できません。`,
   'premise-card-invalid': (card: string) => `前提に追加する${card}の所在と、記録に同じカードがないかを確認してください。`,
 };
 
@@ -66,6 +86,7 @@ const messages = {
   'turn-end-invalid': () => 'この手順でターンを終了できません。手番と未処理の応答を確認してください。',
   'usage-transition-invalid': () => 'この手順で使用回数を変更できません。使った効果と、回数を数えるタイミングを確認してください。',
   'usage-limit-reached': () => 'この効果は使用回数の上限に達しています。',
+  'response-originals-refused': () => responseMessages['response-originals-refused'],
   'definition-pin-mismatch': () => 'この効果の定義の版が、この手順に記録した版と一致しません。',
   'procedure-not-evaluated': () => 'この手順で召喚の条件を満たすかどうかは、自動で判定していません。',
   'binding-complete': () => 'この手順の選択と処理が効果の定義に合っています。',
@@ -137,10 +158,12 @@ export function failNode(
     || code === 'trap-hand-method-unknown'
     || code === 'set-turn-unknown' || code === 'permission-zone-unknown') status = '情報不足';
   if (code === 'effect-timing-invalid' || code === 'target-occurrence-mismatch'
-    || code === 'usage-limit-reached' || code === 'declaration-repeated'
+     || code === 'usage-limit-reached' || code === 'response-originals-refused'
+      || code === 'declaration-repeated'
     || code === 'permission-condition-unmet' || code === 'set-turn-invalid'
+    || code === 'monster-response-forbidden' || code === 'response-priority-required'
     || code === 'response-source-invalid' || code === 'hand-activation-placement'
-    || code === 'trap-hand-method-excluded') {
+    || code === 'pendulum-zone-required' || code === 'trap-hand-method-excluded') {
     status = '条件を満たさない';
   }
   const reason = messages[code](code in historyCardMessages ? cardSubject : detail, clauseKey);
@@ -174,4 +197,11 @@ export function describeActivation(nodeId: NodeId, isProcedure = false): Judgmen
 /** 旧形式で理由が省かれていても、適用した節を表示できる。 */
 export function describeAppliedClause(_key: string) {
   return messages['clause-applied']();
+}
+
+/** 操作や選択で発生した診断を、入力した手順の位置に戻す。 */
+export function locateFailure(failure: OperationFailure, node: ExecutableNode,
+  clause: ClauseOutcome, path: Diagnostic['path']) {
+  return { ...failure, diagnostic: { ...failure.diagnostic, nodeId: node.id,
+    clauseKey: clause.clauseKey, path: [...path, ...failure.diagnostic.path] } };
 }

@@ -1,4 +1,6 @@
-import { checkResponseWindow, matchActivationTiming } from '../core';
+import { checkResponseWindow, createActivationTimingContext, matchActivationTiming,
+  queryResponseEligibility, type LocatedCard } from '../core';
+import { describeRouteDiagnostic } from './board';
 import { findDraftCardName, locate, pick, stopDraft, draftProblem } from './draftQuestions';
 import type { DraftAnswer, DraftFrame, DraftRequest, Walk } from './draftTypes';
 import { hasResponseTiming, listDraftEffects } from './effectCandidates';
@@ -19,8 +21,14 @@ function listOpponentCardGroups(frame: DraftFrame, warned: readonly number[]) {
   }
   const responses = queryUnwarnedResponses(frame.state, frame.state.window!,
     frame.session.catalog, warned);
-  const byOutcome = (kind: 'can' | 'undecidable') =>
-    collect(responses.filter(row => row.kind === kind).map(row => row.konamiId));
+  const byOutcome = (kind: 'can' | 'undecidable') => responses.filter(row => row.kind === kind)
+    .flatMap(({ konamiId, effects }) => {
+      const missing = effects.find(effect => effect.kind === 'undecidable');
+      const candidates = collect([konamiId]);
+      if (kind === 'can' || !missing) return candidates;
+      const finding = missing.diagnostic;
+      return candidates.map(candidate => ({ ...candidate, finding }));
+    });
   const listed = [{ label: words.warned, candidates: collect(warned) },
     { label: words.defined, candidates: byOutcome('can') },
     { label: words.undecidable, candidates: byOutcome('undecidable') }]
@@ -57,6 +65,29 @@ function* describeResponse(frame: DraftFrame, konamiId: number): Walk<Manual['de
     : { domain: 'spellTrap', activation: choice.id };
 }
 
+function listResponseEffects(frame: DraftFrame, source: LocatedCard) {
+  const { state, session } = frame;
+  const actor = 'opponent';
+  const effects = listDraftEffects({ ...session, state }, source, actor);
+  return effects.filter(row => hasResponseTiming(row.definition)).flatMap(row => {
+    // 付与元を別に持つ効果は、手札のカード自身の効果として照会できない。
+    if (row.grantSource) {
+      const context = createActivationTimingContext(state, session.catalog, actor, source);
+      return !row.diagnostic && row.definition.timing.phases.includes(state.phase)
+        && matchActivationTiming(state, row.definition, context) === 'verified' ? [row] : [];
+    }
+    const answer = queryResponseEligibility(state, state.window!, row.effect, session.catalog,
+      { player: actor, source });
+    if (answer.kind === 'cannot') {
+      return [{ ...row, diagnostic: answer.diagnostic }];
+    }
+    if (answer.kind === 'undecidable') {
+      return [{ ...row, finding: answer.diagnostic }];
+    }
+    return [row];
+  });
+}
+
 /** 相手の個体を仮置きし、元の窓への発動だけを通常の節入力に渡す。 */
 export function* prepareWindowResponse(frame: DraftFrame, request: Request) {
   const { window } = frame.state;
@@ -65,7 +96,7 @@ export function* prepareWindowResponse(frame: DraftFrame, request: Request) {
     || !window || window.id !== request.windowId) {
     return yield* stopDraft(draftProblem(frame, 'draft-answer-invalid'));
   }
-  const actor = 'opponent';
+  const actor = 'opponent' as const;
   const issue = checkResponseWindow(frame.state, window, actor, frame.session.catalog);
   if (issue) return yield* stopDraft({ ...issue.diagnostic, status: issue.status });
   const { konamiId, premise } = yield* pickOpponentCard(frame, request.warned);
@@ -80,23 +111,28 @@ export function* prepareWindowResponse(frame: DraftFrame, request: Request) {
     frame.session = { ...frame.session, catalog: { ...catalog, cards } };
   }
   const recording = startActionRecording(frame.session);
-  const card = recording.stageResponseCard(konamiId, premise ?? {
+  const staged = recording.stageResponseCard(konamiId, premise ?? {
     assumptions: [words.hand(name)], evidenceIds: [],
   });
+  if (!staged.ok) return yield* stopDraft({ ...staged.diagnostic, status: staged.status });
+  const { card } = staged;
   frame.isFixedResponse = true;
   frame.state = recording.state;
   const source = card.instanceId;
   frame.selectedInstances.add(source);
   frame.legend = { source: locate(card) };
-  const effects = listDraftEffects({ ...frame.session, state: frame.state }, locate(card), actor)
-    .filter(row => hasResponseTiming(row.definition) && !row.diagnostic
-      && row.definition.timing.phases.includes(frame.state.phase)
-      && matchActivationTiming(frame.state, row.definition) === 'verified');
+  const effects = listResponseEffects(frame, locate(card));
   const manual = { id: 'manual', label: words.manual };
   const [choice] = yield* pick(frame, 'effect', [...effects, manual]);
   if ('definition' in choice) {
     return { recording, request: { kind: 'activation', actor, source }, effect: choice } as const;
   }
   const description = yield* describeResponse(frame, konamiId);
+  const refusal = checkResponseWindow(frame.state, window, actor, frame.session.catalog, card,
+    undefined, undefined, undefined, description.domain);
+  if (refusal) {
+    const diagnostic = describeRouteDiagnostic(frame.session, frame.state, refusal.diagnostic);
+    return yield* stopDraft({ ...diagnostic, status: refusal.status });
+  }
   return { recording, request: { kind: 'manualActivation', actor, source, description } } as const;
 }

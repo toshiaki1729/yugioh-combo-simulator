@@ -3,6 +3,7 @@ import type { DraftCandidate, DraftQuestion } from '../../moves';
 import { CardSearchPanel } from '../cards/CardSearch';
 import type { CardSearchResult } from '../cards/CardSearchResults';
 import { branchScreenMessages as words } from './branchScreenMessages';
+import { describeDraftReason } from './candidateRows';
 import type { DraftContext, MoveForm } from './moveFormState';
 import { routeScreenMessages as messages } from './routeScreenMessages';
 import type { RouteAction } from './routeWorkspace';
@@ -15,16 +16,25 @@ export interface ResponseCardOptionsProps {
   dispatch: (action: RouteAction) => void;
 }
 
+// 確かめられない誘発には足りない事実を、選ぶと断られるカードにはその理由を、名前の下に添える。
+// 選択肢の名前はカード名のままにし、理由は説明として読み上げる。
 function CardOption({ name, candidate, isChecked, dispatch }: {
   name: string; candidate: DraftCandidate; isChecked: boolean;
   dispatch: (action: RouteAction) => void;
 }) {
+  const reasonId = useId();
+  const reason = candidate.diagnostic ?? candidate.finding;
   return (
-    <label className="MoveForm-option">
-      <input type="radio" name={name} value={candidate.id} checked={isChecked}
-        onChange={() => dispatch({ type: 'select', ids: [candidate.id] })} />
-      <span className="MoveForm-optionName">{candidate.label}</span>
-    </label>
+    <div className="MoveForm-optionText">
+      <label className="MoveForm-option">
+        <input type="radio" name={name} value={candidate.id} checked={isChecked}
+          aria-describedby={reason ? reasonId : undefined}
+          onChange={() => dispatch({ type: 'select', ids: [candidate.id] })} />
+        <span className="MoveForm-optionName">{candidate.label}</span>
+      </label>
+      {reason && <span className="MoveForm-reason" id={reasonId}>
+        {describeDraftReason(reason)}</span>}
+    </div>
   );
 }
 

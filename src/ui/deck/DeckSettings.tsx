@@ -1,5 +1,5 @@
 import { useId, type ChangeEvent } from 'react';
-import { deckLimits, type DeckDraft } from '../../deck';
+import { deckLimits, deckMessages, getDeckRulesContext, type DeckDraft } from '../../deck';
 import { deckScreenMessages as messages } from './deckScreenMessages';
 import type { DeckActions } from './useDeckWorkspace';
 
@@ -52,6 +52,7 @@ export function DeckSettings({ draft, actions }: { draft: DeckDraft; actions: De
           </label>
         ))}
       </fieldset>
+      <p>{deckMessages.copyLimitPolicy(getDeckRulesContext(draft.format))}</p>
       <fieldset className="DeckSettings-group">
         <legend className="DeckSettings-label">{messages.registrationLegend}</legend>
         {registrations.map(registration => (

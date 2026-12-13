@@ -7,7 +7,8 @@ import { getLayouts } from '../state/identityLayouts';
 import { isField } from '../state/locations';
 import { getRecordedCandidates } from '../state/resultOwners';
 import type { ChainLink } from './chain';
-import { usesResponseRules, type ExecutableNode } from './history';
+import { isEvaluatorAtLeast, usesResponseRules, type ExecutableNode } from './history';
+import { compareRecordedReferences } from '../state/recordedCards';
 import { failNode } from './historyMessages';
 
 function invalidPlacement(link: ChainLink, catalog: Catalog, path: (string | number)[]) {
@@ -16,9 +17,15 @@ function invalidPlacement(link: ChainLink, catalog: Catalog, path: (string | num
     undefined, name && `「${name}」`);
 }
 
-function matchesAnyInstance(state: GameState, source: InstanceId, ids: ReadonlySet<InstanceId>) {
+function matchesAnyInstance(state: GameState, source: InstanceId,
+  ids: ReadonlySet<InstanceId>, evaluator: string) {
   if (ids.has(source)) return 'same';
   if (!ids.size) return 'different';
+  if (isEvaluatorAtLeast(evaluator, '7')) {
+    const matches = [...ids].map(id => compareRecordedReferences(state, source, id));
+    if (matches.includes('same')) return 'same';
+    return matches.includes('possible') ? 'possible' : 'different';
+  }
   if (state.limitedViews?.includes('actual')) {
     // 縮約で残った一案だけでは、結果 ID と元の個体の対応は断定できない。
     const sourceIds = getRecordedCandidates(state, [source], true);
@@ -63,9 +70,10 @@ export function checkRecordedHandPlacement(state: GameState, node: ExecutableNod
       if (!staysInHand) departed.add(card.instanceId);
       continue;
     }
-    const match = matchesAnyInstance(state, link.source.instanceId, new Set([card.instanceId]));
+    const match = matchesAnyInstance(state, link.source.instanceId, new Set([card.instanceId]),
+      node.versions.evaluator);
     if (match === 'different') continue;
-    const departure = matchesAnyInstance(state, card.instanceId, departed);
+    const departure = matchesAnyInstance(state, card.instanceId, departed, node.versions.evaluator);
     const invalid = departure === 'same' || !fromHand
       || (to.zone !== 'spellTrap' && to.zone !== 'fieldSpell') || to.player !== link.actor
       || to.controller !== link.actor || to.face === 'down';

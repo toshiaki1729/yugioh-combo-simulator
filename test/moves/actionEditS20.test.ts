@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { branchKey, readArchive, replayBranch, startOpening, type DeckVersion } from '../../src/core';
+import { branchKey, createFieldOccurrenceId, readArchive, replayBranch, startOpening, type DeckVersion } from '../../src/core';
 import { BASELINE_BRANCH_ID, createRouteBook, deleteBookBranch, getBookArchive, getBookBranchName, getBookRevision,
   openBookBranch, prepareActionEdit, previewActionEdit, publishActionEdit, recordBookLanding,
   renameBookBranch, startActionEdit, startBookFork, startMoveDraft, undoBookAction, viewBookRevision,
@@ -76,6 +76,8 @@ it.each([12950, 13631])('re-enters the identical defined reply %i and reopens it
     remapped.set(after.id, before.id);
     if (after.lifecycle.kind === 'activate' && before.lifecycle.kind === 'activate') {
       remapped.set(after.lifecycle.link.id, before.lifecycle.link.id);
+      remapped.set(createFieldOccurrenceId(after.id, 0, newCard.instanceId),
+        createFieldOccurrenceId(before.id, 0, oldCard.instanceId));
     }
   }
   expect(JSON.parse(JSON.stringify(next.landing, (_, value) => remapped.get(value) ?? value)))

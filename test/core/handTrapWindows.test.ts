@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
-import { queryResponseEligibility, readArchive, rejudgeBranch, replayBranch, type GameState } from '../../src/core';
+import { decodeCatalog, queryResponseEligibility, readArchive, rejudgeBranch, replayBranch, type GameState } from '../../src/core';
+import catalogs from '../fixtures/routes/evaluatorSix/catalogs.json';
 import { catalog } from '../fixtures/routes/zoodiacScenario';
 import { rebindDefinitions } from '../../src/core/archive/rebindDefinitions';
 import { valueOf } from './helpers/branchRoute';
@@ -16,7 +17,7 @@ function queryWindows(frozen: typeof medius.archive | typeof zoodiac.archive, id
   function visit(state: GameState) {
     const window = state.window;
     if (!window) return;
-    const revisions = ['3', '4'].map(revision => cards.map(card => {
+    const revisions = ['3', '5'].map(revision => cards.map(card => {
       const effect = [...card.effects, ...card.previousEffects!].find(row => row.revision === revision)!;
       return symbols[queryResponseEligibility(state, window, effect, catalog, { player: 'opponent' }).kind];
     }).join(''));
@@ -70,7 +71,7 @@ it('queries both revisions at every frozen zoodiac baseline window', () => {
 });
 
 it('queries the empty monster zone after the zoodiac Ogre branch', () => {
-  expect(queryWindows(zoodiac.archive, 'branch:ogre')).toContain('window:after-send-after-ogre N?N NNN');
+  expect(queryWindows(zoodiac.archive, 'branch:ogre')).toContain('window:after-send-after-ogre NNN NNN');
 });
 
 it('keeps missing link semantics and hidden target types undecidable at the Medius fork', () => {
@@ -90,7 +91,7 @@ it('keeps missing link semantics and hidden target types undecidable at the Medi
     expect(queryResponseEligibility(manual, state.window, cards[0].effects[0], catalog, premise))
       .toMatchObject({ kind: 'undecidable', code: 'responded-resolution-unknown' });
     expect(queryResponseEligibility(hidden, state.window, cards[1].effects[0], catalog, premise))
-      .toMatchObject({ kind: 'undecidable', code: 'selector-fact-unknown' });
+      .toMatchObject({ kind: 'undecidable', code: 'unnamed-cards' });
   }));
   expect(checked).toBe(1);
 });
@@ -98,17 +99,18 @@ it('keeps missing link semantics and hidden target types undecidable at the Medi
 it('replays each pinned hand trap and rejudges its activation against the new revision', () => {
   for (const frozen of [medius, zoodiac]) {
     const archive = valueOf(readArchive(frozen.archive));
+    const recorded = valueOf(decodeCatalog(frozen === medius ? catalogs.medius : catalogs.zoodiac));
     for (const branch of archive.branches.map(valueOf).filter(row => row.fork)) {
-      const replay = valueOf(replayBranch(archive, branch, catalog));
+      const replay = valueOf(replayBranch(archive, branch, recorded));
       const activation = replay.path.find(node => node.lifecycle.kind === 'activate' && node.actor === 'opponent')!;
       expect(activation.versions.definitions[0].revision).toBe('3');
       const result = valueOf(rejudgeBranch(archive, branch, catalog));
-      expect(result.blockedAt).toBeUndefined();
-      expect(rebindDefinitions(activation, catalog, replay.path).executable.versions.definitions[0].revision).toBe('4');
+      expect(result.blockedAt?.nodeId).toBe(branch.id === 'branch:medius-ogre' ? 'node:non-finito' : undefined);
+      expect(rebindDefinitions(activation, catalog, replay.path).executable.versions.definitions[0].revision).toBe('5');
       const changes = result.changed.filter(row => row.nodeId === activation.id);
       if (branch.id === 'branch:ogre') {
         expect(changes).toMatchObject([{ previous: { versions: { definitions: [{ revision: '3' }] } },
-          current: { versions: { definitions: [{ revision: '4' }] }, judgment: { status: '合法' } } }]);
+          current: { versions: { definitions: [{ revision: '5' }] }, judgment: { status: '合法' } } }]);
       } else {
         expect(activation.premises.some(premise => premise.requiredConditions?.length)).toBe(true);
         expect(changes).toEqual([]);

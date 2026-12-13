@@ -1,6 +1,7 @@
 import type { Catalog, EffectClause, EffectDefinition } from '../catalog/definitions';
 import type { InstanceId, NodeId, OccurrenceId } from '../identifiers';
 import type { GameState } from '../state/gameState';
+import { observeRecordedReferences } from '../state/recordedReferenceUses';
 import type { LocatedCard, Location } from '../state/cards';
 import { isField, matchesLocation } from '../state/locations';
 import { getOperationSubject, matchesRecordedAction } from './bindActions';
@@ -11,7 +12,7 @@ import { getCertainDeckOrigin } from '../state/assumeDeckIdentity';
 import { failNode } from './historyMessages';
 import { resolveChoiceDeckOrigin } from './deckSelectionOrigins';
 import { applyRecordedDeckChoice } from './applyPremises';
-import { usesResponseRules } from './history';
+import { isEvaluatorAtLeast, usesResponseRules } from './history';
 import { checkChoiceSelectors } from './selectedCard';
 import type { Diagnostic, Judgment } from '../judgment/judgment';
 import type { OperationFailure } from '../operations/operationMessages';
@@ -61,9 +62,10 @@ export function prepareClauseChoices(state: GameState, node: ExecutableNode, ind
   let clause = node.clauses[index];
   let judgment: Judgment | undefined;
   for (const [position, choice] of clause.choices.entries()) {
+    observeRecordedReferences(state, choice, ['clauses', index, 'choices', position]);
     if (observe) {
       const origin = resolveChoiceDeckOrigin(state, choice, clause, node.actor,
-        definition, allowInference, false, catalog);
+        definition, allowInference, false, catalog, node.versions.evaluator);
       const issue = observe(index, position, origin.ok ? origin.choice : undefined, definition);
       if (issue) return issue;
     }
@@ -204,8 +206,15 @@ export function checkBoundOperations(node: ExecutableNode, index: number, catalo
       }
     }
     if (entry.capability === 'supported' && !matchesRecordedAction(
-      entry.action, operation, node.actor, catalog, definition, entry.key, respondedLink)) {
-      return failNode('clause-operation-invalid', node.id, path, entry.key, entry.key);
+      entry.action, operation, node.actor, catalog, definition, entry, node.versions.evaluator,
+      respondedLink)) {
+      const failure = failNode('clause-operation-invalid', node.id, path, entry.key, entry.key);
+      const action = entry.action;
+      const wrongResponse = isEvaluatorAtLeast(node.versions.evaluator, '7')
+        && 'link' in action && action.link === 'respondedLink'
+        && operation.kind === action.kind && 'linkId' in operation
+        && operation.linkId !== respondedLink?.id;
+      return wrongResponse ? { ...failure, status: '条件を満たさない' as const } : failure;
     }
     if (!activation?.length) continue;
     const issue = checkActivationTargets(activation, definition, entry, operation, node.id, path,

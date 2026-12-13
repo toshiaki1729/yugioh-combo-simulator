@@ -3,7 +3,7 @@ import * as selections from '../../src/core/state/confirmDeckSelection';
 import { applyNode, applyOperations, checkResponseWindow, decodeCatalog, queryResponseEligibility, type Condition,
   type EffectDefinition, type GameState, type Selector } from '../../src/core';
 import { scene } from '../moves/scene';
-import { activation, clause, close, commit, effect, pass, resolve, step, summonStarter } from './helpers/historyNodes';
+import { activation, clause, close, commit, effect, pass, resolve, step, summonStarter, createTriggerCatalog } from './helpers/historyNodes';
 import { context, monster } from './helpers/reducerBoards';
 import { valueOf } from './helpers/branchRoute';
 
@@ -17,8 +17,12 @@ const unrelatedChoice = { ...clauseBase, key: 'declare', action: { kind: 'choose
   choices: [{ kind: 'option', key: 'mode', optionKeys: ['only'] }] } as const;
 
 function definition(cid = 99101, key = 'test', fields: Partial<EffectDefinition> = {}): EffectDefinition {
+  const isContinuous = fields.timing?.opportunity === 'continuous';
   return { ...effect, konamiId: cid, effectKey: key, timing: { phases: ['main1', 'battle'], opportunity: 'response' },
-    conditions: [{ kind: 'present', minimum: 1, selector: inHand }], evidenceIds: [], usage: [{
+    conditions: [{ kind: 'present', minimum: 1, selector: inHand }], evidenceIds: [],
+    activationContract: isContinuous ? undefined : {
+      obligation: 'optional', requirement: { kind: 'none' }, evidenceIds: ['example'],
+    }, usage: [{
       key: key + '-use', scope: 'cardName', period: 'turn', limit: 1, reserveAt: 'activation', consumeOn: 'use' }],
     clauses: [{ ...clauseBase, key: key + '-cost', action: { kind: 'move', selector: inHand, to: 'graveyard',
       reason: 'discard', cause: 'cost' } }, { ...clauseBase, key: key + '-resolve', phase: 'resolution',
@@ -36,11 +40,11 @@ it('keeps the recorded window through trigger ordering, its link and chain closu
   const { opening, source, procedure } = summonStarter();
   if (procedure.lifecycle.kind !== 'procedure') throw Error('procedure');
   const ordered = commit(opening, { ...procedure, lifecycle: { ...procedure.lifecycle,
-    triggerOrder: [{ effect, source }] } }).value;
+    triggerOrder: [{ effect, source }] } }, createTriggerCatalog(effect)).value;
   const { catalog, query } = setup(definition());
   expect(checkResponseWindow(ordered, ordered.window!, 'opponent', catalog)?.diagnostic.code).toBe('trigger-order-invalid');
   expect(query(ordered)).toMatchObject({ kind: 'cannot', code: 'trigger-order-invalid' });
-  const link = commit(ordered, activation(ordered, 'trigger', source)).value;
+  const link = commit(ordered, activation(ordered, 'trigger', source), createTriggerCatalog(effect)).value;
   expect(checkResponseWindow(link, link.window!, 'opponent', catalog)).toBeUndefined();
   expect(query(link).kind).toBe('can');
   const closed = close(resolve(pass(link)).value);
@@ -203,7 +207,7 @@ it('distinguishes a possible Quick-Play hand permission from a proven timing ref
   expect(query(summoned, fieldOnly, 'opponent')).toMatchObject({ kind: 'cannot', code: 'response-source-invalid' });
 });
 
-it('reports an untried earlier choice when it could change the refusal of a later cost', () => {
+it('tries a different earlier choice when it supplies the later cost', () => {
   const { state } = summonStarter();
   const def = definition(99101, 'later', { clauses: [{ ...clauseBase, key: 'pick',
     choices: [{ kind: 'cards', key: 'payment', minimum: 1, maximum: 1,
@@ -212,7 +216,10 @@ it('reports an untried earlier choice when it could change the refusal of a late
       action: { kind: 'move', selector: inHand, reason: 'discard', cause: 'cost', to: 'graveyard' } }] });
   const { catalog, query } = setup(def);
   expect(queryResponseEligibility(state, state.window!, def, catalog, { player: 'self' }))
-    .toMatchObject({ kind: 'undecidable', missingFacts: [{ code: 'activation-cost-unverified', detail: 'payment' }] });
+    .toMatchObject({ kind: 'can', facts: { clauses: [
+      { choices: [{ cards: ['instance:response-query'] }] },
+      { operations: [{ card: { instanceId: 'instance:response-query' } }] },
+    ] } });
   expect(query(state).kind).toBe('can');
 });
 
@@ -312,7 +319,7 @@ it('keeps option values with their declaring clauses when two choices reuse a ke
     { clauseKey: 'second', choices: [{ optionKey: 'off' }] }] } });
 });
 
-it('distinguishes a fixed life point payment from a payment conditional on a trial choice', () => {
+it('proves an unaffordable payment whether fixed or required by the sole option', () => {
   const { state } = summonStarter();
   const option = { ...clauseBase, key: 'pick', action: { kind: 'choose' },
     choices: [{ kind: 'option', key: 'mode', optionKeys: ['pay'] }] } as const;
@@ -320,7 +327,7 @@ it('distinguishes a fixed life point payment from a payment conditional on a tri
   const def = definition(99101, 'payment', { clauses: [option, payment] });
   expect(setup(def).query(state)).toMatchObject({ kind: 'cannot', code: 'life-point-payment-invalid' });
   expect(setup({ ...def, clauses: [option, { ...payment, whenOption: { choiceKey: 'mode', optionKey: 'pay' } }] })
-    .query(state)).toMatchObject({ kind: 'undecidable', missingFacts: [{ detail: 'mode' }] });
+    .query(state)).toMatchObject({ kind: 'cannot', code: 'response-options-refused' });
 });
 
 it('keeps definite window, activation, and payment refusals next to an unrelated option', () => {
@@ -331,7 +338,7 @@ it('keeps definite window, activation, and payment refusals next to an unrelated
   const window = state.window!;
   if (procedure.lifecycle.kind !== 'procedure') throw Error('procedure');
   const pending = commit(opening, { ...procedure, lifecycle: {
-    ...procedure.lifecycle, triggerOrder: [{ effect, source }] } }).value;
+    ...procedure.lifecycle, triggerOrder: [{ effect, source }] } }, createTriggerCatalog(effect)).value;
   const stale = { ...window, id: 'window:stale' } as const;
   expect(queryResponseEligibility(state, stale, def, catalog, opponent))
     .toMatchObject({ kind: 'cannot', code: 'window-mismatch' });
@@ -355,14 +362,14 @@ it('keeps definite window, activation, and payment refusals next to an unrelated
   }
 });
 
-it('retains an empty card selection as a binding when a later clause fails', () => {
+it('reports a missing mandatory target despite an earlier empty selection', () => {
   const { state } = summonStarter();
   const def = definition(99101, 'empty', { clauses: [{ ...clauseBase, key: 'pick',
     choices: [{ kind: 'cards', key: 'payment', minimum: 0, maximum: 1,
       selector: { side: 'actor', zones: ['monster'] } }], action: { kind: 'choose' } },
     { ...clauseBase, key: 'target', action: { kind: 'choose' }, choices: [{
       kind: 'targets', key: 'monster', selector: { side: 'actor', zones: ['monster'] }, minimum: 1, maximum: 1 }] }] });
-  expect(setup(def).query(state)).toMatchObject({ kind: 'undecidable', missingFacts: [{ detail: 'payment' }] });
+  expect(setup(def).query(state)).toMatchObject({ kind: 'cannot', code: 'activation-target-missing' });
 });
 
 it('uses the same target test for existence and the actual choice, retaining undecidable choices', () => {
@@ -384,14 +391,14 @@ it('uses the same target test for existence and the actual choice, retaining und
   };
   const empty = { ...board, cards: board.cards.map(row => row.location.zone === 'monster'
     ? { ...row, location: { zone: 'graveyard' as const, player: 'self' as const } } : row) };
-  expect(query(empty)).toMatchObject({ kind: 'undecidable', missingFacts: [{ detail: 'pick' }] });
+  expect(query(empty)).toMatchObject({ kind: 'cannot', code: 'activation-target-missing' });
   expect(query(board)).toMatchObject({ kind: 'undecidable', code: 'selector-fact-unknown' });
   expect(queryResponseEligibility(board, board.window!, def, known, opponent).kind).toBe('can');
   expect(applyNode(board, makeTarget(board.cards[0].instanceId), known)).toMatchObject({ ok: true, judgment: { status: '合法' } });
   expect(applyNode(board, makeTarget(board.cards[2].instanceId), known))
     .toMatchObject({ ok: false, status: '条件を満たさない', diagnostic: { code: 'selector-mismatch' } });
   expect(applyNode(board, makeTarget(board.cards[0].instanceId), catalog))
-    .toMatchObject({ ok: true, judgment: { status: '情報不足', finding: { code: 'selector-fact-unknown' } } });
+    .toMatchObject({ ok: false, status: '情報不足', diagnostic: { code: 'selector-fact-unknown' } });
 });
 
 it.each([0, 1])('selects the proven hand target when copy %i is revealed to the opponent', index => {
@@ -406,13 +413,13 @@ it.each([0, 1])('selects the proven hand target when copy %i is revealed to the 
   const def = definition(99102, 'target', { clauses: [{ ...clauseBase, key: 'pick', action: { kind: 'choose' },
     choices: [{ kind: 'targets', key: 'which', minimum: 1, maximum: 1, selector }] }] });
   const { query, catalog } = setup(def);
-  expect(query(state).kind).toBe('undecidable');
+  expect(query(state).kind).toBe('can');
   const seen = valueOf(applyOperations(state, [{ kind: 'reveal', card: revealed,
     observedInstanceId: revealed.instanceId, toPlayer: 'opponent' }], { nodeId: 'node:observation', catalog }));
-  expect(query(seen)).toMatchObject({ kind: 'can', facts: { clauses: [{ choices: [{ cards: [revealed.instanceId] }] }] } });
+  expect(query(seen)).toMatchObject({ kind: 'can', facts: { clauses: [{ choices: [{ cards: [copies[0].instanceId] }] }] } });
   const pair = setup(definition(99102, 'target', { clauses: [{ ...clauseBase, key: 'pick', action: { kind: 'choose' },
     choices: [{ kind: 'targets', key: 'which', minimum: 2, maximum: 2, selector }] }] }));
-  expect(pair.query(seen).kind).toBe('undecidable');
+  expect(pair.query(seen).kind).toBe('can');
   const other = copies[1 - index];
   const both = valueOf(applyOperations(seen, [{ kind: 'reveal', card: other, observedInstanceId: other.instanceId,
     toPlayer: 'opponent' }], { nodeId: 'node:next-observation', catalog }));
@@ -440,7 +447,7 @@ it.each([9, 12])('checks each candidate before combining %i mixed targets on a 4
     return confirm(...args);
   });
   try {
-    expect(query(seen).kind).toBe('undecidable');
+    expect(query(seen).kind).toBe('can');
     expect(spy.mock.calls.length).toBeGreaterThan(0);
     expect(spy.mock.calls.length).toBeLessThanOrEqual(bound);
   } finally {

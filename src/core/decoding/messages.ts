@@ -5,6 +5,7 @@ const messages = {
   'permission-source-mismatch': '「{path}」が、手札からの発動を許可したカードの登場記録と一致しません。',
   'option-choice-invalid': '「{path}」には、この時点で参照できる選択項目を指定してください。「{detail}」からは選択肢を特定できません。',
   'clause-prerequisite-invalid': '「{path}」の節「{detail}」は、この効果の先行する節として参照できません。',
+  'simultaneous-group-invalid': '「{path}」の同時処理には、節「{detail}」を含め、同じタイミングの節を 2 つ以上指定してください。',
   'future-set-turn': '「{path}」に記録されたセットのターンが現在のターンより後になっています。',
   'invalid-link-window': '「{path}」の応答の機会が、チェーンまたは直前の手順の記録と合いません。',
   'invalid-identity-layout': '「{path}」の個体候補・結果 ID・デッキ順が盤面の枠と一致しません。',

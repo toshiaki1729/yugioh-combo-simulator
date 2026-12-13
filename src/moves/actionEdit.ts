@@ -3,9 +3,11 @@ import { branchKey, collectPathConditions, CURRENT_EVALUATOR_VERSION, getMoveLab
   type DecodeResult, type NodeId, type ReadArchive, type ResponseWindow, type RevisionStep,
 } from '../core';
 import { matchActionSequence } from './actionCorrespondence';
+import { planDrawHolds } from '../core/route/drawCorrection';
+import { reissueSubmittedResults } from './actionResultIds';
 import { planActionEdit } from './actionEditPlan';
 import { recordLandingFacts } from './landingRecord';
-import { retainReplyMark } from './branchAnnotations';
+import { getComparisonReferences, retainReplyMark } from './branchAnnotations';
 import { actionEditMessages } from './actionEditMessages';
 import { readBookArchive } from './bookArchive';
 import { getWindowReplyName } from './responsePoints';
@@ -92,18 +94,25 @@ function checkRevisedPath(edit: ActionEdit, plan: EditPlan, value: BookRevision,
   if (!branch.tip) return refuseRecord('missing-entry', ['branches', 'tip']);
   const path = value.actions.flat().filter(id => plan.records.has(id));
   const rows = path.map(id => plan.staged.nodes[id]);
+  const commit = new Set([...submitted, ...plan.sharedOrders]);
+  const drawHolds = reviewBookDrawHolds(edit, plan, value, archive, submitted);
   const check = recheckRevision(archive, { ...branch, tip: branch.tip }, edit.session.state,
-    rows, plan.previous, { commit: submitted }, edit.session.catalog);
+    rows, plan.previous, { commit, drawHolds }, edit.session.catalog);
   const nodes = { ...plan.staged.nodes };
   const steps: RecordedRevisionStep[] = [];
   for (const step of check.steps.values()) {
-    if (step.status === 'failed' && submitted.has(step.nodeId)) {
+    if (step.status === 'failed' && commit.has(step.nodeId)) {
       return { ok: false, diagnostic: step.diagnostic };
     }
     const row = check.checked.get(step.nodeId)!;
     const saved = nodes[step.nodeId].historical;
     const replayed = step.status === 'replayed';
-    const judgment = replayed ? step.judgment ?? saved.judgment : row.historical.judgment;
+    let judgment = row.historical.judgment;
+    if (replayed && !step.judgment) {
+      const { checkedStates: previous, ...fallback } = saved.judgment;
+      const { checkedStates } = judgment;
+      judgment = checkedStates ? { ...fallback, checkedStates } : fallback;
+    }
     nodes[step.nodeId] = { executable: row.executable, historical: { ...saved, judgment,
       operationsApplied: replayed, labels: getMoveLabels(row.executable) } };
     if (!replayed) steps.push(step);
@@ -125,13 +134,29 @@ function checkRevisedPath(edit: ActionEdit, plan: EditPlan, value: BookRevision,
     || last.state.pendingTriggers.length) {
     return { ok: true, value: { ...value, edit: editRecord } };
   }
-  const replay = { state: last.state, branch: { ...branch, tip: branch.tip },
+  const replay = { state: last.state, branch: { ...branch, tip: branch.tip,
+    landingParent: getComparisonReferences(plan.staged, value).parent },
     path: pathNodes.map(row => row.executable) };
   const landing = projectSessionLanding(edit.session, replay, archive.index.baseline,
     old.landing.viewer);
   const landingFacts = recordLandingFacts(edit.book.goals, landing, last.state, edit.book.opening,
     edit.session.catalog, replay.path);
   return { ok: true, value: { ...value, landing, landingFacts, edit: editRecord } };
+}
+
+function reviewBookDrawHolds(edit: ActionEdit, plan: EditPlan, value: BookRevision,
+  archive: ReadArchive, submitted: ReadonlySet<NodeId>) {
+  const { branch, change } = value;
+  if ((change.kind !== 'replace' && change.kind !== 'insertBefore') || !branch.previousRevision) {
+    return;
+  }
+  const old = edit.book.revisions[branchKey({ id: branch.id, revision: branch.previousRevision })];
+  if (!old?.branch.tip) return;
+  const read = (revision: BookRevision) => revision.actions.map(group =>
+    group.map(id => plan.staged.nodes[id]));
+  return planDrawHolds(archive, edit.session.catalog, edit.session.state,
+    { branch: { ...old.branch, tip: old.branch.tip }, actions: read(old) }, read(value),
+    change.actionIndex, plan.previous, submitted, change.kind === 'insertBefore');
 }
 
 function finishReview(edit: ActionEdit, plan: EditPlan, submitted: NodeId[]):
@@ -170,12 +195,12 @@ function finishReview(edit: ActionEdit, plan: EditPlan, submitted: NodeId[]):
 export function prepareActionEdit(edit: ActionEdit, session: RouteSession):
   DecodeResult<ActionEditPreview> {
   const prefix = edit.session;
-  const added = session.nodes.slice(prefix.nodes.length);
-  const submitted = added.map(row => row.executable.id);
+  const proposed = session.nodes.slice(prefix.nodes.length);
+  const submitted = proposed.map(row => row.executable.id);
   const action = session.actions.at(-1);
   if (session.actions.length !== prefix.actions.length + 1 || action?.before !== prefix.state
     || !submitted.length || !matchesRecord(action.nodeIds, submitted)
-    || added.some((row, i) => row.executable.parentId !== (i ? submitted[i - 1]
+    || proposed.some((row, i) => row.executable.parentId !== (i ? submitted[i - 1]
       : prefix.nodes.at(-1)?.executable.id ?? null)
       || row.executable.versions.evaluator !== CURRENT_EVALUATOR_VERSION)) {
     return refuseRecord('node-id-mismatch', ['actions']);
@@ -183,7 +208,11 @@ export function prepareActionEdit(edit: ActionEdit, session: RouteSession):
   if (new Set(submitted).size !== submitted.length || submitted.some(id => edit.book.nodes[id])) {
     return refuseRecord('duplicate-id', ['actions']);
   }
-  const matched = matchActionSequence(edit, added);
+  const distinctResults = reissueSubmittedResults(edit.book, session, prefix, proposed);
+  if (!distinctResults.ok) return distinctResults;
+  const { added } = distinctResults.value;
+  session = distinctResults.value.session;
+  const matched = matchActionSequence(edit, added, session.state);
   if (!matched.ok) return matched;
   const originalWindows = new Map<string, ResponseWindow>();
   for (const id of edit.target) {

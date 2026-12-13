@@ -4,11 +4,13 @@ import { findEffectDefinition } from '../operations/effectPlacement';
 import { NORMAL_SUMMONS_PER_TURN } from '../state/initialState';
 import type { GameState } from '../state/gameState';
 import type { LocatedCard } from '../state/cards';
-import { isField, matchesLocation, sharesSlot } from '../state/locations';
+import { findFieldOccurrence, isField, matchesLocation, sharesSlot } from '../state/locations';
+import { resolveOperationCard } from '../state/recordedSelection';
 import { checkHandActivationPermission, checkSource } from './checkSource';
-import { usesLegacySpellRules } from './history';
+import { isEvaluatorAtLeast, usesLegacySpellRules } from './history';
 import type { ActivationChoices, ChainLink } from './chain';
 import type { ExecutableNode, LifecyclePoint } from './history';
+import { checkTriggerOrder } from './triggerOrder';
 import { failNode } from './historyMessages';
 
 // 手札で発動する効果と、発動のために手札から場に置いたカードを区別する。
@@ -23,11 +25,19 @@ function findActivationPlacement(node: ExecutableNode, link: ChainLink) {
   }
 }
 
-function checkDescribedPlacement(link: ChainLink, node: ExecutableNode, isSet: boolean,
+function checkActivationPlacement(link: ChainLink, node: ExecutableNode, isSet: boolean,
   placement: ReturnType<typeof findActivationPlacement>) {
-  const effect = link.effect;
-  if (!effect.kind || effect.domain !== 'spellTrap') return;
   const path = ['lifecycle', 'link', 'source'];
+  const { effect, source: { instanceId, location } } = link;
+  if (placement && isField(location) && location.face === 'up'
+    && isEvaluatorAtLeast(node.versions.evaluator, '7')) {
+    return failNode('card-activation-face-up', node.id, path, instanceId);
+  }
+  if (effect.domain === 'pendulum' && location.zone === 'hand'
+    && placement?.position !== 'pendulum') {
+    return failNode('pendulum-zone-required', node.id, path, instanceId);
+  }
+  if (!effect.kind || effect.domain !== 'spellTrap') return;
   if (effect.activation === 'effect') {
     if (placement || isSet) return failNode('description-placement', node.id, path);
     return;
@@ -46,17 +56,17 @@ export function checkSetActivation(state: GameState, node: ExecutableNode, catal
   const { link } = node.lifecycle;
   const { effect, handActivationPermission } = link;
   const placement = findActivationPlacement(node, link);
-  const isDescribedScale = effect.kind === 'playerDescribed' && placement?.position === 'pendulum';
-  if (effect.domain !== 'spellTrap' && !handActivationPermission && !isDescribedScale) return;
+  const isScale = effect.domain === 'pendulum' || placement?.position === 'pendulum';
+  if (effect.domain !== 'spellTrap' && !handActivationPermission && !isScale) return;
   const { instanceId, location } = link.source;
   const isSet = (location.zone === 'spellTrap' || location.zone === 'fieldSpell')
     && location.face === 'down';
   const path = ['lifecycle', 'link', 'source'];
-  const invalid = checkDescribedPlacement(link, node, isSet, placement);
+  const invalid = checkActivationPlacement(link, node, isSet, placement);
   if (invalid) return invalid;
   const card = catalog.cards.find(entry => entry.konamiId === effect.konamiId);
   const isTrap = card?.attributes.kinds?.includes('trap');
-  const isQuickPlay = card?.isQuickPlaySpell && !isDescribedScale;
+  const isQuickPlay = card?.isQuickPlaySpell && !isScale;
   const isOwnTurn = node.actor === state.turnPlayer;
   const needsPermission = location.zone === 'hand' && placement && !isOwnTurn
     && effect.domain === 'spellTrap' && isQuickPlay;
@@ -66,7 +76,7 @@ export function checkSetActivation(state: GameState, node: ExecutableNode, catal
   }
   const isLegacy = usesLegacySpellRules(node.versions.evaluator);
   if (needsPermission && (handActivationPermission || !isLegacy)) {
-    return checkHandActivationPermission(state, link, catalog);
+    return checkHandActivationPermission(state, link, catalog, node.versions.evaluator);
   }
   if (!isSet && !(location.zone === 'hand' && placement)) return;
   if (isSet) {
@@ -86,7 +96,7 @@ export function checkSetActivation(state: GameState, node: ExecutableNode, catal
       if (setTurn === state.turn) return failNode('set-turn-invalid', node.id, path, instanceId);
     }
   }
-  if (isDescribedScale || (card?.attributes.kinds?.includes('spell') && !isTrap && !isQuickPlay)) {
+  if (isScale || (card?.attributes.kinds?.includes('spell') && !isTrap && !isQuickPlay)) {
     const isMainPhase = state.phase === 'main1' || state.phase === 'main2';
     if (!isOwnTurn || !isMainPhase || state.chain || state.window || state.pendingTriggers.length) {
       return failNode('effect-timing-invalid', node.id, path);
@@ -169,23 +179,29 @@ export function finishLifecycle(state: GameState, node: ExecutableNode, catalog:
   const triggers = point.triggerOrder ?? [];
   for (const [index, { source }] of triggers.entries()) {
     const path = ['lifecycle', 'triggerOrder', index, 'source'];
-    const failure = checkSource(state, source, node.id, path, []);
+    const failure = checkSource(state, source, node.id, path, [], undefined,
+      node.versions.evaluator);
     if (failure) return failure;
   }
-  state.pendingTriggers = triggers;
   state.window = point.opens;
+  if (isEvaluatorAtLeast(node.versions.evaluator, '7')) {
+    const invalid = checkTriggerOrder(state, catalog, node, triggers);
+    if (invalid) return invalid;
+  }
+  state.pendingTriggers = triggers;
 }
 
 /** すでに場を離れたカードや、同じ個体の再登場には終了時の移動を適用しない。 */
 export function checkChainCleanup(state: GameState, node: ExecutableNode) {
+  const evaluator = node.versions.evaluator;
   const outstanding = new Map<OccurrenceId, InstanceId>();
   const toGraveyard = new Set<OccurrenceId>();
   for (const { link, cleanupSource, disposalNode } of state.chain!.links) {
     if (!cleanupSource) continue;
-    const { instanceId, occurrenceId } = cleanupSource;
-    const location = state.cards.find(card => card.instanceId === instanceId)?.location;
-    if (location && isField(location) && location.occurrenceId === occurrenceId) {
-      outstanding.set(occurrenceId, instanceId);
+    const { occurrenceId } = cleanupSource;
+    const card = findFieldOccurrence(state, cleanupSource, evaluator);
+    if (card) {
+      outstanding.set(occurrenceId, card.instanceId);
       if (link.effect.kind || disposalNode !== undefined) toGraveyard.add(occurrenceId);
     }
   }
@@ -202,7 +218,10 @@ export function checkChainCleanup(state: GameState, node: ExecutableNode) {
         return failNode('clause-outcome-invalid', node.id, at, key, key);
       }
       const { instanceId, location } = operation.card;
-      if (!isField(location) || outstanding.get(location.occurrenceId) !== instanceId
+      const target = resolveOperationCard(state, instanceId, evaluator, at);
+      if (!target.ok) return target;
+      if (!isField(location) || !target.card
+        || outstanding.get(location.occurrenceId) !== target.card.instanceId
         || isField(operation.to) || (toGraveyard.has(location.occurrenceId)
           && (operation.to.zone !== 'graveyard' || operation.reason !== 'send'))) {
         return failNode('chain-cleanup-unbound', node.id, at, instanceId, key);

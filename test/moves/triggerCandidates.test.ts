@@ -118,7 +118,7 @@ it('queues the Special Summon trigger of 神芸なる知恵の乙女 after a Fus
   const normal = play(start, { kind: 'procedure', procedure: 'normal' }, { source, slot: 0 });
   const active = play(normal, { kind: 'activation', source }, { effect: 'fusion-summon' });
   const queued = play(active, { kind: 'resolution' }, {
-    options: { recipe: 'artmage-pair' }, auxiliary: 'fusion-materials', slot: 0,
+    options: { recipe: 'artmage-pair' }, slot: 0,
     cards: { 'cards/artmage-pair': [source, instance(start, graflare)], 'operand/artmage-pair': maiden },
     trigger: { source: maiden, effect: 'set-spell-trap' },
   });

@@ -1,5 +1,5 @@
 import { assumeDeckIdentity, confirmOperationOperands, getDeckOperands, applyOperation,
-  applyOperations, checkRemainingMaterials,
+  applyOperations, checkRemainingMaterials, CURRENT_EVALUATOR_VERSION, matchDescribedProcedure,
   type GameState,
   type ClauseOutcome, type EffectClause } from '../core';
 import { draftProblem, findDraftCardName, stopDraft } from './draftQuestions';
@@ -25,8 +25,14 @@ function* checkManualInputs(frame: ManualFrame, operation: Operations[number]) {
 function* appendDescribed(frame: ManualFrame, operation: Operations[number]):
   Walk<DraftDiagnostic | undefined> {
   const { step, actor, phase, activationPoint: activation } = frame;
-  const context = { nodeId: step.id, phase, actor, catalog: frame.session.catalog, activation };
-  const operations = [...frame.operations, operation];
+  const described = [...frame.operations, operation];
+  const match = phase === 'procedure' && frame.source
+    ? matchDescribedProcedure(step.state, frame.session.catalog, actor, frame.source, described)
+    : undefined;
+  if (match && !match.ok) return yield* stopDraft({ ...match.diagnostic, status: match.status });
+  const context = { nodeId: step.id, phase, actor, catalog: frame.session.catalog, activation,
+    isPlayerDescribed: true, ...match?.authority };
+  const operations = match?.operations ?? described;
   const pendingPremises = new Set(frame.identityPremises);
   function prepare(state: GameState, index: number) {
     const op = operations[index];
@@ -55,7 +61,8 @@ function* appendDescribed(frame: ManualFrame, operation: Operations[number]):
   const state = { ...frame.state, players: { ...frame.state.players } };
   const pending = state.chain?.links.filter(row => row.status !== 'resolved').at(-1)?.link;
   const failure = applyOperation(state, operation, context.catalog, activation?.link ?? pending,
-    context, step.state.cards);
+    context, step.state.cards, true, { records: [], phase, evaluator: CURRENT_EVALUATOR_VERSION,
+      isPlayerDescribed: true });
   if (failure) return yield* stopDraft({ ...failure.diagnostic, status: failure.status });
   frame.state = state;
   frame.operations.push(operation);
@@ -97,7 +104,8 @@ export function startManualPreview(frame: ManualFrame, authored?: Authored) {
       if (authored) {
         // 登場時の選択やスキップを含む手全体は、節をそろえた後に applyNode で照合する。
         yield* previewOperation(authored.frame, operation, authored.entry);
-        const issue = checkRemainingMaterials(frame.state, ['operations'], frame.step.id);
+        const issue = checkRemainingMaterials(frame.state, ['operations'], frame.step.id,
+          CURRENT_EVALUATOR_VERSION);
         incomplete = issue && { ...issue.diagnostic, status: issue.status };
       } else incomplete = yield* appendDescribed(frame, operation);
     }

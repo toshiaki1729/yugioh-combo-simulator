@@ -18,11 +18,11 @@ export const suen = 21780;
 export const ogre = 11708;
 
 export const effects = {
-  send: { konamiId: rat, effectKey: 'on-normal-summon', revision: '1', domain: 'monster', printedLabel: '①' },
-  grant: { konamiId: rat, effectKey: 'granted-summon', revision: '2', domain: 'granted', printedLabel: null },
+  send: { konamiId: rat, effectKey: 'on-normal-summon', revision: '2', domain: 'monster', printedLabel: '①' },
+  grant: { konamiId: rat, effectKey: 'granted-summon', revision: '3', domain: 'granted', printedLabel: null },
   wildbow: { konamiId: wildbow, effectKey: 'overlay-procedure', revision: '2', domain: 'procedure', printedLabel: null },
   broadbull: { konamiId: broadbull, effectKey: 'overlay-procedure', revision: '2', domain: 'procedure', printedLabel: null },
-  search: { konamiId: broadbull, effectKey: 'search-beast-warrior', revision: '1', domain: 'monster', printedLabel: '②' },
+  search: { konamiId: broadbull, effectKey: 'search-beast-warrior', revision: '2', domain: 'monster', printedLabel: '②' },
   ogre: { konamiId: ogre, effectKey: 'quick-response', revision: '3', domain: 'monster', printedLabel: '①' },
 } as const satisfies Record<string, EffectReference>;
 

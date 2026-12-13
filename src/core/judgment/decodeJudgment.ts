@@ -1,7 +1,8 @@
 import type { Diagnostic, Judgment, JudgmentStatus } from './judgment';
 import type { Decoder } from '../decoding/decoder';
-import { array, literals, object, optional, readCount, readString } from '../decoding/decoder';
-import { nodeId, strings } from '../decoding/vocabulary';
+import { array, literals, object, optional, readCount, readString, variants }
+  from '../decoding/decoder';
+import { instanceId, nodeId, occurrenceId, player, strings } from '../decoding/vocabulary';
 
 const pathPart: Decoder<string | number> = (input, path) =>
   typeof input === 'number' ? readCount(input, path) : readString(input, path);
@@ -9,6 +10,8 @@ const pathPart: Decoder<string | number> = (input, path) =>
 const decodeDiagnostic: Decoder<Diagnostic> = object({
   code: readString, reason: readString, path: array(pathPart), detail: optional(readString),
   nodeId: optional(nodeId), clauseKey: optional(readString), factKey: optional(readString),
+  unnamedCardIds: optional(array(instanceId)),
+  drawCorrection: optional(object({ nodeId, index: readCount, player })),
 });
 /** 保存された判定の区分を読む。 */
 const decodeJudgmentStatus: Decoder<JudgmentStatus> = literals(
@@ -19,6 +22,11 @@ const decodeJudgment: Decoder<Judgment> = object({
   status: decodeJudgmentStatus, origin: literals('recorded', 'recomputed', 'manual'),
   scope: literals('move', 'clause', 'condition', 'invariant'),
   finding: decodeDiagnostic, evidenceIds: strings,
+  checkedStates: optional(array(variants('kind', {}, {
+    restriction: { id: readString, startsAt: nodeId },
+    negation: { occurrenceId, startsAt: optional(nodeId) },
+    banishOnDeparture: { occurrenceId },
+  }))),
 });
 
 export { decodeDiagnostic, decodeJudgment, decodeJudgmentStatus };

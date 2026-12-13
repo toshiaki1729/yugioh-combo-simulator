@@ -2,8 +2,9 @@ import { queryResponseEligibility, type Catalog, type DecodeResult, type EffectD
   type GameState, type ResponseWindow } from '../core';
 import type { CardLookup } from '../deck';
 import { hasResponseTiming } from './effectCandidates';
+import { describeRouteDiagnostic } from './board';
 import { listBookResponsePoints, type BookResponsePoint } from './responsePoints';
-import type { BookBranchRef, RouteBook } from './routeBook';
+import { getBookRevision, type BookBranchRef, type RouteBook } from './routeBook';
 
 type Eligibility = ReturnType<typeof queryResponseEligibility>;
 
@@ -39,11 +40,29 @@ export function listWarnedResponsePoints(book: RouteBook, ref: BookBranchRef,
     const card = catalog.cards.find(row => row.konamiId === konamiId);
     return { konamiId, definitions: card?.effects.filter(hasResponseTiming) ?? [] };
   });
+  const revision = getBookRevision(book, ref);
+  if (!revision.ok) return revision;
+  const actions = revision.value.actions.map(nodeIds => ({ nodeIds }));
+  const history = { catalog, getCard, actions,
+    nodes: revision.value.actions.flatMap(ids => ids.map(id => book.nodes[id]).filter(Boolean)) };
   const points: WarnedResponsePoint[] = [];
   const replay = listBookResponsePoints({ book, ref, session: { catalog, getCard } },
     (point, state) => {
-      const cards = warnings.map(({ konamiId, definitions }) =>
-        evaluateCard(state, state.window!, catalog, konamiId, definitions));
+      const cards = warnings.map(({ konamiId, definitions }) => {
+        const answer = evaluateCard(state, state.window!, catalog, konamiId, definitions);
+        const effects = answer.effects.map(effect => {
+          if (effect.kind !== 'undecidable') return effect;
+          let { reason } = effect;
+          const missingFacts = effect.missingFacts.map(fact => {
+            if (!fact.unnamedCardIds?.length) return fact;
+            const described = describeRouteDiagnostic(history, state, fact);
+            reason = reason.replace(fact.reason, described.reason);
+            return described;
+          });
+          return { ...effect, reason, missingFacts };
+        });
+        return { ...answer, effects };
+      });
       points.push({ ...point, cards, marked: cards.some(card => card.kind === 'can') });
     });
   return replay.ok ? { ok: true, value: points } : replay;

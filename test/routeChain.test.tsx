@@ -108,8 +108,12 @@ it('stops a search for an unregistered card with the reason and keeps the activa
   await user.click(screen.getByRole('radio', { name: '上級' }));
   await user.click(button('次へ'));
   // 情報が足りずに止めたことを、判定の語「情報不足」で先に示し、理由と登録の案内を続ける。
-  expect(getProblem()).toBe('情報不足: '
-    + '「上級」がデッキに何枚残っているか分かりません。このカードをデッキに登録すると、サーチできます。');
+  expect(getProblem()).toContain('情報不足: 「上級」がデッキに何枚残っているか分かりません。');
+  expect(getProblem()).toContain('「その他」');
+  expect(getProblem()).toContain('名前を指定すると判定できます。');
+  expect(getProblem()).toContain('サーチでデッキの「その他」の名前を仮定できる場合があります。');
+  expect(getProblem()).not.toContain('instance:');
+  expect(getProblem()).toContain('このカードをデッキに登録すると、サーチできます。');
   expect(screen.getByRole('radio', { name: '上級' })).toBeChecked();
   expect(getMoveSummaries()).toEqual(['下級の①の効果を発動しました。']);
   expect(getChainRows()).toEqual(['チェーン 1: 下級の①の効果']);

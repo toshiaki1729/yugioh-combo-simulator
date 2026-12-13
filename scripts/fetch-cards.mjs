@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { fetchSpecialSummonList, specialSummonPath } from './specialSummonList.mjs';
+import { cardSource as source } from './buildDeckRules.mjs';
 
-const source = 'https://dawnbrandbots.github.io/yaml-yugi/cards.json';
 const destination = 'data-src/cards.json';
 const messages = {
   saved: (total, pages) => `特殊召喚モンスター ${total} 件（${pages} ページ）の一覧を保存しました`,

@@ -1,10 +1,11 @@
 import type { InstanceId, Player } from '../identifiers';
 import type { CardInstance, Location } from './cards';
-import type { GameState } from './gameState';
+import type { GameState, IdentityLayout } from './gameState';
 
 /** 表示中の枠名のほか、抽選前の個体と以前の結果 ID も同じ経路に属する。 */
 export function hasRecordedInstance(state: GameState, id: InstanceId) {
-  return state.cards.some(card => card.instanceId === id)
+  return state.cards.some(card => card.instanceId === id || card.recordedAliases?.includes(id))
+    || state.retiredDeckResults?.includes(id)
     || state.identitySources?.some(card => card.instanceId === id)
     || state.layouts?.actual[0]?.bindings.some(row => row.includes(id));
 }
@@ -21,9 +22,13 @@ export function introduceCard(state: GameState,
   if (state.layouts) {
     const layouts = { ...state.layouts };
     for (const view of ['actual', 'self', 'opponent'] as const) {
-      layouts[view] = layouts[view].map(layout => ({ ...layout,
-        domains: [...layout.domains, [instanceId]], bindings: [...layout.bindings, []] }));
+      layouts[view] = layouts[view].map(append);
     }
     state.layouts = layouts;
+  }
+
+  function append(layout: IdentityLayout) {
+    return { ...layout, domains: [...layout.domains, [instanceId]],
+      bindings: [...layout.bindings, []] };
   }
 }

@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import {
   applyNode, applyOperations, decodeCatalog, decodeGameState, type ClauseOutcome, type GameState,
 } from '../../src/core';
-import { base, cost, data, payment, scene, selector } from './helpers/bindingScene';
+import { base, cost, data, payment, scene, selector, checked } from './helpers/bindingScene';
 import { valueOf } from './helpers/branchRoute';
 import { activation, chainId, clause, effect, pass, step } from './helpers/historyNodes';
 import { apply, context, graveyard, monster, move, summon } from './helpers/reducerBoards';
@@ -20,7 +20,7 @@ it('preserves the selected field occurrence through JSON and refuses a returning
   const revive = { ...resummon, key: 'revive', phase: 'resolution', requiresApplied: 'destroy', subjectChoice: 'target' };
   const { state, catalog: initial } = scene([select, leave, resummon, destroy, revive]);
   const responseRef = { ...effect, effectKey: 'return' };
-  const responseDefinition = { ...base, ...responseRef, timing: { phases: ['main1'], opportunity: 'response' },
+  const responseDefinition = { ...checked, ...responseRef, timing: { phases: ['main1'], opportunity: 'response' },
     clauses: [{ ...cost, key: 'remove', phase: 'resolution', action: destroy.action },
       { ...resummon, phase: 'resolution', isMandatory: true }] };
   const catalog = valueOf(decodeCatalog({ ...initial, cards: initial.cards.map(card => card.konamiId === effect.konamiId
@@ -208,7 +208,7 @@ it('refuses to banish a graveyard target that an intervening link summoned', () 
     action: { kind: 'move', selector: { side: 'actor', zones: ['graveyard', 'monster'] }, reason: 'banish', cause: 'effect', to: 'banished' } };
   const { state, catalog: initial } = scene([select, banish]);
   const ref = { ...effect, effectKey: 'revive' };
-  const revive = { ...base, ...ref, timing: { phases: ['main1'], opportunity: 'response' },
+  const revive = { ...checked, ...ref, timing: { phases: ['main1'], opportunity: 'response' },
     clauses: [{ ...cost, key: 'revive', phase: 'resolution', action: { kind: 'summon', method: 'special', selector: fromGrave } }] };
   const catalog = valueOf(decodeCatalog({ ...initial, cards: initial.cards.map(card => card.konamiId === effect.konamiId
     ? { ...card, effects: [...card.effects, revive] } : card) }));

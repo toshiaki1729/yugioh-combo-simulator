@@ -1,8 +1,12 @@
-import { collectCurrentNodes, collectEditScope, matchesRecord, refuseRecord, replayBeforeChoice,
-  reviseNode, type Diagnostic, type ExecutableNode, type HistoryNode, type InstanceId, type NodeId,
+import { applyNode, collectCurrentNodes, collectEditScope, matchesRecord, refuseRecord,
+  replayBeforeChoice, reviseNode, type Diagnostic, type ExecutableNode, type GameState,
+  type HistoryNode, type InstanceId, type NodeId,
   type OccurrenceId, type ResponseWindow,
 } from '../core';
 import { readBookArchive } from './bookArchive';
+import { matchesRecordedDraw } from '../core/route/drawCorrection';
+import { matchDrawResults } from './drawCorrespondence';
+import { getActionDefinitions } from './decisionAction';
 import type { ActionEdit } from './actionEdit';
 import type { BookRevision, RouteBook } from './routeBook';
 
@@ -33,13 +37,23 @@ function sameActionStep(before: ExecutableNode, after: ExecutableNode) {
     return matchesRecord(source, nextSource) && same && a.link.number === b.link.number;
   }
   if (a.kind === 'procedure' && b.kind === 'procedure') {
+    if (!matchesRecord(a.description, b.description)
+      || !matchesRecord(getActionDefinitions(before), getActionDefinitions(after))) return false;
+    // 誘発順を分けた召喚は、支払いを直しても同じ個体の同じ召喚に対応する。
+    // 各枝の誘発元と効果が残るかは発動順を引き継ぐときに照合する。
+    if (a.triggerOrder?.length) {
+      const summons = (node: ExecutableNode) => node.clauses.flatMap(row =>
+        row.operations.flatMap(op => op.kind === 'summon'
+          ? [[op.card.instanceId, op.method]] : []));
+      const original = summons(before);
+      if (original.length) return matchesRecord(original, summons(after));
+    }
     const identity = (node: ExecutableNode) => node.clauses.flatMap(row =>
-      row.operations.map(op => [row.clauseKey, op.kind, 'card' in op && op.card.instanceId,
+      row.operations.filter(op => op.kind !== 'draw')
+        .map(op => [row.clauseKey, op.kind, 'card' in op && op.card.instanceId,
         'method' in op && op.method, 'reason' in op && op.reason,
         'to' in op && 'face' in op.to && op.to.face]));
-    return matchesRecord(a.description, b.description)
-      && matchesRecord(before.versions.definitions, after.versions.definitions)
-      && matchesRecord(identity(before), identity(after));
+    return matchesRecord(identity(before), identity(after));
   }
   if (a.kind === 'pass' && b.kind === 'pass') return matchesRecord(a.window, b.window);
   if (a.kind === 'resolve' && b.kind === 'resolve') return a.linkId === b.linkId;
@@ -54,6 +68,7 @@ function fieldEntries(node: ExecutableNode) {
 }
 
 function matchOperationResults(before: ExecutableNode, after: ExecutableNode,
+  boards: Parameters<typeof matchDrawResults>[2],
   instances: Map<string, InstanceId>, restrictions: Map<string, string>) {
   if (before.lifecycle.kind === 'activate' && after.lifecycle.kind === 'activate') {
     const old = before.lifecycle.link.source.instanceId;
@@ -71,18 +86,17 @@ function matchOperationResults(before: ExecutableNode, after: ExecutableNode,
         restrictions.set(op.restriction.id, next.restriction.id);
       }
       if (!('results' in op) || next?.kind !== op.kind || next.player !== op.player) return;
-      op.results.forEach((old, index) => {
-        const result = next.results[index];
-        if (old.kind === 'unknown' && result?.kind === 'unknown') {
-          instances.set(old.resultId, result.resultId);
-        }
-      });
+      if (op.kind === 'draw' && next.kind === 'draw') {
+        if (!matchesRecordedDraw(op, next)) return;
+      } else if (clause.operations.length !== other.operations.length) return;
+      matchDrawResults(op.results, next.results, boards, instances);
     });
   }
 }
 
 /** 旧手順と再入力の手順を、配列の添字ではなく発動元・処理・応答先で対応づける。 */
-export function matchActionSequence(edit: ActionEdit, records: readonly HistoryNode[]) {
+export function matchActionSequence(edit: ActionEdit, records: readonly HistoryNode[],
+  replacement: GameState) {
   const { book, session, target } = edit;
   const read = readBookArchive(book);
   if (!read.ok) return read;
@@ -125,7 +139,15 @@ export function matchActionSequence(edit: ActionEdit, records: readonly HistoryN
       sameActionStep(nodes.get(key)!, candidates[0].executable)).length !== 1) continue;
     const next = candidates[0].executable;
     matches.set(id, next);
-    matchOperationResults(original, next, instances, restrictions);
+    const needsDrawEvidence = original.clauses.some(clause => clause.operations.some(op =>
+      'results' in op && op.results.some(result => result.kind === 'unknown')));
+    const oldPrefix = needsDrawEvidence ? readState(original.id) : undefined;
+    const played = oldPrefix && applyNode(oldPrefix, original, session.catalog, 'replay');
+    const boards = { prefix: oldPrefix ?? session.state,
+      original: played?.ok ? played.value : undefined, replacement,
+      retiredCandidates: played && !played.ok && played.diagnostic.code === 'unnamed-cards'
+        ? played.diagnostic.unnamedCardIds : undefined };
+    matchOperationResults(original, next, boards, instances, restrictions);
     if ('opens' in original.lifecycle && 'opens' in next.lifecycle) {
       windows.set(original.lifecycle.opens.id, next.lifecycle.opens);
     }
@@ -149,7 +171,9 @@ export function matchActionSequence(edit: ActionEdit, records: readonly HistoryN
 }
 
 /** 新しい操作に対応がある応答先と場の登場だけを後続の実行記録で参照し直す。 */
-export function rebindActionReferences(node: ExecutableNode, mapping: ActionCorrespondence) {
+export function rebindActionReferences(node: ExecutableNode, mapping: Pick<ActionCorrespondence,
+  'windows' | 'originalWindows' | 'occurrences' | 'restrictions' | 'instances'>,
+  reissuesResults = false) {
   const windows = mapping.windows;
   const links = new Map<string, string>(), chains = new Map<string, string>();
   for (const [id, next] of windows) {
@@ -179,7 +203,8 @@ export function rebindActionReferences(node: ExecutableNode, mapping: ActionCorr
     if (key === 'chainId') return chains.get(value) ?? value;
     if (key === 'occurrenceId') return mapping.occurrences.get(value) ?? value;
     if (key === 'restrictionId') return mapping.restrictions.get(value) ?? value;
-    if (key === 'instanceId' || key === 'material' || key === 'observedInstanceId') {
+    if (key === 'instanceId' || key === 'material' || key === 'observedInstanceId'
+      || (reissuesResults && key === 'resultId')) {
       return instance(value);
     }
     if (['cards', 'candidates', 'knownTop', 'knownBottom', 'unordered'].includes(key)

@@ -38,7 +38,7 @@ export interface BookRevision {
   readonly actions: readonly (readonly NodeId[])[];
   readonly landing?: Landing;
   readonly landingFacts?: LandingFacts;
-  readonly stopped?: { baseline?: BaselineReference };
+  readonly stopped?: { baseline?: BaselineReference; parent?: BaselineReference };
   readonly markedCard?: number;
   readonly edit?: ActionEditRecord;
   /** 実行部が読めなくても、共有盤面の未確認条件と各枝の注記を区別できるようにする。 */

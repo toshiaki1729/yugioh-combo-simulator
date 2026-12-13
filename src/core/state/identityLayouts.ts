@@ -1,7 +1,8 @@
 import type { InstanceId, Player } from '../identifiers';
 import type { DeckKnowledge } from '../operations/operations';
 import type { GameState, IdentityLayout } from './gameState';
-import { collectLayouts, projectCandidates, widenCandidates, type LayoutObservation }
+import { collectLayouts, projectCandidates, widenCandidates,
+  type LayoutObservation }
   from './layoutBounds';
 import { getCandidates, pruneCandidates } from './instanceAssignments';
 import { retainDeckEnds } from './retainDeckOrder';
@@ -155,16 +156,18 @@ export function updateLayoutDeck(state: GameState, player: Player, index: number
   if (!state.layouts) return;
   const next = { ...state.layouts };
   for (const view of views) {
-    next[view] = next[view].map(layout => {
-      const order = layout.orders[player];
-      const without = (ids: readonly number[]) => ids.filter(id => id !== index);
-      const updated = enters ? { ...order, unordered: [...order.unordered, index] }
-        : { knownTop: without(order.knownTop), knownBottom: without(order.knownBottom),
-          unordered: without(order.unordered) };
-      return { ...layout, orders: { ...layout.orders, [player]: updated } };
-    });
+    next[view] = next[view].map(update);
   }
   state.layouts = next;
+
+  function update(layout: IdentityLayout) {
+    const order = layout.orders[player];
+    const without = (ids: readonly number[]) => ids.filter(id => id !== index);
+    const updated = enters ? { ...order, unordered: [...order.unordered, index] }
+      : { knownTop: without(order.knownTop), knownBottom: without(order.knownBottom),
+        unordered: without(order.unordered) };
+    return { ...layout, orders: { ...layout.orders, [player]: updated } };
+  }
 }
 
 /** すべての割り当てで一致する上端と下端だけを既知の順序として返す。 */

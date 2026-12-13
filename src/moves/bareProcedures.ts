@@ -41,7 +41,7 @@ function summonOperations(session: RouteSession, answer: Exclude<BareProcedure,
   const destinations = selected.map(material => {
     const source = locateCard(material);
     const destination: Location = method === 'xyz' ? { zone: 'material', host }
-      : getReleasedMaterialDestination(material, session.catalog);
+      : getReleasedMaterialDestination(material, session.catalog, session.state);
     return { card: source, to: destination };
   });
   const cleanup = method === 'xyz' ? [] : releaseAttachedMaterials(attached);
@@ -140,10 +140,4 @@ export function prepareBareProcedure(session: RouteSession, answer: BareProcedur
     }
   }
   return { ok: true, value: buildProcedure(session, answer, card, materials, name) } as const;
-}
-
-/** 選択した個体・素材・枠のまま、定義のない召喚・セットを一操作として確定する。 */
-export function commitBareProcedure(session: RouteSession, answer: BareProcedure) {
-  const step = prepareBareProcedure(session, answer);
-  return step.ok ? commitOpenAction(session, step.value) : step;
 }

@@ -19,7 +19,8 @@ export const deck: DeckVersion = {
 };
 
 const drawEffect = { ...effect, timing: { phases: ['main1'], opportunity: 'open' }, usage: [],
-  evidenceIds: [], conditions: [], clauses: [{ key: 'draw', phase: 'resolution', isMandatory: true,
+  evidenceIds: [], activationContract: { obligation: 'optional', requirement: { kind: 'none' },
+    evidenceIds: ['example'] }, conditions: [], clauses: [{ key: 'draw', phase: 'resolution', isMandatory: true,
     choices: [], evidenceId: 'example', capability: 'supported', action: { kind: 'draw', count: 1 } },
     { key: 'search', phase: 'resolution', isMandatory: false, evidenceId: 'example', capability: 'supported',
       choices: [{ key: 'mode', kind: 'option', optionKeys: ['add', 'other'] }, { key: 'target', kind: 'cards',

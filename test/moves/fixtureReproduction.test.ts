@@ -3,6 +3,7 @@ import { buildMediusBaselineRoute } from '../fixtures/routes/mediusBaseline';
 import { buildZoodiacSuenRoute } from '../fixtures/routes/zoodiacSuen';
 import { getEffect } from '../core/helpers/artmageScene';
 import { graflare } from '../fixtures/routes/artmageScenario';
+import { broadbull, catalog as zoodiacCatalog, effects } from '../fixtures/routes/zoodiacScenario';
 import { reproduceMedius } from './reproduceMedius';
 import { reproduceZoodiac } from './reproduceZoodiac';
 import { forkBranch, projectLanding, readArchive, replayBranch, type RouteArchive } from '../../src/core';
@@ -12,9 +13,13 @@ import { compareRoute } from './routeComparator';
 import evaluatorFour from './evaluatorFourActivations.json';
 
 const intendedChanges: Record<string, string[]> = {
+  'node:send': ['合法', 'binding-complete'],
+  'node:medius': ['合法', 'binding-complete'],
+  'node:beast-search': ['合法', 'binding-complete'],
   'node:grant': ['自動判定未対応', 'binding-unsupported'],
   'node:fusion': ['合法', 'binding-complete'],
   'node:set-spell': ['合法', 'binding-complete'],
+  'node:search': ['合法', 'binding-complete'],
   'node:litera': ['合法', 'binding-complete'],
   'node:fine-melt': ['合法', 'binding-complete'],
   'node:declare-21421': ['合法', 'binding-complete'],
@@ -59,7 +64,9 @@ function checkRoute(fixture: RouteArchive, route: RouteSession, windows: number)
 }
 
 it('reproduces the Zoodiac baseline through move drafts', () => {
-  const fixture = buildZoodiacSuenRoute();
+  const search = zoodiacCatalog.cards.find(card => card.konamiId === broadbull)!.effects
+    .find(effect => effect.effectKey === effects.search.effectKey)!;
+  const fixture = buildZoodiacSuenRoute(search.revision);
   const route = reproduceZoodiac(fixture);
   expect(route.nodes).toHaveLength(19);
   checkRoute(fixture, route, 9);

@@ -49,7 +49,7 @@ export function checkDirectedSelector(state: GameState,
 
 /** エクストラモンスターゾーンへの移動を明示する効果だけを例外として認める。 */
 export function checkExtraPlacement(state: GameState,
-  card: Pick<CardInstance, 'identity'> & LocatedCard, catalog: Catalog,
+  card: Pick<CardInstance, 'identity'> & LocatedCard, catalog: Catalog, _evaluator: string,
   placement?: { effect: EffectReference; clauseKey: string; actor?: Player }, link?: ChainLink,
 ) {
   const invalid = () => failOperation('move-action-invalid', card.instanceId);

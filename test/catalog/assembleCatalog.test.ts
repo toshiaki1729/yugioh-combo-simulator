@@ -49,7 +49,8 @@ it('adds one base per CID with only the available facts', () => {
   expect(catalog.cards).toStrictEqual([
     { ...definition, attributes: { ...definition.attributes, monsterTypes: ['link'],
       race: 'ドラゴン族', attribute: 'dark', linkArrows: ['top'] } },
-    { ...definition, konamiId: 11, name: '速攻魔法', attributes: { kinds: ['spell'] }, isQuickPlaySpell: true },
+    { ...definition, konamiId: 11, name: '速攻魔法', attributes: { kinds: ['spell'] },
+      isQuickPlaySpell: true, isFieldSpell: false },
     { ...definition, konamiId: 12, name: '魔法', attributes: { kinds: ['spell'] } },
     { ...definition, konamiId: 13, attributes: { ...definition.attributes, rank: 4 } },
     { ...definition, konamiId: 14, attributes: { ...definition.attributes, level: 0 } },
@@ -70,6 +71,19 @@ it('carries known Trap subtypes into base and authored definitions and preserves
   const { catalog } = assembleCatalog([10, 11], source, { cards: [authoredTrap, explicit], evidence: [] });
   expect(catalog.cards.map(card => card.isCounterTrap)).toEqual([true, false, true, undefined]);
   expect(catalog.cards[1]).toBe(explicit);
+});
+
+it('round-trips Field Spell classification for base and authored cards', () => {
+  const spell = { ...base, kinds: ['spell'] as const };
+  const authoredSpell = { konamiId: 12, name: spell.name, aliases: [], revision: '1',
+    effects: [], evidenceIds: [], attributes: { kinds: spell.kinds } };
+  const source = createIndex([{ ...spell, property: 'field' }, { ...spell, konamiId: 11 },
+    { ...spell, konamiId: 12, property: 'field' }, { ...spell, konamiId: 13, property: 'normal' }]);
+  const { catalog } = assembleCatalog([10, 11], source, {
+    cards: [authoredSpell, { ...authoredSpell, konamiId: 13 }], evidence: [],
+  });
+  expect(valueOf(decodeCatalog(catalog))).toStrictEqual(catalog);
+  expect(catalog.cards.map(card => card.isFieldSpell)).toEqual([true, false, true, undefined]);
 });
 
 it('distinguishes missing requests from authored cards absent from card data', () => {

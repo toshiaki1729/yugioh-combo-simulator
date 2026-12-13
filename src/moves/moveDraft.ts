@@ -1,28 +1,24 @@
-import { findEffectDefinition, listSelectionCards, matchActivationTiming, type ChainLink,
-  type NodeId } from '../core';
+import { createActivationTimingContext, findEffectDefinition, listSelectionCards,
+  matchActivationTiming, type ChainLink, type NodeId } from '../core';
 import { walkDescribedStart, walkDescribedResolution } from './describedDraft';
 import { closeChain, openLink, passWindow, recordDefinedStep, summarizeDefinedEffect }
   from './recordEffect';
 import { describeRouteDiagnostic, getBoardCardName } from './board';
 import { refuseMove } from './moveMessages';
 import { walkClauses } from './clauseDraft';
-import { activationSourceCandidate, draftProblem, pick, pickOperand, stopDraft }
-  from './draftQuestions';
+import { activationSourceCandidate, createDraftFrame, describeQuestion, draftProblem, pick,
+  pickOperand, stopDraft } from './draftQuestions';
 import type { DraftAnswer, DraftCompletion, DraftFrame, DraftQuestion, DraftRequest, MoveDraft,
-  NameSearch, PendingDraftQuestion, Walk } from './draftTypes';
-import { hasController, listDraftEffects, pinEffect, projectActivationSources,
-  type EffectFrame } from './effectCandidates';
-import { walkProcedure } from './procedureDraft';
+  NameSearch, Walk } from './draftTypes';
+import { hasController, listDraftEffects, pinEffect, type EffectFrame } from './effectCandidates';
+import { needsPaymentCheck, prepareActivation } from './activationWindow';
+import { walkProcedure, walkSpecialProcedure } from './procedureDraft';
 import { startActionRecording, type RouteSession } from './routeSession';
 import { orderWindowTriggers } from './triggerDraft';
-import { groupDeckCandidates } from './groupDeckCandidates';
 import { prepareWindowResponse } from './windowResponse';
-import { walkSpecialProcedure } from './procedureDraft';
 import { guideChoiceDraft } from './choiceDraft';
 
 type Activation = Extract<DraftRequest, { kind: 'activation' }>;
-type Resolution = Extract<DraftRequest, { kind: 'resolution' }>;
-
 type Candidate = ReturnType<typeof listDraftEffects>[number];
 
 function* selectActivation(frame: DraftFrame, request: Activation,
@@ -63,9 +59,13 @@ function* selectActivation(frame: DraftFrame, request: Activation,
       : (yield* pick(frame, 'effect', effects))[0];
   }
   let passId: NodeId | undefined;
+  const timingContext = createActivationTimingContext(frame.state, frame.session.catalog,
+    actor, source);
   if (!frame.isFixedResponse && frame.state.window && !frame.state.chain && !pending
-    && matchActivationTiming({ ...frame.state, window: null }, chosen.definition) === 'verified') {
-    const canRespond = matchActivationTiming(frame.state, chosen.definition) !== 'unavailable';
+    && matchActivationTiming({ ...frame.state, window: null }, chosen.definition,
+      timingContext) === 'verified') {
+    const canRespond = matchActivationTiming(frame.state, chosen.definition,
+      timingContext) !== 'unavailable';
     if (canRespond) passId = recording.nextStep().id;
     else yield* passWindow(frame, recording);
   }
@@ -77,7 +77,7 @@ function* selectActivation(frame: DraftFrame, request: Activation,
   return { link, pending: undefined, step, passId };
 }
 
-function* readResolution(frame: DraftFrame, request: Resolution,
+function* readResolution(frame: DraftFrame, request: Extract<DraftRequest, { kind: 'resolution' }>,
   recording: ReturnType<typeof startActionRecording>) {
   const pending = frame.state.chain?.links.filter(row => row.status !== 'resolved').at(-1);
   if (!pending || (request.linkId && pending.link.id !== request.linkId)) {
@@ -111,9 +111,14 @@ function* walkMove(frame: DraftFrame, request: Exclude<DraftRequest, { kind: 'wi
     || findEffectDefinition(frame.session.catalog, row.effect) === effect) ?? [];
   const effectFrame: EffectFrame = Object.assign(frame, { effect, link, phase, source, actor, step,
     activation, choices: activation.flatMap(row => row.choices), preceding: [] });
-  if (phase === 'activation') projectActivationSources(effectFrame, link);
+  if (phase === 'activation') yield* prepareActivation(effectFrame, link, passId);
   const clauses = yield* walkClauses(effectFrame, pending);
-  const shouldRecord = commit || phase === 'resolution' || !!frame.manual.notes
+  // 対象や支払いで決まる取り決めは、回答がそろったプレビューでも確定と同じ検査を通す。
+  const contract = effect.activationContract;
+  const needsBinding = phase === 'activation' && contract?.obligation === 'optional'
+    && (needsPaymentCheck(contract.requirement)
+      || clauses.some(row => row.choices.some(choice => choice.kind === 'targets')));
+  const shouldRecord = commit || needsBinding || phase === 'resolution' || !!frame.manual.notes
     || !!frame.manual.needsNotes;
   if (shouldRecord || passId) {
     const card = step.state.cards.find(row => row.instanceId === source.instanceId);
@@ -161,7 +166,7 @@ function* reviewMove(frame: DraftFrame, request: DraftRequest, commit: boolean) 
     const result = yield* walkMove(frame, prepared.request, recording, true, prepared.effect);
     return { result, session: recording.finish() };
   }
-  const recording = startActionRecording(frame.session);
+  const recording = startActionRecording(frame.session, true);
   const result = yield* walkMove(frame, request, recording, commit);
   const route = result.kind === 'procedure' ? result.session : recording.finish();
   if (request.kind === 'activation' || request.kind === 'manualActivation') {
@@ -175,11 +180,8 @@ function* reviewMove(frame: DraftFrame, request: DraftRequest, commit: boolean) 
 
 function evaluateDraft(session: RouteSession, draft: MoveDraft, commit: boolean,
   searchCards?: NameSearch) {
-  // 名前から補った定義は、この入力が確定した経路にだけ引き継ぐ。
-  const frame: DraftFrame = { session: { ...session, catalog: { ...session.catalog } },
-    state: session.state,
-    identityPremises: [], operations: [], legend: {},
-    selectedInstances: new Set(), searchCards, manual: {} };
+  const frame = createDraftFrame(session);
+  frame.searchCards = searchCards;
   if ('source' in draft.request && draft.request.source) {
     frame.selectedInstances.add(draft.request.source);
   }
@@ -201,6 +203,12 @@ function evaluateDraft(session: RouteSession, draft: MoveDraft, commit: boolean,
   if (!step.done) {
     if (!('kind' in step.value)) {
       const diagnostic = describeRouteDiagnostic(frame.session, frame.state, step.value);
+      if (draft.request.kind === 'activation' || draft.request.kind === 'windowResponse'
+        || draft.request.kind === 'specialProcedure') {
+        preview.state = session.state;
+        preview.operations = [];
+        delete preview.automaticPlacement;
+      }
       return { kind: 'refusal', diagnostic, draft, preview } as const;
     }
     const question = describeQuestion(frame, step.value);
@@ -217,22 +225,6 @@ function evaluateDraft(session: RouteSession, draft: MoveDraft, commit: boolean,
   }
   return { kind: 'complete', ...step.value, draft, preview,
     ...(optionalQuestion && { optionalQuestion }) } as const;
-}
-
-function describeQuestion(frame: DraftFrame, pending: PendingDraftQuestion): DraftQuestion {
-  const { listCardGroups, continuationFor, ...question } = pending;
-  if (listCardGroups) {
-    const cardGroups = listCardGroups();
-    return { ...question, cardGroups, candidates: cardGroups.flatMap(group => group.candidates) };
-  }
-  const { session, state } = frame;
-  const diagnostic = question.diagnostic && describeRouteDiagnostic(session, state,
-    question.diagnostic);
-  const candidates = question.candidates.map(row => row.diagnostic
-    ? { ...row, diagnostic: describeRouteDiagnostic(session, state, row.diagnostic) } : row);
-  const groupedCandidates = groupDeckCandidates(frame, candidates);
-  return { ...question, ...(diagnostic && { diagnostic, notice: diagnostic.reason }), candidates,
-    ...(groupedCandidates && { groupedCandidates }) };
 }
 
 /** 同じ盤面と回答列から、次の質問・診断・完成したプレビューを再現する。 */

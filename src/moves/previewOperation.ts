@@ -1,5 +1,5 @@
 import { applyOperation, confirmOperationOperands, checkActivationTargets,
-  checkReservedCost, CURRENT_EVALUATOR_VERSION,
+  checkReservedCost, CURRENT_EVALUATOR_VERSION, getOperationAuthority,
   getConfirmedSetViewer, type ClauseOutcome, type EffectClause } from '../core';
 import { stopDraft } from './draftQuestions';
 import type { EffectFrame } from './effectCandidates';
@@ -17,9 +17,9 @@ export function* applyPreviewOperation(frame: EffectFrame,
     frame.actor);
   if (!prepared.ok) return yield* stopDraft({ ...prepared.diagnostic, status: prepared.status });
   const state = { ...prepared.value, players: { ...prepared.value.players } };
-  const action = entry?.capability === 'supported' && entry.action;
+  const action = entry?.capability === 'supported' ? entry.action : undefined;
   const context = { nodeId: frame.step.id, actor: frame.actor, phase: frame.phase,
-    grantsSetTurnActivation: !!action && action.kind === 'move' && action.grantsSetTurnActivation,
+    ...getOperationAuthority(frame.effect, action),
     confirmedViewer: getConfirmedSetViewer(operation, frame.preceding, CURRENT_EVALUATOR_VERSION) };
   const issue = checkReservedCost(state, operation, frame.link)
     ?? applyOperation(state, operation, frame.session.catalog, frame.link, context,

@@ -8,6 +8,7 @@ import {
   branchScreenMessages as branchWords, type BranchStatus,
 } from '../route/branchScreenMessages';
 import { LandingView } from '../route/RouteLanding';
+import { listRevisionRows } from '../route/revisionWorkspace';
 import { ComparisonBlocks } from './ComparisonBlocks';
 import { replayComparisonSessions, type ComparisonSessions } from './comparisonSessions';
 import { listComparisonBlocks } from './comparisonRows';
@@ -16,10 +17,15 @@ import type { BranchComparison } from './comparisonSides';
 import type { BookOutcome } from './goalRows';
 import { goalScreenMessages as goalWords } from './goalScreenMessages';
 
+/** 比べる相手。無誘発ルートか、分岐元の枝。 */
+export type ComparisonTarget = 'baseline' | 'parent';
+
 /** 比較の表示が受け取るもの。names は枝の一覧と同じ表示名。 */
 export interface ComparisonViewProps {
   book: BookWorkspace;
   id: BranchId;
+  /** 省くと無誘発ルートと比べる。 */
+  against?: ComparisonTarget;
   names: ReadonlyMap<BranchId, string>;
   headingRef: RefObject<HTMLHeadingElement>;
   onClose: () => void;
@@ -29,19 +35,53 @@ const statusOf: Record<BookOutcome['status'], BranchStatus> = {
   editing: 'editing', blocked: 'editing', stopped: 'stopped', landed: 'landing',
 };
 
-// 枝の状態・停止・印・無誘発ルートが変わったことなど、比べる前に知っておくこと。
-function ComparisonNotes({ comparison }: { comparison: BranchComparison }) {
-  const { after, before, stop } = comparison;
+interface NotesProps {
+  comparison: BranchComparison;
+  routeBook: RouteBook;
+  sides: { before: string; after: string };
+  against: ComparisonTarget;
+}
+
+// 比べている枝と版（着地点を記録したときに固定した版）。版は「前の版を見る」の一覧と同じ呼び名
+// （「版 1」など）で示す。固定した版が見つからなければ出さない。
+function ComparedRevision({ comparison, sides, routeBook }: Omit<NotesProps, 'against'>
+  & { routeBook: RouteBook }) {
+  const ref = comparison.before?.ref ?? comparison.baseline;
+  if (!ref) return null;
+  const rows = listRevisionRows(routeBook, ref.id);
+  const name = rows.ok ? rows.value.find(row => row.revision === ref.revision)?.name : undefined;
+  return <p className="Comparison-note">{words.comparedRevision(sides.before, name)}</p>;
+}
+
+// 手動処理で記録した手がある側を、違いの有無に関わらず示す。
+function ManualNotes({ comparison, sides }: Omit<NotesProps, 'against' | 'routeBook'>) {
+  const count = (side: 'before' | 'after') =>
+    comparison[side]?.landing?.manualNodeIds.length ?? 0;
+  return (['before', 'after'] as const).filter(side => count(side) > 0).map(side => (
+    <p className="Comparison-note" key={side}>{words.manualSide(sides[side], count(side))}</p>
+  ));
+}
+
+// 枝の状態・停止・印・比べる枝が変わったことなど、比べる前に知っておくこと。
+function ComparisonNotes({ comparison, sides, against, routeBook }: NotesProps) {
+  const { after, stop } = comparison;
+  const missing = comparison.missingLanding?.reason ?? words.noBaseline;
   return (
     <>
+      <ComparedRevision comparison={comparison} sides={sides} routeBook={routeBook} />
       {stop && <p className="GoalNotes-stopLabel">{stop.label}</p>}
       {stop && stop.reason && (
         <p className="GoalNotes-text">{goalWords.stopReasonText(stop.reason)}</p>
       )}
       {after.status === 'blocked' && <p className="Comparison-note">{words.blocked}</p>}
       {after.reply?.marked && <p className="GoalNotes-marked">{goalWords.marked}</p>}
-      {comparison.baselineChanged && <p className="Comparison-note">{words.baselineChanged}</p>}
-      {!before?.landing && <p className="Comparison-note">{words.noBaseline}</p>}
+      {comparison.baselineChanged && (
+        <p className="Comparison-note">
+          {against === 'parent' ? words.parentChanged : words.baselineChanged}
+        </p>
+      )}
+      {!comparison.before?.landing && <p className="Comparison-note">{missing}</p>}
+      <ManualNotes comparison={comparison} sides={sides} />
     </>
   );
 }
@@ -92,27 +132,40 @@ function PreviousLanding({ comparison, session, routeBook }: { comparison: Branc
   );
 }
 
-/** 枝の着地点を、着地したときに固定した無誘発ルートの着地点と、見出しの順に比べる。 */
-export function ComparisonView({ book, id, names, headingRef, onClose }: ComparisonViewProps) {
+// 比べる相手の枝。分岐元と比べるときは、今の版の分岐元。
+function readSourceId(routeBook: RouteBook, id: BranchId, against: ComparisonTarget) {
+  const head = routeBook.revisions[branchKey({ id, revision: routeBook.heads[id] })];
+  return against === 'parent' && head?.parent ? head.parent.id : BASELINE_BRANCH_ID;
+}
+
+/**
+ * 枝の着地点を、着地したときに固定した無誘発ルートか分岐元の枝の着地点と、見出しの順に比べる。
+ */
+export function ComparisonView({ book, id, against = 'baseline', names, headingRef, onClose }:
+  ComparisonViewProps) {
   const routeBook = book.editor.book;
-  const result = useMemo(() => compareBookBranch(routeBook, id), [routeBook, id]);
+  const result = useMemo(() => compareBookBranch(routeBook, id, against),
+    [routeBook, id, against]);
   // 各側の版を再生するのは、比較を開いたときと正本が変わったときだけにする。
   const { editor, sources } = book;
   const sessions = useMemo(() => (result.ok
     ? replayComparisonSessions({ editor, sources }, result.value) : undefined),
   [result, editor, sources]);
   const name = names.get(id) ?? '';
-  const sides = { before: names.get(BASELINE_BRANCH_ID) ?? '', after: name };
+  const sourceId = readSourceId(routeBook, id, against);
+  const sides = { before: names.get(sourceId) ?? '', after: name };
   const hasGoals = readGoalRevision(routeBook.goals) !== undefined;
   return (
     <div className="Comparison">
       <h4 className="RouteSection-subheading" ref={headingRef} tabIndex={-1}>
-        {words.comparisonHeading(name)}
+        {sourceId === BASELINE_BRANCH_ID ? words.comparisonHeading(name)
+          : words.parentComparisonHeading(name, sides.before)}
       </h4>
       {!result.ok ? <p className="MoveForm-problem">{result.diagnostic.reason}</p>
         : sessions && (
           <>
-            <ComparisonNotes comparison={result.value} />
+            <ComparisonNotes comparison={result.value} sides={sides} against={against}
+              routeBook={routeBook} />
             <ComparisonBlocks names={sides}
               blocks={listComparisonBlocks(result.value, sessions, hasGoals)} />
             <ReplyList comparison={result.value} names={names} />

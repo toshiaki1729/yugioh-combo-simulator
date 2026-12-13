@@ -2,7 +2,7 @@ import { matchesRecord, type ActiveRestriction, type InstanceId, type Landing }
   from '../../core';
 import { getBoardCardName, labelLandingUsage, type RouteSession } from '../../moves';
 import { nameRouteCard } from './cardNames';
-import { routeScreenMessages as messages } from './routeScreenMessages';
+import { routeScreenMessages as messages, type RestrictedAction } from './routeScreenMessages';
 
 type Usage = Landing['usages'][number];
 
@@ -39,10 +39,17 @@ export function describeUsage(session: RouteSession, usage: Usage) {
   return messages.usage(label, usage.consumed);
 }
 
-/** 制約を、発生元のカードと、制限する操作の種類で示す。 */
+function readRestrictedAction({ definition }: ActiveRestriction): RestrictedAction {
+  if (definition.action === 'activate' && definition.appliesTo === 'target') return 'target';
+  if (definition.action === 'move' && definition.to === 'hand') return 'addToHand';
+  return definition.action;
+}
+
+/** 制約を、発生元のカード、制限する操作の種類、制限を受ける側で示す。 */
 export function describeRestriction(session: RouteSession, restriction: ActiveRestriction) {
   const name = nameInstance(session, restriction.source.instanceId) ?? '';
-  return messages.restriction(messages.effectOf(name, undefined), restriction.definition.action);
+  return messages.restriction(messages.effectOf(name, undefined),
+    readRestrictedAction(restriction), restriction.player);
 }
 
 /** 着地点で確かめきれなかった事項と、記録を止めた理由。 */

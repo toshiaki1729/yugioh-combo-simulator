@@ -1,8 +1,10 @@
 import { expect, it } from 'vitest';
 import { createCardDb } from '../../src/carddb';
+import { queryResponseEligibility } from '../../src/core';
+import { loadAuthoredCatalog } from '../../src/catalog/loadAuthoredCatalog';
 import { assembleCatalog } from '../../src/catalog/assembleCatalog';
 import { answerMoveDraft, backMoveDraft, cancelMoveDraft, commitBookDraft, getBookBranchName,
-  getBookRevision, listBookResponsePoints, openBookBranch, readMoveDraft, renameBookBranch,
+  getBookRevision, listBookResponsePoints, listWarnedResponsePoints, openBookBranch, readMoveDraft, renameBookBranch,
   startWindowForkDraft, type BookEditor, type DraftAnswer } from '../../src/moves';
 import { valueOf } from '../core/helpers/branchRoute';
 import { buildZoodiacSuenRoute } from '../fixtures/routes/zoodiacSuen';
@@ -54,6 +56,30 @@ it('lists the eight Zoodiac response points and refuses the pending summon trigg
   expect(startWindowForkDraft(editor, { ...points[0], nodeId: 'node:normal-rat', windowId: 'window:normal-rat' }, []))
     .toMatchObject({ ok: false, diagnostic: { code: 'trigger-order-invalid' } });
   expect(startWindowForkDraft(editor, { ...points[0], branch: { ...editor.ref, revision: 'old' } }, []).ok).toBe(false);
+});
+
+it('commits the defined conditional response the query can prove from the responded link source', () => {
+  const conditional = { ...reply, timing: { phases: ['main1'], opportunity: 'open',
+    conditional: { opportunity: 'linkResponse', condition: { kind: 'present', minimum: 1,
+      selector: { side: 'other', zones: ['monster'], relation: 'triggerSource' } } } } } as const;
+  const definitions = { ...deckCatalog, cards: deckCatalog.cards.map(card => ({
+    ...card, effects: card.effects.map(effect => effect === reply ? conditional : effect),
+  })) };
+  const editor = openFixtureBook(fixture, definitions, lookup);
+  const point = valueOf(listBookResponsePoints(editor)).find(row => row.nodeId === 'node:send')!;
+  const fork = valueOf(startWindowForkDraft(editor, point, []));
+  const { state } = fork.editor.session;
+  expect(queryResponseEligibility(state, state.window!, conditional, definitions,
+    { player: 'opponent' })).toMatchObject({ kind: 'can' });
+  const named = answerMoveDraft(fork.draft, { kind: 'name', konamiId: rat });
+  const candidate = question(fork.editor, named).candidates.find(row =>
+    row.effect?.effectKey === conditional.effectKey);
+  expect(candidate).toBeDefined();
+  const committed = commitBookDraft(fork.editor, answerMoveDraft(named, select(candidate!.id)));
+  expect(committed).toMatchObject({ kind: 'complete' });
+  if (committed.kind !== 'complete') throw Error('Expected the defined response');
+  expect(committed.editor.session.state.chain?.links.at(-1)?.link.effect.effectKey)
+    .toBe(conditional.effectKey);
 });
 
 it('orders warned, defined and searched cards, and discards the tentative instance on back or cancel', () => {
@@ -130,7 +156,9 @@ it.each([[99001, 'first-response'], [99002, 'renamed-response']] as const)(
     const cost = clause('cost-' + effectKey, { kind: 'move', selector: {
       zones: ['hand'], side: 'actor', relation: 'effectSource' }, reason: 'discard', cause: 'cost', to: 'graveyard' },
       { evidenceId: catalog.evidence[0].id });
-    const response = definition([cost], { konamiId, effectKey, timing: { phases: ['main1'], opportunity: ['open', 'response'] } });
+    const response = definition([cost], { konamiId, effectKey, timing: { phases: ['main1'], opportunity: ['open', 'response'] },
+      activationContract: { obligation: 'optional', requirement: { kind: 'none' },
+        evidenceIds: [catalog.evidence[0].id] } });
     const card = { ...catalog.cards.find(c => c.konamiId === ash)!, konamiId, name: 'テスト用の誘発',
       effects: [response, definition([], { konamiId, effectKey: 'open-only' })] };
     const baseline = openFixtureBook(fixture, { ...catalog, cards: [...catalog.cards, card] });
@@ -163,12 +191,12 @@ it('refuses an invalid Impermanence target without publishing the staged branch'
   expect(JSON.stringify(editor.book)).toBe(snapshot);
 });
 
-it('records the searched Veiler by manual processing outside both decks at a fixed non-link window', () => {
-  const baseline = start();
-  const cardInBook = baseline.session.state.cards.some(card => card.identity.kind === 'known' && card.identity.konamiId === veiler);
+function checkManualResponse(baseline: BookEditor, konamiId: number, displayName: string,
+  baseDefinition: typeof getBaseDefinition) {
+  const cardInBook = baseline.session.state.cards.some(card => card.identity.kind === 'known' && card.identity.konamiId === konamiId);
   expect(cardInBook).toBe(false);
-  expect(baseline.session.catalog.cards.some(card => card.konamiId === veiler)).toBe(false);
-  const child = activateResponse(baseline, 'node:wildbow', veiler, q => {
+  expect(baseline.session.catalog.cards.some(card => card.konamiId === konamiId)).toBe(false);
+  const child = activateResponse(baseline, 'node:wildbow', konamiId, q => {
     switch (q.kind) {
       case 'effect': return select('manual');
       case 'manualClause': return select(q.candidates.some(c => c.id === 'remove') ? 'finish' : 'move');
@@ -178,16 +206,36 @@ it('records the searched Veiler by manual processing outside both decks at a fix
       case 'destination': return select('graveyard');
       case 'manualNotes': return notes;
     }
-  }, undefined, getBaseDefinition);
+  }, undefined, baseDefinition);
   const activated = child.session.nodes.at(-1)!;
   expect(activated.historical.judgment.status).toBe('自動判定未対応');
   expect(activated.historical.labels).toContain('手動処理');
   expect(activated.executable).toMatchObject({ actor: 'opponent', lifecycle: { kind: 'activate',
-    link: { effect: { kind: 'playerDescribed', konamiId: veiler } } } });
+    link: { effect: { kind: 'playerDescribed', konamiId } } } });
   const landed = checkLanding(playBook(child, resolution));
   expect(landed.session.nodes.at(-1)!.historical.labels).toContain('手動処理を含む');
   expect(landed.session.nodes.at(-1)!.historical.landing!.cards).toContainEqual(expect.objectContaining(
-    { owner: 'opponent', location: { zone: 'graveyard', player: 'opponent' }, displayName: 'エフェクト・ヴェーラー' }));
+    { owner: 'opponent', location: { zone: 'graveyard', player: 'opponent' }, displayName }));
+}
+
+it('records the searched Veiler by manual processing outside both decks at a fixed non-link window', () => {
+  checkManualResponse(start(), veiler, 'エフェクト・ヴェーラー', getBaseDefinition);
+});
+
+it('T132 keeps the live Part A manual branch available with Maxx C after defining Veiler', () => {
+  const authored = valueOf(loadAuthoredCatalog());
+  const konamiId = 9455;
+  const name = '増殖するＧ';
+  const database = createCardDb({ version: 1, generatedAt: 'test', cards: [
+    { konamiId, kinds: ['monster'], name, monsterTypes: ['effect'] },
+  ] });
+  const baseline = openFixtureBook(fixture, authored, database.getCard);
+  const points = valueOf(listWarnedResponsePoints(baseline.book, baseline.ref, [veiler, konamiId],
+    authored, database.getCard));
+  const point = points.find(row => row.nodeId === 'node:wildbow')!;
+  expect(point.cards).toMatchObject([{ konamiId: veiler, kind: 'can' }, { konamiId, kind: 'manual-only' }]);
+  checkManualResponse(baseline, konamiId, name, id =>
+    assembleCatalog([id], database, { cards: [], evidence: [] }).catalog.cards[0]);
 });
 
 it('rejects comparing a response that pays its cost with the wrong introduced instance', () => {

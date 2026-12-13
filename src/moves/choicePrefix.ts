@@ -11,19 +11,20 @@ import { applyPreviewOperation } from './previewOperation';
 export function* prepareClauseWalk(frame: EffectFrame, pending?: ChainState['links'][number]) {
   const entries = frame.effect.clauses.filter(entry => entry.phase === frame.phase);
   const applied = new Set(pending?.appliedActivationClauses);
-  const previous = new Map<string, ClauseOutcome>();
+  const removals = new Map<string, NonNullable<ReturnType<typeof getDeckRemoval>>>();
   const dependencies = new Map<string, ClauseOutcome['operations']>();
   const outcomes: ClauseOutcome[] = [];
   function remember(outcome: ClauseOutcome) {
     const key = outcome.clauseKey;
-    previous.set(key, outcome);
+    const removal = getDeckRemoval(outcome);
+    if (removal) removals.set(key, removal);
     if (outcome.status !== 'applied') return;
     applied.add(key);
     dependencies.set(key, [...frame.preceding, ...outcome.operations]);
   }
   const fork = frame.choiceFork;
   const earlierChoices: RecordedChoice[] = [];
-  const context = { entries, outcomes, applied, previous, dependencies, remember, earlierChoices };
+  const context = { entries, outcomes, applied, removals, dependencies, remember, earlierChoices };
   if (!fork) return context;
   const node = fork.record.executable;
   const forkIndex = node.clauses.findIndex(row => row.clauseKey === fork.clause.clauseKey
@@ -57,18 +58,18 @@ export function* prepareClauseWalk(frame: EffectFrame, pending?: ChainState['lin
       yield* applyPreviewOperation(frame, op, entry);
     }
   }
+  const catalog = frame.session.catalog;
   for (const premise of shared) {
     if (premise.kind !== 'assumeDeckIdentity' || premise.selection?.choiceKey !== undefined
       || locateDeckIdentitySelection(node, premise)?.offset !== undefined
       || frame.identityPremises.includes(premise)) continue;
-    const state = assumeDeckIdentity(frame.state, premise, frame.session.catalog);
+    const state = assumeDeckIdentity(frame.state, premise, catalog, node.versions.evaluator);
     if (!state) return yield* stopDraft(draftProblem(frame, 'draft-answer-invalid'));
     rememberPremise(premise);
     frame.state = state;
   }
   const position = entries.findIndex(entry => entry.key === fork.clause.clauseKey
     && entry.choices.some(row => row.key === fork.choice.choiceKey));
-  const catalog = frame.session.catalog;
   if (position < 0 || (fork.clause.effect
     && findEffectDefinition(catalog, fork.clause.effect) !== frame.effect)) return context;
   const prefix = node.clauses.slice(0, forkIndex);

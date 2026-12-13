@@ -9,8 +9,10 @@ import type { GameState } from '../state/gameState';
 import type { ChainLink } from './chain';
 import { evaluateConditions } from './evaluateConditions';
 import { CURRENT_EVALUATOR_VERSION, type ExecutableNode } from './history';
-import { activationConditionMessages } from './historyMessages';
+import { activationConditionMessages, historyCardMessages } from './historyMessages';
 import { getActivationSource } from './responseBinding';
+import { sharesSlot, isField } from '../state/locations';
+import { isEvaluatorAtLeast } from './history';
 
 const activationConditionsVersion = 5;
 
@@ -42,11 +44,21 @@ type ActivationConditionResult =
 export function checkActivationConditions(state: GameState, catalog: Catalog,
   effect: EffectDefinition, actor: Player, source: LocatedCard,
   triggerSource: LocatedCard | null | undefined,
-  options: { evaluator?: string; declaredName?: number; getName?: CardNameResolver } = {},
+  options: { evaluator?: string; declaredName?: number; getName?: CardNameResolver;
+    recordedSourceFlips?: ReadonlySet<string> } = {},
 ): ActivationConditionResult {
+  if (effect.domain === 'pendulum' && !isCardActivation(effect)
+    && (source.location.zone !== 'spellTrap' || source.location.position !== 'pendulum')) {
+    const code = 'pendulum-zone-required';
+    const finding = { code, detail: source.instanceId, path: ['lifecycle', 'link', 'source'],
+      reason: historyCardMessages[code]('このカード') };
+    return { kind: 'disproved', status: '条件を満たさない',
+      finding: nameDiagnosticCard(finding, state, catalog, options.getName) };
+  }
   const result = evaluateConditions(state, catalog, effect, actor, source,
     options.evaluator ?? CURRENT_EVALUATOR_VERSION,
-    { triggerSource, declaredName: options.declaredName });
+    { triggerSource, declaredName: options.declaredName,
+      recordedSourceFlips: options.recordedSourceFlips });
   if (result.kind === 'satisfied') return result;
   const path = ['lifecycle', 'link', 'effect', 'conditions'];
   if (result.kind === 'disproved') {
@@ -61,8 +73,12 @@ export function checkActivationConditions(state: GameState, catalog: Catalog,
       reason, path: at } };
   }
   if (result.cause === 'unsupported') {
+    const name = getKnownCardName(catalog, effect.konamiId, String(effect.konamiId))!;
+    const reason = result.sourceText
+      ? activationConditionMessages.unreadSource(name, result.sourceText)
+      : activationConditionMessages.unsupported();
     return { kind: 'undecidable', status: '自動判定未対応', finding: {
-      code: 'activation-not-evaluated', reason: activationConditionMessages.unsupported(), path } };
+      code: 'activation-not-evaluated', reason, path } };
   }
   const finding = result.cause === 'hidden' ? { code: 'activation-zone-unknown',
     detail: result.zone, reason: activationConditionMessages.hidden(result.zone), path }
@@ -81,17 +97,26 @@ export function judgeActivationConditions(state: GameState, catalog: Catalog, no
     || !(Number(node.versions.evaluator) >= activationConditionsVersion)) return;
   const { actor, source } = node.lifecycle.link;
   const names = new Set<number>();
+  const field = isField(source.location) && source.location;
+  const recordedSourceFlips = field && field.face === 'down'
+    && isEvaluatorAtLeast(node.versions.evaluator, '7') ? new Set<string>() : undefined;
   for (const clause of node.clauses) {
     if (clause.phase !== 'activation' || clause.status === 'skipped'
       || (clause.effect && findEffectDefinition(catalog, clause.effect) !== effect)) continue;
     for (const entry of [...clause.choices, ...clause.operations]) {
       if (entry.kind === 'declareName') names.add(entry.konamiId);
     }
+    if (field && recordedSourceFlips && clause.status === 'applied'
+      && clause.operations.some(op => op.kind === 'move' && op.reason === 'place'
+        && op.cause === 'cost' && op.card.instanceId === source.instanceId
+        && isField(op.to) && op.to.face === 'up' && sharesSlot(field, op.to))) {
+      recordedSourceFlips.add(clause.clauseKey);
+    }
   }
   const declaredName = names.size === 1 ? [...names][0] : undefined;
   const result = checkActivationConditions(state, catalog, effect, actor, source,
     getActivationSource(state, respondedLink) ?? null,
-    { declaredName, getName, evaluator: node.versions.evaluator });
+    { declaredName, getName, evaluator: node.versions.evaluator, recordedSourceFlips });
   if (result.kind === 'satisfied') return result;
   const finding = { ...result.finding, nodeId: node.id };
   if (result.kind === 'disproved') return { kind: result.kind,

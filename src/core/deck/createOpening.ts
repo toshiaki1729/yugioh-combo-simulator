@@ -139,6 +139,7 @@ export function createOpening(deck: DeckVersion, request: OpeningRequest): Openi
   if (!drawn.ok) return drawn;
   return { ok: true, value: {
     id: request.id, deck: { deckId: deck.deckId, revision: deck.revision },
+    ...((deck.context.copyLimits || deck.context.ruleNameGroups) && { rulesContext: deck.context }),
     registeredDeck: snapshotRegistration(deck), method: request.method, hand: drawn.value.hand,
     remaining: { main: drawn.value.main, extra: [...instances.extra], side: [...instances.side] },
   } };

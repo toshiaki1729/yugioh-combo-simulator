@@ -1,0 +1,1497 @@
+[
+  {
+    "konamiId": 21419,
+    "name": "無垢なる者 メディウス",
+    "record": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21419",
+    "supplement": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21419&request_locale=ja",
+    "qaCount": 3,
+    "facts": {
+      "kind": "monster",
+      "monsterTypes": [
+        "effect"
+      ],
+      "race": "天使族",
+      "attribute": "dark",
+      "level": 4,
+      "atk": 1800,
+      "def": 1800
+    },
+    "passages": [
+      {
+        "label": "本文・回数",
+        "excerpt": "このカード名の①②の効果はそれぞれ１ターンに１度しか使用できない。",
+        "rows": [
+          "C86.21419.on-summon.r3",
+          "C86.21419.return-and-revive.r1"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T102",
+            "T103",
+            "T107",
+            "T91"
+          ]
+        }
+      },
+      {
+        "label": "①",
+        "excerpt": "①：このカードが召喚・特殊召喚した場合に発動できる。デッキから「獄神」モンス…",
+        "rows": [
+          "C86.21419.on-summon.r3"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T102",
+            "T91"
+          ]
+        }
+      },
+      {
+        "label": "②",
+        "excerpt": "②：このカードが墓地に存在する場合に発動できる。自分の手札・フィールド（表側…",
+        "rows": [
+          "C86.21419.return-and-revive.r1"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T103",
+            "T107",
+            "T91"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "konamiId": 21423,
+    "name": "アルトメギアの獄神獣",
+    "record": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21423",
+    "supplement": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21423&request_locale=ja",
+    "qaCount": 0,
+    "facts": {
+      "kind": "monster",
+      "monsterTypes": [
+        "effect"
+      ],
+      "race": "幻想魔族",
+      "attribute": "earth",
+      "level": 1,
+      "atk": 300,
+      "def": 200
+    },
+    "passages": [
+      {
+        "label": "本文・回数",
+        "excerpt": "このカード名の②③の効果はそれぞれ１ターンに１度しか使用できない。",
+        "rows": [
+          "C86.21423.fusion-summon.r2",
+          "C86.21423.search-spell-trap.r2"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T101",
+            "T102",
+            "T103",
+            "T107",
+            "T91"
+          ]
+        }
+      },
+      {
+        "label": "①",
+        "excerpt": "①：自分は融合モンスターしかＥＸデッキから特殊召喚できない。",
+        "rows": [
+          "C86.21423.fusion-only-from-extra.r2"
+        ],
+        "disposition": {
+          "kind": "covered",
+          "clauses": [
+            "C86.21423.fusion-only-from-extra.r2.clause:limit-extra-summons",
+            "C86.21423.fusion-only-from-extra.r2.clause:limit-extra-on-procedure"
+          ]
+        }
+      },
+      {
+        "label": "②",
+        "excerpt": "②：自分・相手のメインフェイズに発動できる。フィールドのこのカードを含む自分…",
+        "rows": [
+          "C86.21423.fusion-summon.r2"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T101",
+            "T103",
+            "T91"
+          ]
+        }
+      },
+      {
+        "label": "③",
+        "excerpt": "③：このカードが手札・フィールドから墓地へ送られた場合に発動できる。同名カー…",
+        "rows": [
+          "C86.21423.search-spell-trap.r2"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T102",
+            "T107",
+            "T91"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "konamiId": 21443,
+    "name": "神芸獄徒 ディアクトロス",
+    "record": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21443",
+    "supplement": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21443&request_locale=ja",
+    "qaCount": 0,
+    "facts": {
+      "kind": "monster",
+      "monsterTypes": [
+        "fusion",
+        "effect"
+      ],
+      "race": "天使族",
+      "attribute": "light",
+      "level": 8,
+      "atk": 2800,
+      "def": 2500
+    },
+    "passages": [
+      {
+        "label": "融合素材",
+        "excerpt": "「無垢なる者 メディウス」＋「アルトメギア」モンスター",
+        "rows": [
+          "C86.21443.fusion-materials.r1"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T101"
+          ]
+        }
+      },
+      {
+        "label": "本文・回数",
+        "excerpt": "このカード名の①②③の効果はそれぞれ１ターンに１度しか使用できない。",
+        "rows": [
+          "C86.21443.change-position.r1",
+          "C86.21443.negate-and-destroy.r1",
+          "C86.21443.recruit-medius.r2"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T102",
+            "T107",
+            "T91"
+          ]
+        }
+      },
+      {
+        "label": "①",
+        "excerpt": "①：フィールドのモンスター１体を対象として発動できる。そのモンスターの表示形…",
+        "rows": [
+          "C86.21443.change-position.r1"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T107",
+            "T91"
+          ]
+        }
+      },
+      {
+        "label": "②",
+        "excerpt": "②：自分フィールドのモンスターの種族が３種類以上で、相手が魔法・罠・モンスタ…",
+        "rows": [
+          "C86.21443.negate-and-destroy.r1"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T102",
+            "T107",
+            "T91"
+          ]
+        }
+      },
+      {
+        "label": "③",
+        "excerpt": "③：融合召喚したこのカードが破壊された場合に発動できる。自分の手札・デッキ・…",
+        "rows": [
+          "C86.21443.recruit-medius.r2"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T102",
+            "T91"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "konamiId": 21465,
+    "name": "神芸学都アルトメギア",
+    "record": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21465",
+    "supplement": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21465&request_locale=ja",
+    "qaCount": 1,
+    "facts": {
+      "kind": "spell",
+      "monsterTypes": [],
+      "property": "field"
+    },
+    "passages": [
+      {
+        "label": "①",
+        "excerpt": "①：自分は通常召喚に加えて１度だけ、自分メインフェイズに「無垢なる者　メディ…",
+        "rows": [
+          "C86.21465.additional-normal-summon.r2",
+          "C87.21465.AdditionalOrder",
+          "C87.21465.SharedAdditional"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T103"
+          ]
+        }
+      },
+      {
+        "label": "②",
+        "excerpt": "②：手札から魔法・罠カード１枚を捨て、同名モンスターが自分フィールドに存在し…",
+        "rows": [
+          "C86.21465.declare-and-search.r3"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T103",
+            "T91"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "konamiId": 21469,
+    "name": "アルトメギア・バーニッシュ－改変－",
+    "record": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21469",
+    "supplement": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21469&request_locale=ja",
+    "qaCount": 2,
+    "facts": {
+      "kind": "spell",
+      "monsterTypes": [],
+      "property": "normal"
+    },
+    "passages": [
+      {
+        "label": "本文・回数",
+        "excerpt": "このカード名の①②の効果はそれぞれ１ターンに１度しか使用できない。",
+        "rows": [
+          "C86.21469.place-or-search.r3",
+          "C86.21469.stop-attack.r1"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T107",
+            "T91"
+          ]
+        }
+      },
+      {
+        "label": "①",
+        "excerpt": "①：自分のデッキ・墓地から「神芸学都アルトメギア」１枚を自分のフィールドゾー…",
+        "rows": [
+          "C86.21469.place-or-search.r3"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T107",
+            "T91"
+          ]
+        }
+      },
+      {
+        "label": "②",
+        "excerpt": "②：自分の「アルトメギア」モンスターが攻撃対象に選択された時、墓地のこのカー…",
+        "rows": [
+          "C86.21469.stop-attack.r1"
+        ],
+        "disposition": {
+          "kind": "unreachable",
+          "tests": [
+            {
+              "file": "test/rulesLedger/authoredActivationPaths.test.ts",
+              "title": "[C86.21469.stop-attack.r1] [C86.21469.stop-attack.r1.condition:1] [C86.21469.stop-attack.r1.clause:banish] [C86.21469.stop-attack.r1.clause:summon] refuses the graveyard attack response in Main Phase 1 before banishing Varnish"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "konamiId": 21421,
+    "name": "神芸学徒 グラフレア",
+    "record": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21421",
+    "supplement": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21421&request_locale=ja",
+    "qaCount": 0,
+    "facts": {
+      "kind": "monster",
+      "monsterTypes": [
+        "effect"
+      ],
+      "race": "ドラゴン族",
+      "attribute": "light",
+      "level": 5,
+      "atk": 2100,
+      "def": 1500
+    },
+    "passages": [
+      {
+        "label": "本文・回数",
+        "excerpt": "このカード名の①③の効果はそれぞれ１ターンに１度しか使用できない。",
+        "rows": [
+          "C86.21421.summon-and-set.r4",
+          "C86.21421.destroy-spell-trap.r1"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T107",
+            "T91"
+          ]
+        }
+      },
+      {
+        "label": "①",
+        "excerpt": "①：自分フィールドに「アルトメギア」カードが存在する場合に発動できる。このカ…",
+        "rows": [
+          "C86.21421.summon-and-set.r4"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T107",
+            "T91"
+          ]
+        }
+      },
+      {
+        "label": "②",
+        "excerpt": "②：このカードは１ターンに１度だけ戦闘では破壊されない。",
+        "rows": [
+          "C86.21421.battle-protection.r2"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T107"
+          ]
+        }
+      },
+      {
+        "label": "③",
+        "excerpt": "③：相手フィールドの魔法・罠カード１枚を対象として発動できる（自分フィールド…",
+        "rows": [
+          "C86.21421.destroy-spell-trap.r1"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T107",
+            "T91"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "konamiId": 21422,
+    "name": "神芸学徒 リテラ",
+    "record": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21422",
+    "supplement": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21422&request_locale=ja",
+    "qaCount": 0,
+    "facts": {
+      "kind": "monster",
+      "monsterTypes": [
+        "effect"
+      ],
+      "race": "魔法使い族",
+      "attribute": "light",
+      "level": 3,
+      "atk": 400,
+      "def": 1800
+    },
+    "passages": [
+      {
+        "label": "本文・回数",
+        "excerpt": "このカード名の①③の効果はそれぞれ１ターンに１度しか使用できない。",
+        "rows": [
+          "C86.21422.summon-and-recover.r1",
+          "C86.21422.summon-and-return.r1"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T107",
+            "T91"
+          ]
+        }
+      },
+      {
+        "label": "①",
+        "excerpt": "①：自分フィールドに「アルトメギア」カードが存在する場合に発動できる。このカ…",
+        "rows": [
+          "C86.21422.summon-and-recover.r1"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T91"
+          ]
+        }
+      },
+      {
+        "label": "②",
+        "excerpt": "②：このカードの戦闘で発生する自分への戦闘ダメージは０になる。",
+        "rows": [
+          "C86.21422.prevent-battle-damage.r2"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T107"
+          ]
+        }
+      },
+      {
+        "label": "③",
+        "excerpt": "③：相手メインフェイズに発動できる。自分の手札・墓地から「神芸学徒 リテラ」…",
+        "rows": [
+          "C86.21422.summon-and-return.r1"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T107",
+            "T91"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "konamiId": 21420,
+    "name": "神芸学徒 ファインメルト",
+    "record": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21420",
+    "supplement": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21420&request_locale=ja",
+    "qaCount": 2,
+    "facts": {
+      "kind": "monster",
+      "monsterTypes": [
+        "effect"
+      ],
+      "race": "戦士族",
+      "attribute": "light",
+      "level": 7,
+      "atk": 2400,
+      "def": 1500
+    },
+    "passages": [
+      {
+        "label": "本文・回数",
+        "excerpt": "このカード名の①③の効果はそれぞれ１ターンに１度しか使用できない。",
+        "rows": [
+          "C86.21420.summon-and-draw.r1",
+          "C86.21420.weaken-monsters.r1"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T107",
+            "T91"
+          ]
+        }
+      },
+      {
+        "label": "①",
+        "excerpt": "①：自分フィールドに「アルトメギア」カードが存在する場合に発動できる。このカ…",
+        "rows": [
+          "C86.21420.summon-and-draw.r1"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T91"
+          ]
+        }
+      },
+      {
+        "label": "②",
+        "excerpt": "②：自分フィールドのレベル６以下の「アルトメギア」モンスターを相手は効果の対…",
+        "rows": [
+          "C86.21420.target-protection.r2"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T103"
+          ]
+        }
+      },
+      {
+        "label": "③",
+        "excerpt": "③：自分・相手のメインフェイズに、自分フィールドのモンスターの種族が３種類以…",
+        "rows": [
+          "C86.21420.weaken-monsters.r1"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T107",
+            "T91"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "konamiId": 21486,
+    "name": "アルトメギア・メセナ－覚醒－",
+    "record": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21486",
+    "supplement": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21486&request_locale=ja",
+    "qaCount": 0,
+    "facts": {
+      "kind": "trap",
+      "monsterTypes": [],
+      "property": "normal"
+    },
+    "passages": [
+      {
+        "label": "本文・回数",
+        "excerpt": "このカード名の①②の効果は１ターンに１度、いずれか１つしか使用できない。",
+        "rows": [
+          "C86.21486.recruit-and-protect.r2",
+          "C86.21486.return-and-destroy.r1"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T103",
+            "T107",
+            "T91"
+          ]
+        }
+      },
+      {
+        "label": "①",
+        "excerpt": "①：デッキから「アルトメギア」モンスターか「無垢なる者 メディウス」１体を特…",
+        "rows": [
+          "C86.21486.recruit-and-protect.r2"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T103",
+            "T107",
+            "T91"
+          ]
+        }
+      },
+      {
+        "label": "②",
+        "excerpt": "②：墓地のこのカードを除外し、自分フィールドの「アルトメギア」モンスター１体…",
+        "rows": [
+          "C86.21486.return-and-destroy.r1"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T107",
+            "T91"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "konamiId": 22520,
+    "name": "獄神影獣－ネルヴェド",
+    "record": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22520",
+    "supplement": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22520&request_locale=ja",
+    "qaCount": 4,
+    "facts": {
+      "kind": "monster",
+      "monsterTypes": [
+        "pendulum",
+        "effect"
+      ],
+      "race": "幻想魔族",
+      "attribute": "dark",
+      "level": 10,
+      "scale": 1,
+      "atk": 300,
+      "def": 200
+    },
+    "passages": [
+      {
+        "label": "名称",
+        "excerpt": "このカード名はルール上「アルトメギア」カードとしても扱う。",
+        "rows": [
+          "C87.22520.RuleArchetype",
+          "C87.22520.RenamedArchetype"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T103"
+          ]
+        }
+      },
+      {
+        "label": "本文・回数",
+        "excerpt": "このカード名の①②のモンスター効果はそれぞれ１ターンに１度しか使用できない。",
+        "rows": [
+          "C86.22520.destroy-and-summon-nerva.r1",
+          "C86.22520.recruit-from-deck-or-extra.r2"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T101",
+            "T102",
+            "T103",
+            "T107",
+            "T91"
+          ]
+        }
+      },
+      {
+        "label": "①",
+        "excerpt": "①：デッキの上からカード３枚を裏側で除外して発動できる。このカードを破壊し、…",
+        "rows": [
+          "C86.22520.destroy-and-summon-nerva.r1"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T101",
+            "T103",
+            "T107",
+            "T91"
+          ]
+        }
+      },
+      {
+        "label": "②",
+        "excerpt": "②：このカードがＥＸデッキに表側で加わった場合に発動できる。「獄神影獣－ネル…",
+        "rows": [
+          "C86.22520.recruit-from-deck-or-extra.r2"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T102",
+            "T107",
+            "T91"
+          ]
+        }
+      },
+      {
+        "label": "Ｐ効果・回数",
+        "excerpt": "このカード名のＰ効果は１ターンに１度しか使用できない。",
+        "rows": [
+          "C86.22520.pendulum-negate.r1"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T103"
+          ]
+        }
+      },
+      {
+        "label": "Ｐ①",
+        "excerpt": "①：「獄神」モンスターか「アルトメギア」モンスターの効果の発動にチェーンして…",
+        "rows": [
+          "C86.22520.pendulum-negate.r1",
+          "C87.22520.PendulumResponse"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T103"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "konamiId": 22138,
+    "name": "神芸なる知恵の乙女",
+    "record": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22138",
+    "supplement": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22138&request_locale=ja",
+    "qaCount": 2,
+    "facts": {
+      "kind": "monster",
+      "monsterTypes": [
+        "fusion",
+        "effect"
+      ],
+      "race": "幻想魔族",
+      "attribute": "earth",
+      "level": 7,
+      "atk": 2400,
+      "def": 1500
+    },
+    "passages": [
+      {
+        "label": "融合素材",
+        "excerpt": "「アルトメギア」モンスター×２",
+        "rows": [
+          "C86.22138.fusion-materials.r1"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T101"
+          ]
+        }
+      },
+      {
+        "label": "召喚方法・回数",
+        "excerpt": "「神芸なる知恵の乙女」は１ターンに１度、融合召喚及び以下の方法でのみ特殊召喚…",
+        "rows": [
+          "C86.22138.fusion-materials.r1"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T101"
+          ]
+        }
+      },
+      {
+        "label": "●",
+        "excerpt": "●手札の魔法・罠カード１枚を捨て、自分の手札・フィールドのレベル７以上の「ア…",
+        "rows": [
+          "C86.22138.discard-and-release.r1",
+          "C87.22138.HandRelease",
+          "C87.22138.FaceDownRelease",
+          "C87.22138.ArtmageMaterialPermission",
+          "C87.22138.ReleaseProhibition"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T101"
+          ]
+        }
+      },
+      {
+        "label": "①",
+        "excerpt": "①：このカードが特殊召喚した場合に発動できる。デッキから「アルトメギア」魔法…",
+        "rows": [
+          "C86.22138.set-spell-trap.r3"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T102",
+            "T107",
+            "T91"
+          ]
+        }
+      },
+      {
+        "label": "②",
+        "excerpt": "②：相手ターンに１度、発動できる。自分フィールドのモンスターを融合素材とし、…",
+        "rows": [
+          "C86.22138.opponent-turn-fusion.r1"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T107",
+            "T91"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "konamiId": 12950,
+    "name": "灰流うらら",
+    "record": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12950",
+    "supplement": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12950&request_locale=ja",
+    "qaCount": 79,
+    "facts": {
+      "kind": "monster",
+      "monsterTypes": [
+        "tuner",
+        "effect"
+      ],
+      "race": "アンデット族",
+      "attribute": "fire",
+      "level": 3,
+      "atk": 0,
+      "def": 1800
+    },
+    "passages": [
+      {
+        "label": "本文・回数",
+        "excerpt": "このカード名の効果は１ターンに１度しか使用できない。",
+        "rows": [
+          "C86.12950.quick-response.r4"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T103",
+            "T91"
+          ]
+        }
+      },
+      {
+        "label": "①",
+        "excerpt": "①：以下のいずれかの効果を含む魔法・罠・モンスターの効果が発動した時、このカ…",
+        "rows": [
+          "C86.12950.quick-response.r4"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T103",
+            "T91"
+          ]
+        }
+      },
+      {
+        "label": "●手札",
+        "excerpt": "●デッキからカードを手札に加える効果",
+        "rows": [
+          "C86.12950.quick-response.r4.condition:1"
+        ],
+        "disposition": {
+          "kind": "covered",
+          "clauses": [
+            "C86.12950.quick-response.r4.condition:1"
+          ]
+        }
+      },
+      {
+        "label": "●特殊召喚",
+        "excerpt": "●デッキからモンスターを特殊召喚する効果",
+        "rows": [
+          "C86.12950.quick-response.r4.condition:1"
+        ],
+        "disposition": {
+          "kind": "covered",
+          "clauses": [
+            "C86.12950.quick-response.r4.condition:1"
+          ]
+        }
+      },
+      {
+        "label": "●墓地",
+        "excerpt": "●デッキからカードを墓地へ送る効果",
+        "rows": [
+          "C86.12950.quick-response.r4.condition:1"
+        ],
+        "disposition": {
+          "kind": "covered",
+          "clauses": [
+            "C86.12950.quick-response.r4.condition:1"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "konamiId": 13631,
+    "name": "無限泡影",
+    "record": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=13631",
+    "supplement": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=13631&request_locale=ja",
+    "qaCount": 15,
+    "facts": {
+      "kind": "trap",
+      "monsterTypes": [],
+      "property": "normal"
+    },
+    "passages": [
+      {
+        "label": "手札発動",
+        "excerpt": "自分フィールドにカードが存在しない場合、このカードの発動は手札からもできる。",
+        "rows": [
+          "C86.13631.negate-monster.r4.condition:1.1",
+          "C86.13631.negate-monster.r4.condition:1.1.2"
+        ],
+        "disposition": {
+          "kind": "covered",
+          "clauses": [
+            "C86.13631.negate-monster.r4.condition:1.1",
+            "C86.13631.negate-monster.r4.condition:1.1.2"
+          ]
+        }
+      },
+      {
+        "label": "①",
+        "excerpt": "①：相手フィールドの表側表示モンスター１体を対象として発動できる。そのモンス…",
+        "rows": [
+          "C86.13631.negate-monster.r4"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T103",
+            "T91"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "konamiId": 11708,
+    "name": "幽鬼うさぎ",
+    "record": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=11708",
+    "supplement": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=11708&request_locale=ja",
+    "qaCount": 21,
+    "facts": {
+      "kind": "monster",
+      "monsterTypes": [
+        "tuner",
+        "effect"
+      ],
+      "race": "サイキック族",
+      "attribute": "light",
+      "level": 3,
+      "atk": 0,
+      "def": 1800
+    },
+    "passages": [
+      {
+        "label": "本文・回数",
+        "excerpt": "このカード名の効果は１ターンに１度しか使用できない。",
+        "rows": [
+          "C86.11708.quick-response.r4"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T103",
+            "T91"
+          ]
+        }
+      },
+      {
+        "label": "①",
+        "excerpt": "①：フィールドのモンスターの効果が発動した時、またはフィールドの既に表側表示…",
+        "rows": [
+          "C86.11708.quick-response.r4"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T103",
+            "T91"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "konamiId": 21444,
+    "name": "創獄神ネルヴァ",
+    "record": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21444",
+    "supplement": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21444&request_locale=ja",
+    "qaCount": 1,
+    "facts": {
+      "kind": "monster",
+      "monsterTypes": [
+        "fusion",
+        "effect"
+      ],
+      "race": "幻想魔族",
+      "attribute": "earth",
+      "level": 10,
+      "atk": 3300,
+      "def": 3300
+    },
+    "passages": [
+      {
+        "label": "融合素材",
+        "excerpt": "「アルトメギア」モンスター×３",
+        "rows": [
+          "C87.21444.FusionMaterials"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T101"
+          ]
+        }
+      },
+      {
+        "label": "特殊召喚回数",
+        "excerpt": "自分は「創獄神ネルヴァ」を１ターンに１度しか特殊召喚できない。",
+        "rows": [
+          "C87.21444.SummonLimit"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T101"
+          ]
+        }
+      },
+      {
+        "label": "ＥＸ召喚方法",
+        "excerpt": "このカードは融合召喚及び以下の方法でのみＥＸデッキから特殊召喚できる。",
+        "rows": [
+          "C87.21444.ExtraMethods"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T101"
+          ]
+        }
+      },
+      {
+        "label": "●",
+        "excerpt": "●種族が異なる自分フィールドのモンスター３体をリリースした場合に守備表示で特…",
+        "rows": [
+          "C87.21444.TributeProcedure"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T101"
+          ]
+        }
+      },
+      {
+        "label": "①",
+        "excerpt": "①：フィールドゾーンにカードが存在する限り、このカードは効果では破壊されない。",
+        "rows": [
+          "C87.21444.DestroyProtection"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T103"
+          ]
+        }
+      },
+      {
+        "label": "②",
+        "excerpt": "②：１ターンに１度、自分が「アルトメギア」モンスターの効果を発動した時に発動…",
+        "rows": [
+          "C87.21444.EffectReplacement"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T107"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "konamiId": 9807,
+    "name": "セイクリッド・シェラタン",
+    "record": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=9807",
+    "supplement": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=9807&request_locale=ja",
+    "qaCount": 0,
+    "facts": {
+      "kind": "monster",
+      "monsterTypes": [
+        "effect"
+      ],
+      "race": "獣族",
+      "attribute": "light",
+      "level": 3,
+      "atk": 700,
+      "def": 1900
+    },
+    "passages": [
+      {
+        "label": "①",
+        "excerpt": "①：このカードが召喚に成功した時に発動できる。デッキから「セイクリッド」モン…",
+        "rows": [
+          "C86.9807.search-on-normal-summon.r1"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T102"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "konamiId": 12749,
+    "name": "十二獣モルモラット",
+    "record": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12749",
+    "supplement": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12749&request_locale=ja",
+    "qaCount": 8,
+    "facts": {
+      "kind": "monster",
+      "monsterTypes": [
+        "effect"
+      ],
+      "race": "獣戦士族",
+      "attribute": "earth",
+      "level": 4,
+      "atk": 0,
+      "def": 0
+    },
+    "passages": [
+      {
+        "label": "①",
+        "excerpt": "①：このカードが召喚に成功した場合に発動できる。デッキから「十二獣」カード１…",
+        "rows": [
+          "C86.12749.on-normal-summon.r1"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T102",
+            "T91"
+          ]
+        }
+      },
+      {
+        "label": "②",
+        "excerpt": "②：このカードを素材として持っている、元々の種族が獣戦士族のＸモンスターは以…",
+        "rows": [
+          "C86.12749.granted-summon.r2"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T103",
+            "T91"
+          ]
+        }
+      },
+      {
+        "label": "●",
+        "excerpt": "●１ターンに１度、このカードのＸ素材を１つ取り除いて発動できる。手札・デッキ…",
+        "rows": [
+          "C86.12749.granted-summon.r2"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T103",
+            "T91"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "konamiId": 12789,
+    "name": "十二獣ワイルドボウ",
+    "record": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12789",
+    "supplement": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12789&request_locale=ja",
+    "qaCount": 8,
+    "facts": {
+      "kind": "monster",
+      "monsterTypes": [
+        "xyz",
+        "effect"
+      ],
+      "race": "獣戦士族",
+      "attribute": "earth",
+      "rank": 4,
+      "atk": "?",
+      "def": "?"
+    },
+    "passages": [
+      {
+        "label": "Ｘ素材",
+        "excerpt": "レベル４モンスター×５",
+        "rows": [
+          "C87.12789.RegularXyz"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T98"
+          ]
+        }
+      },
+      {
+        "label": "重ねる手順",
+        "excerpt": "「十二獣ワイルドボウ」は１ターンに１度、同名カード以外の自分フィールドの「十…",
+        "rows": [
+          "C86.12789.overlay-procedure.r2"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T98"
+          ]
+        }
+      },
+      {
+        "label": "①",
+        "excerpt": "①：このカードの攻撃力・守備力は、このカードがＸ素材としている「十二獣」モン…",
+        "rows": [
+          "C87.12789.MaterialStats"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T103"
+          ]
+        }
+      },
+      {
+        "label": "②",
+        "excerpt": "②：このカードは相手に直接攻撃できる。",
+        "rows": [
+          "C87.12789.DirectAttack"
+        ],
+        "disposition": {
+          "kind": "unreachable",
+          "tests": [
+            {
+              "file": "test/rulesLedger/authoredPassages.test.ts",
+              "title": "[C87.12789.DirectAttack] [C87.12789.BattleTrigger] keeps Wildbow’s battle passages out of Main Phase 1"
+            }
+          ]
+        }
+      },
+      {
+        "label": "③",
+        "excerpt": "③：持っているＸ素材の数が１２以上のこのカードが相手に戦闘ダメージを与えた時…",
+        "rows": [
+          "C87.12789.BattleTrigger"
+        ],
+        "disposition": {
+          "kind": "unreachable",
+          "tests": [
+            {
+              "file": "test/rulesLedger/authoredPassages.test.ts",
+              "title": "[C87.12789.DirectAttack] [C87.12789.BattleTrigger] keeps Wildbow’s battle passages out of Main Phase 1"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "konamiId": 12786,
+    "name": "十二獣ブルホーン",
+    "record": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12786",
+    "supplement": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12786&request_locale=ja",
+    "qaCount": 6,
+    "facts": {
+      "kind": "monster",
+      "monsterTypes": [
+        "xyz",
+        "effect"
+      ],
+      "race": "獣戦士族",
+      "attribute": "earth",
+      "rank": 4,
+      "atk": "?",
+      "def": "?"
+    },
+    "passages": [
+      {
+        "label": "Ｘ素材",
+        "excerpt": "レベル４モンスター×２",
+        "rows": [
+          "C87.12786.RegularXyz"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T98"
+          ]
+        }
+      },
+      {
+        "label": "重ねる手順",
+        "excerpt": "「十二獣ブルホーン」は１ターンに１度、同名カード以外の自分フィールドの「十二…",
+        "rows": [
+          "C86.12786.overlay-procedure.r2",
+          "C87.12786.OverlayRetry"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T94",
+            "T98"
+          ]
+        }
+      },
+      {
+        "label": "①",
+        "excerpt": "①：このカードの攻撃力・守備力は、このカードがＸ素材としている「十二獣」モン…",
+        "rows": [
+          "C87.12786.MaterialStats"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T103"
+          ]
+        }
+      },
+      {
+        "label": "②",
+        "excerpt": "②：１ターンに１度、このカードのＸ素材を１つ取り除いて発動できる。デッキから…",
+        "rows": [
+          "C86.12786.search-beast-warrior.r1"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T91"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "konamiId": 12753,
+    "name": "十二獣ラム",
+    "record": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=12753",
+    "supplement": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12753&request_locale=ja",
+    "qaCount": 5,
+    "facts": {
+      "kind": "monster",
+      "monsterTypes": [
+        "effect"
+      ],
+      "race": "獣戦士族",
+      "attribute": "earth",
+      "level": 4,
+      "atk": 400,
+      "def": 2000
+    },
+    "passages": [
+      {
+        "label": "①",
+        "excerpt": "①：このカードが戦闘・効果で破壊された場合、「十二獣ラム」以外の自分の墓地の…",
+        "rows": [
+          "C87.12753.Revive"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T107"
+          ]
+        }
+      },
+      {
+        "label": "②",
+        "excerpt": "②：このカードを素材として持っている、元々の種族が獣戦士族のＸモンスターは以…",
+        "rows": [
+          "C87.12753.MaterialGrant"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T103"
+          ]
+        }
+      },
+      {
+        "label": "●",
+        "excerpt": "●このカードを対象とする相手の罠カードの効果が発動した時、このカードのＸ素材…",
+        "rows": [
+          "C87.12753.TrapNegation"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T107"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "konamiId": 21780,
+    "name": "絢嵐たるスエン",
+    "record": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=21780",
+    "supplement": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21780&request_locale=ja",
+    "qaCount": 0,
+    "facts": {
+      "kind": "monster",
+      "monsterTypes": [
+        "effect"
+      ],
+      "race": "獣戦士族",
+      "attribute": "wind",
+      "level": 3,
+      "atk": 1600,
+      "def": 400
+    },
+    "passages": [
+      {
+        "label": "本文・回数",
+        "excerpt": "このカード名の、①の方法による特殊召喚は１ターンに１度しかできず、②の効果は…",
+        "rows": [
+          "C87.21780.SummonLimit",
+          "C87.21780.Search"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T101",
+            "T107"
+          ]
+        }
+      },
+      {
+        "label": "①",
+        "excerpt": "①：自分の墓地に「サイクロン」が存在する場合、または相手フィールドに魔法・罠…",
+        "rows": [
+          "C87.21780.HandProcedure"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T101"
+          ]
+        }
+      },
+      {
+        "label": "②",
+        "excerpt": "②：このカードが召喚・特殊召喚した場合に発動できる。デッキから「絢嵐」魔法・…",
+        "rows": [
+          "C87.21780.Search"
+        ],
+        "disposition": {
+          "kind": "family",
+          "tasks": [
+            "T107"
+          ]
+        }
+      }
+    ]
+  }
+]

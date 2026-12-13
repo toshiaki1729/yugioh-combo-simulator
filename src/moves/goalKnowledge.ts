@@ -1,4 +1,5 @@
-import { DEFAULT_COPY_LIMIT, extraDeckTypes, getCandidates, getLayouts, matchCardAttributes,
+import { CURRENT_EVALUATOR_VERSION, DEFAULT_COPY_LIMIT, extraDeckTypes, getCandidates,
+  getDeckCopyBudget, getLayouts, isEvaluatorAtLeast, matchCardAttributes,
   matchInstances, type CardAttributes,
   readCardProperties, type Catalog, type GameState, type InstanceId, type Location,
   type Opening, type Player } from '../core';
@@ -11,6 +12,7 @@ export interface GoalKnowledge {
     excluded?: readonly number[]; attributes?: CardAttributes; section?: 'main' | 'extra' }[];
   layouts: readonly (readonly (readonly InstanceId[])[])[];
   anonymousLimits: Readonly<Record<number, number>>;
+  copyGroupIds?: Readonly<Record<number, number>>;
   viewer: Player;
 }
 
@@ -33,7 +35,7 @@ export function matchesGoalZone(zone: GoalZone | undefined, wanted: GoalZone) {
 
 /** 裏のカードの実際の割り当てを使わず、各プレイヤーが知っている候補を保存する。 */
 export function projectGoalKnowledge(state: GameState, opening: Opening, catalog: Catalog,
-  viewer: Player): GoalKnowledge {
+  viewer: Player, evaluator = CURRENT_EVALUATOR_VERSION): GoalKnowledge {
   const slots = state.cards.map(({ location, knownTo }) => {
     const visible = knownTo.includes(viewer);
     const byOwner = location.zone === 'banished' && (!visible || location.player === null);
@@ -43,14 +45,14 @@ export function projectGoalKnowledge(state: GameState, opening: Opening, catalog
   const originals = state.identitySources ?? state.cards;
   const extra = new Set(opening.remaining.extra.map(row => row.instanceId));
   const entries = opening.registeredDeck.entries;
-  const anonymousLimits: Record<number, number> = {};
-  for (const definition of catalog.cards) {
-    const sameName = new Set(catalog.cards.filter(other => other.name === definition.name)
-      .map(other => other.konamiId));
-    const known = originals.filter(row => row.owner === 'self' && row.identity.kind === 'known'
-      && sameName.has(row.identity.konamiId));
-    anonymousLimits[definition.konamiId] = Math.max(0, DEFAULT_COPY_LIMIT - known.length);
-  }
+  const context = isEvaluatorAtLeast(evaluator, '7') ? state.rulesContext : undefined;
+  const copyGroupIds = Object.fromEntries((context?.ruleNameGroups ?? []).flatMap(
+    group => group.aliases.map(alias => [alias.konamiId, group.nameId])));
+  const ids = new Set([...catalog.cards.map(card => card.konamiId),
+    ...(context?.copyLimits ?? []).map(limit => limit.konamiId),
+    ...Object.keys(copyGroupIds).map(Number), ...Object.values(copyGroupIds)]);
+  const anonymousLimits = Object.fromEntries([...ids].map(id =>
+    [id, getDeckCopyBudget(state, id, catalog, evaluator, false)]));
   const sources = originals.map(({ instanceId: id, owner, identity }) => {
     if (identity.kind === 'known') return { id, owner, konamiId: identity.konamiId };
     const excluded = catalog.cards.filter(({ konamiId }) => {
@@ -71,7 +73,8 @@ export function projectGoalKnowledge(state: GameState, opening: Opening, catalog
   const layouts = state.limitedViews?.includes(viewer)
     ? [state.cards.map(card => getCandidates(card, viewer))]
     : getLayouts(state, viewer).map(layout => layout.domains);
-  return { slots, sources, layouts, anonymousLimits, viewer };
+  return { slots, sources, layouts, anonymousLimits, viewer,
+    ...(context?.ruleNameGroups && { copyGroupIds }) };
 }
 
 type Domains = GoalKnowledge['layouts'][number];

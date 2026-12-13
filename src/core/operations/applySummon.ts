@@ -1,18 +1,25 @@
-import type { Catalog } from '../catalog/definitions';
+import type { Catalog, Selector } from '../catalog/definitions';
+import { checkSelectedCard } from '../history/selectedCard';
 import type { InstanceId } from '../identifiers';
-import type { CardIdentity } from '../state/cards';
+import type { CardIdentity, FieldPlacement, LocatedCard } from '../state/cards';
 import { extraDeckTypes, readCardProperties } from '../state/cardProperties';
 import type { GameState } from '../state/gameState';
-import { matchesLocation, matchesOccurrence } from '../state/locations';
+import { matchesLocation, matchesOccurrence, permitsMonsterForm } from '../state/locations';
 import type { RecordedOperation } from './operations';
 import { failOperation } from './operationMessages';
 import type { ChainLink } from '../history/chain';
 import { checkDirectedSelector, findEffectClause } from './effectPlacement';
 import { selectLocatedInstance } from './deckObservations';
-import { checkReservedInstance } from './moveRules';
+import { checkMoveRules, checkReservedInstance } from './moveRules';
 import { checkRestrictions } from './restrictions';
 import type { Player } from '../identifiers';
 import { relocateCard } from './relocateCard';
+import { isEvaluatorAtLeast } from '../history/history';
+import type { ClauseOutcome } from '../history/history';
+import { checkMainDeckBinding } from './checkMainDeckLocation';
+import { checkMaterialRequirements } from './fusionMaterials';
+import { getDepartureBanishment } from './attachedMaterials';
+import { prepareSummonUsage, type SummonAuthority } from './summonPolicy';
 
 type Summon = Extract<RecordedOperation, { kind: 'summon' }>;
 const minimumSynchroMaterials = 2;
@@ -40,9 +47,22 @@ function checkMonsterTreatment(state: GameState,
   return failure;
 }
 
-function checkSummon(state: GameState, operation: Summon, catalog: Catalog, link?: ChainLink) {
+/** リンクモンスターかどうかで守備表示の可否が変わる。 */
+export function checkEffectSummonForm(form: Pick<FieldPlacement, 'face' | 'position'>,
+  { instanceId }: LocatedCard, isLink: boolean | undefined, name?: string) {
+  const permits = permitsMonsterForm(form, isLink);
+  if (permits === false) return failOperation('summon-position-invalid', instanceId, ['to'], name);
+  if (permits === undefined) {
+    const failure = failOperation('summon-link-type-unknown', instanceId, ['to', 'position'], name);
+    return { ...failure, diagnostic: { ...failure.diagnostic, factKey: 'monsterTypes:link' } };
+  }
+}
+
+/** 召喚元・種類・方法に必須の素材の数を、盤面を動かさず照合する。 */
+export function checkSummon(state: GameState, operation: Summon, catalog: Catalog,
+  link?: ChainLink, candidate?: GameState['cards'][number], checksEffectForm = false) {
   const { card, method, to, materials, treatedAs } = operation;
-  const source = state.cards.find(entry => entry.instanceId === card.instanceId);
+  const source = candidate ?? state.cards.find(entry => entry.instanceId === card.instanceId);
   if (!source || !matchesLocation(source.location, card.location)) {
     return failOperation('instance-not-in-origin', card.instanceId, ['card', 'location']);
   }
@@ -65,11 +85,18 @@ function checkSummon(state: GameState, operation: Summon, catalog: Catalog, link
   if (method === 'normal' && !state.players[to.controller].normalSummonsRemaining) {
     return failOperation('normal-summon-exhausted', card.instanceId);
   }
+  const traits = readCardProperties(source.identity, catalog);
+  if (checksEffectForm) {
+    const binding = checkMainDeckBinding(state, source, catalog);
+    if (!binding.ok) return binding;
+    const failure = checkEffectSummonForm(to, card,
+      method === 'link' || treatedAs === 'link' || binding.isLink);
+    if (failure) return failure;
+  }
   if (operation.asMonster) {
     return checkMonsterTreatment(state, operation, operation.asMonster, source.identity, catalog,
       link);
   }
-  const traits = readCardProperties(source.identity, catalog);
   let isEligible = traits.isMonster;
   if (treatedAs || isExtraProcedure || method === 'ritual') {
     isEligible = traits.hasType(treatedAs ?? method);
@@ -86,7 +113,9 @@ function checkSummon(state: GameState, operation: Summon, catalog: Catalog, link
   if (!isEligible) return failOperation('summon-type-invalid', card.instanceId);
 }
 
-function permitsMaterial(operation: Summon, material: Summon['materials'][number]) {
+/** 素材の出発元と行き先が召喚方法に合うかを照合する。 */
+export function permitsMaterial(operation: Summon, material: Summon['materials'][number],
+  state: GameState) {
   const { method } = operation;
   const from = material.card.location;
   const to = material.to;
@@ -102,33 +131,27 @@ function permitsMaterial(operation: Summon, material: Summon['materials'][number
       && card.location.occurrenceId === from.host.occurrenceId);
   }
   if (method === 'normal' || method === 'synchro' || method === 'link') {
-    return isMonsterZone && isReleased;
+    return isMonsterZone && (isReleased || (to.zone === 'banished'
+      && !!getDepartureBanishment(state, material.card, to.zone)));
   }
   return to.zone !== 'material';
 }
 
-/** 素材を先に処理し、空いた枠に召喚できたときだけ通常召喚の回数を使う。 */
-export function applySummon(state: GameState, operation: Summon, catalog: Catalog,
-  link?: ChainLink, actor: Player = link?.actor ?? operation.to.controller) {
-  const selection = selectLocatedInstance(state, operation.card, ['self', 'opponent']);
-  if (selection) return selection;
-  const restriction = checkRestrictions(state, catalog, actor, operation.card, 'summon',
-    operation.method, operation.treatedAs);
-  if (restriction) return restriction;
-  const invalid = checkSummon(state, operation, catalog, link);
-  if (invalid) return invalid;
-  const { card, method, to, materials } = operation;
+function applySummonMaterials(state: GameState, operation: Summon, catalog: Catalog,
+  actor: Player, evaluator: string, isManualFusion: boolean) {
+  const { card, to, materials } = operation;
   const host = { instanceId: card.instanceId, occurrenceId: to.occurrenceId };
   const used = new Set<InstanceId>([card.instanceId]);
   for (const [index, material] of materials.entries()) {
     const path = ['materials', index];
     const reserved = checkReservedInstance(state, material.card.instanceId, [...path, 'card'],
-      'reserved-summon-material');
+      'reserved-summon-material', isEvaluatorAtLeast(evaluator, '7')
+        ? { actor, card: material.card } : undefined);
     if (reserved) return reserved;
     if (used.has(material.card.instanceId)) {
       return failOperation('summon-material-invalid', material.card.instanceId, path);
     }
-    if (!permitsMaterial(operation, material)) {
+    if (!permitsMaterial(operation, material, state)) {
       const current = state.cards.find(entry => entry.instanceId === material.card.instanceId);
       if (!current || !matchesLocation(current.location, material.card.location)) {
         return failOperation('instance-not-in-origin', material.card.instanceId,
@@ -137,15 +160,71 @@ export function applySummon(state: GameState, operation: Summon, catalog: Catalo
       return failOperation('summon-material-invalid', material.card.instanceId, path);
     }
     used.add(material.card.instanceId);
+    // 手動の融合で墓地に残す素材は、所在だけを確かめて移動させない。
+    if (isManualFusion && material.card.location.zone === 'graveyard'
+      && matchesLocation(material.card.location, material.to)
+      && state.cards.some(row => row.instanceId === material.card.instanceId
+        && matchesLocation(row.location, material.to))) continue;
     const failure = relocateCard(state, material.card, material.to, 'material', catalog,
-      { incomingHost: host, actor });
+      { incomingHost: host, actor, evaluator });
     if (failure) {
       const diagnostic = failure.diagnostic;
       return { ...failure, diagnostic: { ...diagnostic, path: [...path, ...diagnostic.path] } };
     }
   }
-  const failure = relocateCard(state, card, to, 'summon', catalog, { actor });
+}
+
+function checkDescribedSummon(state: GameState, operation: Summon, catalog: Catalog,
+  actor: Player, evaluator: string, sourceSelector: Selector, materialSelector: Selector) {
+  const { card, materials } = operation;
+  const [material] = materials;
+  if (!material) return failOperation('summon-materials-missing', card.instanceId, ['materials']);
+  const released = state.cards.find(row => row.instanceId === material.card.instanceId);
+  return checkSelectedCard(state, sourceSelector, card.instanceId, catalog, actor, card,
+    card, undefined, undefined, true, evaluator)
+    ?? checkSelectedCard(state, materialSelector, material.card.instanceId, catalog, actor, card,
+      material.card, undefined, undefined, true, evaluator)
+    ?? (released && checkMoveRules(released, material.to, 'release', catalog, 'rule',
+      undefined, state, evaluator));
+}
+
+/** 素材を先に処理し、空いた枠に召喚できたときだけ回数を使う。 */
+export function applySummon(state: GameState, operation: Summon, catalog: Catalog,
+  evaluator: string, link?: ChainLink, actor: Player = link?.actor ?? operation.to.controller,
+  vacating?: InstanceId, phase?: ClauseOutcome['phase'], authority?: SummonAuthority) {
+  const { card, method, to } = operation;
+  if (authority?.describedMaterialSelector && authority.summonAction) {
+    const issue = checkDescribedSummon(state, operation, catalog, actor, evaluator,
+      authority.summonAction.selector, authority.describedMaterialSelector);
+    if (issue) return issue;
+  }
+  const selection = selectLocatedInstance(state, card, ['self', 'opponent'], evaluator);
+  if (selection) return selection;
+  const restriction = checkRestrictions(state, catalog, actor, card, 'summon', evaluator,
+    method, operation.treatedAs);
+  if (restriction) return restriction;
+  const checksEffectForm = phase === 'resolution' && isEvaluatorAtLeast(evaluator, '7');
+  const invalid = checkSummon(state, operation, catalog, link, undefined, checksEffectForm);
+  if (invalid) return invalid;
+  const requirements = authority?.summonAction?.materials;
+  if (requirements) {
+    const issue = checkMaterialRequirements(state, catalog, actor, requirements, operation,
+      link?.source, evaluator);
+    if (issue) return issue;
+  }
+  const isManualFusion = phase === 'resolution' && link?.effect.kind === 'playerDescribed'
+    && method === 'fusion';
+  const usage = prepareSummonUsage(state, operation, catalog, actor, evaluator, isManualFusion,
+    phase, authority);
+  if (usage && !usage.ok) return usage;
+  const failure = applySummonMaterials(state, operation, catalog, actor, evaluator, isManualFusion)
+    ?? relocateCard(state, card, to, 'summon', catalog, { actor, evaluator, vacating });
   if (failure) return failure;
+  if (authority?.summonAction?.banishOnDeparture && to.face === 'up') {
+    const occurrence = { instanceId: card.instanceId, occurrenceId: to.occurrenceId };
+    state.banishOnDeparture = [...state.banishOnDeparture ?? [], occurrence];
+  }
+  if (usage) state.usages = usage.usages;
   if (method === 'normal') {
     const player = state.players[to.controller];
     state.players[to.controller] = {

@@ -1,5 +1,6 @@
 import type { DeckVersion, Opening } from '../deck/deck';
 import { createOpening } from '../deck/createOpening';
+import { isRegisteredExtraDeckOriginal } from '../deck/deckInstances';
 import type { OpeningRequest, OpeningResult } from '../deck/openingRequest';
 import type { Player } from '../identifiers';
 import type { DeckKnowledge } from '../operations/operations';
@@ -26,8 +27,11 @@ function createUnorderedKnowledge(cards: readonly CardInstance[]): DeckKnowledge
 
 function createSelfState(opening: Opening): PlayerState {
   const knowledge = createUnorderedKnowledge(opening.remaining.main);
+  const extra = opening.remaining.extra.map(card => card.instanceId);
+  const hasCustomIds = extra.some(id => !isRegisteredExtraDeckOriginal(opening.registeredDeck, id));
   return {
     registeredDeck: opening.registeredDeck, lifePoints: STARTING_LIFE_POINTS,
+    ...(hasCustomIds && { extraDeckOriginals: extra }),
     normalSummonsRemaining: NORMAL_SUMMONS_PER_TURN,
     remainingDeckCount: opening.remaining.main.length,
     deckKnowledgeByViewer: { self: knowledge, opponent: knowledge },
@@ -63,6 +67,7 @@ export function createInitialState(opening: Opening): GameState {
   const main = hidden.map(card => card.instanceId);
   return {
     turn: FIRST_TURN, turnPlayer: 'self', phase: 'main1',
+    ...(opening.rulesContext && { rulesContext: opening.rulesContext }),
     players: { self: createSelfState(opening), opponent: createOpponentState() },
     cards: cards.map(card => hidden.includes(card) ? { ...card, possibleInstances: {
       actual: [card.instanceId], self: [card.instanceId], opponent: main,

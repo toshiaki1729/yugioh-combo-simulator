@@ -14,7 +14,7 @@ export interface ResponsePointRowProps {
   session: Pick<RouteSession, 'catalog' | 'getCard'>;
   problem: string;
   marks?: readonly string[];
-  /** 「ここから分岐する」を出すか。止めた枝では、そこから分岐しない。 */
+  /** 「相手の手札誘発を受ける枝を作る」を出すか。止めた枝では、そこから分岐しない。 */
   canFork?: boolean;
   dispatch: (action: RouteAction) => void;
 }

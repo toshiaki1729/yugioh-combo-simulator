@@ -10,7 +10,7 @@ import type { CardLookup } from '../deck';
 import { refuseOpening } from '../opening/openingMessages';
 import { isSameDeckVersion } from '../opening/recordedOpening';
 import { moveMessages } from './moveMessages';
-import { getBoardCardName } from './board';
+import { describeRouteDiagnostic, getBoardCardName } from './board';
 
 /** 共通の初手、確定した経路と、操作単位の取り消し位置。 */
 export interface RouteSession {
@@ -103,7 +103,7 @@ export function clearTipLanding(nodes: readonly HistoryNode[]): readonly History
 }
 
 /** 回答途中の盤面と採番を一操作の中に閉じ、最後にまとめて確定する。 */
-export function startActionRecording(session: RouteSession) {
+export function startActionRecording(session: RouteSession, isPreparingOrder = false) {
   let state = session.state;
   const sequence = createStepSequence(session.counter);
   const records: HistoryNode[] = [];
@@ -113,12 +113,15 @@ export function startActionRecording(session: RouteSession) {
     const instanceId = sequence.nextId('instance');
     const card = { instanceId, owner: 'opponent', location: { zone: 'hand', player: 'opponent' },
       identity: { kind: 'known', konamiId } } as const;
+    const tentative = { ...state };
+    const failure = introduceHandCard(tentative, card, session.catalog, CURRENT_EVALUATOR_VERSION,
+      `「${getBoardCardName(session, card.identity)}」`);
+    if (failure) return failure;
     const { assumptions, evidenceIds, requiredConditions } = notes;
     introduction = { kind: 'introduce', cards: [card], assumptions, evidenceIds,
       ...(requiredConditions && { requiredConditions }) };
-    state = { ...state };
-    introduceHandCard(state, card);
-    return card;
+    state = tentative;
+    return { ok: true, card } as const;
   }
   function preview(id: NodeId, fieldsToRecord: ReturnType<ActionStep>, before = state) {
     const { lifecycle, definitions = [], summary, checked, ...fields } = fieldsToRecord;
@@ -134,12 +137,23 @@ export function startActionRecording(session: RouteSession) {
     const { summary, checked } = fields;
     const withCard = introduction && { ...fields,
       premises: [introduction, ...fields.premises ?? []] };
-    const result = withCard ? preview(id, withCard, session.state) : preview(id, fields);
+    let result = withCard ? preview(id, withCard, session.state) : preview(id, fields);
+    const { lifecycle } = fields;
+    // 順番を尋ねるための仮の盤面にも強制誘発をすべて載せる。回答時は指定順で再検査する。
+    if (isPreparingOrder && !result.ok && result.requiredTriggers
+      && (lifecycle.kind === 'procedure' || lifecycle.kind === 'closeChain')) {
+      result = preview(id, { ...fields,
+        lifecycle: { ...lifecycle, triggerOrder: result.requiredTriggers } });
+    }
     if (!result.ok) return result;
     const { executable } = result;
     const judgment: Judgment = result.judgment ?? { scope: 'move', origin: 'recorded',
+      ...(result.checkedStates && { checkedStates: result.checkedStates }),
       status: moveMessages.unjudged, evidenceIds: [], finding: { code: 'move-not-evaluated',
         path: ['nodes', id], nodeId: id, reason: checked } };
+    if (judgment.finding.unnamedCardIds?.length) {
+      judgment.finding = describeRouteDiagnostic(session, result.value, judgment.finding);
+    }
     records.push({ executable, historical: { nodeId: id, versions: executable.versions,
       summary, judgment, operationsApplied: true, labels: getMoveLabels(executable) } });
     introduction = undefined;

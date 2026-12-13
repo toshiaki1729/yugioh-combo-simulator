@@ -10,19 +10,26 @@ import type { BranchPremise } from '../route/route';
 import type { GameState } from '../state/gameState';
 import type { ExecutableNode } from './history';
 import { failNode } from './historyMessages';
-import { usesResponseRules } from './history';
+import { CURRENT_EVALUATOR_VERSION, isEvaluatorAtLeast, usesResponseRules } from './history';
 import { assumeDeckIdentity } from '../state/assumeDeckIdentity';
 import { locateDeckIdentitySelection } from '../route/deckIdentitySelection';
 import { confirmRecordedDeckChoices } from '../state/confirmDeckSelection';
-import { locateFailure } from './bindClauses';
+import { locateFailure } from './historyMessages';
 import { getChoiceDeckPlayer } from './chain';
 import { introduceCard, hasRecordedInstance } from '../state/introduceCard';
+import { checkMainDeckLocation } from '../operations/checkMainDeckLocation';
 
 export { hasRecordedInstance };
 
 /** 手札の個体を各視点の割り当てにも加える。 */
 export function introduceHandCard(state: GameState,
-  card: Extract<BranchPremise, { kind: 'introduce' }>['cards'][number]) {
+  card: Extract<BranchPremise, { kind: 'introduce' }>['cards'][number],
+  catalog: Catalog = { cards: [], evidence: [] }, evaluator = CURRENT_EVALUATOR_VERSION,
+  name?: string) {
+  if (isEvaluatorAtLeast(evaluator, '7')) {
+    const failure = checkMainDeckLocation(state, card, catalog, name);
+    if (failure) return failure;
+  }
   introduceCard(state, card, [card.owner]);
 }
 
@@ -67,6 +74,11 @@ function assumeAttributes(state: GameState, premise: AttributePremise,
   }
   if (needsMonster) refined.kinds = ['monster'];
   const identity = { kind: 'anonymous', attributes: refined } as const;
+  if (isEvaluatorAtLeast(node.versions.evaluator, '7')) {
+    const failure = checkMainDeckLocation(state, { ...card, identity }, catalog);
+    if (failure) return { ...failure, diagnostic: { ...failure.diagnostic, nodeId: node.id,
+      path: [...path, 'attributes'] } };
+  }
   const [original] = getCandidates(card, 'actual');
   state.cards = state.cards.map(entry => entry === card ? { ...entry, identity } : entry);
   if (state.identitySources) {
@@ -88,7 +100,7 @@ export function applyPremises(state: GameState, node: ExecutableNode, catalog: C
         return failNode('deck-identity-invalid', node.id, path, premise.instanceId);
       }
       if (premise.selection?.choiceKey !== undefined || use?.offset !== undefined) continue;
-      const next = assumeDeckIdentity(state, premise, catalog);
+      const next = assumeDeckIdentity(state, premise, catalog, node.versions.evaluator);
       if (!next) return failNode('deck-identity-invalid', node.id, path, premise.instanceId);
       Object.assign(state, next);
       continue;
@@ -108,7 +120,9 @@ export function applyPremises(state: GameState, node: ExecutableNode, catalog: C
         || location.player !== owner || identity.kind === 'unresolved') {
         return failNode('premise-card-invalid', node.id, [...path, 'cards', position], instanceId);
       }
-      introduceHandCard(state, card);
+      const failure = introduceHandCard(state, card, catalog, node.versions.evaluator);
+      if (failure) return { ...failure, diagnostic: { ...failure.diagnostic, nodeId: node.id,
+        path: [...path, 'cards', position, ...failure.diagnostic.path] } };
     }
     state.assumptions = [...state.assumptions, ...premise.assumptions];
   }
@@ -126,7 +140,7 @@ export function applyRecordedDeckChoice(state: GameState, node: ExecutableNode, 
     if (missing) return failNode('history-card-missing', node.id, path, missing, clause.clauseKey);
   }
   const origin = resolveChoiceDeckOrigin(state, recorded, clause, node.actor,
-    definition, allowInference, recordOrigin, catalog);
+    definition, allowInference, recordOrigin, catalog, node.versions.evaluator);
   if (!origin.ok) return locateFailure(origin, node, clause, path);
   const { choice } = origin;
   const premises = node.premises.flatMap(premise => {
@@ -141,14 +155,15 @@ export function applyRecordedDeckChoice(state: GameState, node: ExecutableNode, 
     registered = { ...choice, fromDeck: choice.cards.map((id, i) => assumed.has(id)
       ? null : getChoiceDeckPlayer(choice.fromDeck, i) ?? null) };
   }
-  const confirmed = confirmRecordedDeckChoices(state, [registered], catalog, node.actor);
+  const confirmed = confirmRecordedDeckChoices(state, [registered], catalog, node.actor,
+    node.versions.evaluator);
   if (!confirmed.ok) {
     return locateFailure(confirmed, node, clause, path);
   }
   state = confirmed.value;
   for (const premise of premises) {
     if (alreadyApplied.includes(premise)) continue;
-    const next = assumeDeckIdentity(state, premise, catalog);
+    const next = assumeDeckIdentity(state, premise, catalog, node.versions.evaluator);
     if (!next) {
       const path = ['premises', node.premises.indexOf(premise)];
       return failNode('deck-identity-invalid', node.id, path, premise.instanceId);
@@ -156,7 +171,8 @@ export function applyRecordedDeckChoice(state: GameState, node: ExecutableNode, 
     state = next;
   }
   if (premises.length) {
-    const selected = confirmRecordedDeckChoices(state, [choice], catalog, node.actor);
+    const selected = confirmRecordedDeckChoices(state, [choice], catalog, node.actor,
+      node.versions.evaluator);
     if (!selected.ok) return locateFailure(selected, node, clause, path);
     state = selected.value;
   }
@@ -175,7 +191,7 @@ export function prepareRecordedOperands(state: GameState, node: ExecutableNode, 
       || premise.selection?.choiceKey !== undefined) continue;
     const use = locateDeckIdentitySelection(node, premise);
     if (use?.index !== index || use.offset !== offset) continue;
-    const next = assumeDeckIdentity(state, premise, catalog);
+    const next = assumeDeckIdentity(state, premise, catalog, node.versions.evaluator);
     if (!next) {
       return failNode('deck-identity-invalid', node.id, ['premises', i], premise.instanceId);
     }
@@ -183,6 +199,6 @@ export function prepareRecordedOperands(state: GameState, node: ExecutableNode, 
     premises.push(premise);
   }
   const result = confirmOperationOperands(state, node.clauses[index].operations[offset],
-    catalog, node.actor);
+    catalog, node.actor, node.versions.evaluator);
   return result.ok ? { ...result, premises } : result;
 }

@@ -68,6 +68,9 @@ it('reveals the selected deck card before the memo 21 Set and preserves its iden
   const state = after.get(id)!;
   const view = projectLanding({ ...route, state }, saved.index.baseline, catalog, 'opponent');
   const set = view.cards.find(card => card.location.zone === 'spellTrap')!;
+  expect(state.cards.find(card => card.instanceId === set.instanceId)).toMatchObject({
+    knownTo: expect.arrayContaining(['opponent']), identity: { kind: 'known', konamiId: burnish },
+  });
   expect(set).toMatchObject({ location: { zone: 'spellTrap', face: 'down', slot: 0 },
     identity: { kind: 'known', konamiId: burnish } });
   const original = route.path.find(node => node.id === id)!;
@@ -84,7 +87,10 @@ it('reveals the selected deck card before the memo 21 Set and preserves its iden
     ok: false, diagnostic: { code: 'clause-choice-invalid' } });
 });
 
-it('replays Medius baseline steps 1–7 with three manual resolutions and five opponent-confirmed searches', () => {
+it('replays Medius baseline steps 1–7 with one manual resolution and five opponent-confirmed searches', () => {
+  for (const id of ['node:fusion', 'node:resolve-link:fusion']) {
+    expect(saved.nodes.find(row => row.executable.id === id)?.historical.judgment.status).toBe('合法');
+  }
   const manual = saved.nodes.flatMap(({ executable, historical }) => {
     if (executable.processing.mode !== 'manual') return [];
     expect(historical.labels).toContain('手動処理');
@@ -97,8 +103,6 @@ it('replays Medius baseline steps 1–7 with three manual resolutions and five o
     return [[executable.id, clauses.map(clause => clause.clauseKey)]];
   });
   expect(manual).toEqual([
-    ['node:resolve-link:fusion', ['verify-materials', 'verify-fusion-materials']],
-    ['node:resolve-link:beast-search', ['check-graveyard-names']],
     ['node:resolve-link:set-spell', ['select-set-zone']],
   ]);
   const manualIds = manual.map(([id]) => id);
@@ -198,9 +202,11 @@ it('archives the paper OCG evidence and leaves MD reproduction and the draw unco
 it('rejects changing only the memo 21 Set destination to face-up under the revised definition', () => {
   const archived = buildMediusBaselineRoute(getEffect(graflare, 'summon-and-set').revision);
   const replay = valueOf(replayBranch(valueOf(readArchive(archived)), archived.index.baseline, catalog));
-  expect(projectLanding(replay, archived.index.baseline, catalog)).toEqual(projectLanding(route, saved.index.baseline, catalog));
+  const previous = projectLanding(route, saved.index.baseline, catalog);
+  expect(previous.manualNodeIds).toEqual(['node:resolve-link:set-spell']);
+  expect(projectLanding(replay, archived.index.baseline, catalog)).toEqual({ ...previous, manualNodeIds: [] });
   const original = replay.path.find(node => node.id === 'node:resolve-link:set-spell')!;
-  expect(original.versions.definitions[0].revision).toBe('4');
+  expect(original.versions.definitions[0].revision).toBe('8');
   expect(route.path.find(node => node.id === original.id)?.versions.definitions[0].revision).toBe('3');
   let parent = createInitialState(archived.openings[0]);
   for (const node of replay.path) {

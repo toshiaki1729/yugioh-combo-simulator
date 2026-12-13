@@ -9,6 +9,7 @@ import { catalog as zoodiac, effects, wildbow } from '../fixtures/routes/zoodiac
 import { activating, at, clause, definition, drive, hand, reference, resolving,
   select, selectorChoice, withEffects } from './draftScene';
 import { fillMonsters, findCards, scene } from './scene';
+import { inspectAction } from './chainScene';
 
 function commit(session: RouteSession, draft: MoveDraft, choose?: (q: DraftQuestion) => DraftAnswer | undefined) {
   const preview = drive(session, draft, choose);
@@ -96,7 +97,8 @@ it.each(['use','successfulActivation','application'] as const)('commits all five
     : Array(5).fill(counting === 'application' ? 'consume' : 'confirm'));
   expect(resolved.state.window?.kind).toBe('afterChain');
   expect(undoPlayerAction(resolved).state).toEqual(after.state);
-  const attempt = drive(resolved, activating(resolved));
+  const attempt = inspectAction(resolved, activating(resolved).request);
+  expect(attempt.read).toMatchObject({ kind: 'refusal', diagnostic: { code: 'usage-limit-reached' } });
   expect(commitMoveDraft(resolved, attempt.draft)).toMatchObject({ kind:'refusal', draft: attempt.draft,
     diagnostic:{ code:'usage-limit-reached' } });
   expect(resolved.state.usages.map(row => row.consumed)).toEqual(Array(5).fill(1));

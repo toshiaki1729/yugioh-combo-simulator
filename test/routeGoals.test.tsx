@@ -70,10 +70,10 @@ it('defines tiered goals by keyboard and shows the tier each landing reaches (S2
   expect(landing.getByText('理想に届きました')).toBeVisible();
 }, KEYBOARD_TEST_TIMEOUT);
 
-const ratPoint = 'ここから分岐する（十二獣モルモラットの①の効果の発動に）';
+const ratPoint = '相手の手札誘発を受ける枝を作る（十二獣モルモラットの①の効果の発動に）';
 const ashBranch = '灰流うらら（十二獣モルモラットの①の効果に）';
 
-// 応答できる時点の「ここから分岐する」から、警戒している誘発のうららを発動し、チェーンを解決する。
+// 応答できる時点の「相手の手札誘発を受ける枝を作る」から、警戒している誘発のうららを発動し、チェーンを解決する。
 async function forkWithAsh(user: UserEvent) {
   await tabUntil(user, ratPoint);
   await user.keyboard('{Enter}');

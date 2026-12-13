@@ -10,7 +10,8 @@ import { routeScreenMessages as messages } from './routeScreenMessages';
 import type { RouteAction } from './routeWorkspace';
 import { StepButtons } from './StepButtons';
 
-const openEntries = ['normalOrSet', 'spellTrapSet', 'extraSummon', 'activation'] as const;
+const openEntries = ['normalOrSet', 'spellTrapSet', 'extraSummon', 'specialProcedure',
+  'activation'] as const;
 
 /** 入力欄が受け取るもの。ref はフォーカスを移す先を探す範囲。 */
 export interface MoveFormProps {
@@ -67,8 +68,8 @@ function FormStep({ context, form, dispatch }: Omit<MoveFormProps, 'actionsRef' 
   if (form.stage === 'draft') {
     return <DraftStep context={context} form={form} dispatch={dispatch} />;
   }
-  // 下書きの段は DraftStep が、直す操作か入れる位置を問いの上に出す。
-  const heading = context.edit?.staged.heading;
+  // 下書きの段は DraftStep が、直す操作か入れる位置（別の操作で分岐する時点）を問いの上に出す。
+  const heading = context.edit?.staged.heading ?? context.forkHeading;
   return (
     <>
       {heading && <p className="MoveForm-context">{heading}</p>}
@@ -78,11 +79,12 @@ function FormStep({ context, form, dispatch }: Omit<MoveFormProps, 'actionsRef' 
   );
 }
 
-// 訂正・挿入の間は、直す操作か入れる位置をボタンの組の名前にし、入力をやめるボタンを添える。
+// 訂正・挿入と別の操作での分岐の間は、直す操作か入れる位置（分岐する時点）をボタンの組の名前に
+// し、入力をやめるボタンを添える。
 function EntryButtons({ context, dispatch, actionsRef }: Pick<MoveFormProps,
   'context' | 'dispatch' | 'actionsRef'>) {
   const headingId = useId();
-  const heading = context.edit?.staged.heading;
+  const heading = context.edit?.staged.heading ?? context.forkHeading;
   return (
     <>
       {heading && <p className="MoveForm-context" id={headingId}>{heading}</p>}

@@ -1,5 +1,7 @@
 import type { InstanceId, NodeId, OccurrenceId } from '../identifiers';
-import type { FieldOccurrence, FieldPlacement, FieldSlot, Location } from './cards';
+import type { FieldOccurrence, FieldPlacement, FieldSlot, LocatedCard, Location } from './cards';
+import { stateChecks, type GameState } from './gameState';
+import { isEvaluatorAtLeast } from '../history/history';
 
 /** 各プレイヤーのメインモンスターゾーンの数。 */
 export const MAIN_MONSTER_ZONE_COUNT = 5;
@@ -20,11 +22,36 @@ export function isField(location: Location): location is FieldPlacement {
   return 'occurrenceId' in location;
 }
 
+/** 場に残っている登場と、すでに場を離れた登場の ID は再利用できない。 */
+export function isFieldOccurrenceAvailable(state: GameState, id: OccurrenceId): boolean {
+  return !state.retiredOccurrences?.includes(id)
+    && !state.cards.some(({ location }) => isField(location) && location.occurrenceId === id);
+}
+
+/** 試算中の手順で同じ個体が再び場に出るときにも、新しい登場の ID を割り当てる。 */
+export function createTrialOccurrenceId(state: GameState, nodeId: NodeId, card: InstanceId) {
+  let index = 0;
+  let id = createFieldOccurrenceId(nodeId, index, card);
+  while (!isFieldOccurrenceAvailable(state, id)) {
+    index++;
+    id = createFieldOccurrenceId(nodeId, index, card);
+  }
+  return id;
+}
+
 /** 表示形式が異なっていても同じ枠を占めるか調べる。 */
 export function sharesSlot(left: FieldSlot, right: FieldSlot): boolean {
   if (left.zone !== right.zone) return false;
   if ('player' in left && 'player' in right && left.player !== right.player) return false;
   return !('slot' in left) || ('slot' in right && left.slot === right.slot);
+}
+
+/** 裏側表示は守備表示に限り、リンクモンスターは表側攻撃表示に限る。 */
+export function permitsMonsterForm({ face, position }: Pick<FieldPlacement, 'face' | 'position'>,
+  isLink: boolean | undefined) {
+  if (position === 'attack') return face === 'up';
+  if (position !== 'defense') return false;
+  return isLink === undefined ? undefined : !isLink;
 }
 
 /** コントローラーと枠の範囲を照合する。枠は 0 始まり。 */
@@ -43,8 +70,47 @@ export function isValidPlacement(field: FieldPlacement): boolean {
 }
 
 /** 重ね先を、同じ個体の過去の登場と区別する。 */
-export function matchesOccurrence(left: FieldOccurrence, right: FieldOccurrence): boolean {
-  return left.instanceId === right.instanceId && left.occurrenceId === right.occurrenceId;
+export function matchesOccurrence(
+  left: FieldOccurrence, right: FieldOccurrence, evaluator = '6',
+): boolean {
+  return left.occurrenceId === right.occurrenceId
+    && (isEvaluatorAtLeast(evaluator, '7') || left.instanceId === right.instanceId);
+}
+
+/** 発動後に枠の ID が変わっても、場に残った同じ登場を読み取る。 */
+export function findFieldOccurrence(
+  state: GameState, reference: FieldOccurrence, evaluator: string,
+) {
+  return state.cards.find(({ instanceId, location }) => isField(location)
+    && matchesOccurrence(
+      reference, { instanceId, occurrenceId: location.occurrenceId }, evaluator));
+}
+
+/** 場を離れた後も、無効を適用した手順を同じ登場から参照する。 */
+export function recordNegationCheck(state: GameState, occurrenceId: OccurrenceId,
+  startsAt?: NodeId) {
+  state[stateChecks]?.set(occurrenceId, { kind: 'negation', occurrenceId,
+    ...(startsAt && { startsAt }) });
+}
+
+/** 個体 ID が変わっても、同じ登場に記録した無効を引き継ぐ。 */
+export function hasOccurrenceNegation(state: GameState,
+  { instanceId, location }: Pick<LocatedCard, 'instanceId' | 'location'>, evaluator: string) {
+  if (!isField(location)) return false;
+  const { occurrenceId } = location;
+  const match = state.negatedEffects.find(({ occurrence }) => matchesOccurrence(
+    occurrence, { instanceId, occurrenceId }, evaluator));
+  if (!match) return false;
+  recordNegationCheck(state, occurrenceId, match.startsAt);
+  return true;
+}
+
+/** 場の所在を保持する参照が同じ登場を指すかを確かめる。 */
+export function matchesLocatedOccurrence(left: LocatedCard, right: LocatedCard,
+  evaluator: string) {
+  return isField(left.location) && isField(right.location) && matchesOccurrence(
+    { instanceId: left.instanceId, occurrenceId: left.location.occurrenceId },
+    { instanceId: right.instanceId, occurrenceId: right.location.occurrenceId }, evaluator);
 }
 
 /** 所在の全項目を照合する。JSON のキー順は所在の一部ではない。 */

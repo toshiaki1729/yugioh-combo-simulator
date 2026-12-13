@@ -11,7 +11,7 @@ import { createBookRoute, getTreeRows, openZoodiacBook, renderBookRoute } from '
 // S17・S18 を、絢嵐十二獣の無誘発ルートからキーボードだけで通す。警戒する誘発は、設定の画面（T57）
 // の代わりにうらら・泡影・ヴェーラーを渡す。
 const KEYBOARD_TEST_TIMEOUT = 120_000;
-const ratPoint = 'ここから分岐する（十二獣モルモラットの①の効果の発動に）';
+const ratPoint = '相手の手札誘発を受ける枝を作る（十二獣モルモラットの①の効果の発動に）';
 const ashBranch = '灰流うらら（十二獣モルモラットの①の効果に）';
 const baselineMoves = [
   'モルモラット A を通常召喚しました。', 'モルモラット A の①を発動しました。',
@@ -60,7 +60,7 @@ function getBranchHeading() {
   return document.querySelector('.RouteSection-branch');
 }
 
-// 応答できる時点の「ここから分岐する」から、警戒している誘発のうららを発動する。
+// 応答できる時点の「相手の手札誘発を受ける枝を作る」から、警戒している誘発のうららを発動する。
 async function forkWithAsh(user: UserEvent, point = ratPoint) {
   await tabUntil(user, point);
   await user.keyboard('{Enter}');
@@ -123,10 +123,10 @@ it('forks with Ash at the marked Ratpier point, resolves, continues and records 
   const points = getPointTexts();
   expect(points).toHaveLength(8);
   expect(points[0]).toBe('十二獣モルモラットの①の効果の発動に'
-    + 'この時点で撃てる誘発: 灰流うらら・無限泡影ここから分岐する');
+    + 'この時点で撃てる誘発: 灰流うらら・無限泡影相手の手札誘発を受ける枝を作る');
   // 定義のないヴェーラーは警戒していても撃てるとは示さない。どの時点からも分岐できる。
   expect(points.join('')).not.toContain('ヴェーラー');
-  expect(getRoute().getAllByRole('button', { name: /^ここから分岐する（/ })).toHaveLength(8);
+  expect(getRoute().getAllByRole('button', { name: /^相手の手札誘発を受ける枝を作る（/ })).toHaveLength(8);
 
   await tabUntil(user, ratPoint);
   await user.keyboard('{Enter}');
@@ -182,6 +182,9 @@ it('selects an undecidable card from the third group by keyboard', async () => {
   const group = getRoute().getByText('確かめられない誘発').parentElement!;
   const name = 'アルトメギア・メセナ－覚醒－';
   expect(within(group).getByRole('radio', { name })).not.toBeChecked();
+  // T135: 確かめられない誘発には、足りない事実を名前の下に添え、説明として読み上げる。
+  const reason = within(group).getByRole('radio', { name }).getAttribute('aria-describedby')!;
+  expect(document.getElementById(reason)?.textContent).toMatch(/^情報不足: /u);
   await answerWithKeyboard(user, name);
   expect(getLegend()).toBe('発動する効果を選んでください');
   expect(getRoute().getByRole('radio', { name: '手動処理で記録する' })).toBeEnabled();
@@ -213,7 +216,7 @@ it('keeps a second reply, a branch from a branch and manual Veiler and Maxx C br
   await tabUntil(user, '開く（無誘発ルート）');
   await user.keyboard('{Enter}');
   await forkWithAsh(user);
-  await tabUntil(user, 'ここから分岐する（灰流うららの①の効果の発動に）');
+  await tabUntil(user, '相手の手札誘発を受ける枝を作る（灰流うららの①の効果の発動に）');
   await user.keyboard('{Enter}');
   await answerWithKeyboard(user, 'エフェクト・ヴェーラー');
   await recordManualActivation(user, '手札から捨てて発動しました。');
@@ -225,7 +228,7 @@ it('keeps a second reply, a branch from a branch and manual Veiler and Maxx C br
 
   await tabUntil(user, '開く（無誘発ルート）');
   await user.keyboard('{Enter}');
-  await tabUntil(user, 'ここから分岐する（十二獣ブルホーンのエクシーズ召喚後に）');
+  await tabUntil(user, '相手の手札誘発を受ける枝を作る（十二獣ブルホーンのエクシーズ召喚後に）');
   await user.keyboard('{Enter}');
   await tabToField(user, 'カード名で検索');
   await user.keyboard('増殖');

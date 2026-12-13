@@ -27,6 +27,10 @@ export function summarizeManual(frame: DraftFrame, clauses: ClauseOutcome[], fal
       case 'move': {
         const subject = name(op.card.instanceId);
         const zone = messages.zones[op.to.zone];
+        if (op.to.zone === 'banished' && 'occurrenceId' in op.card.location
+          && op.reason !== 'destroy' && op.reason !== 'release') {
+          return subject + messages.moved.banish;
+        }
         if (op.reason in messages.moved) {
           return subject + messages.moved[op.reason as keyof typeof messages.moved];
         }

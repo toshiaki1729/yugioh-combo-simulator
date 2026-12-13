@@ -33,6 +33,7 @@ export type HandUse = 'available' | 'reserved';
 export interface Opening {
   id: string;
   deck: DeckReference;
+  rulesContext?: RulesContext;
   registeredDeck: DeckRegistration;
   method: 'specified' | 'sampled';
   hand: readonly { card: CardInstance; use: HandUse }[];

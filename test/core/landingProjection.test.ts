@@ -90,7 +90,8 @@ it('projects a private transfer from each viewer and preserves both views throug
   const source = route.state.cards.find(card => card.location.zone === 'deck')!;
   const to = { zone: 'hand', player: 'opponent' } as const;
   const state = valueOf(applyOperations(route.state, [{ kind: 'move', reason: 'addToHand', cause: 'effect',
-    card: { instanceId: source.instanceId, location: source.location }, to }], { catalog, nodeId: 'node:transfer' }));
+    card: { instanceId: source.instanceId, location: source.location }, to }],
+    { catalog, nodeId: 'node:transfer', evaluator: '6' }));
   const actual = state.cards.find(card => card.instanceId === source.instanceId)!;
   expect(actual.knownTo).toEqual(['opponent']);
   for (const viewer of ['self', 'opponent'] as const) {
@@ -138,7 +139,8 @@ it('distinguishes an active instance negation by occurrence and duration after J
   const before = projectLanding({ ...route, state: field }, route.branch, catalog);
   const after = projectLanding({ ...route, state: negated }, route.branch, catalog);
   expect(before.negatedEffects).toEqual([]);
-  expect(after.negatedEffects).toEqual([{ occurrence, duration: 'endOfTurn', resetsWhenFaceDown: true, turn: 1 }]);
+  expect(after.negatedEffects).toEqual([{ occurrence, duration: 'endOfTurn', resetsWhenFaceDown: true,
+    turn: 1, startsAt: context.nodeId, source: route.state.chain!.links[0].link.source }]);
   expect({ ...after, negatedEffects: [] }).toStrictEqual(before);
   expect(valueOf(decodeLanding(JSON.parse(JSON.stringify(after))))).toStrictEqual(after);
 });

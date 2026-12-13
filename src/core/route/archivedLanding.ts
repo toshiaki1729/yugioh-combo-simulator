@@ -39,6 +39,7 @@ export function getArchivedLanding(view: HistoricalView, branch: Branch): Landin
   const notes = branch.notes;
   return { ...landing, criticalWindows: branch.criticalWindows,
     ...(owner.baseline && { baseline: owner.baseline }),
+    ...(branch.landingParent && { parent: branch.landingParent }),
     interruptionDetails: notes?.interruptionDetails ?? [],
     unresolved: [...new Set([...notes?.unresolved ?? [], ...landing.unresolved])],
     ...(notes?.stopReason !== undefined && { stopReason: notes.stopReason }),

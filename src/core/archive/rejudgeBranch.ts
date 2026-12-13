@@ -10,7 +10,8 @@ import type { recheckManualNode } from '../manual/recheckManualNode';
 import { readBranchPath } from '../route/readBranchPath';
 import { recheckRevision } from '../route/recheckRevision';
 import { recoverChoiceOrigins } from '../route/recoverChoiceOrigins';
-import { checkCriticalWindows, findForkIndex, includeArchiveEvidence } from '../route/replayBranch';
+import { checkCriticalWindows, findForkIndex, includeArchiveEvidence, readDrawCorrectionJudgment }
+  from '../route/replayBranch';
 import type { Branch } from '../route/route';
 import { failRoute, routeMessages } from '../route/routeMessages';
 import { createInitialState } from '../state/initialState';
@@ -55,10 +56,12 @@ function prepareRecheck(archive: ReadArchive, branch: Branch, path: readonly Exe
       catalog, true);
     const { executable } = recovered;
     if (selected.has(executable.id)) {
-      if (rebound.issue) issues.set(executable.id, rebound.issue);
+      const historical = entry.historical;
+      const held = historical.ok && readDrawCorrectionJudgment(historical.value);
+      const issue = held || rebound.issue;
+      if (issue) issues.set(executable.id, issue);
       if (recovered.checkOrigin) originChecks.set(executable.id, recovered.checkOrigin);
       if (assessment.status !== 'automatic') manual.set(executable.id, assessment);
-      const historical = entry.historical;
       records.set(executable.id, historical.ok
         ? { ok: true, value: { executable, historical: historical.value } } : historical);
     }

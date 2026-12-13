@@ -21,7 +21,7 @@ export function reproduceMedius(archive: RouteArchive) {
   activate(medius, 'on-summon', { timing: 'respond' });
   resolve({ options: { destination: 'summon' }, cards: { select: card(beast) }, slot: 1 });
   activate(beast, 'fusion-summon');
-  resolve({ options: { recipe: 'artmage-pair' }, auxiliary: 'fusion-materials', slot: 0,
+  resolve({ options: { recipe: 'artmage-pair' }, slot: 0,
     cards: { 'cards/artmage-pair': [card(beast), card(medius)], 'operand/artmage-pair': card(diactorus) } });
   activate(beast, 'search-spell-trap', { timing: 'respond' });
   resolve({ cards: { 'check-graveyard-names': card(academy), search: card(academy) } });

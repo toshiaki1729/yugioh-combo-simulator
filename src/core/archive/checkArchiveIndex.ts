@@ -127,6 +127,9 @@ function checkDependencies(archive: ReadArchive, path: RecordPath) {
     check(openingIds, branch.openingId, ['branches', i, 'openingId']);
     check(nodeIds, branch.tip, ['branches', i, 'tip']);
     if (branch.fork) check(nodeIds, branch.fork.nodeId, ['branches', i, 'fork', 'nodeId']);
+    if (branch.fork?.kind === 'decision') {
+      check(nodeIds, branch.fork.originNodeId, ['branches', i, 'fork', 'originNodeId']);
+    }
     if (branch.fork?.kind === 'choice' && branch.fork.alternativeNodeId) {
       check(nodeIds, branch.fork.alternativeNodeId, ['branches', i, 'fork', 'alternativeNodeId']);
     }

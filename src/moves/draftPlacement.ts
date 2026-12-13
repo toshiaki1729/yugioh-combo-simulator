@@ -1,4 +1,6 @@
-import { checkMoveRules, readCardProperties, sharesSlot, SPELL_TRAP_ZONE_COUNT, type FieldPlacement,
+import { checkEffectSummonForm, checkMainDeckBinding, checkMoveRules, permitsMonsterForm,
+  getDepartureBanishment, readCardProperties, sharesSlot, SPELL_TRAP_ZONE_COUNT,
+  type FieldPlacement,
   type FieldSlot, type MoveCause, type MoveReason,
   type GameState, type InstanceId, type Location, type Player } from '../core';
 import { cardCandidate, draftProblem, pickOperand, readSelection, stopDraft }
@@ -6,7 +8,7 @@ import { cardCandidate, draftProblem, pickOperand, readSelection, stopDraft }
 import { getBoardCardName } from './board';
 import { manualMessages } from './manualMessages';
 import { moveMessages } from './moveMessages';
-import type { DraftFrame, Walk } from './draftTypes';
+import type { DraftDiagnostic, DraftFrame, Walk } from './draftTypes';
 import type { EffectFrame } from './effectCandidates';
 import { slotCandidate } from './procedureDraft';
 import { listOpenFieldSlots } from './procedureChoices';
@@ -14,6 +16,11 @@ import { listOpenFieldSlots } from './procedureChoices';
 type PlacementFrame = DraftFrame & Pick<EffectFrame, 'step'>;
 type Card = GameState['cards'][number];
 type Face = FieldPlacement['face'];
+type EffectSummon = { isLink: boolean | undefined };
+
+function isPendulumSlot(slot: FieldSlot) {
+  return slot.zone === 'spellTrap' && (slot.slot === 0 || slot.slot === SPELL_TRAP_ZONE_COUNT - 1);
+}
 
 /** 効果を使う側と、定義に書かれた相対的な側から、記録する側を決める。 */
 export function readSide(actor: Player, side?: 'actor' | 'other') {
@@ -57,16 +64,28 @@ function* pickActivationSlot(frame: PlacementFrame, card: Card, slots: readonly 
 }
 
 function* pickMonsterForm(frame: DraftFrame, card: Card, face?: Face,
-  position?: 'attack' | 'defense') {
+  position?: 'attack' | 'defense', effectSummon?: EffectSummon) {
   const link = readCardProperties(card.identity, frame.session.catalog).hasType('link');
   const forms = [
     { id: 'attack', face: 'up', position: 'attack' },
     { id: 'defense', face: 'up', position: 'defense' },
     { id: 'down', face: 'down', position: 'defense' },
   ] as const;
-  const choices = forms.filter(row => (!face || row.face === face)
-    && (!position || row.face === 'down' || row.position === position)
-    && (!link || row.position === 'attack'));
+  const matching = forms.filter(row => (!face || row.face === face)
+    && (!position || row.face === 'down' || row.position === position));
+  type Choice = (typeof forms)[number] & { diagnostic?: DraftDiagnostic };
+  const choices = matching.flatMap<Choice>(row => {
+    if (!effectSummon) return permitsMonsterForm(row, link ?? false) ? [row] : [];
+    const failure = checkEffectSummonForm(row, card, effectSummon.isLink,
+      getBoardCardName(frame.session, card.identity));
+    if (!failure) return [row];
+    if (failure.status !== '情報不足') return [];
+    return [{ ...row, diagnostic: { ...failure.diagnostic, status: failure.status } }];
+  });
+  const diagnostic = choices.find(row => row.diagnostic)?.diagnostic;
+  if (diagnostic && choices.every(row => row.diagnostic)) {
+    return yield* stopDraft(diagnostic);
+  }
   const chosen = yield* pickOperand(frame, 'position', choices);
   return { face: chosen.face, position: chosen.position };
 }
@@ -74,31 +93,42 @@ function* pickMonsterForm(frame: DraftFrame, card: Card, face?: Face,
 /** 同じ登場の表示変更と、新しく場に出る個体を区別する。 */
 export function* pickPlacement(frame: PlacementFrame, card: Card,
   zones: readonly FieldSlot['zone'][], controller: Player, face?: Face,
-  leaving: readonly InstanceId[] = [], keepsSlot = false, position?: 'attack' | 'defense'
+  leaving: readonly InstanceId[] = [], keepsSlot = false, position?: 'attack' | 'defense',
+  effectSummon?: EffectSummon,
 ): Walk<FieldPlacement> {
+  if (effectSummon) {
+    const binding = checkMainDeckBinding(frame.state, card, frame.session.catalog,
+      getBoardCardName(frame.session, card.identity));
+    if (!binding.ok) return yield* stopDraft({ ...binding.diagnostic, status: binding.status });
+    effectSummon = { isLink: effectSummon.isLink ?? binding.isLink };
+  }
   const open = listOpenFieldSlots(frame.state, zones, controller, [...leaving, card.instanceId],
     frame.legend.byHand || (keepsSlot && card.location.zone === 'hand'
       && zones.length === 1 && zones[0] === 'fieldSpell'));
   const from = card.location;
-  const choices = keepsSlot && 'occurrenceId' in from && from.face === 'down'
-    ? open.filter(slot => sharesSlot(slot, from)) : open;
+  const isScale = keepsSlot && frame.activationPoint?.link.effect.domain === 'pendulum';
+  let choices = open;
+  if (isScale) choices = open.filter(isPendulumSlot);
+  else if (keepsSlot && 'occurrenceId' in from && from.face === 'down') {
+    choices = open.filter(slot => sharesSlot(slot, from));
+  }
   const slot = keepsSlot ? yield* pickActivationSlot(frame, card, choices)
     : (yield* pickOperand(frame, 'slot', choices.map(slotCandidate))).slot;
   const occurrenceId = 'occurrenceId' in from ? from.occurrenceId
     : frame.step.enterField(card.instanceId);
   if (slot.zone === 'monster' || slot.zone === 'extraMonster') {
     const fixedFace = frame.legend.action === 'summon' ? face : yield* pickFace(frame, face);
-    const form = yield* pickMonsterForm(frame, card, fixedFace, position);
+    const form = yield* pickMonsterForm(frame, card, fixedFace, position, effectSummon);
     return { ...slot, controller, occurrenceId, ...form };
   }
   const selectedFace = yield* pickFace(frame, face);
   const field = { controller, occurrenceId, face: selectedFace };
   if (slot.zone === 'fieldSpell') return { ...field, ...slot, position: 'spellTrap' };
+  if (isScale) return { ...field, ...slot, position: 'pendulum' };
   const pendulum = readCardProperties(card.identity, frame.session.catalog).hasType('pendulum');
   const positions = [{ id: 'spellTrap', position: 'spellTrap' as const },
     { id: 'pendulum', position: 'pendulum' as const }];
-  const canPlaceScale = selectedFace === 'up' && pendulum !== false
-    && (slot.slot === 0 || slot.slot === SPELL_TRAP_ZONE_COUNT - 1);
+  const canPlaceScale = selectedFace === 'up' && pendulum !== false && isPendulumSlot(slot);
   const chosen = yield* pickOperand(frame, 'position', canPlaceScale ? positions
     : positions.slice(0, 1));
   return { ...field, ...slot, position: chosen.position };
@@ -107,8 +137,10 @@ export function* pickPlacement(frame: PlacementFrame, card: Card,
 /** 移動先に応じて必要な表裏・枠・重ね先を尋ねる。 */
 export function* pickDestination(frame: PlacementFrame, card: Card, zone: Location['zone'],
   player: Player | null, face?: Face, keepsSlot = false,
-  move?: { reason: MoveReason; cause: MoveCause }): Walk<Location> {
+  move?: { reason: MoveReason; cause: MoveCause; replacesFieldSpell?: boolean }): Walk<Location> {
   frame.legend = { ...frame.legend, operand: cardCandidate(frame, card).card, destination: zone };
+  const replacement = getDepartureBanishment(frame.state, card, zone);
+  if (replacement && move?.reason !== 'banish') return replacement;
   if (zone === 'material') return { zone, host: yield* pickHost(frame) };
   if (zone === 'banished') return { zone, player, face: yield* pickFace(frame, face) };
   if (!player) return yield* stopDraft(draftProblem(frame, 'draft-no-candidate'));
@@ -127,7 +159,11 @@ export function* pickDestination(frame: PlacementFrame, card: Card, zone: Locati
   }
   if (zone === 'extra') return { zone, player, face: yield* pickFace(frame, face) };
   if (zone === 'monster' || zone === 'extraMonster' || zone === 'spellTrap'
-    || zone === 'fieldSpell') return yield* pickPlacement(frame, card, [zone], player, face,
-      [], keepsSlot);
+    || zone === 'fieldSpell') {
+    const leaving = move?.replacesFieldSpell ? frame.state.cards
+      .filter(row => row.location.zone === 'fieldSpell' && row.location.player === player)
+      .map(row => row.instanceId) : [];
+    return yield* pickPlacement(frame, card, [zone], player, face, leaving, keepsSlot);
+  }
   return { zone, player };
 }

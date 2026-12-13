@@ -3,11 +3,13 @@ import { routeMessages, type Diagnostic } from '../core';
 /** 手順の操作、確認できた範囲、入力を止めた理由を画面と記録で共有する。 */
 export const moveMessages = {
   unknown: routeMessages['unknown-card-name'],
+  unnamedDeckMove: (number: number, summary: string) => `${number} 手目「${summary}」`,
   landingRecordInvalid: '手順の記録を読み込めないため、着地点を記録できません。',
   unjudged: '自動判定未対応',
   drawMode: { draw: '引いたカードを指定する', banishTop: '除外するカードを指定する',
     unknown: '不明のままにする' },
   grantedEffect: '付与された効果',
+  specialProcedureSource: '特殊召喚するモンスターを選んでください',
   placementQuestion: (name: string) => `${name}を置く場所を選んでください`,
   automaticPlacement: (name: string, place: string) =>
     `置ける場所が 1 か所しかないため、${name}を「${place}」に置きます。`,
@@ -19,6 +21,7 @@ export const moveMessages = {
   auxiliaryEffect: '召喚するカードの条件を確認する場合は、使う定義を選んでください',
   manualClause: 'この効果には自動で処理できない部分があります。手動処理で記録してください。',
   clauseReasons: {
+    'addition-prohibited': '現在の制約により、デッキからカードを手札に加えられません。',
     'condition-skipped': '先に選んだ内容または処理結果により、この処理は行いません。',
     'optional-declined': '任意の処理を行わないことを選びました。',
     'clause-failed': 'この処理をすべては適用できませんでした。',

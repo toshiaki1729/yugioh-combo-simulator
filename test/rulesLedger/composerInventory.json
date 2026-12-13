@@ -1,0 +1,285 @@
+{
+  "sourceCommit": "adebc7b70912b669d0c06d38ecb241b1941f6bcd",
+  "vocabulary": {
+    "requests": {
+      "activation": "C84.Request.Activation",
+      "manualActivation": "C84.Request.ManualActivation",
+      "manualProcedure": "C84.Request.ManualProcedure",
+      "procedure": "C84.Request.Procedure",
+      "resolution": "C84.Request.Resolution",
+      "specialProcedure": "C84.Request.SpecialProcedure",
+      "windowResponse": "C84.Request.WindowResponse"
+    },
+    "procedures": {
+      "link": "C84.Procedure.Link",
+      "monsterSet": "C84.Procedure.MonsterSet",
+      "normal": "C84.Procedure.Normal",
+      "spellTrapSet": "C84.Procedure.SpellTrapSet",
+      "synchro": "C84.Procedure.Synchro",
+      "xyz": "C84.Procedure.Xyz"
+    },
+    "questions": {
+      "amount": "C84.Question.Amount",
+      "auxiliaryEffect": "C84.Question.AuxiliaryEffect",
+      "cards": "C84.Question.Cards",
+      "clauseStatus": "C84.Question.ClauseStatus",
+      "declareName": "C84.Question.DeclareName",
+      "destination": "C84.Question.Destination",
+      "drawCard": "C84.Question.DrawCard",
+      "drawMode": "C84.Question.DrawMode",
+      "effect": "C84.Question.Effect",
+      "face": "C84.Question.Face",
+      "host": "C84.Question.Host",
+      "link": "C84.Question.Link",
+      "manualClause": "C84.Question.ManualClause",
+      "manualNotes": "C84.Question.ManualNotes",
+      "materials": "C84.Question.Materials",
+      "moveCause": "C84.Question.MoveCause",
+      "moveReason": "C84.Question.MoveReason",
+      "observedCard": "C84.Question.ObservedCard",
+      "operand": "C84.Question.Operand",
+      "option": "C84.Question.Option",
+      "partialCards": "C84.Question.PartialCards",
+      "position": "C84.Question.Position",
+      "recipient": "C84.Question.Recipient",
+      "searchName": "C84.Question.SearchName",
+      "slot": "C84.Question.Slot",
+      "source": "C84.Question.Source",
+      "summonMethod": "C84.Question.SummonMethod",
+      "targets": "C84.Question.Targets",
+      "triggerOrder": "C84.Question.TriggerOrder",
+      "windowTiming": "C84.Question.WindowTiming"
+    },
+    "completions": {
+      "clauses": "C84.Complete.Activation",
+      "described": "C84.Complete.ManualActivation",
+      "procedure": "C84.Complete.Bare"
+    }
+  },
+  "completions": {
+    "actionEdit.ts#checkRevisedPath → recordLandingFacts": {
+      "calls": 1,
+      "row": "C84.Complete.Replace"
+    },
+    "actionEdit.ts#finishReview → rejudgeBranch": {
+      "calls": 1,
+      "row": "C84.Complete.Replace"
+    },
+    "actionEdit.ts#previewActionEdit → commitMoveDraft": {
+      "calls": 1,
+      "row": "C84.Complete.Replace"
+    },
+    "actionEdit.ts#previewActionEdit → prepareActionEdit": {
+      "calls": 1,
+      "row": "C84.Complete.Replace"
+    },
+    "actionEditPlan.ts#planActionEdit → commitPlayerAction": {
+      "calls": 1,
+      "row": "C84.Complete.Insert"
+    },
+    "activationWindow.ts#chooseActivationWindow → record": {
+      "calls": 1,
+      "row": "C84.Complete.Activation"
+    },
+    "bareProcedures.ts#commitBareProcedure → commitOpenAction": {
+      "calls": 1,
+      "row": "C84.Complete.Bare"
+    },
+    "bareProcedures.ts#commitBareProcedure → prepareBareProcedure": {
+      "calls": 1,
+      "row": "C84.Complete.Bare"
+    },
+    "bareProcedures.ts#commitOpenAction → commitPlayerAction": {
+      "calls": 2,
+      "row": "C84.Complete.Bare"
+    },
+    "bookArchive.ts#rejudgeBookRevision → rejudgeBranch": {
+      "calls": 1,
+      "row": "C84.Complete.Landing"
+    },
+    "bookChoices.ts#commitChoiceFork → publishBookFork": {
+      "calls": 1,
+      "row": "C84.Complete.ChoiceFork"
+    },
+    "bookEditor.ts#bindBookEditor → storeSession": {
+      "calls": 1,
+      "row": "C84.Complete.Landing"
+    },
+    "bookEditor.ts#commitBookAction → updateBookSession": {
+      "row": "C84.Complete.BookAction",
+      "calls": 1
+    },
+    "bookEditor.ts#commitBookDraft → commitChoiceFork": {
+      "calls": 1,
+      "row": "C84.Complete.Landing"
+    },
+    "bookEditor.ts#commitBookDraft → commitMoveDraft": {
+      "calls": 1,
+      "row": "C84.Complete.Landing"
+    },
+    "bookEditor.ts#commitBookDraft → updateBookSession": {
+      "row": "C84.Complete.BookAction",
+      "calls": 1
+    },
+    "bookEditor.ts#recordBookLanding → recordLanding": {
+      "calls": 1,
+      "row": "C84.Complete.Landing"
+    },
+    "bookEditor.ts#recordBookLanding → updateBookSession": {
+      "row": "C84.Complete.Landing",
+      "calls": 1
+    },
+    "bookEditor.ts#replayBookPath → replayBranch": {
+      "calls": 1,
+      "row": "C84.Complete.Landing"
+    },
+    "bookEditor.ts#storeSession → recordLandingFacts": {
+      "calls": 1,
+      "row": "C84.Complete.Landing"
+    },
+    "bookEditor.ts#updateBookSession → storeSession": {
+      "calls": 1,
+      "row": "C84.Complete.Landing"
+    },
+    "bookFork.ts#startBookFork → publishBookFork": {
+      "calls": 2,
+      "row": "C84.Complete.WindowFork"
+    },
+    "bookRemoval.ts#deleteBookBranch → previewBookDeletion": {
+      "row": "C84.Complete.DeleteBranch",
+      "calls": 1
+    },
+    "bookRemoval.ts#undoBookAction → undoPlayerAction": {
+      "row": "C84.Complete.UndoSession",
+      "calls": 1
+    },
+    "bookRemoval.ts#undoBookAction → updateBookSession": {
+      "row": "C84.Complete.UndoBook",
+      "calls": 1
+    },
+    "clauseDraft.ts#walkClauses → classifyLinkResolution": {
+      "row": "C84.Complete.NegatedDefined",
+      "calls": 1
+    },
+    "describedDraft.ts#recordDescribed → finish": {
+      "calls": 1,
+      "row": "C84.Complete.ManualActivation"
+    },
+    "describedDraft.ts#recordDescribed → record": {
+      "calls": 1,
+      "row": "C84.Complete.ManualActivation"
+    },
+    "describedDraft.ts#walkDescribedResolution → classifyLinkResolution": {
+      "row": "C84.Complete.NegatedDescribed",
+      "calls": 1
+    },
+    "describedDraft.ts#walkDescribedResolution → recordDescribed": {
+      "calls": 1,
+      "row": "C84.Complete.ManualResolution"
+    },
+    "describedDraft.ts#walkDescribedStart → recordDescribed": {
+      "calls": 2,
+      "row": "C84.Complete.ManualActivation"
+    },
+    "moveDraft.ts#reviewMove → finish": {
+      "calls": 2,
+      "row": "C84.Complete.Activation"
+    },
+    "moveDraft.ts#reviewMove → startActionRecording": {
+      "calls": 1,
+      "row": "C84.Complete.Activation"
+    },
+    "moveDraft.ts#walkMove → recordDefinedStep": {
+      "calls": 1,
+      "row": "C84.Complete.Activation"
+    },
+    "procedureDraft.ts#recordBareDraft → finish": {
+      "calls": 1,
+      "row": "C84.Complete.AuthoredProcedure"
+    },
+    "procedureDraft.ts#recordBareDraft → prepareBareProcedure": {
+      "calls": 1,
+      "row": "C84.Complete.AuthoredProcedure"
+    },
+    "procedureDraft.ts#recordBareDraft → record": {
+      "calls": 1,
+      "row": "C84.Complete.AuthoredProcedure"
+    },
+    "procedureDraft.ts#recordBareDraft → startActionRecording": {
+      "calls": 1,
+      "row": "C84.Complete.AuthoredProcedure"
+    },
+    "procedureDraft.ts#walkAuthoredProcedure → finish": {
+      "calls": 1,
+      "row": "C84.Complete.AuthoredProcedure"
+    },
+    "procedureDraft.ts#walkAuthoredProcedure → recordDefinedStep": {
+      "calls": 1,
+      "row": "C84.Complete.AuthoredProcedure"
+    },
+    "procedureDraft.ts#walkAuthoredProcedure → startActionRecording": {
+      "calls": 1,
+      "row": "C84.Complete.AuthoredProcedure"
+    },
+    "recordEffect.ts#buildDefinitionUsage → classifyLinkResolution": {
+      "row": "C84.Complete.NegatedDefined",
+      "calls": 1
+    },
+    "recordEffect.ts#closeChain → record": {
+      "calls": 1,
+      "row": "C84.Complete.Activation"
+    },
+    "recordEffect.ts#passWindow → record": {
+      "calls": 1,
+      "row": "C84.Complete.Activation"
+    },
+    "recordEffect.ts#recordDefinedStep → record": {
+      "calls": 1,
+      "row": "C84.Complete.Activation"
+    },
+    "responsePoints.ts#startWindowForkDraft → startBookFork": {
+      "calls": 1,
+      "row": "C84.Complete.WindowFork"
+    },
+    "routeArchive.ts#getRouteArchive → createForkArchive": {
+      "calls": 1,
+      "row": "C84.Complete.Landing"
+    },
+    "routeArchive.ts#recordLanding → replayBranch": {
+      "calls": 1,
+      "row": "C84.Complete.Landing"
+    },
+    "routeSession.ts#commitPlayerAction → finish": {
+      "calls": 1,
+      "row": "C84.Complete.Activation"
+    },
+    "routeSession.ts#commitPlayerAction → record": {
+      "calls": 1,
+      "row": "C84.Complete.Activation"
+    },
+    "routeSession.ts#commitPlayerAction → startActionRecording": {
+      "calls": 1,
+      "row": "C84.Complete.Activation"
+    },
+    "routeSession.ts#preview → applyNode": {
+      "calls": 1,
+      "row": "C84.Complete.Activation"
+    },
+    "triggerDraft.ts#orderWindowTriggers → finish": {
+      "calls": 1,
+      "row": "C84.Complete.TriggerOrder"
+    },
+    "triggerDraft.ts#orderWindowTriggers → record": {
+      "calls": 1,
+      "row": "C84.Complete.TriggerOrder"
+    },
+    "triggerDraft.ts#orderWindowTriggers → startActionRecording": {
+      "calls": 1,
+      "row": "C84.Complete.TriggerOrder"
+    },
+    "windowResponse.ts#prepareWindowResponse → startActionRecording": {
+      "calls": 1,
+      "row": "C84.Complete.WindowFork"
+    }
+  }
+}

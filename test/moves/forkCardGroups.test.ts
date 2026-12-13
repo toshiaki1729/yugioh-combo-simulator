@@ -13,7 +13,7 @@ import { select } from './draftScene';
 const zoodiac = openFixtureBook(buildZoodiacSuenRoute(), catalog);
 const medius = openFixtureBook(buildMediusBaselineRoute(), fixtureCatalog);
 
-it('queries unwarned effects only while displaying the fork card question', () => {
+it('queries the full unwarned list only for the card question, then checks only the selected source', () => {
   const query = vi.spyOn(core, 'queryResponseEligibility');
   try {
     const point = valueOf(listBookResponsePoints(zoodiac))[0];
@@ -23,10 +23,14 @@ it('queries unwarned effects only while displaying the fork card question', () =
     expect(query).toHaveBeenCalledTimes(11);
     const chosen = answerMoveDraft(fork.draft, { kind: 'name', konamiId: 12950 });
     const effects = question(fork.editor, chosen);
-    expect(query).toHaveBeenCalledTimes(11);
+    expect(query).toHaveBeenCalledTimes(12);
     const continued = answerMoveDraft(chosen, select(effects.candidates[0].id));
     expect(readMoveDraft(fork.editor.session, continued).kind).toBe('complete');
-    expect(query).toHaveBeenCalledTimes(11);
+    expect(query).toHaveBeenCalledTimes(13);
+    for (const call of query.mock.calls.slice(11)) {
+      expect(call[2].konamiId).toBe(12950);
+      expect(call[4].source?.location).toEqual({ zone: 'hand', player: 'opponent' });
+    }
   } finally {
     query.mockRestore();
   }
@@ -42,7 +46,7 @@ it.each([
   const responses = queryUnwarnedResponses(state, state.window!, catalog, []);
   const mesena = responses.find(row => row.konamiId === 21486)!;
   expect.soft(mesena.effects.map(row => [row.facts.effect.printedLabel, row.facts.effect.revision, row.kind]))
-    .toEqual([['①', '2', 'cannot'], ['②', '1', 'cannot']]);
+    .toEqual([['①', '4', 'cannot'], ['②', '4', 'cannot']]);
   expect.soft(mesena.kind).toBe('cannot');
   expect(question(fork.editor, fork.draft).cardGroups!.map(group =>
     [group.label, group.candidates.map(row => row.label)]))
@@ -65,7 +69,7 @@ it('groups mixed effects once and replays a remapped hand-or-Set Trap after the 
     return ['key', 'effectKey', 'choiceKey', 'optionKey', 'clauseKey', 'subjectChoice', 'requiresApplied']
       .includes(key) ? keys.get(value) ?? value : value;
   }));
-  const incomplete = { ...copy, effectKey: 'partial', clauses: [], conditions: [] };
+  const incomplete = { ...copy, effectKey: 'partial', clauses: [], conditions: [], activationContract: undefined };
   const card = { ...original, konamiId, name: '別の罠', effects: [incomplete, copy], previousEffects: [] };
   const partial = { ...card, konamiId: 99202, name: '未確認の罠',
     effects: [{ ...incomplete, konamiId: 99202 }] };

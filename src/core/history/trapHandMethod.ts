@@ -7,7 +7,7 @@ import { isActivationPlacement, isCardActivation } from './activationConditions'
 import { evaluateConditions } from './evaluateConditions';
 import type { ChainLink, LinkResolution } from './chain';
 import { findResolvingLink } from './bindingReferences';
-import { CURRENT_EVALUATOR_VERSION, type ClauseOutcome, type ExecutableNode } from './history';
+import type { ClauseOutcome, ExecutableNode } from './history';
 import { failNode } from './historyMessages';
 import { getActivationSource, getRespondedLink } from './responseBinding';
 import { checkSelectedCard } from './selectedCard';
@@ -45,7 +45,7 @@ function readOrigin(state: GameState, catalog: Catalog, link: ChainLink,
   return 'unknown';
 }
 
-function hasPossiblePermission(state: GameState, catalog: Catalog) {
+function hasPossiblePermission(state: GameState, catalog: Catalog, evaluator: string) {
   if (state.manualNodeIds.length || state.unverifiedResolution) return true;
   return state.cards.some(source => {
     const { identity, location } = source;
@@ -57,13 +57,17 @@ function hasPossiblePermission(state: GameState, catalog: Catalog) {
       && catalog.cards.find(row => row.konamiId === identity.konamiId);
     if (!card || !card.effects.length) return isOnField;
     return card.effects.some(effect => {
+      // 素材指定だけの定義は、罠を手札から発動する許可を与えない。
+      if (effect.domain === 'procedure' && effect.fusionMaterials && !effect.clauses.length) {
+        return false;
+      }
       if (effect.timing.opportunity !== 'continuous' || (effect.clauses.length
         && effect.clauses.every(row => row.capability === 'supported'))) return false;
       if (isOnField) return true;
       const player = location.player ?? source.owner;
       const players = player ? [player] : ['self', 'opponent'] as const;
       return players.some(actor => evaluateConditions(state, catalog, effect, actor, source,
-        CURRENT_EVALUATOR_VERSION).kind !== 'disproved');
+        evaluator).kind !== 'disproved');
     });
   });
 }
@@ -80,12 +84,14 @@ function allowHandInsteadOfSet(condition: Condition): Condition {
 }
 
 function assessHandMethod(state: GameState, catalog: Catalog, link: ChainLink,
-  definition: EffectDefinition, outcomes?: readonly ClauseOutcome[]) {
+  definition: EffectDefinition, evaluator: string, outcomes?: readonly ClauseOutcome[]) {
   const origin = readOrigin(state, catalog, link, definition, outcomes);
+  // 手動の記述には、手札から発動する方法があるかだけを使い、個別の効果の条件は課さない。
+  if (link.effect.kind && origin === 'hand') return origin;
   if (origin === 'effect' || !definition.conditions.length) return origin;
   const triggerSource = getActivationSource(state, getRespondedLink(state, link)) ?? null;
   const isDisproved = (conditions: readonly Condition[]) => evaluateConditions(state, catalog,
-    { ...definition, conditions }, link.actor, link.source, CURRENT_EVALUATOR_VERSION,
+    { ...definition, conditions }, link.actor, link.source, evaluator,
     { triggerSource }).kind === 'disproved';
   if (!isDisproved(definition.conditions)) return origin;
   if ((!link.effect.kind || origin === 'unknown')
@@ -105,7 +111,7 @@ export function hasUnverifiedResolution(state: GameState, node: ExecutableNode, 
 
 /** 試算の選択に依存せず、罠の手札発動方法と、未確認の許可が残るかを調べる。 */
 export function checkTrapHandMethod(state: GameState, link: ChainLink, catalog: Catalog,
-  outcomes?: readonly ClauseOutcome[]) {
+  evaluator: string, outcomes?: readonly ClauseOutcome[]) {
   const { effect, source } = link;
   if (source.location.zone !== 'hand' || source.location.player !== link.actor
     || effect.domain !== 'spellTrap'
@@ -123,17 +129,17 @@ export function checkTrapHandMethod(state: GameState, link: ChainLink, catalog: 
   for (const definition of definitions) {
     const bound = pinned && outcomes?.filter(row => !row.effect
       || findEffectDefinition(catalog, row.effect) === pinned);
-    const origin = assessHandMethod(state, catalog, link, definition, bound);
+    const origin = assessHandMethod(state, catalog, link, definition, evaluator, bound);
     if (origin === 'effect' || origin === 'conditions-disproved') {
       if (pinned) return;
       continue;
     }
     if (origin === 'hand') return;
     if (origin === 'hand-condition-disproved' && pinned
-      && !hasPossiblePermission(state, catalog)) return;
+      && !hasPossiblePermission(state, catalog, evaluator)) return;
     unknown ||= origin === 'unknown';
   }
-  const uncertain = unknown || hasPossiblePermission(state, catalog);
+  const uncertain = unknown || hasPossiblePermission(state, catalog, evaluator);
   if (uncertain && effect.kind) return;
   const code = uncertain ? 'trap-hand-method-unknown' : 'trap-hand-method-excluded';
   return failNode(code, link.committedAt, ['lifecycle', 'link', 'source'], source.instanceId,

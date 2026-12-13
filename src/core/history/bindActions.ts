@@ -6,13 +6,16 @@ import type { InstanceId, Player } from '../identifiers';
 import { checkSelectedCard } from './selectedCard';
 import type { GameState } from '../state/gameState';
 import type { LocatedCard } from '../state/cards';
-import type { ClauseOutcome } from './history';
+import type { ClauseOutcome, ExecutableNode } from './history';
+import { getSummonDestinationFace, isEvaluatorAtLeast } from './history';
 import type { ChainLink, RecordedChoice } from './chain';
+import { listClauseSubjects } from '../catalog/clauseSubjects';
+import { failNode } from './historyMessages';
+import { failMissingActivationTarget } from './mandatoryTargets';
 
 type Operation = ClauseOutcome['operations'][number];
 
-/** 宣言した選択肢、対象の個体、枚数の範囲を記録と照合する。 */
-export function checkChoiceShape(definition: EffectClause, clause: ClauseOutcome) {
+function checkChoiceShape(definition: EffectClause, clause: ClauseOutcome) {
   const seen = new Set<string>();
   for (const choice of clause.choices) {
     const expected = definition.choices.find(entry => entry.key === choice.choiceKey);
@@ -23,13 +26,30 @@ export function checkChoiceShape(definition: EffectClause, clause: ClauseOutcome
     if (!('cards' in choice) || !('minimum' in expected)) continue;
     if (new Set(choice.cards).size !== choice.cards.length) return 'choice';
     if (choice.cards.length < expected.minimum || choice.cards.length > expected.maximum) {
-      return 'quantity';
+      return expected.kind === 'targets' && choice.cards.length < expected.minimum
+        ? 'target-short' : 'quantity';
     }
   }
   if (clause.status === 'applied' || clause.operations.length > 0) {
     const missing = definition.choices.find(choice => !seen.has(choice.key));
-    if (missing) return { missingChoiceKey: missing.key };
+    if (missing) return { missingChoiceKey: missing.key,
+      requiredTarget: missing.kind === 'targets' && missing.minimum > 0 };
   }
+}
+
+/** 宣言した選択肢、対象の個体、枚数の範囲を記録と照合する。 */
+export function checkRecordedChoiceShape(entry: EffectClause, node: ExecutableNode, index: number) {
+  const result = checkChoiceShape(entry, node.clauses[index]);
+  if (!result) return;
+  if (entry.phase === 'activation' && isEvaluatorAtLeast(node.versions.evaluator, '7')
+    && (result === 'target-short' || (typeof result === 'object' && result.requiredTarget))) {
+    return failMissingActivationTarget(node, index);
+  }
+  const code = result === 'quantity' || result === 'target-short'
+    ? 'clause-quantity-invalid' : 'clause-choice-invalid';
+  const problem = failNode(code, node.id, ['clauses', index], entry.key, entry.key);
+  return typeof result === 'object' ? { ...problem, missingChoiceKey: result.missingChoiceKey }
+    : problem;
 }
 
 /** 操作の対象を、素材や効果無効の記録からも同じ個体として参照する。 */
@@ -52,6 +72,9 @@ function checkSummonMaterials(requirement: Extract<ClauseAction, { kind: 'summon
   clause: ClauseOutcome, earlier: readonly RecordedChoice[], hasMaterialRules: boolean) {
   const choices = [...earlier, ...clause.choices].filter(choice =>
     choice.choiceKey === requirement?.choiceKey);
+  if (requirement?.requiresSource && clause.status === 'failed') {
+    return choices.length || clause.operations.length ? 'outcome' : undefined;
+  }
   if (requirement && (choices.length !== 1 || !('cards' in choices[0]))) return 'choice';
   const selected = choices[0];
   const materials = new Set(selected && 'cards' in selected ? selected.cards : []);
@@ -67,6 +90,9 @@ function checkSummonMaterials(requirement: Extract<ClauseAction, { kind: 'summon
       // ペンデュラムかどうかと、重ね直す素材の実際の重ね先は盤面の適用時に照合する。
       if (hasMaterialRules && requirement?.to === 'graveyard' && 'occurrenceId' in card.location
         && to.zone === 'extra' && to.face === 'up') continue;
+      if ((requirement?.requiresSource || requirement?.releaseAsFusionMaterial)
+        && requirement.to === 'graveyard'
+        && to.zone === 'banished' && to.face === 'up') continue;
       if (to.zone !== requirement?.to || (requirement.face
         && (!('face' in to) || to.face !== requirement.face))) return 'operation';
     }
@@ -78,10 +104,8 @@ export function checkQuantity(action: ClauseAction | undefined, clause: ClauseOu
   subjectChoice?: string, earlier: readonly RecordedChoice[] = [], search?: readonly InstanceId[],
   hasDeckRemoval = false, hasMaterialRules = false) {
   if (!action && !subjectChoice) return;
-  const subjects = subjectChoice
-    ? [...earlier, ...clause.choices].filter(choice => choice.choiceKey === subjectChoice)
-    : clause.choices.filter(choice => 'cards' in choice
-      && !(action?.kind === 'summon' && choice.choiceKey === action.materials?.choiceKey));
+  const subjects = listClauseSubjects(action, subjectChoice, earlier, clause.choices,
+    choice => choice.choiceKey);
   const [selected] = subjects;
   if (subjectChoice) {
     const ids = clause.operations.flatMap(getSubjectCandidates);
@@ -94,9 +118,9 @@ export function checkQuantity(action: ClauseAction | undefined, clause: ClauseOu
   if (action.kind === 'draw' || action.kind === 'banishTop') {
     const wrongCount = clause.operations.some(op =>
       op.kind === action.kind && op.results.length !== action.count);
-    if (wrongCount) {
-      return 'quantity';
-    }
+    if (wrongCount) return 'quantity';
+    if (action.kind === 'banishTop' && action.face && clause.operations.some(op =>
+      op.kind === 'banishTop' && op.face !== action.face)) return 'operation';
   }
   if (action.kind === 'choose' || action.kind === 'checkPresence') {
     return clause.operations.length ? 'operation' : undefined;
@@ -137,9 +161,17 @@ function matchesAction(action: ClauseAction, operation: Operation, actor: Player
   switch (operation.kind) {
     case 'move': {
       if (action.kind !== 'move' || action.reason !== operation.reason
-        || action.cause !== operation.cause
-        || action.to !== (operation.replacedBy ? 'graveyard' : operation.to.zone)) return false;
+        || action.cause !== operation.cause) return false;
       const { to } = operation;
+      // 離脱時の除外が適用される登場かどうかは移動の直前に検証する。
+      if (to.zone === 'banished' && to.face === 'up' && 'occurrenceId' in operation.card.location
+        && ['destroy', 'send', 'release', 'return', 'addToHand', 'place'].includes(action.reason)
+        && ['hand', 'deck', 'graveyard', 'extra'].includes(action.to)) return true;
+      const redirectedReturn = action.returnsToExtraDeck && action.reason === 'return'
+        && (action.to === 'hand' || action.to === 'deck')
+        && to.zone === 'extra' && to.face === 'down';
+      const recordedZone = operation.replacedBy ? 'graveyard' : to.zone;
+      if (!redirectedReturn && action.to !== recordedZone) return false;
       if (action.destinationFace && (!('face' in to) || to.face !== action.destinationFace)) {
         return false;
       }
@@ -170,26 +202,32 @@ function matchesAction(action: ClauseAction, operation: Operation, actor: Player
 
 /** 操作の種類・支払う側・例外の出典は、盤面を動かす前に照合できる。 */
 export function matchesRecordedAction(action: ClauseAction, operation: Operation, actor: Player,
-  catalog: Catalog, effect: EffectDefinition, clauseKey: string, respondedLink?: ChainLink) {
+  catalog: Catalog, effect: EffectDefinition, entry: EffectClause, evaluator: string,
+  respondedLink?: ChainLink) {
   if (!matchesAction(action, operation, actor)) return false;
+  if (action.kind === 'summon' && operation.kind === 'summon') {
+    const face = getSummonDestinationFace(action, entry.phase, evaluator);
+    if (face && operation.to.face !== face) return false;
+  }
   if ('link' in action && action.link === 'respondedLink') {
     return 'linkId' in operation && operation.linkId === respondedLink?.id;
   }
   const citation = operation.kind === 'summon' ? operation.asMonster
     : operation.kind === 'move' && operation.placementEffect;
-  return !citation || (citation.clauseKey === clauseKey
+  return !citation || (citation.clauseKey === entry.key
     && findEffectDefinition(catalog, citation.effect) === effect);
 }
 
 /** 操作の直前の盤面で、処理する個体と発動元を照合する。 */
 export function checkActionSelector(state: GameState, action: ClauseAction, operation: Operation,
   catalog: Catalog, actor: Player, link?: ChainLink, declaredName?: number,
-  triggerSource?: LocatedCard | null, useDeckKnowledge = false) {
+  triggerSource?: LocatedCard | null, useDeckKnowledge = false, evaluator?: string) {
   const id = getOperationSubject(operation);
   if (id && 'selector' in action) {
     const origin = 'card' in operation ? operation.card : undefined;
     const failure = checkSelectedCard(state, action.selector, id, catalog, actor, link?.source,
-      origin, declaredName, triggerSource, useDeckKnowledge && operation.kind !== 'reveal');
+      origin, declaredName, triggerSource, useDeckKnowledge && operation.kind !== 'reveal',
+      evaluator, operation.kind === 'reveal');
     if (failure) {
       let field = 'card';
       if (operation.kind === 'detach') field = 'material';

@@ -3,7 +3,7 @@ import {
   applyNode, decodeExecutableNode, decodeGameState, describePlayerEffect, recheckManualNode, type Location,
 } from '../../src/core';
 import { catalog as authored, valueOf } from './helpers/branchRoute';
-import { activation, clause, effect } from './helpers/historyNodes';
+import { activation, clause, effect, createTriggerCatalog } from './helpers/historyNodes';
 import { closeStep, commitRecord, describedActivation, describedProcedure, manualNotes, openingScene,
   passStep, plainStep, resolutionStep } from './helpers/describedScene';
 import { apply, context, graveyard, hand, monster, move, summon } from './helpers/reducerBoards';
@@ -117,7 +117,7 @@ it('refuses described entries in an ordered trigger list and cannot consume a pe
   expect(decodeExecutableNode(invalid).ok).toBe(false);
   expect(decodeGameState({ ...state, pendingTriggers: [{ source, effect: description }] }).ok).toBe(false);
   const pending = commitRecord(state, plainStep(state, 'node:triggers', { ...procedure,
-    triggerOrder: [{ source, effect }] }), authored).value;
+    triggerOrder: [{ source, effect }] }), createTriggerCatalog(effect)).value;
   expect(applyNode(pending, describedActivation(pending), authored)).toMatchObject({
     ok: false, diagnostic: { code: 'trigger-order-invalid' } });
 });

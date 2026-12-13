@@ -324,8 +324,8 @@ it('groups the unknown deck cards after an unknown draw and filters a long list 
     await answerWithKeyboard(user, '効果');
     expect(getLegend()).toBe('墓地へ送るカードを選んでください');
     const unknownRows = getOptionTexts().filter(text => text.startsWith('不明なカード'));
-    expect(unknownRows).toEqual(['不明なカード手札', '不明なカード（34 枚）デッキ']);
-    await answerAfterSearch(user, '不明なカード（34 枚）デッキ');
+    expect(unknownRows).toEqual(['不明なカード手札', '不明なカードデッキ', '不明なカード（32 枚）デッキ']);
+    await answerAfterSearch(user, '不明なカード（32 枚）デッキ');
     await answerWithKeyboard(user, '墓地');
     expect(getOperations()).toEqual(['自分が 1 枚ドローする: 不明なカード',
       '墓地へ送る: 不明なカード（デッキ → 墓地）']);

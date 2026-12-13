@@ -12,8 +12,8 @@ import { activation, clause, step } from './helpers/historyNodes';
 import { fullDeck, partialDeck, spellTrap, start } from './helpers/openingDecks';
 import { context, faceUpExtra, graveyard, monster, move, specify, summon } from './helpers/reducerBoards';
 
-import { catalog, getEffect, reference, startBoard, activateEffect, resolveEffect, manualRecord,
-  pass, finishChain, skip, failClause, selectCard, openMedius, activateSpellTrap, placeBeast, installBeast } from './helpers/artmageScene';
+import { buildMaidenClauses, catalog, getEffect, reference, startBoard, activateEffect, resolveEffect, manualRecord,
+  pass, finishChain, skip, failClause, selectCard, openMedius, activateSpellTrap, placeBeast, installBeast, installFineMelt } from './helpers/artmageScene';
 
 const roster: [number, string, string[]][] = [
   [21419, '無垢なる者 メディウス', ['メディウス']],
@@ -89,7 +89,7 @@ it('resolves every evidence reference and distinguishes official OCG sources fro
     for (const id of entry.derivedFrom) expect(evidence.has(id)).toBe(true);
   }
   for (const card of catalog.cards) {
-    if (card.konamiId !== 21444) expect(card.effects.length).toBeGreaterThan(0);
+    expect(card.effects.length).toBeGreaterThan(0);
     for (const effect of card.effects) {
       const references = effect.evidenceIds.map(id => evidence.get(id));
       expect(references).not.toContain(undefined);
@@ -116,7 +116,7 @@ it('separates the Beast continuous Fusion-monster restriction from its numbered 
   const fusion = getEffect(21423, 'fusion-summon');
   expect(fusion).toMatchObject({ printedLabel: '②', timing: { phases: ['main1', 'main2'] } });
   expect(fusion.clauses).toContainEqual(expect.objectContaining({ action: expect.objectContaining({
-    kind: 'summon', method: 'fusion', materials: { choiceKey: 'artmage-pair-materials', to: 'graveyard' },
+    kind: 'summon', method: 'fusion', materials: { choiceKey: 'artmage-pair-materials', to: 'graveyard', requiresSource: true },
   }) }));
 });
 
@@ -124,17 +124,18 @@ it('records both proper Non Finito summons, their shared limit and the continuin
   const procedures = ['fusion-materials', 'discard-and-release'].map(key => getEffect(22138, key));
   for (const procedure of procedures) {
     expect(procedure).toMatchObject({ printedLabel: null, domain: 'procedure' });
-    expect(procedure.conditions).toContainEqual(expect.objectContaining({ kind: 'unsupported',
-      evidenceId: 'supplement-22138', sourceText: expect.stringContaining('他の効果で特殊召喚できません。') }));
+    expect(procedure.conditions).toEqual([]);
+    expect(procedure.evidenceIds).toContain('supplement-22138');
   }
-  expect(procedures[0]).toMatchObject({ timing: { opportunity: 'continuous' }, clauses: [
-    { key: 'verify-fusion-materials', phase: 'resolution', sourceText: '「アルトメギア」モンスター×２' },
-    { key: 'verify-summon-limit', phase: 'resolution', sourceText: expect.stringContaining('１ターンに１度') },
+  const artmage = { attributes: { archetypes: ['アルトメギア'] } };
+  expect(procedures[0]).toMatchObject({ timing: { opportunity: 'continuous' },
+    fusionMaterials: [artmage, artmage], summonPolicy: { procedureKey: 'discard-and-release',
+      usage: { scope: 'cardName', key: 'summon-once', limit: 1, period: 'turn', reserveAt: 'procedure' } } });
+  expect(procedures[1]).toMatchObject({ timing: { opportunity: 'procedure' }, clauses: [
+    { action: { kind: 'move', reason: 'discard', to: 'graveyard' } },
+    { action: { kind: 'summon', method: 'special', materials: { choiceKey: 'tribute', releaseAsFusionMaterial: true } },
+      choices: [{ key: 'tribute', selector: { ...artmage, minLevel: 7 } }] },
   ] });
-  expect(procedures[1]).toMatchObject({ timing: { opportunity: 'procedure' },
-    usage: [{ scope: 'cardName', key: 'summon-once', limit: 1, period: 'turn', reserveAt: 'procedure' }] });
-  expect(procedures[1].clauses).toContainEqual(expect.objectContaining({ action: expect.objectContaining({
-    kind: 'move', reason: 'release', to: 'extra' }), subjectChoice: 'tribute' }));
   expect(catalog.cards.find(card => card.konamiId === 22520)?.attributes).toMatchObject({
     level: 10, monsterTypes: expect.arrayContaining(['pendulum']), archetypes: ['アルトメギア', '獄神'],
   });
@@ -157,7 +158,7 @@ it('binds the three hand traps to link negation, occurrence negation and destruc
   ]);
 });
 
-it.each(['hand', 'field', 'treated-as-material'] as const)('replays the Non Finito tribute from %s', origin => {
+it.each(['hand', 'field', 'non-Artmage'] as const)('checks the Non Finito tribute from %s', origin => {
   const one = { copies: 1, certainty: 'exact' } as const;
   const deck = { ...partialDeck, mainTotal: 5, entries: {
     main: [{ ...one, konamiId: 22520 }, { ...one, attributes: spellTrap }],
@@ -168,33 +169,26 @@ it.each(['hand', 'field', 'treated-as-material'] as const)('replays the Non Fini
   const [nervedo, discard] = state.cards;
   expect(discard.identity).toEqual({ kind: 'anonymous', attributes: spellTrap });
   const destination = origin === 'field' ? faceUpExtra : graveyard;
-  const material = origin === 'treated-as-material' ? state.cards.find(card =>
+  const material = origin === 'non-Artmage' ? state.cards.find(card =>
     card.identity.kind === 'known' && card.identity.konamiId === 21444)! : nervedo;
   const placement = summon(material, monster(material), 'special');
   const board = origin === 'hand' ? state : valueOf(applyOperations(state, [
-    origin === 'treated-as-material' ? { ...placement, treatedAs: 'fusion' } : placement,
+    origin === 'non-Artmage' ? { ...placement, treatedAs: 'fusion' } : placement,
   ], { ...context, catalog }));
   const tribute = board.cards.find(card => card.instanceId === material.instanceId)!;
   const maiden = board.cards.find(card => card.identity.kind === 'known' && card.identity.konamiId === 22138)!;
-  const { konamiId, effectKey, revision, printedLabel, domain } = getEffect(22138, 'discard-and-release');
-  const ref = { konamiId, effectKey, revision, printedLabel, domain };
+  const ref = reference(22138, 'discard-and-release');
   const node = step(board, 'node:maiden', { kind: 'procedure', opens: { kind: 'afterProcedure', id: 'window:maiden' } });
-  const release = ['graveyard', 'extra'].map(zone => {
-    const entry = clause('release-to-' + zone, 'procedure');
-    if (zone === destination.zone) return { ...entry, operations: [move(tribute, destination, 'release', 'cost')] };
-    return { ...entry, status: 'skipped' as const, code: 'other-destination', reason: '別の場所に移動します。' };
-  });
-  const result = valueOf(applyNode(board, { ...node, versions: { ...node.versions, definitions: [ref] },
-    processing: { mode: 'manual', committedAt: node.id, playerChoice: '選んだモンスターをリリースします。',
-      evidenceNote: origin === 'treated-as-material' ? 'ヴァンダリズムの②を適用済みです。' : 'レベルと融合素材の条件を確認しました。',
-      evidenceIds: ['card-22138', 'qa-24243'], remainingUnknowns: [] },
-    usageTransitions: [{ kind: 'usage', transition: 'consume', commitment: { procedureNodeId: node.id }, effect: ref,
-      subject: { player: 'self', scope: 'cardName', konamiId, policyKey: 'summon-once' } }],
-    clauses: [clause('verify-summon-limit', 'procedure'), clause('discard', 'procedure', move(discard, graveyard, 'discard', 'cost')),
-      { ...clause('verify-tribute', 'procedure'), choices: [
-        { kind: 'cards', choiceKey: 'tribute', cards: [tribute.instanceId] },
-        { kind: 'option', choiceKey: 'tribute-destination', optionKey: destination.zone },
-      ] }, ...release, clause('special-summon', 'procedure', summon(maiden, monster(maiden), 'special'))] }, catalog));
+  const before = structuredClone(board);
+  const attempt = applyNode(board, { ...node, versions: { ...node.versions, definitions: [ref] },
+    clauses: buildMaidenClauses(discard, tribute, maiden, destination) }, catalog);
+  if (origin === 'non-Artmage') {
+    expect(attempt).toMatchObject({ ok: false, diagnostic: { code: 'selector-mismatch' } });
+    expect(board).toEqual(before);
+    return;
+  }
+  expect(attempt).toMatchObject({ ok: true, judgment: { status: '合法' } });
+  const result = valueOf(attempt);
   expect(result.cards.find(card => card.instanceId === tribute.instanceId)?.location).toEqual(destination);
   expect(result.cards.find(card => card.instanceId === discard.instanceId)?.location).toEqual(graveyard);
   expect(result.cards.find(card => card.instanceId === maiden.instanceId)?.location).toEqual(monster(maiden));
@@ -325,11 +319,15 @@ it('resolves Medius after Mesena recruits its only eligible monster at chain lin
   const entry = getEffect(21423, effect.effectKey).clauses[0];
   if (entry.capability !== 'supported' || entry.action.kind !== 'restrict') throw new Error('Expected field restriction');
   const ready = valueOf(resolveEffect(pass(pending), [
-    clause('recruit', 'resolution', summon(beast, zone, 'special')),
+    { ...clause('recruit', 'resolution'), choices: [
+      { kind: 'option', choiceKey: 'recruit-kind', optionKey: 'artmage' }], },
+    clause('recruit-artmage', 'resolution', summon(beast, zone, 'special')),
+    skip('recruit-named'),
     { ...clause(entry.key, 'resolution', { kind: 'applyRestriction', restriction: {
       id: 'beast-limit', definition: entry.action.restriction, player: 'self', startsAt: 'node:resolve-link:mesena',
       source: { instanceId: beast.instanceId, location: zone } } }), effect },
-    clause('protect-fusion', 'resolution'), clause('shuffle-after-recruit', 'resolution', shuffle),
+    clause('protect-fusion', 'resolution'), clause('shuffle-after-recruit-artmage', 'resolution', shuffle),
+    skip('shuffle-after-recruit-named'),
   ], true));
   expect(ready.chain?.links.map(row => row.status)).toEqual(['pending', 'resolved']);
   expect(ready.players.self.remainingDeckCount).toBe(0);
@@ -398,6 +396,7 @@ it('reveals the Medius search to both players and requires a rule shuffle before
   const open = finishChain(resolved), student = open.cards[1];
   const pending = valueOf(applyNode(open, activateEffect(open, student, reference(21420, 'summon-and-draw'), 'draw'), catalog));
   const draw = valueOf(resolveEffect(pass(pending), [clause('summon', 'resolution', summon(student, monster(student, 1), 'special')),
+    installFineMelt(student, 1, 'node:resolve-link:draw'),
     clause('draw', 'resolution', { kind: 'draw', player: 'self', results: [
       { kind: 'unknown', resultId: 'instance:draw', candidates: [deck[0].instanceId, deck[2].instanceId] },
     ] })]));
@@ -406,7 +405,7 @@ it('reveals the Medius search to both players and requires a rule shuffle before
 });
 
 it('opens or chains Beast ② on either Main Phase and shares its once-per-turn use', () => {
-  const original = startBoard([21419, 21423, 21422, 21420, 21465]);
+  const original = startBoard([21419, 21423, 21422, 21420, 21465], [], [21443]);
   const placed = placeBeast(original, original.cards[1], 1);
   const beast = placed.cards[1];
   const ref = reference(21423, 'fusion-summon');
@@ -430,7 +429,7 @@ it('opens or chains Beast ② on either Main Phase and shares its once-per-turn 
 });
 
 it('keeps both pinned Beast timing variants and their shared usage', () => {
-  const opening = startBoard([21419, 21423, 21421, 21422, 21420]);
+  const opening = startBoard([21419, 21423, 21421, 21422, 21420], [], [21443]);
   const placed = placeBeast(opening, opening.cards[1], 1);
   const beast = placed.cards[1], waiting = openMedius(placed);
   const open = reference(21423, 'fusion-summon-open', '1'), response = reference(21423, 'fusion-summon', '1');
@@ -471,7 +470,7 @@ it('resolves Beast ② after Ghost Ogre removes one of its only two Fusion Mater
   expect(materials(ready)).toEqual([placed.cards[1].instanceId]);
   const unavailable = getEffect(21423, effect.effectKey).clauses.map(entry =>
     entry.key === 'verify-materials' ? failClause(entry.key) : skip(entry.key));
-  const settled = resolveEffect(ready, unavailable, true);
+  const settled = resolveEffect(ready, unavailable);
   expect(settled).toMatchObject({ ok: true, resolution: 'normal' });
   expect(valueOf(settled).cards).toEqual(ready.cards);
 });
@@ -497,12 +496,11 @@ it('rejects Ghost Ogre against hand-activated Ash and allows a no-op after Mediu
   const third = valueOf(applyNode(pending, activateEffect(pending, beast, reference(21423, 'fusion-summon'), 'fusion'), catalog));
   const gone = valueOf(resolveEffect(pass(third), [
     { ...clause('verify-materials', 'resolution'), choices: [{ kind: 'option', choiceKey: 'recipe', optionKey: 'artmage-pair' }] },
-    { ...clause('verify-fusion-materials', 'resolution'), effect: reference(21443, 'fusion-materials') },
     { ...clause('artmage-pair', 'resolution', summon(fusion, monster(fusion), 'fusion',
       materials.map(({ instanceId, location }) => ({ card: { instanceId, location }, to: graveyard })))),
       choices: [{ kind: 'cards', choiceKey: 'artmage-pair-materials', cards: materials.map(card => card.instanceId) }] },
-    skip('nerva-trio'), skip('other-materials'),
-  ], true));
+    skip('nerva-trio'),
+  ]));
   expect(gone.cards[0].location).toEqual(graveyard);
   const resolved = resolveEffect(gone, outcomes);
   expect(resolved).toMatchObject({ ok: true, resolution: 'normal', judgment: { status: '合法' } });
@@ -529,7 +527,8 @@ it('binds response choices, presence and destruction to a Field Spell placed fro
     choices: [{ kind: 'cards', key: 'source', selector, minimum: 1, maximum: 1 }] };
   const extended = valueOf(decodeCatalog({ ...catalog, cards: catalog.cards.map(card => card.konamiId !== ref.konamiId ? card
     : { ...card, effects: card.effects.map(effect => effect.effectKey !== ref.effectKey ? effect : {
-      ...effect, clauses: [choose, negate, check, remove], conditions: [], usage: [], timing: { phases: ['main1'], opportunity: 'linkResponse' } }) }) }));
+      ...effect, activationContract: { obligation: 'optional', requirement: { kind: 'none' },
+        evidenceIds: ['card-21419'] }, clauses: [choose, negate, check, remove], conditions: [], usage: [], timing: { phases: ['main1'], opportunity: 'linkResponse' } }) }) }));
   const selected = selectCard('select', 'activation', 'source', first.cards[0]);
   const response = activateEffect(first, first.cards[1], ref, 'response', [selected]);
   const second = valueOf(applyNode(first, { ...response, usageTransitions: [] }, extended));
@@ -573,7 +572,8 @@ it.each([
       selector: { side: 'actor', zones: ['fieldSpell'], relation: 'effectSource' } } };
   const definitions = valueOf(decodeCatalog({ ...catalog, cards: catalog.cards.map(card => card.konamiId !== sourceId ? card
     : { ...card, effects: card.effects.map(effect => effect.effectKey !== ref.effectKey ? effect : {
-      ...effect, usage: [], conditions, clauses: flip ? [flipClause] : [], timing: { phases: ['main1'], opportunity: 'open' } }) }) }));
+      ...effect, activationContract: { obligation: 'optional', requirement: { kind: 'none' },
+        evidenceIds: [`card-${sourceId}`] }, usage: [], conditions, clauses: flip ? [flipClause] : [], timing: { phases: ['main1'], opportunity: 'open' } }) }) }));
   const first = activateEffect(placed, placed.cards[0], ref, 'field-source', flip ? [
     clause('flip', 'activation', move(placed.cards[0], { ...field, face: 'up' }, 'place', 'rule'))] : []);
   const pending = valueOf(applyNode(placed, { ...first, usageTransitions: [] }, definitions));
@@ -625,7 +625,7 @@ it('binds a Field Spell activation from hand to its placed occurrence through JS
 });
 
 it.each([21465, 21469])('rejects face-down activation of spell %i', konamiId => {
-  const state = startBoard([konamiId, 21419, 21423, 21421, 21422]);
+  const state = startBoard([konamiId, 21419, 21423, 21421, 21422], [21465]);
   const card = state.cards[0], isFieldSpell = konamiId === 21465;
   const ref = reference(konamiId, isFieldSpell ? 'activate-field-spell' : 'place-or-search');
   for (const face of ['down', 'up'] as const) {
@@ -659,7 +659,8 @@ it.each([
   [21469, 'place-or-search', false], [13631, 'negate-monster', false],
   [13631, 'negate-monster', true], [21486, 'recruit-and-protect', true],
 ] as const)('checks Set slot and applicable Set-turn rules for %i/%s', (konamiId, key, response) => {
-  const initial = startBoard([21419, konamiId, 21420, 21465, 21422], [21423]);
+  const initial = startBoard([21419, konamiId, 21421, 21465, 21422],
+    konamiId === 21469 ? [21423, 21465] : [21423]);
   const target = initial.cards[2];
   const opposingZone = { ...monster(target), player: 'opponent', controller: 'opponent' } as const;
   const field = valueOf(applyOperations(initial, [summon(target, opposingZone, 'special')], { ...context, catalog }));
@@ -745,8 +746,9 @@ it('replays a two-node T13 archive pinned to negate-monster-open after the Norma
     evidence: catalog.evidence }));
   const originalData = { ...data, evidence: data.evidence.filter(entry =>
     !['supplement-16516', 'confirm-before-set', 'qa-23996', 'qa-24163', 'qa-20585', 'qa-24162', 'qa-15063',
-      'qa-22086', 'qa-20586', 'qa-24226', 'chain-speed-rule'].includes(entry.id)), cards: data.cards.map(card => {
-    const { previousEffects, isCounterTrap: _subtype, ...current } = card;
+      'qa-22086', 'qa-20586', 'qa-24226', 'chain-speed-rule', 'qa-15748-t91',
+      'p24-mesena-activation', 'mesena-return-destinations', 'md-application-21444'].includes(entry.id)), cards: data.cards.map(card => {
+    const { previousEffects, isCounterTrap: _counterTrap, isFieldSpell: _fieldSpell, ...current } = card;
     const [, pins] = originalPins.find(([id]) => id === card.konamiId)!;
     return { ...current, effects: (pins as string[][]).map(([key, version]) =>
       [...card.effects, ...previousEffects ?? []].find(effect => effect.effectKey === key && effect.revision === version)) };
@@ -887,42 +889,32 @@ it('makes the Pendulum application optional without charging the opposing player
   }
 });
 
-it('requires a manual shared-limit check for a release procedure following an actual Fusion Summon', () => {
+it('refuses a release procedure following an actual Fusion Summon under the shared limit', () => {
   const initial = startBoard([21423, 21421, 22520, 21486, 21419], [], [22138, 22138]);
   const [beast, partner, tribute, discard, , first, second] = initial.cards;
   const board = placeBeast(initial, beast, 0);
   const ready = pass(valueOf(applyNode(board,
     activateEffect(board, board.cards[0], reference(21423, 'fusion-summon'), 'fusion'), catalog)));
-  const recipe = reference(22138, 'fusion-materials');
   const materials = [board.cards[0], partner];
   const fused = valueOf(resolveEffect(ready, [
     { ...clause('verify-materials', 'resolution'), choices: [{ kind: 'option', choiceKey: 'recipe', optionKey: 'artmage-pair' }] },
-    { ...clause('verify-fusion-materials', 'resolution'), effect: recipe },
-    { ...clause('verify-summon-limit', 'resolution'), effect: recipe },
     { ...clause('artmage-pair', 'resolution', summon(first, monster(first), 'fusion', materials.map(card => ({
       card: { instanceId: card.instanceId, location: card.location }, to: graveyard })))),
       choices: [{ kind: 'cards', choiceKey: 'artmage-pair-materials', cards: materials.map(card => card.instanceId) }] },
-    skip('nerva-trio'), skip('other-materials'),
-  ], true));
+    skip('nerva-trio'),
+  ]));
   expect(fused.cards.find(card => card.instanceId === first.instanceId)?.location.zone).toBe('monster');
   const open = finishChain(fused);
   const node = step(open, 'node:second-maiden', { kind: 'procedure', opens: { kind: 'afterProcedure', id: 'window:second' } });
   const effect = reference(22138, 'discard-and-release');
   const attempt = applyNode(open, { ...node, versions: { ...node.versions, definitions: [effect] },
-    usageTransitions: [{ kind: 'usage', transition: 'consume', effect, commitment: { procedureNodeId: node.id },
-      subject: { scope: 'cardName', konamiId: 22138, policyKey: 'summon-once', player: 'self' } }],
-    clauses: [clause('verify-summon-limit', 'procedure'), clause('discard', 'procedure', move(discard, graveyard, 'discard', 'cost')),
-      { ...clause('verify-tribute', 'procedure'), choices: [
-        { kind: 'cards', choiceKey: 'tribute', cards: [tribute.instanceId] },
-        { kind: 'option', choiceKey: 'tribute-destination', optionKey: 'graveyard' }] },
-      clause('release-to-graveyard', 'procedure', move(tribute, graveyard, 'release', 'cost')),
-      skip('release-to-extra', 'procedure'), clause('special-summon', 'procedure', summon(second, monster(second, 1), 'special'))] }, catalog);
-  expect(attempt).toMatchObject({ ok: false, diagnostic: { code: 'manual-required', clauseKey: 'verify-summon-limit' } });
+    clauses: buildMaidenClauses(discard, tribute, second, graveyard, 1) }, catalog);
+  expect(attempt).toMatchObject({ ok: false, diagnostic: { code: 'summon-limit-reached' } });
   expect(open.cards.find(card => card.instanceId === second.instanceId)?.location.zone).toBe('extra');
   expect(open.cards.find(card => card.instanceId === discard.instanceId)?.location.zone).toBe('hand');
 });
 
-it('records Graphlare battle protection on entry without resolving a battle', () => {
+it('replays the former Graflare battle protection entry and omits it in Main Phase 1 today', () => {
   const opening = startBoard([21421, 21419, 21422, 21420, 21465]);
   const field = { zone: 'fieldSpell', player: 'self', controller: 'self', face: 'up',
     position: 'spellTrap', occurrenceId: 'occurrence:academy' } as const;
@@ -933,28 +925,32 @@ it('records Graphlare battle protection on entry without resolving a battle', ()
   const ready = pass(valueOf(applyNode(initial, node, catalog)));
   const outcomes = [clause('summon', 'resolution', summon(source, to, 'special')),
     ...['select-set-zone', 'reveal-before-set', 'set-field', 'set-spell-trap', 'shuffle-after-set-field', 'shuffle-after-set-spell-trap'].map(key => skip(key))];
-  const result = resolveEffect(ready, outcomes);
+  const current = resolveEffect(ready, outcomes);
+  expect(current).toMatchObject({ ok: true, judgment: { status: '合法' }, executable: { fieldEntries: [] } });
+  if (!current.ok) throw new Error(current.diagnostic.reason);
+  const protection = getEffect(21421, 'battle-protection', '2');
+  const previous = { ...catalog, cards: catalog.cards.map(card => card.konamiId !== 21421 ? card : {
+    ...card, effects: card.effects.map(effect => effect.effectKey === protection.effectKey ? protection : effect),
+    previousEffects: card.previousEffects?.filter(effect => effect !== protection),
+  }) };
+  const result = applyNode(ready, current.executable, previous, 'commit');
   expect(result).toMatchObject({ ok: true, judgment: { status: '自動判定未対応', evidenceIds: ['card-21421'],
     finding: { code: 'field-entry-unsupported', clauseKey: 'battle-protection' } } });
   if (!result.ok) throw new Error(result.diagnostic.reason);
   const record = result.executable;
   expect(record.fieldEntries).toEqual([{ source: { occurrenceId: to.occurrenceId, instanceId: source.instanceId },
-    effect: reference(21421, 'battle-protection'), clauseKey: 'battle-protection', capability: 'unsupported' }]);
+    effect: reference(21421, 'battle-protection', '2'), clauseKey: 'battle-protection', capability: 'unsupported' }]);
   expect(result.value.manualNodeIds).toEqual([]);
   expect(result.value.usages).toEqual(ready.usages);
   expect(record.clauses).toEqual(outcomes);
-  const old = catalog.cards.find(c => c.konamiId === 21421)!;
-  const updated = { ...catalog, cards: catalog.cards.map(c => c !== old ? c : { ...c,
-    effects: c.effects.filter(e => e.effectKey !== 'battle-protection'),
-    previousEffects: [...c.previousEffects ?? [], getEffect(21421, 'battle-protection')] }) };
-  expect(applyNode(ready, JSON.parse(JSON.stringify(record)), updated, 'replay')).toEqual(result);
-  expect(record.fieldEntryDefinitions).toEqual([reference(21421, 'battle-protection')]);
-  const empty = applyNode(ready, record, updated, 'commit');
+  expect(applyNode(ready, JSON.parse(JSON.stringify(record)), catalog, 'replay')).toEqual(result);
+  expect(record.fieldEntryDefinitions).toEqual([reference(21421, 'battle-protection', '2')]);
+  const empty = applyNode(ready, record, catalog, 'commit');
   expect(empty).toMatchObject({ ok: true, executable: { fieldEntries: [], fieldEntryDefinitions: [] } });
   if (!empty.ok) throw new Error(empty.diagnostic.reason);
-  expect(applyNode(ready, JSON.parse(JSON.stringify(empty.executable)), catalog, 'replay')).toEqual(empty);
+  expect(applyNode(ready, JSON.parse(JSON.stringify(empty.executable)), previous, 'replay')).toEqual(empty);
   const corrupted = JSON.stringify({ ...record, fieldEntries: [] });
-  for (const definitions of [catalog, updated]) {
+  for (const definitions of [previous, catalog]) {
     expect(applyNode(ready, JSON.parse(corrupted), definitions, 'replay')).toMatchObject({ ok: false,
       diagnostic: { code: 'field-entry-record-mismatch', path: ['fieldEntries'], clauseKey: 'battle-protection' } });
   }
@@ -985,5 +981,5 @@ it('binds the Burnish search to a face-up Academy and excludes another Burnish',
   expect(resolveEffect(ready, search(ready.cards[1], excluded))).toMatchObject({ ok: false, diagnostic: { code: 'selector-mismatch', clauseKey: 'search' } });
   const placement = getEffect(21469, 'place-or-search').clauses.filter(c => c.key.startsWith('check-absence-'));
   expect(placement.map(c => [c.capability, c.whenOption?.optionKey])).toEqual([
-    ['unsupported', 'place-from-deck'], ['unsupported', 'place-from-graveyard']]);
+    ['supported', 'place-from-deck'], ['supported', 'place-from-graveyard']]);
 });

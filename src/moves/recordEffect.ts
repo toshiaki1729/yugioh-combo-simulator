@@ -1,5 +1,6 @@
 import { classifyLinkResolution, findEffectDefinition, getExpectedUsageTransitions,
-  findFieldSpellReplacement, findPendingDisposal, isCardActivation,
+  CURRENT_EVALUATOR_VERSION, findFieldOccurrence, findFieldSpellReplacement,
+  findPendingDisposal, isCardActivation, recordResponsePriority,
   type Catalog, type ChainLink, type ClauseOutcome, type ExecutableNode, type GameState,
   type EffectDefinition, type LifecyclePoint, type NodeId,
   type UsageTransition } from '../core';
@@ -17,7 +18,8 @@ import { startActionRecording, type StepContext } from './routeSession';
 /** 発動の試算と確定で、同じ応答先とリンクの機会を使う。 */
 export function openLink(step: StepContext, link: ChainLink) {
   const window = step.state.window;
-  return { kind: 'activate', link, ...(window && { respondsTo: window }),
+  return { kind: 'activate', link,
+    ...(window && { respondsTo: recordResponsePriority(step.state, window, link.actor) }),
     opens: { kind: 'link', id: step.nextId('window'), chainId: link.chainId, linkId: link.id },
   } as const;
 }
@@ -130,7 +132,7 @@ export function summarizeResolution(frame: DraftFrame, clauses: ClauseOutcome[],
 
 /** 同じ登場が場に残った発動元だけを、チェーンの終了時に墓地へ送る。 */
 export function* closeChain(frame: DraftFrame, recording: ActionRecording): Walk<void> {
-  const { chain, cards, turnPlayer } = recording.state;
+  const { chain, turnPlayer } = recording.state;
   const step = recording.nextStep();
   const chainId = chain!.id;
   const clauses: ClauseOutcome[] = [];
@@ -138,9 +140,8 @@ export function* closeChain(frame: DraftFrame, recording: ActionRecording): Walk
   const sources = new Map(chain!.links.flatMap(({ cleanupSource }) =>
     cleanupSource ? [[cleanupSource.occurrenceId, cleanupSource] as const] : []));
   for (const cleanupSource of sources.values()) {
-    const card = cards.find(row => row.instanceId === cleanupSource.instanceId);
-    if (!card || !('occurrenceId' in card.location)
-      || card.location.occurrenceId !== cleanupSource.occurrenceId) continue;
+    const card = findFieldOccurrence(recording.state, cleanupSource, CURRENT_EVALUATOR_VERSION);
+    if (!card) continue;
     if (findPendingDisposal(recording.state, card)) {
       summary += moveMessages.negatedCardSent(getBoardCardName(frame.session, card.identity));
     }

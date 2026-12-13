@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { applyOperations, decodeCatalog } from '../../src/core';
+import { applyOperations, checkMoveRules, decodeCatalog } from '../../src/core';
 import type { DeckVersion, FieldPlacement, Location, MoveReason, SummonMethod } from '../../src/core';
 import { partialDeck, start } from './helpers/openingDecks';
 import {
@@ -127,6 +127,11 @@ it('keeps the occurrence on a change of control and the owner on a change of han
   const otherHand = { zone: 'hand', player: 'opponent' } as const;
   const exchanged = apply(state, move(card, otherHand, 'addToHand', 'effect'));
   expect(exchanged.cards[0]).toMatchObject({ owner: 'self', location: otherHand, knownTo: ['self', 'opponent'] });
+});
+
+it('keeps the fifth argument to checkMoveRules as the cause for a Pendulum Extra Deck placement', () => {
+  const pendulum = openBoard().cards[2];
+  expect(checkMoveRules(pendulum, faceUpExtra, 'place', context.catalog, 'effect')).toBeUndefined();
 });
 
 it.each(['destroy', 'release', 'material'] satisfies MoveReason[])(

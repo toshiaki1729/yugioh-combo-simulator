@@ -1,0 +1,559 @@
+{
+  "previousSnapshot": "03af631d1e5ec3773b164692745d6df5318f045f",
+  "previousDate": "2026-12-01",
+  "currentDate": "2026-12-04",
+  "inputSha256": "5b9914fab0115fb647ba5c63cb05d48d83faa52b3d6096ccacab6d5f8ebbb2e5",
+  "changes": [
+    {
+      "id": "P15",
+      "previous": {
+        "source": ".haori/runs/T81/events-1.jsonl:59",
+        "example": "《烙印追放》は、対象のモンスターを墓地から特殊召喚した後、任意で融合召喚を行える。《蘇りし天空神》の①の効果では、墓地からの特殊召喚に成功した場合、双方のプレイヤーは手札が所定の枚数になるようにドローする。この特殊召喚とドローは同時に行われた扱いにはならない。《地獄の暴走召喚》では、自分側と相手側の同名モンスターの特殊召喚は同時に行った扱いになる。《亜空間バトル》でも各回の比較に伴う処理は同時扱いだが、3回の比較は順に行う。",
+        "sources": [
+          {
+            "title": "烙印追放 補足情報",
+            "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=17183&request_locale=ja",
+            "call": {
+              "name": "get_ruling",
+              "arguments": {
+                "kind": "supplement",
+                "id": 17183
+              }
+            }
+          },
+          {
+            "title": "蘇りし天空神 補足情報",
+            "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=17741&request_locale=ja",
+            "call": {
+              "name": "get_ruling",
+              "arguments": {
+                "kind": "supplement",
+                "id": 17741
+              }
+            }
+          },
+          {
+            "title": "地獄の暴走召喚 補足情報",
+            "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=6542&request_locale=ja",
+            "call": {
+              "name": "get_ruling",
+              "arguments": {
+                "kind": "supplement",
+                "id": 6542
+              }
+            }
+          },
+          {
+            "title": "亜空間バトル 補足情報",
+            "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22687&request_locale=ja",
+            "call": {
+              "name": "get_ruling",
+              "arguments": {
+                "kind": "supplement",
+                "id": 22687
+              }
+            }
+          }
+        ],
+        "related": [
+          "B18",
+          "B19",
+          "B21",
+          "P14",
+          "P19",
+          "P24",
+          "P26"
+        ]
+      },
+      "current": {
+        "example": "《ティアラメンツ・シェイレーン》②は、墓地の自身を含むモンスターを融合素材としてデッキの下に戻してから融合召喚する。《融合》と同じく、素材の処理と融合召喚は同時に行われない。同じカードの①では、自身の特殊召喚と手札のモンスター1体を墓地へ送る処理が同時で、「その後」にデッキの上から3枚を墓地へ送る。《ディメンション・アトラクター》で手札の1体が除外された場合、自身は特殊召喚され、デッキの3枚は墓地へ送らない。\n\n《キャトルミューティレーション》は、獣族を手札に戻した後で同じレベルの獣族を手札から特殊召喚する。同じ「手札に戻し、」と書かれた《ＶＳ 龍帝ヴァリウス》①では、対象を手札に戻す処理と自身を手札から特殊召喚する処理を同時に行った扱いになる。\n\n《調和ノ天救竜》（ハルモニア）は、6体を見せて①を発動した後、自身が手札を離れた場合、自身の特殊召喚を行わず、見せたSモンスター1体を墓地へ送り、次に相手のモンスター1体を破壊する。《ＶＳ 裏螺旋流雪風》①も、見せた数に応じた「●」のうち、行えなくなったものを飛ばして次へ進む。ただし「●1体以上」の中では、400ダメージを与えた場合に限り、続いて手札の「ＶＳ」モンスターを特殊召喚できる。\n\n《揺れる眼差し》でPゾーンのカード4枚を破壊した場合、《ライオウ》の適用中は「●2枚以上」でPモンスターを手札に加えられない。「●3枚以上」で《ライオウ》を除外すれば、「●4枚」で《揺れる眼差し》を手札に加えられる。\n\n《モンスターレリーフ》で融合モンスターを対象にした場合、そのモンスターはEXデッキに戻る。手札には戻っていないため、後段のレベル4モンスターの特殊召喚は行わない。\n\n《アルトメギア・メセナ－覚醒－》②では、対象をこの効果で手札・EXデッキに戻せたときに、相手フィールドのカード1枚を破壊する。解決前に対象が場を離れた場合、別の効果で既に手札に戻っていても、メセナでは戻せないので破壊も行わない。これは公式補足が示す成功条件を対象不在の場合に当てはめた判断で、《デス・クラーケン》①に同じ処理の組み合わせを扱う個別Q&Aがある。メセナの日本語補足が成功条件に挙げるのは手札への帰還だが、日本語本文とアジア英語版OCG本文はEXデッキへの帰還も指定する。同じ書き方の《アルトメギア・ペリペティア－激動－》①の補足にも両方の戻し先が明記されている。\n\n《烙印追放》は、対象を墓地から特殊召喚した後、任意で融合召喚を行える。《蘇りし天空神》①は、墓地からの特殊召喚に成功した場合、双方が所定の手札枚数になるようにドローする。特殊召喚とドローは同時扱いにならない。《地獄の暴走召喚》は自分と相手の特殊召喚を同時に行った扱いになるが、解決前に自分が特殊召喚したモンスターが裏側表示になった場合でも、相手側の条件を満たせば相手だけが特殊召喚できる。《亜空間バトル》は3回の比較を順に行い、各回の比較に伴う処理を同時に行った扱いとする。",
+        "sources": [
+          {
+            "title": "烙印追放 補足情報",
+            "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=17183&request_locale=ja",
+            "call": {
+              "name": "get_ruling",
+              "arguments": {
+                "kind": "supplement",
+                "id": 17183
+              }
+            }
+          },
+          {
+            "title": "蘇りし天空神 補足情報",
+            "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=17741&request_locale=ja",
+            "call": {
+              "name": "get_ruling",
+              "arguments": {
+                "kind": "supplement",
+                "id": 17741
+              }
+            }
+          },
+          {
+            "title": "地獄の暴走召喚 補足情報",
+            "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=6542&request_locale=ja",
+            "call": {
+              "name": "get_ruling",
+              "arguments": {
+                "kind": "supplement",
+                "id": 6542
+              }
+            }
+          },
+          {
+            "title": "亜空間バトル 補足情報",
+            "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22687&request_locale=ja",
+            "call": {
+              "name": "get_ruling",
+              "arguments": {
+                "kind": "supplement",
+                "id": 22687
+              }
+            }
+          },
+          {
+            "title": "調和ノ天救竜 補足情報",
+            "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22533&request_locale=ja",
+            "call": {
+              "name": "get_ruling",
+              "arguments": {
+                "kind": "supplement",
+                "id": 22533
+              }
+            }
+          },
+          {
+            "title": "「調和ノ天救竜」の効果の処理時に、「調和ノ天救竜」が手札に存在しない場合、どうなりますか?",
+            "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24286&request_locale=ja",
+            "call": {
+              "name": "get_ruling",
+              "arguments": {
+                "kind": "qa",
+                "id": 24286
+              }
+            }
+          },
+          {
+            "title": "インフェルノイド・ティエラ 補足情報",
+            "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=11833&request_locale=ja",
+            "call": {
+              "name": "get_ruling",
+              "arguments": {
+                "kind": "supplement",
+                "id": 11833
+              }
+            }
+          },
+          {
+            "title": "サプライズ・チェーン 補足情報",
+            "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=17179&request_locale=ja",
+            "call": {
+              "name": "get_ruling",
+              "arguments": {
+                "kind": "supplement",
+                "id": 17179
+              }
+            }
+          },
+          {
+            "title": "ＶＳ 裏螺旋流雪風 補足情報",
+            "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=19220&request_locale=ja",
+            "call": {
+              "name": "get_ruling",
+              "arguments": {
+                "kind": "supplement",
+                "id": 19220
+              }
+            }
+          },
+          {
+            "title": "揺れる眼差し 補足情報",
+            "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=11850&request_locale=ja",
+            "call": {
+              "name": "get_ruling",
+              "arguments": {
+                "kind": "supplement",
+                "id": 11850
+              }
+            }
+          },
+          {
+            "title": "「ライオウ」の効果が適用されている場合、「揺れる眼差し」を発動できますか?",
+            "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15561&request_locale=ja",
+            "call": {
+              "name": "get_ruling",
+              "arguments": {
+                "kind": "qa",
+                "id": 15561
+              }
+            }
+          },
+          {
+            "title": "モンスターレリーフ 補足情報",
+            "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=5497&request_locale=ja",
+            "call": {
+              "name": "get_ruling",
+              "arguments": {
+                "kind": "supplement",
+                "id": 5497
+              }
+            }
+          },
+          {
+            "title": "「モンスターレリーフ」の対象として、融合モンスター等を選択できますか?",
+            "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=14027&request_locale=ja",
+            "call": {
+              "name": "get_ruling",
+              "arguments": {
+                "kind": "qa",
+                "id": 14027
+              }
+            }
+          },
+          {
+            "title": "アルトメギア・メセナ－覚醒－ 補足情報",
+            "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21486&request_locale=ja",
+            "call": {
+              "name": "get_ruling",
+              "arguments": {
+                "kind": "supplement",
+                "id": 21486
+              }
+            }
+          },
+          {
+            "title": "アルトメギア・メセナ－覚醒－ カード本文（アジア英語版OCG）",
+            "url": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=21486&request_locale=ae"
+          },
+          {
+            "title": "アルトメギア・ペリペティア－激動－ 補足情報",
+            "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21841&request_locale=ja",
+            "call": {
+              "name": "get_ruling",
+              "arguments": {
+                "kind": "supplement",
+                "id": 21841
+              }
+            }
+          },
+          {
+            "title": "「地獄の暴走召喚」の処理時にモンスターが表側表示で存在しなくなった場合、同名モンスターを特殊召喚できますか？",
+            "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=11364&request_locale=ja",
+            "call": {
+              "name": "get_ruling",
+              "arguments": {
+                "kind": "qa",
+                "id": 11364
+              }
+            }
+          },
+          {
+            "title": "ティアラメンツ・シェイレーン 補足情報",
+            "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=17415&request_locale=ja",
+            "call": {
+              "name": "get_ruling",
+              "arguments": {
+                "kind": "supplement",
+                "id": 17415
+              }
+            }
+          },
+          {
+            "title": "『墓地へ送られるカードは墓地へは行かず除外される』効果が適用されている状況で「ティアラメンツ・シェイレーン」の効果の処理はどのように適用されますか?",
+            "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23915&request_locale=ja",
+            "call": {
+              "name": "get_ruling",
+              "arguments": {
+                "kind": "qa",
+                "id": 23915
+              }
+            }
+          },
+          {
+            "title": "キャトルミューティレーション 補足情報",
+            "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=6281&request_locale=ja",
+            "call": {
+              "name": "get_ruling",
+              "arguments": {
+                "kind": "supplement",
+                "id": 6281
+              }
+            }
+          },
+          {
+            "title": "ＶＳ 龍帝ヴァリウス 補足情報",
+            "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=18732&request_locale=ja",
+            "call": {
+              "name": "get_ruling",
+              "arguments": {
+                "kind": "supplement",
+                "id": 18732
+              }
+            }
+          },
+          {
+            "title": "融合 補足情報",
+            "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=4837&request_locale=ja",
+            "call": {
+              "name": "get_ruling",
+              "arguments": {
+                "kind": "supplement",
+                "id": 4837
+              }
+            }
+          },
+          {
+            "title": "手札で発動した「デス・クラーケン」の効果の処理時に、対象のモンスターがフィールドに存在しなくなった場合、処理はどうなりますか?",
+            "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23423&request_locale=ja",
+            "call": {
+              "name": "get_ruling",
+              "arguments": {
+                "kind": "qa",
+                "id": 23423
+              }
+            }
+          }
+        ],
+        "related": [
+          "B09",
+          "B18",
+          "B19",
+          "B21",
+          "P14",
+          "P19",
+          "P24",
+          "P26"
+        ]
+      },
+      "sourceDelta": {
+        "added": [
+          "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22533&request_locale=ja",
+          "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=24286&request_locale=ja",
+          "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=11833&request_locale=ja",
+          "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=17179&request_locale=ja",
+          "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=19220&request_locale=ja",
+          "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=11850&request_locale=ja",
+          "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=15561&request_locale=ja",
+          "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=5497&request_locale=ja",
+          "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=14027&request_locale=ja",
+          "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21486&request_locale=ja",
+          "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&cid=21486&request_locale=ae",
+          "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=21841&request_locale=ja",
+          "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=11364&request_locale=ja",
+          "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=17415&request_locale=ja",
+          "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23915&request_locale=ja",
+          "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=6281&request_locale=ja",
+          "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=18732&request_locale=ja",
+          "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=4837&request_locale=ja",
+          "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23423&request_locale=ja"
+        ],
+        "removed": []
+      }
+    },
+    {
+      "id": "B09",
+      "previous": {
+        "source": ".haori/runs/T77/events-1.jsonl:22",
+        "example": null,
+        "sources": [
+          {
+            "title": "公式ルールブック",
+            "url": "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+          },
+          {
+            "title": "儀式・融合召喚をする時に「昇天の角笛」「神の宣告」で特殊召喚を無効にできますか？",
+            "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=6283&request_locale=ja",
+            "call": {
+              "name": "get_ruling",
+              "arguments": {
+                "kind": "qa",
+                "id": 6283
+              }
+            }
+          }
+        ],
+        "related": [
+          "B14",
+          "B15",
+          "B33",
+          "P06",
+          "P10",
+          "P11"
+        ]
+      },
+      "current": {
+        "example": "素材をどこから使い、どこへ移すかは使用する効果に従う。《機械天使の絶対儀式》①でリリースの代わりに墓地のモンスターをデッキに戻す場合も、戻した後に儀式召喚する。",
+        "sources": [
+          {
+            "title": "公式ルールブック",
+            "url": "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+          },
+          {
+            "title": "儀式・融合召喚をする時に「昇天の角笛」「神の宣告」で特殊召喚を無効にできますか？",
+            "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=6283&request_locale=ja",
+            "call": {
+              "name": "get_ruling",
+              "arguments": {
+                "kind": "qa",
+                "id": 6283
+              }
+            }
+          },
+          {
+            "title": "融合 補足情報",
+            "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=4837&request_locale=ja",
+            "call": {
+              "name": "get_ruling",
+              "arguments": {
+                "kind": "supplement",
+                "id": 4837
+              }
+            }
+          },
+          {
+            "title": "機械天使の絶対儀式 補足情報",
+            "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12790&request_locale=ja",
+            "call": {
+              "name": "get_ruling",
+              "arguments": {
+                "kind": "supplement",
+                "id": 12790
+              }
+            }
+          },
+          {
+            "title": "サラマンドラ・フュージョン 補足情報",
+            "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=19730&request_locale=ja",
+            "call": {
+              "name": "get_ruling",
+              "arguments": {
+                "kind": "supplement",
+                "id": 19730
+              }
+            }
+          }
+        ],
+        "related": [
+          "B14",
+          "B15",
+          "B33",
+          "P06",
+          "P10",
+          "P11",
+          "P15"
+        ]
+      },
+      "sourceDelta": {
+        "added": [
+          "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=4837&request_locale=ja",
+          "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=12790&request_locale=ja",
+          "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=19730&request_locale=ja"
+        ],
+        "removed": []
+      }
+    },
+    {
+      "id": "B21",
+      "previous": {
+        "source": ".haori/runs/T78/events-1.jsonl:18",
+        "example": null,
+        "sources": [
+          {
+            "title": "公式ルールブック",
+            "url": "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+          },
+          {
+            "title": "地獄の暴走召喚 補足情報",
+            "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=6542&request_locale=ja",
+            "call": {
+              "name": "get_ruling",
+              "arguments": {
+                "kind": "supplement",
+                "id": 6542
+              }
+            }
+          }
+        ],
+        "related": [
+          "B19",
+          "B20",
+          "B22",
+          "P15"
+        ]
+      },
+      "current": {
+        "example": "《サージ・ブリッツクリーク》①で他のモンスターを破壊してサージ自身を特殊召喚する場合、二つの処理は同時に行われる。②は破壊時にサージが既に場にいることを求めるため、今出たサージの②は発動できない。《ウィスカ・ブリッツクリーク》①で先にサージを特殊召喚し、その後、サージを場に残して別のカードを破壊した場合は、サージの②を発動できる。サージ①の例は両効果の本文と、同時に場に出た場合の公式裁定に基づく。ウィスカ①の例は公式の参考デッキでも説明されている。",
+        "sources": [
+          {
+            "title": "公式ルールブック",
+            "url": "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf"
+          },
+          {
+            "title": "地獄の暴走召喚 補足情報",
+            "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=6542&request_locale=ja",
+            "call": {
+              "name": "get_ruling",
+              "arguments": {
+                "kind": "supplement",
+                "id": 6542
+              }
+            }
+          },
+          {
+            "title": "サージ・ブリッツクリーク 補足情報",
+            "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22960&request_locale=ja",
+            "call": {
+              "name": "get_ruling",
+              "arguments": {
+                "kind": "supplement",
+                "id": 22960
+              }
+            }
+          },
+          {
+            "title": "ウィスカ・ブリッツクリーク 補足情報",
+            "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22959&request_locale=ja",
+            "call": {
+              "name": "get_ruling",
+              "arguments": {
+                "kind": "supplement",
+                "id": 22959
+              }
+            }
+          },
+          {
+            "title": "「オシリスの天空竜」と相手モンスターが同時に特殊召喚された場合、「オシリスの天空竜」の効果は発動しますか?",
+            "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=12153&request_locale=ja",
+            "call": {
+              "name": "get_ruling",
+              "arguments": {
+                "kind": "qa",
+                "id": 12153
+              }
+            }
+          },
+          {
+            "title": "ブースター限定トーナメント 参考デッキ「ブリッツクリーク」",
+            "url": "https://www.db.yugioh-card.com/yugiohdb/member_deck.action?cgid=fabfd353f95aa46ee9bcec94df573a88&dno=121&request_locale=ja"
+          }
+        ],
+        "related": [
+          "B19",
+          "B20",
+          "B22",
+          "P15"
+        ]
+      },
+      "sourceDelta": {
+        "added": [
+          "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22960&request_locale=ja",
+          "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22959&request_locale=ja",
+          "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=12153&request_locale=ja",
+          "https://www.db.yugioh-card.com/yugiohdb/member_deck.action?cgid=fabfd353f95aa46ee9bcec94df573a88&dno=121&request_locale=ja"
+        ],
+        "removed": []
+      }
+    }
+  ]
+}

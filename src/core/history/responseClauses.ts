@@ -2,13 +2,17 @@ import type { Catalog, ChoiceDefinition, ClauseAction, EffectClause } from '../c
 import type { LocatedCard } from '../state/cards';
 import type { GameState } from '../state/gameState';
 import { buildActivationPlacement } from '../operations/fieldSpellReplacement';
-import type { ClauseOutcome } from './history';
+import { CURRENT_EVALUATOR_VERSION, type ClauseOutcome } from './history';
 import { getChoiceDeckPlayer, type ChainLink, type RecordedChoice } from './chain';
-import { createFieldOccurrenceId, isField, SPELL_TRAP_ZONE_COUNT } from '../state/locations';
+import { createTrialOccurrenceId, isField, SPELL_TRAP_ZONE_COUNT } from '../state/locations';
 import { getHiddenOrigin } from '../state/confirmDeckSelection';
 import { listSelectionCards } from '../state/hiddenSelectionCandidates';
-import { selectResponseCards } from './responseSelection';
+import { chooseResponseCards, selectResponseCards } from './responseSelection';
 import { failResponse } from './responseMessages';
+import type { OperationFailure } from '../operations/operationMessages';
+import { getTargetMinimum } from './mandatoryTargets';
+import { buildDeclarationOperations, getDeclaredChoiceName } from './declarationRules';
+import { getDeclarationKey } from '../deck/copyRules';
 
 /** 試算が止まった節と、それまでに選んだ内容を診断に残す。 */
 export interface ResponseTrialChoices {
@@ -16,38 +20,51 @@ export interface ResponseTrialChoices {
   entry?: EffectClause;
 }
 
-function selectCards(state: GameState, entry: Extract<EffectClause, { capability: 'supported' }>,
+function* selectCards(state: GameState, entry: Extract<EffectClause, { capability: 'supported' }>,
   choice: Extract<ChoiceDefinition, { minimum: number }>, catalog: Catalog, link: ChainLink,
-  payment?: GameState['cards'][number]) {
+  payment?: GameState['cards'][number], declaredName?: number):
+  Generator<RecordedChoice, OperationFailure | undefined> {
   const subject = entry.subjectChoice ?? entry.choices.find(row => 'minimum' in row)?.key;
   const move = entry.action.kind === 'move' && choice.key === subject && entry.action;
   const requiresSource = !!move && move.selector.relation === 'effectSource';
   const selector = move && move.cause === 'cost' ? { ...choice.selector,
     zones: choice.selector.zones.filter(zone => move.selector.zones.includes(zone)) }
     : choice.selector;
-  const trial = payment ? { ok: true as const, cards: [payment] }
-    : selectResponseCards(state, selector, choice.minimum, catalog, link,
-      requiresSource && choice.maximum > 0);
-  if (!trial.ok) return trial;
-  const mixed = trial.cards.some(card => getHiddenOrigin(card.location))
-    && (choice.selector.zones.length > 1 || choice.selector.side === 'either');
-  const fromDeck = mixed && trial.cards.map(({ location }) =>
-    location.zone === 'deck' ? location.player : null);
-  const fromHand = mixed && choice.selector.zones.includes('hand')
-    && trial.cards.map(({ location }) => location.zone === 'hand' ? location.player : null);
-  return { ok: true, choice: { kind: choice.kind, choiceKey: choice.key,
-    cards: trial.cards.map(card => card.instanceId),
-    ...(fromDeck && { fromDeck }), ...(fromHand && { fromHand }) } } as const;
+  if (payment) {
+    yield recordCards([payment]);
+    return;
+  }
+  const minimum = getTargetMinimum(state, catalog, link, choice, CURRENT_EVALUATOR_VERSION,
+    declaredName);
+  if (!minimum.ok) return minimum;
+  const selected = choice.kind === 'targets' ? { ...selector, forTarget: true } : selector;
+  const trials = chooseResponseCards(state, selected, minimum.value, choice.maximum,
+    catalog, link, requiresSource && choice.maximum > 0, declaredName);
+  for (let next = trials.next(); ; next = trials.next()) {
+    if (next.done) return next.value;
+    yield recordCards(next.value);
+  }
+
+  function recordCards(cards: GameState['cards']): RecordedChoice {
+    const mixed = cards.some(card => getHiddenOrigin(card.location))
+      && (choice.selector.zones.length > 1 || choice.selector.side === 'either');
+    const fromDeck = mixed && cards.map(({ location }) =>
+      location.zone === 'deck' ? location.player : null);
+    const fromHand = mixed && choice.selector.zones.includes('hand')
+      && cards.map(({ location }) => location.zone === 'hand' ? location.player : null);
+    return { kind: choice.kind, choiceKey: choice.key, cards: cards.map(card => card.instanceId),
+      ...(fromDeck && { fromDeck }), ...(fromHand && { fromHand }) };
+  }
 }
 
 function placeCard(state: GameState, link: ChainLink, source: LocatedCard,
   zone: 'spellTrap' | 'fieldSpell') {
   const { actor } = link;
-  const placement = { player: actor, controller: actor, face: 'up', position: 'spellTrap',
-    occurrenceId: createFieldOccurrenceId(link.committedAt, 0, source.instanceId) } as const;
   if (isField(source.location) && source.location.zone === zone) {
     return { ...source.location, face: 'up' } as const;
   }
+  const placement = { player: actor, controller: actor, face: 'up', position: 'spellTrap',
+    occurrenceId: createTrialOccurrenceId(state, link.committedAt, source.instanceId) } as const;
   const occupied = state.cards.map(card => card.location)
     .filter(location => location.zone === zone && location.player === actor);
   if (zone === 'fieldSpell') return { ...placement, zone };
@@ -97,6 +114,8 @@ function buildMove(state: GameState, action: Extract<ClauseAction, { kind: 'move
     if (action.to === 'graveyard') {
       if (!card.owner) return failResponse('activation-cost-unverified');
       to = { zone: action.to, player: card.owner };
+    } else if (action.to === 'deck' && action.reason === 'return' && card.owner) {
+      to = { zone: action.to, player: card.owner };
     } else if ((action.to === 'monster' || action.to === 'extraMonster')
       && card.location.zone === action.to && action.destinationFace === 'up'
       && action.reason === 'place' && action.cause === 'cost') {
@@ -114,32 +133,78 @@ function buildMove(state: GameState, action: Extract<ClauseAction, { kind: 'move
   return { ok: true, operations } as const;
 }
 
-/** 発動時に処理する節だけを、選んだ手札の個体と現在の盤面に結び付ける。 */
-export function buildResponseClause(state: GameState, entry: EffectClause, catalog: Catalog,
+/** 発動時の一つの節でまとめて指定できる選択を列挙する。 */
+export function* buildResponseClauses(state: GameState, entry: EffectClause, catalog: Catalog,
   link: ChainLink, options: ReadonlyMap<string, string> | undefined,
   earlier: readonly RecordedChoice[], trial: ResponseTrialChoices,
-  payment?: GameState['cards'][number]) {
-  if (entry.capability !== 'supported') return failResponse('activation-cost-unverified');
-  const choices: RecordedChoice[] = [];
+  payment?: GameState['cards'][number]):
+  Generator<OperationFailure | { ok: true; clause: ClauseOutcome }> {
+  if (entry.capability !== 'supported') {
+    yield failResponse('activation-cost-unverified');
+    return;
+  }
   for (const choice of entry.choices) {
-    if (choice.kind === 'option') {
-      const optionKey = options?.get(choice.key);
-      if (optionKey === undefined) return failResponse('activation-cost-unverified');
-      choices.push({ kind: 'option', choiceKey: choice.key, optionKey });
-    } else if ('minimum' in choice) {
-      const selected = selectCards(state, entry, choice, catalog, link, payment);
-      if (!selected.ok) return selected;
-      choices.push(selected.choice);
-    } else return failResponse('activation-cost-unverified');
-    trial.bindings.add(choice.key);
+    if (choice.kind !== 'declareName') trial.bindings.add(choice.key);
   }
   if (entry.subjectChoice !== undefined) trial.bindings.add(entry.subjectChoice);
+  yield* bindChoices(entry, []);
+
+  function* bindChoices(row: Extract<EffectClause, { capability: 'supported' }>,
+    choices: RecordedChoice[]): ReturnType<typeof buildResponseClauses> {
+    const choice = row.choices[choices.length];
+    if (!choice) {
+      yield bindResponseOperations(state, row, catalog, link, earlier, trial, choices, payment);
+      return;
+    }
+    if (choice.kind === 'option') {
+      const optionKey = options?.get(choice.key);
+      if (optionKey === undefined) yield failResponse('activation-cost-unverified');
+      else {
+        yield* bindChoices(row, [...choices, { kind: 'option', choiceKey: choice.key, optionKey }]);
+      }
+      return;
+    }
+    if (choice.kind === 'declareName') {
+      const source = choice.selector?.relation === 'effectSource'
+        && state.cards.find(card => card.instanceId === link.source.instanceId);
+      const identity = source && source.identity;
+      const names = choice.selector?.konamiIds ?? (identity && identity.kind === 'known'
+        ? [getDeclarationKey(state.rulesContext, identity.konamiId)] : undefined);
+      if (names?.length !== 1) trial.bindings.add(choice.key);
+      if (!names?.length) {
+        yield failResponse('activation-cost-unverified');
+        return;
+      }
+      for (const konamiId of names) {
+        const name = { kind: 'declareName', choiceKey: choice.key, konamiId } as const;
+        yield* bindChoices(row, [...choices, name]);
+      }
+      return;
+    }
+    const declaredName = getDeclaredChoiceName([...earlier, ...choices]);
+    const selected = selectCards(state, row, choice, catalog, link, payment, declaredName);
+    const first = selected.next();
+    if (first.done && first.value) yield first.value;
+    for (let next = first; !next.done; next = selected.next()) {
+      yield* bindChoices(row, [...choices, next.value]);
+    }
+  }
+}
+
+function bindResponseOperations(state: GameState,
+  entry: Extract<EffectClause, { capability: 'supported' }>, catalog: Catalog, link: ChainLink,
+  earlier: readonly RecordedChoice[], trial: ResponseTrialChoices, choices: RecordedChoice[],
+  payment?: GameState['cards'][number]) {
   const { action } = entry;
   const operations: ClauseOutcome['operations'][number][] = [];
   if (action.kind === 'payLifePoints') {
     const other = link.actor === 'self' ? 'opponent' : 'self';
     operations.push({ kind: action.kind, player: action.payer === 'other' ? other : link.actor,
       amount: action.amount });
+  } else if (action.kind === 'declareName') {
+    const declarations = buildDeclarationOperations(entry, link.actor, choices);
+    if (!declarations.length) return failResponse('activation-cost-unverified');
+    operations.push(...declarations);
   } else if (action.kind === 'move') {
     const selected = entry.subjectChoice
       ? [...earlier, ...choices].find(choice => choice.choiceKey === entry.subjectChoice)

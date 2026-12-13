@@ -1,0 +1,481 @@
+{
+  "cards": [
+    {
+      "konamiId": 22565,
+      "name": "絶解なる獄神門－テルミナス",
+      "aliases": ["テルミナス"],
+      "attributes": {"kinds": ["spell"], "archetypes": ["獄神"]},
+      "isFieldSpell": false,
+      "revision": "1",
+      "evidenceIds": ["card-22565", "supplement-22565", "md-application-22565"],
+      "effects": [
+        {
+          "konamiId": 22565,
+          "effectKey": "send-and-search",
+          "printedLabel": "①",
+          "domain": "spellTrap",
+          "revision": "1",
+          "timing": {"phases": ["main1", "main2"], "opportunity": "open"},
+          "conditions": [{"kind": "turnPlayer", "side": "actor"}],
+          "requiresSourceCleanup": true,
+          "activationContract": {
+            "obligation": "optional",
+            "requirement": {"kind": "process", "clauseKey": "send"},
+            "evidenceIds": ["card-22565", "supplement-22565"]
+          },
+          "clauses": [
+            {
+              "key": "activate-card",
+              "phase": "activation",
+              "isMandatory": true,
+              "choices": [],
+              "capability": "supported",
+              "evidenceId": "card-22565",
+              "action": {
+                "kind": "move",
+                "selector": {"side": "actor", "zones": ["hand", "spellTrap"], "relation": "effectSource"},
+                "to": "spellTrap",
+                "reason": "place",
+                "cause": "rule"
+              }
+            },
+            {
+              "key": "send",
+              "phase": "resolution",
+              "isMandatory": true,
+              "choices": [
+                {
+                  "key": "monster",
+                  "kind": "cards",
+                  "selector": {
+                    "side": "actor",
+                    "zones": ["deck", "extra"],
+                    "attributes": {"archetypes": ["獄神"], "kinds": ["monster"]}
+                  },
+                  "minimum": 1,
+                  "maximum": 1
+                }
+              ],
+              "capability": "supported",
+              "evidenceId": "card-22565",
+              "action": {
+                "kind": "move",
+                "selector": {
+                  "side": "actor",
+                  "zones": ["deck", "extra"],
+                  "attributes": {"archetypes": ["獄神"], "kinds": ["monster"]}
+                },
+                "to": "graveyard",
+                "reason": "send",
+                "cause": "effect"
+              }
+            },
+            {
+              "key": "search",
+              "phase": "resolution",
+              "isMandatory": false,
+              "requiresApplied": "send",
+              "choices": [
+                {
+                  "key": "card",
+                  "kind": "cards",
+                  "selector": {
+                    "side": "actor",
+                    "zones": ["deck"],
+                    "attributes": {"kinds": ["monster"], "attribute": "dark", "race": "天使族"}
+                  },
+                  "minimum": 1,
+                  "maximum": 1
+                }
+              ],
+              "capability": "supported",
+              "evidenceId": "supplement-22565",
+              "action": {
+                "kind": "move",
+                "selector": {
+                  "side": "actor",
+                  "zones": ["deck"],
+                  "attributes": {"kinds": ["monster"], "attribute": "dark", "race": "天使族"}
+                },
+                "to": "hand",
+                "reason": "addToHand",
+                "cause": "effect"
+              }
+            },
+            {
+              "key": "reveal",
+              "phase": "resolution",
+              "isMandatory": true,
+              "requiresApplied": "search",
+              "subjectChoice": "card",
+              "choices": [],
+              "capability": "supported",
+              "evidenceId": "trial-confirm-search",
+              "action": {
+                "kind": "reveal",
+                "selector": {"side": "actor", "zones": ["hand"]},
+                "recipient": "other"
+              }
+            },
+            {
+              "key": "shuffle",
+              "phase": "resolution",
+              "isMandatory": true,
+              "choices": [],
+              "capability": "supported",
+              "evidenceId": "trial-shuffle",
+              "action": {"kind": "shuffle", "ruleDeck": "actor", "afterDeckRemoval": true}
+            }
+          ],
+          "battleRestriction": {
+            "action": "attack",
+            "except": {
+              "side": "actor",
+              "zones": ["monster", "extraMonster"],
+              "attributes": {"archetypes": ["獄神"], "kinds": ["monster"]}
+            },
+            "starts": "application",
+            "duration": "endOfTurn",
+            "evidenceId": "supplement-22565",
+            "sourceText": "このターン、自分は「獄神」モンスターでしか攻撃宣言できない。"
+          },
+          "usage": [
+            {"key": "send-and-search", "scope": "cardName", "period": "turn", "limit": 1, "reserveAt": "activation", "consumeOn": "use"}
+          ],
+          "evidenceIds": ["card-22565", "supplement-22565", "md-application-22565", "trial-confirm-search", "trial-shuffle"]
+        }
+      ]
+    },
+    {
+      "konamiId": 22519,
+      "name": "混絶獄神ヴィードリウム",
+      "aliases": ["ヴィードリウム"],
+      "attributes": {
+        "kinds": ["monster"],
+        "monsterTypes": ["pendulum", "effect", "special"],
+        "race": "天使族",
+        "attribute": "dark",
+        "level": 12,
+        "archetypes": ["獄神"]
+      },
+      "revision": "1",
+      "evidenceIds": ["card-22519", "supplement-22519", "md-application-22519"],
+      "effects": [
+        {
+          "konamiId": 22519,
+          "effectKey": "activate-scale",
+          "printedLabel": null,
+          "domain": "pendulum",
+          "revision": "1",
+          "timing": {"phases": ["main1", "main2"], "opportunity": "open"},
+          "conditions": [
+            {"kind": "turnPlayer", "side": "actor"},
+            {
+              "kind": "present",
+              "selector": {"side": "actor", "zones": ["hand"], "relation": "effectSource"},
+              "minimum": 1
+            }
+          ],
+          "activationContract": {
+            "obligation": "optional",
+            "requirement": {"kind": "none"},
+            "evidenceIds": ["card-22519", "trial-pendulum"]
+          },
+          "clauses": [
+            {
+              "key": "activate-card",
+              "phase": "activation",
+              "isMandatory": true,
+              "choices": [],
+              "capability": "supported",
+              "evidenceId": "trial-pendulum",
+              "action": {
+                "kind": "move",
+                "selector": {"side": "actor", "zones": ["hand"], "relation": "effectSource"},
+                "to": "spellTrap",
+                "destinationFace": "up",
+                "reason": "place",
+                "cause": "rule"
+              }
+            }
+          ],
+          "usage": [],
+          "evidenceIds": ["card-22519", "trial-pendulum", "md-application-22519"]
+        },
+        {
+          "konamiId": 22519,
+          "effectKey": "destroy-and-summon",
+          "printedLabel": "Ｐ①（手札・墓地から特殊召喚）",
+          "domain": "pendulum",
+          "revision": "1",
+          "timing": {"phases": ["main1", "main2"], "opportunity": "open"},
+          "conditions": [
+            {"kind": "turnPlayer", "side": "actor"},
+            {
+              "kind": "present",
+              "selector": {"side": "actor", "zones": ["spellTrap"], "relation": "effectSource", "face": "up"},
+              "minimum": 1
+            }
+          ],
+          "activationContract": {
+            "obligation": "optional",
+            "requirement": {"kind": "processGroup", "order": "simultaneous", "clauseKeys": ["destroy", "summon"]},
+            "evidenceIds": ["card-22519", "supplement-22519", "trial-pendulum"]
+          },
+          "clauses": [
+            {
+              "key": "check-scale",
+              "phase": "resolution",
+              "isMandatory": true,
+              "choices": [],
+              "capability": "supported",
+              "evidenceId": "supplement-22519",
+              "action": {
+                "kind": "checkPresence",
+                "subject": "faceUpSourceInZone",
+                "requiredField": {"zones": ["spellTrap"]}
+              }
+            },
+            {
+              "key": "destroy",
+              "phase": "resolution",
+              "isMandatory": true,
+              "requiresApplied": "check-scale",
+              "simultaneousGroup": "destroy",
+              "choices": [],
+              "capability": "supported",
+              "evidenceId": "trial-pendulum",
+              "action": {
+                "kind": "move",
+                "selector": {"side": "actor", "zones": ["spellTrap"], "relation": "effectSource", "face": "up"},
+                "to": "extra",
+                "destinationFace": "up",
+                "reason": "destroy",
+                "cause": "effect"
+              }
+            },
+            {
+              "key": "summon",
+              "phase": "resolution",
+              "isMandatory": true,
+              "simultaneousGroup": "destroy",
+              "requiresApplied": "destroy",
+              "choices": [
+                {
+                  "key": "monster",
+                  "kind": "cards",
+                  "selector": {
+                    "side": "actor",
+                    "zones": ["hand", "graveyard"],
+                    "attributes": {"archetypes": ["獄神"], "kinds": ["monster"]},
+                    "excludedKonamiIds": [22519]
+                  },
+                  "minimum": 1,
+                  "maximum": 1
+                }
+              ],
+              "capability": "supported",
+              "evidenceId": "supplement-22519",
+              "action": {
+                "kind": "summon",
+                "method": "special",
+                "destinationFace": "up",
+                "selector": {
+                  "side": "actor",
+                  "zones": ["hand", "graveyard"],
+                  "attributes": {"archetypes": ["獄神"], "kinds": ["monster"]},
+                  "excludedKonamiIds": [22519]
+                }
+              }
+            }
+          ],
+          "usage": [
+            {"key": "destroy-and-summon", "scope": "cardName", "period": "turn", "limit": 1, "reserveAt": "activation", "consumeOn": "use"}
+          ],
+          "evidenceIds": ["card-22519", "supplement-22519", "md-application-22519", "trial-pendulum", "qa-23215"]
+        },
+        {
+          "konamiId": 22519,
+          "effectKey": "search-on-extra",
+          "printedLabel": "①",
+          "domain": "monster",
+          "revision": "1",
+          "timing": {"phases": ["draw", "standby", "main1", "battle", "main2", "end"], "opportunity": "trigger"},
+          "conditions": [
+            {
+              "kind": "present",
+              "selector": {"side": "actor", "zones": ["extra"], "relation": "effectSource", "face": "up"},
+              "minimum": 1
+            },
+            {
+              "kind": "moved",
+              "from": ["hand", "deck", "monster", "extraMonster", "spellTrap", "fieldSpell", "graveyard", "banished", "material"],
+              "to": {"side": "actor", "zones": ["extra"], "relation": "effectSource", "face": "up"}
+            }
+          ],
+          "activationContract": {
+            "obligation": "optional",
+            "requirement": {"kind": "process", "clauseKey": "search"},
+            "evidenceIds": ["card-22519", "supplement-22519"]
+          },
+          "clauses": [
+            {
+              "key": "search",
+              "phase": "resolution",
+              "isMandatory": true,
+              "choices": [
+                {
+                  "key": "card",
+                  "kind": "cards",
+                  "selector": {"side": "actor", "zones": ["deck"], "attributes": {"archetypes": ["獄神"]}},
+                  "minimum": 1,
+                  "maximum": 1
+                }
+              ],
+              "capability": "supported",
+              "evidenceId": "card-22519",
+              "action": {
+                "kind": "move",
+                "selector": {"side": "actor", "zones": ["deck"], "attributes": {"archetypes": ["獄神"]}},
+                "to": "hand",
+                "reason": "addToHand",
+                "cause": "effect"
+              }
+            },
+            {
+              "key": "reveal",
+              "phase": "resolution",
+              "isMandatory": true,
+              "requiresApplied": "search",
+              "subjectChoice": "card",
+              "choices": [],
+              "capability": "supported",
+              "evidenceId": "trial-confirm-search",
+              "action": {
+                "kind": "reveal",
+                "selector": {"side": "actor", "zones": ["hand"]},
+                "recipient": "other"
+              }
+            },
+            {
+              "key": "shuffle",
+              "phase": "resolution",
+              "isMandatory": true,
+              "requiresApplied": "search",
+              "choices": [],
+              "capability": "supported",
+              "evidenceId": "trial-shuffle",
+              "action": {"kind": "shuffle", "ruleDeck": "actor"}
+            }
+          ],
+          "usage": [
+            {"key": "search-on-extra", "scope": "cardName", "period": "turn", "limit": 1, "reserveAt": "activation", "consumeOn": "use"}
+          ],
+          "evidenceIds": ["card-22519", "supplement-22519", "md-application-22519", "trial-confirm-search", "trial-shuffle"]
+        }
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "card-22565",
+      "kind": "cardText",
+      "url": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22565",
+      "capturedOn": "2026-12-13",
+      "context": {"format": "OCG"},
+      "premises": [],
+      "isUnconfirmed": false,
+      "derivedFrom": []
+    },
+    {
+      "id": "supplement-22565",
+      "kind": "supplement",
+      "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22565&request_locale=ja",
+      "capturedOn": "2026-12-13",
+      "context": {"format": "OCG"},
+      "premises": [],
+      "isUnconfirmed": false,
+      "derivedFrom": []
+    },
+    {
+      "id": "md-application-22565",
+      "kind": "application",
+      "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22565&request_locale=ja",
+      "capturedOn": "2026-12-13",
+      "context": {"format": "MD"},
+      "premises": ["マスターデュエルでの再現は未確認です。"],
+      "isUnconfirmed": true,
+      "derivedFrom": ["card-22565", "supplement-22565"]
+    },
+    {
+      "id": "card-22519",
+      "kind": "cardText",
+      "url": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=2&request_locale=ja&cid=22519",
+      "capturedOn": "2026-12-13",
+      "context": {"format": "OCG"},
+      "premises": [],
+      "isUnconfirmed": false,
+      "derivedFrom": []
+    },
+    {
+      "id": "supplement-22519",
+      "kind": "supplement",
+      "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22519&request_locale=ja",
+      "capturedOn": "2026-12-13",
+      "context": {"format": "OCG"},
+      "premises": [],
+      "isUnconfirmed": false,
+      "derivedFrom": []
+    },
+    {
+      "id": "md-application-22519",
+      "kind": "application",
+      "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=22519&request_locale=ja",
+      "capturedOn": "2026-12-13",
+      "context": {"format": "MD"},
+      "premises": ["マスターデュエルでの再現は未確認です。"],
+      "isUnconfirmed": true,
+      "derivedFrom": ["card-22519", "supplement-22519"]
+    },
+    {
+      "id": "qa-23215",
+      "kind": "officialQa",
+      "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=5&fid=23215&request_locale=ja",
+      "capturedOn": "2026-12-13",
+      "context": {"format": "OCG"},
+      "premises": [],
+      "isUnconfirmed": false,
+      "derivedFrom": []
+    },
+    {
+      "id": "trial-pendulum",
+      "kind": "application",
+      "url": "https://img.yugioh-card.com/japan/howto/data/rulebook_masterrule20200401_ver1.0.pdf",
+      "capturedOn": "2026-12-13",
+      "context": {"format": "OCG"},
+      "premises": ["手札からペンデュラムゾーンに発動し、フィールドで破壊された場合はエクストラデッキに表側で加えます。"],
+      "isUnconfirmed": false,
+      "derivedFrom": ["card-22519", "supplement-22519"]
+    },
+    {
+      "id": "trial-shuffle",
+      "kind": "application",
+      "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=10232&request_locale=ja",
+      "capturedOn": "2026-12-13",
+      "context": {"format": "OCG"},
+      "premises": ["デッキからカードを選んだ後のシャッフルを記録します。"],
+      "isUnconfirmed": false,
+      "derivedFrom": []
+    },
+    {
+      "id": "trial-confirm-search",
+      "kind": "application",
+      "url": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?ope=4&cid=15543&request_locale=ja",
+      "capturedOn": "2026-12-13",
+      "context": {"format": "OCG"},
+      "premises": ["デッキから手札に加えたカードが、指定された条件を満たすことを相手に確認してもらいます。"],
+      "isUnconfirmed": false,
+      "derivedFrom": []
+    }
+  ]
+}

@@ -1,11 +1,15 @@
 import type { RouteArchive } from '../archive/archive';
 import { createRouteArchive } from '../archive/createRouteArchive';
 import { branchKey } from '../archive/decodeIndex';
-import { readArchive } from '../archive/readArchive';
+import { readArchive, type ReadArchive } from '../archive/readArchive';
 import type { Catalog } from '../catalog/definitions';
 import type { DecodeResult } from '../decoding/decoder';
 import { fail } from '../decoding/messages';
 import type { HistoryNode } from '../history/history';
+import type { NodeId } from '../identifiers';
+import type { Diagnostic } from '../judgment/judgment';
+import type { GameState } from '../state/gameState';
+import { planDrawHolds } from './drawCorrection';
 import { projectLanding } from './projectLanding';
 import { selectLanding } from './archivedLanding';
 import { DEFAULT_LANDING_VIEWER } from './route';
@@ -74,8 +78,11 @@ export function correctSharedStep(archive: RouteArchive, edit: StepCorrection, r
   if (!prefix.ok) return prefix;
   const previous = new Map([...plan.ids].map(([id, next]) => [next, id]));
   const editedId = plan.ids.get(edit.node.id) ?? edit.node.id;
+  const commit = new Set([editedId]);
+  const drawHolds = reviewArchiveDrawHolds(read, [...archive.nodes, ...staged.value.staged],
+    plan, edit, combined, prefix.value.state, previous, commit);
   const review = recheckRevision(read, plan.branches[0], prefix.value.state,
-    staged.value.staged, previous, editedId, combined);
+    staged.value.staged, previous, { commit, drawHolds }, combined);
   const failure = review.failures.get(editedId);
   if (failure) return failure;
   const branches = plan.branches.map(branch => {
@@ -97,4 +104,28 @@ export function correctSharedStep(archive: RouteArchive, edit: StepCorrection, r
     nodes: [...archive.nodes, ...review.checked.values()] }, alternatives);
   if (!saved.ok) return saved;
   return { ok: true, value: { archive: saved.value, steps: [...review.steps.values()], branches } };
+}
+
+function reviewArchiveDrawHolds(archive: ReadArchive, rows: readonly HistoryNode[],
+  plan: RevisionPlan, edit: StepCorrection, catalog: Catalog, prefix: GameState,
+  previous: ReadonlyMap<NodeId, NodeId>, submitted: ReadonlySet<NodeId>) {
+  const byId = new Map(rows.map(row => [row.executable.id, row]));
+  const issues = new Map<NodeId, Diagnostic>();
+  let correction: Diagnostic | undefined;
+  const isInsertion = edit.kind === 'insertBefore';
+  const target = isInsertion ? edit.target : edit.node.id;
+  for (const [index, old] of plan.affected.entries()) {
+    const before = readBranchPath(archive, old);
+    const after = readBranchPath(archive, plan.branches[index]);
+    if (!before.ok || !after.ok) continue;
+    const action = before.value.path.findIndex(node => node.id === target);
+    if (action < 0) continue;
+    const oldActions = before.value.path.map(node => [byId.get(node.id)!]);
+    const actions = after.value.path.map(node => [byId.get(node.id)!]);
+    const holds = planDrawHolds(archive, catalog, prefix, { branch: old, actions: oldActions },
+      actions, action, previous, submitted, isInsertion);
+    holds.issues.forEach((issue, id) => issues.set(id, issue));
+    correction ??= holds.correction;
+  }
+  return { issues, correction };
 }

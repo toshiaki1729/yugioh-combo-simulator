@@ -71,7 +71,7 @@ export function recordManualProcessing(state: GameState, node: ExecutableNode, c
         && entry?.capability === 'unsupported');
     node = { ...node, processing: needsManualClause ? remaining : { mode: 'automatic' } };
   }
-  const described = isPlayerDescribed(node) || link?.effect.kind === 'playerDescribed';
+  const described = isPlayerDescribed(node, link);
   const claims = described ? { ok: true, hasMissingClause: false, manualClauses: [] } as const
     : bindManualClaims(node, catalog, prepared, main, link, permission);
   if (!claims.ok) return claims;

@@ -7,6 +7,7 @@ import { pruneCandidates } from './instanceAssignments';
 /** 各視点で区別する割り当ての上限。候補の個体数には適用しない。 */
 export const MAX_IDENTITY_LAYOUTS = 12;
 
+
 type Rows = IdentityLayout['domains'];
 
 /** 枠を入れ替える操作と、どの個体がどの枠に入ったかを確定する観測。 */

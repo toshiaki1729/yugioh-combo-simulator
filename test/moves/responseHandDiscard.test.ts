@@ -105,7 +105,7 @@ it.each([false, true])('C11 binds an unnamed mixed target to a proven hand payme
   }
 });
 
-it('needs actor-visible proof for a named discard after one unknown draw or a layout limit', () => {
+it('uses a recorded reveal for a named discard regardless of its recipient', () => {
   const editor = unknownDraws(1);
   const { session } = editor;
   const source = session.opening.hand[0].card.instanceId;
@@ -119,12 +119,12 @@ it('needs actor-visible proof for a named discard after one unknown draw or a la
   const { catalog } = withEffects(session, other);
   const queryOpponent = (toPlayer: 'self' | 'opponent') => queryResponseEligibility(observe(toPlayer),
     session.state.window!, reference(other), catalog, { player: 'opponent' });
-  expect(queryOpponent('self')).toMatchObject({ kind: 'undecidable', missingFacts: [expect.anything()] });
+  expect(queryOpponent('self').kind).toBe('can');
   expect(queryOpponent('opponent').kind).toBe('can');
   const two = unknownDraws(2).session;
   const limitedViews = ['self'] as const;
   const limited = { ...two.state, limitedViews };
-  expect(querySelf({ ...editor, session: { ...two, state: limited } }, targeted, source).answer.kind).toBe('undecidable');
+  expect(querySelf({ ...editor, session: { ...two, state: limited } }, targeted, source).answer.kind).toBe('can');
   const known = reservedOpening(0);
   expect(querySelf({ ...known, session: { ...known.session, state: { ...known.session.state, limitedViews } } },
     unbound, known.session.opening.hand[1].card.instanceId).answer.kind).toBe('can');
@@ -175,7 +175,7 @@ it('keeps a reserved card selectable as an ordinary target', () => {
     choices: [{ cards: [start.opening.hand[0].card.instanceId] }], operations: [] }] } });
 });
 
-it('records the proven self response and reads the earlier landing classification verbatim', () => {
+it('records the proven self response and reads the earlier landing classification verbatim [C85.Consumer.FollowUps]', () => {
   const editor = reservedOpening(0);
   const landed = valueOf(recordBookLanding(editor));
   const row = valueOf(getBookRevision(landed.book, landed.ref));

@@ -41,11 +41,11 @@ it.each(['missing', 'empty'])('retains a %s automatic resolution after chain clo
   const link = ready.chain!.links[0].link;
   const partial = { ...catalog, cards: catalog.cards.map(card => {
     if (card.konamiId !== link.effect.konamiId) return card;
-    const effects = card.effects.flatMap(effect => {
-      if (effect.effectKey !== link.effect.effectKey) return [effect];
+    const previousEffects = (card.previousEffects ?? []).flatMap(effect => {
+      if (effect.revision !== link.effect.revision || effect.effectKey !== link.effect.effectKey) return [effect];
       return coverage === 'empty' ? [{ ...effect, clauses: [], usage: [] }] : [];
     });
-    return { ...card, effects };
+    return { ...card, previousEffects };
   }) };
   const end = step(ready, 'node:unverified', { kind: 'resolve', linkId: link.id, chainId: link.chainId });
   const result = applyNode(ready, { ...end, versions: { ...end.versions, definitions: [link.effect] } }, partial, 'replay');
@@ -60,9 +60,11 @@ it.each(['missing', 'empty'])('retains a %s automatic resolution after chain clo
 });
 
 it('activates Mesena ② from its graveyard instance and pays the banish cost', () => {
-  const start = startBoard([21419, 21486, 21422, 21421, 21420]);
+  const start = startBoard([21419, 21486, 21422, 21420, 21421]);
   const field = valueOf(applyOperations(start, [move(start.cards[1], graveyard, 'send', 'effect'),
-    summon(start.cards[2], monster(start.cards[2], 1), 'special')], { ...context, catalog }));
+    summon(start.cards[2], monster(start.cards[2], 1), 'special'),
+    summon(start.cards[4], { ...monster(start.cards[4], 0), player: 'opponent',
+      controller: 'opponent' }, 'special')], { ...context, catalog }));
   const state = openMedius(field);
   const source = state.cards[1], target = state.cards[2];
   expect(source.location).toEqual(graveyard);

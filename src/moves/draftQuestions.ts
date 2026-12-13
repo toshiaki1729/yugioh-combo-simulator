@@ -1,12 +1,37 @@
 import { bindChoiceInstances, checkReservedInstance, confirmHandSource } from '../core';
 import type { ChoiceDeckOrigin, Diagnostic, GameState, InstanceId, LocatedCard, Player,
   RecordedChoice, Selector } from '../core';
-import { getBoardCardName } from './board';
+import { describeRouteDiagnostic, getBoardCardName } from './board';
 import { groupDeckCandidates } from './groupDeckCandidates';
 import { moveMessages } from './moveMessages';
-import type { DraftCandidate, DraftDiagnostic, DraftFrame, QuestionKind, Walk } from './draftTypes';
+import type { RouteSession } from './routeSession';
+import type { DraftCandidate, DraftDiagnostic, DraftFrame, DraftQuestion, PendingDraftQuestion,
+  QuestionKind, Walk } from './draftTypes';
 
 type Problem = keyof typeof moveMessages.draftProblems;
+
+/** 名前から補った定義は、この入力が確定した経路にだけ引き継ぐ。 */
+export function createDraftFrame(session: RouteSession): DraftFrame {
+  return { session: { ...session, catalog: { ...session.catalog } }, state: session.state,
+    identityPremises: [], operations: [], legend: {}, selectedInstances: new Set(), manual: {} };
+}
+
+/** 表示する質問だけ、候補のグループと盤面に対応する診断を組み立てる。 */
+export function describeQuestion(frame: DraftFrame, pending: PendingDraftQuestion): DraftQuestion {
+  const { listCardGroups, continuationFor, ...question } = pending;
+  if (listCardGroups) {
+    const cardGroups = listCardGroups();
+    return { ...question, cardGroups, candidates: cardGroups.flatMap(group => group.candidates) };
+  }
+  const { session, state } = frame;
+  const diagnostic = question.diagnostic && describeRouteDiagnostic(session, state,
+    question.diagnostic);
+  const candidates = question.candidates.map(row => row.diagnostic
+    ? { ...row, diagnostic: describeRouteDiagnostic(session, state, row.diagnostic) } : row);
+  const groupedCandidates = groupDeckCandidates(frame, candidates);
+  return { ...question, ...(diagnostic && { diagnostic, notice: diagnostic.reason }), candidates,
+    ...(groupedCandidates && { groupedCandidates }) };
+}
 
 /** 診断が出た位置で回答の消費を止める。再開時は初手側から回答を読み直す。 */
 export function* stopDraft(diagnostic: DraftDiagnostic): Walk<never> {
@@ -68,13 +93,16 @@ export function* pickOriginalCard(frame: DraftFrame, kind: 'observedCard' | 'dra
 }
 
 /** 宣言名はデッキ外のカードも検索できる。採用する値は共通のカード ID で照合する。 */
-export function* pickCardName(frame: DraftFrame): Walk<number> {
+export function* pickCardName(frame: DraftFrame, acceptsName?: (konamiId: number) => boolean):
+  Walk<number> {
   const named = ({ konamiId, name }: { konamiId: number; name: string }) =>
     ({ id: String(konamiId), konamiId, label: name });
   const search = frame.searchCards;
-  const candidates = frame.session.catalog.cards.map(named);
+  const list = (cards: readonly { konamiId: number; name: string }[]) =>
+    cards.filter(card => !acceptsName || acceptsName(card.konamiId)).map(named);
+  const candidates = list(frame.session.catalog.cards);
   const answer = yield { ...frame.legend, kind: 'declareName', minimum: 1, maximum: 1, candidates,
-    ...(search && { search: (text: string) => search(text).map(named) }) };
+    ...(search && { search: (text: string) => list(search(text)) }) };
   if (answer.kind !== 'name' || findDraftCardName(frame.session, answer.konamiId) === undefined) {
     return yield* stopDraft(draftProblem(frame, 'draft-answer-invalid'));
   }

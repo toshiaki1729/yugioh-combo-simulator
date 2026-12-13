@@ -5,11 +5,14 @@ import { getRecordedCandidates, recordResultOwner } from '../state/resultOwners'
 import { chooseInLayout } from './chooseInstance';
 import type { RecordedOperation } from './operations';
 import { failDeckOperation, failOperation } from './operationMessages';
+import { isEvaluatorAtLeast } from '../history/history';
+import { shuffleRecordedDeck } from './recordedDeckOperations';
 
 /** 順序不明のシャッフルは現在の中身をそのまま使い、指定順だけを個体と照合する。 */
 export function applyShuffle(
-  state: GameState, operation: Extract<RecordedOperation, { kind: 'shuffle' }>,
+  state: GameState, operation: Extract<RecordedOperation, { kind: 'shuffle' }>, evaluator: string,
 ) {
+  if (isEvaluatorAtLeast(evaluator, '7')) return shuffleRecordedDeck(state, operation);
   const { player, order, outcome } = operation;
   const slots = state.cards.flatMap((card, i) =>
     card.location.zone === 'deck' && card.location.player === player ? [i] : []);

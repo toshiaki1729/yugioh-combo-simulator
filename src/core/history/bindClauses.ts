@@ -1,12 +1,12 @@
 import type { Catalog, EffectClause, EffectDefinition } from '../catalog/definitions';
-import type { Diagnostic, Judgment } from '../judgment/judgment';
+import type { Judgment } from '../judgment/judgment';
 import { findEffectDefinition } from '../operations/effectPlacement';
 import { failUnknownFact, type OperationFailure }
   from '../operations/operationMessages';
 import type { GameState } from '../state/gameState';
-import { checkBindingReferences, findResolvingLink, getBindingDefinitions }
+import { checkBindingReferences, collectBindingEvidence, findResolvingLink, getBindingDefinitions }
   from './bindingReferences';
-import { checkChoiceShape, checkQuantity } from './bindActions';
+import { checkRecordedChoiceShape, checkQuantity } from './bindActions';
 import { materialRuleVersion } from './materialCleanup';
 import { usesResponseRules, type ClauseOutcome, type ExecutableNode } from './history';
 import { describeActivation, describeBinding, failNode } from './historyMessages';
@@ -17,8 +17,8 @@ import { checkTrapHandMethod } from './trapHandMethod';
 import { judgeActivationConditions, type CardNameResolver } from './activationConditions';
 import { checkPermissionConditions } from './permissionConditions';
 import { bindPermissionSource, checkGrantSource } from './checkSource';
-import { checkActivationTiming, getRespondedLink, matchActivationTiming }
-  from './responseBinding';
+import { checkActivationTiming, createActivationTimingContext, getRespondedLink,
+  matchActivationTiming } from './responseBinding';
 
 const phases = { activate: 'activation', resolve: 'resolution', procedure: 'procedure',
   endTurn: 'turnEnd', pass: null, closeChain: 'chainClose' } as const;
@@ -63,14 +63,18 @@ export function startBinding(state: GameState, node: ExecutableNode, catalog: Ca
   }
   const references = checkBindingReferences(node, catalog, link, auxiliary);
   const respondedLink = getRespondedLink(state, link);
+  const timingContext = link && createActivationTimingContext(state, catalog, link.actor,
+    link.source, node.versions.evaluator, link);
   return { link, permissionLink, respondedLink, main, groups, references, phase: phases[point.kind],
     // 記述した発動には、再生時に照合できる定義の版がない。
     handMethod: point.kind === 'activate' && usesResponseRules(node.versions.evaluator)
       && (intent !== 'replay' || !point.link.effect.kind)
-      ? checkTrapHandMethod(state, point.link, catalog, node.clauses) : undefined,
+      ? checkTrapHandMethod(state, point.link, catalog, node.versions.evaluator, node.clauses)
+      : undefined,
     conditions: judgeActivationConditions(state, catalog, node, main, respondedLink, getName),
     isLegacyReplay: isLegacyReplay(node, intent),
-    activationTiming: matchActivationTiming(state, main),
+    timingContext, activationTiming: matchActivationTiming(state, main, timingContext),
+    verifiedFailures: new Set<number>(),
     hasOrderedTrigger: state.pendingTriggers.length > 0 };
 }
 
@@ -82,7 +86,7 @@ export function checkTiming(state: GameState, node: ExecutableNode, binding: Bin
   const { main, link } = binding;
   const isLegacy = isLegacyReplay(node, intent);
   if (binding.phase === 'activation' && link?.effect.domain === 'granted') {
-    const issue = checkGrantSource(state, link, catalog, main);
+    const issue = checkGrantSource(state, link, catalog, main, node.versions.evaluator);
     if (issue) return issue;
   }
   const source = link?.effect.domain === 'granted' ? link.grantSource ?? link.source : link?.source;
@@ -112,7 +116,8 @@ export function checkTiming(state: GameState, node: ExecutableNode, binding: Bin
   const isLegacyOpen = isLegacy && main.timing.opportunity === 'open'
     && !!state.window && state.window.kind !== 'link' && !state.chain;
   const timing = checkActivationTiming(state, main, binding.respondedLink, node.id,
-    isLegacyOpen ? 'verified' : binding.activationTiming);
+    isLegacyOpen ? 'verified' : binding.activationTiming, node.versions.evaluator,
+    binding.timingContext);
   if (timing) return timing;
   if (source && identity?.kind !== 'known') {
     const issue = failUnknownFact(source.instanceId, 'konamiIds', ['lifecycle', 'link']);
@@ -149,7 +154,7 @@ export function bindOutcome(node: ExecutableNode, index: number,
   const { whenOption, requiresApplied } = entry;
   const action = entry.capability === 'supported' ? entry.action : undefined;
   const dependency = readClausePrerequisite(entry, group.applied,
-    requiresApplied ? group.removals.get(requiresApplied) : undefined);
+    requiresApplied ? group.removals.get(requiresApplied) : undefined, group.removals.size > 0);
   const { followup: search, enabled: priorApplied } = dependency;
   const removal = binding.isLegacyReplay ? undefined : getDeckRemoval(clause);
   const options = [...group.choices, ...clause.choices].filter(choice =>
@@ -166,10 +171,8 @@ export function bindOutcome(node: ExecutableNode, index: number,
   if (clause.status === 'failed' && enabled && !canRecordFailure(entry, binding.isLegacyReplay)) {
     return fail('clause-outcome-invalid');
   }
-  const result = checkChoiceShape(entry, clause);
-  if (typeof result === 'object') return { ...fail('clause-choice-invalid'), ...result };
-  if (result === 'quantity') return fail('clause-quantity-invalid');
-  if (result === 'choice') return fail('clause-choice-invalid');
+  const choiceIssue = checkRecordedChoiceShape(entry, node, index);
+  if (choiceIssue) return choiceIssue;
   if (clause.status !== 'skipped') {
     const bound = cleanup.size ? { ...clause, operations: clause.operations.filter(op =>
       !cleanup.has(op)) } : clause;
@@ -188,17 +191,15 @@ export function bindOutcome(node: ExecutableNode, index: number,
 /** 復号済みの限定された定義すべてについて、省略された必須の節を調べる。 */
 export function checkCompleteness(binding: Binding, node: ExecutableNode) {
   for (const [def, group] of binding.groups) {
+    if (binding.phase === 'procedure' && binding.main !== def && def.clauses.some(entry =>
+      entry.capability === 'supported' && entry.action.kind === 'summon'
+      && entry.action.materials?.releaseAsFusionMaterial)) {
+      return failNode('clause-unbound', node.id, ['clauses'], def.effectKey);
+    }
     const missing = def.clauses.find(entry => entry.isMandatory && entry.phase === binding.phase
       && !group.seen.has(entry.key));
     if (missing) return failNode('clause-missing', node.id, ['clauses'], missing.key, missing.key);
   }
-}
-
-/** 操作や選択で発生した診断を、入力した手順の位置に戻す。 */
-export function locateFailure(failure: OperationFailure, node: ExecutableNode,
-  clause: ClauseOutcome, path: Diagnostic['path']) {
-  return { ...failure, diagnostic: { ...failure.diagnostic, nodeId: node.id,
-    clauseKey: clause.clauseKey, path: [...path, ...failure.diagnostic.path] } };
 }
 
 /** この段階で照合した範囲についてのみ再判定を返す。 */
@@ -234,15 +235,13 @@ export function judgeBinding(node: ExecutableNode, binding: Binding, catalog: Ca
     const entry = definition?.clauses.find(entry => entry.key === clause.clauseKey);
     if (!entry || clause.status === 'skipped') continue;
     if (entry.capability === 'unsupported'
-      || (clause.status === 'failed' && entry.action.kind !== 'checkPresence')) {
+      || (clause.status === 'failed' && entry.action.kind !== 'checkPresence'
+        && !binding.verifiedFailures.has(index) && clause.code !== 'addition-prohibited')) {
       const { status, diagnostic } = failNode('binding-unsupported', node.id, ['clauses', index],
         clause.clauseKey, clause.clauseKey);
       return { status, origin: 'recomputed', scope: 'clause', finding: diagnostic,
         evidenceIds: [entry.evidenceId] };
     }
   }
-  const evidence = definitions.flatMap(definition => [...definition.evidenceIds,
-    ...definition.clauses.filter(entry => binding.groups.get(definition)?.seen.has(entry.key))
-      .map(entry => entry.evidenceId)]);
-  return describeBinding(node.id, [...new Set(evidence)]);
+  return describeBinding(node.id, collectBindingEvidence(binding, node, catalog));
 }

@@ -2,7 +2,7 @@ import {
   createRouteArchive, projectLanding, readArchive, replayBranch, startOpening,
   type Branch, type ClauseOutcome, type ExecutableNode, type HistoryNode, type LocatedCard,
 } from '../../../src/core';
-import { activateEffect, activateSpellTrap, catalog, getEffect, installBeast, reference, selectCard, skip }
+import { activateEffect, activateSpellTrap, catalog, getEffect, installBeast, installFineMelt, reference, selectCard, skip }
   from '../../core/helpers/artmageScene';
 import { valueOf } from '../../core/helpers/branchRoute';
 import { createFixtureHistory } from '../../core/helpers/fixtureHistory';
@@ -114,14 +114,10 @@ export function buildMediusBaselineRoute(setRevision = '3') {
   const pair = [card(beast), card(medius)];
   resolve(10, '獄神獣とメディウスを素材にディアクトロスを融合召喚しました。', [
     { ...resolution('verify-materials'), choices: [option('recipe', 'artmage-pair')] },
-    { ...resolution('verify-fusion-materials'), effect: reference(diactorus, 'fusion-materials') },
     { ...resolution('artmage-pair', summon(card(diactorus), monster(card(diactorus)), 'fusion',
       pair.map(({ instanceId, location }) => ({ card: { instanceId, location }, to: graveyard })))),
       choices: [{ kind: 'cards', choiceKey: 'artmage-pair-materials', cards: pair.map(c => c.instanceId) }] },
-    skip('nerva-trio'), skip('other-materials')], {
-    evidenceNote: '獄神獣自身を含むこの 2 体が、ディアクトロスの指定素材に合うことを確認しました。',
-    evidenceIds: ['card-21423', 'supplement-21423', 'card-21443'],
-  });
+    skip('nerva-trio')]);
   close(10, null);
 
   activate(activateEffect(history.state, card(beast), reference(beast, 'search-spell-trap'), 'beast-search'), [11], 107);
@@ -170,6 +166,7 @@ export function buildMediusBaselineRoute(setRevision = '3') {
   const candidates = history.state.cards.filter(card => card.location.zone === 'deck').map(card => card.instanceId);
   resolve(38, 'ファインメルトを特殊召喚し、カードを 1 枚引きました。', [
     resolution('summon', summon(card(fineMelt), monster(card(fineMelt), 3), 'special')),
+    installFineMelt(card(fineMelt), 3, 'node:resolve-link:fine-melt'),
     resolution('draw', { kind: 'draw', player: 'self', results: [{ kind: 'unknown', resultId: 'instance:draw', candidates }] })]);
   close(39, null);
 

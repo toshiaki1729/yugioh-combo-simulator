@@ -64,18 +64,19 @@ export function judgeGoalConditions(facts: GoalKnowledge, conditions: readonly G
       const { index, choices } = slots[position];
       for (const choice of choices) {
         const cid = choice.card;
-        const used = cid === null ? 0 : spent.get(cid) ?? 0;
-        if (cid !== null && choice.consumes
-          && used >= (facts.anonymousLimits[cid] ?? DEFAULT_COPY_LIMIT)) continue;
+        const group = cid === null ? null : facts.copyGroupIds?.[cid] ?? cid;
+        const used = group === null ? 0 : spent.get(group) ?? 0;
+        if (group !== null && choice.consumes
+          && used >= (facts.anonymousLimits[group] ?? DEFAULT_COPY_LIMIT)) continue;
         const next = [...rows];
         next[index] = choice.sources;
         if (choices.length > 1 && !matchInstances(next)) continue;
         const matches = goals.filter(goal => goal.konamiId === cid
           && matchesGoalZone(facts.slots[index].zone, goal.zone));
         for (const goal of matches) counts.set(goal, counts.get(goal)! + 1);
-        if (cid !== null && choice.consumes) spent.set(cid, used + 1);
+        if (group !== null && choice.consumes) spent.set(group, used + 1);
         inspect(position + 1, next);
-        if (cid !== null && choice.consumes) spent.set(cid, used);
+        if (group !== null && choice.consumes) spent.set(group, used);
         for (const goal of matches) counts.set(goal, counts.get(goal)! - 1);
         if (reached && missed) return;
       }

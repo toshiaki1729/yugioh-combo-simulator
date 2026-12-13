@@ -79,7 +79,7 @@ it('opens a branch that cannot be replayed as its recorded moves with the reason
     .toBeVisible();
   expect(getMoveSummaries().slice(-1)).toEqual(['灰流うららの①の効果を発動しました。']);
   expect(getRoute().queryByRole('heading', { name: '盤面' })).toBeNull();
-  expect(getRoute().queryByRole('button', { name: /^ここから分岐する/ })).toBeNull();
+  expect(getRoute().queryByRole('button', { name: /^相手の手札誘発を受ける枝を作る/ })).toBeNull();
   expect(getTreeRows()).toEqual(['無誘発ルート 停止', `-${ashBranch} 入力中 開いています`]);
   await tabUntil(user, '開く（無誘発ルート）');
   await user.keyboard('{Enter}');
@@ -92,20 +92,20 @@ it('lists an undecidable warned hand trap with its reason in a disclosure and ne
   const empty = createCardDb({ version: 1, generatedAt: 'test', cards: [] });
   const book = createBookWorkspace(editor, { cardDb: empty, authored: fixtureCatalog,
     warned: [ash] });
-  const fusion = book.points.find(point => point.windowId === 'window:fusion')!;
-  expect(fusion.cards[0].kind).toBe('undecidable');
+  const setSpell = book.points.find(point => point.windowId === 'window:set-spell')!;
+  expect(setSpell.cards[0].kind).toBe('undecidable');
   renderBookRoute({ session: book.editor.session, startProblem: '', form: idleForm, notice: '',
     landingProblem: '', focus: undefined, serial: 0, book });
   const rows = [...document.querySelectorAll('.ResponsePoint')];
-  const row = rows[book.points.indexOf(fusion)] as HTMLElement;
+  const row = rows[book.points.indexOf(setSpell)] as HTMLElement;
   expect(row).not.toHaveTextContent('この時点で撃てる誘発');
   const summary = within(row).getByText('確かめられない誘発');
   expect(summary.closest('details')).not.toHaveAttribute('open');
-  expect(within(row).getByRole('button', { name: /^ここから分岐する（/ })).toBeVisible();
+  expect(within(row).getByRole('button', { name: /^相手の手札誘発を受ける枝を作る（/ })).toBeVisible();
   // 折りたたみの見出しには Tab で届く。開閉はブラウザの details が行う（happy-dom は開かない）。
   await tabUntil(user, '確かめられない誘発');
   expect(summary).toHaveFocus();
-  const reason = fusion.cards[0].effects[0].reason;
+  const reason = setSpell.cards[0].effects[0].reason;
   expect(within(row).getByText(`灰流うらら: ${reason}`, { exact: false })).toBeInTheDocument();
   // 効果の理由に含まれる、欠けた事実の同じ文は繰り返さない。
   expect(row.querySelector('.ResponsePoint-reasons li')!.textContent).toBe(`灰流うらら: ${reason}`);

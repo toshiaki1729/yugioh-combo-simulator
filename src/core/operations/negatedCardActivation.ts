@@ -1,9 +1,11 @@
 import type { LinkId, NodeId } from '../identifiers';
 import type { ClauseOutcome } from '../history/history';
-import { CURRENT_EVALUATOR_VERSION, usesResponseRules } from '../history/history';
+import { CURRENT_EVALUATOR_VERSION, isEvaluatorAtLeast, usesResponseRules }
+  from '../history/history';
 import type { LocatedCard } from '../state/cards';
 import type { GameState } from '../state/gameState';
-import { isField, sharesSlot } from '../state/locations';
+import { isField, matchesOccurrence, sharesSlot } from '../state/locations';
+import { resolveOperationCard } from '../state/recordedSelection';
 import { failOperation } from './operationMessages';
 import { getLocatedOperands, type RecordedOperation } from './operations';
 
@@ -29,13 +31,37 @@ export function applyLinkNegation(state: GameState, linkId: LinkId,
     ? { ...entry, status, ...disposal } : entry) };
 }
 
+/** 表側で場にいると確かめられた登場にだけ、個体への無効を記録する。 */
+export function applyInstanceNegation(state: GameState,
+  operation: Extract<RecordedOperation, { kind: 'negateInstance' }>, evaluator: string,
+  source?: LocatedCard, startsAt?: NodeId) {
+  const { kind, ...negation } = operation;
+  const { occurrence, duration } = negation;
+  const resolved = resolveOperationCard(state, occurrence.instanceId, evaluator, ['occurrence']);
+  if (!resolved.ok) return resolved;
+  const card = resolved.card;
+  const location = card?.location;
+  if (!card || !location || !isField(location) || location.face !== 'up'
+    || location.occurrenceId !== occurrence.occurrenceId) {
+    return failOperation('negation-source-missing', occurrence.instanceId, ['occurrence']);
+  }
+  if (findPendingDisposal(state, card, evaluator)) {
+    return failOperation('negated-card-disposal', occurrence.instanceId, ['occurrence']);
+  }
+  const period = duration === 'endOfTurn' ? { turn: state.turn } : {};
+  state.negatedEffects = [...state.negatedEffects, { ...negation, ...period,
+    ...(source && startsAt && isEvaluatorAtLeast(evaluator, '7') && { source, startsAt }),
+    occurrence: { ...occurrence, instanceId: card.instanceId } }];
+}
+
 /** 置き直された別の登場には、前の発動に対する無効を持ち越さない。 */
-export function findPendingDisposal(state: GameState, card: LocatedCard) {
+export function findPendingDisposal(state: GameState, card: LocatedCard,
+  evaluator = CURRENT_EVALUATOR_VERSION) {
   const location = card.location;
   if (!isField(location)) return;
-  return state.chain?.links.find(entry => entry.disposalNode !== undefined
-    && entry.cleanupSource?.instanceId === card.instanceId
-    && entry.cleanupSource.occurrenceId === location.occurrenceId);
+  const occurrence = { instanceId: card.instanceId, occurrenceId: location.occurrenceId };
+  return state.chain?.links.find(entry => entry.disposalNode !== undefined && entry.cleanupSource
+    && matchesOccurrence(entry.cleanupSource, occurrence, evaluator));
 }
 
 function permitsDisposition(operation: RecordedOperation, isNegator: boolean,
@@ -53,12 +79,12 @@ function permitsDisposition(operation: RecordedOperation, isNegator: boolean,
 
 /** 同じ枠に残る間も、通常の場の操作や下位リンクによる処分は受けない。 */
 export function checkDisposalOperation(state: GameState, operation: RecordedOperation,
-  nodeId?: NodeId, phase?: ClauseOutcome['phase']) {
+  evaluator: string, nodeId?: NodeId, phase?: ClauseOutcome['phase']) {
   if (!state.chain?.links.some(entry => entry.disposalNode !== undefined)) return;
   const isChainClose = phase === 'chainClose'
     && state.chain.links.every(row => row.status === 'resolved');
   for (const card of getLocatedOperands(operation)) {
-    const pending = findPendingDisposal(state, card);
+    const pending = findPendingDisposal(state, card, evaluator);
     if (pending && !permitsDisposition(operation, pending.disposalNode === nodeId, isChainClose)) {
       return failOperation('negated-card-disposal', card.instanceId);
     }

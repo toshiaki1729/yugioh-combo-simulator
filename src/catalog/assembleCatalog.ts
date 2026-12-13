@@ -58,14 +58,16 @@ export function createBaseDefinition(
   return {
     konamiId: data.konamiId, name: data.name, aliases: [], revision: cardDb.generatedAt, attributes,
     ...(isQuickPlaySpell ? { isQuickPlaySpell } : {}),
-    ...readTrapSubtype(data),
+    ...readSpellTrapSubtypes(data),
     effects: [], evidenceIds: [],
   };
 }
 
-function readTrapSubtype(data?: CardData): Pick<CardDefinition, 'isCounterTrap'> {
-  return data?.kinds[0] === 'trap' && data.property !== undefined
-    ? { isCounterTrap: data.property === 'counter' } : {};
+function readSpellTrapSubtypes(data?: CardData):
+  Pick<CardDefinition, 'isFieldSpell' | 'isCounterTrap'> {
+  if (data?.property === undefined) return {};
+  if (data.kinds[0] === 'spell') return { isFieldSpell: data.property === 'field' };
+  return data.kinds[0] === 'trap' ? { isCounterTrap: data.property === 'counter' } : {};
 }
 
 /** デッキ外を参照する効果も使えるよう、登録済みの全定義に必要なカードの基礎情報を足す。 */
@@ -73,9 +75,15 @@ export function assembleCatalog(
   konamiIds: readonly number[], cardDb: ReturnType<typeof createCardDb>, authored: Catalog,
 ) {
   const cards = authored.cards.map(card => {
-    if (!card.attributes.kinds?.includes('trap') || card.isCounterTrap !== undefined) return card;
-    const subtype = readTrapSubtype(cardDb.getCard(card.konamiId));
-    return subtype.isCounterTrap === undefined ? card : { ...card, ...subtype };
+    const kinds = card.attributes.kinds;
+    const subtype = readSpellTrapSubtypes(cardDb.getCard(card.konamiId));
+    const isFieldSpell = kinds?.includes('spell')
+      ? subtype.isFieldSpell ?? card.isFieldSpell : card.isFieldSpell;
+    const isCounterTrap = kinds?.includes('trap')
+      ? card.isCounterTrap ?? subtype.isCounterTrap : card.isCounterTrap;
+    if (isFieldSpell === card.isFieldSpell && isCounterTrap === card.isCounterTrap) return card;
+    return { ...card, ...(isFieldSpell !== undefined && { isFieldSpell }),
+      ...(isCounterTrap !== undefined && { isCounterTrap }) };
   });
   const definitions = new Map(authored.cards.map(card => [card.konamiId, card]));
   const diagnostics = authored.cards.flatMap(card =>

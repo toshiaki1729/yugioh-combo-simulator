@@ -1,7 +1,8 @@
 import type { EffectClause } from '../catalog/definitions';
 import type { ClauseOutcome, ExecutableNode } from './history';
-import { usesResponseRules } from './history';
-import { findFieldSpellReplacement } from '../operations/fieldSpellReplacement';
+import { isEvaluatorAtLeast, usesResponseRules } from './history';
+import { findFieldSpellReplacement, findResolutionFieldSpellReplacement }
+  from '../operations/fieldSpellReplacement';
 import { isActivationPlacement } from './activationConditions';
 
 type Operation = ClauseOutcome['operations'][number];
@@ -15,6 +16,12 @@ export function getRuleCleanup(node: ExecutableNode, index: number, entry?: Effe
   if (usesResponseRules(node.versions.evaluator) && node.lifecycle.kind === 'activate'
     && entry && isActivationPlacement(entry)) {
     const send = findFieldSpellReplacement(node.lifecycle.link, node.clauses[index].operations);
+    if (send) cleanup.add(send);
+  } else if (isEvaluatorAtLeast(node.versions.evaluator, '7') && node.lifecycle.kind === 'resolve'
+    && entry?.capability === 'supported' && entry.action.kind === 'move'
+    && entry.action.to === 'fieldSpell' && entry.action.reason === 'place'
+    && entry.action.cause === 'effect') {
+    const send = findResolutionFieldSpellReplacement(node.clauses[index].operations);
     if (send) cleanup.add(send);
   }
   return cleanup;

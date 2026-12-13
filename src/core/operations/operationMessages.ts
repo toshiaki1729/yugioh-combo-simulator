@@ -1,6 +1,8 @@
-import type { Player } from '../identifiers';
+import type { InstanceId, NodeId, Player } from '../identifiers';
 import type { Diagnostic, JudgmentStatus } from '../judgment/judgment';
-import type { FieldPlacement } from '../state/cards';
+import type { CardIdentity, FieldPlacement } from '../state/cards';
+import type { GameState } from '../state/gameState';
+import { getRecordedOriginals, listUnnamedRecords } from '../state/recordedCards';
 import {
   EXTRA_MONSTER_ZONE_COUNT, MAIN_MONSTER_ZONE_COUNT, SPELL_TRAP_ZONE_COUNT,
 } from '../state/locations';
@@ -9,6 +11,8 @@ const facts: Record<string, string> = {
   zone: 'カードの所在',
   handActivationSource: '手札を離れたカードと発動したカードが同じ 1 枚かどうか',
   side: 'どちらのプレイヤーの側にあるか', face: '表側か裏側か', konamiIds: 'カード名',
+  copyUsage: '選んだ個体の使用回数', copyRestriction: '選んだ個体に適用される制約',
+  conditionCards: '発動条件に関わるカードの組み合わせ',
   kinds: 'カードの種類', monsterTypes: 'モンスターの種類', hasCompleteMonsterTypes: 'モンスターの種類',
   archetypes: '属するテーマ', race: '種族', attribute: '属性', level: 'レベル', rank: 'ランク',
   linkArrows: 'リンクマーカー', effectSource: '効果の発動元', triggerSource: '誘発のきっかけになったカード',
@@ -50,6 +54,7 @@ export const operationCardMessages = {
   'field-entry-missing': (card: string) => `場に出た${card}の永続効果による制約を記録してください。`,
   'restriction-violated': (card: string) => `${card}には現在の制約が適用されています。この操作はできません。`,
   'selector-mismatch': (card: string) => `${card}は効果で指定された選択条件を満たしません。`,
+  'declaration-name-replaced': (name: string) => `${name}を宣言してください。`,
   'reserved-summon-material': (card: string) => `初手で「使わない」と指定した${card}は、召喚の素材に使えません。`,
   'reserved-hand-cost': (card: string) => `初手で「使わない」と指定した${card}は、コストに使えません。`,
   'reserved-hand-choice': (card: string) => `初手で「使わない」と指定した${card}は、この手順には使えません。`,
@@ -71,6 +76,12 @@ export const operationCardMessages = {
   'location-unchanged': (card: string) => `${card}の移動元と移動先が同じです。`,
   'normal-summon-exhausted': (card: string) => `通常召喚の回数が残っていないため、${card}を通常召喚・セットできません。`,
   'summon-location-invalid': (card: string) => `${card}の召喚元か召喚先のゾーンが正しくありません。`,
+  'summon-position-invalid': (card: string) => `${card}の召喚時の表示形式が正しくありません。`,
+  'summon-policy-violated': (card: string) => `${card}はこの方法では特殊召喚できません。`,
+  'summon-limit-reached': (card: string) => `${card}は特殊召喚の回数が上限に達しています。`,
+  'fusion-materials-mismatch': (card: string) => `選んだ素材では${card}を融合召喚できません。`,
+  'summon-link-type-unknown': (card: string) => `${card}がリンクモンスターかどうか不明なため、守備表示で特殊召喚できるか確認できません。`,
+  'extra-deck-main-zone-invalid': (card: string) => `${card}はエクストラデッキのモンスターであるため、手札やメインデッキには存在できません。`,
   'summon-material-invalid': (card: string) => `${card}を指定した素材として処理できません。`,
   'material-host-invalid': (card: string) => `素材を重ねる先の${card}が、指定した状態で場にいません。`,
   'material-not-attached': (card: string) => `${card}は、指定したモンスターの素材ではありません。`,
@@ -131,6 +142,9 @@ export function failOperation(
     status = '情報不足';
   }
   if (code === 'restriction-violated' || code === 'selector-mismatch'
+    || code === 'summon-policy-violated' || code === 'summon-limit-reached'
+    || code === 'fusion-materials-mismatch'
+    || code === 'declaration-name-replaced'
     || code === 'reserved-hand-cost' || code === 'reserved-hand-choice'
     || code === 'reserved-summon-material') status = '条件を満たさない';
   if (code === 'operation-unsupported' || code === 'replacement-not-evaluated'
@@ -145,6 +159,62 @@ export function failUnknownFact(id: string, factKey: string, path: Diagnostic['p
   const description = describeUnknownFact('このカード', factKey);
   const failure = failOperation('selector-fact-unknown', id, path, description);
   return { ...failure, diagnostic: { ...failure.diagnostic, factKey } };
+}
+
+/** 枚数や所在を確かめるために名前が必要な記録を挙げる。 */
+export function unnamedCardsDiagnostic(state: GameState, ids: readonly InstanceId[],
+  path: Diagnostic['path'] = [], describeMove?: (nodeId: NodeId) => string | undefined) {
+  const remaining = new Set(listUnnamedRecords(state, new Set(ids)));
+  const unnamedCardIds = [...remaining];
+  const counts = { self: { draw: 0, banishTop: 0 }, opponent: { draw: 0, banishTop: 0 } };
+  const knowsOrdinals = !state.history?.some(step => !step.recordsDeckActions);
+  const labels: string[] = [];
+  for (const { player, kind, results, nodeId } of state.recordedDeckActions ?? []) {
+    const number = ++counts[player][kind];
+    const action = kind === 'draw' ? 'ドロー' : 'デッキの上からの除外';
+    const whose = player === 'opponent' ? '相手の' : '';
+    results.forEach((id, index) => {
+      if (!id || !remaining.delete(id)) return;
+      const card = results.length > 1 ? `の ${index + 1} 枚目` : '';
+      const ordinal = knowsOrdinals ? `${whose ? ' ' : ''}${number} 回目の` : '';
+      const result = `${whose}${ordinal}${action}${card}`;
+      const move = nodeId && describeMove?.(nodeId);
+      labels.push(move ? `${move}（${result}）` : result);
+    });
+  }
+  const originals = state.identitySources ?? state.cards;
+  const anonymous = new Set([...remaining].filter(id =>
+    originals.some(card => card.instanceId === id && card.identity.kind === 'anonymous')));
+  const other = anonymous.size ? `「その他」${anonymous.size} 枚` : undefined;
+  if (other) labels.push(other);
+  const where = labels.length ? `（${labels.join('、')}）` : '';
+  const canAssume = !!anonymous.size && state.cards.some(card => card.location.zone === 'deck'
+    && getRecordedOriginals(card).some(id => anonymous.has(id)));
+  const assumption = canAssume ? 'サーチでデッキの「その他」の名前を仮定できる場合があります。' : '';
+  const reason = `カード名が未確定です${where}。名前を指定すると判定できます。${assumption}`;
+  return { code: 'unnamed-cards', detail: unnamedCardIds.join('、'), path, reason, unnamedCardIds };
+}
+
+/** 今の盤面を指さなくなった結果は、名前を確定する手順まで案内する。 */
+export function checkRetiredDeckResults(state: GameState, ids: readonly InstanceId[],
+  path: Diagnostic['path'] = []): OperationFailure | undefined {
+  const results = state.retiredDeckResults;
+  if (!results?.length) return;
+  const retired = ids.filter(id => results.includes(id));
+  if (retired.length) return { ok: false, status: '情報不足',
+    diagnostic: unnamedCardsDiagnostic(state, retired, path) };
+}
+
+/** 名前や属性を問う選択では、不明だったカードの記録まで案内する。 */
+export function describeUnnamedSelection(state: GameState, card: { instanceId: InstanceId;
+  identity: CardIdentity }, failure: OperationFailure | undefined) {
+  const printedFacts = ['konamiIds', 'kinds', 'monsterTypes', 'hasCompleteMonsterTypes',
+    'archetypes', 'race', 'attribute', 'level', 'rank', 'linkArrows', 'identity'];
+  if (card.identity.kind === 'known' || failure?.diagnostic.code !== 'selector-fact-unknown'
+    || !printedFacts.includes(failure.diagnostic.factKey ?? '')) return failure;
+  const { reason, unnamedCardIds } = unnamedCardsDiagnostic(state, [card.instanceId]);
+  return { ...failure, diagnostic: { ...failure.diagnostic,
+    reason: failure.diagnostic.reason + reason, unnamedCardIds } };
 }
 
 /** 診断の詳細には持ち主の識別子を残し、表示にはプレイヤーが使う呼び方を使う。 */

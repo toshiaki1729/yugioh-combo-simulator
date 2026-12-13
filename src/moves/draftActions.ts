@@ -1,11 +1,12 @@
-import { buildActivationPlacement, getCandidates, getRespondedLink, readCardProperties,
+import { buildActivationPlacement, buildDeclarationOperations, buildFieldSpellPlacement,
+  extraDeckTypes, getCandidates, getRespondedLink, readCardProperties,
   type ClauseAction, type ClauseOutcome, type EffectClause,
-  type FieldPlacement, type GameState, type InstanceId, type Location, type RecordedChoice,
+  type GameState, type InstanceId, type RecordedChoice,
   type Selector } from '../core';
 import { getBoardCardName } from './board';
 import { includeSummonCheck } from './auxiliaryDraft';
 import { buildDeckTop } from './draftDeckTop';
-import { pickDestination, pickHost, pickPlacement, readSide } from './draftPlacement';
+import { pickDestination, pickHost, readSide } from './draftPlacement';
 import { checkSearchOrigin, listSearchOrigins, pickDeckCards } from './draftSearch';
 import { draftProblem, locate, pick, pickCardName, pickOperand, pickOriginalCard, stopDraft }
   from './draftQuestions';
@@ -14,63 +15,12 @@ import { checkDraftSelector, findDraftCard, isCardActivationLink, listDraftCards
   listSelectorCandidates, pinEffect, type EffectFrame } from './effectCandidates';
 import { moveMessages } from './moveMessages';
 import { previewOperation } from './previewOperation';
-import { findSummonMaterial, getReleasedMaterialDestination, listAttachedMaterials,
-  releaseAttachedMaterials }
-  from './summonMaterials';
+import { buildSummon } from './draftSummon';
 
 type Card = GameState['cards'][number];
 type Operations = ClauseOutcome['operations'];
 type SelectedAction = Extract<ClauseAction, { selector: Selector }>;
 type Entry = Extract<EffectClause, { capability: 'supported' }>;
-
-function* buildSummon(frame: EffectFrame, entry: Entry, card: Card,
-  action: Extract<ClauseAction, { kind: 'summon' }>): Walk<Operations> {
-  const requirement = action.materials;
-  const selection = frame.choices.find(row => row.choiceKey === requirement?.choiceKey);
-  if (requirement && (!selection || !('cards' in selection))) {
-    return yield* stopDraft(draftProblem(frame, 'draft-answer-invalid'));
-  }
-  const ids = selection && 'cards' in selection ? selection.cards : [];
-  const zones = ['monster'] as FieldPlacement['zone'][];
-  if (card.location.zone === 'extra') zones.push('extraMonster');
-  const player = readSide(frame.actor, action.destinationSide);
-  const isLink = readCardProperties(card.identity, frame.session.catalog).hasType('link');
-  const face = action.method === 'special' && !action.treatedAs && !isLink ? undefined : 'up';
-  const isSet = frame.procedure === 'monsterSet';
-  const isNormal = frame.procedure === 'normal';
-  const to = yield* pickPlacement(frame, card, zones, player, isSet ? 'down' : face, ids,
-    false, isNormal ? 'attack' : undefined);
-  const materials = [];
-  const attached = listAttachedMaterials(frame.state, ids);
-  const inherited = action.method === 'xyz' && requirement?.to === 'material'
-    ? attached.map(row => row.instanceId) : [];
-  for (const [i, id] of [...ids, ...inherited].entries()) {
-    const material = findSummonMaterial(frame, id, selection, i);
-    if (!material) return yield* stopDraft(draftProblem(frame, 'draft-no-candidate'));
-    let target: Location;
-    if (requirement!.to === 'material') {
-      target = { zone: 'material', host: { instanceId: card.instanceId,
-        occurrenceId: to.occurrenceId } };
-    } else if (requirement!.to === 'graveyard' && material.owner) {
-      target = getReleasedMaterialDestination(material, frame.session.catalog);
-    } else {
-      target = yield* pickDestination(frame, material, requirement!.to, material.owner,
-        requirement!.face, false, { reason: 'material', cause: 'summonMaterial' });
-    }
-    materials.push({ card: locate(material), to: target });
-  }
-  const fields = { kind: 'summon', card: locate(card), to, materials } as const;
-  const cleanup = action.method === 'xyz' ? [] : releaseAttachedMaterials(attached);
-  if (action.asMonster) {
-    const asMonster = { cause: 'effect' as const, effect: pinEffect(frame.effect),
-      clauseKey: entry.key };
-    return [...cleanup, { ...fields, method: 'special', asMonster }];
-  }
-  if (action.treatedAs) {
-    return [...cleanup, { ...fields, method: 'special', treatedAs: action.treatedAs }];
-  }
-  return [...cleanup, { ...fields, method: action.method }];
-}
 
 function* buildMove(frame: EffectFrame, entry: Entry, card: Card,
   action: Extract<ClauseAction, { kind: 'move' }>): Walk<Operations> {
@@ -83,13 +33,20 @@ function* buildMove(frame: EffectFrame, entry: Entry, card: Card,
   const activation = cause === 'rule' && frame.phase === 'activation' && reason === 'place'
     && card.instanceId === frame.source.instanceId;
   const face = action.destinationFace ?? (activation ? 'up' : undefined);
-  const to = yield* pickDestination(frame, card, action.to, player, face, activation, action);
+  const returnsToExtra = action.returnsToExtraDeck && reason === 'return'
+    && readCardProperties(card.identity, frame.session.catalog).hasType(...extraDeckTypes);
+  const zone = returnsToExtra ? 'extra' : action.to;
+  const replacesFieldSpell = frame.phase === 'resolution' && zone === 'fieldSpell'
+    && cause === 'effect' && reason === 'place';
+  const to = yield* pickDestination(frame, card, zone, player,
+    returnsToExtra ? 'down' : face, activation, { ...action, replacesFieldSpell });
   if (reason === 'place' && cause === 'effect' && to.zone === 'extraMonster') {
     return [{ kind: 'move', card: locate(card), reason, cause, to, placementEffect: {
       effect: pinEffect(frame.effect), clauseKey: entry.key, actor: frame.actor } }];
   }
   const move = { kind: 'move', card: locate(card), reason, cause, to } as const;
   if (activation && frame.link) return buildActivationPlacement(frame.state, frame.link, move);
+  if (replacesFieldSpell) return buildFieldSpellPlacement(frame.state, move);
   return [move];
 }
 
@@ -168,14 +125,10 @@ function* buildUnselected(frame: EffectFrame, entry: Entry,
       return [{ kind: 'shuffle', player, outcome: 'unknown' }];
     }
     case 'declareName': {
-      const declarations = choices.filter(choice => choice.kind === 'declareName');
-      if (!declarations.length) return [{ kind: 'declareName', player: actor, historyKey: entry.key,
+      const declarations = buildDeclarationOperations(entry, actor, choices);
+      if (declarations.length) return declarations;
+      return [{ kind: 'declareName', player: actor, historyKey: entry.key,
         konamiId: yield* pickCardName(frame) }];
-      return declarations.map(({ konamiId, choiceKey }) => {
-        const choice = entry.choices.find(value => value.key === choiceKey);
-        const historyKey = choice?.kind === 'declareName' && choice.distinctWithin || choiceKey;
-        return { kind: 'declareName', player: actor, historyKey, konamiId };
-      });
     }
     case 'negateActivation': case 'negateEffect': {
       const responded = getRespondedLink(frame.state, link);

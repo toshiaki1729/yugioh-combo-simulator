@@ -1,4 +1,4 @@
-import { checkReservedInstance, getKnownCardName, nameDiagnosticCard,
+import { checkReservedInstance, getKnownCardName, nameDiagnosticCard, unnamedCardsDiagnostic,
   type CardIdentity, type Diagnostic, type GameState, type HandUse,
   type Location } from '../core';
 import { countDeckInventory } from './deckInventory';
@@ -8,6 +8,33 @@ import type { RouteSession } from './routeSession';
 
 type Card = GameState['cards'][number];
 type CardNames = Pick<RouteSession, 'catalog' | 'getCard'>;
+type DiagnosticHistory = Pick<RouteSession, 'catalog' | 'getCard' | 'nodes'>
+  & { actions: readonly Pick<RouteSession['actions'][number], 'nodeIds'>[] };
+
+function completeDeckActionHistory(session: DiagnosticHistory, state: GameState): GameState {
+  const history = state.history;
+  if (!history?.some(step => !step.recordsDeckActions)) return state;
+  const nodes = new Map(session.nodes.map(row => [row.executable.id, row]));
+  const actions = state.recordedDeckActions ?? [];
+  const recorded = [];
+  for (const step of history) {
+    if (step.recordsDeckActions) {
+      recorded.push(...actions.filter(action => action.nodeId === step.nodeId));
+      continue;
+    }
+    const node = nodes.get(step.nodeId);
+    if (!node) return state;
+    for (const op of node.executable.clauses.flatMap(clause => clause.operations)) {
+      if (op.kind === 'draw' || op.kind === 'banishTop') recorded.push({
+        kind: op.kind, player: op.player, nodeId: step.nodeId,
+        results: op.results.map(result => result.kind === 'unknown' ? result.resultId : null),
+      });
+    }
+  }
+  const used = new Set(history.map(step => step.nodeId));
+  recorded.push(...actions.filter(action => !action.nodeId || !used.has(action.nodeId)));
+  return { ...state, recordedDeckActions: recorded, history: undefined };
+}
 
 /** 定義名を優先し、無名枠・抽選結果も区別して表示する。 */
 export function getBoardCardName({ catalog, getCard }: CardNames, identity: CardIdentity,
@@ -19,10 +46,20 @@ export function getBoardCardName({ catalog, getCard }: CardNames, identity: Card
 }
 
 /** 候補や試算でも、確定した手順と同じ盤面の表示名を使う。 */
-export function describeRouteDiagnostic<T extends Diagnostic>(session: RouteSession,
+export function describeRouteDiagnostic<T extends Diagnostic>(session: DiagnosticHistory,
   state: GameState, diagnostic: T) {
-  return nameDiagnosticCard(diagnostic, state, session.catalog,
+  const named = nameDiagnosticCard(diagnostic, state, session.catalog,
     identity => getBoardCardName(session, identity));
+  const { unnamedCardIds } = named;
+  if (!unnamedCardIds?.length) return named;
+  const withoutMove = unnamedCardsDiagnostic(state, unnamedCardIds);
+  const complete = completeDeckActionHistory(session, state);
+  const withMove = unnamedCardsDiagnostic(complete, unnamedCardIds, named.path, nodeId => {
+    const index = session.actions.findIndex(action => action.nodeIds.includes(nodeId));
+    const node = session.nodes.find(row => row.executable.id === nodeId);
+    if (index >= 0 && node) return moveMessages.unnamedDeckMove(index + 1, node.historical.summary);
+  });
+  return { ...named, reason: named.reason.replace(withoutMove.reason, withMove.reason) };
 }
 
 /** 所在には枠・表示形式・素材の重ね先を含める。 */

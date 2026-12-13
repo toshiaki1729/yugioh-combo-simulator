@@ -123,3 +123,17 @@ export function checkBindingReferences(node: ExecutableNode, catalog: Catalog, l
   }
   return {};
 }
+
+/** 処理した節と、登場に結び付いた召喚条件の根拠を記録する。 */
+export function collectBindingEvidence(binding: ReturnType<typeof startBinding>,
+  node: ExecutableNode, catalog: Catalog) {
+  const definitions = [...binding.groups.keys()];
+  const evidence = definitions.flatMap(definition => [...definition.evidenceIds,
+    ...definition.clauses.filter(entry => binding.groups.get(definition)?.seen.has(entry.key))
+      .map(entry => entry.evidenceId)]);
+  for (const pin of node.fieldEntryDefinitions ?? []) {
+    const effect = findEffectDefinition(catalog, pin);
+    if (effect?.fusionMaterials || effect?.summonPolicy) evidence.push(...effect.evidenceIds);
+  }
+  return [...new Set(evidence)];
+}

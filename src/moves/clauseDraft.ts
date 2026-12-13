@@ -1,20 +1,19 @@
-import { canRecordFailure, classifyLinkResolution, describeNegation, getDeckRemoval,
-  getRespondedLink, matchesPresence, readClausePrerequisite, type ChainState,
-  type ChoiceDefinition, type ClauseOutcome, type EffectClause, type InstanceId,
-  type RecordedChoice, type Selector } from '../core';
+import { bindMaterialSelector, canRecordFailure, checkDeclarationSpelling, classifyLinkResolution,
+  canNegateTarget, isAdditionProhibited, CURRENT_EVALUATOR_VERSION, describeNegation,
+  getDeckRemoval, getDeclaredChoiceName, getRespondedLink, getTargetMinimum, matchesPresence,
+  readClausePrerequisite, type ChainState, type ChoiceDefinition, type ClauseOutcome,
+  type EffectClause, type InstanceId, type RecordedChoice, type Selector } from '../core';
 import { applyDraftAction } from './draftActions';
 import { describeDraftOptions, getPlacementOption } from './draftOptions';
 import { confirmDirectSelection, pickDeckCards } from './draftSearch';
 import { draftProblem, pick, pickCardName, recordCardChoice, stopDraft } from './draftQuestions';
 import type { Walk } from './draftTypes';
-import { listSelectorCandidates, pinEffect, type EffectFrame }
-  from './effectCandidates';
+import { listSelectorCandidates, makeLegend, type EffectFrame } from './effectCandidates';
 import { moveMessages } from './moveMessages';
 import { walkManualList } from './manualDraft';
 import { appendFieldEntries } from './fieldEntryDraft';
 import { prepareClauseWalk } from './choicePrefix';
 import { acceptFixedChoice } from './choiceDraft';
-
 type Outcome = 'apply' | 'skip' | 'fail' | 'partial';
 
 function* readChoice(frame: EffectFrame, choice: ChoiceDefinition,
@@ -30,14 +29,26 @@ function* readChoice(frame: EffectFrame, choice: ChoiceDefinition,
     return { kind, choiceKey, optionKey: (yield* pick(frame, kind, rows.value))[0].id };
   }
   if (kind === 'declareName') {
-    return { kind, choiceKey, konamiId: yield* pickCardName(frame) };
+    const acceptsName = (id: number) =>
+      !checkDeclarationSpelling(frame.state, id, CURRENT_EVALUATOR_VERSION);
+    const konamiId = yield* pickCardName(frame, acceptsName);
+    const issue = checkDeclarationSpelling(frame.state, konamiId, CURRENT_EVALUATOR_VERSION);
+    if (issue) return yield* stopDraft({ ...issue.diagnostic, status: issue.status });
+    return { kind, choiceKey, konamiId };
   }
-  const selector = isMoveCost && subjectSelector ? { ...choice.selector,
-    zones: choice.selector.zones.filter(zone => subjectSelector.zones.includes(zone)) }
-    : choice.selector;
+  const scope = frame.phase === 'activation' && kind === 'targets'
+    ? { ...choice.selector, forTarget: true } : choice.selector;
+  const selector = isMoveCost && subjectSelector ? { ...scope,
+    zones: scope.zones.filter(zone => subjectSelector.zones.includes(zone)) } : scope;
   frame.legend = { ...frame.legend, zones: selector.zones };
+  const declaredName = getDeclaredChoiceName(frame.choices);
+  const bound = frame.phase === 'activation' && frame.link
+    ? getTargetMinimum(frame.state, frame.session.catalog, frame.link, choice,
+      CURRENT_EVALUATOR_VERSION, declaredName)
+    : { ok: true as const, value: choice.minimum };
+  if (!bound.ok) return yield* stopDraft({ ...bound.diagnostic, status: bound.status });
   if (!revealCards && selector.zones.includes('deck')) {
-    const selection = yield* pickDeckCards(frame, selector, kind, choice.minimum,
+    const selection = yield* pickDeckCards(frame, selector, kind, bound.value,
       choice.maximum, subjectSelector);
     return recordCardChoice(frame, choice, selection.cards, selection.fromDeck, selection.selected);
   }
@@ -45,7 +56,8 @@ function* readChoice(frame: EffectFrame, choice: ChoiceDefinition,
   if (isMoveCost && subjectSelector) {
     candidates = candidates.filter(row => selector.zones.includes(row.card.location.zone));
   }
-  let { minimum, maximum } = choice;
+  let { value: minimum } = bound;
+  let { maximum } = choice;
   if (frame.phase === 'activation' && selector.relation === 'effectSource'
     && minimum === 1 && maximum === 1 && frame.operations.some(op => op.kind === 'move'
       && op.card.instanceId === frame.source.instanceId && op.reason === 'place'
@@ -66,22 +78,17 @@ function* readChoice(frame: EffectFrame, choice: ChoiceDefinition,
   return recordCardChoice(frame, choice, confirmed.cards, undefined, confirmed.selected);
 }
 
-function makeLegend(frame: EffectFrame, entry: EffectClause) {
-  const action = entry.capability === 'supported' ? entry.action : undefined;
-  return { action: action?.kind ?? 'manual' as const, effect: pinEffect(frame.effect),
-    clauseKey: entry.key, source: frame.source, sourceText: entry.sourceText,
-    ...(action && 'selector' in action && { zones: action.selector.zones }),
-    ...(action && 'count' in action && { quantity: action.count }),
-    ...(action && 'to' in action && { destination: action.to }) };
-}
-
 function matchesDraftPresence(frame: EffectFrame, entry: EffectClause, outcome: ClauseOutcome) {
   return matchesPresence(frame.state, outcome, entry, frame.link,
-    getRespondedLink(frame.state, frame.link), frame.step.id);
+    getRespondedLink(frame.state, frame.link), frame.step.id, CURRENT_EVALUATOR_VERSION,
+    frame.session.catalog, getDeclaredChoiceName(frame.choices));
 }
 
 function* chooseStatus(frame: EffectFrame, entry: EffectClause, initial: ClauseOutcome,
   revealCards?: readonly InstanceId[]): Walk<Outcome> {
+  const canApply = canNegateTarget(frame.state, entry, frame.activation, frame.actor,
+    frame.session.catalog);
+  if (canApply !== undefined) return canApply ? 'apply' : 'fail';
   const alternatives: { id: Outcome }[] = [{ id: 'apply' }];
   if (!entry.isMandatory) alternatives.push({ id: 'skip' });
   if (frame.phase === 'resolution' && entry.capability === 'supported'
@@ -135,8 +142,9 @@ function* collectClauseChoices(frame: EffectFrame, entry: EffectClause, choices:
   revealCards: readonly InstanceId[] | undefined, status: Outcome) {
   const earlier = frame.choices;
   const subjectKey = getSubjectChoiceKey(entry);
-  const materialKey = entry.capability === 'supported' && entry.action.kind === 'summon'
-    ? entry.action.materials?.choiceKey : undefined;
+  const materials = entry.capability === 'supported' && entry.action.kind === 'summon'
+    ? entry.action.materials : undefined;
+  const materialKey = materials?.requiresSource ? undefined : materials?.choiceKey;
   for (const choice of entry.choices) {
     if (choices.some(row => row.choiceKey === choice.key)) continue;
     if (status === 'fail' && choice.key !== entry.subjectChoice && choice.key !== materialKey) {
@@ -148,21 +156,26 @@ function* collectClauseChoices(frame: EffectFrame, entry: EffectClause, choices:
       && 'selector' in entry.action ? entry.action.selector : undefined;
     const isMoveCost = entry.capability === 'supported' && entry.action.kind === 'move'
       && entry.action.cause === 'cost';
-    choices.push(yield* readChoice(frame, choice, searched, status, subjectSelector, isMoveCost));
+    const effective = 'minimum' in choice
+      ? { ...choice, selector: bindMaterialSelector(choice.selector, entry, choice.key) }
+      : choice;
+    const selected = yield* readChoice(frame, effective, searched, status, subjectSelector,
+      isMoveCost);
+    choices.push(selected);
   }
   frame.choices = status === 'fail' ? earlier : [...earlier, ...choices];
 }
 
 function* walkClause(frame: EffectFrame, entry: EffectClause, applied: Set<string>,
-  previous: Map<string, ClauseOutcome>, choices: RecordedChoice[] = []): Walk<ClauseOutcome> {
+  removals: Map<string, NonNullable<ReturnType<typeof getDeckRemoval>>>,
+  choices: RecordedChoice[] = []): Walk<ClauseOutcome> {
   const initial = { clauseKey: entry.key, phase: frame.phase, status: 'applied', operations: [],
     choices } as const;
   const reasons = moveMessages.clauseReasons;
   const skip = { ...initial, status: 'skipped', code: 'condition-skipped',
     reason: reasons['condition-skipped'] } as const;
-  const prior = entry.requiresApplied && previous.get(entry.requiresApplied);
   const { enabled, followup } = readClausePrerequisite(entry, applied,
-    prior ? getDeckRemoval(prior) : undefined);
+    entry.requiresApplied ? removals.get(entry.requiresApplied) : undefined, removals.size > 0);
   if (!enabled) return skip;
   const gate = entry.whenOption;
   if (gate) {
@@ -177,6 +190,11 @@ function* walkClause(frame: EffectFrame, entry: EffectClause, applied: Set<strin
     if (selected.optionKey !== gate.optionKey) return skip;
   }
   const action = entry.capability === 'supported' ? entry.action : undefined;
+  if (frame.phase === 'resolution' && action
+    && isAdditionProhibited(frame.state, frame.actor, action)) {
+    return { ...initial, status: entry.isMandatory ? 'failed' : 'skipped',
+      code: 'addition-prohibited', reason: reasons['addition-prohibited'] };
+  }
   const revealCards = action?.kind === 'reveal' ? followup : undefined;
   const status = yield* chooseStatus(frame, entry, initial, revealCards);
   if (status === 'skip') {
@@ -214,13 +232,13 @@ export function* walkClauses(frame: EffectFrame, pending?: ChainState['links'][n
       code, reason, choices: [], operations: [] }));
   }
   const start = frame.operations.length;
-  const { entries, outcomes, applied, previous, dependencies, remember, earlierChoices } =
+  const { entries, outcomes, applied, removals, dependencies, remember, earlierChoices } =
     yield* prepareClauseWalk(frame, pending);
   for (const entry of entries) {
     frame.clause = { before: [], after: [], operations: [] };
     frame.legend = makeLegend(frame, entry);
     frame.preceding = dependencies.get(entry.requiresApplied ?? '') ?? [];
-    const result = yield* walkClause(frame, entry, applied, previous,
+    const result = yield* walkClause(frame, entry, applied, removals,
       entry === entries[0] ? earlierChoices : undefined);
     outcomes.push(...frame.clause.before, result);
     appendFieldEntries(outcomes, frame.clause.after);

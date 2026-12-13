@@ -1,35 +1,34 @@
+import { RESPONSE_SEARCH_LIMIT, takeSearchStep, type ResponseSearch } from './responseSearch';
 import type { Catalog, EffectClause, EffectDefinition }
   from '../catalog/definitions';
 import type { Diagnostic } from '../judgment/judgment';
 import type { OperationFailure } from '../operations/operationMessages';
+import { applyOperations } from '../operations/applyOperations';
 import type { GameState } from '../state/gameState';
 import { isField, matchesLocation } from '../state/locations';
 import { checkActivationConditions, isCardActivation } from './activationConditions';
 import type { ChainLink, ResponseWindow } from './chain';
 import { checkResponseWindow } from './checkResponseWindow';
 import { checkHandActivationPermission, findUnboundSource } from './checkSource';
-import type { ClauseOutcome } from './history';
+import { CURRENT_EVALUATOR_VERSION, type ClauseOutcome } from './history';
 import { failNode } from './historyMessages';
 import type { ResponseTrialChoices } from './responseClauses';
-import { preparePaymentTrials, prepareResponses, tryResponse } from './responseTrials';
+import { prepareResponses, tryResponse } from './responseTrials';
 import { failResponse } from './responseMessages';
-import { checkActivationTiming, getActivationSource, getRespondedLink } from './responseBinding';
+import { checkLinkTiming, getActivationSource, getRespondedLink } from './responseBinding';
 import { checkFixedHandPlacement } from './handActivationPlacement';
 import { checkTrapHandMethod } from './trapHandMethod';
+import { findMissingRequiredTarget } from './responseTargets';
+import { checkSharedUsageLimit } from './usageRules';
+import { checkActivationCopyFacts } from './activationCopyFacts';
+import { judgeActivationContract } from './activationContract';
 
 type RefusalStage = 'window' | 'timing' | 'source' | 'conditions' | 'cost' | 'commit';
-type TrialFailure = { ok: false; kind: 'cannot' | 'undecidable'; diagnostic: Diagnostic;
+type TrialFailure = { ok: false; kind: 'cannot' | 'undecidable';
+  diagnostic: Diagnostic & { status: OperationFailure['status'] };
   missingFacts: Diagnostic[]; isSourceIndependent?: boolean };
 /** 成立した発動記録、または不成立の診断と不足した情報。 */
 export type TrialResult = TrialFailure | { ok: true; clauses: ClauseOutcome[] };
-
-/** 使用回数の不成立が、元の個体を替えても同じ制限によるものかを調べる。 */
-export function hasSharedUsageRefusal(definition: EffectDefinition, issue: TrialFailure) {
-  if (issue.kind !== 'cannot' || issue.diagnostic.code !== 'usage-limit-reached') return false;
-  const policy = definition.usage.find(row => row.key === issue.diagnostic.detail);
-  return policy?.scope === 'player' || policy?.scope === 'group'
-    || (policy?.scope === 'cardName' && definition.domain !== 'granted');
-}
 
 function isUnconditional(entry: EffectClause) {
   return entry.isMandatory && !entry.whenOption && entry.requiresApplied === undefined
@@ -38,9 +37,12 @@ function isUnconditional(entry: EffectClause) {
 
 // 許可した診断と検査箇所の組だけを確定した不成立とする。
 function isDefiniteRefusal(code: string, stage: RefusalStage, link: ChainLink,
-  rows: readonly EffectClause[], entry?: EffectClause) {
+  rows: readonly EffectClause[], trial?: ResponseTrialChoices) {
+  const entry = trial?.entry;
   switch (code) {
     case 'window-mismatch':
+    case 'response-priority-required':
+    case 'monster-response-forbidden':
     case 'trigger-order-invalid':
     case 'invalid-link-window':
     case 'duel-ended': return stage === 'window';
@@ -48,8 +50,12 @@ function isDefiniteRefusal(code: string, stage: RefusalStage, link: ChainLink,
     case 'trap-hand-method-excluded':
     case 'hand-activation-placement':
     case 'response-source-invalid': return stage === 'timing';
+    case 'response-originals-refused':
     case 'usage-limit-reached': return stage === 'commit';
-    case 'activation-condition-unmet': return stage === 'conditions' || stage === 'commit';
+    case 'activation-condition-unmet': return stage === 'conditions';
+    case 'activation-target-missing': return stage === 'conditions';
+    case 'activation-applicability-unmet': return stage === 'conditions'
+      || (stage === 'commit' && trial?.bindings.size === 0);
     case 'activation-source-face-down': return stage === 'conditions';
     case 'set-turn-invalid':
     case 'future-set-turn': return stage === 'commit' && isField(link.source.location);
@@ -73,11 +79,12 @@ function judgeRefusal(issue: OperationFailure, stage: RefusalStage, link: ChainL
   TrialFailure {
   const { diagnostic } = issue;
   const unknown = issue.status === '情報不足' || issue.status === '自動判定未対応';
-  if (!unbound && !unknown && isDefiniteRefusal(diagnostic.code, stage, link, rows, trial?.entry)) {
+  if (!unbound && !unknown && isDefiniteRefusal(diagnostic.code, stage, link, rows, trial)) {
     const isSourceIndependent = stage === 'timing' || stage === 'conditions'
       || (stage === 'window' && diagnostic.code !== 'restriction-violated')
       || diagnostic.code === 'life-point-payment-invalid';
-    return { ok: false, kind: 'cannot', diagnostic, missingFacts: [], isSourceIndependent };
+    return { ok: false, kind: 'cannot', diagnostic: { ...diagnostic, status: issue.status },
+      missingFacts: [], isSourceIndependent };
   }
   const missingFacts: Diagnostic[] = [];
   if (unbound) missingFacts.push(unbound);
@@ -97,16 +104,17 @@ function judgeRefusal(issue: OperationFailure, stage: RefusalStage, link: ChainL
   for (const key of keys) {
     missingFacts.push(failResponse('activation-cost-unverified', key).diagnostic);
   }
-  return { ok: false, kind: 'undecidable', diagnostic: missingFacts[0], missingFacts };
+  const status = unknown && !unbound ? issue.status : '情報不足';
+  return { ok: false, kind: 'undecidable', missingFacts,
+    diagnostic: { ...missingFacts[0], status } };
 }
 
 function checkResponseTiming(state: GameState, link: ChainLink, definition: EffectDefinition,
   catalog: Catalog, rows: readonly EffectClause[]) {
-  const timing = checkActivationTiming(state, definition, getRespondedLink(state, link),
-    link.committedAt);
+  const timing = checkLinkTiming(state, link, definition, catalog);
   if (timing) return timing;
   const placement = checkFixedHandPlacement(rows, link, catalog)
-    ?? checkTrapHandMethod(state, link, catalog);
+    ?? checkTrapHandMethod(state, link, catalog, CURRENT_EVALUATOR_VERSION);
   if (placement) return placement;
   if (definition.domain !== 'spellTrap' || link.source.location.zone !== 'hand'
     || state.turnPlayer === link.actor) return;
@@ -121,9 +129,22 @@ function checkResponseTiming(state: GameState, link: ChainLink, definition: Effe
   }
 }
 
+function checkFixedPayments(state: GameState, rows: readonly EffectClause[],
+  link: ChainLink, catalog: Catalog) {
+  const opponent = link.actor === 'self' ? 'opponent' : 'self';
+  const payments = rows.flatMap(row => row.capability === 'supported'
+    && row.action.kind === 'payLifePoints' && isUnconditional(row)
+    ? [{ ...row.action, player: row.action.payer === 'other' ? opponent : link.actor }] : []);
+  if (!payments.length) return;
+  const result = applyOperations(state, payments, { nodeId: link.committedAt, catalog,
+    evaluator: CURRENT_EVALUATOR_VERSION, phase: 'activation' });
+  if (!result.ok) return result;
+}
+
 function* findResponse(state: GameState, window: ResponseWindow, link: ChainLink,
-  definition: EffectDefinition, catalog: Catalog, commitState: GameState,
-  unbound?: Diagnostic, knowledge?: GameState): Generator<ClauseOutcome[], TrialFailure> {
+  definition: EffectDefinition, catalog: Catalog,
+  unbound?: Diagnostic): Generator<ClauseOutcome[], TrialFailure> {
+  const search: ResponseSearch = { remaining: RESPONSE_SEARCH_LIMIT, exhausted: false };
   const rows = definition.clauses.filter(entry => entry.phase === 'activation');
   const timing = checkResponseTiming(state, link, definition, catalog, rows);
   if (timing) return judgeRefusal(timing, 'timing', link, unbound);
@@ -134,31 +155,21 @@ function* findResponse(state: GameState, window: ResponseWindow, link: ChainLink
     return judgeRefusal({ ok: false, diagnostic: conditions.finding, status: conditions.status },
       'conditions', link, unbound);
   }
-  let unknown: TrialFailure | undefined;
-  for (const { trial, prepared } of prepareResponses(state, link, rows, catalog)) {
-    const result = prepared.ok
-      ? tryResponse(commitState, window, link, definition, catalog, prepared.clauses,
-        knowledge && knowledge !== commitState ? [knowledge] : [])
-      : prepared;
-    if (result.ok) {
-      yield result.clauses;
-      continue;
-    }
-    const issue = judgeRefusal(result, prepared.ok ? 'commit' : 'cost', link, unbound, rows, trial);
-    if (issue.kind === 'cannot') return issue;
-    if (!unknown || issue.diagnostic.code === 'recorded-activation-unverified'
-      || (unknown.diagnostic.code === 'activation-cost-unverified'
-      && issue.diagnostic.code !== 'activation-cost-unverified')) unknown = issue;
+  const contract = judgeActivationContract(state, definition, link, catalog,
+    CURRENT_EVALUATOR_VERSION, undefined, undefined, search);
+  const limit = () => judgeRefusal(failResponse('response-search-limit'), 'commit', link);
+  if (search.exhausted) return limit();
+  if (contract?.status === '条件を満たさない') {
+    return judgeRefusal({ ok: false, diagnostic: contract.finding, status: contract.status },
+      'conditions', link, unbound);
   }
-  if (knowledge && !unbound) {
-    for (const { clauses, boards } of preparePaymentTrials(knowledge, link, rows, catalog)) {
-      const result = tryResponse(commitState, window, link, definition, catalog, clauses, boards);
-      if (result.ok) yield result.clauses;
-      else if (result.diagnostic.code === 'recorded-activation-unverified') {
-        unknown = judgeRefusal(result, 'commit', link);
-      }
-    }
-  }
+  const missingTarget = findMissingRequiredTarget(state, rows, link, catalog);
+  if (missingTarget) return judgeRefusal(missingTarget, 'conditions', link, unbound);
+  const spent = checkSharedUsageLimit(state, link, definition, CURRENT_EVALUATOR_VERSION);
+  if (spent) return judgeRefusal(spent, 'commit', link, unbound);
+  const payment = checkFixedPayments(state, rows, link, catalog);
+  if (payment) return judgeRefusal(payment, 'cost', link, unbound, rows.filter(isUnconditional));
+  const unknown = yield* tryBindings();
   const failure = unknown
     ?? judgeRefusal(failResponse('activation-cost-unverified', 'option'), 'cost', link, unbound);
   if (failure.kind === 'undecidable' && conditions.kind === 'undecidable') {
@@ -168,19 +179,63 @@ function* findResponse(state: GameState, window: ResponseWindow, link: ChainLink
       failure.missingFacts.push(finding);
     }
     if (conditions.status === '情報不足' && failure.diagnostic.code === 'activation-cost-unverified') {
-      failure.diagnostic = finding;
+      failure.diagnostic = { ...finding, status: conditions.status };
     }
   }
   return failure;
+  function* tryBindings(): Generator<ClauseOutcome[], TrialFailure | undefined> {
+    const hasCompleteOptionDomain = !unbound && definition.clauses.some(row => row.whenOption)
+      && rows.some(row => row.choices.some(choice => choice.kind === 'option'))
+      && rows.every(row => row.isMandatory && row.capability === 'supported'
+        && (row.action.kind === 'choose' || row.action.kind === 'payLifePoints')
+        && row.choices.every(choice => choice.kind === 'option'));
+    let hasRefusedOption = false;
+    let unknown: TrialFailure | undefined;
+    for (const { trial, prepared } of prepareResponses(state, link, rows, catalog)) {
+      if (!takeSearchStep(search)) return limit();
+      const result = prepared.ok
+        ? tryResponse(state, window, link, definition, catalog, prepared.clauses, search)
+        : prepared;
+      if (search.exhausted) return limit();
+      if (result.ok) {
+        yield result.clauses;
+        continue;
+      }
+      const issue = judgeRefusal(result, prepared.ok ? 'commit' : 'cost', link, unbound,
+        rows, trial);
+      if (issue.kind === 'cannot') return issue;
+      // この選択肢だけの不成立を記録し、ほかの選択肢の確定も最後まで試す。
+      if (hasCompleteOptionDomain && result.status === '条件を満たさない'
+        && ['activation-applicability-unmet', 'life-point-payment-invalid'].includes(
+          result.diagnostic.code)) {
+        hasRefusedOption = true;
+        continue;
+      }
+      if (!unknown || issue.diagnostic.code === 'recorded-activation-unverified'
+        || (unknown.diagnostic.code === 'activation-cost-unverified'
+        && issue.diagnostic.code !== 'activation-cost-unverified')) unknown = issue;
+    }
+    if (unknown || !hasRefusedOption) return unknown;
+    const { diagnostic, status } = failResponse('response-options-refused');
+    return { ok: false, kind: 'cannot', diagnostic: { ...diagnostic, status }, missingFacts: [] };
+  }
 }
 
 /** この盤面で成立する対象と支払いの組を順に返す。 */
 export function* listLegalResponses(board: GameState, window: ResponseWindow, link: ChainLink,
-  definition: EffectDefinition | undefined, catalog: Catalog, recorded: GameState,
-  knowledge?: GameState): Generator<ClauseOutcome[], TrialFailure> {
+  definition: EffectDefinition | undefined, catalog: Catalog):
+  Generator<ClauseOutcome[], TrialFailure> {
   const { source, actor } = link;
-  const issue = checkResponseWindow(board, window, actor, catalog, source);
+  const issue = checkResponseWindow(board, window, actor, catalog, source, undefined, undefined,
+    CURRENT_EVALUATOR_VERSION, link.effect.domain);
+  if (issue?.diagnostic.code === 'unnamed-cards') return judgeRefusal(issue, 'source', link);
   const unbound = definition && findUnboundSource(board, link, definition, catalog);
+  if (issue?.diagnostic.factKey === 'copyRestriction') {
+    const combined = checkActivationCopyFacts(board, link, catalog);
+    if (combined?.status === '条件を満たさない') {
+      return judgeRefusal(combined, 'commit', link, unbound);
+    }
+  }
   if (issue) return judgeRefusal(issue, 'window', link, unbound);
   if (!board.cards.some(card => card.instanceId === source.instanceId
     && matchesLocation(card.location, source.location))) {
@@ -189,6 +244,5 @@ export function* listLegalResponses(board: GameState, window: ResponseWindow, li
   }
   if (!definition) return judgeRefusal(failNode('definition-missing', link.committedAt,
     ['effect']), 'source', link);
-  return yield* findResponse(board, window, link, definition, catalog, recorded,
-    unbound, knowledge);
+  return yield* findResponse(board, window, link, definition, catalog, unbound);
 }

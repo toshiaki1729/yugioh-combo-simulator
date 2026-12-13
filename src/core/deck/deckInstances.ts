@@ -8,6 +8,11 @@ export const deckSections = ['main', 'extra', 'side'] as const;
 /** 登録の区分の名前。 */
 export type DeckSection = (typeof deckSections)[number];
 
+/** 初手作成時にメインデッキの区分から発行した元個体か確かめる。 */
+export function isMainDeckOriginal(id: InstanceId) {
+  return /^instance:main-(?:cid-\d+|entry-\d+|unregistered)-\d+$/u.test(id);
+}
+
 /** メインデッキの登録枠ごとの個体と、登録されていない残りの枠の個体。 */
 export interface MainDeckPools {
   byEntry: readonly (readonly CardInstance[])[];
@@ -46,6 +51,18 @@ function createEntryInstances(section: DeckSection, entry: Entry, entryNumber: n
 function createSectionInstances(deck: DeckVersion, section: DeckSection) {
   const entries: readonly Entry[] = deck.entries[section];
   return entries.map((entry, index) => createEntryInstances(section, entry, index + 1));
+}
+
+/** 区分だけでなく、開始時の登録枠とその枚数まで照合する。 */
+export function isRegisteredExtraDeckOriginal(registration: DeckRegistration, id: InstanceId) {
+  const match = /^instance:extra-(cid|entry)-([1-9]\d*)-([1-9]\d*)$/u.exec(id);
+  if (!match) return false;
+  const [, kind, number, copy] = match;
+  const entries = registration.entries.extra;
+  const entry = kind === 'cid'
+    ? entries.find(row => 'konamiId' in row && row.konamiId === Number(number))
+    : entries[Number(number) - 1];
+  return !!entry && (kind === 'cid' || 'attributes' in entry) && Number(copy) <= entry.copies;
 }
 
 /** メインデッキに登録した枚数の合計。 */

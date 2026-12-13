@@ -42,7 +42,7 @@ it('returns each warned answer and its core evidence at every Medius response po
       "window:normal-medius NYNM effect-timing-invalid response-available effect-timing-invalid
       window:medius YYYM response-available response-available response-available
       window:after-chain:medius NYNM effect-timing-invalid response-available effect-timing-invalid
-      window:fusion ?YYM responded-resolution-unknown response-available response-available
+      window:fusion NYYM activation-condition-unmet response-available response-available
       window:after-chain:fusion NYNM effect-timing-invalid response-available effect-timing-invalid
       window:beast-search YYNM response-available response-available response-source-invalid
       window:after-chain:beast-search NYNM effect-timing-invalid response-available effect-timing-invalid
@@ -112,7 +112,7 @@ it('combines multiple current effects without losing a refusal or a missing fact
   const points = valueOf(listWarnedResponsePoints(medius.book, medius.ref, [source.konamiId], extended));
   const fusion = points.find(point => point.windowId === 'window:fusion')!;
   expect(fusion.marked).toBe(true);
-  expect(fusion.cards[0].effects.map(effect => effect.kind)).toEqual(['undecidable', 'can']);
+  expect(fusion.cards[0].effects.map(effect => effect.kind)).toEqual(['cannot', 'can']);
   const set = points.find(point => point.windowId === 'window:set-spell')!;
   expect(set.marked).toBe(false);
   expect(set.cards[0].kind).toBe('undecidable');

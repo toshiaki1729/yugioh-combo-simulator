@@ -4,7 +4,7 @@ import { recheckManualNode, rejudgeBranch, startOpening, type ExecutableNode, ty
 import { applyNode, applyOperations, CURRENT_EVALUATOR_VERSION, decodeExecutableNode, decodeCatalog, decodeGameState, type ClauseOutcome, type GameState } from '../../src/core';
 import { deck, readSaved, saveNode, valueOf, writeArchive } from './helpers/branchRoute';
 import { ruleStep } from './helpers/manualGrant';
-import { base, cost, scene } from './helpers/bindingScene';
+import { base, cost, scene, checked } from './helpers/bindingScene';
 import { activation, chainId, clause, close, effect, pass, step } from './helpers/historyNodes';
 import { context, graveyard, hand, monster, move, openBoard, specify, summon } from './helpers/reducerBoards';
 
@@ -19,7 +19,7 @@ it.each(['trap', 'quick-play spell'] as const)('checks the Set occurrence, slot,
   const setup = (canActivateOnSetTurn: boolean) => valueOf(decodeCatalog({ ...context.catalog,
     cards: context.catalog.cards.map(card => card.konamiId === ref.konamiId ? { ...card,
       attributes: { kinds: [kind === 'trap' ? 'trap' : 'spell'] }, isQuickPlaySpell: kind !== 'trap',
-      effects: [{ ...base, ...ref, canActivateOnSetTurn, clauses: [flip] }] } : card) }));
+      effects: [{ ...checked, ...ref, canActivateOnSetTurn, clauses: [flip] }] } : card) }));
   const catalog = setup(false);
   const placed = valueOf(applyOperations(initial, [move(source, set, 'place', 'rule')], { ...context, catalog }));
   const saved = valueOf(decodeGameState(JSON.parse(JSON.stringify(placed))));
@@ -65,7 +65,7 @@ it.each(['trap', 'quick-play spell'] as const)('checks the Set occurrence, slot,
   const setterClause = { ...cost, key: 'set', phase: 'resolution', action: { kind: 'move',
     selector: { side: 'actor', zones: ['hand'] }, to: 'spellTrap', reason: 'place', cause: 'effect', grantsSetTurnActivation: true } };
   const grantedCatalog = valueOf(decodeCatalog({ ...catalog, cards: catalog.cards.map(c => c.konamiId !== 90002 ? c
-    : { ...c, effects: [{ ...base, ...setterRef, clauses: [setterClause] }] }) }));
+    : { ...c, effects: [{ ...checked, ...setterRef, clauses: [setterClause] }] }) }));
   const start = activation(initial, 'setter', setter);
   const first = valueOf(applyNode(initial, { ...start, versions: { ...start.versions, definitions: [setterRef] },
     lifecycle: { ...start.lifecycle, link: { ...start.lifecycle.link, effect: setterRef } } }, grantedCatalog));
@@ -141,7 +141,7 @@ it('requires an installation for each of two copies summoned in one clause', () 
     forbidden: { zones: ['extra'], side: 'actor' } } as const;
   const limit = { ...cost, key: 'install', phase: 'resolution', action: { kind: 'restrict', restriction: rule } };
   const catalog = valueOf(decodeCatalog({ ...context.catalog, cards: context.catalog.cards.map(card => {
-    if (card.konamiId === summoner.konamiId) return { ...card, effects: [{ ...base, ...summoner, clauses: [recruit] }] };
+    if (card.konamiId === summoner.konamiId) return { ...card, effects: [{ ...checked, ...summoner, clauses: [recruit] }] };
     if (card.konamiId === effect.konamiId) return { ...card, effects: [{ ...base, timing: { ...base.timing, opportunity: 'continuous' }, clauses: [limit] }] };
     return card;
   }) }));
@@ -208,7 +208,7 @@ it.each(['self', 'opponent'] as const)('checks a Normal Spell Set by effect on t
   const selector = { zones: ['spellTrap'], side: 'actor', face: 'down', relation: 'effectSource' };
   const flip = { ...cost, key: 'flip', action: { kind: 'move', selector, reason: 'place', cause: 'rule', to: 'spellTrap' } };
   const catalog = valueOf(decodeCatalog({ ...context.catalog, cards: context.catalog.cards.map(c => c.konamiId === ref.konamiId
-    ? { ...c, attributes: { kinds: ['spell'] }, effects: [{ ...base, ...ref, clauses: [flip] }] } : c) }));
+    ? { ...c, attributes: { kinds: ['spell'] }, effects: [{ ...checked, ...ref, clauses: [flip] }] } : c) }));
   const state = { ...openBoard(), turnPlayer };
   const location = { zone: 'spellTrap', slot: 1, player: 'self', controller: 'self', position: 'spellTrap',
     face: 'down', occurrenceId: 'occurrence:spell' } as const;
@@ -370,8 +370,11 @@ it('replays a deck condition on a hand-activation permission with its recorded e
   const { board, permitted, catalog } = handPermissionScene({ conditions });
   const old = { ...permitted, versions: { ...permitted.versions, evaluator: '5' } };
   expect(applyNode(board, old, catalog, 'replay')).toMatchObject({ ok: true, judgment: { status: '合法' } });
-  expect(applyNode(board, old, catalog)).toMatchObject({ ok: false, status: '情報不足',
-    diagnostic: { code: 'permission-zone-unknown' } });
+  expect(applyNode(board, old, catalog)).toMatchObject({ ok: true, judgment: { status: '合法' } });
+  const six = { ...old, versions: { ...old.versions, evaluator: '6' } };
+  expect(applyNode(board, six, catalog, 'replay')).toMatchObject({
+    ok: false, status: '情報不足', diagnostic: { code: 'permission-zone-unknown' },
+  });
 });
 
 it('charges the permission occurrence once per duel and requires its 500 LP cost', () => {
@@ -443,7 +446,7 @@ it('replays the same evaluator-2 Quick-Play activation bytes but requires a live
   const denied = { ok: false, diagnostic: { code: 'effect-timing-invalid' } };
   expect(applyNode(board, read(), catalog, 'commit')).toMatchObject(denied);
   const committed = applyNode(board, permitted, catalog);
-  expect(committed).toMatchObject({ ok: true, executable: { versions: { evaluator: '6' } },
+  expect(committed).toMatchObject({ ok: true, executable: { versions: { evaluator: CURRENT_EVALUATOR_VERSION } },
     judgment: { status: '合法', evidenceIds: expect.arrayContaining(['fountain-precedent']) } });
   if (!committed.ok) throw new Error(committed.diagnostic.reason);
   const saved = valueOf(decodeExecutableNode(JSON.parse(JSON.stringify(committed.executable))));
@@ -604,8 +607,9 @@ it('requires an evidence-backed manual decision for an unsupported Quick-Play pe
 it('keeps an unknown permission fact distinct from an unsupported predicate', () => {
   const unknownHand = { kind: 'absent', selector: { side: 'other', zones: ['hand'] } };
   const { board, permitted, catalog } = handPermissionScene({ conditions: [unsupportedPermission, unknownHand] });
-  expect(applyNode(board, permitted, catalog)).toMatchObject({ ok: false, status: '情報不足',
-    diagnostic: { code: 'permission-zone-unknown', detail: 'hand' } });
+  expect(applyNode(board, permitted, catalog)).toMatchObject({
+    ok: false, status: '自動判定未対応',
+  });
 });
 
 it.each(['absent', 'present'] as const)('checks %s against the public face-up Extra Deck before consulting registration', kind => {
@@ -616,9 +620,7 @@ it.each(['absent', 'present'] as const)('checks %s against the public face-up Ex
     expect(board.players.opponent.registeredDeck).toBeNull();
     expect(board.cards.some(card => card.location.zone === 'extra' && card.location.player === 'opponent')).toBe(false);
     const result = applyNode(board, permitted, catalog);
-    if (face !== 'up') {
-      expect(result).toMatchObject({ ok: false, status: '情報不足', diagnostic: { code: 'permission-zone-unknown' } });
-    } else if (kind === 'absent') {
+    if (kind === 'absent') {
       expect(result).toMatchObject({ ok: true, judgment: { status: '合法' } });
     } else {
       expect(result).toMatchObject({ ok: false, status: '条件を満たさない', diagnostic: { code: 'permission-condition-unmet' } });
@@ -644,8 +646,9 @@ it.each(['hand contents', 'spell archetype'] as const)('reports known usage and 
   const short = { ...board, players: { ...board.players, self: { ...board.players.self, lifePoints: 400 } } };
   expect(applyNode(short, input, catalog)).toMatchObject({ ok: false, status: 'ルール上不可能',
     diagnostic: { code: 'life-point-payment-invalid' } });
-  expect(applyNode(board, input, catalog)).toMatchObject({ ok: false, status: '情報不足',
-    diagnostic: fact === 'hand contents' ? { code: 'permission-zone-unknown', detail: 'hand' } : { code: 'selector-fact-unknown' } });
+  expect(applyNode(board, input, catalog)).toMatchObject(fact === 'hand contents'
+    ? { ok: true, judgment: { status: '合法' } }
+    : { ok: false, status: '情報不足', diagnostic: { code: 'selector-fact-unknown' } });
   expect(board).toEqual(before);
 });
 

@@ -37,9 +37,10 @@ function readHead(book: RouteBook, id: BranchId): BookRevision | undefined {
  */
 export function listBranchNames(book: RouteBook): ReadonlyMap<BranchId, string> {
   const ids = Object.keys(book.heads) as BranchId[];
+  // 操作の説明から付いた名前（別の操作で分岐した枝）は、文の終わりの「。」を除いて出す。
   const own = new Map(ids.map(id => {
     const revision = readHead(book, id);
-    return [id, revision ? getBookBranchName(revision) : ''];
+    return [id, revision ? getBookBranchName(revision).replace(/。$/u, '') : ''];
   }));
   const counts = new Map<string, number>();
   for (const name of own.values()) counts.set(name, (counts.get(name) ?? 0) + 1);

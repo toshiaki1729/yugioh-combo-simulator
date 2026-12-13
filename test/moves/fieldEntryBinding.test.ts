@@ -1,6 +1,10 @@
 import { expect, it } from 'vitest';
-import type { EffectClause, EffectDefinition } from '../../src/core';
-import { commitMoveDraft, type RouteSession } from '../../src/moves';
+import { applyNode, decodeCatalog, type EffectClause, type EffectDefinition,
+  type RestrictionDefinition } from '../../src/core';
+import { commitBareProcedure, commitMoveDraft, type RouteSession } from '../../src/moves';
+import { valueOf } from '../core/helpers/branchRoute';
+import { graveyard, monster, move, summon } from '../core/helpers/reducerBoards';
+import { expectDraftRefusal } from '../rulesLedger/activationAuditScene';
 import { confirm, inspectAction } from './chainScene';
 import { at, clause, definition, hand, reference, select, selectorChoice, withEffects } from './draftScene';
 import { findCards, scene } from './scene';
@@ -11,14 +15,14 @@ const usage = [{ key: 'once', scope: 'cardName', limit: 1, period: 'turn',
 const lock = { key: 'lock', starts: 'fieldEntry', duration: 'whileFaceUp', action: 'summon',
   affectedSide: 'other', forbidden: { side: 'actor', zones: ['extra'] } } as const;
 
-function conditionalEntry(phase: EffectClause['phase']) {
+function conditionalEntry(phase: EffectClause['phase'], restriction: RestrictionDefinition = lock) {
   const keys = ['first-lock', 'second-lock'] as const;
   return definition([
     clause('prerequisite', { kind: 'choose' }, { phase }),
     clause('choice', { kind: 'choose' }, { phase, requiresApplied: 'prerequisite', choices: [
       { kind: 'option', key: 'lock-choice', optionKeys: keys, optionLabels: {
         'first-lock': '甲', 'second-lock': '乙' } }] }),
-    ...keys.map(key => clause(key, { kind: 'restrict', restriction: { ...lock, key } },
+    ...keys.map(key => clause(key, { kind: 'restrict', restriction: { ...restriction, key } },
       { phase, requiresApplied: 'choice', whenOption: { choiceKey: 'lock-choice', optionKey: key } })),
   ], { timing, effectKey: 'conditional' });
 }
@@ -35,6 +39,45 @@ function simpleEntry(extra: Partial<EffectDefinition> = {}) {
   return definition([clause('enter', { kind: 'restrict', restriction: lock }, { phase: 'procedure' })],
     { timing, effectKey: 'simple', ...extra });
 }
+
+const handLock = { ...lock, affectedSide: 'actor', forbidden: hand } as const;
+it.each([
+  { binding: 'choice', effect: conditionalEntry('resolution', handLock) },
+  { binding: 'usage', effect: simpleEntry({ usage, clauses: [
+    clause('enter', { kind: 'restrict', restriction: handLock }, { phase: 'resolution' }),
+  ] }) },
+])('refuses a missing $binding at entry even if the source leaves in the same manual resolution', ({ effect }) => {
+  const route = scene([90001, 90006, 90007, 90003, 90004]);
+  const [issuer, next, source] = route.state.cards;
+  const notes = { playerChoice: 'Summon', evidenceNote: 'Manual' };
+  const active = confirm(route, { request: { kind: 'manualActivation', source: source.instanceId,
+    description: { domain: 'monster' } }, answers: [{ kind: 'manual', status: 'applied', operations: [], notes }] });
+  const location = monster(issuer);
+  const operations = [summon(issuer, location, 'special'), summon(next, monster(next, 1, 1), 'special'),
+    move({ instanceId: issuer.instanceId, location }, graveyard, 'send', 'effect')];
+  const draft = { request: { kind: 'resolution' },
+    answers: [{ kind: 'manual', status: 'applied', operations, notes }] } as const;
+  const control = confirm(active, draft);
+  const [pass, resolved] = control.nodes.slice(active.nodes.length);
+  const catalog = valueOf(decodeCatalog(JSON.parse(JSON.stringify(withEffects(active, effect).catalog))));
+  expectDraftRefusal({ ...active, catalog }, draft, 'field-entry-missing');
+  const state = valueOf(applyNode(active.state, pass.executable, catalog, 'commit'));
+  const before = structuredClone(state);
+  const pin = reference(effect);
+  const fieldEntries = effect.clauses.flatMap(entry => entry.capability === 'supported'
+    && entry.action.kind === 'restrict' ? [{ clauseKey: entry.key, capability: 'restriction' as const,
+      source: { instanceId: issuer.instanceId, occurrenceId: location.occurrenceId }, effect: pin }] : []);
+  const recorded = { ...resolved.executable, fieldEntries, fieldEntryDefinitions: [pin],
+    fieldEntryOccurrences: resolved.executable.fieldEntryOccurrences!.map(row =>
+      row.occurrenceId === location.occurrenceId ? { ...row, definitionIndexes: [0] } : row) };
+  for (const intent of ['commit', 'replay'] as const) {
+    const result = applyNode(state, recorded, catalog, intent);
+    expect(result, intent).toMatchObject({ ok: false, diagnostic: {
+      code: 'field-entry-missing', path: ['clauses', 0, 'operations', 0],
+    } });
+    expect(state).toEqual(before);
+  }
+});
 
 it('charges the bound field-entry policy on a bare summon and refuses its second use', () => {
   const effect = simpleEntry({ usage });
@@ -97,6 +140,11 @@ it('pins both simple and option-bearing field-entry definitions on the same Norm
   const simple = simpleEntry({ usage });
   const conditional = conditionalEntry('procedure');
   const start = withEffects(scene(), simple, conditional);
+  const before = structuredClone(start.state);
+  expect(commitBareProcedure(start, { kind: 'normal', card: start.opening.hand[1].card.instanceId,
+    materials: [], destination: { zone: 'monster', player: 'self', slot: 1 } }))
+    .toMatchObject({ ok: false, diagnostic: { code: 'draft-answer-invalid' } });
+  expect(start.state).toEqual(before);
   const done = confirm(start, normal(start, 1, 1).draft);
   const node = done.nodes[0].executable;
   expect(node.versions.definitions).toEqual([reference(simple), reference(conditional)]);

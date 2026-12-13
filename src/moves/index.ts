@@ -6,7 +6,8 @@ export {
   listProcedureCards, listProcedureMaterials, listProcedureSlots, listProcedurePositions,
   getTributeCount, type ProcedureKind,
 } from './procedureChoices';
-export { commitBareProcedure, commitOpenAction, type BareProcedure } from './bareProcedures';
+export { commitOpenAction, type BareProcedure } from './bareProcedures';
+export { commitBareProcedure } from './procedureDraft';
 export { startMoveDraft, answerMoveDraft, backMoveDraft, cancelMoveDraft, readMoveDraft,
   commitMoveDraft } from './moveDraft';
 export { isCardActivationLink, listDraftEffects } from './effectCandidates';
@@ -21,6 +22,8 @@ export { listBookRevisions, restoreBookRevision, type BookHistoryEntry } from '.
 export { openBookBranch, replayBookRevision, commitBookAction, commitBookDraft, recordBookLanding }
   from './bookEditor';
 export { startBookFork, type BookForkRequest } from './bookFork';
+export { listBookDecisions, startDecisionFork, commitDecisionFork, commitDecisionForkDraft,
+  forkTriggerOrder, type DecisionFork } from './bookDecisions';
 export { listBookChoices, startChoiceForkDraft, type BookChoicePoint } from './bookChoices';
 export { getBookBranchName, getBookForkReview, renameBookBranch, listBookIntroducedCardIds }
   from './routeBook';

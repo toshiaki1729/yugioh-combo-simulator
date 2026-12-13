@@ -121,13 +121,20 @@ function preparePinnedOrigins(node: ExecutableNode, pinned: ExecutableNode,
 
 /** 選択の共通部分を比べるため、元の手順を含む枝でその直前まで再生する。 */
 export function replayBeforeChoice(archive: ReadArchive, nodeId: NodeId, catalog: Catalog) {
+  return replayBeforeRecordedNode(archive, nodeId, catalog)?.state;
+}
+
+/** 判断の直前まで再生し、当時その手を実行した枝と根拠も返す。 */
+export function replayBeforeRecordedNode(archive: ReadArchive, nodeId: NodeId, catalog: Catalog,
+  owner?: Branch) {
   for (const entry of archive.branches) {
     if (!entry.ok) continue;
+    if (owner && (entry.value.id !== owner.id || entry.value.revision !== owner.revision)) continue;
     const result = readBranchPath(archive, entry.value, nodeId);
     if (!result.ok) continue;
     const { opening, branch, path, at } = result.value;
-    const prefix = replayPath(opening, branch, path.slice(0, -1),
-      includeArchiveEvidence(catalog, archive), at, archive);
-    if (prefix.ok) return prefix.value.state;
+    const combined = includeArchiveEvidence(catalog, archive);
+    const prefix = replayPath(opening, branch, path.slice(0, -1), combined, at, archive);
+    if (prefix.ok) return { state: prefix.value.state, branch, catalog: combined };
   }
 }

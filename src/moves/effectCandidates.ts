@@ -1,8 +1,12 @@
-import { confirmHandSource, confirmHiddenSelection, getDeckSelectionIdentity, listSelectionCards,
+import { confirmHandSource, confirmHiddenSelection, describeUnnamedSelection,
+  getDeckSelectionIdentity, listSelectionCards,
+  getConcealedSlotIdentity, getUnrevealedPaymentIdentity,
   projectHandSource,
-  checkActivationConditions, checkSelector, findEffectDefinition, isCardActivation,
+  checkActivationConditions, checkSelector, findEffectDefinition, getDeclaredChoiceName,
+  isCardActivation,
   findPendingDisposal, getActivationSource, getRespondedLink, type ChainLink,
-  type EffectDefinition, type EffectReference, type GameState, type LocatedCard, type Player,
+  type EffectClause, type EffectDefinition, type EffectReference,
+  type GameState, type LocatedCard, type Player,
   type Selector } from '../core';
 import { describeRouteDiagnostic, getBoardCardName } from './board';
 import { locate, cardCandidate } from './draftQuestions';
@@ -14,7 +18,8 @@ import type { RouteSession, StepContext } from './routeSession';
 export function hasResponseTiming(effect: EffectDefinition) {
   const timing = effect.timing.opportunity;
   const timings = typeof timing === 'string' ? [timing] : timing;
-  return timings.some(value => value === 'linkResponse' || value === 'response');
+  return [...timings, effect.timing.conditional?.opportunity]
+    .some(value => value === 'linkResponse' || value === 'response');
 }
 
 /** リンクに記録する項目だけを定義から取り出す。 */
@@ -81,11 +86,13 @@ export function listDraftEffects(session: RouteSession, source: LocatedCard, act
         diagnostic = { ...condition.finding, status: condition.status };
       }
       const pin = pinEffect(effect);
+      const finding: DraftDiagnostic | undefined = isOrderingTriggers
+        && condition.kind === 'undecidable'
+        ? { ...condition.finding, status: condition.status } : undefined;
       candidates.push({ id: JSON.stringify([card.instanceId, pin]), effect: pin,
         isCardActivation: isCardActivation(effect),
         label: getBoardCardName(session, card.identity), definition: effect, diagnostic,
-        ...(isOrderingTriggers && condition.kind === 'undecidable'
-          && { finding: { ...condition.finding, status: condition.status } }),
+        ...(finding && { finding }),
         effectLabel: effect.printedLabel ?? (granted ? moveMessages.grantedEffect : undefined),
         ...(granted && { grantSource: locate(card) }) });
     }
@@ -134,8 +141,7 @@ export type SelectorFrame = DraftFrame
 /** 選択時・操作直前の両方で、その時点の宣言名と誘発元を使って照合する。 */
 export function checkDraftSelector(frame: SelectorFrame, selector: Selector,
   card: GameState['cards'][number]) {
-  const names = frame.choices.filter(choice => choice.kind === 'declareName');
-  const declared = names.length === 1 ? names[0].konamiId : undefined;
+  const declared = getDeclaredChoiceName(frame.choices);
   const { byHand, action, reason } = frame.legend;
   if (card.location.zone === 'hand' && selector.zones.includes('hand') && action !== 'reveal') {
     const result = confirmHiddenSelection(frame.state, [card.location], [card.instanceId],
@@ -151,8 +157,17 @@ export function checkDraftSelector(frame: SelectorFrame, selector: Selector,
       frame.session.catalog, frame.actor, frame.source, declared, card);
   }
   const trigger = getActivationSource(frame.state, getRespondedLink(frame.state, frame.link));
-  return checkSelector(frame.state, selector, card, frame.session.catalog, frame.actor,
-    frame.source, declared, trigger ?? null);
+  let identity = getConcealedSlotIdentity(frame.state, frame.actor, card);
+  if (frame.link?.committedAt === frame.step.id && frame.operations.some(operation =>
+    operation.kind === 'move' && operation.cause === 'cost'
+      && operation.card.instanceId === card.instanceId)) {
+    identity = getUnrevealedPaymentIdentity(frame.step.state, frame.actor, card.instanceId)
+      ?? identity;
+  }
+  const selected = identity ? { ...card, identity } : card;
+  const issue = checkSelector(frame.state, selector, selected, frame.session.catalog,
+    frame.actor, frame.source, declared, trigger ?? null);
+  return describeUnnamedSelection(frame.state, selected, issue);
 }
 
 /** 盤面の枠と、指定領域にあると分かる個体を入力の候補にする。 */
@@ -175,4 +190,14 @@ export function listSelectorCandidates(frame: SelectorFrame, selector: Selector,
 /** 現在のプレビューから個体を取り直し、過去の所在を流用しない。 */
 export function findDraftCard(state: GameState, card: LocatedCard['instanceId']) {
   return state.cards.find(entry => entry.instanceId === card);
+}
+
+/** 選択中の節と操作の範囲を表示する。 */
+export function makeLegend(frame: EffectFrame, entry: EffectClause) {
+  const action = entry.capability === 'supported' ? entry.action : undefined;
+  return { action: action?.kind ?? 'manual' as const, effect: pinEffect(frame.effect),
+    clauseKey: entry.key, source: frame.source, sourceText: entry.sourceText,
+    ...(action && 'selector' in action && { zones: action.selector.zones }),
+    ...(action && 'count' in action && { quantity: action.count }),
+    ...(action && 'to' in action && { destination: action.to }) };
 }

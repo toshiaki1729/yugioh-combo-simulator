@@ -1,17 +1,26 @@
 import {
-  byPresence, literals, object, optional, readBoolean, readCount, readPositive, readString,
-  uniqueArray,
+  byPresence, literals, nullable, object, optional, readBoolean, readCount, readPositive,
+  readString, uniqueArray,
 } from '../decoding/decoder';
 import { strings } from '../decoding/vocabulary';
 import type { Decoder } from '../decoding/decoder';
 import type { Evidence, RulesContext } from './evidence';
 
 const copyLimit = object({ konamiId: readPositive, maximum: readCount });
+const alias = object({ konamiId: readPositive, retainsPrintedName: readBoolean,
+  passage: readString, source: readString });
+const nameGroup = object({ nameId: readPositive, name: readString,
+  samePrintedName: optional(readBoolean),
+  aliases: uniqueArray(alias, row => row.konamiId, ['konamiId']) });
+const listEvidence = object({ source: readString, fetchedOn: nullable(readString),
+  effectiveDate: nullable(readString), officialSource: nullable(readString) });
 
 /** 保存時点の環境と、そのリストで明示された枚数制限を読む。 */
 const decodeRulesContext: Decoder<RulesContext> = object({
   format: literals('MD', 'OCG'), list: optional(readString), effectiveDate: optional(readString),
   copyLimits: optional(uniqueArray(copyLimit, limit => limit.konamiId, ['konamiId'])),
+  listEvidence: optional(listEvidence),
+  ruleNameGroups: optional(uniqueArray(nameGroup, group => group.nameId, ['nameId'])),
 });
 
 const evidence = {

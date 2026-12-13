@@ -9,6 +9,16 @@ import { context, monster, specify, summon } from './reducerBoards';
 export const effect: EffectReference = {
   konamiId: 90001, revision: '1', printedLabel: null, domain: 'monster', effectKey: 'test',
 };
+export function createTriggerCatalog(...triggers: EffectReference[]): Catalog {
+  return { ...context.catalog, cards: context.catalog.cards.map(card => ({ ...card,
+    effects: triggers.filter(row => row.konamiId === card.konamiId).map(row => ({
+      ...row, timing: { phases: ['main1'], opportunity: 'trigger' }, conditions: [],
+      activationContract: { obligation: 'optional', requirement: { kind: 'none' }, evidenceIds: [] },
+      clauses: [], usage: [], evidenceIds: [],
+    })),
+  })) };
+}
+
 export const chainId: ChainId = 'chain:first';
 
 export function openHistory() {

@@ -1,3 +1,4 @@
+import type { Player as StatePlayer } from '../identifiers';
 import type { Catalog, ChoiceDefinition, Condition, EffectClause, EffectDefinition, MoveReason,
   ResolutionActionPattern, Selector, SummonMethod } from '../catalog/definitions';
 import { findEffectDefinition } from '../operations/effectPlacement';
@@ -7,6 +8,7 @@ import type { Location } from '../state/cards';
 import type { GameState } from '../state/gameState';
 import type { ChainState } from './chain';
 import { matchesResponseFieldSource } from './responseBinding';
+import { isEvaluatorAtLeast } from './history';
 import { responseMessages } from './responseMessages';
 
 type PendingLink = ChainState['links'][number];
@@ -166,7 +168,7 @@ function includesResolution(definition: EffectDefinition, pending: PendingLink, 
 
 /** 直前のリンクの発動時の記録と、そのリンクが参照した版だけを使う。 */
 export function evaluateRespondedEffect(state: GameState, catalog: Catalog,
-  condition: ResponseCondition) {
+  condition: ResponseCondition, evaluator: string, actor?: StatePlayer) {
   const window = state.window;
   const pending = window?.kind === 'link' && state.chain?.links.at(-1);
   if (!pending) {
@@ -191,8 +193,15 @@ export function evaluateRespondedEffect(state: GameState, catalog: Catalog,
       reason: responseMessages['trap-subtype-unknown'] } } as const;
   }
   if (condition.kind === 'respondedFieldEffect') {
-    matches = condition.domains.includes(link.effect.domain) && !cardActivation
-      && matchesResponseFieldSource(state, condition.source, link);
+    const isCurrent = isEvaluatorAtLeast(evaluator, '7');
+    const source = isCurrent && condition.includesCardActivation && pending.activationPlacement
+      ? { ...link, source: { ...link.source, location: pending.activationPlacement } } : link;
+    const matchesActor = !isCurrent || !condition.side
+      || (link.actor === actor) === (condition.side === 'actor');
+    matches = matchesActor && condition.domains.includes(link.effect.domain)
+      && ((isCurrent && condition.includesCardActivation) || !cardActivation)
+      && matchesResponseFieldSource(state, condition.source, source, evaluator,
+        isCurrent && condition.sourceAtActivation);
   } else {
     const definition = findEffectDefinition(catalog, link.effect);
     if (definition) matches = includesResolution(definition, pending, catalog, condition.actions);

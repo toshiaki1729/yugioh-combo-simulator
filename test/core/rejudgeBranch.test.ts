@@ -77,9 +77,10 @@ it.each([true, false])('requires a new choice in a failed clause only if an oper
 it('distinguishes a different missing selector fact from new wording for the same fact after JSON', () => {
   const { entries, route } = enterRoute();
   const state = createInitialState(entries.openings[0]);
-  function selectorCatalog(fact: 'level' | 'rank') {
+  function selectorCatalog(fact: 'level' | 'race') {
     const action = { kind: 'move', reason: 'send', cause: 'cost', to: 'graveyard',
-      selector: { side: 'actor', zones: ['hand'], attributes: { [fact]: 4 } } };
+      selector: { side: 'actor', zones: ['hand'],
+        attributes: fact === 'level' ? { level: 4 } : { race: 'warrior' } } };
     return valueOf(decodeCatalog(data([{ ...cost, action }])));
   }
   const node = { ...route.path[0], clauses: [clause('pay', 'activation',
@@ -91,11 +92,11 @@ it('distinguishes a different missing selector fact from new wording for the sam
   record.historical.judgment = { ...result.judgment, finding: {
     ...result.judgment.finding, reason: '以前の説明です。' } };
   const read = readSaved(writeArchive(route.branch, { ...entries, nodes: [record] }));
-  const different = valueOf(rejudgeBranch(read, route.branch, selectorCatalog('rank')));
+  const different = valueOf(rejudgeBranch(read, route.branch, selectorCatalog('race')));
   expect(different.wordingOnly).toEqual([]);
   expect(different.changed).toMatchObject([{ nodeId: node.id,
     previous: { judgment: { finding: { code: 'selector-fact-unknown', factKey: 'level' } } },
-    current: { judgment: { finding: { code: 'selector-fact-unknown', factKey: 'rank' } } } }]);
+    current: { judgment: { finding: { code: 'selector-fact-unknown', factKey: 'race' } } } }]);
   const same = valueOf(rejudgeBranch(read, route.branch, selectorCatalog('level')));
   expect(same.changed).toEqual([]);
   expect(same.wordingOnly.map(row => row.nodeId)).toEqual([node.id]);

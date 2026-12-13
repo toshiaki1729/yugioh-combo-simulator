@@ -5,18 +5,20 @@ import type { LocatedCard, Location } from './cards';
 import type { GameState } from './gameState';
 import { confirmHiddenSelection, getHiddenOrigin } from './confirmDeckSelection';
 import { getCandidates } from './instanceAssignments';
+import { CURRENT_EVALUATOR_VERSION } from '../history/history';
 
 /** ドロー結果の枠を保ったまま、選ぶ側がその領域にあると証明できる元個体を加える。 */
 export function listSelectionCards(state: GameState, catalog: Catalog, actor: Player,
   zones: readonly Location['zone'][]) {
+  const recorded = state.cards.filter(card => !card.countsOnly);
   if (!state.identitySources || !(zones.includes('hand') || zones.includes('deck'))) {
-    return state.cards;
+    return recorded;
   }
   const sources = new Map(state.identitySources.map(card => [card.instanceId, card]));
   const onBoard = new Set(state.cards.map(card => card.instanceId));
   const tried = new Set<string>();
-  const cards = [...state.cards];
-  for (const slot of state.cards) {
+  const cards = [...recorded];
+  for (const slot of recorded) {
     const { location } = slot;
     if ((location.zone !== 'hand' && location.zone !== 'deck') || !zones.includes(location.zone)) {
       continue;
@@ -45,5 +47,5 @@ export function projectHandSource(state: GameState, source: LocatedCard, catalog
   const proof = confirmHiddenSelection(state, [location], [instanceId], catalog, actor);
   if (!proof.ok) return state;
   const next = { ...proof.value, players: { ...proof.value.players } };
-  return selectLocatedInstance(next, source, [actor]) ? state : next;
+  return selectLocatedInstance(next, source, [actor], CURRENT_EVALUATOR_VERSION) ? state : next;
 }

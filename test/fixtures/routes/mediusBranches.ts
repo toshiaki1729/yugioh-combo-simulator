@@ -2,7 +2,8 @@ import {
   createRouteArchive, forkBranch, projectLanding, readArchive, replayBranch,
   type Branch, type BranchPremise, type ClauseOutcome, type EffectReference, type Evidence, type GameState, type LocatedCard,
 } from '../../../src/core';
-import { activateEffect, activateSpellTrap, catalog, getEffect, reference, selectCard, skip } from '../../core/helpers/artmageScene';
+import { activateEffect, activateSpellTrap, buildMaidenClauses, catalog, getEffect, reference, selectCard, skip }
+  from '../../core/helpers/artmageScene';
 import { valueOf } from '../../core/helpers/branchRoute';
 import { createFixtureHistory } from '../../core/helpers/fixtureHistory';
 import { clause } from '../../core/helpers/historyNodes';
@@ -48,19 +49,11 @@ function recordRecruit(history: History) {
 function recordMaiden(history: History, discard: LocatedCard) {
   const tribute = findCard(history.state, nervedo), target = findCard(history.state, maiden);
   const ref = reference(maiden, 'discard-and-release');
-  const verify = selectCard('verify-tribute', 'procedure', 'tribute', tribute);
   const id = 'node:non-finito';
   const summary = '初手の魔法・罠を捨て、場のネルヴェドをリリースしてノンフィニートを特殊召喚しました。';
   history.commit({ id, memo: memo(192), summary, definitions: [ref],
     lifecycle: { kind: 'procedure', opens: { kind: 'afterProcedure', id: 'window:non-finito' } },
-    usageTransitions: [{ kind: 'usage', transition: 'consume', effect: ref, commitment: { procedureNodeId: id },
-      subject: { scope: 'cardName', konamiId: maiden, player: 'self', policyKey: 'summon-once' } }],
-    clauses: [clause('verify-summon-limit', 'procedure'), clause('discard', 'procedure', move(discard, graveyard, 'discard', 'cost')),
-      { ...verify, choices: [...verify.choices, { kind: 'option', choiceKey: 'tribute-destination', optionKey: 'extra' }] },
-      skip('release-to-graveyard', 'procedure'), clause('release-to-extra', 'procedure', move(tribute, faceUpExtra, 'release', 'cost')),
-      clause('special-summon', 'procedure', summon(target, monster(target), 'special'))],
-  }, { playerChoice: summary, evidenceNote: 'ネルヴェドはレベル 10 の「アルトメギア」モンスターです。このターン、ノンフィニートの特殊召喚は初めてです。',
-    evidenceIds: ['card-22520', 'supplement-22520', 'card-22138', 'supplement-22138', 'qa-24243'], remainingUnknowns: [] });
+    clauses: buildMaidenClauses(discard, tribute, target, faceUpExtra) });
 }
 
 function recordHandTrap(history: History, { name, id, premise }: typeof responses[number],

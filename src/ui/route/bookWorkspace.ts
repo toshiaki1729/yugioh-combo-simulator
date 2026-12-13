@@ -7,13 +7,14 @@ import {
   BASELINE_BRANCH_ID, createRouteBook, deleteBookBranch, listBookIntroducedCardIds,
   listWarnedResponsePoints, openBookBranch, previewBookDeletion, recordBookLanding,
   renameBookBranch, startWindowForkDraft, undoBookAction, viewBookRevision, type BookChoicePoint,
-  type BookEditor, type MoveDraft, type RouteBook, type WarnedResponsePoint,
+  type BookEditor, type DecisionFork, type MoveDraft, type RouteBook, type WarnedResponsePoint,
 } from '../../moves';
 import type { CardDb } from '../cards/useCardDb';
 import type { MadeOpening } from '../opening/openingWorkspace';
 import type { EditBranchNames, StagedEdit } from './actionEditWorkspace';
 import { branchScreenMessages as messages } from './branchScreenMessages';
 import { listBranchChoices } from './choiceForks';
+import { listDecisions, type BookDecision, type StagedOrder } from './decisionForks';
 
 /** 枝を開くたびにカタログを組み立て直すための材料。warned は警戒する誘発の CID。 */
 export interface BookSources {
@@ -30,9 +31,13 @@ export interface HistoricalBranch {
   readonly actions: readonly (readonly HistoricalView[])[] | undefined;
 }
 
-/** 分岐の下書きを入力している間だけ持つ、仮の正本と分岐の説明。 */
+/**
+ * 分岐の下書きを入力している間だけ持つ、仮の正本と分岐の説明。decision は自分の別の操作で分岐する
+ * ときの、元の操作の直前の盤面（editor の session も同じ盤面）。
+ */
 export interface StagedFork {
   readonly editor: BookEditor;
+  readonly decision?: DecisionFork;
   /** 分岐を始めたボタンの data-focus-key。分岐をやめたら、そこへフォーカスを戻す。 */
   readonly key: string;
   /** 入力欄の上に出す、分岐する時点か選び直す選択の説明。 */
@@ -46,6 +51,10 @@ export interface BookWorkspace {
   readonly points: readonly WarnedResponsePoint[];
   /** 開いている枝の手ごとの、記録した選択。別の選択で分岐できない選択には理由が付く。 */
   readonly choices: ReadonlyMap<NodeId, readonly BookChoicePoint[]>;
+  /** 開いている枝の操作のうち、自分の別の操作や誘発効果の発動順で分岐できるもの（操作の添字）。 */
+  readonly decisions: ReadonlyMap<number, BookDecision>;
+  /** 「誘発効果の発動順を変えた枝を作る」で並べ替えている間だけある。 */
+  readonly order?: StagedOrder;
   /** 応答できる時点を調べられなかった理由。 */
   readonly pointsProblem: string;
   /** 再生できない枝を開いたとき、その記録。編集用の盤面（editor）は前に開いた枝のまま。 */
@@ -106,7 +115,7 @@ export function createBookWorkspace(editor: BookEditor, sources: BookSources): B
   const read = listWarnedResponsePoints(editor.book, editor.ref, sources.warned, catalog,
     sources.cardDb.getCard);
   return { editor, sources, points: read.ok ? read.value : [],
-    choices: listBranchChoices(editor, sources.cardDb.search),
+    choices: listBranchChoices(editor, sources.cardDb.search), decisions: listDecisions(editor),
     pointsProblem: read.ok ? '' : messages.pointsProblem(read.diagnostic.reason),
     undoProblem: '' };
 }
@@ -138,7 +147,7 @@ export function openBranchInBook(workspace: BookWorkspace, id: BranchId,
   const { editor } = workspace;
   return { ...workspace, editor: { ...editor, book }, fork: undefined, undoProblem: '',
     forkProblem: undefined, edit: undefined, editProblem: undefined, editResult: undefined,
-    history: undefined, view: viewHistory(book, id, opened.diagnostic.reason) };
+    history: undefined, order: undefined, view: viewHistory(book, id, opened.diagnostic.reason) };
 }
 
 /** 枝の名前・削除・注記の後も、開いていた枝を新しい正本で開き直す。 */

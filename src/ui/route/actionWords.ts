@@ -118,11 +118,19 @@ export function describeClauseAction(question: DraftQuestion, context: QuestionC
   return describePhrase(readDetail(question, context.clause), question.zones);
 }
 
+// 破壊のように行き先を語に含まない移動は、行き先で選択肢を見分けられるよう、行き先を添える。
+function addDestination(phrase: string, part: OptionPart) {
+  if (!phrase || part.action !== 'move' || !part.destination
+    || part.destination === 'material') return phrase;
+  const zone = routeScreenMessages.zones[part.destination];
+  return phrase.includes(zone) ? phrase : words.toDestination(phrase, zone);
+}
+
 /** 選択肢の先の処理を、記された操作・ゾーン・数から説明する。 */
 export function describeOptionParts(parts: readonly OptionPart[]) {
   return parts.map(part => {
     if (part.action === 'manual') return part.sourceText ?? words.plainActions.manual;
     const zones = part.choices?.[0]?.selector.zones ?? part.selector?.zones;
-    return describePhrase(part, zones);
+    return addDestination(describePhrase(part, zones), part);
   }).filter(Boolean).join('、');
 }
