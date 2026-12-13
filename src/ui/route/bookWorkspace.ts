@@ -137,13 +137,20 @@ function viewHistory(book: RouteBook, id: BranchId, reason: string): HistoricalB
   return { id, reason, actions: viewed.ok ? viewed.value.actions : undefined };
 }
 
+/** 復元するときは、今の初手で再生できる版だけを新しい正本にする。 */
+export function openEditableBranch(book: RouteBook, id: BranchId, sources: BookSources):
+  DecodeResult<BookWorkspace> {
+  const catalog = buildCatalog(sources, book.deck, book);
+  const opened = openBookBranch(book, id, catalog, sources.cardDb.getCard);
+  if (!opened.ok) return opened;
+  return { ok: true, value: createBookWorkspace(opened.value, sources) };
+}
+
 /** 枝を開く。再生できなければ、記録した手順だけを表示し、編集用の盤面は変えない。 */
 export function openBranchInBook(workspace: BookWorkspace, id: BranchId,
   book = workspace.editor.book): BookWorkspace {
-  const { sources } = workspace;
-  const catalog = buildCatalog(sources, book.deck, book);
-  const opened = openBookBranch(book, id, catalog, sources.cardDb.getCard);
-  if (opened.ok) return createBookWorkspace(opened.value, sources);
+  const opened = openEditableBranch(book, id, workspace.sources);
+  if (opened.ok) return opened.value;
   const { editor } = workspace;
   return { ...workspace, editor: { ...editor, book }, fork: undefined, undoProblem: '',
     forkProblem: undefined, edit: undefined, editProblem: undefined, editResult: undefined,

@@ -5,7 +5,7 @@ import { warningScreenMessages as messages } from './warningScreenMessages';
 export interface EnvironmentNameFormProps {
   name: string;
   submitLabel: string;
-  onApply: (name: string) => string;
+  onApply: (name: string) => Promise<string>;
   onCancel: () => void;
 }
 
@@ -25,9 +25,9 @@ export function EnvironmentNameForm({ name, submitLabel, onApply, onCancel }:
     setText(event.target.value);
     setProblem('');
   }
-  function handleSubmit(event: FormEvent) {
+  async function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    const reason = onApply(text);
+    const reason = await onApply(text);
     if (reason) {
       setProblem(reason);
       fieldRef.current?.focus();

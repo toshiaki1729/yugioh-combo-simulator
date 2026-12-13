@@ -1,3 +1,4 @@
+import { createMemoryStore } from '../src/library/store';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
@@ -44,8 +45,8 @@ function createCountingRandom(seed: number) {
 
 async function renderApp(random: RandomSource = createSeededRandom(7)) {
   const user = userEvent.setup();
-  render(<App loadCards={loadCards} loadAuthored={loadAuthored} random={random} />);
-  const field = screen.getByRole('searchbox', { name: 'カード名で検索' });
+  render(<App store={createMemoryStore()} loadCards={loadCards} loadAuthored={loadAuthored} random={random} />);
+  const field = await screen.findByRole('searchbox', { name: 'カード名で検索' });
   await waitFor(() => expect(field).toBeEnabled());
   return user;
 }
@@ -358,7 +359,7 @@ describe('展開の入力', () => {
     // 今の版の手順を取り消しても切り替えられないため、取り消せば切り替えられるとは書かない。
     expect(second()).toHaveAccessibleDescription(earlierLock);
     await user.click(button('ランダムに 5 枚引く'));
-    expect(screen.getByRole('group', { name: '入力した手順は消えます。' })).toBeVisible();
+    expect(screen.getByRole('group', { name: '今のルートを残して、新しいルートを作ります。' })).toBeVisible();
     expect(button('やめる')).toHaveFocus();
   });
 
@@ -371,12 +372,12 @@ describe('展開の入力', () => {
     await user.click(button('この内容で記録する'));
     const calls = counter.calls;
     await user.click(button('ランダムに 5 枚引く'));
-    expect(screen.getByRole('group', { name: '入力した手順は消えます。' })).toBeVisible();
-    // 手順を消す操作の確認なので、「やめる」が先にあり、開いた直後の Enter はやめる。
+    expect(screen.getByRole('group', { name: '今のルートを残して、新しいルートを作ります。' })).toBeVisible();
+    // 新しいルートを作る前に、「やめる」が先にあり、開いた直後の Enter はやめる。
     expect(button('やめる')).toHaveFocus();
     expect(counter.calls).toBe(calls);
     await user.keyboard('{Enter}');
-    expect(screen.queryByRole('group', { name: '入力した手順は消えます。' })).toBeNull();
+    expect(screen.queryByRole('group', { name: '今のルートを残して、新しいルートを作ります。' })).toBeNull();
     expect(button('ランダムに 5 枚引く')).toHaveFocus();
     expect(counter.calls).toBe(calls);
     expect(getMoveSummaries()).toEqual(['試験の下級を通常召喚しました。']);

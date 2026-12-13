@@ -18,7 +18,7 @@ export interface OpeningActions {
   makeSpecified: () => void;
   makeRandom: () => void;
   toggleMadeUse: (position: number) => void;
-  /** 手順が消えることを確認したうえで、待っていた作り方で作り直す。 */
+  /** 新しいルートを作ることを確認したうえで、待っていた作り方で作り直す。 */
   confirmRemake: (method: RemakeMethod) => void;
   cancelRemake: () => void;
 }

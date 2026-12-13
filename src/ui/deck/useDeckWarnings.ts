@@ -8,7 +8,8 @@ import {
 /** ページの持ち主が持つ、警戒する誘発の設定と、その更新・環境の ID の作り方。 */
 export interface WarningBinding {
   workspace: WarningWorkspace;
-  onChange: (workspace: WarningWorkspace) => void;
+  onChange: (workspace: WarningWorkspace) =>
+    void | Promise<{ problem?: string; hasReopened: boolean }>;
   createEnvironmentId: () => string;
 }
 
@@ -33,11 +34,14 @@ export function useDeckWarnings(binding: WarningBinding | undefined, deckId: str
   return useMemo(() => {
     if (!binding) return undefined;
     const { workspace, onChange, createEnvironmentId } = binding;
-    function apply(action: WarningAction) {
+    async function apply(action: WarningAction) {
       const changed = reduceWarnings(workspace, action);
       if (!changed.ok) return changed.problem;
       if (changed.value === workspace) return '';
-      onChange(changed.value);
+      const result = await onChange(changed.value);
+      if (result?.problem) return result.problem;
+      // 他のタブの変更も含めて開き直した場合、撃ち所はその設定で判定し直している。
+      if (result?.hasReopened) return '';
       const warned = getDeckWarnings(changed.value, deckId);
       if (!isSameList(getDeckWarnings(workspace, deckId), warned)) {
         updateRoute({ type: 'setWarned', warned });

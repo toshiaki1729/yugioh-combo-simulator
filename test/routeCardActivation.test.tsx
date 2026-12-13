@@ -1,3 +1,4 @@
+import { createMemoryStore } from '../src/library/store';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { expect, it } from 'vitest';
@@ -41,9 +42,9 @@ const KEYBOARD_TEST_TIMEOUT = 60_000;
 // その 4 枚と「その他」1 枚の初手。
 async function prepareOpening(extraAcademy = false, readCatalog = loadAuthored) {
   const user = userEvent.setup();
-  render(<App loadCards={loadCards} loadAuthored={readCatalog}
+  render(<App store={createMemoryStore()} loadCards={loadCards} loadAuthored={readCatalog}
     random={createSeededRandom(5)} />);
-  const field = screen.getByRole('searchbox', { name: 'カード名で検索' });
+  const field = await screen.findByRole('searchbox', { name: 'カード名で検索' });
   await waitFor(() => expect(field).toBeEnabled());
   await user.click(screen.getByRole('radio', { name: '一部のカードだけ登録する' }));
   await user.type(field, 'アルトメギア');

@@ -1,5 +1,5 @@
 import {
-  branchKey, getArchivedLanding, getProcessingLabels, matchesRecord, readArchive, refuseRecord,
+  branchKey, getArchivedLanding, getProcessingLabels, readArchive, refuseRecord,
   rejudgeBranch,
   SAVE_FORMAT_VERSION, shareLandingBoard, type BaselineReference,
   type Branch, type BranchId, type BranchRejudgment,
@@ -11,6 +11,7 @@ import { BASELINE_BRANCH_ID, getBookNode, getBookRevision, type BookActionViewPr
 import { refuseMove } from './moveMessages';
 import { findBlockedAction } from './bookHistory';
 import { getComparisonReferences } from './branchAnnotations';
+import { getLandingReference } from './forkArchive';
 
 type TipMember = { branch: Branch; landing?: Landing; pathConditions?: readonly string[] };
 
@@ -30,7 +31,6 @@ function attachLandings<T extends Partial<HistoryNode>>(record: T, members: read
   let primary = first, alternateLanding;
   for (const { branch, landing, pathConditions = [] } of members) {
     if (!landing) continue;
-    const { id, revision } = branch;
     branch.notes ??= { interruptionDetails: landing.interruptionDetails,
       unresolved: landing.unresolved.filter(item => !pathConditions.includes(item)),
       ...(landing.stopReason !== undefined && { stopReason: landing.stopReason }) };
@@ -38,12 +38,12 @@ function attachLandings<T extends Partial<HistoryNode>>(record: T, members: read
     branch.landingViewer = viewer;
     if (landing.goal) branch.goal ??= landing.goal;
     if (landing === first) primary = shareLandingBoard(first, pathConditions);
-    else if (viewer !== (first.viewer ?? 'self')) {
+    let board = primary;
+    if (viewer !== (first.viewer ?? 'self')) {
       alternateLanding ??= shareLandingBoard(landing, pathConditions);
+      board = alternateLanding;
     }
-    const board = viewer === (first.viewer ?? 'self') ? first : alternateLanding;
-    const otherBaseline = landing.baseline && !matchesRecord(landing.baseline, board?.baseline);
-    refs.push({ id, revision, ...(otherBaseline && { baseline: landing.baseline }) });
+    refs.push(getLandingReference(branch, landing, board));
   }
   return { ...record, historical: { ...historical, landingBranches: refs,
     landing: primary, ...(alternateLanding && { alternateLanding }) } };

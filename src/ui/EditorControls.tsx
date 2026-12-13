@@ -1,0 +1,173 @@
+import { useState, type ChangeEvent } from 'react';
+import {
+  encodeLibrary, exportLibrary, importLibraryRecords, libraryMessages, parseLibraryExport,
+  previewLibraryImport, readLibrary, removeLibraryItem, type LibraryRecords, type SaveStatus,
+} from '../library';
+import { BASELINE_BRANCH_ID } from '../moves';
+import { ConflictCopies } from './ConflictCopies';
+import type { createLibraryClient } from '../library';
+import type { CardDb } from './cards/useCardDb';
+import { editorMessages as words } from './editorMessages';
+import { selectEditorPage } from './editorPage';
+import { DeleteItem } from './DeleteItem';
+import type { useEditorPage } from './useEditorPage';
+
+type Editor = ReturnType<typeof useEditorPage>;
+
+function describeStatus(status: SaveStatus) {
+  if (status.kind === 'unsaved') return `${words.unsaved}（${words.reasons[status.code]}）`;
+  if (status.kind === 'conflict') return `${words.unsaved}（${words.conflict}）`;
+  return words[status.kind];
+}
+
+/** 端末に残せない場合と競合時は、この画面の原文を書き出せるようにする。 */
+export function SaveNotice({ editor, status, client }: {
+  editor: Editor; status: SaveStatus; client: ReturnType<typeof createLibraryClient>;
+}) {
+  function download(records: LibraryRecords) {
+    const result = exportLibrary(records,
+      { exportedAt: new Date().toISOString(), appVersion: import.meta.env.VITE_APP_VERSION ?? '' });
+    if (!result.ok) {
+      editor.report(result.diagnostic.reason);
+      return false;
+    }
+    const link = document.createElement('a');
+    link.download = 'combo-simulator.json';
+    link.href = URL.createObjectURL(new Blob([result.value], { type: 'application/json' }));
+    link.click();
+    URL.revokeObjectURL(link.href);
+    return true;
+  }
+  const canExport = status.kind === 'conflict' || status.kind === 'memoryOnly';
+  return (
+    <div>
+      <p role="status">{editor.writing ? words.saving : describeStatus(status)}</p>
+      {canExport && <button type="button" disabled={editor.writing}
+        onClick={() => download(editor.snapshot.current.records)}>{words.export}</button>}
+      {status.kind !== 'memoryOnly' && (
+        <ConflictCopies client={client} editor={editor} download={download}
+          conflict={status.kind === 'conflict' ? status : undefined} />
+      )}
+      {status.kind === 'unsaved' && status.code !== 'consent'
+        && <button type="button" onClick={() => client.retry()}>{words.retry}</button>}
+      {editor.problem && <p className="MoveForm-problem" role="alert">{editor.problem}</p>}
+      {editor.notice && <p role="status" tabIndex={-1} ref={node => node?.focus()}>
+        {editor.notice}
+      </p>}
+    </div>
+  );
+}
+
+// 控えに含まれるほかのデッキやルートは取り込まない。
+function copyRoute(current: LibraryRecords, incoming: LibraryRecords, id: string) {
+  const library = readLibrary(incoming);
+  const route = library.routes.find(row => row.id === id);
+  const deck = library.decks.find(row => row.draft.deckId === route?.book.deck.deckId);
+  if (!route || !deck || route.book.damage) return;
+  const environments = library.environments.filter(row => row.id === deck.warnings.environmentId);
+  const subset = encodeLibrary({ routes: [route], decks: [deck], environments });
+  if (!subset.ok) return subset;
+  const rows = previewLibraryImport(current, subset.value);
+  const choices = Object.fromEntries(rows.map(row => [row.key, 'copy' as const]));
+  return importLibraryRecords(current, subset.value, choices);
+}
+
+interface ControlProps {
+  editor: Editor;
+  cardDb?: CardDb;
+}
+
+function Recovery({ editor, cardDb }: ControlProps) {
+  const [confirm, ask] = useState<'deck' | 'route'>();
+  const { page, report, submit } = editor;
+  const route = page.selected!;
+  async function recover(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    event.target.value = '';
+    const text = await file.text().catch(() => '');
+    if (editor.current.current !== page) return report(words.stale);
+    const parsed = parseLibraryExport(text);
+    if (!parsed.ok) return report(parsed.diagnostic.reason);
+    const current = encodeLibrary(page.library);
+    if (!current.ok) return report(current.diagnostic.reason);
+    const merged = copyRoute(current.value, parsed.value.records, route.id);
+    if (!merged) return report(words.missingCopy);
+    if (!merged.ok) return report(merged.diagnostic.reason);
+    const library = readLibrary(merged.value);
+    const copy = library.routes.find(row => !page.library.routes.some(old => row.id === old.id));
+    if (!copy || copy.book.damage) return report(words.missingCopy);
+    const selection = { deckId: copy.book.deck.deckId, routeId: copy.id,
+      branchId: BASELINE_BRANCH_ID };
+    submit({ ok: true, value: selectEditorPage(library, selection, library.problems, cardDb) },
+      words.openedCopy, merged.value);
+  }
+  function remove(kind: 'route' | 'deck') {
+    const id = kind === 'route' ? route.id : route.book.deck.deckId;
+    const result = removeLibraryItem(page.library, { kind, id }, true);
+    if (!result.ok) return report(result.diagnostic.reason);
+    const encoded = encodeLibrary(result.value);
+    if (!encoded.ok) return report(encoded.diagnostic.reason);
+    const deckId = kind === 'route' ? page.selection.deckId : null;
+    const selection = { deckId, routeId: null, branchId: null };
+    const library = readLibrary(encoded.value);
+    submit({ ok: true, value: selectEditorPage(library, selection, library.problems, cardDb) },
+      words.deleted, encoded.value);
+  }
+  return (
+    <>
+      <p>{words.recovery}</p>
+      <label>{libraryMessages.copy}<input type="file" accept=".json" onChange={recover} /></label>
+      <DeleteItem label={words.removeRoute} remove={() => remove('route')}
+        confirm={confirm === 'route'} ask={show => ask(show ? 'route' : undefined)} />
+      <DeleteItem label={words.removeDeck} remove={() => remove('deck')}
+        confirm={confirm === 'deck'} ask={show => ask(show ? 'deck' : undefined)} />
+    </>
+  );
+}
+
+/** 同じ画面で別の記録に移れるようにし、読み取り専用のルートには復元と削除を用意する。 */
+export function EditorControls({ editor, cardDb }: ControlProps) {
+  const { page, submit } = editor;
+  const { library, selection, problems, selected } = page;
+  const routes = library.routes.filter(row => row.book.deck.deckId === selection.deckId);
+  const deckNames = distinguish(library.decks.map(deck => deck.name));
+  const routeNames = distinguish(routes.map(route => route.title));
+  const reasons = new Set(problems.filter(row => row.code !== 'route-edit-unavailable')
+    .map(row => row.reason));
+  function open(deckId: string | null, routeId: string | null) {
+    const value = selectEditorPage(library, { deckId, routeId, branchId: BASELINE_BRANCH_ID },
+      problems, cardDb);
+    submit({ ok: true, value });
+  }
+  return (
+    <>
+      {[...reasons].map(reason => <p className="MoveForm-problem" key={reason}>{reason}</p>)}
+      {(library.decks.length > 1 || !page.state) && library.decks.length > 0 && (
+        <label>{words.deck}
+          <select value={selection.deckId ?? ''} onChange={e => open(e.target.value, null)}>
+            {!page.state && <option value="" disabled>{words.deck}</option>}
+            {library.decks.map(({ draft }, index) =>
+              <option key={draft.deckId} value={draft.deckId}>{deckNames[index]}</option>)}
+          </select>
+        </label>
+      )}
+      {routes.length > 0 && (
+        <label>{words.route}
+          <select value={selection.routeId ?? ''} disabled={!cardDb}
+            onChange={e => open(selection.deckId, e.target.value)}>
+            {!selected && <option value="" disabled>{words.route}</option>}
+            {routes.map(({ id }, index) =>
+              <option key={id} value={id}>{routeNames[index]}</option>)}
+          </select>
+        </label>
+      )}
+      {selected?.book.damage && <Recovery key={selected.id} editor={editor} cardDb={cardDb} />}
+    </>
+  );
+}
+
+function distinguish(names: readonly string[]) {
+  return names.map((name, index) => names.indexOf(name) === names.lastIndexOf(name)
+    ? name : words.numbered(name, index));
+}

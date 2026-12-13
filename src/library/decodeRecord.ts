@@ -32,6 +32,7 @@ const draft: Decoder<DeckDraft> = object({
 
 const header = object({
   title: readString, saveFormatVersion: literals(SAVE_FORMAT_VERSION), ...bookHeaderFields,
+  deckVersionId: optional(readString),
   baseline: nullable(decodeBaseline), evidence: decodeBookEvidence,
   held: uniqueArray(object({ id: decodeNodeId, reason: decodeDiagnostic }), row => row.id),
   replacementOwners: uniqueArray(object({ evidenceId: readString, konamiId: readPositive }),
@@ -70,8 +71,13 @@ function matchesIdentity(row: DecodedRecord, scope: string) {
   const { id, revision } = row;
   switch (row.kind) {
     case 'deck': return row.value.draft.deckId === id;
-    case 'deckVersion': return row.value.deckId === scope && row.value.revision === id
-      && revision === id;
+    case 'deckVersion': {
+      if (row.value.deckId !== scope || row.value.revision !== revision) return false;
+      if (id === revision) return true;
+      const pair = parseRecordJson(id);
+      return Array.isArray(pair) && pair.length === 2 && pair[0] === revision
+        && typeof pair[1] === 'string';
+    }
     case 'environment': return row.value.id === id && String(row.value.revision) === revision;
     case 'branch': return branchKey(row.value.branch) === id
       && row.value.branch.revision === revision;

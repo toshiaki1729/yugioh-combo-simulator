@@ -1,25 +1,156 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  createLibraryClient, updateLibraryWarnings, type LibraryRemote, type LibraryStore,
+  type SaveStatus, type StoreSnapshot,
+} from '../library';
+import { refuseDamagedRoute } from '../moves';
+import { createIndexedDbStore } from '../storage/indexedDbStore';
+import type { CardSearchProps } from './cards/CardSearch';
+import { useCardDb, type CardDbLoadState } from './cards/useCardDb';
 import { DeckWorkspace, type DeckWorkspaceProps } from './deck/DeckWorkspace';
-import { initialWarningWorkspace } from './deck/warningWorkspace';
+import { getDeckWarnings, type WarningWorkspace } from './deck/warningWorkspace';
+import { EditorControls, SaveNotice } from './EditorControls';
+import { editorMessages as words } from './editorMessages';
+import { changeEditorPage, getWarningWorkspace } from './editorPage';
+import { DamagedRouteSection } from './route/DamagedRouteSection';
+import { useEditorPage, type EditorQueue } from './useEditorPage';
 
-/** 編集画面の持ち主が受け取るもの。環境の ID の作り方はテストで差し替えられる。 */
-export interface EditorWorkspaceProps extends Omit<DeckWorkspaceProps, 'warnings'> {
+/** 未ログインのときは owner を省略する。 */
+export interface EditorStorageProps {
+  store?: LibraryStore;
+  remote?: LibraryRemote;
+  owner?: string | null;
+  clientId?: string;
+}
+
+/** 画面で使うデータと識別子の発行元は差し替えられる。 */
+export interface EditorWorkspaceProps extends CardSearchProps, EditorStorageProps,
+  Pick<DeckWorkspaceProps, 'random' | 'createDeckId'> {
   createEnvironmentId?: () => string;
 }
 
-function createRandomEnvironmentId(): string {
+function createId() {
   return crypto.randomUUID();
 }
 
-/**
- * 編集画面のページ全体の状態を持つ。警戒する誘発の環境は、デッキをまたいで共有するため、デッキの
- * 画面（DeckWorkspace）の外に置く。
- */
-export function EditorWorkspace({
-  createEnvironmentId = createRandomEnvironmentId, ...deckProps
-}: EditorWorkspaceProps) {
-  const [warnings, setWarnings] = useState(initialWarningWorkspace);
-  const binding = useMemo(() => ({ workspace: warnings, onChange: setWarnings,
-    createEnvironmentId }), [warnings, createEnvironmentId]);
-  return <DeckWorkspace {...deckProps} warnings={binding} />;
+function readClientId() {
+  const key = 'combo-simulator-client';
+  const previous = sessionStorage.getItem(key);
+  // 複製元のタブの sessionStorage を引き継ぐのは、再読み込みのときだけにする。
+  const navigation = performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming;
+  if (previous && navigation?.type === 'reload') return previous;
+  const id = createId();
+  sessionStorage.setItem(key, id);
+  return id;
+}
+
+interface LoadedProps extends EditorWorkspaceProps {
+  initial: StoreSnapshot;
+  load: CardDbLoadState;
+  client: ReturnType<typeof createLibraryClient>;
+  queue: EditorQueue;
+  status: SaveStatus;
+}
+
+function LoadedEditor({ initial, load, loadAuthored, random, client, queue, status,
+  createDeckId = createId, createEnvironmentId = createId }: LoadedProps) {
+  const cardDb = load.status === 'ready' ? load.cardDb : undefined;
+  const editor = useEditorPage({ initial, createDeckId, client, queue, cardDb });
+  const { page, current, submit } = editor;
+  const { state, selected, library, selection } = page;
+  const warnings = useMemo(() => getWarningWorkspace(library), [library]);
+  async function changeWarnings(workspace: WarningWorkspace) {
+    const changed = updateLibraryWarnings(library, workspace);
+    const problem = await submit({ ok: true, value: { ...page, library: changed } });
+    return { problem, hasReopened: current.current.library !== changed };
+  }
+  const change: DeckWorkspaceProps['onChange'] = apply => {
+    const active = current.current;
+    if (!active.state) return;
+    if (active.selected !== selected || selection.routeId !== active.selection.routeId) {
+      return editor.report(words.stale);
+    }
+    const next = apply(active.state);
+    if (next !== active.state) submit(changeEditorPage(active, next, cardDb));
+  };
+  const lockReason = selected && refuseDamagedRoute(selected.book)?.diagnostic.reason;
+  return (
+    <>
+      <SaveNotice editor={editor} status={status} client={client} />
+      <EditorControls editor={editor} cardDb={cardDb} />
+      {state && (
+        <DeckWorkspace key={state.draft.deckId} state={state} onChange={change} load={load}
+          loadAuthored={loadAuthored} random={random} lockReason={lockReason}
+          routeId={selection.routeId}
+          warnings={{ workspace: warnings, onChange: changeWarnings, createEnvironmentId }} />
+      )}
+      {selected?.book.damage && cardDb && (
+        <DamagedRouteSection key={selected.id} route={selected}
+          branchId={selection.branchId} cardDb={cardDb}
+          warned={getDeckWarnings(warnings, selected.book.deck.deckId)}
+          onSelectBranch={branchId => submit({ ok: true,
+            value: { ...page, selection: { ...selection, branchId } } })} />
+      )}
+    </>
+  );
+}
+
+interface OwnerProps extends EditorWorkspaceProps {
+  getClientId: () => string;
+  pending: Map<string | null, Promise<void>>;
+  memoryOnly: Map<string | null, StoreSnapshot>;
+}
+
+function OwnerEditor(props: OwnerProps) {
+  const { owner = null, store, remote, getClientId, pending, memoryOnly } = props;
+  const load = useCardDb(props.loadCards);
+  const [status, setStatus] = useState<SaveStatus>({ kind: 'localOnly' });
+  const [loaded, setLoaded] = useState<Pick<LoadedProps,
+    'initial' | 'client' | 'store' | 'remote' | 'queue'> | 'failed'>();
+  useEffect(() => {
+    const local = store ? undefined : createIndexedDbStore();
+    const queue = { isActive: true, current: pending.get(owner) ?? Promise.resolve() };
+    let client: LoadedProps['client'] | undefined;
+    async function start() {
+      await queue.current;
+      if (!queue.isActive) return;
+      client = createLibraryClient({ store: store ?? local!, remote, memoryOnly,
+        clientId: getClientId(), createChangeId: createId, onStatus: setStatus });
+      const initial = await client.open(owner);
+      if (queue.isActive) setLoaded({ initial, client, store, remote, queue });
+    }
+    void start().catch(() => { if (queue.isActive) setLoaded('failed'); });
+    return () => {
+      queue.isActive = false;
+      // 送信は直ちに止める。受け付けた入力は元の利用者の区画に書き終えてから閉じる。
+      client?.suspendPublication();
+      pending.set(owner, queue.current);
+      void queue.current.finally(() => {
+        if (pending.get(owner) === queue.current) pending.delete(owner);
+        client?.close();
+        void local?.close().catch(() => undefined);
+      });
+    };
+  }, [owner, store, remote, getClientId, pending, memoryOnly]);
+  if (loaded === 'failed') return <p role="alert">{words.readFailed}</p>;
+  if (!loaded || loaded.store !== store || loaded.remote !== remote) {
+    return <p role="status">{words.loading}</p>;
+  }
+  if (loaded.initial.selection.routeId && load.status !== 'ready') {
+    if (load.status === 'failed') return <p role="alert">{load.reason}</p>;
+    return <p role="status">{words.loading}</p>;
+  }
+  return <LoadedEditor {...props} {...loaded} load={load} status={status} />;
+}
+
+/** 戻ってきた利用者には、切り替える直前の入力も読み込んでから画面を開く。 */
+export function EditorWorkspace(props: EditorWorkspaceProps) {
+  const tab = useRef<string>();
+  const pending = useMemo(() => new Map<string | null, Promise<void>>(), []);
+  const memoryOnly = useMemo(() => new Map<string | null, StoreSnapshot>(), []);
+  const getClientId = useMemo(() => () => props.clientId ?? (tab.current ??= readClientId()),
+    [props.clientId]);
+  const key = JSON.stringify([props.owner ?? null, props.clientId]);
+  return <OwnerEditor key={key} {...props} getClientId={getClientId}
+    pending={pending} memoryOnly={memoryOnly} />;
 }

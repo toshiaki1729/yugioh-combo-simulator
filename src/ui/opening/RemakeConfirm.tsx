@@ -9,7 +9,7 @@ export interface RemakeConfirmProps {
   actions: OpeningActions;
 }
 
-// 入力した手順を消す操作の確認なので、出したときは「やめる」へ移し、閉じたら押したボタンへ戻す。
+// 確認を出したときは「やめる」へ移し、閉じたら押したボタンへ戻す。
 function useReturnFocus() {
   const cancelRef = useRef<HTMLButtonElement>(null);
   const returnRef = useRef<Element | null>(null);
@@ -24,7 +24,7 @@ function useReturnFocus() {
   return { cancelRef, restoreFocus };
 }
 
-/** 手順を入力した後に初手を作り直す前に、手順が消えることを伝えて確かめる。 */
+/** 手順を入力した後に初手を作り直す前に、今のルートを残すことを伝えて確かめる。 */
 export function RemakeConfirm({ method, actions }: RemakeConfirmProps) {
   const textId = useId();
   const { cancelRef, restoreFocus } = useReturnFocus();

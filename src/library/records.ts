@@ -48,6 +48,8 @@ export interface Library {
   decks: readonly LibraryDeck[];
   routes: readonly LibraryRoute[];
   deckVersions?: readonly DeckVersion[];
+  /** 初手を作った構築版の保存先。下書きの版番号は別のタブでも同じ値になり得る。 */
+  deckVersionIds?: ReadonlyMap<DeckVersion, string>;
   preserved?: LibraryRecords;
   /** 一部を読めないときも、変更のない記録を元の項目順と空白で書き出す。 */
   originals?: LibraryRecords;
@@ -70,6 +72,11 @@ export type RecordKind = typeof kinds[number];
 /** 区切り文字を含む ID も一意になるよう組をそのまま符号化する。 */
 export function recordKey(kind: RecordKind, scope: string, id = scope) {
   return JSON.stringify([kind, scope, id]);
+}
+
+/** 保存先を分ける前の記録は、構築版の番号をそのまま使う。 */
+export function getDeckVersionId(library: Library, deck: DeckVersion) {
+  return library.deckVersionIds?.get(deck) ?? deck.revision;
 }
 
 /** デッキや環境と同じ ID でも、ルートに属する記録だけを区別する。 */

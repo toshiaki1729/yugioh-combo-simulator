@@ -1,5 +1,5 @@
 import {
-  branchKey, deckKey, matchesRecord, refuseRecord, type DeckVersion, type Diagnostic,
+  branchKey, matchesRecord, refuseRecord, type DeckVersion, type Diagnostic,
   type HistoryNode, type NodeId,
 } from '../core';
 import { BASELINE_BRANCH_ID, refuseDamagedRoute, type BookRevision, type RouteBook }
@@ -87,6 +87,7 @@ function readRevisions(reader: Reader, route: RouteRecord, recovery: RouteRecove
 function readRoute(reader: Reader, header: RouteRecord, deck: DeckVersion): LibraryRoute {
   const { id } = header;
   const { title, cardIds, nodeIds, revisionKeys, baseline, saveFormatVersion, catalogEvidence,
+    deckVersionId,
     held, replacementOwners, ...fields } = header.value;
   const recovery: RouteRecovery = {
     replacementOwners,
@@ -134,11 +135,13 @@ function readRoutes(reader: Reader, decks: LibraryDeck[], versions: Map<string, 
   const routes: LibraryRoute[] = [];
   for (const [key, row] of reader.decoded) {
     if (row.kind !== 'route') continue;
-    const { opening } = row.value;
-    const deck = versions.get(deckKey(opening.deck));
+    const { opening, deckVersionId } = row.value;
+    const versionId = deckVersionId ?? opening.deck.revision;
+    const deck = versions.get(recordKey('deckVersion', opening.deck.deckId, versionId));
     if (!available.has(opening.deck.deckId)) {
       reader.problems.push(refuseLibrary('deck-unavailable', ['records', key]).diagnostic);
-    } else if (!deck || !matchesRecord(opening.registeredDeck.entries, deck.entries)
+    } else if (!deck || opening.deck.revision !== deck.revision
+      || !matchesRecord(opening.registeredDeck.entries, deck.entries)
       || opening.registeredDeck.registration !== deck.registration) {
       reader.problems.push(refuseLibrary('version-unavailable', ['records', key]).diagnostic);
     } else {
@@ -157,6 +160,7 @@ export function readLibrary(records: LibraryRecords): ReadLibrary {
   const decks: LibraryDeck[] = [];
   const environments: WarningEnvironment[] = [];
   const versions = new Map<string, DeckVersion>();
+  const deckVersionIds = new Map<DeckVersion, string>();
   for (const [key, raw] of Object.entries(records)) {
     const result = decodeRecord(key, raw);
     if (!result.ok) {
@@ -172,8 +176,10 @@ export function readLibrary(records: LibraryRecords): ReadLibrary {
     }
     if (row.kind === 'environment') environments.push(row.value);
     else if (row.kind === 'deck') decks.push({ ...row.value, revision: row.revision });
-    else if (row.kind === 'deckVersion') versions.set(deckKey(row.value), row.value);
-    else continue;
+    else if (row.kind === 'deckVersion') {
+      versions.set(key, row.value);
+      deckVersionIds.set(row.value, row.id);
+    } else continue;
     delete preserved[key];
   }
   for (const { warnings, draft } of decks) {
@@ -192,6 +198,7 @@ export function readLibrary(records: LibraryRecords): ReadLibrary {
       if (id !== undefined && lockedRoutes.has(id)) preserved[key] = raw;
     }
   }
-  return { decks, environments, deckVersions: [...versions.values()], routes, problems, preserved,
+  return { decks, environments, deckVersions: [...versions.values()], deckVersionIds,
+    routes, problems, preserved,
     ...(problems.length && { originals: records }), ...(lockedRoutes.size && { lockedRoutes }) };
 }

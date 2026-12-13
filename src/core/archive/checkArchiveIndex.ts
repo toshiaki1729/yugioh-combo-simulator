@@ -4,7 +4,7 @@ import { fail } from '../decoding/messages';
 import type { NodeId } from '../identifiers';
 import type { ReadArchive } from './readArchive';
 import { branchKey, deckKey } from './decodeIndex';
-import { selectLanding } from '../route/archivedLanding';
+import { readLandingCards, selectLanding } from '../route/archivedLanding';
 import { failRoute } from '../route/routeMessages';
 
 function visitNodeEvidence({ executable, historical }: ReadArchive['nodes'][number],
@@ -145,6 +145,28 @@ function checkDependencies(archive: ReadArchive, path: RecordPath) {
   });
 }
 
+function checkHandUse(archive: ReadArchive, path: RecordPath) {
+  const branches = new Map(archive.branches.flatMap(result =>
+    result.ok ? [[branchKey(result.value), result.value] as const] : []));
+  archive.nodes.forEach(({ historical }, i) => {
+    if (!historical.ok) return;
+    const view = historical.value;
+    view.landingBranches?.forEach((owner, j) => {
+      if (!owner.handUse) return;
+      const at = [...path, 'nodes', i, 'historical', 'landingBranches', j, 'handUse'];
+      const branch = branches.get(branchKey(owner));
+      if (!branch || branch.tip !== view.nodeId) {
+        archive.diagnostics.push(fail('missing-entry', at, branchKey(owner)).diagnostic);
+        return;
+      }
+      const landing = selectLanding(view, branch.landingViewer);
+      if (!landing) return; // 視点の欠落は checkDependencies で報告する。
+      const cards = readLandingCards(landing, owner, at);
+      if (!cards.ok) archive.diagnostics.push(cards.diagnostic);
+    });
+  });
+}
+
 function checkArchiveIndex(archive: ReadArchive, path: RecordPath) {
   const { index, diagnostics } = archive;
   function reportMissing(position: RecordPath, key: string) {
@@ -185,6 +207,7 @@ function checkArchiveIndex(archive: ReadArchive, path: RecordPath) {
     reportMissing(['index', 'baseline', 'tip'], index.baseline.tip);
   }
   checkDependencies(archive, path);
+  checkHandUse(archive, path);
   checkParentCycles(archive, path);
 }
 

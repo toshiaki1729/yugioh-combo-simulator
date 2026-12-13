@@ -18,7 +18,7 @@ export interface DeckWarningsProps {
   deckId: string;
   load: CardDbLoadState;
   authored: DecodeResult<Catalog>;
-  apply: (action: WarningAction) => string;
+  apply: (action: WarningAction) => Promise<string>;
   createEnvironmentId: () => string;
 }
 
@@ -48,8 +48,8 @@ export function DeckWarnings({
     return card && cardDb ? getCardLabel(card, cardDb) : messages.unknownCard(konamiId);
   }
   // 受け付けなかった理由は、操作した入力欄の横に出す。
-  function run(action: WarningAction, notice: string) {
-    const problem = apply(action);
+  async function run(action: WarningAction, notice: string) {
+    const problem = await apply(action);
     setAnnouncement(problem ? '' : notice);
     return problem;
   }

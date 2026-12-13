@@ -1,3 +1,4 @@
+import { createMemoryStore } from '../src/library/store';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
@@ -38,7 +39,7 @@ function createCountingRandom(seed: number) {
 
 async function renderApp(random: RandomSource = createSeededRandom(7)) {
   const user = userEvent.setup();
-  render(<App loadCards={loadCards} loadAuthored={loadAuthoredCatalog} random={random} />);
+  render(<App store={createMemoryStore()} loadCards={loadCards} loadAuthored={loadAuthoredCatalog} random={random} />);
   await waitFor(() => expect(getField()).toBeEnabled());
   await waitFor(() => expect(screen.queryByText('カードデータを読み込んでいます')).toBeNull());
   return user;

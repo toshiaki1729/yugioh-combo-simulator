@@ -1,11 +1,12 @@
 import { useId, type RefObject } from 'react';
-import type { Landing } from '../../core';
+import type { Catalog, Landing } from '../../core';
 import { getLandingProblem, getRouteStatus, type GoalEvaluation, type RouteSession }
   from '../../moves';
 import { GoalResult } from '../goals/GoalResult';
 import { goalScreenMessages as goalWords } from '../goals/goalScreenMessages';
 import { editScreenMessages as editWords } from './editScreenMessages';
-import { describeRestriction, describeUsage, listUnresolved } from './landingLabels';
+import { describeRecordedRestriction, describeRecordedUsage, describeRestriction, describeUsage,
+  listUnresolved, type RecordedLabels } from './landingLabels';
 import { routeScreenMessages as messages } from './routeScreenMessages';
 import type { RouteAction } from './routeWorkspace';
 import { ZoneList } from './ZoneList';
@@ -51,18 +52,25 @@ function BreakdownText({ text, level }: { text: string; level: 4 | 5 }) {
  * 記録した着地点の表示が受け取るもの。level は見出しの段（前の版の表示の中では 1 段下げる）。
  * evaluation は目標の結果、breakdown は書いたとおりに出す妨害の内訳（入力欄で書く枝では渡さない）。
  */
-export interface LandingViewProps {
-  session: RouteSession;
+export type LandingViewProps = {
   landing: Landing;
   headingRef?: RefObject<HTMLHeadingElement>;
   level?: 3 | 4;
   evaluation?: GoalEvaluation;
   breakdown?: string;
-}
+} & ({ session: RouteSession } | { recorded: RecordedLabels; catalog: Catalog });
 
 /** 着地点の盤面・使用回数・制約・相手に与えたドロー・未解決の事項。 */
-export function LandingView({ session, landing, headingRef, level = 3, evaluation, breakdown }:
-  LandingViewProps) {
+export function LandingView(props: LandingViewProps) {
+  const { landing, headingRef, level = 3, evaluation, breakdown } = props;
+  const names = 'session' in props ? props.session : { catalog: props.catalog,
+    getCard: () => undefined };
+  const usages = 'session' in props
+    ? landing.usages.map(usage => describeUsage(props.session, usage))
+    : props.recorded.usages?.map(usage => describeRecordedUsage(props.catalog, usage));
+  const restrictions = landing.restrictions.map(entry => 'session' in props
+    ? describeRestriction(props.session, entry)
+    : describeRecordedRestriction(props.recorded, entry));
   const unresolved = listUnresolved(landing);
   const Heading = level === 4 ? 'h4' : 'h3';
   const zoneLevel = level === 4 ? 5 : 4;
@@ -76,11 +84,9 @@ export function LandingView({ session, landing, headingRef, level = 3, evaluatio
         <p className="MoveNodes-labels">{messages.manualLanding}</p>
       )}
       {evaluation && <GoalResult evaluation={evaluation} />}
-      <ZoneList zones={listLandingZones(session, landing)} level={zoneLevel} />
-      <TextZone heading={messages.usagesHeading} level={zoneLevel}
-        lines={landing.usages.map(usage => describeUsage(session, usage))} />
-      <TextZone heading={messages.restrictionsHeading} level={zoneLevel}
-        lines={landing.restrictions.map(entry => describeRestriction(session, entry))} />
+      <ZoneList zones={listLandingZones(names, landing)} level={zoneLevel} />
+      {usages && <TextZone heading={messages.usagesHeading} level={zoneLevel} lines={usages} />}
+      <TextZone heading={messages.restrictionsHeading} level={zoneLevel} lines={restrictions} />
       {draws > 0 && (
         <TextZone heading={editWords.opponentDrawHeading} level={zoneLevel}
           lines={[editWords.opponentDrawCount(draws)]} />

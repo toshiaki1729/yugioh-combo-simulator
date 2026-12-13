@@ -1,12 +1,12 @@
 import {
-  deckKey, matchesRecord, refuseRecord, SAVE_FORMAT_VERSION, type DecodeResult, type DeckVersion,
+  matchesRecord, refuseRecord, SAVE_FORMAT_VERSION, type DecodeResult, type DeckVersion,
 } from '../core';
 import { findArchiveBaseline, refuseDamagedRoute } from '../moves';
 import { listReplacementOwners } from './catalogCards';
 import { checkRecordSize } from './envelope';
 import {
-  NODE_REVISION, parseRecordJson, recordKey, RECORD_VERSION, type Library, type LibraryRecords,
-  type LibraryRoute, type RecordKind,
+  getDeckVersionId, NODE_REVISION, parseRecordJson, recordKey, RECORD_VERSION, type Library,
+  type LibraryRecords, type LibraryRoute, type RecordKind,
 } from './records';
 
 /** 枚数の入力欄で使う NaN などを JSON の null と区別する。 */
@@ -25,7 +25,7 @@ function pack(kind: RecordKind, scope: string, id: string, revision: string, val
   return [recordKey(kind, scope, id), raw] as const;
 }
 
-function* encodeRoute({ book, id, catalog, title }: LibraryRoute) {
+function* encodeRoute({ book, id, catalog, title }: LibraryRoute, deckVersionId: string) {
   const { deck, nodes, revisions, damage, ...fields } = book;
   const found = findArchiveBaseline(book);
   const baseline = found.ok ? found.value : null;
@@ -38,6 +38,7 @@ function* encodeRoute({ book, id, catalog, title }: LibraryRoute) {
     ? undefined : catalog.evidence;
   yield pack('route', id, id, book.saveRevision, {
     ...fields, held, title,
+    ...(deckVersionId !== deck.revision && { deckVersionId }),
     saveFormatVersion: SAVE_FORMAT_VERSION, baseline, catalogEvidence, replacementOwners,
     nodeIds: Object.keys(nodes), revisionKeys: Object.keys(revisions),
     cardIds: catalog.cards.map(card => card.konamiId),
@@ -62,10 +63,11 @@ function* encodeEntries(library: Library, versions: Iterable<DeckVersion>) {
     yield pack('deck', id, id, revision, row);
   }
   for (const version of versions) {
-    yield pack('deckVersion', version.deckId, version.revision, version.revision, version);
+    const id = getDeckVersionId(library, version);
+    yield pack('deckVersion', version.deckId, id, version.revision, version);
   }
   for (const route of library.routes) {
-    if (!route.book.damage) yield* encodeRoute(route);
+    if (!route.book.damage) yield* encodeRoute(route, getDeckVersionId(library, route.book.deck));
   }
 }
 
@@ -80,7 +82,7 @@ export function encodeLibrary(library: Library): DecodeResult<LibraryRecords> {
   }
   const versions = new Map<string, DeckVersion>();
   for (const deck of [...library.deckVersions ?? [], ...library.routes.map(row => row.book.deck)]) {
-    const key = deckKey(deck);
+    const key = recordKey('deckVersion', deck.deckId, getDeckVersionId(library, deck));
     const previous = versions.get(key);
     if (previous && !matchesRecord(previous, deck)) {
       return refuseRecord('duplicate-id', ['deckVersions'], key);

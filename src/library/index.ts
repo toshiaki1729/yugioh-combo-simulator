@@ -10,3 +10,6 @@ export type * from './records';
 export * from './importLibrary';
 export * from './catalog';
 export * from './routeEdits';
+export * from './operations';
+export * from './store';
+export * from './sync';

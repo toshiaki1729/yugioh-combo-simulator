@@ -22,6 +22,7 @@ export { getBookArchive, viewBookRevision, rejudgeBookRevision, findArchiveBasel
   withRecordedLanding }
   from './bookArchive';
 export { listBookRevisions, restoreBookRevision, type BookHistoryEntry } from './bookHistory';
+export { finalizeBookRestores } from './bookRestore';
 export { openBookBranch, replayBookRevision, commitBookAction, commitBookDraft, recordBookLanding }
   from './bookEditor';
 export { startBookFork, type BookForkRequest } from './bookFork';

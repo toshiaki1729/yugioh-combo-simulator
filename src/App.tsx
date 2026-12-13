@@ -2,7 +2,7 @@ import { loadCardDb } from './carddb/loadCardDb';
 import { loadAuthoredCatalog } from './catalog/loadAuthoredCatalog';
 import type { RandomSource } from './core';
 import type { CardSearchProps } from './ui/cards/CardSearch';
-import { EditorWorkspace } from './ui/EditorWorkspace';
+import { EditorWorkspace, type EditorStorageProps } from './ui/EditorWorkspace';
 import './App.css';
 
 const APP_NAME = "展開ルート精査ツール";
@@ -13,11 +13,11 @@ const CARD_TEXT_NOTICE =
 const VERSION_PATTERN = /^v\d+\.\d+\.\d+(?:\+\d+)?$/u;
 
 /** 読み込み処理と初手の乱数。省けば本番のものを使う。 */
-export type AppProps = Partial<CardSearchProps> & { random?: RandomSource };
+export type AppProps = Partial<CardSearchProps> & EditorStorageProps & { random?: RandomSource };
 
 /** アプリ全体の枠（見出し・本文・フッター）を描く。読み込み処理と乱数はテストで差し替えられる。 */
 export default function App({
-  loadCards = loadCardDb, loadAuthored = loadAuthoredCatalog, random,
+  loadCards = loadCardDb, loadAuthored = loadAuthoredCatalog, random, ...storage
 }: AppProps) {
   const version = getAppVersion(import.meta.env.VITE_APP_VERSION);
   const sourceUrl = getSourceUrl(import.meta.env.VITE_SOURCE_URL);
@@ -28,7 +28,8 @@ export default function App({
       </header>
       <main className="App-main">
         <p>{APP_DESCRIPTION}</p>
-        <EditorWorkspace loadCards={loadCards} loadAuthored={loadAuthored} random={random} />
+        <EditorWorkspace {...storage} loadCards={loadCards} loadAuthored={loadAuthored}
+          random={random} />
       </main>
       <footer className="App-footer">
         <p>
