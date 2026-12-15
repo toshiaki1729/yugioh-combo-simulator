@@ -22,7 +22,9 @@ export function DeleteItem({ label, remove, confirm, ask, disabled }: {
       {confirm && (
         <div role="group" aria-label={label}>
           <p>{words.confirm}</p>
-          <button ref={cancel} type="button" onClick={dismiss}>{buttons.cancel}</button>
+          <button ref={cancel} type="button" disabled={disabled} onClick={dismiss}>
+            {buttons.cancel}
+          </button>
           <button type="button" disabled={disabled} onClick={remove}>
             {buttons.confirmRemove}
           </button>

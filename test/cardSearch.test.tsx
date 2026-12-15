@@ -6,6 +6,7 @@ import App from '../src/App';
 import type { CardData } from '../src/carddb';
 import type { CardDbLoadResult } from '../src/carddb/loadCardDb';
 import { loadAuthoredCatalog } from '../src/catalog/loadAuthoredCatalog';
+import { tabToField } from './routeScreen';
 
 const cards: CardData[] = [
   { konamiId: 12749, name: '十二獣モルモラット', kinds: ['monster'] },
@@ -59,7 +60,7 @@ describe('カード検索', () => {
     render(<App store={createMemoryStore()} loadCards={loadCards} />);
     await screen.findByRole('searchbox');
     // 検索欄の前には、ルールと登録方法の選択がある。
-    await user.tab();
+    await tabToField(user, 'マスターデュエル');
     expect(screen.getByRole('radio', { name: 'マスターデュエル' })).toHaveFocus();
     await user.tab();
     expect(screen.getByRole('radio', { name: 'すべてのカードを登録する' })).toHaveFocus();

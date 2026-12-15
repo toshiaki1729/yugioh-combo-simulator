@@ -4,6 +4,7 @@ import { expect, it, vi } from 'vitest';
 import App from '../../src/App';
 import type { CardDbLoadResult } from '../../src/carddb/loadCardDb';
 import { createMemoryStore, readLibrary } from '../../src/library';
+import { tabToField } from '../routeScreen';
 
 const cards: CardDbLoadResult = {
   ok: true, value: { version: 1, generatedAt: 'test', cards: [] },
@@ -23,8 +24,7 @@ it.each(['loading', 'failed'])('cannot create an unnamed opening with card data 
     render(<App store={store} clientId="one" loadCards={() => pending}
       loadAuthored={loadAuthored} random={random} />);
     await screen.findByRole('radio', partial);
-    await user.tab();
-    await user.tab();
+    await tabToField(user, 'すべてのカードを登録する');
     await user.keyboard('{ArrowRight}');
     expect(screen.getByRole('radio', partial)).toBeChecked();
     if (state === 'failed') {
@@ -69,7 +69,7 @@ it('focuses a new opening without skipping the route selector on reload or route
     render(app);
     const routes = await screen.findByRole('combobox', { name: 'ルート' });
     expect(screen.getByRole('heading', current)).not.toHaveFocus();
-    await user.tab();
+    for (let i = 0; i < 10 && document.activeElement !== routes; i++) await user.tab();
     expect(routes).toHaveFocus();
     expect(routes).toHaveDisplayValue('ルート 2');
     await user.selectOptions(routes, 'ルート 1');

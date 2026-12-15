@@ -7,6 +7,7 @@ import type { CardData } from '../src/carddb';
 import type { CardDbLoadResult } from '../src/carddb/loadCardDb';
 import { loadAuthoredCatalog } from '../src/catalog/loadAuthoredCatalog';
 import { deckMessages } from '../src/deck';
+import { tabToField } from './routeScreen';
 
 const problems = deckMessages.problems;
 const fillers: CardData[] = Array.from({ length: 14 }, (_, index) => ({
@@ -291,7 +292,7 @@ describe('デッキの登録', () => {
 
   it('registers the S7 partial deck with the keyboard alone and removes a row', async () => {
     const user = await renderApp();
-    await user.tab();
+    await tabToField(user, 'マスターデュエル');
     expect(screen.getByRole('radio', { name: 'マスターデュエル' })).toHaveFocus();
     await user.tab();
     expect(screen.getByRole('radio', { name: 'すべてのカードを登録する' })).toHaveFocus();

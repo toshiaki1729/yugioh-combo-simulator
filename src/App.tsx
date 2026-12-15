@@ -24,14 +24,14 @@ export type AppProps = Partial<CardSearchProps> & EditorStorageProps & {
 function AccountEditor({ auth, ...props }: AppProps & { auth: FirebaseAccess }
   & CardSearchProps) {
   const state = useSyncExternalStore(auth.subscribe, auth.getSnapshot);
-  if (state.kind === 'restoring') return <p role="status">{editorMessages.loading}</p>;
   return (
     <>
       {state.kind === 'failed' && <p role="alert">{editorMessages.authFailed}</p>}
       {state.kind === 'account' && state.hasRedirectError && (
         <p role="alert">{editorMessages.redirectFailed}</p>
       )}
-      <EditorWorkspace {...props} owner={state.owner} remote={state.remote} />
+      <EditorWorkspace {...props} auth={auth} owner={state.owner} remote={state.remote}
+        isRestoring={state.kind === 'restoring'} />
     </>
   );
 }

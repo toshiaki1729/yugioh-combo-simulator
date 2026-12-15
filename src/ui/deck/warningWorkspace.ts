@@ -134,8 +134,12 @@ export function reduceWarnings(workspace: WarningWorkspace, action: WarningActio
     case 'selectEnvironment': return handleSelect(workspace, action);
     case 'setEnvironmentCard': return changeEnvironment(workspace, action.id, row =>
       setEnvironmentWarning(row, action.konamiId, action.isWarned));
-    case 'setDeckCard': return changeDeck(workspace, action.deckId, setting =>
-      setDeckWarning(setting, workspace.environments, action.konamiId, action.isWarned));
+    case 'setDeckCard': {
+      // 検索からの追加は、同時に別のタブで環境から外されても残るよう、環境に依存させない。
+      const environments = action.isWarned ? [] : workspace.environments;
+      return changeDeck(workspace, action.deckId, setting =>
+        setDeckWarning(setting, environments, action.konamiId, action.isWarned));
+    }
     case 'resetDeckCard': return changeDeck(workspace, action.deckId, setting =>
       ({ ok: true, value: resetDeckWarning(setting, action.konamiId) }));
   }

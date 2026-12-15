@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, type RefObject } from 'react';
 import type { DeckVersion } from '../../core';
 import type { CardLookup, DeckDraft } from '../../deck';
 import type { CardDb } from '../cards/useCardDb';
@@ -12,6 +12,7 @@ import './OpeningSection.css';
 
 /** 初手の画面が受け取るもの。deck は問題のないデッキの今の版で、問題があれば undefined。 */
 export interface OpeningSectionProps {
+  headingRef?: RefObject<HTMLHeadingElement>;
   draft: DeckDraft;
   workspace: OpeningWorkspace;
   deck: DeckVersion | undefined;
@@ -28,7 +29,7 @@ export interface OpeningSectionProps {
 /** 手札を指定するか、ランダムに引いて初手を作り、最後に作った初手を表示する。 */
 export function OpeningSection({
   draft, workspace, deck, cardDb, getCard, isUseLocked, isLockedByEarlierRevisions,
-  actions, lockReason,
+  actions, lockReason, headingRef,
 }: OpeningSectionProps) {
   const headingId = useId();
   const reasonId = useId();
@@ -37,7 +38,7 @@ export function OpeningSection({
   const { picks, made, notice, error, pendingRemake } = workspace;
   return (
     <section className="OpeningSection" aria-labelledby={headingId}>
-      <h2 id={headingId}>{messages.heading}</h2>
+      <h2 id={headingId} ref={headingRef} tabIndex={-1}>{messages.heading}</h2>
       {!canMake && (
         <p className="OpeningSection-reason" id={reasonId}>
           {cardDb ? messages.needsValidDeck : messages.needsCardData}

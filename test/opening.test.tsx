@@ -8,6 +8,7 @@ import type { CardDbLoadResult } from '../src/carddb/loadCardDb';
 import { loadAuthoredCatalog } from '../src/catalog/loadAuthoredCatalog';
 import type { RandomSource } from '../src/core';
 import { createSeededRandom } from './core/helpers/openingDecks';
+import { tabToField } from './routeScreen';
 
 const twelveBeasts = ['十二獣モルモラット', '十二獣ラム', '十二獣ブルホーン', '十二獣ワイルドボウ'];
 const cards: CardData[] = [
@@ -261,8 +262,7 @@ describe('初手', () => {
 
   it('is used with the keyboard alone from the deck list to the earlier-version notice', async () => {
     const user = await renderApp();
-    await user.tab();
-    await user.tab();
+    await tabToField(user, 'すべてのカードを登録する');
     expect(screen.getByRole('radio', { name: 'すべてのカードを登録する' })).toHaveFocus();
     await user.keyboard('{ArrowDown}');
     await user.tab();

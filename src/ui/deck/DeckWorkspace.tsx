@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, type RefObject } from 'react';
 import type { RandomSource } from '../../core';
 import { convertDeckDraft, type CardLookup } from '../../deck';
 import { createCryptoRandomSource } from '../../opening';
@@ -24,6 +24,7 @@ export interface DeckWorkspaceProps extends Pick<CardSearchProps, 'loadAuthored'
   onChange: (change: (state: DeckWorkspaceState) => DeckWorkspaceState) => void;
   lockReason?: string;
   routeId: string | null;
+  openingHeading?: RefObject<HTMLHeadingElement>;
   createDeckId?: () => string;
   random?: RandomSource;
   /** ページの持ち主が持つ警戒する誘発の設定。渡したときだけ、設定の欄を出して展開に使う。 */
@@ -35,7 +36,8 @@ const cryptoRandom = createCryptoRandomSource();
 
 /** 選択中のデッキを使って入力を組み立て、初手や正本の変更をページに返す。 */
 export function DeckWorkspace({
-  load, loadAuthored, state, onChange, lockReason, routeId, random = cryptoRandom, warnings,
+  load, loadAuthored, state, onChange, lockReason, routeId, openingHeading,
+  random = cryptoRandom, warnings,
 }: DeckWorkspaceProps) {
   const authored = useMemo(() => loadAuthored(), [loadAuthored]);
   const cardDb = load.status === 'ready' ? load.cardDb : undefined;
@@ -64,7 +66,8 @@ export function DeckWorkspace({
         problems={conversion.ok ? [] : conversion.problems}
         warnings={warningSettings}
       />
-      <OpeningSection draft={state.draft} workspace={state.opening} deck={deck} cardDb={cardDb}
+      <OpeningSection headingRef={openingHeading} draft={state.draft} workspace={state.opening}
+        deck={deck} cardDb={cardDb}
         getCard={getCard} isUseLocked={isRouteStarted}
         isLockedByEarlierRevisions={hasEarlierRevisionMoves(state.route)}
         actions={openingActions} lockReason={lockReason} />

@@ -7,6 +7,7 @@ import { editorMessages } from '../../src/ui/editorMessages';
 import { createMemoryStore, parseLibraryExport, readLibrary, type LibraryStore } from '../../src/library';
 import { valueOf } from '../core/helpers/branchRoute';
 import { makeRecords } from '../library/syncScene';
+import { tabToField, tabUntil } from '../routeScreen';
 
 const loadCards = async () => ({ ok: true as const, value: {
   version: 1, generatedAt: 'test', cards: [],
@@ -44,13 +45,11 @@ it('shows memory-only status and exports the latest unsaved draft by keyboard', 
   try {
     render(<App store={store} loadCards={loadCards} loadAuthored={loadAuthored} />);
     await screen.findByRole('radio', partial);
-    await user.tab();
-    await user.tab();
+    await tabToField(user, 'すべてのカードを登録する');
     await user.keyboard('{ArrowRight}');
     expect(screen.getByRole('radio', partial)).toBeChecked();
     expect(await screen.findByText(editorMessages.memoryOnly)).toBeVisible();
-    await user.tab({ shift: true });
-    await user.tab({ shift: true });
+    await tabUntil(user, 'ファイルに書き出す', true);
     const save = screen.getByRole('button', { name: 'ファイルに書き出す' });
     expect(save).toHaveFocus();
     await user.keyboard('{Enter}');

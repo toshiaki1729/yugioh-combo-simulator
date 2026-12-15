@@ -13,7 +13,7 @@ export interface EditorQueue {
 }
 
 interface Inputs {
-  initial: StoreSnapshot;
+  snapshot: { current: StoreSnapshot };
   client: ReturnType<typeof createLibraryClient>;
   queue: EditorQueue;
   createDeckId: () => string;
@@ -49,19 +49,26 @@ function keepOutcome(before: EditorPage, next: EditorPage, restored: EditorPage)
       && restored.selection.branchId === next.selection.branchId) {
       const { notice, serial, focus, focusKey } = accepted.route;
       route = { ...route, notice, serial, focus, focusKey };
+      if (route.book && accepted.route.book) {
+        const previous = before.state?.route?.book;
+        const { editResult, goalNotice } = accepted.route.book;
+        const book = { ...route.book,
+          editResult: previous?.editResult === editResult ? undefined : editResult,
+          goalNotice: previous?.goalNotice === goalNotice ? undefined : goalNotice };
+        route = { ...route, book };
+      }
     }
   }
   return { ...restored, state: { ...state, announcement, opening, route } };
 }
 
 /** 連続した入力は順番に保存する。手順を記録した後の画面は、端末への保存結果を待って開く。 */
-export function useEditorPage({ initial, client, queue, createDeckId, cardDb }: Inputs) {
-  const [page, display] = useState(() => restoreEditorPage(initial, createDeckId, cardDb));
+export function useEditorPage({ snapshot, client, queue, createDeckId, cardDb }: Inputs) {
+  const [page, display] = useState(() => restoreEditorPage(snapshot.current, createDeckId, cardDb));
   const [problem, report] = useState(page.selectionProblem?.reason ?? '');
   const [notice, announce] = useState('');
   const [writing, setWriting] = useState(false);
   const current = useRef(page);
-  const snapshot = useRef(initial);
   const waiting = useRef(false);
   const generation = useRef(0);
   const [recovering, setRecovering] = useState(false);
@@ -101,10 +108,13 @@ export function useEditorPage({ initial, client, queue, createDeckId, cardDb }: 
     try {
       await queue.current;
       if (!queue.isActive) return;
-      const saved = await read();
-      if (!queue.isActive || !saved || saved.owner !== initial.owner) return;
-      const restored = restoreEditorPage(saved, createDeckId, cardDb);
+      const operation = read();
+      // 移行中にログイン先が変わっても、元の利用者の書き込みが済んでから開き直す。
+      queue.current = operation.then(() => undefined, () => undefined);
+      const saved = await operation;
+      if (!queue.isActive || !saved || saved.owner !== snapshot.current.owner) return;
       snapshot.current = saved;
+      const restored = restoreEditorPage(saved, createDeckId, cardDb);
       show(restored);
       report(saved.refusal?.reason ?? restored.selectionProblem?.reason ?? '');
       announce('');

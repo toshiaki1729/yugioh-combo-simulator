@@ -4,12 +4,19 @@ import {
   type SaveStatus, type StoreSnapshot,
 } from '../library';
 import { refuseDamagedRoute } from '../moves';
+import type { FirebaseAccess } from '../storage/firebaseAccess';
 import { createIndexedDbStore } from '../storage/indexedDbStore';
 import type { CardSearchProps } from './cards/CardSearch';
 import { useCardDb, type CardDbLoadState } from './cards/useCardDb';
 import { DeckWorkspace, type DeckWorkspaceProps } from './deck/DeckWorkspace';
 import { getDeckWarnings, type WarningWorkspace } from './deck/warningWorkspace';
-import { EditorControls, SaveNotice } from './EditorControls';
+import { EditorControls } from './EditorControls';
+import { ImportLibrary } from './library/ImportLibrary';
+import { createAccountLibrary, type AccountLibrary } from './save/accountLibrary';
+import { Disclosure } from './save/Disclosure';
+import { EditorBoundary, EmergencyExport } from './save/EditorBoundary';
+import { SaveNotice } from './save/SaveNotice';
+import { SessionButton } from './save/SessionButton';
 import { editorMessages as words } from './editorMessages';
 import { changeEditorPage, getWarningWorkspace } from './editorPage';
 import { DamagedRouteSection } from './route/DamagedRouteSection';
@@ -27,6 +34,8 @@ export interface EditorStorageProps {
 export interface EditorWorkspaceProps extends CardSearchProps, EditorStorageProps,
   Pick<DeckWorkspaceProps, 'random' | 'createDeckId'> {
   createEnvironmentId?: () => string;
+  auth?: FirebaseAccess;
+  isRestoring?: boolean;
 }
 
 function createId() {
@@ -44,12 +53,20 @@ function readClientId() {
   return id;
 }
 
-interface LoadedProps extends EditorWorkspaceProps {
-  initial: StoreSnapshot;
-  load: CardDbLoadState;
+interface Session {
+  snapshot: { current: StoreSnapshot };
   client: ReturnType<typeof createLibraryClient>;
   queue: EditorQueue;
+  storage: LibraryStore;
+  account?: AccountLibrary;
+  initialGuest?: StoreSnapshot;
+  initialProblem?: string;
+}
+
+interface LoadedProps extends EditorWorkspaceProps, Session {
+  load: CardDbLoadState;
   status: SaveStatus;
+  isMemoryOnly: boolean;
 }
 
 function blockInput(event: SyntheticEvent) {
@@ -57,10 +74,12 @@ function blockInput(event: SyntheticEvent) {
   event.stopPropagation();
 }
 
-function LoadedEditor({ initial, load, loadAuthored, random, client, queue, status,
+function LoadedEditor({ snapshot, load, loadAuthored, random, client, queue, status, auth,
+  account, initialGuest, initialProblem, storage, isMemoryOnly,
   createDeckId = createId, createEnvironmentId = createId }: LoadedProps) {
   const cardDb = load.status === 'ready' ? load.cardDb : undefined;
-  const editor = useEditorPage({ initial, createDeckId, client, queue, cardDb });
+  const editor = useEditorPage({ snapshot, createDeckId, client, queue, cardDb });
+  const openingHeading = useRef<HTMLHeadingElement>(null);
   const { page, current, submit } = editor;
   const { state, selected, library, selection } = page;
   const warnings = useMemo(() => getWarningWorkspace(library), [library]);
@@ -83,15 +102,25 @@ function LoadedEditor({ initial, load, loadAuthored, random, client, queue, stat
   const block = editor.recovering ? blockInput : undefined;
   return (
     <>
-      <SaveNotice editor={editor} status={status} client={client} />
+      <SaveNotice editor={editor} status={status} client={client}>
+        {account && !isMemoryOnly && (
+          <Disclosure editor={editor} account={account} initialGuest={initialGuest}
+            initialProblem={initialProblem} />
+        )}
+        {auth && <SessionButton auth={auth} store={storage} snapshot={snapshot}
+          isMemoryOnly={isMemoryOnly} disabled={editor.writing || editor.recovering} />}
+      </SaveNotice>
       <fieldset className="EditorWorkspace-fields" disabled={editor.recovering}
         key={editor.snapshot.current.recoveryVersion} role="presentation"
         onClickCapture={block} onKeyDownCapture={block} onChangeCapture={block}>
-        <EditorControls editor={editor} cardDb={cardDb} />
+        <EditorControls editor={editor} cardDb={cardDb} createDeckId={createDeckId}
+          openingHeading={openingHeading}>
+          <ImportLibrary editor={editor} cardDb={cardDb} />
+        </EditorControls>
         {state && (
           <DeckWorkspace key={state.draft.deckId} state={state} onChange={change} load={load}
             loadAuthored={loadAuthored} random={random} lockReason={lockReason}
-            routeId={selection.routeId}
+            routeId={selection.routeId} openingHeading={openingHeading}
             warnings={{ workspace: warnings, onChange: changeWarnings, createEnvironmentId }} />
         )}
         {selected?.book.damage && cardDb && (
@@ -112,12 +141,10 @@ interface OwnerProps extends EditorWorkspaceProps {
   memoryOnly: Map<string | null, StoreSnapshot>;
 }
 
-function OwnerEditor(props: OwnerProps) {
-  const { owner = null, store, remote, getClientId, pending, memoryOnly } = props;
-  const load = useCardDb(props.loadCards);
+function useOwnerSession(props: OwnerProps) {
+  const { owner = null, store, remote, getClientId, pending, memoryOnly, auth } = props;
   const [status, setStatus] = useState<SaveStatus>({ kind: 'localOnly' });
-  const [loaded, setLoaded] = useState<Pick<LoadedProps,
-    'initial' | 'client' | 'store' | 'remote' | 'queue'> | 'failed'>();
+  const [loaded, setLoaded] = useState<Session & EditorStorageProps | 'failed'>();
   useEffect(() => {
     const local = store ? undefined : createIndexedDbStore();
     const queue = { isActive: true, current: pending.get(owner) ?? Promise.resolve() };
@@ -125,10 +152,24 @@ function OwnerEditor(props: OwnerProps) {
     async function start() {
       await queue.current;
       if (!queue.isActive) return;
-      client = createLibraryClient({ store: store ?? local!, remote, memoryOnly,
-        clientId: getClientId(), createChangeId: createId, onStatus: setStatus });
+      const storage = store ?? local!;
+      const clientId = getClientId();
+      client = createLibraryClient({ store: storage, remote, memoryOnly,
+        clientId, createChangeId: createId, onStatus: setStatus });
       const initial = await client.open(owner);
-      if (queue.isActive) setLoaded({ initial, client, store, remote, queue });
+      const snapshot = { current: initial };
+      const session: Session = { snapshot, client, storage, queue };
+      if (auth && remote && owner && !memoryOnly.has(owner) && queue.isActive) {
+        session.account = createAccountLibrary({ client, store: storage, remote, clientId,
+          pending, memoryOnly, isActive: () => queue.isActive });
+        if (initial.consent) {
+          const result = await session.account.prepare(initial);
+          snapshot.current = result.snapshot;
+          session.initialProblem = result.problem;
+          session.initialGuest = result.guest;
+        }
+      }
+      if (queue.isActive) setLoaded({ ...session, store, remote });
     }
     void start().catch(() => { if (queue.isActive) setLoaded('failed'); });
     return () => {
@@ -142,16 +183,37 @@ function OwnerEditor(props: OwnerProps) {
         void local?.close().catch(() => undefined);
       });
     };
-  }, [owner, store, remote, getClientId, pending, memoryOnly]);
+  }, [owner, store, remote, getClientId, pending, memoryOnly, auth]);
+  return { loaded, status };
+}
+
+function OwnerEditor(props: OwnerProps) {
+  const { owner = null, store, remote, memoryOnly, auth } = props;
+  const load = useCardDb(props.loadCards);
+  const { loaded, status } = useOwnerSession(props);
   if (loaded === 'failed') return <p role="alert">{words.readFailed}</p>;
   if (!loaded || loaded.store !== store || loaded.remote !== remote) {
     return <p role="status">{words.loading}</p>;
   }
-  if (loaded.initial.selection.routeId && load.status !== 'ready') {
-    if (load.status === 'failed') return <p role="alert">{load.reason}</p>;
-    return <p role="status">{words.loading}</p>;
+  const recovery = { snapshot: loaded.snapshot, queue: loaded.queue,
+    isMemoryOnly: memoryOnly.has(owner) };
+  if (loaded.snapshot.current.selection.routeId && load.status !== 'ready') {
+    return (
+      <>
+        <EmergencyExport {...recovery} />
+        {auth && <SessionButton auth={auth} store={loaded.storage} {...recovery} />}
+        {load.status === 'failed'
+          ? <p role="alert">{load.reason}</p>
+          : <p>{words.loading}</p>}
+      </>
+    );
   }
-  return <LoadedEditor {...props} {...loaded} load={load} status={status} />;
+  return (
+    <EditorBoundary {...recovery}>
+      <LoadedEditor {...props} {...loaded} load={load} status={status}
+        isMemoryOnly={recovery.isMemoryOnly} />
+    </EditorBoundary>
+  );
 }
 
 /** 戻ってきた利用者には、切り替える直前の入力も読み込んでから画面を開く。 */
@@ -161,6 +223,7 @@ export function EditorWorkspace(props: EditorWorkspaceProps) {
   const memoryOnly = useMemo(() => new Map<string | null, StoreSnapshot>(), []);
   const getClientId = useMemo(() => () => props.clientId ?? (tab.current ??= readClientId()),
     [props.clientId]);
+  if (props.isRestoring) return <p role="status">{words.loading}</p>;
   const key = JSON.stringify([props.owner ?? null, props.clientId]);
   return <OwnerEditor key={key} {...props} getClientId={getClientId}
     pending={pending} memoryOnly={memoryOnly} />;
