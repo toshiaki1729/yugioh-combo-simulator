@@ -3,6 +3,7 @@ import type { DecodeResult } from '../decoding/decoder';
 import type { ExecutableNode, HistoryNode } from '../history/history';
 import type { NodeId } from '../identifiers';
 import type { ObserveChoice } from '../history/activationTargets';
+import type { CardNameResolver } from '../history/activationConditions';
 import type { Diagnostic, Judgment } from '../judgment/judgment';
 import { compareNodeJudgments, getJudgedOutcome, type JudgedOutcome }
   from '../judgment/compareNodeJudgments';
@@ -31,7 +32,7 @@ export interface BranchRejudgment {
 }
 
 function prepareRecheck(archive: ReadArchive, branch: Branch, path: readonly ExecutableNode[],
-  catalog: Catalog) {
+  catalog: Catalog, getName?: CardNameResolver) {
   const issues = new Map<NodeId, Judgment>();
   const originChecks = new Map<NodeId, ObserveChoice>();
   const manualCommitments = new Set(path.flatMap(node =>
@@ -50,7 +51,7 @@ function prepareRecheck(archive: ReadArchive, branch: Branch, path: readonly Exe
     if (!entry.executable.ok) return entry;
     const original = entry.executable.value;
     if (!selected.has(original.id) && !sources.has(original.id)) return entry;
-    const rebound = rebindDefinitions(original, catalog, path);
+    const rebound = rebindDefinitions(original, catalog, path, getName);
     const { manual: assessment } = rebound;
     const recovered = recoverChoiceOrigins(archive, branch, rebound.executable, original.id,
       catalog, true);
@@ -68,7 +69,7 @@ function prepareRecheck(archive: ReadArchive, branch: Branch, path: readonly Exe
     return { ...entry, executable: { ok: true as const, value: executable } };
   });
   return { records, archive: { ...archive, nodes }, issues, originChecks,
-    manual, manualCommitments };
+    manual, manualCommitments, getName };
 }
 
 function compareResults(path: readonly ExecutableNode[], records: readonly HistoryNode[],
@@ -122,7 +123,7 @@ function compareResults(path: readonly ExecutableNode[], records: readonly Histo
 
 /** 保存した初手と選択を指定カタログの現行定義で再確認し、当時の記録を保つ。 */
 export function rejudgeBranch(archive: ReadArchive, ref: Pick<Branch, 'id' | 'revision'>,
-  catalog: Catalog): DecodeResult<BranchRejudgment> {
+  catalog: Catalog, getName?: CardNameResolver): DecodeResult<BranchRejudgment> {
   const source = readBranchPath(archive, ref);
   if (!source.ok) return source;
   const { branch, path, opening, at } = source.value;
@@ -130,7 +131,7 @@ export function rejudgeBranch(archive: ReadArchive, ref: Pick<Branch, 'id' | 're
     return failRoute('fork-point-invalid', [...at, 'fork'], branch.fork.nodeId);
   }
   const combined = includeArchiveEvidence(catalog, archive);
-  const prepared = prepareRecheck(archive, branch, path, combined);
+  const prepared = prepareRecheck(archive, branch, path, combined, getName);
   const records: HistoryNode[] = [];
   for (const node of path) {
     const record = prepared.records.get(node.id)!;

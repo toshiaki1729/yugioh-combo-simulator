@@ -100,7 +100,8 @@ it.each([true, false])(
     expect(shared.selection).toEqual(destination);
     expect(visible.selection).toEqual(selection);
     expect(visible.records).toEqual(damaged(impermanence));
-    expect(copies).toEqual([{ id: 'loss', clientId: 'tab', records: localRemoval }]);
+    expect(copies).toEqual([{ id: 'loss', clientId: 'tab', records: localRemoval,
+      items: [{ key: recordKey('deck', deckId), operation: 'update' }], outcome: 'unsubmitted', awaitingReceipt: false }]);
     await user.click(undo);
     const reason = 'このルートには読み取れない記録があるため、この操作はできません。';
     expect(await screen.findByRole('alert')).toHaveTextContent(reason);

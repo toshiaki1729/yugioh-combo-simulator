@@ -33,25 +33,35 @@ describe.each([createMemoryStore, createTestStore])('$name', createStore => {
       const first = await seed(store, { [deck]: 'draft', [environment]: 'watch' });
       const second = await store.commit(owner, client, first,
         { ...first.records, [deck]: 'edited' }, selection, 'edit');
-      const third = await store.commit(owner, client, second, {}, selection, 'delete');
-      const next = await store.commit(owner, client, third, { [deck]: 'new' }, selection, 'new');
-      expect(next.pending).toEqual([
+      const refused = await store.commit(owner, client, second, {}, selection, 'refused');
+      expect(refused.refusal?.code).toBe('deletion-pending');
+      expect(await store.readShared(owner)).toEqual(second);
+      expect(await store.listConflicts(owner)).toEqual([]);
+      expect(second.pending).toEqual([
         { id: 'seed', entries: [
           { key: deck, value: 'draft', baseRevision: null },
           { key: environment, value: 'watch', baseRevision: null },
         ] },
         { id: 'edit', entries: [{ key: deck, value: 'edited', baseRevision: 'seed' }] },
+      ]);
+      expect(await store.settle(owner, client, 'unknown', 'saved')).toEqual(second);
+      const saved = await store.settle(owner, client, 'seed', 'saved');
+      expect(saved.pending).toEqual(second.pending.slice(1));
+      expect(await store.settle(owner, client, 'seed', 'offline')).toEqual(saved);
+      expect(saved.records).toEqual(second.records);
+      const edited = await store.settle(owner, client, 'edit', 'saved');
+      const third = await store.commit(owner, client, edited, {}, selection, 'delete');
+      const next = await store.commit(owner, client, third, { [deck]: 'new' }, selection, 'new');
+      expect(next.pending).toEqual([
         { id: 'delete', entries: [
           { key: deck, value: null, baseRevision: 'edit' },
           { key: environment, value: null, baseRevision: 'seed' },
         ] },
-        { id: 'new', entries: [{ key: deck, value: 'new', baseRevision: 'delete' }] },
+        { id: 'new', restored: [deck], entries: [
+          { key: deck, value: 'new', baseRevision: 'delete' },
+        ] },
       ]);
-      expect(await store.settle(owner, client, 'unknown', 'saved')).toEqual(next);
-      const saved = await store.settle(owner, client, 'seed', 'saved');
-      expect(saved.pending).toEqual(next.pending.slice(1));
-      expect(await store.settle(owner, client, 'seed', 'offline')).toEqual(saved);
-      expect(saved.records).toEqual(next.records);
+      expect(await store.settle(owner, client, 'seed', 'offline')).toEqual(next);
     });
 
   it('keeps owner records, selection and consent separate and refuses a stale owner', async () => {
@@ -76,7 +86,7 @@ describe.each([createMemoryStore, createTestStore])('$name', createStore => {
     expect(next.conflict).toBe(false);
     expect(next.records).toEqual({ [deck]: 'after', [environment]: 'new' });
     const rejected = await store.commit(owner, client, next,
-      { [deck]: 'x'.repeat(MAX_RECORD_BYTES + 1) }, selection, 'big');
+      { ...next.records, [deck]: 'x'.repeat(MAX_RECORD_BYTES + 1) }, selection, 'big');
     expect(rejected.refusal?.code).toBe('record-too-large');
     expect(await store.read(owner, client)).toEqual(next);
   });
@@ -104,7 +114,8 @@ describe.each([createMemoryStore, createTestStore])('$name', createStore => {
 
   it('detects a stale base even when a deleted record was recreated byte for byte', async () => {
     const store = createStore();
-    const original = await seed(store, { [environment]: 'initial' });
+    await seed(store, { [environment]: 'initial' });
+    const original = await store.settle(owner, client, 'seed', 'saved');
     const deleted = await store.commit(owner, client, original, {}, selection, 'delete');
     const restored = await store.commit(owner, client, deleted, original.records, selection, 'restore');
     const stale = await store.commit(owner, 'other', original, { [environment]: 'draft' },
@@ -114,23 +125,30 @@ describe.each([createMemoryStore, createTestStore])('$name', createStore => {
     expect(await store.read(owner, client)).toEqual(restored);
   });
 
-  it('refuses a stale edit after an indexed card goes missing but accepts whole-route deletion',
-    async () => {
+  it.each([owner, null])('refuses stale edits after a card goes missing and checks deletion for %s',
+    async account => {
       const store = createStore();
       const session = scene();
       const { records, id } = roundTrip(fromSession(session).book, session.catalog);
-      const first = await seed(store, records);
+      const empty = await store.read(account, client);
+      const first = await store.commit(account, client, empty, records, selection, 'seed');
       const broken = { ...records };
       delete broken[Object.keys(records).find(key => readRecordKey(key)?.kind === 'card')!];
-      const damaged = await store.commit(owner, 'other', first, broken, selection, 'damage');
+      const damaged = await store.commit(account, 'other', first, broken, selection, 'damage');
       const library = readLibrary(records);
       const renamed = valueOf(renameLibraryRoute(library.routes[0], 'new title'));
       const stale = valueOf(encodeLibrary({ ...library, routes: [renamed] }));
-      const result = await store.commit(owner, client, first, stale, selection, 'rename');
+      const result = await store.commit(account, client, first, stale, selection, 'rename');
       expect(result.refusal?.code).toBe('route-edit-unavailable');
-      expect(await store.read(owner, client)).toEqual(damaged);
+      expect(await store.read(account, client)).toEqual(damaged);
       const removed = valueOf(encodeLibrary(deleteLibraryRoute(readLibrary(broken), id)));
-      const deleted = await store.commit(owner, client, damaged, removed, selection, 'remove');
+      const deleted = await store.commit(account, client, damaged, removed, selection, 'remove');
+      if (account !== null) {
+        expect(deleted.refusal?.code).toBe('deletion-pending');
+        expect(await store.readShared(account)).toEqual(damaged);
+        expect(await store.listConflicts(account)).toEqual([]);
+        return;
+      }
       expect(deleted.records).toEqual(removed);
       expect(deleted.pending.at(-1)?.id).toBe('remove');
     });
@@ -141,13 +159,20 @@ describe.each([createMemoryStore, createTestStore])('$name', createStore => {
       const session = scene();
       const { records } = roundTrip(fromSession(session).book, session.catalog);
       const deckOnly = valueOf(encodeLibrary({ ...readLibrary(records), routes: [] }));
-      const initial = await seed(store, deckOnly);
+      await seed(store, deckOnly);
+      const initial = await store.settle(owner, client, 'seed', 'saved');
       const [winner, loser] = deleteFirst ? [{}, records] : [records, {}];
-      await store.commit(owner, client, initial, winner, selection, 'first');
+      const accepted = await store.commit(owner, client, initial, winner, selection, 'first');
       const result = await store.commit(owner, 'other', initial, loser, selection, 'second');
-      expect(result.conflict).toBe(true);
-      expect(result.records).toEqual(loser);
-      expect((await store.read(owner, client)).records).toEqual(winner);
+      if (deleteFirst) {
+        expect(result.conflict).toBe(true);
+        expect(result.records).toEqual(loser);
+      } else {
+        expect(result.refusal?.code).toBe('deletion-pending');
+        expect(await store.listConflicts(owner)).toEqual([]);
+      }
+      expect(accepted.records).toEqual(winner);
+      expect(await store.readShared(owner)).toEqual(accepted);
     });
 });
 

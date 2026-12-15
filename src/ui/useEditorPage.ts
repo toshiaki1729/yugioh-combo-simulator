@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react';
-import type { DecodeResult } from '../core';
-import { encodeLibrary, type createLibraryClient, type LibraryRecords,
+import { useLayoutEffect, useRef, useState } from 'react';
+import { matchesRecord, type DecodeResult } from '../core';
+import { encodeLibrary, type createLibraryClient, type LibraryItem, type LibraryRecords,
   type StoreSnapshot } from '../library';
 import type { CardDb } from './cards/useCardDb';
 import { editorMessages as words } from './editorMessages';
@@ -64,22 +64,59 @@ export function useEditorPage({ initial, client, queue, createDeckId, cardDb }: 
   const snapshot = useRef(initial);
   const waiting = useRef(false);
   const generation = useRef(0);
+  const [recovering, setRecovering] = useState(false);
+  const locked = useRef(false);
+  const epoch = useRef(0);
+  const ticket = epoch.current;
+  // ファイルの読み込みなど、復旧前に開始した処理の結果は復旧後も反映しない。
+  function isCurrent() {
+    return queue.isActive && !locked.current && ticket === epoch.current;
+  }
   function show(next: EditorPage) {
     current.current = next;
     display(next);
   }
 
-  function refresh(saved: StoreSnapshot) {
-    if (saved.owner !== initial.owner || current.current !== page) return report(words.stale);
-    if (writing || waiting.current) return report(words.busy);
-    snapshot.current = saved;
-    show(restoreEditorPage(saved, createDeckId, cardDb));
-    report(saved.selectionProblem?.reason ?? '');
-    announce('');
+  // 控えに移した後に届く受領も、受け付け済みの操作が終わってから同じ版にだけ反映する。
+  useLayoutEffect(() => client.subscribe((saved, _status, previous) => {
+    function receive() {
+      if (!queue.isActive || snapshot.current !== previous) return;
+      snapshot.current = saved;
+      // 受領待ちの一覧だけが変わっても、入力中の初手や手順はそのまま残す。
+      if (matchesRecord(previous.records, saved.records)) return;
+      const restored = restoreEditorPage(saved, createDeckId, cardDb);
+      show(restored);
+      report(restored.selectionProblem?.reason ?? '');
+      announce('');
+    }
+    if (writing || snapshot.current !== previous) void queue.current.then(receive);
+    else receive();
+  }), [client, queue, writing, createDeckId, cardDb]);
+
+  async function refresh(read: () => Promise<StoreSnapshot | undefined>) {
+    if (!isCurrent() || writing || waiting.current) return;
+    locked.current = true;
+    epoch.current++;
+    setRecovering(true);
+    try {
+      await queue.current;
+      if (!queue.isActive) return;
+      const saved = await read();
+      if (!queue.isActive || !saved || saved.owner !== initial.owner) return;
+      const restored = restoreEditorPage(saved, createDeckId, cardDb);
+      snapshot.current = saved;
+      show(restored);
+      report(saved.refusal?.reason ?? restored.selectionProblem?.reason ?? '');
+      announce('');
+      return saved;
+    } finally {
+      locked.current = false;
+      setRecovering(false);
+    }
   }
 
   function persist(next: EditorPage, records: LibraryRecords | undefined, message: string,
-    shouldWait: boolean) {
+    shouldWait: boolean, deletion?: LibraryItem) {
     waiting.current = shouldWait;
     const before = current.current;
     if (!shouldWait) show(next);
@@ -89,7 +126,7 @@ export function useEditorPage({ initial, client, queue, createDeckId, cardDb }: 
       if (generation.current !== ticket) return words.stale;
       const base = snapshot.current;
       const { snapshot: saved, isConflict } = records
-        ? await client.saveWithOutcome(base, records, next.selection)
+        ? await client.saveWithOutcome(base, records, next.selection, deletion)
         : { snapshot: await client.select(next.selection), isConflict: false };
       const visible = getVisibleBase(base, records ?? base.records, saved);
       snapshot.current = saved;
@@ -127,8 +164,9 @@ export function useEditorPage({ initial, client, queue, createDeckId, cardDb }: 
     return reason;
   }
 
-  function submit(result: DecodeResult<EditorPage>, message = '', raw?: LibraryRecords) {
-    if (!queue.isActive) return words.stale;
+  function submit(result: DecodeResult<EditorPage>, message = '', raw?: LibraryRecords,
+    deletion?: LibraryItem) {
+    if (!isCurrent()) return words.stale;
     if (waiting.current) return refuse(words.busy);
     announce('');
     if (!result.ok) return refuse(result.diagnostic.reason);
@@ -155,7 +193,8 @@ export function useEditorPage({ initial, client, queue, createDeckId, cardDb }: 
     // 連続して入力する下書き以外は、受け付けたことを確認するまで画面を切り替えない。
     const isDraft = before.state?.draft !== next.state?.draft;
     const canContinueTyping = isDraft && !next.state?.announcement && !selected && !message;
-    return persist(next, records, message, !canContinueTyping);
+    return persist(next, records, message, !canContinueTyping, deletion);
   }
-  return { page, current, submit, refresh, problem, notice, writing, report, snapshot };
+  return { page, current, submit, refresh, problem, notice, writing, report, snapshot,
+    recovering, isCurrent };
 }

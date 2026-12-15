@@ -1,4 +1,4 @@
-import type { DecodeResult } from '../core';
+import { matchesRecord, type DecodeResult } from '../core';
 import { refuseDamagedRoute, type RouteBook } from '../moves';
 import { getRecordRoute, type Library, type LibraryRoute } from './records';
 
@@ -9,7 +9,14 @@ export function editLibraryRoute(current: LibraryRoute,
   if (refusal) return refusal;
   const result = edit(current);
   if (!result.ok) return result;
-  return refuseDamagedRoute(result.value.book) ?? result;
+  const { book } = result.value;
+  const damage = refuseDamagedRoute(book);
+  if (damage) return damage;
+  // 別々に保存された同内容の版が複数あっても、編集前の保存先は変えない。
+  const { deck } = current.book;
+  if (book.deck === deck || !matchesRecord(book.deck, deck)) return result;
+  const pinned = { ...book, deck };
+  return { ok: true, value: { ...result.value, book: pinned } };
 }
 
 /** ルートの名前だけの変更も、保存の版に含める。 */

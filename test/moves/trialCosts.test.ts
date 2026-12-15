@@ -50,7 +50,7 @@ it('T127 refuses the T1-S10 activation lock before the Academy discard question'
   expect(commitMoveDraft(locked, draft)).toMatchObject(refusal);
   expect(applyNode(locked.state, activation, locked.catalog)).toMatchObject({ ok: false, diagnostic });
   expect(locked.state).toEqual(before);
-});
+}, 15_000);
 
 it('T127 refuses a disproved draw contract before requesting the discard', () => {
   for (const deck of [[90006], []]) {

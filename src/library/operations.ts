@@ -117,16 +117,8 @@ export function addLibraryRoute(library: Library, route: LibraryRoute): DecodeRe
   const refusal = refuseDamagedRoute(book);
   if (refusal) return refusal;
   const routes = [...library.routes, route];
-  if (library.deckVersionIds?.has(book.deck)) {
-    return { ok: true, value: { ...library, routes } };
-  }
-  // 最初にこの構築を使ったルートの ID でタブ間の重複を防ぐ。構築が同じなら保存先を共有する。
-  const versions = [...library.deckVersions ?? [], ...library.routes.map(row => row.book.deck)];
-  const existing = versions.find(version => matchesRecord(version, book.deck));
-  const versionId = existing ? getDeckVersionId(library, existing)
-    : JSON.stringify([book.deck.revision, id]);
   const deckVersionIds = new Map(library.deckVersionIds);
-  deckVersionIds.set(book.deck, versionId);
+  deckVersionIds.set(book.deck, getDeckVersionId(library, book.deck, id));
   return { ok: true, value: { ...library, deckVersionIds, routes } };
 }
 
@@ -155,11 +147,8 @@ export function updateLibraryBook(library: Library, base: LibraryRoute, book: Ro
     const prepared = finalizeBookRestores(current.book, book, current.catalog);
     if (!prepared.ok) return prepared;
     const definitions = prepared.value === book ? catalog : current.catalog;
-    // 同じ構築を複製した編集結果でも、保存先を特定する元の構築版を引き継ぐ。
-    const pinned = prepared.value.deck === current.book.deck
-      ? prepared.value : { ...prepared.value, deck: current.book.deck };
     return replaceRoute(library, editLibraryRoute(current, route => ({
-      ok: true, value: { ...route, book: pinned, catalog: definitions },
+      ok: true, value: { ...route, book: prepared.value, catalog: definitions },
     })));
   }
   if (hasBookActions(current.book)) {

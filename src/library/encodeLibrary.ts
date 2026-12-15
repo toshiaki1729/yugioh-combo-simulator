@@ -87,7 +87,7 @@ export function encodeLibrary(library: Library): DecodeResult<LibraryRecords> {
     if (previous && !matchesRecord(previous, deck)) {
       return refuseRecord('duplicate-id', ['deckVersions'], key);
     }
-    versions.set(key, deck);
+    if (!previous) versions.set(key, deck);
   }
   const records = { ...library.preserved };
   for (const [key, raw] of encodeEntries(library, versions.values())) {

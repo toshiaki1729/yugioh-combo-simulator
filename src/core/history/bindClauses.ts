@@ -64,7 +64,7 @@ export function startBinding(state: GameState, node: ExecutableNode, catalog: Ca
   const references = checkBindingReferences(node, catalog, link, auxiliary);
   const respondedLink = getRespondedLink(state, link);
   const timingContext = link && createActivationTimingContext(state, catalog, link.actor,
-    link.source, node.versions.evaluator, link);
+    link.source, node.versions.evaluator, link, getName);
   return { link, permissionLink, respondedLink, main, groups, references, phase: phases[point.kind],
     // 記述した発動には、再生時に照合できる定義の版がない。
     handMethod: point.kind === 'activate' && usesResponseRules(node.versions.evaluator)

@@ -1,10 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { encodeLibrary, readLibrary, recordKey } from '../../src/library';
 import { valueOf } from '../core/helpers/branchRoute';
 import { cases, checkExport, makeRecords, setupClient, startAccount } from './syncScene';
 
 describe.each(cases)('$kind', ({ kind, key }) => {
-  it('preserves the second tab’s exact conflicting change across reload without sending it', async () => {
+  const testName = kind === 'deletion' ? 'refuses an obsolete deletion without a conflict copy'
+    : 'preserves the second tab’s exact conflicting change across reload without sending it';
+  it(testName, async () => {
     const { client, store, remote, base, edit, read } = await startAccount();
     const second = setupClient(store, remote, 'second');
     const stale = await second.client.open('A');
@@ -15,6 +17,17 @@ describe.each(cases)('$kind', ({ kind, key }) => {
     await client.whenIdle();
     const pending = await second.client.save(stale, loser, stale.selection);
     await second.client.whenIdle();
+    if (kind === 'deletion') {
+      expect(pending.refusal?.code).toBe('stale-library');
+      expect(await second.client.listConflicts()).toEqual([]);
+      second.client.close();
+      const restored = await second.client.open('A');
+      checkExport(restored, winner);
+      expect(restored.pending).toEqual([]);
+      await second.client.retry();
+      expect(remote.requests.map(row => row.change.id)).toEqual(['tab-1', 'tab-2']);
+      return;
+    }
     expect(pending.conflict).toBe(true);
     expect(second.statuses.at(-1)).toMatchObject({ kind: 'conflict', keys: expect.arrayContaining([key]) });
     second.client.close();
@@ -89,22 +102,40 @@ describe.each(cases)('$kind', ({ kind, key }) => {
     });
 });
 
-it('does not publish a suspended damaged payload when its route is deleted', async () => {
+it('refuses deletion over damage until recovery and never sends the damaged payload', async () => {
   const { client, remote, base, edit, statuses, read } = await startAccount();
   const key = recordKey('card', 'route', '90001');
   const locked = await client.save(base, { ...base.records, [key]: ' {' }, base.selection);
   await client.whenIdle();
   const removed = edit('deletion', 'second');
-  await client.save(locked, removed, locked.selection);
+  const before = await read();
+  const refused = await client.save(locked, removed, locked.selection);
   await client.whenIdle();
+  expect(refused.refusal?.code).toBe('deletion-pending');
+  expect(await read()).toEqual(before);
+  expect(await client.listConflicts()).toEqual([]);
   client.close();
   await client.open('A');
   await client.retry();
+  vi.spyOn(remote, 'read').mockRejectedValueOnce(Error('offline'));
+  expect((await client.loadWinner()).kind).toBe('failed');
+  expect(await read()).toEqual(before);
+  expect(await client.listConflicts()).toEqual([]);
+  const loaded = await client.loadWinner();
+  if (loaded.kind !== 'loaded') throw Error(loaded.code);
+  expect(loaded.archivedChangeIds).toEqual(['tab-2']);
+  expect(loaded.snapshot.pending).toEqual([]);
+  checkExport(loaded.snapshot, base.records);
+  checkExport({ ...loaded.snapshot, records: loaded.copies[0].records }, locked.records);
   expect(remote.requests.map(row => row.change.id)).toEqual(['tab-1']);
+  await client.save(loaded.snapshot, removed, loaded.snapshot.selection);
+  await client.whenIdle();
+  expect(remote.requests.map(row => row.change.id)).toEqual(['tab-1', 'tab-4']);
   const latest = await read();
   expect(latest.records).toEqual(removed);
-  expect(latest.pending).toMatchObject([{ id: 'tab-2', isSuspended: true }, { id: 'tab-3' }]);
-  expect(statuses.at(-1)).toEqual({ kind: 'unsaved', code: 'damaged' });
+  expect(latest.pending).toEqual([]);
+  expect(await client.listConflicts()).toMatchObject([{ id: 'tab-2', records: locked.records }]);
+  expect(statuses.at(-1)).toEqual({ kind: 'saved' });
 });
 
 it('suspends publication of a damaged route without blocking a separate deck edit', async () => {

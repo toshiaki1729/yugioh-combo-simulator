@@ -1,3 +1,6 @@
+import { useSyncExternalStore } from 'react';
+import type { FirebaseAccess } from './storage/firebaseAccess';
+import { editorMessages } from './ui/editorMessages';
 import { loadCardDb } from './carddb/loadCardDb';
 import { loadAuthoredCatalog } from './catalog/loadAuthoredCatalog';
 import type { RandomSource } from './core';
@@ -13,12 +16,31 @@ const CARD_TEXT_NOTICE =
 const VERSION_PATTERN = /^v\d+\.\d+\.\d+(?:\+\d+)?$/u;
 
 /** 読み込み処理と初手の乱数。省けば本番のものを使う。 */
-export type AppProps = Partial<CardSearchProps> & EditorStorageProps & { random?: RandomSource };
+export type AppProps = Partial<CardSearchProps> & EditorStorageProps & {
+  random?: RandomSource;
+  auth?: FirebaseAccess;
+};
+
+function AccountEditor({ auth, ...props }: AppProps & { auth: FirebaseAccess }
+  & CardSearchProps) {
+  const state = useSyncExternalStore(auth.subscribe, auth.getSnapshot);
+  if (state.kind === 'restoring') return <p role="status">{editorMessages.loading}</p>;
+  return (
+    <>
+      {state.kind === 'failed' && <p role="alert">{editorMessages.authFailed}</p>}
+      {state.kind === 'account' && state.hasRedirectError && (
+        <p role="alert">{editorMessages.redirectFailed}</p>
+      )}
+      <EditorWorkspace {...props} owner={state.owner} remote={state.remote} />
+    </>
+  );
+}
 
 /** アプリ全体の枠（見出し・本文・フッター）を描く。読み込み処理と乱数はテストで差し替えられる。 */
 export default function App({
-  loadCards = loadCardDb, loadAuthored = loadAuthoredCatalog, random, ...storage
+  loadCards = loadCardDb, loadAuthored = loadAuthoredCatalog, random, auth, ...storage
 }: AppProps) {
+  const editor = { ...storage, loadCards, loadAuthored, random };
   const version = getAppVersion(import.meta.env.VITE_APP_VERSION);
   const sourceUrl = getSourceUrl(import.meta.env.VITE_SOURCE_URL);
   return (
@@ -28,8 +50,7 @@ export default function App({
       </header>
       <main className="App-main">
         <p>{APP_DESCRIPTION}</p>
-        <EditorWorkspace {...storage} loadCards={loadCards} loadAuthored={loadAuthored}
-          random={random} />
+        {auth ? <AccountEditor {...editor} auth={auth} /> : <EditorWorkspace {...editor} />}
       </main>
       <footer className="App-footer">
         <p>

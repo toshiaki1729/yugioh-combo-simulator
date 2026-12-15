@@ -1,9 +1,11 @@
-import { isObject, matchesRecord, type DecodeResult } from '../core';
+import { isObject, type DecodeResult } from '../core';
 import { decodeRecord, type DecodedRecord } from './decodeRecord';
 import { stringifyRecord } from './encodeLibrary';
 import { checkRecordSize } from './envelope';
 import { refuseLibrary } from './libraryMessages';
-import { parseRecordJson, readRecordKey, recordKey, type LibraryRecords } from './records';
+import {
+  matchesRecordContent, parseRecordJson, readRecordKey, recordKey, type LibraryRecords,
+} from './records';
 
 const groupOrder = ['environment', 'deck', 'route', 'unknown'] as const;
 const FIRST_COPY_NUMBER = 1;
@@ -52,12 +54,6 @@ function getDependency(record: DecodedRecord) {
   }
 }
 
-function matchesContent(current: string, incoming: string) {
-  if (current === incoming) return true;
-  const value = parseRecordJson(current);
-  return value !== undefined && matchesRecord(value, parseRecordJson(incoming));
-}
-
 function planImport(current: LibraryRecords, incoming: LibraryRecords) {
   const existing = groupRecords(current);
   const groups = [...groupRecords(incoming).values()].sort((left, right) =>
@@ -74,7 +70,7 @@ function planImport(current: LibraryRecords, incoming: LibraryRecords) {
     const collisions: ImportPreviewRow['collisions'] = [];
     for (const key of group.recordKeys) {
       if (!Object.hasOwn(current, key)) continue;
-      const equal = matchesContent(current[key], incoming[key]);
+      const equal = matchesRecordContent(current[key], incoming[key]);
       collisions.push({ key, status: equal ? 'present' : 'conflict' });
     }
     let status: ImportPreviewRow['status'] = 'new';

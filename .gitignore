@@ -5,4 +5,7 @@ CLAUDE.md
 node_modules/
 dist/
 data-src/
+/firebase-debug*.log
+/firestore-debug*.log
+/.firebase/
 .haori/

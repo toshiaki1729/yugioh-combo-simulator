@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type SyntheticEvent } from 'react';
 import {
   createLibraryClient, updateLibraryWarnings, type LibraryRemote, type LibraryStore,
   type SaveStatus, type StoreSnapshot,
@@ -52,6 +52,11 @@ interface LoadedProps extends EditorWorkspaceProps {
   status: SaveStatus;
 }
 
+function blockInput(event: SyntheticEvent) {
+  event.preventDefault();
+  event.stopPropagation();
+}
+
 function LoadedEditor({ initial, load, loadAuthored, random, client, queue, status,
   createDeckId = createId, createEnvironmentId = createId }: LoadedProps) {
   const cardDb = load.status === 'ready' ? load.cardDb : undefined;
@@ -60,13 +65,14 @@ function LoadedEditor({ initial, load, loadAuthored, random, client, queue, stat
   const { state, selected, library, selection } = page;
   const warnings = useMemo(() => getWarningWorkspace(library), [library]);
   async function changeWarnings(workspace: WarningWorkspace) {
+    if (!editor.isCurrent()) return { problem: words.stale, hasReopened: true };
     const changed = updateLibraryWarnings(library, workspace);
     const problem = await submit({ ok: true, value: { ...page, library: changed } });
     return { problem, hasReopened: current.current.library !== changed };
   }
   const change: DeckWorkspaceProps['onChange'] = apply => {
     const active = current.current;
-    if (!active.state) return;
+    if (!active.state || !editor.isCurrent()) return;
     if (active.selected !== selected || selection.routeId !== active.selection.routeId) {
       return editor.report(words.stale);
     }
@@ -74,23 +80,28 @@ function LoadedEditor({ initial, load, loadAuthored, random, client, queue, stat
     if (next !== active.state) submit(changeEditorPage(active, next, cardDb));
   };
   const lockReason = selected && refuseDamagedRoute(selected.book)?.diagnostic.reason;
+  const block = editor.recovering ? blockInput : undefined;
   return (
     <>
       <SaveNotice editor={editor} status={status} client={client} />
-      <EditorControls editor={editor} cardDb={cardDb} />
-      {state && (
-        <DeckWorkspace key={state.draft.deckId} state={state} onChange={change} load={load}
-          loadAuthored={loadAuthored} random={random} lockReason={lockReason}
-          routeId={selection.routeId}
-          warnings={{ workspace: warnings, onChange: changeWarnings, createEnvironmentId }} />
-      )}
-      {selected?.book.damage && cardDb && (
-        <DamagedRouteSection key={selected.id} route={selected}
-          branchId={selection.branchId} cardDb={cardDb}
-          warned={getDeckWarnings(warnings, selected.book.deck.deckId)}
-          onSelectBranch={branchId => submit({ ok: true,
-            value: { ...page, selection: { ...selection, branchId } } })} />
-      )}
+      <fieldset className="EditorWorkspace-fields" disabled={editor.recovering}
+        key={editor.snapshot.current.recoveryVersion} role="presentation"
+        onClickCapture={block} onKeyDownCapture={block} onChangeCapture={block}>
+        <EditorControls editor={editor} cardDb={cardDb} />
+        {state && (
+          <DeckWorkspace key={state.draft.deckId} state={state} onChange={change} load={load}
+            loadAuthored={loadAuthored} random={random} lockReason={lockReason}
+            routeId={selection.routeId}
+            warnings={{ workspace: warnings, onChange: changeWarnings, createEnvironmentId }} />
+        )}
+        {selected?.book.damage && cardDb && (
+          <DamagedRouteSection key={selected.id} route={selected}
+            branchId={selection.branchId} cardDb={cardDb}
+            warned={getDeckWarnings(warnings, selected.book.deck.deckId)}
+            onSelectBranch={branchId => submit({ ok: true,
+              value: { ...page, selection: { ...selection, branchId } } })} />
+        )}
+      </fieldset>
     </>
   );
 }

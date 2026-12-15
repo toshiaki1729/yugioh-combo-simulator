@@ -1,9 +1,10 @@
-import { useState, type ChangeEvent } from 'react';
+import { useLayoutEffect, useRef, useState, type ChangeEvent } from 'react';
 import {
   encodeLibrary, exportLibrary, importLibraryRecords, libraryMessages, parseLibraryExport,
   previewLibraryImport, readLibrary, removeLibraryItem, type LibraryRecords, type SaveStatus,
 } from '../library';
 import { BASELINE_BRANCH_ID } from '../moves';
+import { canRetrySave } from '../library/saveStatus';
 import { ConflictCopies } from './ConflictCopies';
 import type { createLibraryClient } from '../library';
 import type { CardDb } from './cards/useCardDb';
@@ -14,9 +15,29 @@ import type { useEditorPage } from './useEditorPage';
 
 type Editor = ReturnType<typeof useEditorPage>;
 
+function downloadRecords(records: LibraryRecords) {
+  const result = exportLibrary(records,
+    { exportedAt: new Date().toISOString(), appVersion: import.meta.env.VITE_APP_VERSION ?? '' });
+  if (!result.ok) return result.diagnostic.reason;
+  const link = document.createElement('a');
+  try {
+    link.download = 'combo-simulator.json';
+    link.href = URL.createObjectURL(new Blob([result.value], { type: 'application/json' }));
+    link.click();
+  } catch {
+    return words.exportFailed;
+  } finally {
+    if (link.href) URL.revokeObjectURL(link.href);
+  }
+}
+
 function describeStatus(status: SaveStatus) {
   if (status.kind === 'unsaved') return `${words.unsaved}（${words.reasons[status.code]}）`;
-  if (status.kind === 'conflict') return `${words.unsaved}（${words.conflict}）`;
+  if (status.kind === 'conflict') {
+    const issue = status.retry ?? status.held;
+    const reason = issue ? words.reasons[issue] : '';
+    return `${words.unsaved}（${words.conflict}${reason}）`;
+  }
   return words[status.kind];
 }
 
@@ -24,36 +45,48 @@ function describeStatus(status: SaveStatus) {
 export function SaveNotice({ editor, status, client }: {
   editor: Editor; status: SaveStatus; client: ReturnType<typeof createLibraryClient>;
 }) {
-  function download(records: LibraryRecords) {
-    const result = exportLibrary(records,
-      { exportedAt: new Date().toISOString(), appVersion: import.meta.env.VITE_APP_VERSION ?? '' });
-    if (!result.ok) {
-      editor.report(result.diagnostic.reason);
-      return false;
-    }
-    const link = document.createElement('a');
-    link.download = 'combo-simulator.json';
-    link.href = URL.createObjectURL(new Blob([result.value], { type: 'application/json' }));
-    link.click();
-    URL.revokeObjectURL(link.href);
-    return true;
+  const [downloaded, setDownloaded] = useState<SaveStatus>();
+  function download(records: LibraryRecords, isConflictCopy = false) {
+    const failure = downloadRecords(records);
+    if (failure || editor.problem === words.exportFailed) editor.report(failure ?? '');
+    setDownloaded(failure || isConflictCopy ? undefined : status);
+    return !failure;
   }
-  const canExport = status.kind === 'conflict' || status.kind === 'memoryOnly';
+  const notice = useRef<HTMLParagraphElement>(null);
+  const alert = useRef<HTMLParagraphElement>(null);
+  const refusal = editor.snapshot.current.refusal;
+  useLayoutEffect(() => {
+    if (refusal?.code === 'deletion-pending' || refusal?.code === 'deletion-unavailable') {
+      alert.current?.focus();
+    }
+  }, [refusal]);
+  function retry() {
+    if (!editor.isCurrent()) return;
+    notice.current?.focus();
+    void client.retry();
+  }
+  const canExport = status.kind === 'conflict' || status.kind === 'memoryOnly'
+    || status.kind === 'unsaved' || !!editor.snapshot.current.refusal;
+  const canRetry = canRetrySave(status);
   return (
-    <div>
-      <p role="status">{editor.writing ? words.saving : describeStatus(status)}</p>
-      {canExport && <button type="button" disabled={editor.writing}
-        onClick={() => download(editor.snapshot.current.records)}>{words.export}</button>}
-      {status.kind !== 'memoryOnly' && (
-        <ConflictCopies client={client} editor={editor} download={download}
-          conflict={status.kind === 'conflict' ? status : undefined} />
+    <div className="SaveNotice">
+      <p role="status" ref={notice} tabIndex={-1}>
+        {!editor.recovering && (editor.writing ? words.saving : describeStatus(status))}
+      </p>
+      {editor.problem && (
+        <p ref={alert} tabIndex={-1} className="MoveForm-problem" role="alert">{editor.problem}</p>
       )}
-      {status.kind === 'unsaved' && status.code !== 'consent'
-        && <button type="button" onClick={() => client.retry()}>{words.retry}</button>}
-      {editor.problem && <p className="MoveForm-problem" role="alert">{editor.problem}</p>}
-      {editor.notice && <p role="status" tabIndex={-1} ref={node => node?.focus()}>
-        {editor.notice}
-      </p>}
+      {canExport && <button type="button" disabled={editor.writing || editor.recovering}
+        onClick={() => download(editor.snapshot.current.records)}>{words.export}</button>}
+      {downloaded === status && <p role="status">{words.checkDownload}</p>}
+      {status.kind !== 'memoryOnly' && (
+        <ConflictCopies client={client} editor={editor} download={download} status={status} />
+      )}
+      {canRetry && <button type="button" disabled={editor.recovering || editor.writing}
+        onClick={retry}>{words.retry}</button>}
+      {editor.notice && !editor.recovering && (
+        <p role="status" tabIndex={-1} ref={node => node?.focus()}>{editor.notice}</p>
+      )}
     </div>
   );
 }
@@ -86,6 +119,7 @@ function Recovery({ editor, cardDb }: ControlProps) {
     if (!file) return;
     event.target.value = '';
     const text = await file.text().catch(() => '');
+    if (!editor.isCurrent()) return;
     if (editor.current.current !== page) return report(words.stale);
     const parsed = parseLibraryExport(text);
     if (!parsed.ok) return report(parsed.diagnostic.reason);
@@ -103,6 +137,7 @@ function Recovery({ editor, cardDb }: ControlProps) {
       words.openedCopy, merged.value);
   }
   function remove(kind: 'route' | 'deck') {
+    ask(undefined);
     const id = kind === 'route' ? route.id : route.book.deck.deckId;
     const result = removeLibraryItem(page.library, { kind, id }, true);
     if (!result.ok) return report(result.diagnostic.reason);
@@ -112,7 +147,7 @@ function Recovery({ editor, cardDb }: ControlProps) {
     const selection = { deckId, routeId: null, branchId: null };
     const library = readLibrary(encoded.value);
     submit({ ok: true, value: selectEditorPage(library, selection, library.problems, cardDb) },
-      words.deleted, encoded.value);
+      words.deleted, encoded.value, { kind, id });
   }
   return (
     <>

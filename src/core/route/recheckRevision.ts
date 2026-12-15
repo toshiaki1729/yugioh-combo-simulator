@@ -6,6 +6,7 @@ import type { ExecutableNode, HistoryNode } from '../history/history';
 import type { NodeId } from '../identifiers';
 import type { Diagnostic, Judgment } from '../judgment/judgment';
 import type { ObserveChoice } from '../history/activationTargets';
+import type { CardNameResolver } from '../history/activationConditions';
 import type { GameState } from '../state/gameState';
 import { bindRecordedChoice } from './checkChoiceBindings';
 import { replayWithReferenceChecks } from './checkRevisedReferences';
@@ -23,6 +24,7 @@ type RecheckTarget = NodeId | { commit: ReadonlySet<NodeId>;
   issues: ReadonlyMap<NodeId, Judgment>;
   originChecks: ReadonlyMap<NodeId, ObserveChoice>;
   manualCommitments: ReadonlySet<NodeId>;
+  getName?: CardNameResolver;
 };
 
 /** 再確認を保留した手には、その経路で最初に失敗した手順を示す。 */
@@ -54,7 +56,7 @@ function evaluateRevisionNode(bound: DecodeResult<ExecutableNode>, state: GameSt
   }
   const issue = target.issues.get(node.id);
   if (issue) return { ok: false as const, judgment: issue, diagnostic: issue.finding };
-  const result = evaluateNode(state, node, catalog, 'rejudge', undefined, undefined,
+  const result = evaluateNode(state, node, catalog, 'rejudge', undefined, target.getName,
     target.originChecks.get(node.id));
   if (!result.ok && result.missingChoiceKey !== undefined) {
     const { path, clauseKey } = result.diagnostic;

@@ -15,6 +15,19 @@
   min-width: 0;
 }
 
+.EditorWorkspace-fields {
+  display: contents;
+}
+
+.SaveNotice {
+  overflow-wrap: anywhere;
+}
+
+.SaveNotice button {
+  margin-block: var(--space-1);
+  margin-inline-end: var(--space-2);
+}
+
 .App-footer {
   display: grid;
   gap: var(--space-1);

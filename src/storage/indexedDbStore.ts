@@ -1,3 +1,4 @@
+import { createReceiptEvents } from '../library/receiptEvents';
 import { createLibraryStore, type StorePartition, type StoreTransaction } from '../library/store';
 
 const DATABASE_NAME = 'combo-simulator';
@@ -27,8 +28,14 @@ export function createIndexedDbStore(name = DATABASE_NAME, factory?: IDBFactory)
       transaction.onabort = () => reject(transaction.error);
       request.onsuccess = () => {
         try {
-          const { value, update } = run(request.result);
-          if (update) store.put(update, key);
+          const { value, update, isActive, onWrite } = run(request.result);
+          if (update) {
+            const write = store.put(update, key);
+            write.addEventListener('success', () => {
+              if (isActive && !isActive()) transaction.abort();
+              else onWrite?.();
+            });
+          }
           transaction.oncomplete = () => resolve(value);
         } catch (error) {
           transaction.abort();
@@ -37,9 +44,26 @@ export function createIndexedDbStore(name = DATABASE_NAME, factory?: IDBFactory)
       };
     });
   };
+  const events = createReceiptEvents();
+  let channel: BroadcastChannel | undefined;
+  const store = createLibraryStore(transact, {
+    watch(listener) {
+      if (!factory && !channel && typeof BroadcastChannel !== 'undefined') {
+        channel = new BroadcastChannel(name + '-receipts');
+        channel.onmessage = events.notify;
+      }
+      return events.watch(listener);
+    },
+    notify() {
+      events.notify();
+      channel?.postMessage(null);
+    },
+  });
   return {
-    ...createLibraryStore(transact),
+    ...store,
     async close() {
+      channel?.close();
+      channel = undefined;
       const database = await connection;
       database?.close();
       connection = undefined;

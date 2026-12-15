@@ -8,6 +8,7 @@ import { valueOf } from '../core/helpers/branchRoute';
 import { checkExport, makeRecords, setupClient, startAccount } from './syncScene';
 
 const deck = recordKey('deck', 'small');
+const deckUpdate = { outcome: 'unsubmitted', items: [{ key: deck, operation: 'update' }], awaitingReceipt: false };
 const environment = recordKey('environment', 'environment');
 
 it('publishes independent records from the losing tab and keeps its exact conflict export', async () => {
@@ -27,7 +28,7 @@ it('publishes independent records from the losing tab and keeps its exact confli
   expect(next.records[deck]).toBe(losing[deck]);
   expect((await second.read()).records[environment]).toBe(separate);
   const [copy] = await store.listConflicts('A');
-  expect(copy).toEqual({ id: 'second-1', clientId: 'second', records: losing });
+  expect(copy).toEqual({ ...deckUpdate, id: 'second-1', clientId: 'second', records: losing });
   expect(await store.listConflicts('B')).toEqual([]);
   expect(await store.listConflicts(null)).toEqual([]);
   const latest = await second.client.removeConflict(copy.id);
@@ -51,7 +52,7 @@ it('keeps a remote loser exportable after another tab changes the same record', 
   checkExport(await client.open('A'), losing);
   expect((await second.read()).records).toEqual(later);
   expect(await store.listConflicts('A')).toEqual([
-    { id: 'tab-2', clientId: 'tab', records: losing },
+    { ...deckUpdate, outcome: 'rejected', id: 'tab-2', clientId: 'tab', records: losing },
   ]);
 });
 
@@ -71,7 +72,7 @@ it('offers every lost tab’s conflict after closing IndexedDB and opening with 
   checkExport(await guest.client.open(null), edit('deck', 'first'));
   const copies = await fresh.listConflicts(null);
   expect(copies).toEqual(['two', 'three'].map(id => ({
-    id, clientId: id, records: edit('deck', id),
+    ...deckUpdate, id, clientId: id, records: edit('deck', id),
   })));
   await guest.client.removeConflict('two');
   expect(await fresh.listConflicts(null)).toEqual(copies.slice(1));
@@ -169,5 +170,7 @@ it.each([true, false])('retains same-tab input across a remote refusal (late = %
   checkExport(saved, changed);
   if (late) await store.settle('A', 'retrying-tab', 'first', 'conflict');
   checkExport(await store.read('A', 'tab'), changed);
-  expect((await store.listConflicts('A'))[0]).toEqual({ id: 'first', clientId: 'tab', records: loss });
+  expect((await store.listConflicts('A'))[0]).toEqual({
+    ...deckUpdate, outcome: 'rejected', id: 'first', clientId: 'tab', records: loss,
+  });
 });

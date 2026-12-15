@@ -1,6 +1,8 @@
-import { branchKey, matchesRecord, type BranchId, type BranchRejudgment, type CardDefinition,
-  type Catalog, type DecodeResult } from '../core';
-import { rejudgeBookRevision, type BookBranchRef } from '../moves';
+import { branchKey, getKnownCardName, matchesRecord, rejudgeBranch, type BranchId,
+  type BranchRejudgment, type CardDefinition, type Catalog, type DecodeResult } from '../core';
+import type { CardLookup } from '../deck';
+import { getBoardCardName, rejudgeBookRevision, type BookBranchRef } from '../moves';
+import { readBookArchive } from '../moves/bookArchive';
 import { listReplacementOwners, listRevisionCards } from './catalogCards';
 import { refuseLibrary } from './libraryMessages';
 import { recordKey, type LibraryRoute } from './records';
@@ -19,7 +21,7 @@ function getCardFacts(card: CardDefinition) {
 
 /** 保存時の定義を現行の判定に混ぜず、選んだ枝に関係するカードだけを比較する。 */
 export function rejudgeSavedRevision(route: LibraryRoute, target: BranchId | BookBranchRef,
-  current: Catalog): DecodeResult<SavedRejudgment> {
+  current: Catalog, getCard: CardLookup = () => undefined): DecodeResult<SavedRejudgment> {
   const { book, catalog, recovery } = route;
   const revision = getSavedRevision(route, target);
   if (!revision.ok) return revision;
@@ -31,7 +33,20 @@ export function rejudgeSavedRevision(route: LibraryRoute, target: BranchId | Boo
       return refuseLibrary('view-unavailable', ['records', recordKey('node', route.id, missing)]);
     }
   }
-  const report = rejudgeBookRevision(book, target, current);
+  const { branch } = revision.value;
+  function recheck() {
+    if (!branch.tip) return rejudgeBookRevision(book, target, current);
+    const archive = readBookArchive(book);
+    if (!archive.ok) return archive;
+    return rejudgeBranch(archive.value, branch, current, identity => {
+      if (identity.kind === 'known') {
+        const name = getKnownCardName(current, identity.konamiId);
+        if (name) return name;
+      }
+      return getBoardCardName({ catalog, getCard }, identity);
+    });
+  }
+  const report = recheck();
   if (!report.ok) return report;
   const before = new Map(catalog.cards.map(card => [card.konamiId, card]));
   const after = new Map(current.cards.map(card => [card.konamiId, card]));

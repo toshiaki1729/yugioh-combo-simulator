@@ -181,6 +181,9 @@ it('replays the trial search and response with saved definitions and flags a rem
   const report = valueOf(rejudgeSavedRevision(saved, landed.ref, current));
   expect(report.cardChanges).toEqual([{ konamiId: droll, kind: 'removed' }]);
   expect(report.blockedAt).toMatchObject({ code: 'definition-missing' });
+  expect(report.blockedAt?.reason).toContain('ドロール＆ロックバード');
+  const changed = report.changed.find(row => row.nodeId === report.blockedAt?.nodeId)!;
+  expect(changed.current.judgment.finding.reason).toBe(report.blockedAt?.reason);
   expect(valueOf(rejudgeSavedRevision(saved, search.ref, current)).cardChanges).toEqual([]);
   const withoutEffect = { ...catalog, cards: catalog.cards.map(card => card.konamiId !== terminus
     ? card : { ...card, previousEffects: [...card.previousEffects ?? [], ...card.effects], effects: [] }) };
@@ -194,6 +197,37 @@ it('replays the trial search and response with saved definitions and flags a rem
   const baseline = recordKey('branch', saved.id, branchKey(search.ref));
   const [damaged] = readLibrary({ ...saved.records, [baseline]: 'invalid' }).routes;
   expect(valueOf(rejudgeSavedRevision(damaged, landed.ref, current))).toEqual(report);
+});
+
+it('names a placeholder-only card from the card data when rechecking a newly unmet condition', () => {
+  const start = scene();
+  const placeholder = { ...start, catalog: { ...start.catalog, cards: start.catalog.cards.map(card =>
+    ({ ...card, name: String(card.konamiId) })) } };
+  const session = withEffects(placeholder, definition([]));
+  const source = session.opening.hand[0].card.instanceId;
+  const activation = playBook(fromSession(session), { kind: 'activation', source }, { effect: 'ability' });
+  const saved = roundTrip(activation.book, session.catalog);
+  const current = withEffects(placeholder, definition([], {
+    conditions: [{ kind: 'present', minimum: 1, selector: { side: 'actor', zones: ['monster'] } }],
+  })).catalog;
+  const report = valueOf(rejudgeSavedRevision(saved, activation.ref, current, db.getCard));
+  expect(report.blockedAt?.code).toBe('activation-condition-unmet');
+  expect(report.blockedAt?.reason).toContain('下級');
+  expect(report.blockedAt?.reason).not.toContain('90001');
+  const ambiguous = withEffects(placeholder, definition([]), definition([], { revision: '2' })).catalog;
+  const duplicated = valueOf(rejudgeSavedRevision(saved, activation.ref, ambiguous, db.getCard));
+  expect(duplicated.blockedAt?.code).toBe('definition-ambiguous');
+  expect(duplicated.blockedAt?.reason).toContain('下級');
+  const condition = { kind: 'unsupported', sourceText: 'test', evidenceId: 'evidence' } as const;
+  for (const effect of [definition([], { conditions: [condition] }), definition([], {
+    timing: { phases: ['main1'], opportunity: 'response', conditional: { opportunity: 'open', condition } },
+  })]) {
+    const updated = withEffects(placeholder, effect).catalog;
+    const review = valueOf(rejudgeSavedRevision(saved, activation.ref, updated, db.getCard));
+    expect(review.changed[0].current.judgment.finding.reason).toContain('下級');
+  }
+  expect(valueOf(viewBookRevision(saved.book, activation.ref)).actions[0][0].summary)
+    .toBe(activation.session.nodes[0].historical.summary);
 });
 
 it('never presents a replacement for a damaged historical view as an earlier verdict', () => {

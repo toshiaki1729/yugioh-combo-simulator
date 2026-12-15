@@ -1,3 +1,5 @@
+import { checkPublication, getDependencies, type RemoteImage } from '../../src/library/publication';
+import { getScope } from '../../src/library/records';
 import { expect } from 'vitest';
 import {
   deleteLibraryRoute, encodeLibrary, exportLibrary, parseLibraryExport, readLibrary,
@@ -17,8 +19,28 @@ export class FakeRemote implements LibraryRemote {
   accepted = new Map<string, string>();
   revisions = new Map<string, string>();
   records = new Map<string, string>();
+  live = new Set<string>();
+  parents = new Map<string, string[]>();
   next?: 'offline' | 'expired' | 'quota' | 'lost' | 'wrong';
   wait?: Promise<void>;
+
+  async isAcknowledged(owner: string, id: string) {
+    return this.accepted.get(id) === owner;
+  }
+
+  async read(owner: string) {
+    const getRows = <Value>(values: Map<string, Value>): Record<string, Value> => Object.fromEntries(
+      [...values].flatMap(([address, value]) => {
+        const [uid, key] = JSON.parse(address);
+        return owner === uid ? [[key, value] as const] : [];
+      }));
+    const records = getRows(this.records);
+    const revisions = getRows(this.revisions);
+    const missing = Object.keys(revisions).filter(key =>
+      this.live.has(JSON.stringify([owner, key])) && !Object.hasOwn(records, key));
+    const image: RemoteImage = { records, revisions, missing, parents: getRows(this.parents) };
+    return { kind: 'loaded' as const, image };
+  }
 
   async publish(owner: string, change: PendingChange): Promise<PublishResult> {
     this.requests.push({ owner, change });
@@ -26,19 +48,28 @@ export class FakeRemote implements LibraryRemote {
     const issue = this.next;
     this.next = undefined;
     if (issue === 'wrong') return { kind: 'acknowledged', changeId: 'different' };
-    if (issue && issue !== 'lost') return { kind: 'failed', code: issue };
+    if (issue === 'offline') return { kind: 'failed', code: issue };
+    if (issue === 'quota' || issue === 'expired') {
+      return { kind: 'failed', code: issue, definitive: true };
+    }
     if (this.accepted.get(change.id) !== owner) {
       const address = (key: string) => JSON.stringify([owner, key]);
-      for (const { key, baseRevision } of change.entries) {
-        if ((this.revisions.get(address(key)) ?? null) !== baseRevision) {
-          return { kind: 'conflict' };
-        }
-      }
+      const result = checkPublication((await this.read(owner)).image, change);
+      if (result === 'conflict') return { kind: 'conflict' };
+      if (result !== 'ok') return { kind: 'failed', code: result, definitive: true };
       this.accepted.set(change.id, owner);
       for (const { key, value } of change.entries) {
-        this.revisions.set(address(key), change.id);
-        if (value === null) this.records.delete(address(key));
-        else this.records.set(address(key), value);
+        const id = address(key);
+        this.revisions.set(id, change.id);
+        if (value === null) {
+          this.records.delete(id);
+          this.live.delete(id);
+          this.parents.delete(id);
+        } else {
+          this.records.set(id, value);
+          this.live.add(id);
+          if (key === getScope(key)) this.parents.set(id, getDependencies(key, { [key]: value }));
+        }
       }
     }
     if (issue === 'lost') return { kind: 'failed', code: 'offline' };

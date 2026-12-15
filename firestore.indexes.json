@@ -1,0 +1,35 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    {
+      "collectionGroup": "heads",
+      "fieldPath": "*",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "heads",
+      "fieldPath": "parents",
+      "indexes": [{ "arrayConfig": "CONTAINS", "queryScope": "COLLECTION" }]
+    },
+    {
+      "collectionGroup": "records",
+      "fieldPath": "*",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "manifests",
+      "fieldPath": "*",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "state",
+      "fieldPath": "*",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "receipts",
+      "fieldPath": "*",
+      "indexes": []
+    }
+  ]
+}

@@ -5,9 +5,10 @@ import {
   addCard, addKindSlot, convertDeckDraft, createDeckDraft, setPartialMainSize, setRegistration,
 } from '../../src/deck';
 import {
-  addLibraryRoute, createLibraryDeck, deleteLibraryRoute, encodeLibrary, exportLibrary,
+  addLibraryRoute, createLibraryDeck, createMemoryStore, deleteLibraryRoute, encodeLibrary, exportLibrary,
+  MAX_EXPORT_BYTES, MAX_RECORD_BYTES,
   openLibraryRoute, openSavedBranch, parseLibraryExport, readLibrary, recordKey,
-  renameLibraryItem, updateLibraryBook,
+  editLibraryRoute, renameLibraryItem, replaceLibraryOpening, updateLibraryBook,
   updateLibraryDeck, updateLibraryWarnings, type Library, type LibraryRecords,
 } from '../../src/library';
 import { BASELINE_BRANCH_ID, createRouteBook } from '../../src/moves';
@@ -72,6 +73,48 @@ function encode(library: Library) {
   return valueOf(encodeLibrary(library));
 }
 
+it.each(['editLibraryRoute', 'replaceLibraryOpening', 'encodeLibrary'])(
+  'C59: %s resolves cloned decks by full value across divergent drafts at one revision', async helper => {
+    const first = makeLine('先', ['first'], undefined, 41);
+    const second = makeLine('後', ['second'], undefined, 42);
+    const withFirst = addOpenings(first.beforeOpening, first);
+    const records = encode(addOpenings(valueOf(updateLibraryDeck(withFirst, second.edited)), second));
+    const { client, remote, read } = setupClient();
+    await client.open('A');
+    const empty = await client.consent(true);
+    await client.save(empty, records, first.selection);
+    await client.whenIdle();
+    const saved = await read();
+    expect(saved.pending).toEqual([]);
+    const library = readLibrary(saved.records);
+    expect(library.deckVersions.map(deck => deck.revision)).toEqual(['9', '9']);
+    const routes = library.routes.map(route => {
+      const { context, ...deck } = structuredClone(route.book.deck);
+      const book = { ...route.book, deck: { context, ...deck } };
+      if (helper === 'encodeLibrary') return { ...route, book, title: route.title + '変更' };
+      if (helper === 'replaceLibraryOpening') return valueOf(replaceLibraryOpening(route, book));
+      return valueOf(editLibraryRoute(route, current => ({
+        ok: true, value: { ...current, title: current.title + '変更', book },
+      })));
+    });
+    const updated = encode({ ...library, routes });
+    await client.save(saved, updated, second.selection);
+    await client.whenIdle();
+    expect((await read()).pending).toEqual([]);
+    const downloaded = (await remote.read('A')).image.records;
+    expect(downloaded).toEqual(updated);
+    const reopened = readLibrary(downloaded);
+    expect(reopened.problems).toEqual([]);
+    expect(reopened.deckVersions).toHaveLength(2);
+    for (const line of [first, second]) {
+      const id = line.selection.routeId;
+      const key = recordKey('route', id);
+      expect(JSON.parse(updated[key]).value.deckVersionId)
+        .toBe(JSON.parse(records[key]).value.deckVersionId);
+      expect(valueOf(openLibraryRoute(reopened, id)).book.deck).toEqual(line.expected);
+    }
+  });
+
 function verifyDownload(records: LibraryRecords, line: ReturnType<typeof makeLine>, isSet: boolean) {
   const text = valueOf(exportLibrary(records, { appVersion: 'test', exportedAt: 'now' }));
   const parsed = valueOf(parseLibraryExport(text));
@@ -103,6 +146,14 @@ it('reuses an existing pin without moving another tab’s equal deck to a differ
   };
   const library = { ...readLibrary(records), originals: records };
   expect(library.deckVersions).toHaveLength(2);
+  const edited = library.routes.map(route =>
+    valueOf(replaceLibraryOpening(route, structuredClone(route.book))));
+  const rewritten = encode({ ...library, routes: edited });
+  for (const { id } of edited) {
+    const key = recordKey('route', id);
+    expect(JSON.parse(rewritten[key]).value.deckVersionId)
+      .toBe(JSON.parse(records[key]).value.deckVersionId);
+  }
   const { deck } = valueOf(openLibraryRoute(library, 'second')).book;
   const id = 'third';
   const { opening } = valueOf(startOpening(deck, { id, method: 'specified',
@@ -249,3 +300,95 @@ it('keeps a concurrent route visible when only the warnings conflict on the same
   expect((await store.readShared(null)).records).toEqual(encode(shared));
   await store.close();
 });
+
+it.each([
+  { pin: 'equal', removal: 'before' },
+  { pin: 'equal', removal: 'after' },
+  { pin: 'divergent', removal: 'before' },
+  { pin: 'divergent', removal: 'after' },
+])('C60: reopens the Set with an $pin pin after removing its creation copy $removal winner3',
+  async ({ pin, removal }) => {
+    const factory = new IDBFactory();
+    const connect = () => createIndexedDbStore('copy-pins', factory);
+    const shared = connect();
+    const local = connect();
+    const winner = setupClient(shared, undefined, 'winner').client;
+    const loser = setupClient(local, undefined, 'loser').client;
+    const empty = await winner.open(null);
+    const draftSelection = { deckId, routeId: null, branchId: null };
+    const seed = await winner.save(empty, encode(initial), draftSelection);
+    const stale = await loser.open(null);
+    const winning = makeLine('先', ['W'], undefined, 41);
+    const losing = makeLine('後', ['L'], undefined, pin === 'equal' ? 41 : 43);
+    const first = await winner.save(seed, encode(winning.beforeOpening), draftSelection);
+    const second = await winner.save(first, encode(addOpenings(readLibrary(first.records), winning)),
+      winning.selection);
+    const conflict = await loser.save(stale, encode(losing.beforeOpening), draftSelection);
+    const created = encode(addOpenings(readLibrary(conflict.records), losing));
+    const loss1 = await loser.save(conflict, created, losing.selection);
+    const afterSet = encode(setSpell(readLibrary(loss1.records), 'L'));
+    await loser.save(loss1, afterSet, losing.selection);
+    const [, creation, action] = await loser.listConflicts();
+    expect(creation.records).toEqual(created);
+    expect(action.records).toEqual(afterSet);
+    if (removal === 'before') await loser.removeConflict(creation.id);
+    const loaded = readLibrary(second.records);
+    const nextDraft = setPartialMainSize(winning.edited, 42);
+    const winner3 = await winner.save(second, encode(valueOf(updateLibraryDeck(loaded, nextDraft))),
+      winning.selection);
+    if (removal === 'after') await loser.removeConflict(creation.id);
+    winner.close();
+    loser.close();
+    await Promise.all([shared.close(), local.close()]);
+
+    for (const clientId of ['loser', 'fresh']) {
+      const connection = connect();
+      const reopened = setupClient(connection, undefined, clientId).client;
+      const visible = await reopened.open(null);
+      const copies = await reopened.listConflicts();
+      expect(copies.at(-1)).toEqual(action);
+      if (clientId === 'fresh') expect(visible.records).toEqual(winner3.records);
+      const records = clientId === 'loser' ? visible.records : copies.at(-1)!.records;
+      const text = valueOf(exportLibrary(records, { appVersion: 'test', exportedAt: 'now' }));
+      const parsed = readLibrary(valueOf(parseLibraryExport(text)).records);
+      expect(parsed.problems).toEqual([]);
+      const route = valueOf(openLibraryRoute(parsed, 'L'));
+      expect(route.book.deck).toEqual(losing.expected);
+      const opened = valueOf(openSavedBranch(route, BASELINE_BRANCH_ID, db.getCard));
+      expect(opened.session.actions).toHaveLength(1);
+      expect(opened.session.state.cards.find(card =>
+        card.instanceId === route.book.opening.hand[0].card.instanceId)?.location)
+        .toMatchObject({ zone: 'spellTrap', slot: 0, face: 'down' });
+      const continued = addOpenings(parsed, { ...losing, routes: ['next'] });
+      expect(readLibrary(encode(continued)).problems).toEqual([]);
+      reopened.close();
+      await connection.close();
+    }
+  });
+
+it('C61: keeps a losing view exportable when two valid libraries together exceed MAX_EXPORT_BYTES',
+  async () => {
+    const store = createMemoryStore();
+    const filler = 'a'.repeat(MAX_RECORD_BYTES - 4096);
+    const decks = Array.from({ length: MAX_EXPORT_BYTES / MAX_RECORD_BYTES }, (_, index) => ({
+      ...initial.decks[0], name: filler, draft: createDeckDraft(String(index)),
+    }));
+    const baseline = { ...initial, decks: [...decks, ...initial.decks] };
+    const empty = await store.read(null, 'winner');
+    const base = await store.commit(null, 'winner', empty, encode(baseline), empty.selection, 'base');
+    const name = 'b'.repeat(180 * 1024);
+    const winning = valueOf(renameLibraryItem(baseline, other, name));
+    const winner = encode(valueOf(renameLibraryItem(winning, { kind: 'deck', id: deckId }, 'winner')));
+    const loser = encode(valueOf(renameLibraryItem(baseline, { kind: 'deck', id: deckId }, name)));
+    const metadata = { exportedAt: 'now', appVersion: 'test' };
+    const key = recordKey('deck', deckId);
+    expect(exportLibrary({ ...winner, [key]: loser[key] }, metadata).ok).toBe(false);
+    await store.commit(null, 'winner', base, winner, base.selection, 'winner');
+    const rejected = await store.commit(null, 'loser', base, loser, base.selection, 'loss');
+    expect(rejected.conflict).toBe(true);
+    const reopened = await store.read(null, 'loser');
+    const download = valueOf(exportLibrary(reopened.records, metadata));
+    expect(valueOf(parseLibraryExport(download)).records).toEqual(loser);
+    expect(reopened.revisions[key]).toBe('loss');
+    expect((await store.readShared(null)).records).toEqual(winner);
+  }, 30_000);
