@@ -3,6 +3,7 @@ import {
   importLibraryRecords, previewLibraryImport, type createLibraryClient, type LibraryRemote,
   type LibraryStore, type StoreSnapshot,
 } from '../../library';
+import { getLocalFailure, installWorking } from '../../library/localFailure';
 import { editorMessages } from '../editorMessages';
 import { accountMessages as words } from './accountMessages';
 
@@ -19,11 +20,18 @@ interface Inputs {
 /** ログイン時の読み込みで、ほかのタブの送信待ちを控えに移さない。 */
 export function createAccountLibrary(inputs: Inputs) {
   const { store, client, clientId, remote, pending, memoryOnly, isActive } = inputs;
+  let hasFailedSource = false;
+
+  function reportSourceFailure() {
+    hasFailedSource = !!getLocalFailure(memoryOnly, null);
+    return { problem: words.moveFailed };
+  }
 
   async function load(base: StoreSnapshot) {
     const { owner } = base;
-    if (!owner || !base.consent || memoryOnly.has(owner) || base.pending.length
-      || base.conflict || base.unresolvedIds?.length || !remote.read || !store.reconcile) {
+    if (!owner || !base.consent || getLocalFailure(memoryOnly, owner) || base.pending.length
+      || base.conflict || base.unresolvedIds?.length || base.imagePendingIds?.length
+      || !remote.read || !store.reconcile) {
       return { snapshot: base };
     }
     const failure = { snapshot: base, problem: words.readFailed };
@@ -59,16 +67,23 @@ export function createAccountLibrary(inputs: Inputs) {
     if (loaded.problem || !isActive() || !base.consent) return loaded;
     try {
       await pending.get(null);
-      const guest = memoryOnly.get(null) ?? await store.read(null, clientId);
+      if (!isActive()) return loaded;
+      const guest = await store.read(null, clientId);
+      if (!isActive()) return loaded;
+      // 移行先の保存後に未ログインの区画を消せなかった場合も、原文を別に書き出せる。
+      installWorking(memoryOnly, null, guest.records);
       return Object.keys(guest.records).length ? { ...loaded, guest } : loaded;
     } catch {
-      return { ...loaded, problem: words.moveFailed };
+      return { ...loaded, ...reportSourceFailure() };
     }
   }
 
-  async function move(base: StoreSnapshot, guest: StoreSnapshot) {
-    const latest = memoryOnly.get(null) ?? await store.read(null, clientId).catch(() => undefined);
-    if (!latest || !isActive() || !matchesRecord(guest.records, latest.records)
+  async function move(base: StoreSnapshot, guest: StoreSnapshot): Promise<{
+    snapshot?: StoreSnapshot; problem?: string; notice?: string;
+  }> {
+    const latest = await store.read(null, clientId).catch(() => undefined);
+    if (!latest || getLocalFailure(memoryOnly, null)) return reportSourceFailure();
+    if (!isActive() || !matchesRecord(guest.records, latest.records)
       || !matchesRecord(guest.revisions, latest.revisions)) {
       return { problem: words.guestChanged };
     }
@@ -78,7 +93,7 @@ export function createAccountLibrary(inputs: Inputs) {
     if (!merged.ok) return { problem: merged.diagnostic.reason };
     const selection = Object.keys(base.records).length ? base.selection : guest.selection;
     const { snapshot, isConflict } = await client.saveWithOutcome(base, merged.value, selection);
-    if (snapshot.refusal || isConflict || memoryOnly.has(base.owner) || !isActive()) {
+    if (snapshot.refusal || isConflict || getLocalFailure(memoryOnly, base.owner) || !isActive()) {
       return { snapshot, problem: snapshot.refusal?.reason ?? words.moveFailed };
     }
     // 同一と判定されて書き込みを省いた記録も、別のタブが変更していないか確かめる。
@@ -86,15 +101,19 @@ export function createAccountLibrary(inputs: Inputs) {
       && row.recordKeys.some(key => snapshot.records[key] !== base.records[key]));
     if (changed) return { snapshot, problem: words.moveFailed };
     // 移行先への書き込みが端末で確定してから、確認した未ログイン時の原文だけを外す。
-    if (guest.conflict || memoryOnly.has(null)) return { snapshot, notice: words.retained };
+    if (guest.conflict || getLocalFailure(memoryOnly, null)) {
+      return { snapshot, notice: words.retained };
+    }
     const empty = { deckId: null, routeId: null, branchId: null };
     const cleared = await store.commit(null, clientId, guest, {}, empty, crypto.randomUUID())
       .catch(() => undefined);
     const retained = !cleared || cleared.refusal || cleared.conflict;
+    if (!retained) installWorking(memoryOnly, null, cleared.records);
     return { snapshot, notice: retained ? words.retained : words.moved };
   }
 
-  return { prepare, move, consent: () => client.consent(true) };
+  return { prepare, move, consent: () => client.consent(true),
+    canInspectSource: () => !hasFailedSource };
 }
 
 /** ログイン中の保存先に限って使える操作。 */

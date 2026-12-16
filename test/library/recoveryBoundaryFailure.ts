@@ -1,6 +1,7 @@
 import { IDBFactory, IDBObjectStore } from 'fake-indexeddb';
 import { expect, it, vi } from 'vitest';
 import { MAX_RECORD_BYTES, recordKey, type StoreSnapshot } from '../../src/library';
+import { LocalStorageFailure } from '../../src/library/localFailure';
 import * as conflicts from '../../src/library/storeConflicts';
 import { createIndexedDbStore } from '../../src/storage/indexedDbStore';
 import { checkCopy, prepareRecovery, type Connect } from './recoveryBoundaryScene';
@@ -77,10 +78,17 @@ export function testRecoveryFailure(connect: Connect) {
               return request;
             });
         }
-        const result = await reader.loadWinner();
+        if (failure === 'IndexedDB') {
+          await expect(reader.loadWinner()).rejects.toBeInstanceOf(LocalStorageFailure);
+          expect(reader.failed()).toBe(true);
+          await expect(reader.listConflicts()).rejects.toBeInstanceOf(LocalStorageFailure);
+          expect(await store.listConflicts(owner)).toEqual(copies);
+        } else {
+          expect((await reader.loadWinner()).kind).toBe('failed');
+          expect(reader.failed()).toBe(false);
+          expect(await reader.listConflicts()).toEqual(copies);
+        }
         expect(injected).toBe(true);
-        expect(result.kind).toBe('failed');
-        expect(await reader.listConflicts()).toEqual(copies);
         expect(submitted).toEqual([]);
         await checkIsolation();
       } finally {

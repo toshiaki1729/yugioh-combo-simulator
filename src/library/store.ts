@@ -1,12 +1,14 @@
 import { createReceiptEvents, observeReceipts } from './receiptEvents';
 import type { RemoteImage } from './publication';
-import { getCopies, getPendingCopies, reconcilePartition, settlePublication } from './reconcile';
+import {
+  getCopies, getPendingCopies, reconcilePartition, retainReceipts, settlePublication,
+} from './reconcile';
 import { matchesRecord, type Diagnostic } from '../core';
+import { createPublicationGate, stampPartition, type PublicationAttempts } from './publicationGate';
+import { createPartitionViews } from './partitionViews';
 import type { LibraryRecords } from './records';
 import type { LibraryItem } from './operations';
-import {
-  commitPartition, getClientSnapshot, selectPartition,
-} from './storeConflicts';
+import { commitPartition, selectPartition } from './storeConflicts';
 
 export { advanceStoreSnapshot } from './storeChanges';
 
@@ -45,6 +47,8 @@ export interface StoreSnapshot {
   missing?: readonly string[];
   parents?: Readonly<Record<string, readonly string[]>>;
   recoveryVersion?: number;
+  editRevisions?: Readonly<Record<string, string>>;
+  imagePendingIds?: readonly string[];
   /** 競合を表示するときに限り、同じトランザクションの共有区画を添える。 */
   shared?: StoreSnapshot;
   settled?: Readonly<Record<string, 'acknowledged' | SaveError>>;
@@ -65,8 +69,10 @@ export interface LibraryStore {
   reconcile?(owner: StoreOwner, clientId: string, base: StoreSnapshot, image: RemoteImage,
     isActive: () => boolean, acknowledged?: readonly string[], refreshOnly?: boolean):
     Promise<(StoreSnapshot & { recovery?: RecoveryDetails }) | undefined>;
-  startPublication?(owner: string, base: StoreSnapshot, start: () => void,
+  startPublication?(owner: string, base: StoreSnapshot, start: (attempt?: number) => void,
     id?: string, isActive?: () => boolean): Promise<boolean>;
+  retainReceipts?(owner: string, ids: readonly string[], base?: StoreSnapshot):
+    Promise<StoreSnapshot | undefined>;
   watchReceipts?(listener: () => void): () => void;
   readCopies?(owner: StoreOwner, includePending: boolean): Promise<CopyList>;
   listPendingChanges?(owner: StoreOwner): Promise<ConflictCopy[]>;
@@ -74,13 +80,16 @@ export interface LibraryStore {
   removeConflict(owner: StoreOwner, clientId: string, id: string): Promise<StoreSnapshot>;
   readShared(owner: StoreOwner): Promise<StoreSnapshot>;
   read(owner: StoreOwner, clientId: string): Promise<StoreSnapshot>;
+  versionOf?(snapshot: StoreSnapshot): number | undefined;
+  partitionOf?(result: StoreSnapshot | CopyList): StorePartition | undefined;
   commit(owner: StoreOwner, clientId: string, base: StoreSnapshot, records: LibraryRecords,
     selection: LibrarySelection, changeId: string, confirmedDeletion?: LibraryItem):
     Promise<StoreSnapshot>;
   select(owner: StoreOwner, clientId: string, selection: LibrarySelection): Promise<StoreSnapshot>;
   consent(owner: StoreOwner, clientId: string, granted: boolean): Promise<StoreSnapshot>;
   settle(owner: StoreOwner, clientId: string, changeId: string, outcome: 'saved' | SaveError,
-    submitted?: PendingChange): Promise<StoreSnapshot>;
+    submitted?: PendingChange, shouldReconsider?: boolean, attempt?: number):
+    Promise<StoreSnapshot>;
 }
 
 /** 競合の時点の原文は、タブを閉じた後も所有者が書き出せる。 */
@@ -89,7 +98,7 @@ export interface ConflictCopy {
   clientId: string;
   records: LibraryRecords;
   items: { key: string; operation: 'create' | 'update' | 'delete' }[];
-  outcome: 'unsubmitted' | 'rejected' | 'uncertain';
+  outcome: 'unsubmitted' | 'rejected' | 'uncertain' | 'acknowledged';
   rejectionReason?: Exclude<SaveError, 'conflict'>;
   awaitingReceipt: boolean;
 }
@@ -99,6 +108,7 @@ export interface CopyList {
   copies: ConflictCopy[];
   pending: ConflictCopy[];
   unresolvedIds: readonly string[];
+  imagePendingIds?: readonly string[];
 }
 
 /** 今回作成した控えと、読み込み後に残った控え全体を区別する。 */
@@ -119,9 +129,10 @@ export interface ChangeOrigin {
 
 /** 競合したタブの内容は、同じ利用者の通常の読み込みとは区別して残す。 */
 export interface StorePartition {
+  version?: number;
   current: StoreSnapshot;
   /** 別のタブで同じ変更を送ることがあるので、事前の拒否はその送信分だけ差し引く。 */
-  attempts?: ReadonlyMap<string, number>;
+  attempts?: ReadonlyMap<string, PublicationAttempts>;
   order?: number;
   conflicts: ReadonlyMap<string, {
     clientId: string;
@@ -149,45 +160,31 @@ function emptyPartition(owner: StoreOwner): StorePartition {
 export function createLibraryStore(transact: StoreTransaction,
   events = createReceiptEvents()): LibraryStore {
   const transaction = observeReceipts(transact, events.notify);
-  function view(saved: StorePartition, clientId: string) {
-    const snapshot = getClientSnapshot(saved, clientId);
-    if (snapshot.owner === null || snapshot === saved.current) return snapshot;
-    return { ...snapshot, shared: saved.current };
-  }
+  const { view, track, versionOf, partitionOf } = createPartitionViews();
   function update(owner: StoreOwner, clientId: string,
     apply: (saved: StorePartition) => StorePartition) {
     return transaction(owner, 'readwrite', (saved = emptyPartition(owner)) => {
-      const next = apply(saved);
+      const next = stampPartition(saved, apply(saved));
       const { refusal } = next.current;
       if (refusal) {
         if (refusal.code === 'owner-changed') return { value: next.current };
         // 拒否された変更は含めず、このタブの控えと他のタブの最新の変更を合わせて返す。
-        const current = view(saved, clientId);
-        return { value: { ...current, refusal } };
+        return { value: view(saved, clientId, { refusal }) };
       }
       const value = view(next, clientId);
       return { value, update: next === saved ? undefined : next };
     });
   }
   return {
-    // 送信開始と変更 ID の記録を、控えへの移動と同じ区画で直列化する。
-    startPublication: (owner, base, start, id, isActive) =>
-      transaction(owner, 'readwrite', saved => {
-        if (!saved?.current.consent || (isActive && !isActive())) return { value: false };
-        const { current } = saved;
-        if (current.recoveryVersion !== base.recoveryVersion
-          || !matchesRecord(current.pending, base.pending)) return { value: false };
-        if (!id) {
-          start();
-          return { value: true };
-        }
-        if (!current.pending.some(change => change.id === id)) return { value: false };
-        const submittedIds = [...new Set([...current.submittedIds ?? [], id])];
-        const attempts = new Map(saved.attempts);
-        attempts.set(id, (attempts.get(id) ?? 0) + 1);
-        const update = { ...saved, attempts, current: { ...current, submittedIds } };
-        return { value: true, update, isActive, onWrite: start };
-      }),
+    versionOf, partitionOf,
+    startPublication: createPublicationGate(transaction),
+    retainReceipts: (owner, ids, base) => transaction(owner, 'readwrite', saved => {
+      if (!saved) return { value: undefined };
+      const next = stampPartition(saved, retainReceipts(saved, ids));
+      const value = base && !matchesRecord(base, saved.current)
+        ? undefined : track(next, next.current);
+      return { value, update: next === saved ? undefined : next };
+    }),
     reconcile: (owner, clientId, base, image, isActive, acknowledged, refreshOnly) =>
       transaction(owner, 'readwrite', (saved = emptyPartition(owner)) => {
         if (!isActive()) return { value: undefined };
@@ -198,21 +195,24 @@ export function createLibraryStore(transact: StoreTransaction,
           for (const id of acknowledged) attempts.delete(id);
           next = { ...next, attempts };
         }
+        next = stampPartition(saved, next);
         const archivedChangeIds = [...next.conflicts.keys()].filter(id => !saved.conflicts.has(id));
         const recovery = { archivedChangeIds, copies: getCopies(next) };
-        const value = { ...view(next, clientId), recovery };
+        const value = view(next, clientId, { recovery });
         return { value, update: next === saved ? undefined : next, isActive };
       }),
     watchReceipts: events.watch,
     readCopies: (owner, includePending) =>
       transaction(owner, 'readonly', (saved = emptyPartition(owner)) => ({
-        value: { copies: getCopies(saved), pending: includePending ? getPendingCopies(saved) : [],
-          unresolvedIds: saved.current.unresolvedIds ?? [] },
+        value: track(saved, {
+          copies: getCopies(saved), pending: includePending ? getPendingCopies(saved) : [],
+          imagePendingIds: saved.current.imagePendingIds,
+          unresolvedIds: saved.current.unresolvedIds ?? [] }),
       })),
     read: (owner, clientId) => transaction(owner, 'readonly', (saved = emptyPartition(owner)) =>
       ({ value: view(saved, clientId) })),
     readShared: owner => transaction(owner, 'readonly', (saved = emptyPartition(owner)) =>
-      ({ value: saved.current })),
+      ({ value: track(saved, saved.current) })),
     listPendingChanges: owner => transaction(owner, 'readonly', (saved = emptyPartition(owner)) =>
       ({ value: getPendingCopies(saved) })),
     listConflicts: owner => transaction(owner, 'readonly', (saved = emptyPartition(owner)) =>
@@ -229,8 +229,9 @@ export function createLibraryStore(transact: StoreTransaction,
       selectPartition(saved, clientId, selection)),
     consent: (owner, clientId, granted) => update(owner, clientId, saved =>
       ({ ...saved, current: { ...saved.current, consent: owner !== null && granted } })),
-    settle: (owner, clientId, id, outcome, submitted) => update(owner, clientId, saved =>
-      settlePublication(saved, clientId, id, outcome, submitted)),
+    settle: (owner, clientId, id, outcome, submitted, shouldReconsider, attempt) =>
+      update(owner, clientId, saved =>
+        settlePublication(saved, clientId, id, outcome, submitted, shouldReconsider, attempt)),
   };
 }
 

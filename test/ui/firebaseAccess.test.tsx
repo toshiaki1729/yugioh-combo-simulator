@@ -1,15 +1,21 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, it, vi } from 'vitest';
 import App from '../../src/App';
-import { createMemoryStore } from '../../src/library';
+import { createMemoryStore, parseLibraryExport, readLibrary } from '../../src/library';
 import { createFirebaseAccess, readFirebaseConfig } from '../../src/storage/firebaseAccess';
 import { editorMessages } from '../../src/ui/editorMessages';
+import { accountMessages } from '../../src/ui/save/accountMessages';
+import { valueOf } from '../core/helpers/branchRoute';
+import { createGate } from '../library/adoptionScene';
 import { makeRecords } from '../library/syncScene';
+import { tabToField, tabUntil } from '../routeScreen';
 
 type User = { uid: string } | null;
 const sdk = vi.hoisted(() => ({
   auth: { currentUser: null as User },
   start: vi.fn(), observe: vi.fn<(user: User) => void>(),
+  initial: vi.fn((notify: (user: User) => void, user: User) => notify(user)),
   popup: vi.fn(), redirect: vi.fn(), result: vi.fn(), logout: vi.fn(),
   authEmulator: vi.fn(), database: vi.fn(), firestoreEmulator: vi.fn(),
 }));
@@ -21,7 +27,7 @@ vi.mock('firebase/auth', () => ({
   connectAuthEmulator: sdk.authEmulator,
   onAuthStateChanged: (_: unknown, notify: (user: User) => void) => {
     sdk.observe.mockImplementation(notify);
-    notify(sdk.auth.currentUser);
+    sdk.initial(notify, sdk.auth.currentUser);
   },
   getRedirectResult: sdk.result, signInWithPopup: sdk.popup,
   signInWithRedirect: sdk.redirect, signOut: sdk.logout,
@@ -85,6 +91,29 @@ it.each([375, 1280])('uses Google and the hosting domain at %i px and restores o
     expect(await restored.getSnapshot().remote?.read?.('A')).toEqual({ kind: 'failed', code: 'expired' });
   });
 
+it('keeps the page open during narrow-screen sign-in when it holds recovery files', async () => {
+  const access = createFirebaseAccess(config);
+  expect(await access.signIn(375, true)).toBe('ok');
+  expect(sdk.popup).toHaveBeenCalledOnce();
+  expect(sdk.redirect).not.toHaveBeenCalled();
+});
+
+it('accepts confirmed sign-out without a snapshot only for the original owner', async () => {
+  const store = createMemoryStore();
+  const read = vi.spyOn(store, 'readShared');
+  const access = createFirebaseAccess(config);
+  await access.signIn(1280);
+  changeUser({ uid: 'A' });
+  expect(await access.signOut(store, { owner: 'A' })).toBe('confirmation-required');
+  expect(await access.signOut(store, { owner: 'B' }, true)).toBe('failed');
+  expect(sdk.logout).not.toHaveBeenCalled();
+  sdk.logout.mockImplementationOnce(() => changeUser(null));
+  expect(await access.signOut(store, { owner: 'A' }, true)).toBe('ok');
+  expect(sdk.logout).toHaveBeenCalledOnce();
+  expect(read).not.toHaveBeenCalled();
+  expect(access.getSnapshot().owner).toBeNull();
+});
+
 it('refuses sign-out until pending writes are confirmed and never signs out another owner', async () => {
   const store = createMemoryStore();
   const access = createFirebaseAccess(config);
@@ -126,8 +155,7 @@ it('requires confirmation then signs out the active UID even when the pending lo
     expect(access.getSnapshot().kind).toBe('guest');
   });
 
-function renderAccount() {
-  const store = createMemoryStore();
+function renderAccount(store = createMemoryStore()) {
   const read = vi.spyOn(store, 'read');
   const auth = createFirebaseAccess(config);
   render(<App auth={auth} store={store} clientId="tab"
@@ -135,6 +163,210 @@ function renderAccount() {
     loadAuthored={() => ({ ok: true, value: { cards: [], evidence: [] } })} />);
   return { read, auth };
 }
+
+it.each(['before guest write failure', 'after guest write failure', 'without a guest edit'])(
+  'T138 R3 #3: narrow sign-in with Firebase ready %s',
+  async order => {
+    const user = userEvent.setup();
+    const store = createMemoryStore();
+    const write = createGate();
+    const ready = createGate();
+    sdk.initial.mockImplementationOnce(notify => {
+      void ready.paused.then(() => notify(null));
+    });
+    const commit = vi.spyOn(store, 'commit').mockImplementationOnce(async () => {
+      await write.paused;
+      throw new Error('storage');
+    });
+    const url = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:test');
+    const anchor = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    vi.stubGlobal('innerWidth', 375);
+    try {
+      renderAccount(store);
+      await screen.findByText(accountMessages.signIn);
+      await tabUntil(user, accountMessages.signIn);
+      await user.keyboard('{Enter}');
+      await waitFor(() => expect(sdk.initial).toHaveBeenCalledOnce());
+      expect(sdk.redirect).not.toHaveBeenCalled();
+      if (order === 'without a guest edit') {
+        await act(async () => ready.release());
+        expect(sdk.redirect).toHaveBeenCalledOnce();
+        expect(sdk.popup).not.toHaveBeenCalled();
+        return;
+      }
+      vi.stubGlobal('innerWidth', 1280);
+      await tabToField(user, 'すべてのカードを登録する');
+      await user.keyboard('{ArrowRight}');
+      expect(commit).toHaveBeenCalledOnce();
+      expect(commit.mock.calls[0][0]).toBeNull();
+      const accepted = commit.mock.calls[0][3];
+      expect(readLibrary(accepted).decks[0].draft.registration).toBe('partial');
+      if (order === 'before guest write failure') await act(async () => ready.release());
+      await act(async () => write.release());
+      await screen.findByText(editorMessages.memoryOnly);
+      if (order === 'after guest write failure') await act(async () => ready.release());
+      expect(sdk.redirect).not.toHaveBeenCalled();
+      expect(sdk.popup).toHaveBeenCalledOnce();
+      await tabUntil(user, editorMessages.export);
+      await user.keyboard('{Enter}');
+      expect(anchor).toHaveBeenCalledOnce();
+      const text = await (url.mock.calls[0][0] as Blob).text();
+      expect(valueOf(parseLibraryExport(text)).records).toEqual(accepted);
+    } finally {
+      write.release();
+      ready.release();
+      url.mockRestore();
+      anchor.mockRestore();
+      vi.unstubAllGlobals();
+    }
+  });
+
+it('T138 R4 #1: healthy narrow redirect blocks admission from SDK entry until navigation',
+  async () => {
+    const user = userEvent.setup();
+    const store = createMemoryStore();
+    const commit = vi.spyOn(store, 'commit');
+    const redirect = createGate();
+    vi.stubGlobal('innerWidth', 375);
+    try {
+      renderAccount(store);
+      const partial = await screen.findByRole('radio', { name: '一部のカードだけ登録する' });
+      sdk.redirect.mockImplementationOnce(() => {
+        // React が無効状態を描き直す前にも入力を受け付けない。
+        partial.click();
+        return redirect.paused;
+      });
+      await tabUntil(user, accountMessages.signIn);
+      await user.keyboard('{Enter}');
+      await waitFor(() => expect(sdk.redirect).toHaveBeenCalledOnce());
+      expect(sdk.popup).not.toHaveBeenCalled();
+      expect(commit).not.toHaveBeenCalled();
+      expect(screen.getByText(editorMessages.redirecting)).toHaveAttribute('role', 'status');
+      await act(async () => redirect.release());
+      expect(screen.queryByText(accountMessages.signInFailed)).toBeNull();
+      expect(screen.getByText(editorMessages.redirecting)).toBeVisible();
+      expect(partial).toBeDisabled();
+      expect(commit).not.toHaveBeenCalled();
+      expect((await store.readShared(null)).records).toEqual({});
+    } finally {
+      redirect.release();
+      vi.unstubAllGlobals();
+    }
+  });
+
+it('T138 R4 #1: a late restoration failure cannot unlock a newer redirect', async () => {
+  const user = userEvent.setup();
+  const store = createMemoryStore();
+  const commit = vi.spyOn(store, 'commit');
+  const restore = createGate();
+  const redirect = createGate();
+  vi.stubGlobal('innerWidth', 375);
+  try {
+    await createFirebaseAccess(config).signIn(375);
+    sdk.redirect.mockClear();
+    sdk.result.mockImplementationOnce(async () => {
+      await restore.paused;
+      throw new Error('previous redirect');
+    });
+    sdk.redirect.mockImplementationOnce(() => redirect.paused);
+    renderAccount(store);
+    const partial = await screen.findByRole('radio', { name: '一部のカードだけ登録する' });
+    expect(sdk.result).toHaveBeenCalledOnce();
+    await tabUntil(user, accountMessages.signIn);
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(sdk.redirect).toHaveBeenCalledOnce());
+    await act(async () => restore.release());
+    await user.click(partial);
+    expect(commit).not.toHaveBeenCalled();
+    expect(screen.getByText(editorMessages.redirecting)).toBeVisible();
+    expect(partial).toBeDisabled();
+  } finally {
+    restore.release();
+    redirect.release();
+    vi.unstubAllGlobals();
+  }
+});
+
+it.each(['healthy', 'failing'] as const)(
+  'T138 R4 #1: SDK redirect preparation blocks guest edits with a %s local store',
+  async storage => {
+    const user = userEvent.setup();
+    const store = createMemoryStore();
+    const commit = vi.spyOn(store, 'commit');
+    if (storage === 'failing') commit.mockRejectedValueOnce(new Error('storage'));
+    const redirect = createGate();
+    sdk.redirect.mockImplementationOnce(async () => {
+      await redirect.paused;
+      throw new Error('redirect failed');
+    });
+    vi.stubGlobal('innerWidth', 375);
+    try {
+      renderAccount(store);
+      const partial = await screen.findByRole('radio', { name: '一部のカードだけ登録する' });
+      await tabUntil(user, accountMessages.signIn);
+      await user.keyboard('{Enter}');
+      await waitFor(() => expect(sdk.redirect).toHaveBeenCalledOnce());
+      expect(sdk.popup).not.toHaveBeenCalled();
+      await act(async () => changeUser(null));
+      expect(screen.getByText(editorMessages.redirecting)).toHaveAttribute('role', 'status');
+      vi.stubGlobal('innerWidth', 1280);
+      await user.click(partial);
+      expect(commit).not.toHaveBeenCalled();
+      expect(partial).toBeDisabled();
+      expect(partial).not.toBeChecked();
+      expect(screen.queryByText(editorMessages.memoryOnly)).toBeNull();
+      expect((await store.readShared(null)).records).toEqual({});
+
+      await act(async () => redirect.release());
+      expect(await screen.findByRole('alert')).toHaveTextContent(accountMessages.signInFailed);
+      expect(screen.queryByText(editorMessages.redirecting)).toBeNull();
+      expect(screen.getByRole('button', { name: accountMessages.signIn })).toBeEnabled();
+      expect(partial).toBeEnabled();
+      await tabToField(user, 'すべてのカードを登録する');
+      await user.keyboard('{ArrowRight}');
+      expect(commit).toHaveBeenCalledOnce();
+      expect(commit.mock.calls[0][0]).toBeNull();
+      if (storage === 'failing') {
+        expect(await screen.findByText(editorMessages.memoryOnly)).toBeVisible();
+        expect(screen.getByRole('button', { name: editorMessages.export })).toBeEnabled();
+      } else {
+        expect(partial).toBeChecked();
+        expect((await store.readShared(null)).records).toEqual(commit.mock.calls[0][3]);
+      }
+    } finally {
+      redirect.release();
+      vi.unstubAllGlobals();
+    }
+  });
+
+it.each(['getItem', 'setItem'] as const)(
+  'a blocked sessionStorage.%s still opens the owner partition and exposes an unreadable library',
+  async method => {
+    const session = { getItem: () => null, setItem: () => {} };
+    const denied = vi.spyOn(session, method).mockImplementation(() => {
+      throw new Error('session denied');
+    });
+    vi.stubGlobal('sessionStorage', session);
+    try {
+      const auth = createFirebaseAccess(config);
+      await auth.signIn(1280);
+      changeUser({ uid: 'A' });
+      const store = createMemoryStore();
+      const read = vi.spyOn(store, 'read').mockRejectedValue(new Error('unreadable'));
+      render(<App auth={auth} store={store}
+        loadCards={async () => ({ ok: true, value: { version: 1, generatedAt: 'test', cards: [] } })}
+        loadAuthored={() => ({ ok: true, value: { cards: [], evidence: [] } })} />);
+      await screen.findByText(editorMessages.memoryOnly);
+      expect(denied).toHaveBeenCalledOnce();
+      expect(read).toHaveBeenCalledWith('A', expect.stringMatching(/^[a-f0-9-]{36}$/u));
+      expect(screen.getByText(editorMessages.readFailed)).toBeVisible();
+      expect(screen.getByRole('button', { name: 'ログアウトする' })).toBeEnabled();
+      expect(screen.getByRole('button', { name: editorMessages.reload })).toBeEnabled();
+      expect(screen.queryByRole('button', { name: editorMessages.export })).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 
 it('keeps the observed UID and reports a redirect failure without opening the guest partition',
   async () => {

@@ -6,18 +6,16 @@ import { downloadRecords } from './downloadRecords';
 
 const messages = {
   failed: 'エラーが起きました。',
-  reload: '再読み込みする',
 };
 
 interface RecoveryProps {
   snapshot: { current: StoreSnapshot };
   queue: EditorQueue;
-  isMemoryOnly: boolean;
   hasCrashed?: boolean;
 }
 
 /** 編集画面とカード情報のどちらがなくても、受け付けた変更を書き出せるようにする。 */
-export function EmergencyExport({ snapshot, queue, isMemoryOnly, hasCrashed }: RecoveryProps) {
+export function EmergencyExport({ snapshot, queue, hasCrashed }: RecoveryProps) {
   const [problem, report] = useState('');
   const [hasDownloaded, setDownloaded] = useState(false);
   const [isWaiting, setWaiting] = useState(hasCrashed);
@@ -35,13 +33,12 @@ export function EmergencyExport({ snapshot, queue, isMemoryOnly, hasCrashed }: R
   return (
     <div className="SaveNotice">
       {hasCrashed && <p ref={error} tabIndex={-1} role="alert">{messages.failed}</p>}
-      {isMemoryOnly && <p role="status">{words.memoryOnly}</p>}
       <button type="button" disabled={isWaiting} onClick={download}>{words.export}</button>
       {problem && <p role="alert">{problem}</p>}
       {hasDownloaded && <p aria-live="polite">{words.checkDownload}</p>}
       {hasCrashed && (
         <button type="button" disabled={isWaiting} onClick={() => window.location.reload()}>
-          {messages.reload}
+          {words.reload}
         </button>
       )}
     </div>

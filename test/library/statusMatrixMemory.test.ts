@@ -1,15 +1,15 @@
 import { expect, it } from 'vitest';
 import {
-  createLibraryClient, InactiveOwnerError, type LibraryStore, type SaveStatus, type StoreSnapshot,
+  createLibraryClient, type LibraryStore, type SaveStatus, type StoreSnapshot,
 } from '../../src/library';
-import { canRetrySave, getChangeOutcome } from '../../src/library/saveStatus';
+import { getLocalFailure, LocalStorageFailure } from '../../src/library/localFailure';
 import { BASELINE_BRANCH_ID } from '../../src/moves';
 import { createGate, checkAdoption } from './adoptionScene';
+import { checkFrozen, expectInactive, restoreFrozen } from './frozenInputs';
 import { startAccount } from './syncScene';
 
 const operations = ['select', 'consent', 'save', 'removeConflict', 'loadWinner', 'refreshReceipts'];
 const modes = ['same account', 'switch back', 'remount'];
-const memory = { kind: 'memoryOnly' } as const;
 
 for (const operation of ['select', 'consent']) {
   it.each([
@@ -21,7 +21,7 @@ for (const operation of ['select', 'consent']) {
     { review: 9, timing: 'after selecting and clearing the selection' },
     { review: 9, timing: 'with only the selection from X' },
   ] as const)(
-    `review $review #1: keeps the latest edit after a failed ${operation} when X fails $timing`,
+    `review $review #1: freezes accepted X after failed ${operation} when X fails $timing`,
     async ({ timing }) => {
       const { store, remote, base, edit } = await startAccount();
       const fallback = createGate();
@@ -52,56 +52,47 @@ for (const operation of ['select', 'consent']) {
       const selection = opensRoute ? chosen : base.selection;
       const saving = client.save(opened, rename, selection);
       fallback.release();
-      checkAdoption(await first, base.records, statuses, memory);
-      expect(memoryOnly.get('A')?.pending).toEqual([]);
-      let expectedSelection = selection;
+      await expect(first).rejects.toBeInstanceOf(LocalStorageFailure);
+      expect(client.failed()).toBe(true);
+      const files = checkFrozen(memoryOnly, 'A', base.records, rename);
       if (timing === 'after a newer selection' || cleared) {
-        const selected = await client.select(chosen);
-        checkAdoption(selected, base.records, statuses, memory);
-        expect(selected.selection).toEqual(chosen);
-        expectedSelection = chosen;
+        await expect(client.select(chosen)).rejects.toBeInstanceOf(LocalStorageFailure);
         if (cleared) {
-          expect((await client.select(base.selection)).selection).toEqual(base.selection);
-          expectedSelection = base.selection;
+          await expect(client.select(base.selection)).rejects.toBeInstanceOf(LocalStorageFailure);
         }
       }
       checkAdoption(await client.open('B'), {}, statuses, { kind: 'localOnly' });
+      expect(client.failed()).toBe(false);
+      expect(getLocalFailure(memoryOnly, 'B')).toBeUndefined();
 
       const newer = edit('route', 'Y');
       const returned = timing === 'after return' || timing === 'after a newer edit'
         || timing === 'after a selection on return';
       if (returned) {
-        const sampled = await client.open('A');
-        checkAdoption(sampled, base.records, statuses, memory);
+        await expect(client.open('A')).rejects.toBeInstanceOf(LocalStorageFailure);
         if (timing === 'after a newer edit') {
-          checkAdoption(await client.save(sampled, newer, base.selection), newer, statuses, memory);
+          await expectInactive(client.save(opened, newer, base.selection));
         } else if (timing === 'after a selection on return') {
-          checkAdoption(await client.select(chosen), base.records, statuses, memory);
-          expectedSelection = chosen;
+          await expectInactive(client.select(chosen));
         }
       }
       const prior = statuses.length;
       commit.release();
-      await expect(saving).rejects.toBeInstanceOf(InactiveOwnerError);
+      await expectInactive(saving);
       expect(statuses).toHaveLength(prior);
-      const id = timing === 'after a newer edit' ? 'Y' : 'X';
-      expect(memoryOnly.get('A')?.pending.map(change => change.id)).toEqual([id]);
       if (returned) {
         checkAdoption(await client.open('B'), {}, statuses, { kind: 'localOnly' });
       }
-      const restored = await client.open('A');
-      checkAdoption(restored, id === 'X' ? rename : newer, statuses, memory);
-      expect(restored.selection).toEqual(expectedSelection);
-      expect(restored.pending.map(change => change.id)).toEqual([id]);
-      expect(getChangeOutcome(restored, id)).toBe('unsubmitted');
-      expect(canRetrySave(statuses.at(-1)!)).toBe(false);
+      await expect(client.open('A')).rejects.toBeInstanceOf(LocalStorageFailure);
+      expect(await restoreFrozen(memoryOnly, 'A', base.records, rename)).toEqual(files);
+      expect(ids).toEqual(['Y']);
       expect(await store.readShared('A')).toEqual(base);
       expect(remote.requests.map(row => row.change.id)).toEqual(['tab-1']);
     });
 }
 
 for (const path of operations) {
-  it.each(modes)(`review 5 #1: a late ${path} failure preserves the second volatile rename (%s)`,
+  it.each(modes)(`review 5 #1: a late ${path} failure keeps admitted renames frozen (%s)`,
     async mode => {
       const { store, remote, base, edit } = await startAccount();
       const started = createGate();
@@ -130,26 +121,26 @@ for (const path of operations) {
         onStatus: status => statuses.push(status) });
       const original = create();
       const opened = await original.open('A');
+      const old = edit('route', 'old');
       async function delayed() {
         switch (path) {
           case 'select': return original.select(base.selection);
           case 'consent': return original.consent(false);
-          case 'save': return original.save(opened, edit('route', 'old'), base.selection);
+          case 'save': return original.save(opened, old, base.selection);
           case 'removeConflict': return original.removeConflict('older');
           case 'loadWinner': return original.loadWinner();
           case 'refreshReceipts': return original.refreshReceipts();
         }
       }
-      const pending = delayed().catch(error => {
-        if (path === 'removeConflict' && !(error instanceof InactiveOwnerError)) {
-          expect(error.message).toBe('storage unavailable');
-        } else expect(error).toBeInstanceOf(InactiveOwnerError);
-      });
+      const pending = delayed();
       await started.paused;
       const first = edit('route', 'rename 1');
       const second = edit('route', 'rename 2');
-      let view = await original.save(opened, first, base.selection);
-      checkAdoption(view, first, statuses, memory);
+      await expect(original.save(opened, first, base.selection)).rejects
+        .toBeInstanceOf(LocalStorageFailure);
+      expect(original.failed()).toBe(true);
+      const expected = path === 'save' ? [base.records, first, old] : [base.records, first];
+      const files = checkFrozen(memoryOnly, 'A', ...expected);
       let editor = original;
       if (mode !== 'same account') {
         if (mode === 'remount') {
@@ -157,25 +148,18 @@ for (const path of operations) {
           editor = create();
         }
         checkAdoption(await editor.open('B'), {}, statuses, { kind: 'localOnly' });
-        view = await editor.open('A');
-        checkAdoption(view, first, statuses, memory);
+        await expect(editor.open('A')).rejects.toBeInstanceOf(LocalStorageFailure);
       }
-      const latest = await editor.save(view, second, base.selection);
-      checkAdoption(latest, second, statuses, memory);
+      await expectInactive(editor.save(opened, second, base.selection));
       const before = statuses.length;
       finish.release();
-      await pending;
-      expect(statuses.slice(before).every(status => status.kind === 'memoryOnly')).toBe(true);
+      await expectInactive(pending);
+      expect(statuses).toHaveLength(before);
       checkAdoption(await editor.open('B'), {}, statuses, { kind: 'localOnly' });
-      const restored = await editor.open('A');
-      checkAdoption(restored, second, statuses, memory);
-      expect(canRetrySave(statuses.at(-1)!)).toBe(false);
-      expect(restored.pending).toEqual(latest.pending);
-      expect(restored.pending).toHaveLength(2);
-      for (const change of restored.pending) {
-        expect(getChangeOutcome(restored, change.id)).toBe('unsubmitted');
-        expect(await remote.isAcknowledged('A', change.id)).toBe(false);
-      }
+      expect(editor.failed()).toBe(false);
+      await expect(editor.open('A')).rejects.toBeInstanceOf(LocalStorageFailure);
+      expect(await restoreFrozen(memoryOnly, 'A', ...expected)).toEqual(files);
+      expect(next).toBe(path === 'save' ? 2 : 1);
       expect((await store.readShared('A')).records).toEqual(base.records);
       expect(remote.requests.map(request => request.change.id)).toEqual(['tab-1']);
     });

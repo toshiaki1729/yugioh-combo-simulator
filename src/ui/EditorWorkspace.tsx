@@ -1,8 +1,11 @@
-import { useEffect, useMemo, useRef, useState, type SyntheticEvent } from 'react';
+import {
+  useEffect, useMemo, useRef, useState, useSyncExternalStore, type SyntheticEvent,
+} from 'react';
 import {
   createLibraryClient, updateLibraryWarnings, type LibraryRemote, type LibraryStore,
   type SaveStatus, type StoreSnapshot,
 } from '../library';
+import { getLocalFailure, storageForTab, watchLocalFailures } from '../library/localFailure';
 import { refuseDamagedRoute } from '../moves';
 import type { FirebaseAccess } from '../storage/firebaseAccess';
 import { createIndexedDbStore } from '../storage/indexedDbStore';
@@ -15,8 +18,10 @@ import { ImportLibrary } from './library/ImportLibrary';
 import { createAccountLibrary, type AccountLibrary } from './save/accountLibrary';
 import { Disclosure } from './save/Disclosure';
 import { EditorBoundary, EmergencyExport } from './save/EditorBoundary';
+import { readClientId } from './save/readClientId';
 import { SaveNotice } from './save/SaveNotice';
-import { SessionButton } from './save/SessionButton';
+import { SessionButton, type AccountTab } from './save/SessionButton';
+import { StorageFailure } from './save/StorageFailure';
 import { editorMessages as words } from './editorMessages';
 import { changeEditorPage, getWarningWorkspace } from './editorPage';
 import { DamagedRouteSection } from './route/DamagedRouteSection';
@@ -42,17 +47,6 @@ function createId() {
   return crypto.randomUUID();
 }
 
-function readClientId() {
-  const key = 'combo-simulator-client';
-  const previous = sessionStorage.getItem(key);
-  // 複製元のタブの sessionStorage を引き継ぐのは、再読み込みのときだけにする。
-  const navigation = performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming;
-  if (previous && navigation?.type === 'reload') return previous;
-  const id = createId();
-  sessionStorage.setItem(key, id);
-  return id;
-}
-
 interface Session {
   snapshot: { current: StoreSnapshot };
   client: ReturnType<typeof createLibraryClient>;
@@ -66,7 +60,7 @@ interface Session {
 interface LoadedProps extends EditorWorkspaceProps, Session {
   load: CardDbLoadState;
   status: SaveStatus;
-  isMemoryOnly: boolean;
+  tab: AccountTab;
 }
 
 function blockInput(event: SyntheticEvent) {
@@ -75,10 +69,10 @@ function blockInput(event: SyntheticEvent) {
 }
 
 function LoadedEditor({ snapshot, load, loadAuthored, random, client, queue, status, auth,
-  account, initialGuest, initialProblem, storage, isMemoryOnly,
+  account, initialGuest, initialProblem, storage, tab,
   createDeckId = createId, createEnvironmentId = createId }: LoadedProps) {
   const cardDb = load.status === 'ready' ? load.cardDb : undefined;
-  const editor = useEditorPage({ snapshot, createDeckId, client, queue, cardDb });
+  const editor = useEditorPage({ snapshot, createDeckId, client, status, queue, cardDb, auth });
   const openingHeading = useRef<HTMLHeadingElement>(null);
   const { page, current, submit } = editor;
   const { state, selected, library, selection } = page;
@@ -99,18 +93,18 @@ function LoadedEditor({ snapshot, load, loadAuthored, random, client, queue, sta
     if (next !== active.state) submit(changeEditorPage(active, next, cardDb));
   };
   const lockReason = selected && refuseDamagedRoute(selected.book)?.diagnostic.reason;
-  const block = editor.recovering ? blockInput : undefined;
+  const block = editor.isLocked ? blockInput : undefined;
   return (
     <>
       <SaveNotice editor={editor} status={status} client={client}>
-        {account && !isMemoryOnly && (
+        {account && (
           <Disclosure editor={editor} account={account} initialGuest={initialGuest}
             initialProblem={initialProblem} />
         )}
         {auth && <SessionButton auth={auth} store={storage} snapshot={snapshot}
-          isMemoryOnly={isMemoryOnly} disabled={editor.writing || editor.recovering} />}
+          tab={tab} disabled={editor.writing || editor.isLocked} />}
       </SaveNotice>
-      <fieldset className="EditorWorkspace-fields" disabled={editor.recovering}
+      <fieldset className="EditorWorkspace-fields" disabled={editor.isLocked}
         key={editor.snapshot.current.recoveryVersion} role="presentation"
         onClickCapture={block} onKeyDownCapture={block} onChangeCapture={block}>
         <EditorControls editor={editor} cardDb={cardDb} createDeckId={createDeckId}
@@ -138,11 +132,12 @@ function LoadedEditor({ snapshot, load, loadAuthored, random, client, queue, sta
 interface OwnerProps extends EditorWorkspaceProps {
   getClientId: () => string;
   pending: Map<string | null, Promise<void>>;
-  memoryOnly: Map<string | null, StoreSnapshot>;
+  tab: AccountTab;
 }
 
 function useOwnerSession(props: OwnerProps) {
-  const { owner = null, store, remote, getClientId, pending, memoryOnly, auth } = props;
+  const { store, remote, getClientId, pending, tab, auth } = props;
+  const { owner, memoryOnly } = tab;
   const [status, setStatus] = useState<SaveStatus>({ kind: 'localOnly' });
   const [loaded, setLoaded] = useState<Session & EditorStorageProps | 'failed'>();
   useEffect(() => {
@@ -152,14 +147,14 @@ function useOwnerSession(props: OwnerProps) {
     async function start() {
       await queue.current;
       if (!queue.isActive) return;
-      const storage = store ?? local!;
+      const storage = storageForTab(memoryOnly, store ?? local!);
       const clientId = getClientId();
       client = createLibraryClient({ store: storage, remote, memoryOnly,
         clientId, createChangeId: createId, onStatus: setStatus });
       const initial = await client.open(owner);
       const snapshot = { current: initial };
       const session: Session = { snapshot, client, storage, queue };
-      if (auth && remote && owner && !memoryOnly.has(owner) && queue.isActive) {
+      if (auth && remote && owner && !client.failed() && queue.isActive) {
         session.account = createAccountLibrary({ client, store: storage, remote, clientId,
           pending, memoryOnly, isActive: () => queue.isActive });
         if (initial.consent) {
@@ -188,20 +183,20 @@ function useOwnerSession(props: OwnerProps) {
 }
 
 function OwnerEditor(props: OwnerProps) {
-  const { owner = null, store, remote, memoryOnly, auth } = props;
+  const { store, remote, tab, auth } = props;
   const load = useCardDb(props.loadCards);
   const { loaded, status } = useOwnerSession(props);
   if (loaded === 'failed') return <p role="alert">{words.readFailed}</p>;
   if (!loaded || loaded.store !== store || loaded.remote !== remote) {
     return <p role="status">{words.loading}</p>;
   }
-  const recovery = { snapshot: loaded.snapshot, queue: loaded.queue,
-    isMemoryOnly: memoryOnly.has(owner) };
+  const recovery = { snapshot: loaded.snapshot, queue: loaded.queue };
   if (loaded.snapshot.current.selection.routeId && load.status !== 'ready') {
     return (
       <>
         <EmergencyExport {...recovery} />
-        {auth && <SessionButton auth={auth} store={loaded.storage} {...recovery} />}
+        {auth && <SessionButton auth={auth} store={loaded.storage} tab={tab} {...recovery} />}
+        {loaded.initialProblem && <p role="alert">{loaded.initialProblem}</p>}
         {load.status === 'failed'
           ? <p role="alert">{load.reason}</p>
           : <p>{words.loading}</p>}
@@ -210,21 +205,29 @@ function OwnerEditor(props: OwnerProps) {
   }
   return (
     <EditorBoundary {...recovery}>
-      <LoadedEditor {...props} {...loaded} load={load} status={status}
-        isMemoryOnly={recovery.isMemoryOnly} />
+      <LoadedEditor {...props} {...loaded} load={load} status={status} />
     </EditorBoundary>
   );
 }
 
 /** 戻ってきた利用者には、切り替える直前の入力も読み込んでから画面を開く。 */
 export function EditorWorkspace(props: EditorWorkspaceProps) {
-  const tab = useRef<string>();
+  const clientId = useRef<string>();
+  const owner = props.owner ?? null;
   const pending = useMemo(() => new Map<string | null, Promise<void>>(), []);
   const memoryOnly = useMemo(() => new Map<string | null, StoreSnapshot>(), []);
-  const getClientId = useMemo(() => () => props.clientId ?? (tab.current ??= readClientId()),
+  const tab = useMemo(() => ({ owner, memoryOnly, isCheckingSignOut: false }), [owner, memoryOnly]);
+  const subscribe = useMemo(() => (notify: () => void) =>
+    watchLocalFailures(memoryOnly, notify), [memoryOnly]);
+  const failure = useSyncExternalStore(subscribe, () => getLocalFailure(memoryOnly, owner));
+  const getClientId = useMemo(() => () => props.clientId ?? (clientId.current ??= readClientId()),
     [props.clientId]);
   if (props.isRestoring) return <p role="status">{words.loading}</p>;
-  const key = JSON.stringify([props.owner ?? null, props.clientId]);
+  const key = JSON.stringify([owner, props.clientId]);
+  if (failure) {
+    const store = storageForTab(memoryOnly, props.store ?? createIndexedDbStore());
+    return <StorageFailure key={key} failure={failure} store={store} auth={props.auth} tab={tab} />;
+  }
   return <OwnerEditor key={key} {...props} getClientId={getClientId}
-    pending={pending} memoryOnly={memoryOnly} />;
+    pending={pending} tab={tab} />;
 }

@@ -1,11 +1,12 @@
 import { expect, it } from 'vitest';
 import {
-  addLibraryRoute, encodeLibrary, InactiveOwnerError, readLibrary, recordKey,
+  addLibraryRoute, createLibraryClient, encodeLibrary, readLibrary, recordKey,
   type StoreSnapshot,
 } from '../../src/library';
 import { findUpload } from '../../src/library/publication';
 import { valueOf } from '../core/helpers/branchRoute';
-import { checkExport } from './syncScene';
+import { getLocalFailure, LocalStorageFailure } from '../../src/library/localFailure';
+import { checkFrozen, restoreFrozen } from './frozenInputs';
 import {
   checkCopy, editEnvironment, interceptTransaction, prepareRecovery, type Connect,
 } from './recoveryBoundaryScene';
@@ -45,34 +46,34 @@ export function testRecoveryBoundary(connect: Connect) {
 
   it.each(timings)('T63 #27: selected memory-only route stays private on switch %s write failure',
     async timing => {
-      const { owner, other, otherBase, store, selection, edit, queue, openClient, checkIsolation }
+      const { owner, other, otherBase, store, selection, edit, queue, openClient, checkIsolation,
+        remote }
         = await prepareRecovery(connect);
       const local = await queue();
       let second: StoreSnapshot | undefined;
-      const writer = openClient('writer', {
-        ...store, async commit() {
+      const memoryOnly = new Map();
+      const writer = createLibraryClient({ memoryOnly, clientId: 'writer', remote,
+        createChangeId: () => 'writer-edit',
+        store: { ...store, async commit() {
           if (timing === 'before') second = await writer.open(other);
           throw new Error('disk full');
-        },
+        } },
       });
       const memory = edit('route', 'memory');
       const pending = writer.save(await writer.open(owner), memory, selection);
-      if (timing === 'before') await expect(pending).rejects.toBeInstanceOf(InactiveOwnerError);
-      else {
-        checkExport(await pending, memory);
-        second = await writer.open(other);
-      }
+      await expect(pending).rejects.toBeInstanceOf(LocalStorageFailure);
+      const files = checkFrozen(memoryOnly, owner, memory, local.records);
+      if (timing === 'after') second = await writer.open(other);
       expect(second).toEqual(otherBase);
+      expect(getLocalFailure(memoryOnly, other)).toBeUndefined();
       expect(await writer.listConflicts()).toEqual([]);
       const reader = openClient('reader');
       await reader.open(owner);
       expect((await reader.loadWinner()).kind).toBe('loaded');
       await checkCopy(store, owner, 'X', local.records);
-      const reopened = await writer.open(owner);
-      expect(reopened.selection.routeId).toBe(selection.routeId);
-      checkExport(reopened, memory);
-      expect((await writer.loadWinner()).kind).toBe('failed');
-      checkExport(await writer.open(owner), memory);
+      await expect(writer.open(owner)).rejects.toBeInstanceOf(LocalStorageFailure);
+      expect(await restoreFrozen(memoryOnly, owner, memory, local.records)).toEqual(files);
+      expect(writer.failed()).toBe(true);
       await checkIsolation();
     });
 

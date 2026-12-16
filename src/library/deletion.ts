@@ -86,15 +86,9 @@ function getRelatedScopes(base: StoreSnapshot, current: StoreSnapshot,
 
 /** 別の初手の作成が加えた照合用の版だけなら、削除の再確認は不要。 */
 export function hasChangedForDeletion(base: StoreSnapshot, current: StoreSnapshot, key: string) {
-  const expected = base.revisions[key];
-  let revision: string | null = current.revisions[key];
-  if (expected === revision) return false;
-  for (const change of [...current.pending].reverse()) {
-    if (revision !== change.id || !change.guards?.includes(key)) continue;
-    revision = change.entries.find(entry => entry.key === key)!.baseRevision;
-    if (revision === expected) return false;
-  }
-  return true;
+  const expected = base.editRevisions?.[key] ?? base.revisions[key];
+  const actual = current.editRevisions?.[key] ?? current.revisions[key];
+  return actual !== expected;
 }
 
 function hasStaleMembership(base: StoreSnapshot, current: StoreSnapshot, records: LibraryRecords,

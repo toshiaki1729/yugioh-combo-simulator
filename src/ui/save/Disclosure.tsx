@@ -13,7 +13,7 @@ interface Props {
 
 /** サーバーへの保存と未ログイン時のデータの移行は別々に確認する。 */
 export function Disclosure({ editor, account, initialGuest, initialProblem }: Props) {
-  const { snapshot, recovering, writing } = editor;
+  const { snapshot, isLocked, writing } = editor;
   const [declined, decline] = useState(false);
   const [guest, offer] = useState(initialGuest);
   const [problem, report] = useState(initialProblem);
@@ -21,7 +21,7 @@ export function Disclosure({ editor, account, initialGuest, initialProblem }: Pr
   const notice = outcome?.saved === snapshot.current ? outcome.text : undefined;
   const first = useRef<HTMLButtonElement>(null);
   const result = useRef<HTMLParagraphElement>(null);
-  const disabled = recovering || writing;
+  const disabled = isLocked || writing;
   const consent = snapshot.current.consent;
   useLayoutEffect(() => {
     if (problem || notice) result.current?.focus();
@@ -46,7 +46,7 @@ export function Disclosure({ editor, account, initialGuest, initialProblem }: Pr
       const moved = await account.move(snapshot.current, guest);
       report(moved.problem);
       if (moved.notice && moved.snapshot) announce({ saved: moved.snapshot, text: moved.notice });
-      if (moved.snapshot) offer(undefined);
+      if (moved.snapshot || !account.canInspectSource()) offer(undefined);
       return moved.snapshot;
     });
   }
@@ -85,7 +85,7 @@ export function Disclosure({ editor, account, initialGuest, initialProblem }: Pr
         </div>
       )}
       {problem && <p ref={result} tabIndex={-1} role="alert">{problem}</p>}
-      {problem && !guest && (
+      {problem && !guest && account.canInspectSource() && (
         <button type="button" disabled={disabled} onClick={start}>{words.retryRead}</button>
       )}
       {notice && <p ref={result} tabIndex={-1}>{notice}</p>}

@@ -18,6 +18,7 @@ export class FakeRemote implements LibraryRemote {
   requests: { owner: string; change: PendingChange }[] = [];
   accepted = new Map<string, string>();
   revisions = new Map<string, string>();
+  editRevisions = new Map<string, string>();
   records = new Map<string, string>();
   live = new Set<string>();
   parents = new Map<string, string[]>();
@@ -38,7 +39,8 @@ export class FakeRemote implements LibraryRemote {
     const revisions = getRows(this.revisions);
     const missing = Object.keys(revisions).filter(key =>
       this.live.has(JSON.stringify([owner, key])) && !Object.hasOwn(records, key));
-    const image: RemoteImage = { records, revisions, missing, parents: getRows(this.parents) };
+    const image: RemoteImage = { records, revisions, missing, parents: getRows(this.parents),
+      editRevisions: getRows(this.editRevisions) };
     return { kind: 'loaded' as const, image };
   }
 
@@ -60,6 +62,9 @@ export class FakeRemote implements LibraryRemote {
       this.accepted.set(change.id, owner);
       for (const { key, value } of change.entries) {
         const id = address(key);
+        if (change.guards?.includes(key) && this.revisions.has(id)) {
+          this.editRevisions.set(id, this.editRevisions.get(id) ?? this.revisions.get(id)!);
+        } else this.editRevisions.delete(id);
         this.revisions.set(id, change.id);
         if (value === null) {
           this.records.delete(id);
@@ -81,10 +86,11 @@ export function setupClient(store: LibraryStore = createMemoryStore(), remote = 
   clientId = 'tab') {
   let id = 0;
   const statuses: SaveStatus[] = [];
-  const client = createLibraryClient({ store, remote, clientId,
+  const memoryOnly = new Map<string | null, StoreSnapshot>();
+  const client = createLibraryClient({ store, remote, clientId, memoryOnly,
     createChangeId: () => `${clientId}-${++id}`, onStatus: status => statuses.push(status) });
   const read = (owner: string | null = 'A') => store.read(owner, clientId);
-  return { client, store, remote, statuses, read };
+  return { client, store, remote, statuses, read, memoryOnly };
 }
 
 export function checkExport(snapshot: StoreSnapshot, records: LibraryRecords) {

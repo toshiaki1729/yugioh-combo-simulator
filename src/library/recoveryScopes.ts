@@ -40,21 +40,25 @@ function getLocalScopes(local: RemoteImage, image: RemoteImage, pending: Pending
 /** 受領確認専用。新しい端末の編集がある範囲は本文・版・所属をまとめて維持する。 */
 export function refreshScopes(current: StoreSnapshot, image: RemoteImage,
   pending: PendingChange[]): RemoteImage {
-  if (!pending.length) return { ...image, parents: image.parents };
+  if (!pending.length) {
+    return { ...image, parents: image.parents, editRevisions: image.editRevisions };
+  }
   const local = { ...current, missing: current.missing ?? [] };
   const scopes = getLocalScopes(local, image, pending);
   const records: Record<string, string> = {};
   const revisions: Record<string, string> = {};
+  const editRevisions: Record<string, string> = {};
   const parents: Record<string, readonly string[]> = {};
   const missing: string[] = [];
   for (const source of [image, local]) {
     for (const [key, revision] of Object.entries(source.revisions)) {
       if (scopes.has(getScope(key)) !== (source === local)) continue;
       revisions[key] = revision;
+      if (source.editRevisions?.[key]) editRevisions[key] = source.editRevisions[key];
       if (Object.hasOwn(source.records, key)) records[key] = source.records[key];
       if (source.missing.includes(key)) missing.push(key);
       if (source.parents?.[key]) parents[key] = source.parents[key];
     }
   }
-  return { records, revisions, missing, parents };
+  return { records, revisions, editRevisions, missing, parents };
 }

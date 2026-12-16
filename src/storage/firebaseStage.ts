@@ -58,7 +58,7 @@ export async function buildStage(space: Space, snapshot: Snapshot, change: Pendi
     const previous = snapshot.heads.get(address);
     if (!previous) count++;
     const existing = snapshot.manifests.get(address) ?? new Map();
-    const stage = prepareStage(existing, entries, createId, change.id);
+    const stage = prepareStage(existing, entries, createId, change.id, change.guards);
     const size = measureScope(stage.manifest, snapshot, stage.records);
     bytes += size - (previous?.bytes ?? 0);
     const header = entries.find(row => row.key === scope);

@@ -5,7 +5,7 @@ import { editorMessages as words } from '../../src/ui/editorMessages';
 import { button, chooseHand, deck, owner, pause, prepareEditor, size } from './recoveryScene';
 
 // 競合した環境の控えとは別に、枚数変更の再送が終わる前に公開版を読み込む。
-async function recoverWhileUploading() {
+async function recoverWhileUploading(failFollowingRead = false) {
   const editor = await prepareEditor();
   const { base, client, remote, read, user, mount, reach, withSize, confirmRecovery } = editor;
   const key = recordKey('environment', 'environment');
@@ -30,7 +30,15 @@ async function recoverWhileUploading() {
     await deferred.wait;
     return remote.publish(user, change);
   });
-  mount({ publish, read: remote.read.bind(remote), isAcknowledged: remote.isAcknowledged.bind(remote) });
+  let hasRecovered = false;
+  mount({ publish, isAcknowledged: remote.isAcknowledged.bind(remote),
+    async read(user) {
+      if (hasRecovered && failFollowingRead) {
+        failFollowingRead = false;
+        return { kind: 'failed', code: 'offline' };
+      }
+      return remote.read(user);
+    } });
   await screen.findByRole('button', { name: words.exportCopy(1) });
   expect(size()).toHaveValue(42);
   await reach(button(words.retry));
@@ -41,8 +49,28 @@ async function recoverWhileUploading() {
   expect(size()).toHaveValue(40);
   expect(button(words.exportCopy(2))).toBeEnabled();
   expect(button(words.refreshReceipts)).toBeEnabled();
+  hasRecovered = true;
   return { ...editor, deferred, publish };
 }
+
+it('C71: 40 remains historical after retry 42 is acknowledged but its image cannot be read',
+  async () => {
+    const { deferred, publish, reach, user, read } = await recoverWhileUploading(true);
+    await deferred.release();
+    expect(await screen.findByText(words.outcome.acknowledged)).toBeVisible();
+    expect(screen.getByText(words.reasons.refresh, { exact: false })).toBeVisible();
+    expect(screen.queryByText(words.saved)).toBeNull();
+    expect(screen.queryByText(words.outcome.uncertain, { exact: false })).toBeNull();
+    expect(screen.queryByRole('button', { name: words.retry })).toBeNull();
+    expect(size()).toHaveValue(40);
+    expect((await read()).settled?.['tab-3']).toBe('acknowledged');
+    await reach(button(words.refreshReceipts));
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(size()).toHaveValue(42));
+    expect(screen.getByText(words.saved)).toBeVisible();
+    expect(screen.queryByText(words.outcome.acknowledged)).toBeNull();
+    expect(publish).toHaveBeenCalledOnce();
+  });
 
 it('R5 #6: a late acceptance updates the recovered deck, status and receipt controls together',
   async () => {

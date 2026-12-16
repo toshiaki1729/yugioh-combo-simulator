@@ -5,6 +5,8 @@ import {
   type PublishResult, type SaveStatus, type StoreSnapshot,
 } from '../../src/library';
 import { createIndexedDbStore } from '../../src/storage/indexedDbStore';
+import { LocalStorageFailure } from '../../src/library/localFailure';
+import { checkFrozen, restoreFrozen } from './frozenInputs';
 import { checkExport, makeRecords } from './syncScene';
 
 type Connect = (owner: string) => Required<LibraryRemote>;
@@ -78,13 +80,17 @@ export function testReceiptClassification(connect: Connect) {
     await store.close();
   });
 
-  it('R5 #6: unavailable deletion keeps the recovered editor linked to the late receipt',
-    async () => {
-      const { owner, service, store, change, client, reply, writer, edit, local } = await prepare(connect);
-      const reader = client('reader');
-      await reader.open(owner);
+  it.each([false, true])(
+    'R5 #6: late receipt after unavailable deletion (local storage failure %s)',
+    async failure => {
+      const { owner, service, store, change, reply, writer, edit, local, base } = await prepare(connect);
+      const memoryOnly = new Map<string | null, StoreSnapshot>();
+      const reader = createLibraryClient({ store, memoryOnly, clientId: 'reader', remote: service,
+        createChangeId: () => 'deletion' });
+      const stale = await reader.open(owner);
       const result = await reader.loadWinner();
       if (result.kind !== 'loaded') throw new Error(result.code);
+      expect((await reader.readCopies()).copies).toMatchObject([{ id: 'X', records: local }]);
       const updates: StoreSnapshot[] = [];
       let previous: StoreSnapshot | undefined;
       const stop = reader.subscribe((image, status, before) => {
@@ -92,16 +98,30 @@ export function testReceiptClassification(connect: Connect) {
         updates.push(image);
         previous = before;
       });
-      store.commit = async () => { throw new Error('local failure'); };
-      const refused = await reader.save(result.snapshot, edit('deletion', 'other'),
+      if (failure) store.commit = async () => { throw new Error('local failure'); };
+      const deletion = reader.save(failure ? result.snapshot : stale, edit('deletion', 'other'),
         result.snapshot.selection, { kind: 'route', id: 'route' });
-      expect(refused.refusal?.code).toBe('deletion-unavailable');
+      let refused: StoreSnapshot | undefined;
+      if (failure) {
+        await expect(deletion).rejects.toBeInstanceOf(LocalStorageFailure);
+        checkFrozen(memoryOnly, owner, base.records, local);
+      } else {
+        refused = await deletion;
+        expect(refused.refusal?.code).toBe('stale-library');
+      }
       reply(await service.publish(owner, change));
       await writer.whenIdle();
-      await store.readShared(owner);
-      expect(previous === refused).toBe(true);
-      expect(updates).toHaveLength(1);
-      checkExport(updates[0], local);
+      checkExport(await store.readShared(owner), local);
+      expect(reader.failed()).toBe(failure);
+      if (failure) {
+        expect(updates).toHaveLength(0);
+        await restoreFrozen(memoryOnly, owner, base.records, local);
+        await expect(reader.open(owner)).rejects.toBeInstanceOf(LocalStorageFailure);
+      } else {
+        expect(previous).toBe(refused);
+        expect(updates).toHaveLength(1);
+        checkExport(updates[0], local);
+      }
       stop();
       await store.close();
     });
@@ -211,7 +231,9 @@ export function testReceiptClassification(connect: Connect) {
         expect(current.unresolvedIds ?? []).toEqual([]);
         checkExport(current, local);
       } else {
-        expect(current.unresolvedIds).toEqual(['X']);
+        expect(current.unresolvedIds).toEqual([]);
+        expect(current.imagePendingIds).toEqual(['X']);
+        expect(current.settled?.X).toBe('acknowledged');
       }
       writer.close();
       reader.close();

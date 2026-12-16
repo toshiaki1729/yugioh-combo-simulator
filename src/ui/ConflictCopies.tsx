@@ -1,6 +1,6 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import type {
-  ConflictCopy, CopyList, createLibraryClient, LibraryRecords, SaveStatus, StoreSnapshot,
+  ConflictCopy, CopyList, createLibraryClient, LibraryRecords, SaveStatus,
 } from '../library';
 import { DeleteItem } from './DeleteItem';
 import { editorMessages as words } from './editorMessages';
@@ -16,42 +16,13 @@ interface Props {
   disabled: boolean;
 }
 
-function useCopies({ client, editor, status }: Props) {
-  const [list, setList] = useState<CopyList & { snapshot: StoreSnapshot }>();
-  const [resume, refresh] = useState(0);
-  const snapshot = editor.snapshot.current;
-  const { report } = editor;
-  useEffect(() => {
-    function revisit() {
-      if (!document.hidden) refresh(previous => previous + 1);
-    }
-    window.addEventListener('focus', revisit);
-    document.addEventListener('visibilitychange', revisit);
-    return () => {
-      window.removeEventListener('focus', revisit);
-      document.removeEventListener('visibilitychange', revisit);
-    };
-  }, []);
-  useEffect(() => {
-    let active = true;
-    const includePending = snapshot.owner !== null && (status.kind === 'conflict'
-      || status.kind === 'unsaved' || !!snapshot.refusal);
-    client.readCopies(includePending).then(rows => {
-      if (active) setList({ snapshot, ...rows });
-    }, () => {
-      if (active) report(words.copyReadFailed);
-    });
-    return () => { active = false; };
-  }, [client, status, snapshot, report, resume]);
-  function recovered(saved: StoreSnapshot, copies: ConflictCopy[]) {
-    setList({ snapshot: saved, copies, pending: [], unresolvedIds: saved.unresolvedIds ?? [] });
-  }
-  if (list?.snapshot !== snapshot) return { copies: [], held: [], unresolved: [], recovered };
+function groupCopies(list?: CopyList) {
+  if (!list) return { copies: [], held: [], unresolved: [], needsImage: false };
   const { copies, pending, unresolvedIds } = list;
   const ids = new Set(copies.map(row => row.id));
   const held = pending.filter(row => !ids.has(row.id));
   const unresolved = unresolvedIds.filter(id => !ids.has(id));
-  return { copies, held, unresolved, recovered };
+  return { copies, held, unresolved, needsImage: !!list.imagePendingIds?.length };
 }
 
 function WinnerButton({ editor, load, disabled }: Pick<Props, 'editor' | 'disabled'>
@@ -93,7 +64,8 @@ function WinnerButton({ editor, load, disabled }: Pick<Props, 'editor' | 'disabl
 /** タブを閉じても、同じ利用者の画面で競合時の原文を個別に書き出せる。 */
 export function ConflictCopies(props: Props) {
   const { client, editor, download, status, disabled } = props;
-  const { copies, held, unresolved, recovered } = useCopies(props);
+  const { rows, recovered } = editor.copies;
+  const { copies, held, unresolved, needsImage } = groupCopies(rows);
   const [exported, setExported] = useState<string>();
   const [confirm, ask] = useState(false);
   const [message, notify] = useState('');
@@ -106,7 +78,7 @@ export function ConflictCopies(props: Props) {
   const canLoad = status.kind === 'conflict' || isSignedIn && (
     status.kind === 'unsaved' && (status.code !== 'consent' || held.length > 0)
     || !!snapshot.refusal);
-  const canCheck = isSignedIn && (!!unresolved.length
+  const canCheck = isSignedIn && (needsImage || !!unresolved.length
     || [...held, ...copies].some(copy => copy.outcome === 'uncertain'));
   const blocked = snapshot.refusal?.code === 'deletion-pending' ? snapshot.refusal.path : [];
   useLayoutEffect(() => {
@@ -182,6 +154,8 @@ export function ConflictCopies(props: Props) {
         <WinnerButton editor={editor} disabled={disabled} load={() => refresh('winner')} />
       )}
       {unresolved.map(id => <p key={id}>{words.outcome.uncertain}{words.changeId(id)}</p>)}
+      {needsImage && !(status.kind === 'unsaved' && status.code === 'refresh')
+        && <p>{words.reasons.refresh}</p>}
       {canCheck && (
         <button type="button" disabled={disabled} onClick={() => refresh('receipts')}>
           {words.refreshReceipts}

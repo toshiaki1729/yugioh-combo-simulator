@@ -108,7 +108,8 @@ async function verifyReopenedClients(race: Race, { delivery, later }: Order,
     if (later === 'refusal') {
       expect(pendingCopy).toMatchObject({ outcome: 'rejected', awaitingReceipt: false });
     } else {
-      expect(pendingCopy).toMatchObject({ outcome: 'uncertain', awaitingReceipt: true });
+      expect(pendingCopy).toMatchObject({ outcome: 'acknowledged', awaitingReceipt: false });
+      expect((await reopened.readShared(owner)).imagePendingIds).toEqual(['X']);
     }
     checkExport({ ...base, records: pendingCopy!.records }, local);
   }

@@ -12,6 +12,7 @@ export { getDependencies };
 export interface RemoteImage {
   records: LibraryRecords;
   revisions: Readonly<Record<string, string>>;
+  editRevisions?: Readonly<Record<string, string>>;
   missing: readonly string[];
   parents?: Readonly<Record<string, readonly string[]>>;
 }
@@ -103,7 +104,8 @@ export function findUpload(snapshot: StoreSnapshot, shouldRetry: boolean, tried:
     row.entries.filter(entry => entry.value === null).map(entry => entry.key)));
   for (const queued of snapshot.pending) {
     const change = skipChecks(queued, skipped);
-    const damaged = hasDamage(change, records, preserved, deleted, snapshot.missing);
+    const needsImage = snapshot.imagePendingIds?.includes(change.id);
+    const damaged = !needsImage && hasDamage(change, records, preserved, deleted, snapshot.missing);
     const waiting = change.entries.some(({ key, value }) => {
       const header = getScope(key);
       if (blocked.has(key)) return true;
@@ -112,6 +114,7 @@ export function findUpload(snapshot: StoreSnapshot, shouldRetry: boolean, tried:
       return getDependencies(header, source).some(parent => blocked.has(parent));
     });
     if (!waiting && !damaged && !tried.has(change.id) && change.error !== 'conflict'
+      && !needsImage
       && (!change.error || shouldRetry)) return change;
     for (const { key, baseRevision, value } of change.entries) {
       if (change.error === 'conflict' && change.guards?.includes(key)) continue;

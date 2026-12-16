@@ -1,5 +1,6 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import type { createLibraryClient, LibraryRecords, SaveStatus } from '../../library';
+import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { matchesRecord } from '../../core';
+import type { createLibraryClient, LibraryRecords, SaveStatus, StoreSnapshot } from '../../library';
 import { canRetrySave } from '../../library/saveStatus';
 import { ConflictCopies } from '../ConflictCopies';
 import { editorMessages as words } from '../editorMessages';
@@ -14,6 +15,7 @@ interface Props {
 }
 
 function describeStatus(status: SaveStatus) {
+  if (status.kind === 'unsaved' && status.code === 'refresh') return words.reasons.refresh;
   if (status.kind === 'unsaved') return `${words.unsaved}（${words.reasons[status.code]}）`;
   if (status.kind === 'conflict') {
     const issue = status.retry ?? status.held;
@@ -21,6 +23,52 @@ function describeStatus(status: SaveStatus) {
     return `${words.unsaved}（${words.conflict}${reason}）`;
   }
   return words[status.kind];
+}
+
+// 直前と同じ理由で失敗したときも、今回の再送の結果が分かるようにする。
+function RetrySave({ editor, client, status, notice }: Omit<Props, 'children'> & {
+  notice: RefObject<HTMLParagraphElement>;
+}) {
+  const [outcome, setOutcome] = useState<{ sent: boolean; view: StoreSnapshot }>();
+  const observed = useRef<SaveStatus>();
+  const alert = useRef<HTMLParagraphElement>(null);
+  const reason = status.kind === 'conflict' ? status.retry : undefined;
+  const code = status.kind === 'unsaved' ? status.code : reason;
+  const canRetry = canRetrySave(status);
+  const view = editor.snapshot.current;
+  useLayoutEffect(() => {
+    if (!outcome) return;
+    if (!canRetry || outcome.view !== view
+      || (observed.current && !matchesRecord(observed.current, status))) {
+      setOutcome(undefined);
+      return;
+    }
+    if (!observed.current && document.activeElement === notice.current) alert.current?.focus();
+    observed.current = status;
+  }, [canRetry, notice, outcome, status, view]);
+  async function retry() {
+    if (!editor.isCurrent()) return;
+    setOutcome(undefined);
+    notice.current?.focus();
+    const sent = await client.retry();
+    if (!editor.isCurrent()) return;
+    observed.current = undefined;
+    setOutcome({ sent, view });
+  }
+  if (!canRetry) return null;
+  return (
+    <>
+      {outcome && (
+        <p ref={alert} tabIndex={-1} className="MoveForm-problem" role="alert">
+          {outcome.sent ? words.retryFailed : words.retryBlocked}
+          {outcome.sent && code && words.reasons[code]}
+        </p>
+      )}
+      <button type="button" disabled={editor.writing || editor.isLocked} onClick={retry}>
+        {words.retry}
+      </button>
+    </>
+  );
 }
 
 /** この画面の原文を、控えやほかのタブの保存結果とは別に書き出せるようにする。 */
@@ -37,24 +85,29 @@ export function SaveNotice({ editor, status, client, children }: Props) {
   const alert = useRef<HTMLParagraphElement>(null);
   const result = useRef<HTMLParagraphElement>(null);
   const refusal = editor.snapshot.current.refusal;
-  const { recovering } = editor;
-  const disabled = editor.writing || recovering;
+  const { isLocked, isRedirecting } = editor;
+  const disabled = editor.writing || isLocked;
   useLayoutEffect(() => {
     if (refusal?.code === 'deletion-pending' || refusal?.code === 'deletion-unavailable') {
       alert.current?.focus();
     }
   }, [refusal]);
   useLayoutEffect(() => { if (editor.notice) result.current?.focus(); }, [editor.notice]);
-  useLayoutEffect(() => { if (recovering) notice.current?.focus(); }, [recovering]);
-  function retry() {
-    if (!editor.isCurrent()) return;
-    notice.current?.focus();
-    void client.retry();
-  }
+  const { focusBeforeResume } = editor.copies;
+  useLayoutEffect(() => {
+    if (isLocked) {
+      notice.current?.focus();
+      return;
+    }
+    const prior = focusBeforeResume.current;
+    focusBeforeResume.current = null;
+    if (prior?.isConnected && document.activeElement === notice.current) prior.focus();
+  }, [isLocked, focusBeforeResume]);
   function exportCurrent() {
     if (editor.isCurrent()) download(editor.snapshot.current.records);
   }
   const statusText = editor.writing ? words.saving : describeStatus(status);
+  const waiting = isRedirecting ? words.redirecting : words.loading;
   const hasRecords = Object.keys(editor.snapshot.current.records).length > 0;
   const canExport = hasRecords || !!refusal || status.kind === 'memoryOnly'
     || status.kind === 'unsaved' || status.kind === 'conflict';
@@ -62,7 +115,9 @@ export function SaveNotice({ editor, status, client, children }: Props) {
     onClick={exportCurrent}>{words.export}</button>;
   return (
     <div className="SaveNotice">
-      <p role="status" ref={notice} tabIndex={-1}>{recovering ? words.loading : statusText}</p>
+      <p role="status" ref={notice} tabIndex={-1}>
+        {isLocked ? waiting : statusText}
+      </p>
       {editor.problem && (
         <p ref={alert} tabIndex={-1} className="MoveForm-problem" role="alert">{editor.problem}</p>
       )}
@@ -76,9 +131,8 @@ export function SaveNotice({ editor, status, client, children }: Props) {
           disabled={disabled} />
       )}
       {status.kind === 'localOnly' && backup}
-      {canRetrySave(status) && <button type="button" disabled={disabled}
-        onClick={retry}>{words.retry}</button>}
-      {editor.notice && !recovering && <p tabIndex={-1} ref={result}>{editor.notice}</p>}
+      <RetrySave editor={editor} client={client} status={status} notice={notice} />
+      {editor.notice && !isLocked && <p tabIndex={-1} ref={result}>{editor.notice}</p>}
       {children}
     </div>
   );

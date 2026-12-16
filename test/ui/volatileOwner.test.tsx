@@ -5,7 +5,7 @@ import App from '../../src/App';
 import { createDeckDraft, setRegistration } from '../../src/deck';
 import * as library from '../../src/library';
 import {
-  createMemoryStore, encodeLibrary, exportLibrary, parseLibraryExport, readLibrary,
+  createMemoryStore, encodeLibrary, parseLibraryExport, readLibrary,
   type LibraryStore, type StoreSnapshot,
 } from '../../src/library';
 import { BASELINE_BRANCH_ID, recordBookLanding } from '../../src/moves';
@@ -32,6 +32,21 @@ const initial = valueOf(encodeLibrary({
 }));
 
 const timings = ['before switching', 'while away', 'after returning'];
+
+async function downloadPrimary(user: ReturnType<typeof userEvent.setup>) {
+  const url = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:test');
+  const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+  try {
+    await tabUntil(user, editorMessages.export);
+    expect(screen.getByRole('button', download)).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(click).toHaveBeenCalledOnce();
+    return (url.mock.calls[0][0] as Blob).text();
+  } finally {
+    click.mockRestore();
+    url.mockRestore();
+  }
+}
 
 function delayFailure(store: LibraryStore) {
   let release!: () => void;
@@ -79,30 +94,16 @@ it.each(timings)(
       expect(screen.getByText(editorMessages.loading)).toBeVisible();
       await fail();
     }
-    expect(await screen.findByRole('spinbutton', size)).toHaveValue(55);
-    expect(screen.getByText(editorMessages.memoryOnly)).toBeVisible();
+    expect(await screen.findByText(editorMessages.memoryOnly)).toBeVisible();
+    expect(screen.queryByRole('spinbutton', size)).toBeNull();
     expect(remote.requests).toEqual([]);
-    let blob: Blob | undefined;
-    const url = vi.spyOn(URL, 'createObjectURL').mockImplementation(value => {
-      blob = value as Blob;
-      return 'blob:test';
-    });
-    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
-    try {
-      await tabUntil(user, editorMessages.export);
-      expect(screen.getByRole('button', download)).toHaveFocus();
-      await user.keyboard('{Enter}');
-      expect(click).toHaveBeenCalledOnce();
-    } finally {
-      url.mockRestore();
-      click.mockRestore();
-    }
+    const file = await downloadPrimary(user);
     view.unmount();
     render(page('A'));
     expect(await screen.findByRole('spinbutton', size)).toHaveValue(40);
     expect(screen.queryByText(editorMessages.memoryOnly)).toBeNull();
     expect((await store.read('A', 'tab')).records).toEqual(initial);
-    const { records } = valueOf(parseLibraryExport(await blob!.text()));
+    const { records } = valueOf(parseLibraryExport(file));
     const [original] = readLibrary(initial).decks;
     const edited = { ...original, revision: '4',
       draft: { ...original.draft, revision: draft.revision + 3, partialMainSize: 55 } };
@@ -111,7 +112,7 @@ it.each(timings)(
     expect(remote.requests).toEqual([]);
   });
 
-// カードデータを読めない場合の書き出しボタンは T63。ここでは画面に渡った原文を検査する。
+// 保存できない利用者に戻っても、再読み込みまでは端末の版で表示を置き換えない。
 function observeOpenedSnapshots() {
   const snapshots: StoreSnapshot[] = [];
   const createClient = library.createLibraryClient;
@@ -152,7 +153,7 @@ it.each(timings)(
     const view = render(page('A', true));
     await user.click(await screen.findByRole('button', { name: '着地点を記録する' }));
     expect(delayed.commit).toHaveBeenCalledOnce();
-    const [, , , latest, , changeId] = delayed.commit.mock.calls[0];
+    const [, , , latest] = delayed.commit.mock.calls[0];
     expect(readLibrary(latest).routes[0].book).toEqual(landed);
     if (timing === 'before switching') {
       await fail();
@@ -172,16 +173,9 @@ it.each(timings)(
       expect(screen.getByText(editorMessages.loading)).toBeVisible();
       await fail();
     }
-    await screen.findByText(missing);
-    expect(opened.map(row => row.owner)).toEqual(['A', 'B', null, 'A']);
-    const retained = opened.at(-1)!;
-    const entries = Object.keys(latest).filter(key => latest[key] !== records[key])
-      .map(key => ({ key, value: latest[key], baseRevision: saved.revisions[key] ?? null }));
-    const revisions = { ...saved.revisions };
-    for (const { key } of entries) revisions[key] = changeId;
-    expect(retained).toEqual({ ...saved, records: latest, revisions, selection,
-      pending: [...saved.pending, { id: changeId, entries }] });
-    const file = valueOf(exportLibrary(retained.records, { appVersion: 'test', exportedAt: 'now' }));
+    expect(await screen.findByText(editorMessages.memoryOnly)).toBeVisible();
+    expect(opened.map(row => row.owner)).toEqual(['A', 'B', null]);
+    const file = await downloadPrimary(user);
     view.unmount();
     render(page('A'));
     await screen.findByText(missing);

@@ -7,13 +7,16 @@ The adapter always uses the owner that started a request, including on retries.
 | --- | --- | --- |
 | `state/head` | `id`, `count`, `bytes` | Generation, number of scope heads including tombstones, and UTF-8 export content size. |
 | `heads/{scopeId}` | `id`, `pages`, `parents`, `bytes`, `digest` | Visible manifest ID and page count for one scope, parent scope IDs, content size and membership digest. |
-| `manifests/{id}-{index}` | `payload` | JSON array of triples `[key, revision, documentId]`. Page numbers start at zero. |
+| `manifests/{id}-{index}` | `payload` | JSON array of rows `[key, revision, documentId]` with an optional fourth field `editRevision`. Page numbers start at zero. |
 | `records/{documentId}` | `payload` | One record's original JSON string, including its format version. |
 | `receipts/{encodeURIComponent(changeId)}` | `id` | Attempt that committed this change. Retained across subsequent edits and deletion. |
 
 `key` is the exact key from `src/library/records.ts`. The same mapping covers
 environments, deck headers, deck versions, route headers, branch revisions,
-nodes and saved cards. `revision` is the last change ID for this key. A null
+nodes and saved cards. `revision` is the latest publication ID for this key.
+When publication only guards an unchanged reference, `editRevision` carries
+the last actual edit through any number of guards. Otherwise it defaults to
+`revision`. Both are covered by the same digest and read together. A null
 `documentId` retains the revision of a deletion. An absent referenced document
 is reported in `RemoteImage.missing` with its revision retained. An unreadable
 record string is passed unchanged to the library decoder. An incomplete manifest
@@ -94,13 +97,14 @@ references added, changed or removed by earlier operations. It uses both old
 and new parent links, including null entries, missing payload markers, held
 imports, branch deletions, in-flight edits and active conflict views. A
 guard that only checks an unchanged parent does not count as an edit.
-Admission and the final overlap check both follow the guard back to its
-base revision. The deletion uses the current publication base. A real
+Admission and the final overlap check compare edit revisions. The browser
+keeps this distinction for queued guards, across acknowledgement and after
+a receipt refresh. The deletion uses the current publication base. A real
 intervening revision requires confirmation even if the bytes match.
 Unrelated sibling edits can still publish. A refused deletion changes
 nothing in storage and produces no deletion copy. The refusal identifies
 the blocking IDs. An obsolete confirmation needs a fresh one. If the shared
-store is unavailable, a signed-in deletion cannot use the memory-only buffer.
+store is unavailable, a signed-in deletion cannot be accepted locally.
 
 `client.listPendingChanges()` reconstructs exact exports without sending,
 acknowledging or removing work. Retry eligible changes, check receipts or
@@ -121,8 +125,8 @@ can prevent deletion. Keep the original data for export and a later retry.
 
 Only an explicit signed-in `client.loadWinner()` archives the owner's queue.
 Opening the editor, signing in, checking receipts, reading the viewer and
-resolving a signed-out tab conflict do not do this. Memory-only work stays
-in the originating owner's separate buffer. Recovery cannot run from it.
+resolving a signed-out tab conflict do not do this. After a local storage failure, recovery is blocked in the affected tab
+for that owner until reload.
 From confirmation through installation of the recovered view and status or
 failure, only the initiating editor is locked. It finishes already accepted
 writes and ignores stale import results. Every adopted snapshot, including
@@ -143,8 +147,10 @@ and retry control together. A delayed status for a replaced view is ignored.
    downloaded image, empty the queue and advance the local recovery version.
    A pending deletion becomes a copy too. Deleting the downloaded version
    requires a new confirmation. A failed read, validation, copy construction
-   or write leaves the partition unchanged. A completed write belongs to
-   its original owner across a session switch.
+   or write does not install a partial image or discard working data.
+   Positive receipts already obtained and independent uploads that settled
+   during recovery still count. A completed write belongs to its original
+   owner across a session switch.
 
 The result includes the working `snapshot`, distinct newly archived
 `archivedChangeIds` and all outstanding `copies`. An operation can produce
@@ -155,7 +161,8 @@ The owner transaction records dispatch before a publication can be archived.
 A change never sent is `unsubmitted`, a definitive refusal is `rejected`, and
 a sent change with a possible acceptance is `uncertain`. Only the last
 category awaits a receipt. A delayed refusal updates the original owner's
-copy even after the editor closes.
+copy even after the editor closes. A copy can also be `acknowledged` while
+the authoritative image is still outstanding.
 `client.listConflicts()` returns outstanding copies after a restart.
 A new edit starts from the downloaded revisions. A pre-recovery editor is
 refused. A selected upload rechecks the queue in a browser transaction at
@@ -168,49 +175,94 @@ snapshot with the shared owner partition. The store returns both from the
 same transaction when a tab is viewing a conflict. Upload and retry eligibility
 use the shared queue and its complete dependencies. The conflict view can
 omit a parent that the shared queue has. Only queued changes can be retried.
+An independent retryable failure keeps its reason and retry action even
+alongside a conflict. A session tracks scheduled automatic uploads and the
+change being sent. During an independent upload the editor can temporarily
+show saving and hide retry. When it finishes, the shared queue determines
+whether retry returns. Uploads run in sequence within the session. The
+editor can still accept and export edits while the network is stalled.
 
-For each change ID, `getChangeOutcome` combines dispatch markers with the
-owner's settled results. The store retains an acknowledgement or refusal
-reason even after the corresponding copy is discarded. Dispatch counts
-survive archival. A refusal before publication, including an export size
-failure, settles only that attempt. Another in-flight or ambiguous attempt
-keeps the change uncertain until its receipt or a definitive result arrives.
-A confirmed commit stays acknowledged if cleanup fails.
+Each local owner transaction that updates the partition advances its
+`version`, including updates to copies. This counter orders observations
+within the browser. It is independent of record revisions and the recovery
+version. The page keeps the most recent observed partition per owner,
+including the signed-out partition. It orders selections by the operation
+that established them. Consent preserves the selection. On a store without
+partition metadata, the client rereads the owner and compares the returned
+shared snapshot. A delayed edit retains its own base if another writer
+replaced that edit or recovered the library, even if the bytes match.
+Both recovery paths check shared state again on success and failure. A
+successful recovery returns records and copies from the same observation,
+with the IDs archived by that operation.
 
-After a late receipt settles, the browser sends an invalidation without
-record or account data.
-Subscribed editors read their own partition and install the new image and
-status together if still on the recovered version. Earlier views retain
-their data and derive status for their displayed change IDs. Copy lists and
-outstanding receipt IDs come from one read.
+Each publication receives the sequence number of its dispatch transaction.
+For each change ID, the store records which attempts await a reply, whether
+an earlier attempt may still have committed, and the latest attempt that
+supplied a failure reason. A late refusal closes its own attempt once.
+It cannot replace a newer reason. A definitive refusal, including an
+export size failure, leaves no uncertainty unless another attempt could
+have committed. When a conflict triggers a skipped predecessor lookup,
+the browser closes the conflicting attempt first. A positive lookup
+belongs to the predecessor. Reading a committed transaction before its
+callback returns does not apply the result twice.
 
-## Failed local writes
+`getChangeOutcome` combines this durable evidence with the stored results
+even after a copy is discarded. A confirmed commit stays acknowledged if
+cleanup fails. A reply arriving after the writer closes still belongs to
+the original partition. The adapter notifies local subscribers and broadcasts
+`null` on the database's receipt channel after committed updates, including
+updates to copies. Each editor rereads only its own partition. It also
+checks on subscription and focus. On page restoration or return to a
+visible tab, only the latest resume can enable input, after it has obtained
+the corresponding status, records and copies. Receipt resolution can
+update the displayed records on the same recovery version. Other views
+keep their working records and derive status for their displayed IDs.
 
-The memory-only buffer belongs to the owner who started the write. If
-IndexedDB fails, the client compares decoded JSON values with the edit's
-base, starting with the first failed write. Reordering object fields or
-changing whitespace leaves the original bytes and change ID intact. Array
-order still matters. The client applies independent edits to that owner's
-latest buffered image using the original change IDs. A route rename and
-an environment rename survive in either completion order, including when
-a failed selection or consent operation put the editor into memory-only
-mode first.
-This also holds for edits prepared with `readLibrary` and `encodeLibrary`
-without passing the original bytes. Reopening the owner after the failures
-exposes both records in one export. The failed writes remain unsubmitted,
-including on retry. Switching accounts does not copy these changes into
-the other account.
+## Local storage failure
 
-Completion order alone cannot replace a newer buffered edit to the same
-record. The overlap check also protects related route records and parent
-references. A delayed deck deletion cannot remove a newly added route.
-Selection is separate from record content. A newer explicit selection made
-through `select` can survive alongside the delayed edit.
+An error opening, reading, writing or committing this browser's library
+storage stops work for the affected owner in this tab. Observation reads,
+copy reads, settlement writes and receipt retention use their bounded
+immediate recovery first. A failed acknowledgement settlement can instead
+retain the receipt. If that succeeds, the editor continues normally.
+Ordinary refusals, validation or size problems, cancelled transactions,
+card loading errors and remote failures alone do not enter this state.
 
-The buffer lasts only while the page retains it. If the returning session
-already read the buffer before a prior write failed, it can miss that edit
-or overwrite it during a later fallback. Overlapping failures can also
-reset the selected deck, route or branch.
+The first unrecovered failure freezes the last installed working records,
+accepted inputs still awaiting installation and distinct previously
+offered recovery, conflict and pending copies. The editor captures inputs
+when admitted to its local queue. Direct client saves capture the submitted
+record view before the write. Later typing can supersede the same draft.
+Opening picks, unfinished composer answers and unsubmitted note drafts are
+outside this capture. An installed deletion is reflected in the working
+records. A deletion whose result was never installed must be checked after
+reload. Competing inputs are kept separately, including the submitted
+content of an unresolved conflict.
+
+Each distinct file is an independently importable version 1 envelope with
+its dependencies and the usual per-file and per-record limits. Files can
+be downloaded again without consulting storage, Firebase or card data.
+A known empty working library is exportable. A failed initial read with
+no known records or accepted input offers no invented library.
+
+Until a full reload, edits, selection, consent, new publication, retry and
+recovery are blocked for that owner. A transaction or publication already
+started may finish. No delayed result changes the frozen exports. No
+failed settlement is queued for later replay. Neither refocusing the
+window nor returning to the account unlocks it. Sign-out requires
+confirmation. Switching accounts hides the previous owner's files and
+returning makes them available again. A failed inspection or cleanup of
+signed-out records affects the source partition. The signed-in destination
+can continue if its own storage works. Other tabs keep their normal state.
+
+Export every needed file before reloading or closing the page. On reload
+the editor uses durable records, dispatch evidence, settlements and newly
+obtained receipts. A potentially committed attempt stays uncertain without
+enough evidence. If storage remains unavailable, the failure state appears
+again. Once storage works, restore a file with 「ファイルから読み込む」.
+Import into a non-empty library does not overwrite existing records or
+replay deletions. A fresh signed-out profile can restore each full view
+independently.
 
 ## Late receipts
 
@@ -219,13 +271,21 @@ An in-flight publication can still commit. A positive callback or
 even with an empty queue. Discarding the contents of a copy leaves its
 unresolved ID available for this check. An absent receipt alone leaves a
 possibly accepted change unresolved.
-A refresh with no positive receipts needs no library download. A positive
-receipt removes its copy once and refreshes from the authoritative image,
-including any later rename or deletion. A refresh preserves newer local
+A refresh with no positive receipts or outstanding images needs no library
+download. A positive receipt that requires a new image is recorded before
+the next lookup or download. The ID leaves the unresolved and submitted
+sets and enters `imagePendingIds`. It is acknowledged and cannot be resent.
+The original bytes stay exportable until the authoritative image is installed
+or the user discards the copy. A failed download leaves the editor showing
+that the displayed data still needs refreshing. A later receipt check
+finishes the download even if the copy has been discarded. A successful
+refresh removes the acknowledged copy and includes subsequent remote
+renames and deletions. A refresh preserves newer local
 edits and the records needed to keep their references intact. If another
 tab edits during this read, receipt reconciliation can reread the new base.
-If validation or storage fails, the previous queue and copies remain
-available for another check. Receipt checks never submit a copy.
+A validation failure leaves the previous queue and copies available for
+another check. A local storage failure follows the freeze and reload
+procedure above. Receipt checks never submit a copy.
 
 ## Read costs
 

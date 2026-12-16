@@ -1,4 +1,6 @@
 import { matchesRecord } from '../core';
+import { LocalStorageFailure } from './localFailure';
+import type { OwnerJournal } from './ownerJournal';
 import { findUpload } from './publication';
 import type { LoadResult } from './reconcile';
 import type { LibraryStore, PendingChange, SaveError, StoreOwner, StoreSnapshot } from './store';
@@ -24,8 +26,10 @@ export function getSkippedChanges(snapshot: StoreSnapshot, change: PendingChange
 
 /** 保留した作成の照合用の版を飛ばす前に、その作成だけが既に届いていないかを調べる。 */
 export async function publishChange(remote: LibraryRemote, owner: string, snapshot: StoreSnapshot,
-  change: PendingChange, isActive: () => boolean, store: LibraryStore): Promise<undefined | {
-    id: string; outcome: 'saved' | SaveError; definitive?: boolean;
+  change: PendingChange, isActive: () => boolean, store: LibraryStore, clientId: string,
+  onStart: (snapshot: StoreSnapshot, id: string) => void, journal: OwnerJournal)
+  : Promise<undefined | {
+    id: string; outcome: 'saved' | SaveError; definitive?: boolean; attempt?: number;
   }> {
   const { id } = change;
   const skipped = getSkippedChanges(snapshot, change);
@@ -33,65 +37,86 @@ export async function publishChange(remote: LibraryRemote, owner: string, snapsh
     if (!remote.isAcknowledged) return;
     for (const previous of skipped) {
       const received = await remote.isAcknowledged(owner, previous);
-      if (!isActive()) return { id, outcome: 'expired' } as const;
       if (received === true) return { id: previous, outcome: 'saved' } as const;
+      if (!isActive()) return { id, outcome: 'expired' } as const;
       if (received !== false) return { id, outcome: received.code };
     }
   }
   const earlier = await checkSkipped();
   if (earlier) return earlier;
-  let request: ReturnType<LibraryRemote['publish']> | undefined;
-  function start() {
-    if (isActive()) request = remote.publish(owner, change);
+  // 送信開始時の例外も通信結果として扱い、端末側のトランザクションから切り離す。
+  async function dispatch() {
+    try {
+      return await remote.publish(owner, change);
+    } catch {
+      return undefined;
+    }
+  }
+  let request: ReturnType<typeof dispatch> | undefined;
+  let attempt: number | undefined;
+  function start(sequence?: number) {
+    if (!isActive()) return;
+    attempt = sequence;
+    request = dispatch();
+    onStart(snapshot, id);
   }
   if (store.startPublication) await store.startPublication(owner, snapshot, start, id, isActive);
   else {
-    const latest = await store.readShared(owner);
+    const latest = await journal.readShared();
     if (latest.pending.some(row => row.id === id) && latest.consent) start();
   }
   if (!request) return;
   const result = await request;
+  if (!result) return { id, attempt, outcome: 'acknowledgement' };
   if (result.kind === 'failed') {
-    return { id, outcome: result.code, definitive: result.definitive || result.code === 'damaged' };
+    const definitive = result.definitive || result.code === 'damaged';
+    return { id, attempt, outcome: result.code, definitive };
   }
   // 照合直後に先行分が届いた場合は、その受領を反映してから基準版を選び直す。
   if (result.kind === 'conflict') {
-    return await checkSkipped() ?? { id, outcome: 'conflict' };
+    if (skipped.size && remote.isAcknowledged) {
+      await store.settle(owner, clientId, id, 'conflict', change, true, attempt);
+      if (!isActive()) return;
+    }
+    const checked = await checkSkipped();
+    if (checked) return checked.id === id ? { ...checked, attempt } : checked;
+    return { id, attempt, outcome: 'conflict' };
   }
-  return { id, outcome: result.changeId === id ? 'saved' : 'acknowledgement' };
+  return { id, attempt, outcome: result.changeId === id ? 'saved' : 'acknowledgement' };
 }
 
 /** 送信ごとに区画を読み直し、受領待ちの控えと送信待ちの変更を区別する。 */
 export async function uploadPending(store: LibraryStore, remote: LibraryRemote, owner: string,
   clientId: string, shouldRetry: boolean, active: () => boolean,
-  onStart: (snapshot: StoreSnapshot) => void) {
-  let snapshot = await store.readShared(owner);
-  if (shouldRetry && snapshot.unresolvedIds?.length && active()) {
-    await reconcileRemote(store, owner, clientId, remote, active, true);
-    snapshot = await store.readShared(owner);
+  onStart: (snapshot: StoreSnapshot, id: string) => void, journal: OwnerJournal) {
+  let snapshot = await journal.readShared();
+  if (shouldRetry && (snapshot.unresolvedIds?.length || snapshot.imagePendingIds?.length)
+    && active()) {
+    await reconcileRemote(store, owner, clientId, remote, active, true, journal);
+    snapshot = await journal.readShared();
   }
   const tried = new Set<string>();
   while (active() && snapshot.consent) {
     const change = findUpload(snapshot, shouldRetry, tried);
     if (!change) break;
-    onStart(snapshot);
-    const result = await publishChange(remote, owner, snapshot, change, active, store);
+    const result = await publishChange(remote, owner, snapshot, change, active, store, clientId,
+      onStart, journal);
     if (!result) return;
-    const preflight = result.definitive;
-    const submitted = (result.outcome === 'saved' || preflight) && result.id === change.id
+    const definitive = result.definitive;
+    const submitted = (result.outcome === 'saved' || definitive) && result.id === change.id
       ? change : undefined;
-    if (!active()) {
-      // 元の所有者の控えに拒否だけは反映する。切り替え先には通知せず、再送もしない。
-      if (result.outcome === 'conflict' || preflight) {
-        await store.settle(owner, clientId, result.id, result.outcome, submitted);
-      }
-      return;
+    // 画面を閉じても、通信が途切れた事実を含め、結果は元の区画に残す。
+    if (!active() && result.outcome === 'saved' && store.retainReceipts) {
+      await store.retainReceipts(owner, [result.id]);
+    } else {
+      await store.settle(owner, clientId, result.id, result.outcome, submitted,
+        false, result.attempt);
     }
-    await store.settle(owner, clientId, result.id, result.outcome, submitted);
-    snapshot = await store.readShared(owner);
-    if (result.outcome === 'saved' && snapshot.unresolvedIds?.includes(result.id)) {
-      await reconcileRemote(store, owner, clientId, remote, active, true, result.id);
-      snapshot = await store.readShared(owner);
+    if (!active()) return;
+    snapshot = await journal.readShared();
+    if (result.outcome === 'saved' && snapshot.imagePendingIds?.includes(result.id)) {
+      await reconcileRemote(store, owner, clientId, remote, active, true, journal);
+      snapshot = await journal.readShared();
     }
     tried.add(result.id);
   }
@@ -100,9 +125,9 @@ export async function uploadPending(store: LibraryStore, remote: LibraryRemote, 
 /** 通信が途切れた変更が受領済みなら、後から参照先が削除されていても競合としない。 */
 async function readWinner(store: LibraryStore, owner: StoreOwner,
   remote: LibraryRemote | undefined, isActive: () => boolean, refreshOnly: boolean,
-  confirmed?: string) {
+  journal: OwnerJournal) {
   const failed = { kind: 'failed', code: 'pending' } as const;
-  const base = await store.readShared(owner);
+  let base = await journal.readShared();
   if (!isActive()) return failed;
   if (owner === null) {
     if (base.conflict) return failed;
@@ -110,13 +135,19 @@ async function readWinner(store: LibraryStore, owner: StoreOwner,
       acknowledged: [] } as const;
   }
   if (!remote?.read) return failed;
-  const ids = [...base.pending.map(change => change.id), ...base.unresolvedIds ?? []];
-  const unchecked = new Set(ids);
-  if (confirmed !== undefined) unchecked.delete(confirmed);
+  const ids = new Set([...base.pending.map(change => change.id), ...base.unresolvedIds ?? [],
+    ...base.imagePendingIds ?? []]);
+  const unchecked = new Set([...ids].filter(id => !base.imagePendingIds?.includes(id)));
   async function checkReceipts() {
     if (!remote?.isAcknowledged || owner === null) return;
     for (const id of unchecked) {
       const received = await remote.isAcknowledged(owner, id);
+      if (received === true && store.retainReceipts) {
+        // 次の照合や公開版の読み込みが止まっても、既に得た受領は失わない。
+        const next = await store.retainReceipts(owner, [id], base);
+        if (!next) return { kind: 'stale' } as const;
+        base = next;
+      }
       if (!isActive()) return failed;
       if (received === false) continue;
       if (received !== true) return received;
@@ -125,7 +156,7 @@ async function readWinner(store: LibraryStore, owner: StoreOwner,
   }
   const problem = await checkReceipts();
   if (problem) return problem;
-  if (refreshOnly && unchecked.size === ids.length) {
+  if (refreshOnly && unchecked.size === ids.size) {
     const image = { records: base.records, revisions: base.revisions, missing: base.missing ?? [] };
     return { kind: 'loaded', base, image, acknowledged: [] } as const;
   }
@@ -138,7 +169,7 @@ async function readWinner(store: LibraryStore, owner: StoreOwner,
     const problem = await checkReceipts();
     if (problem) return problem;
     if (count !== unchecked.size) continue;
-    const acknowledged = ids.filter(id => !unchecked.has(id));
+    const acknowledged = [...ids].filter(id => !unchecked.has(id));
     return { ...result, base, acknowledged };
   }
 }
@@ -148,27 +179,31 @@ const MAX_RECEIPT_READS = 3;
 /** 読み込み中の所有者の切り替えや、端末の保存失敗では表示を変更しない。 */
 export async function reconcileRemote(store: LibraryStore, owner: StoreOwner, clientId: string,
   remote: LibraryRemote | undefined, active: () => boolean, refreshOnly: boolean,
-  confirmed?: string): Promise<LoadResult> {
+  journal: OwnerJournal)
+  : Promise<LoadResult> {
   const failed = { kind: 'failed', code: 'pending' } as const;
-  if (!store.reconcile || !active()) return failed;
   try {
+    if (!store.reconcile || !active()) return failed;
     for (let attempt = 0; attempt < MAX_RECEIPT_READS; attempt++) {
-      const result = await readWinner(store, owner, remote, active, refreshOnly, confirmed);
+      const result = await readWinner(store, owner, remote, active, refreshOnly, journal);
+      if (result.kind === 'stale' && refreshOnly && active()) continue;
+      if (result.kind === 'stale') return failed;
       if (result.kind === 'failed') return result;
       const { base, image, acknowledged } = result;
       if (!active()) return failed;
       const next = await store.reconcile(owner, clientId, base, image, active,
         acknowledged, refreshOnly);
+      if (next) journal.record(next);
       if (!active()) return failed;
       if (next?.recovery) {
-        const { recovery, ...snapshot } = next;
-        return { kind: 'loaded', snapshot, ...recovery };
+        return { kind: 'loaded', snapshot: next, ...next.recovery };
       }
       // 受領を読み直す間に別のタブが編集したときだけ、新しい編集を基に照合し直す。
-      if (!refreshOnly || matchesRecord(base, await store.readShared(owner))) return failed;
+      if (!refreshOnly || matchesRecord(base, await journal.readShared())) return failed;
     }
     return failed;
-  } catch {
+  } catch (error) {
+    if (error instanceof LocalStorageFailure) throw error;
     return failed;
   }
 }

@@ -10,9 +10,10 @@ export interface FirebaseConfig {
 }
 
 /** SDK に依存しない画面の購読値。 */
-export type AccountState =
+export type AccountState = (
   | { kind: 'restoring' | 'failed' | 'guest'; owner: null; remote?: undefined }
-  | { kind: 'account'; owner: string; remote: LibraryRemote; hasRedirectError?: boolean };
+  | { kind: 'account'; owner: string; remote: LibraryRemote; hasRedirectError?: boolean }
+) & { redirect?: 'preparing' | 'failed' };
 
 /** 一部だけ設定した場合も、ログインは提供しない。 */
 export function readFirebaseConfig(env: Readonly<Record<string, string | undefined>>):
@@ -57,6 +58,10 @@ export function createFirebaseAccess(config: FirebaseConfig, storage?: Storage) 
   function connect() {
     loading ??= import('./firebaseSession').then(({ connectFirebase }) =>
       connectFirebase(config, next => {
+        if (state.redirect === 'preparing') {
+          update({ ...next, redirect: 'preparing' });
+          return;
+        }
         remember(next.owner ? 'account' : undefined);
         update(next);
       })).catch(error => {
@@ -73,31 +78,45 @@ export function createFirebaseAccess(config: FirebaseConfig, storage?: Storage) 
       const session = await connect();
       await session.restore();
     } catch {
+      // 前回の結果が遅れて届いても、新しいログインのための入力停止を解除しない。
+      if (state.redirect) return;
       // リダイレクトの結果を取得できなくても、認証済みの利用者は変えない。
       if (state.kind === 'account') update({ ...state, hasRedirectError: true });
       else update({ kind: 'failed', owner: null });
     }
   }
 
-  async function signIn(width = window.innerWidth): Promise<AuthResult> {
+  async function signIn(width = window.innerWidth,
+    keepPage: boolean | (() => boolean) = false): Promise<AuthResult> {
+    if (state.redirect === 'failed') update({ ...state, redirect: undefined });
+    let redirect = false;
     try {
       const session = await connect();
       await session.ready;
-      const redirect = width < PHONE_WIDTH;
-      if (redirect && !remember('redirect')) return 'failed';
+      if (state.redirect === 'preparing') return 'failed';
+      // 認証の準備中にも入力できるため、画面を離れる直前に確認する。
+      const shouldKeepPage = typeof keepPage === 'function' ? keepPage() : keepPage;
+      redirect = !shouldKeepPage && width < PHONE_WIDTH;
+      if (redirect) {
+        if (!remember('redirect')) return 'failed';
+        // SDK が移動先を確認している間も、新たな入力を受け付けない。
+        update({ ...state, redirect: 'preparing' });
+      }
       await session.signIn(redirect);
       return 'ok';
     } catch {
+      if (redirect) update({ ...state, redirect: 'failed' });
       if (!state.owner) remember();
       return 'failed';
     }
   }
 
-  async function signOut(store: LibraryStore, displayed: StoreSnapshot,
+  async function signOut(store: LibraryStore, displayed: StoreSnapshot | { owner: string },
     confirmed = false): Promise<AuthResult> {
     const { owner } = state;
     if (!owner || owner !== displayed.owner) return 'failed';
     if (!confirmed) {
+      if (!('pending' in displayed)) return 'confirmation-required';
       let current: StoreSnapshot;
       try {
         current = await store.readShared(owner);

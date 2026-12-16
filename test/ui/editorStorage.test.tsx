@@ -26,6 +26,9 @@ it('creates no replacement draft and makes zero writes on a startup read failure
   render(<EditorWorkspace store={store} loadCards={loadCards} loadAuthored={loadAuthored}
     createDeckId={createDeckId} />);
   expect(await screen.findByRole('alert')).toHaveTextContent(editorMessages.readFailed);
+  expect(screen.getByRole('status')).toHaveTextContent(editorMessages.memoryOnly);
+  expect(screen.getByRole('button', { name: '再読み込みする' })).toBeEnabled();
+  expect(screen.queryByRole('button', { name: editorMessages.export })).toBeNull();
   expect(screen.queryByRole('radio', partial)).toBeNull();
   for (const call of [commit, select, consent, settle, createDeckId]) {
     expect(call).not.toHaveBeenCalled();
@@ -47,9 +50,9 @@ it('shows memory-only status and exports the latest unsaved draft by keyboard', 
     await screen.findByRole('radio', partial);
     await tabToField(user, 'すべてのカードを登録する');
     await user.keyboard('{ArrowRight}');
-    expect(screen.getByRole('radio', partial)).toBeChecked();
     expect(await screen.findByText(editorMessages.memoryOnly)).toBeVisible();
-    await tabUntil(user, 'ファイルに書き出す', true);
+    expect(screen.queryByRole('radio', partial)).toBeNull();
+    await tabUntil(user, 'ファイルに書き出す');
     const save = screen.getByRole('button', { name: 'ファイルに書き出す' });
     expect(save).toHaveFocus();
     await user.keyboard('{Enter}');

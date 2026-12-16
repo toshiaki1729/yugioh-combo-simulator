@@ -144,27 +144,21 @@ it.each(failures.flatMap(failure => [true, false].map(isDelayed => ({ failure, i
       await release();
     }
     await screen.findByText(words.memoryOnly);
-    if (failure === 'render') {
-      editor.failRender();
-      expect(await screen.findByText('エラーが起きました。')).toBeVisible();
-    }
-    if (failure === 'failed') {
-      const problem = await screen.findByText(unavailable);
-      expect(button(words.export).compareDocumentPosition(problem) & Node.DOCUMENT_POSITION_FOLLOWING)
-        .toBeTruthy();
-    }
+    if (failure === 'render') editor.failRender();
+    expect(screen.getByText(words.memoryOnly)).toBeVisible();
+    expect(screen.queryByRole('region', { name: '展開の入力' })).toBeNull();
     await checkDownload(editor.attempted);
     expect((await store.readShared('A')).records).toEqual(original);
     expect((await store.readShared('B')).records).toEqual(other);
     expect(remote.requests).toEqual([]);
   }, 30_000);
 
-it('exports a failed local commit after an editor crash and isolates the next owner', async () => {
+it('exports a failed local commit despite a broken editor and isolates the next owner', async () => {
   const editor = await start();
   await editor.release();
   await screen.findByText(words.memoryOnly);
   editor.failRender();
-  await screen.findByText('エラーが起きました。');
+  expect(screen.getByText(words.memoryOnly)).toBeVisible();
   const unavailableDownload = vi.spyOn(URL, 'createObjectURL').mockImplementation(() => {
     throw new Error('download unavailable');
   });
@@ -172,7 +166,7 @@ it('exports a failed local commit after an editor crash and isolates the next ow
     await tabUntil(editor.user, words.export);
     await editor.user.keyboard('{Enter}');
     expect(await screen.findByText(words.exportFailed)).toBeVisible();
-    expect(screen.queryByText(words.checkDownload)).toBeNull();
+    expect(screen.queryByText(/が保存されたか確認してください/u)).toBeNull();
   } finally {
     unavailableDownload.mockRestore();
   }

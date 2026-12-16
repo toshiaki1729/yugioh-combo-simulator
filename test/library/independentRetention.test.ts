@@ -1,18 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import {
-  createLibraryClient, encodeLibrary, InactiveOwnerError, readLibrary, recordKey,
+  createLibraryClient, createMemoryStore, encodeLibrary, readLibrary, recordKey,
   renameLibraryItem, updateLibraryWarnings, type LibraryRecords, type LibraryStore, type SaveStatus,
 } from '../../src/library';
-import { canRetrySave, getChangeOutcome } from '../../src/library/saveStatus';
+import { LocalStorageFailure } from '../../src/library/localFailure';
+import { checkFrozen, expectInactive, restoreFrozen } from './frozenInputs';
 import { renameWarningEnvironment } from '../../src/warnings';
 import { valueOf } from '../core/helpers/branchRoute';
-import { checkAdoption, createGate } from './adoptionScene';
+import { createGate } from './adoptionScene';
 import { addSibling } from './deletionAdmission';
-import { checkExport, makeRecords, setupClient, startAccount } from './syncScene';
+import { checkExport, makeRecords, startAccount } from './syncScene';
 
-const route = recordKey('route', 'route');
 const environment = recordKey('environment', 'environment');
-const memory = { kind: 'memoryOnly' } as const;
 
 function prepareRoundTrip(records: LibraryRecords) {
   const library = readLibrary(records);
@@ -54,42 +53,24 @@ async function startRenames(preparation: Preparation, inFlight: Change = 'X') {
   };
   const statuses: SaveStatus[] = [];
   const ids = inFlight === 'X' ? ['X', 'Y'] : ['Y', 'X'];
-  const client = createLibraryClient({ store: failing, remote, clientId: 'editor',
+  const memoryOnly = new Map();
+  const client = createLibraryClient({ memoryOnly, store: failing, remote, clientId: 'editor',
     createChangeId: () => ids.shift()!, onStatus: status => statuses.push(status) });
   const opened = await client.open('A');
   const records = preparation === 'fixture'
     ? { X: edit('route', 'X'), Y: edit('environment', 'Y') }
     : prepareRoundTrip(opened.records);
-  const single = {
-    X: { ...base.records, [route]: records.X[route] },
-    Y: { ...base.records, [environment]: records.Y[environment] },
-  };
-
-  const expected = { ...single.X, [environment]: records.Y[environment] };
-  async function checkReturn() {
+  async function checkReturn(...inputs: LibraryRecords[]) {
     expect(await store.readShared('B')).toEqual(other);
-    const restored = await client.open('A');
-    checkAdoption(restored, expected, statuses, memory);
-    const library = readLibrary(restored.records);
-    expect(library.routes[0].title).toBe('X');
-    expect(library.environments[0].name).toBe('Y');
-    expect(canRetrySave(statuses.at(-1)!)).toBe(false);
-    expect(restored.revisions).toEqual({ ...base.revisions, [route]: 'X', [environment]: 'Y' });
-    expect(restored.pending.map(change => change.id).sort()).toEqual(['X', 'Y']);
-    for (const [id, key] of [['X', route], ['Y', environment]]) {
-      expect(restored.pending.find(change => change.id === id)?.entries).toEqual([
-        { key, value: expected[key], baseRevision: base.revisions[key] },
-      ]);
-      expect(getChangeOutcome(restored, id)).toBe('unsubmitted');
-    }
-    await client.retry();
+    await expect(client.open('A')).rejects.toBeInstanceOf(LocalStorageFailure);
+    await restoreFrozen(memoryOnly, 'A', opened.records, ...inputs);
     expect(await store.readShared('A')).toEqual(base);
     expect(await client.open('B')).toEqual(other);
     expect(remote.requests.map(request => request.change.id)).toEqual(['tab-1']);
   }
 
   return { client, opened, records, fallback, gates, commits, statuses, other, checkReturn,
-    single, expected };
+    memoryOnly };
 }
 
 describe.each(['fixture', 'public round trip'] as const)('%s', preparation => {
@@ -97,72 +78,74 @@ describe.each(['fixture', 'public round trip'] as const)('%s', preparation => {
     it.each(['X', 'Y'] as const)(
       `retains both independent renames when local commits fail ${when} switching owners (%s first)`,
       async first => {
-        const { client, opened, records, gates, commits, statuses, other, checkReturn, single,
-          expected } = await startRenames(preparation);
+        const { client, opened, records, gates, commits, statuses, other, checkReturn,
+          memoryOnly } = await startRenames(preparation);
         const saves = {
           X: client.save(opened, records.X, opened.selection),
-          Y: client.saveWithOutcome(opened, records.Y, opened.selection).then(result => {
-            expect(result.isConflict).toBe(false);
-            return result.snapshot;
-          }),
+          Y: client.saveWithOutcome(opened, records.Y, opened.selection),
         };
         expect(commits).toEqual(['X', 'Y']);
         if (when === 'after') expect(await client.open('B')).toEqual(other);
         const before = statuses.length;
         for (const id of [first, first === 'X' ? 'Y' : 'X'] as const) {
           gates[id].release();
-          if (when === 'after') await expect(saves[id]).rejects.toBeInstanceOf(InactiveOwnerError);
-          else checkAdoption(await saves[id], id === first ? single[id] : expected, statuses, memory);
+          if (when === 'after') await expectInactive(saves[id]);
+          else await expect(saves[id]).rejects.toBeInstanceOf(LocalStorageFailure);
+          checkFrozen(memoryOnly, 'A', opened.records, records.X, records.Y);
         }
         if (when === 'after') expect(statuses).toHaveLength(before);
         else expect(await client.open('B')).toEqual(other);
-        await checkReturn();
+        await checkReturn(records.X, records.Y);
       });
   }
 
   for (const inFlight of ['X', 'Y'] as const) {
     const buffered = inFlight === 'X' ? 'Y' : 'X';
     it.each(['select', 'consent'])(
-      `retains ${inFlight} after failed %s, independent memory-only ${buffered} and an owner switch`,
+      `retains ${inFlight} after failed %s, refused independent ${buffered} and an owner switch`,
       async operation => {
         const { client, opened, records, fallback, gates, commits, statuses, other, checkReturn,
-          single } = await startRenames(preparation, inFlight);
+          memoryOnly } = await startRenames(preparation, inFlight);
         const first = operation === 'select' ? client.select(opened.selection) : client.consent(true);
         const saving = client.save(opened, records[inFlight], opened.selection);
         fallback.release();
-        const initial = await first;
-        checkAdoption(initial, opened.records, statuses, memory);
-        const accepted = await client.save(initial, records[buffered], opened.selection);
-        checkAdoption(accepted, single[buffered], statuses, memory);
+        await expect(first).rejects.toBeInstanceOf(LocalStorageFailure);
+        checkFrozen(memoryOnly, 'A', opened.records, records[inFlight]);
+        await expect(client.save(opened, records[buffered], opened.selection))
+          .rejects.toBeInstanceOf(LocalStorageFailure);
+        checkFrozen(memoryOnly, 'A', opened.records, records[inFlight]);
         expect(commits).toEqual([inFlight]);
         expect(await client.open('B')).toEqual(other);
         const before = statuses.length;
         gates[inFlight].release();
-        await expect(saving).rejects.toBeInstanceOf(InactiveOwnerError);
+        await expectInactive(saving);
         expect(statuses).toHaveLength(before);
-        await checkReturn();
+        await checkReturn(records[inFlight]);
       });
   }
 });
 
 it('keeps a new child when a signed-out deck deletion fails after switching owners', async () => {
-  const { client, store } = setupClient();
+  const store = createMemoryStore();
+  const memoryOnly = new Map();
+  const ids = ['seed', 'deletion', 'sibling'];
+  const client = createLibraryClient({ store, memoryOnly, clientId: 'writer',
+    createChangeId: () => ids.shift()! });
   const blank = await client.open(null);
   const base = await client.save(blank, makeRecords().records, blank.selection);
   const both = addSibling(base.records);
-  const expected = { ...both, [environment]: base.records[environment] };
   const deletion = createGate();
   store.commit = async (_owner, _tab, _base, _records, _selection, _id, target) => {
     if (target) await deletion.paused;
     throw new Error('local write failure');
   };
   const removing = client.save(base, base.records, base.selection, { kind: 'deck', id: 'small' });
-  const retained = await client.save(base, both, base.selection);
-  checkExport(retained, expected);
+  await expect(client.save(base, both, base.selection)).rejects.toBeInstanceOf(LocalStorageFailure);
+  checkFrozen(memoryOnly, null, base.records, both);
   await client.open('B');
   deletion.release();
-  await expect(removing).rejects.toBeInstanceOf(InactiveOwnerError);
-  const restored = await client.open(null);
-  expect(restored.pending).toEqual(retained.pending);
-  checkExport(restored, expected);
+  await expectInactive(removing);
+  await expect(client.open(null)).rejects.toBeInstanceOf(LocalStorageFailure);
+  await restoreFrozen(memoryOnly, null, base.records, both);
+  checkExport(await store.readShared(null), base.records);
 });

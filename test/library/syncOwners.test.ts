@@ -1,8 +1,10 @@
 import { expect, it } from 'vitest';
-import { readLibrary, type LibraryRecords } from '../../src/library';
+import { createLibraryClient, readLibrary, type LibraryRecords } from '../../src/library';
 import { createMemoryStore, type StoreSnapshot } from '../../src/library/store';
 import { InactiveOwnerError } from '../../src/library/sync';
-import { checkExport, makeRecords, setupClient, startAccount } from './syncScene';
+import { LocalStorageFailure } from '../../src/library/localFailure';
+import { checkFrozen, restoreFrozen } from './frozenInputs';
+import { FakeRemote, checkExport, makeRecords, setupClient, startAccount } from './syncScene';
 
 function checkOwner(snapshot: StoreSnapshot, owner: string | null, records: LibraryRecords) {
   expect(snapshot.owner).toBe(owner);
@@ -90,7 +92,7 @@ it('partitions consent, lists, selection, reads, exports and pending uploads acr
   expect((await read()).pending).toEqual([]);
 });
 
-it('ignores a late acknowledgement after switching owners during retry', async () => {
+it('keeps a late acknowledgement only for its owner after switching during retry', async () => {
   const { client, remote, base, edit, statuses, read } = await startAccount();
   remote.next = 'offline';
   await client.save(base, edit('route', 'Alice'), base.selection);
@@ -106,11 +108,15 @@ it('ignores a late acknowledgement after switching owners during retry', async (
   await retry;
   expect(statuses).toEqual([]);
   expect(await read('B')).toEqual(bob);
-  expect(await read()).toEqual(pending);
+  const retained = await read();
+  expect(retained).toEqual({ ...pending,
+    settled: { ...pending.settled, 'tab-2': 'acknowledged' }, submittedIds: [],
+    imagePendingIds: ['tab-2'] });
   expect(remote.requests.every(row => row.owner === 'A')).toBe(true);
   await client.open('A');
   await client.retry();
   expect((await read()).pending).toEqual([]);
+  expect(remote.requests).toHaveLength(3);
   expect(remote.accepted.size).toBe(2);
 });
 
@@ -130,36 +136,45 @@ it('keeps every queued edit while waiting for a remote acknowledgement', async (
   expect(statuses.at(-1)).toEqual({ kind: 'saved' });
 });
 
-it('keeps each write in order and exportable in memory when the local store fails', async () => {
+it('keeps the admitted edit exportable and refuses further writes after local failure', async () => {
   const store = createMemoryStore();
-  const { client, remote, statuses } = setupClient({ ...store,
-    commit: async () => { throw new Error('write'); } });
+  const remote = new FakeRemote();
+  const memoryOnly = new Map();
+  const client = createLibraryClient({ remote, memoryOnly, clientId: 'tab',
+    createChangeId: () => 'first',
+    store: { ...store, commit: async () => { throw new Error('write'); } } });
   await client.open('A');
   const base = await client.consent(true);
   const { records, edit } = makeRecords();
-  const first = await client.save(base, records, base.selection);
-  expect(statuses.at(-1)).toEqual({ kind: 'memoryOnly' });
-  const second = await client.save(first, edit('deck', 'second'), first.selection);
-  const selected = await client.select({ ...second.selection, deckId: 'small' });
-  expect(selected.pending).toHaveLength(2);
-  expect(selected.pending[1].entries[0].baseRevision).toBe(selected.pending[0].id);
-  checkOwner(selected, 'A', edit('deck', 'second'));
-  await client.retry();
-  expect(statuses.at(-1)).toEqual({ kind: 'memoryOnly' });
+  await expect(client.save(base, records, base.selection)).rejects.toBeInstanceOf(LocalStorageFailure);
+  const first = checkFrozen(memoryOnly, 'A', base.records, records);
+  await expect(client.save(base, edit('deck', 'second'), base.selection))
+    .rejects.toBeInstanceOf(LocalStorageFailure);
+  await expect(client.select({ ...base.selection, deckId: 'small' }))
+    .rejects.toBeInstanceOf(LocalStorageFailure);
+  expect(await client.retry()).toBe(false);
+  expect(await restoreFrozen(memoryOnly, 'A', base.records, records)).toEqual(first);
   expect(remote.requests).toEqual([]);
   expect((await store.read('A', 'tab')).records).toEqual({});
 });
 
 it('does not upload when disclosure consent could not be committed locally', async () => {
-  const { client, remote, statuses, read } = setupClient({ ...createMemoryStore(),
-    consent: async () => { throw new Error('consent'); } });
+  const store = createMemoryStore();
+  const remote = new FakeRemote();
+  const memoryOnly = new Map();
+  const client = createLibraryClient({ remote, memoryOnly, clientId: 'tab',
+    createChangeId: () => 'first',
+    store: { ...store, consent: async () => { throw new Error('consent'); } } });
   const base = await client.open('A');
-  await client.save(base, makeRecords().records, base.selection);
-  expect((await client.consent(true)).consent).toBe(false);
-  await client.retry();
-  expect(statuses.at(-1)).toEqual({ kind: 'memoryOnly' });
+  const { records } = makeRecords();
+  await client.save(base, records, base.selection);
+  await expect(client.consent(true)).rejects.toBeInstanceOf(LocalStorageFailure);
+  expect(await client.retry()).toBe(false);
   expect(remote.requests).toEqual([]);
-  expect((await read()).pending).toHaveLength(1);
+  const durable = await store.readShared('A');
+  expect(durable.consent).toBe(false);
+  expect(durable.pending).toHaveLength(1);
+  checkFrozen(memoryOnly, 'A', records);
 });
 
 it('discards the old owner’s startup result when another account has opened', async () => {

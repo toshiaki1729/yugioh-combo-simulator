@@ -66,6 +66,7 @@ async function publishSnapshot(space: Space, snapshot: Snapshot, change: Pending
     return;
   }
   // 受領済みの変更は、不要な文書を取り除けなくても失敗に戻さない。
+  if (!isActive()) return acknowledged;
   try {
     if (outcome === 'duplicate') await discardStage(space, stage);
     else {
@@ -106,7 +107,8 @@ export function createFirestoreRemote(database: Firestore, currentOwner: () => s
     try {
       const receipt = doc(getSpace(database, owner).receipts, encodeURIComponent(id));
       const accepted = await getDoc(receipt);
-      return currentOwner() === owner ? accepted.exists() : expired;
+      if (accepted.exists()) return true;
+      return currentOwner() === owner ? false : expired;
     } catch (error) {
       return { kind: 'failed', code: classifyFailure(error) };
     }
@@ -122,7 +124,6 @@ export function createFirestoreRemote(database: Firestore, currentOwner: () => s
         if (!isActive()) return { ...expired, definitive: true };
         if (!snapshot) continue;
         const result = await publishSnapshot(space, snapshot, change, isActive, afterStage);
-        if (!isActive() && result?.kind === 'acknowledged') return expired;
         if (result) return result;
         if (!isActive()) return { ...expired, definitive: true };
       }

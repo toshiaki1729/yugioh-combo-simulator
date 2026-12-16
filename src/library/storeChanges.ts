@@ -12,7 +12,7 @@ import {
 import { readLibrary } from './readLibrary';
 import { refuseLibrary } from './libraryMessages';
 import {
-  getRecordRoute, matchesRecordContent, readRecordKey, recordKey, type LibraryRecords,
+  getRecordRoute, readRecordKey, recordKey, type LibraryRecords,
 } from './records';
 import type { LibrarySelection, PendingChange, SaveError, StoreSnapshot } from './store';
 
@@ -66,22 +66,27 @@ function applyChange(base: StoreSnapshot, records: LibraryRecords, selection: Li
   const merged = new Map(Object.entries(base.records));
   const missing = new Set(base.missing);
   const revisions = new Map(Object.entries(base.revisions));
+  const editRevisions = { ...base.editRevisions };
   const changes = groups.map((keys, index): PendingChange => {
     const changeId = index === 0 ? id : `${id}:${index}`;
+    const guards: string[] = [];
     const entries = keys.map(key => {
       const value = Object.hasOwn(records, key) ? records[key] : null;
       if (value === null) {
         merged.delete(key);
         missing.delete(key);
       } else merged.set(key, value);
+      // 公開の照合だけ進む場合は、受領後も削除確認時の編集版と比較できるようにする。
+      if (value !== null && value === base.records[key]) {
+        guards.push(key);
+        editRevisions[key] ??= base.revisions[key];
+      } else delete editRevisions[key];
       revisions.set(key, changeId);
       return { key, value, baseRevision: getRevision(base, key) };
     });
     const restored = entries.filter(({ key, baseRevision, value }) =>
       baseRevision !== null && value !== null && !Object.hasOwn(base.records, key)
       && !base.missing?.includes(key)).map(entry => entry.key);
-    const guards = keys.filter(key => Object.hasOwn(records, key)
-      && records[key] === base.records[key]);
     const dependencies = keys.flatMap(key => {
       const parent = getParent(key, records);
       if (!parent || keys.includes(parent) || parent === getParent(key, base.records)) return [];
@@ -100,13 +105,13 @@ function applyChange(base: StoreSnapshot, records: LibraryRecords, selection: Li
   const previous = retainSuspensions(base, entries);
   const pending = [...previous, ...changes];
   return { ...base, selection, records: next, revisions: Object.fromEntries(revisions),
-    parents: updateParents(base, next, entries),
+    editRevisions, parents: updateParents(base, next, entries),
     ...(base.missing && { missing: [...missing] }),
     pending: base.owner === null ? pending.slice(-SIGNED_OUT_HISTORY) : pending, refusal: undefined,
     ...(hasConflict && { isLocalConflict: true, conflict: true, conflictKeys: groups.flat() }) };
 }
 
-/** ブラウザに書けないときも、再試行に必要な変更の ID と順序は残す。 */
+/** 記録の差分から、送信する変更とその順序を求める。 */
 export function advanceStoreSnapshot(base: StoreSnapshot, records: LibraryRecords,
   selection: LibrarySelection, changeId: string, confirmedDeletion?: LibraryItem): StoreSnapshot {
   records = expandDeletion(base, records, confirmedDeletion);
@@ -123,36 +128,13 @@ function hasDeletedParent(added: string[], source: LibraryRecords, base: Library
   });
 }
 
-// 最初の書き込み失敗時から、再エンコードだけで変わった記録には変更 ID を付けない。
-function getMemoryEdits(before: LibraryRecords, after: LibraryRecords) {
-  return changedKeys(before, after).filter(key => !Object.hasOwn(before, key)
-    || !Object.hasOwn(after, key) || !matchesRecordContent(before[key], after[key]));
-}
-
-/** 書き込みの失敗順は入力順とは限らない。元の版から変更した記録だけを控えに反映する。 */
-export function mergeMemoryRecords(base: StoreSnapshot, records: LibraryRecords,
-  retained: StoreSnapshot, confirmedDeletion?: LibraryItem): LibraryRecords | undefined {
-  records = expandDeletion(base, records, confirmedDeletion);
-  const edits = getMemoryEdits(base.records, records);
-  if (base !== retained) {
-    const routes = new Set(edits.map(getRecordRoute).filter(route => route !== undefined));
-    if (hasOverlap(retained, base, records, edits, routes, true, getMemoryEdits)) return;
-  }
-  const merged = { ...retained.records };
-  for (const key of edits) {
-    if (Object.hasOwn(records, key)) merged[key] = records[key];
-    else delete merged[key];
-  }
-  return merged;
-}
-
 function hasOverlap(current: StoreSnapshot, base: StoreSnapshot, records: LibraryRecords,
-  keys: string[], routes: Set<string>, ignoreUnchangedGuards: boolean, getChanges = changedKeys) {
+  keys: string[], routes: Set<string>, ignoreUnchangedGuards: boolean) {
   const changed = keys.some(key => ignoreUnchangedGuards
     ? hasChangedForDeletion(base, current, key)
     : getRevision(base, key) !== getRevision(current, key));
   if (changed) return true;
-  const concurrent = getChanges(base.records, current.records);
+  const concurrent = changedKeys(base.records, current.records);
   if (!concurrent.length) return false;
   return concurrent.some(key => {
     const id = getRecordRoute(key);
@@ -223,11 +205,15 @@ export function settleSnapshot(current: StoreSnapshot, id: string,
   });
   if (outcome === 'saved' && found.guards) {
     const revisions = { ...current.revisions };
+    const editRevisions = { ...current.editRevisions };
     const accepted = submitted?.id === id ? submitted : found;
     for (const { key, baseRevision } of accepted.entries) {
-      if (found.guards.includes(key) && revisions[key] === baseRevision) revisions[key] = id;
+      if (found.guards.includes(key) && revisions[key] === baseRevision) {
+        editRevisions[key] ??= revisions[key];
+        revisions[key] = id;
+      }
     }
-    return { ...current, pending, revisions };
+    return { ...current, pending, revisions, editRevisions };
   }
   if (outcome !== 'conflict') return { ...current, pending };
   const edits = found.entries.filter(entry => !found.guards?.includes(entry.key));

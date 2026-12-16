@@ -1,7 +1,7 @@
 import { findUpload, hasDamage } from './publication';
 import type { SaveError, StoreSnapshot } from './store';
 
-type UnsavedReason = Exclude<SaveError, 'conflict'> | 'consent' | 'pending';
+type UnsavedReason = Exclude<SaveError, 'conflict'> | 'consent' | 'pending' | 'refresh';
 
 /** 競合した記録のキーは、該当するデッキやルートを表示するために使う。 */
 export type SaveStatus =
@@ -12,11 +12,11 @@ export type SaveStatus =
 
 /** 保存操作と控えのどちらも、同じ区画の変更 ID ごとの結果を参照する。 */
 export function getChangeOutcome(shared: StoreSnapshot, id: string) {
+  const result = shared.settled?.[id];
+  if (result === 'acknowledged') return result;
   if (shared.unresolvedIds?.includes(id) || shared.submittedIds?.includes(id)) {
     return 'uncertain';
   }
-  const result = shared.settled?.[id];
-  if (result === 'acknowledged') return result;
   if (result) return 'rejected';
   return 'unsubmitted';
 }
@@ -58,11 +58,11 @@ function inspectDisplay(shared: StoreSnapshot, displayed: StoreSnapshot) {
   return { keys: [...keys], reason };
 }
 
-type Mode = 'idle' | 'automatic' | 'sending' | 'memoryOnly' | 'unavailable';
+type Mode = 'idle' | 'automatic' | 'memoryOnly' | 'unavailable';
 
 /** 画面の値と共有区画の送信可否を合わせ、どの操作の後も同じ基準で表示を決める。 */
 export function deriveSaveState(displayed: StoreSnapshot, mode: Mode,
-  shared = displayed.shared ?? displayed) {
+  shared = displayed.shared ?? displayed, sending?: string, automatic = false) {
   const enabled = shared.owner !== null && shared.consent;
   const shouldUpload = mode === 'automatic' && enabled && !displayed.refusal
     && !!findUpload(shared, false, new Set());
@@ -80,7 +80,15 @@ export function deriveSaveState(displayed: StoreSnapshot, mode: Mode,
       return status;
     }
     if (shared.owner === null) return { kind: 'localOnly' };
-    if (mode === 'sending' || shouldUpload) return { kind: 'saving' };
+    const inFlight = sending && shared.pending.some(change => change.id === sending
+      && !shared.imagePendingIds?.includes(sending));
+    const queued = automatic && enabled && findUpload(shared, false, new Set());
+    if (shouldUpload || inFlight || queued) {
+      return { kind: 'saving' };
+    }
+    if (shared.imagePendingIds?.length && !retry) {
+      return { kind: 'unsaved', code: 'refresh', canRetry: false };
+    }
     if (mode === 'unavailable') return { kind: 'unsaved', code: 'pending', canRetry: !!retry };
     if (retry === 'damaged') return { kind: 'unsaved', code: retry, canRetry: true };
     if (retry) return { kind: 'unsaved', code: retry };
