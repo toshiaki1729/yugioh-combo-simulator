@@ -85,7 +85,8 @@ function CompareList({ ids, names, parents, listRef, onOpen }: CompareListProps)
   );
 }
 
-function listParents(routeBook: RouteBook, names: ReadonlyMap<BranchId, string>) {
+/** 無誘発ルートのほかの枝から分かれた枝ごとの、比べる分岐元の枝の表示名。 */
+export function listParents(routeBook: RouteBook, names: ReadonlyMap<BranchId, string>) {
   const parents = new Map<BranchId, string>();
   for (const id of names.keys()) {
     const row = routeBook.revisions[branchKey({ id, revision: routeBook.heads[id] })];

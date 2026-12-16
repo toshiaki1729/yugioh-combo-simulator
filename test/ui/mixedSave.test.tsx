@@ -158,6 +158,8 @@ it('exports an unreadable queued change separately from the current version by k
     render(<App store={store} remote={remote} owner={owner} clientId="tab"
       loadCards={loadCards} loadAuthored={loadAuthored} />);
     const button = await screen.findByRole('button', { name: words.exportHeld(1) });
+    // 最初のタブ位置は、ヘッダーの「閲覧」。
+    await user.tab();
     await user.tab();
     expect(screen.getByRole('button', { name: words.export })).toHaveFocus();
     await user.keyboard('{Enter}');

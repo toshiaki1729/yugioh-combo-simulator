@@ -158,7 +158,8 @@ it('requires confirmation then signs out the active UID even when the pending lo
 function renderAccount(store = createMemoryStore()) {
   const read = vi.spyOn(store, 'read');
   const auth = createFirebaseAccess(config);
-  render(<App auth={auth} store={store} clientId="tab"
+  // 狭い画面の既定は閲覧画面なので、編集画面のログインを確かめるときは編集画面から始める。
+  render(<App auth={auth} store={store} clientId="tab" initialMode="editor"
     loadCards={async () => ({ ok: true, value: { version: 1, generatedAt: 'test', cards: [] } })}
     loadAuthored={() => ({ ok: true, value: { cards: [], evidence: [] } })} />);
   return { read, auth };

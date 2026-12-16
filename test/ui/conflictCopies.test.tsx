@@ -31,6 +31,8 @@ it('exports a closed tab’s losing change by keyboard and removes only the conf
   try {
     render(<App store={store} clientId="fresh" loadCards={loadCards} loadAuthored={loadAuthored} />);
     expect(await screen.findByText(words.conflictCopies)).toBeVisible();
+    // 最初のタブ位置は、ヘッダーの「閲覧」。
+    await user.tab();
     await user.tab();
     expect(screen.getByRole('button', { name: words.exportCopy(1) })).toHaveFocus();
     expect(screen.queryByRole('button', { name: words.removeCopy(1) })).toBeNull();

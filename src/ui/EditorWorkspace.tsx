@@ -24,6 +24,7 @@ import { SessionButton, type AccountTab } from './save/SessionButton';
 import { StorageFailure } from './save/StorageFailure';
 import { editorMessages as words } from './editorMessages';
 import { changeEditorPage, getWarningWorkspace } from './editorPage';
+import { createEditorTabState, type EditorTabState } from './editorTab';
 import { DamagedRouteSection } from './route/DamagedRouteSection';
 import { useEditorPage, type EditorQueue } from './useEditorPage';
 
@@ -41,6 +42,8 @@ export interface EditorWorkspaceProps extends CardSearchProps, EditorStorageProp
   createEnvironmentId?: () => string;
   auth?: FirebaseAccess;
   isRestoring?: boolean;
+  /** 省くと、この画面だけの状態を使う。 */
+  tabState?: EditorTabState;
 }
 
 function createId() {
@@ -212,16 +215,15 @@ function OwnerEditor(props: OwnerProps) {
 
 /** 戻ってきた利用者には、切り替える直前の入力も読み込んでから画面を開く。 */
 export function EditorWorkspace(props: EditorWorkspaceProps) {
-  const clientId = useRef<string>();
+  const own = useMemo(createEditorTabState, []);
+  const { clientId, pending, memoryOnly } = props.tabState ?? own;
   const owner = props.owner ?? null;
-  const pending = useMemo(() => new Map<string | null, Promise<void>>(), []);
-  const memoryOnly = useMemo(() => new Map<string | null, StoreSnapshot>(), []);
   const tab = useMemo(() => ({ owner, memoryOnly, isCheckingSignOut: false }), [owner, memoryOnly]);
   const subscribe = useMemo(() => (notify: () => void) =>
     watchLocalFailures(memoryOnly, notify), [memoryOnly]);
   const failure = useSyncExternalStore(subscribe, () => getLocalFailure(memoryOnly, owner));
   const getClientId = useMemo(() => () => props.clientId ?? (clientId.current ??= readClientId()),
-    [props.clientId]);
+    [props.clientId, clientId]);
   if (props.isRestoring) return <p role="status">{words.loading}</p>;
   const key = JSON.stringify([owner, props.clientId]);
   if (failure) {

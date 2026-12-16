@@ -61,14 +61,20 @@ function readResponses({ route, warned, cardDb }: BranchProps, revision: BookRev
   return { rows, problem: points.diagnostic.reason };
 }
 
-function SavedMoves(props: BranchProps & { revision: BookRevision; replayProblem?: string }) {
+/**
+ * 記録した手順を、応答できる時点と一緒に読むだけで並べる。firstReview を渡すと、その操作から後に
+ * 「確かめ直しが必要」を付ける（省くと、保留した手から後）。
+ */
+export function SavedMoves(props: BranchProps & { revision: BookRevision; replayProblem?: string;
+  firstReview?: number }) {
   const { route, id, revision } = props;
   const history = viewSavedRevision(route, id);
   if (!history.ok) return <p className="MoveForm-problem">{history.diagnostic.reason}</p>;
   const { actions } = history.value;
   const { rows, problem } = readResponses(props, revision);
   const held = route.book.damage?.held;
-  const first = revision.actions.findIndex(group => group.some(nodeId => held?.has(nodeId)));
+  const first = props.firstReview
+    ?? revision.actions.findIndex(group => group.some(nodeId => held?.has(nodeId)));
   return (
     <div className="MoveList">
       <h3 className="RouteSection-subheading">{messages.movesHeading}</h3>

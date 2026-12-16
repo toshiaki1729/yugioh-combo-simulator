@@ -4,7 +4,8 @@ import { editorMessages as words } from '../editorMessages';
 import type { EditorQueue } from '../useEditorPage';
 import { downloadRecords } from './downloadRecords';
 
-const messages = {
+/** 想定外の例外で画面を閉じたときの文言。閲覧画面の Error Boundary も使う。 */
+export const boundaryMessages = {
   failed: 'エラーが起きました。',
 };
 
@@ -32,7 +33,7 @@ export function EmergencyExport({ snapshot, queue, hasCrashed }: RecoveryProps) 
   }
   return (
     <div className="SaveNotice">
-      {hasCrashed && <p ref={error} tabIndex={-1} role="alert">{messages.failed}</p>}
+      {hasCrashed && <p ref={error} tabIndex={-1} role="alert">{boundaryMessages.failed}</p>}
       <button type="button" disabled={isWaiting} onClick={download}>{words.export}</button>
       {problem && <p role="alert">{problem}</p>}
       {hasDownloaded && <p aria-live="polite">{words.checkDownload}</p>}
