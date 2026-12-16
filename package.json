@@ -10,10 +10,13 @@
     "fetch:cards": "node scripts/fetch-cards.mjs",
     "build:cards": "node scripts/build-cards.mjs",
     "preview": "vite preview",
+    "hosting:site": "node scripts/resolveSite.mjs",
+    "deploy:preview": "node scripts/deployPreview.mjs",
     "test": "vitest run",
     "test:rules": "firebase emulators:exec --project demo-combo --only firestore \"vitest run --configLoader runner --config test/rules/vitest.config.ts\"",
     "test:rules-ledger": "node scripts/runRulesLedger.mjs",
-    "lint:style": "node scripts/check-style.mjs"
+    "lint:style": "node scripts/check-style.mjs",
+    "scan:secrets": "node scripts/scanSecrets.mjs"
   },
   "dependencies": {
     "firebase": "^12.19.0",

@@ -1,0 +1,65 @@
+name: Deploy
+
+# master に取り込んだときだけ、Firebase Hosting の公開中の版（live）を更新する。
+# プルリクエストでは動かさない（フォークからのプルリクエストに鍵を渡さないため）。
+on:
+  push:
+    branches: ["master"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-live
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # 手動で実行するときも master だけを公開する。
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    # 鍵（FIREBASE_SERVICE_ACCOUNT）は、master だけが使える環境 firebase-hosting に置く。
+    environment: firebase-hosting
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # フッターのバージョン（git describe）にタグと履歴が必要。
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Firebase の設定がそろっているか確認する
+        env:
+          VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
+          VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+        run: |
+          for name in VITE_FIREBASE_API_KEY VITE_FIREBASE_AUTH_DOMAIN VITE_FIREBASE_PROJECT_ID VITE_FIREBASE_APP_ID; do
+            if [ -z "${!name}" ]; then
+              echo "::error::リポジトリの変数 $name が設定されていません（docs/setup.md の手順 8）。"
+              exit 1
+            fi
+          done
+      - run: npm ci
+      - run: npm test
+      - run: npm run lint:style
+      - run: npm run build
+        env:
+          VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
+          VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+          VITE_SOURCE_URL: https://github.com/${{ github.repository }}/tree/${{ github.sha }}
+      - run: npm run scan:secrets
+      # v0.12.0。タグは付け替えられるので、コミットの SHA で固定する。
+      - uses: FirebaseExtended/action-hosting-deploy@29553fc0f0df023a63adbadd02d89f8e4011932a
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
+          channelId: live
+          # package.json の firebase-tools と同じ版を使う。
+          firebaseToolsVersion: 15.40.0
