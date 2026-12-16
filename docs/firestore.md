@@ -157,16 +157,25 @@ The result includes the working `snapshot`, distinct newly archived
 several IDs. Each copy has its change ID, client ID, the original records
 for a T60 export, affected item keys with create/update/delete operations,
 an `outcome` and an `awaitingReceipt` flag. An empty library is a valid deletion copy.
-The owner transaction records dispatch before a publication can be archived.
-A change never sent is `unsubmitted`, a definitive refusal is `rejected`, and
-a sent change with a possible acceptance is `uncertain`. Only the last
-category awaits a receipt. A delayed refusal updates the original owner's
+
+Before sending an edit or a confirmed deletion, the store commits its
+change ID and attempt number in the owner's partition. A successful
+IndexedDB `put` alone cannot start publication. If that transaction aborts,
+the change remains pending and exportable. A second local transaction
+checks the active session, consent, recovery version, queue and outstanding
+attempt again and starts the request while holding the partition. If the
+checks fail, it cancels only that attempt. Neither step reads Firestore.
+
+A change known never to have been sent is `unsubmitted`, a definitive
+refusal is `rejected`, and a possible acceptance is `uncertain`. If the page
+closes after the first commit, the next session cannot tell whether the
+request started. It keeps the attempt uncertain until it has evidence.
+Only uncertain changes await receipts. A delayed refusal updates the original owner's
 copy even after the editor closes. A copy can also be `acknowledged` while
 the authoritative image is still outstanding.
 `client.listConflicts()` returns outstanding copies after a restart.
 A new edit starts from the downloaded revisions. A pre-recovery editor is
-refused. A selected upload rechecks the queue in a browser transaction at
-dispatch, so it cannot start after archival. Retry only targets queued work.
+refused. An upload cannot start after archival. Retry only targets queued work.
 
 ## Displayed save state
 
@@ -195,7 +204,12 @@ Both recovery paths check shared state again on success and failure. A
 successful recovery returns records and copies from the same observation,
 with the IDs archived by that operation.
 
-Each publication receives the sequence number of its dispatch transaction.
+The reservation transaction assigns an increasing attempt number. At
+dispatch, the store cancels a delayed reservation if a newer attempt for
+the same change is still waiting or has supplied the latest failure
+reason. This keeps overlapping requests in attempt order even when tabs
+resume out of order or repeated failures leave the queue unchanged.
+Cancelling a reservation leaves other attempts and their receipts intact.
 For each change ID, the store records which attempts await a reply, whether
 an earlier attempt may still have committed, and the latest attempt that
 supplied a failure reason. A late refusal closes its own attempt once.

@@ -116,6 +116,11 @@ export function settlePublication(saved: StorePartition, clientId: string, id: s
     if (waiting.length || hasUncertain) {
       const failure = isOlder || shouldReconsider ? latest : { attempt: order, reason: outcome };
       attempts.set(id, { waiting, hasUncertain, latest: failure });
+      // 再照合中に残りの送信が取り消されても、先に届いた拒否を未送信に戻さない。
+      if (shouldReconsider) {
+        const settled = { ...current.settled, [id]: outcome };
+        return { ...next, attempts, current: { ...current, settled } };
+      }
       return { ...next, attempts };
     }
   }

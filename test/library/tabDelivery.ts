@@ -48,7 +48,7 @@ export function createTabs() {
     const firstCount = first.count();
     const secondCount = second.count();
     return async (closedWriter = false) => {
-      // 公開処理は IndexedDB の書き込み成功時に始まり、通知はトランザクションの完了時に届く。
+      // トランザクションの完了後に送られる通知と、各画面への到着を順に待つ。
       await vi.waitFor(() => expect(posts.mock.calls.length).toBeGreaterThan(before),
         { timeout: 2000, interval: 5 });
       const sent = posts.mock.calls.slice(before);

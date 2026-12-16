@@ -36,10 +36,17 @@ export function createIndexedDbStore(name = DATABASE_NAME, factory?: IDBFactory)
               if (isActive && !isActive()) {
                 transaction.onabort = () => reject(new CancelledTransaction());
                 transaction.abort();
-              } else onWrite?.();
+              }
             });
           }
-          transaction.oncomplete = () => resolve(value);
+          transaction.oncomplete = () => {
+            try {
+              if (update) onWrite?.();
+              resolve(value);
+            } catch (error) {
+              reject(error);
+            }
+          };
         } catch (error) {
           transaction.abort();
           reject(error);
