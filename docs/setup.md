@@ -19,7 +19,7 @@
 
 - Google アカウント（Firebase とログインに使います）
 - GitHub アカウント（このリポジトリの所有者）
-- Node.js 22（20 か 24 でも動きます）と Git
+- Git と Node.js（推奨は 22 で、22.22.2 以降が必要です。24 系の 24.15.0 以降、または 26 でも動作します。20 では動作しません）
 - このリポジトリを clone したフォルダ
 
 最初の設定は、`<ブランチ名>` のブランチで行います。`master` には、この手順で使うファイル（`firebase.json` や `docs/setup.md` など）がまだないためです。始める前に、次のコマンドを実行します。
@@ -275,7 +275,7 @@ npm run build:cards
 
 `firestore.rules` や `firestore.indexes.json` を変更したときは、自動では公開されません。テストのあとで、手元から公開します。
 
-`npm run test:rules` には Java（JDK 21 以降）が必要です。`java -version` で確認できます。まずテストを実行します。
+`npm run test:rules` の実行には Java（JDK 25 以降）が必要です。バージョンは `java -version` で確認できます。まずテストを実行します。
 
 ```powershell
 npm run test:rules

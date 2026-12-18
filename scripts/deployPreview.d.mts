@@ -26,6 +26,9 @@ export function isOnOrigin(branches: string): boolean;
 /** 公開先のドメインと、ログインに使う authDomain が違えば、その理由を返す。 */
 export function checkHostingDomain(hostingUrl: string, authDomain: string): string | undefined;
 
+/** 公開のコマンド。Hosting だけを、指定のプロジェクトに、コミットの SHA をメッセージにして公開する。 */
+export function makeDeployCommand(target: { projectId: string; sha: string }): string;
+
 /** 手元から公開してよいかを確かめる。問題があれば、その理由を返す。 */
 export function checkDeployable(root: string, env: Readonly<Record<string, string | undefined>>):
   | { ok: false; reason: string }

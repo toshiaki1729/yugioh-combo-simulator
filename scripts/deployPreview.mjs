@@ -116,6 +116,11 @@ export function checkHostingDomain(hostingUrl, authDomain) {
     + ` ${host} に合わせて設定し直してから、もう一度公開してください。`;
 }
 
+/** 公開のコマンド。Hosting だけを、指定のプロジェクトに、コミットの SHA をメッセージにして公開する。 */
+export function makeDeployCommand({ projectId, sha }) {
+  return `npx firebase deploy --only hosting --project ${projectId} --message ${sha}`;
+}
+
 // npm と npx は Windows ではバッチファイルなので、シェルを通して起動する。
 function runCommand(root, command, env) {
   return spawnSync(command, { cwd: root, env, shell: true, stdio: 'inherit' }).status === 0;
@@ -143,9 +148,7 @@ async function deploy(root, env, target) {
     return { failure: 'ビルドした dist に、秘密鍵、サービスアカウントの鍵、または鍵らしい名前の'
       + 'ファイルが含まれています。公開を中止しました。' };
   }
-  const command = `npx firebase deploy --only hosting --project ${target.projectId}`
-    + ` --message ${target.sha}`;
-  const result = await runAndKeepOutput(root, command, env);
+  const result = await runAndKeepOutput(root, makeDeployCommand(target), env);
   if (!result.ok) return { failure: '公開に失敗しました。上に表示されたエラーを確認してください。' };
   return { hostingUrl: readHostingUrl(result.output) };
 }

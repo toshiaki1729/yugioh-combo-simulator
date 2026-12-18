@@ -62,4 +62,4 @@ jobs:
           projectId: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
           channelId: live
           # package.json の firebase-tools と同じ版を使う。
-          firebaseToolsVersion: 15.40.0
+          firebaseToolsVersion: 16.0.1

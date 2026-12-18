@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   BUILD_INPUTS, checkHostingDomain, FIREBASE_VARIABLES, findMissingFirebaseVariables, isOnOrigin, isProjectId,
-  makeSourceUrl, parseGitHubRepository, readHostingUrl,
+  makeDeployCommand, makeSourceUrl, parseGitHubRepository, readHostingUrl,
 } from '../scripts/deployPreview.mjs';
 
 describe('手元から公開するときの確認', () => {
@@ -43,6 +43,26 @@ describe('手元から公開するときの確認', () => {
       '\u001b[1mHosting URL:\u001b[22m https://my-project-1a2b3.web.app\u001b[39m', ''].join('\n');
     expect(readHostingUrl(output)).toBe('https://my-project-1a2b3.web.app');
     expect(readHostingUrl('Error: deploy failed')).toBeUndefined();
+  });
+
+  // firebase-tools 16.0.1 の deploy（lib/deploy/index.js）が最後に出す行の形。
+  it('reads the Hosting URL from the closing lines of firebase-tools 16 and compares its domain', () => {
+    const output = ['', '\u001b[32m\u001b[1m✔ \u001b[22m\u001b[39m \u001b[1m\u001b[4mDeploy complete!\u001b[24m\u001b[22m',
+      '', '\u001b[1mProject Console:\u001b[22m https://console.firebase.google.com/project/my-project/overview',
+      '\u001b[1mHosting URL:\u001b[22m https://my-project-1a2b3.web.app', ''].join('\n');
+    const hostingUrl = readHostingUrl(output)!;
+    expect(hostingUrl).toBe('https://my-project-1a2b3.web.app');
+    expect(checkHostingDomain(hostingUrl, 'my-project-1a2b3.web.app')).toBeUndefined();
+    expect(checkHostingDomain(hostingUrl, 'my-project.firebaseapp.com'))
+      .toContain('VITE_FIREBASE_AUTH_DOMAIN');
+  });
+
+  it('deploys only Hosting, to the given project, with the commit SHA as the release message', () => {
+    const sha = '0123456789abcdef0123456789abcdef01234567';
+    const command = makeDeployCommand({ projectId: 'my-project-1a2b3', sha });
+    expect(command).toBe(
+      `npx firebase deploy --only hosting --project my-project-1a2b3 --message ${sha}`);
+    expect(command.split(' ')).toEqual(expect.arrayContaining(['--only', 'hosting']));
   });
 
   it('accepts only a commit that an origin branch contains', () => {
