@@ -37,6 +37,7 @@ export function createFirebaseAccess(config: FirebaseConfig, storage?: Storage) 
   const listeners = new Set<() => void>();
   let state: AccountState = { kind: 'guest', owner: null };
   let loading: Promise<Session> | undefined;
+  let redirectAttempt: { hasLeft: boolean; finish: () => void } | undefined;
 
   function update(next: AccountState) {
     state = next;
@@ -86,26 +87,47 @@ export function createFirebaseAccess(config: FirebaseConfig, storage?: Storage) 
     }
   }
 
+  function leavePage() {
+    if (redirectAttempt) redirectAttempt.hasLeft = true;
+  }
+
+  function resumePage(event: PageTransitionEvent) {
+    if (!event.persisted || !redirectAttempt?.hasLeft) return;
+    redirectAttempt.finish();
+    redirectAttempt = undefined;
+    remember(state.owner ? 'account' : undefined);
+    update({ ...state, redirect: undefined });
+  }
+
   async function signIn(width = window.innerWidth,
     keepPage: boolean | (() => boolean) = false): Promise<AuthResult> {
     if (state.redirect === 'failed') update({ ...state, redirect: undefined });
-    let redirect = false;
+    let isRedirect = false;
     try {
       const session = await connect();
       await session.ready;
       if (state.redirect === 'preparing') return 'failed';
       // 認証の準備中にも入力できるため、画面を離れる直前に確認する。
       const shouldKeepPage = typeof keepPage === 'function' ? keepPage() : keepPage;
-      redirect = !shouldKeepPage && width < PHONE_WIDTH;
-      if (redirect) {
+      isRedirect = !shouldKeepPage && width < PHONE_WIDTH;
+      if (isRedirect) {
         if (!remember('redirect')) return 'failed';
+        const returned = new Promise<void>(finish => {
+          redirectAttempt = { hasLeft: false, finish };
+        });
         // SDK が移動先を確認している間も、新たな入力を受け付けない。
         update({ ...state, redirect: 'preparing' });
+        // 戻ったらボタンの待機も終え、遅れて届くこの試行の失敗は反映しない。
+        await Promise.race([session.signIn(true), returned]);
+      } else {
+        await session.signIn(false);
       }
-      await session.signIn(redirect);
       return 'ok';
     } catch {
-      if (redirect) update({ ...state, redirect: 'failed' });
+      if (isRedirect) {
+        redirectAttempt = undefined;
+        update({ ...state, redirect: 'failed' });
+      }
       if (!state.owner) remember();
       return 'failed';
     }
@@ -139,8 +161,18 @@ export function createFirebaseAccess(config: FirebaseConfig, storage?: Storage) 
   }
 
   function subscribe(listener: () => void) {
+    if (!listeners.size) {
+      window.addEventListener('pagehide', leavePage);
+      window.addEventListener('pageshow', resumePage);
+    }
     listeners.add(listener);
-    return () => { listeners.delete(listener); };
+    return () => {
+      listeners.delete(listener);
+      if (!listeners.size) {
+        window.removeEventListener('pagehide', leavePage);
+        window.removeEventListener('pageshow', resumePage);
+      }
+    };
   }
 
   void restore();

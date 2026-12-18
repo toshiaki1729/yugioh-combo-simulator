@@ -1,6 +1,6 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import App from '../../src/App';
 import { createMemoryStore, parseLibraryExport, readLibrary } from '../../src/library';
 import { createFirebaseAccess, readFirebaseConfig } from '../../src/storage/firebaseAccess';
@@ -10,51 +10,7 @@ import { valueOf } from '../core/helpers/branchRoute';
 import { createGate } from '../library/adoptionScene';
 import { makeRecords } from '../library/syncScene';
 import { tabToField, tabUntil } from '../routeScreen';
-
-type User = { uid: string } | null;
-const sdk = vi.hoisted(() => ({
-  auth: { currentUser: null as User },
-  start: vi.fn(), observe: vi.fn<(user: User) => void>(),
-  initial: vi.fn((notify: (user: User) => void, user: User) => notify(user)),
-  popup: vi.fn(), redirect: vi.fn(), result: vi.fn(), logout: vi.fn(),
-  authEmulator: vi.fn(), database: vi.fn(), firestoreEmulator: vi.fn(),
-}));
-
-vi.mock('firebase/app', () => ({ initializeApp: sdk.start }));
-vi.mock('firebase/auth', () => ({
-  getAuth: () => sdk.auth,
-  GoogleAuthProvider: class { providerId = 'google.com'; },
-  connectAuthEmulator: sdk.authEmulator,
-  onAuthStateChanged: (_: unknown, notify: (user: User) => void) => {
-    sdk.observe.mockImplementation(notify);
-    sdk.initial(notify, sdk.auth.currentUser);
-  },
-  getRedirectResult: sdk.result, signInWithPopup: sdk.popup,
-  signInWithRedirect: sdk.redirect, signOut: sdk.logout,
-}));
-vi.mock('firebase/firestore/lite', () => ({
-  getFirestore: sdk.database, connectFirestoreEmulator: sdk.firestoreEmulator,
-  setLogLevel: vi.fn(),
-}));
-
-const config = { projectId: 'demo-combo', appId: 'demo-app', authDomain: 'demo-combo.web.app',
-  apiKey: 'demo' };
-
-function changeUser(user: User) {
-  sdk.auth.currentUser = user;
-  sdk.observe(user);
-}
-
-beforeEach(() => {
-  const storage = new Map<string, string>();
-  vi.stubGlobal('localStorage', {
-    getItem: (key: string) => storage.get(key) ?? null,
-    setItem: (key: string, value: string) => storage.set(key, value),
-    removeItem: (key: string) => storage.delete(key),
-  });
-  vi.clearAllMocks();
-  sdk.auth.currentUser = null;
-});
+import { changeUser, config, sdk } from './firebaseScene';
 
 it('requires all four public build variables and keeps a signed-out startup SDK-free', async () => {
   const env = {

@@ -58,18 +58,19 @@ export function useViewerStore(store?: LibraryStore) {
 }
 
 /** ログインしていればサーバーの保存内容を、読めなければこのブラウザの内容を読む。 */
-export function useViewerLibrary(source: Source) {
+export function useViewerLibrary(source: Source): ViewerData {
   const { store, remote, owner, clientId } = source;
-  const [data, setData] = useState<ViewerData>({ kind: 'loading' });
+  const [result, setResult] = useState<{ owner: Source['owner']; data: ViewerData }>();
   useEffect(() => {
     let isActive = true;
-    setData({ kind: 'loading' });
+    setResult(undefined);
     void loadViewerData({ store, remote, owner, clientId }).then(next => {
-      if (isActive) setData(next);
+      if (isActive) setResult({ owner, data: next });
     }, () => {
-      if (isActive) setData({ kind: 'failed' });
+      if (isActive) setResult({ owner, data: { kind: 'failed' } });
     });
     return () => { isActive = false; };
   }, [store, remote, owner, clientId]);
-  return data;
+  // 読み込みを始める前の描画でも、前の利用者の記録を表示しない。
+  return result?.owner === owner ? result.data : { kind: 'loading' };
 }
