@@ -108,13 +108,8 @@ function checkRevisedPath(edit: ActionEdit, plan: EditPlan, value: BookRevision,
     const row = check.checked.get(step.nodeId)!;
     const saved = nodes[step.nodeId].historical;
     const replayed = step.status === 'replayed';
-    let judgment = row.historical.judgment;
-    if (replayed && !step.judgment) {
-      const { checkedStates: previous, ...fallback } = saved.judgment;
-      const { checkedStates } = judgment;
-      judgment = checkedStates ? { ...fallback, checkedStates } : fallback;
-    }
-    nodes[step.nodeId] = { executable: row.executable, historical: { ...saved, judgment,
+    nodes[step.nodeId] = { executable: row.executable, historical: { ...saved,
+      judgment: row.historical.judgment,
       operationsApplied: replayed, labels: getMoveLabels(row.executable) } };
     if (!replayed) steps.push(step);
     else steps.push({ status: step.status, nodeId: step.nodeId, previousNodeId:

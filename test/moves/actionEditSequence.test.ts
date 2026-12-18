@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { branchKey, CURRENT_EVALUATOR_VERSION, type HistoryNode, type NodeId } from '../../src/core';
 import { BASELINE_BRANCH_ID, addBookRevision, answerMoveDraft, commitBookAction, commitMoveDraft, commitPlayerAction, createRouteBook,
   getBookForkReview, getBookRevision, openBookBranch, prepareActionEdit, previewActionEdit, publishActionEdit,
-  startActionEdit, startBookFork, startChoiceForkDraft, startMoveDraft,
+  rejudgeBookRevision, startActionEdit, startBookFork, startChoiceForkDraft, startMoveDraft,
   listBookChoices, listBookRevisions, replayBookRevision, undoBookAction, viewBookRevision, type ActionStep, type BookEditor,
   type DraftAnswer, type DraftQuestion, type DraftRequest, type RouteBook } from '../../src/moves';
 import { valueOf } from '../core/helpers/branchRoute';
@@ -203,6 +203,47 @@ it('marks the first impossible later node and all descendants while retaining th
   const opened = open(book, editor);
   expect(opened.session.actions).toHaveLength(1);
   expect(opened.repair?.suffix).toEqual(valueOf(viewBookRevision(book, opened.ref)).actions.slice(1));
+});
+
+it('previews recovery and replaces failed and awaiting judgments when the summon is restored', () => {
+  const start = begin();
+  const [monster,, spell, trap] = start.session.opening.hand.map(row => row.card.instanceId);
+  const normal = { kind: 'procedure', procedure: 'normal' } as const;
+  const set = { kind: 'procedure', procedure: 'spellTrapSet' } as const;
+  const summoned = playBook(start, normal, { source: monster, slot: 0 });
+  const placed = playBook(summoned, set, { source: spell, slot: 0 });
+  const original = playBook(placed, set, { source: trap, slot: 1 });
+  const before = structuredClone(valueOf(viewBookRevision(original.book, original.ref)));
+  expect(before.actions.flat().map(row => row.judgment.origin)).toEqual(Array(5).fill('recorded'));
+
+  const edit = valueOf(startActionEdit(original, 0, 'replace'));
+  const conflict = valueOf(prepareActionEdit(edit, play(edit.session, set, { source: spell, slot: 2 })));
+  const blocked = open(valueOf(publishActionEdit(original.book, conflict)), original);
+  const failed = structuredClone(valueOf(viewBookRevision(blocked.book, blocked.ref)));
+  const failures = ['instance-not-in-origin', 'awaiting-recheck', 'awaiting-recheck'];
+  expect(failed.actions.flat().slice(2).map(row => row.judgment.finding.code)).toEqual(failures);
+
+  const repair = valueOf(startActionEdit(blocked, 0, 'replace'));
+  const preview = valueOf(prepareActionEdit(repair, play(repair.session, normal, { source: monster, slot: 0 })));
+  const repaired = open(valueOf(publishActionEdit(blocked.book, preview)), blocked);
+  const current = valueOf(viewBookRevision(repaired.book, repaired.ref)).actions.flat();
+  expect(current.map(row => row.operationsApplied)).toEqual(Array(5).fill(true));
+  expect(preview.rejudgments[0].result.changed).toMatchObject(current.slice(2).map((row, i) => ({
+    nodeId: row.nodeId,
+    previous: { operationsApplied: false, judgment: { finding: { code: failures[i] } } },
+    current: { operationsApplied: true, judgment: { finding: { code: 'replayed-without-judgment' } } },
+  })));
+  const judged = valueOf(rejudgeBookRevision(repaired.book, repaired.ref, repaired.session.catalog));
+  expect(judged).toMatchObject({ changed: [], wordingOnly: [], awaitingRecheck: [] });
+  expect(judged.blockedAt).toBeUndefined();
+  for (const [i, row] of current.entries()) {
+    const code = i < 2 ? 'move-not-evaluated' : 'replayed-without-judgment';
+    expect(row.judgment).toMatchObject({ origin: 'recomputed', finding: { code, nodeId: row.nodeId } });
+    if (i < 2) expect(row.judgment.finding.path).toEqual(['nodes', row.nodeId]);
+  }
+  expect(current[1].judgment.finding.reason).toBe(before.actions[1][0].judgment.finding.reason);
+  expect(valueOf(viewBookRevision(repaired.book, blocked.ref))).toEqual(failed);
+  expect(valueOf(viewBookRevision(repaired.book, original.ref))).toEqual(before);
 });
 
 it.each(['source', 'alternative'])('corrects the shared prefix from the %s and preserves both choices and closed chains', side => {

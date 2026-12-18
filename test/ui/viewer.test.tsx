@@ -9,6 +9,7 @@ import { viewerMessages as words } from '../../src/ui/viewer/viewerMessages';
 import { valueOf } from '../core/helpers/branchRoute';
 import { ash, ogre } from '../fixtures/trials/trialBook';
 import { makeAnnotatedMedius } from '../library/medius';
+import { makeSheratanRoute } from '../library/sheratanRoute';
 import { scene } from '../moves/scene';
 import { complete, fromSession, manual, pay } from '../moves/selectionScene';
 import { tabUntil } from '../routeScreen';
@@ -86,9 +87,7 @@ it('walks deck list → deck → route → branch by keyboard and shows the reco
   await press(user, words.rejudge);
   const result = screen.getByRole('heading', { name: words.rejudgeHeading }).parentElement!;
   expect(within(result).getByRole('list').parentElement).toHaveFocus();
-  expect(within(result).getAllByRole('listitem').map(row => row.textContent)).toEqual([
-    words.wordingOnly(words.move(7, '両者とも応答しませんでした。')),
-  ]);
+  expect(within(result).getAllByRole('listitem').map(row => row.textContent)).toEqual([words.noChanges]);
   expect(readMoveTexts()).toEqual(texts);
 
   await press(user, words.toBranches);
@@ -99,6 +98,25 @@ it('walks deck list → deck → route → branch by keyboard and shows the reco
   await expectHeading(words.deckListHeading);
   expect(calls).not.toHaveBeenCalled();
 }, 30_000);
+
+it('shows only the no-changes result when rejudging the saved Sheratan route by keyboard', async () => {
+  const { book, session: { catalog } } = makeSheratanRoute();
+  const { store, calls } = watchStore();
+  await seedGuest(store, encodeRoute(book, catalog));
+  calls.mockClear();
+  const user = userEvent.setup();
+  mountApp({ store, catalog });
+  await openBranch(user, '無誘発ルート');
+  const moves = readMoveTexts();
+  expect(moves[2]).toContain('セイクリッド・シェラタンを手札に加えました。');
+  await press(user, words.rejudge);
+  const result = screen.getByRole('region', { name: words.rejudgeHeading });
+  expect(within(result).getAllByRole('listitem').map(row => row.textContent))
+    .toEqual(['今の判定で変わる手はありません']);
+  expect(within(result).getByRole('list').parentElement).toHaveFocus();
+  expect(readMoveTexts()).toEqual(moves);
+  expect(calls).not.toHaveBeenCalled();
+});
 
 it('shows recorded moves and the landing of a branch that cannot replay on a damaged route',
   async () => {

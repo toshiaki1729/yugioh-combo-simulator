@@ -157,7 +157,8 @@ it('retains the catalog reason and archived landing when the current reason is r
   const report = valueOf(rejudgeSavedRevision(saved, landed.ref.id, current));
   expect(report.changed).toEqual([]);
   expect(report.cardChanges).toEqual([]);
-  const first = report.wordingOnly.find(row => row.nodeId === original.nodes[0].executable.id)!;
+  expect(report.wordingOnly.map(row => row.nodeId)).toEqual([original.nodes[0].executable.id]);
+  const [first] = report.wordingOnly;
   expect(first.previous.judgment.finding.reason).toBe(reason);
   expect(first.current.judgment.finding.reason).toContain('revised wording');
   const archived = valueOf(getBookArchive(saved.book));

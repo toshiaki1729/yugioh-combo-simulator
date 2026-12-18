@@ -14,7 +14,7 @@ import { recoverChoiceOrigins } from '../route/recoverChoiceOrigins';
 import { checkCriticalWindows, findForkIndex, includeArchiveEvidence, readDrawCorrectionJudgment }
   from '../route/replayBranch';
 import type { Branch } from '../route/route';
-import { failRoute, routeMessages } from '../route/routeMessages';
+import { failRoute } from '../route/routeMessages';
 import { createInitialState } from '../state/initialState';
 import type { ReadArchive } from './readArchive';
 import { rebindDefinitions } from './rebindDefinitions';
@@ -99,19 +99,13 @@ function compareResults(path: readonly ExecutableNode[], records: readonly Histo
     }
     const applied = step.status === 'replayed';
     if (step.status === 'failed') report.blockedAt = step.diagnostic;
-    let judgment = checked.historical.judgment;
-    const code = 'move-not-evaluated';
-    if (applied && !step.judgment && historical.judgment.finding.code === code) {
-      judgment = { status: '自動判定未対応', scope: 'move', origin: 'recomputed', evidenceIds: [],
-        finding: { nodeId, code, path: ['nodes', nodeId], reason: routeMessages[code](nodeId) } };
-    }
     const { status, finding } = historical.judgment;
     let previouslyApplied = historical.operationsApplied;
     if (previouslyApplied === undefined && status === '合法') previouslyApplied = true;
     if (status === 'ルール上不可能' || status === '条件を満たさない'
       || finding.code === 'awaiting-recheck') previouslyApplied = false;
     const previous = getJudgedOutcome(path[i], historical.judgment, previouslyApplied);
-    const current = getJudgedOutcome(checked.executable, judgment, applied);
+    const current = getJudgedOutcome(checked.executable, checked.historical.judgment, applied);
     const rebound = getJudgedOutcome(executable, historical.judgment, previouslyApplied);
     const difference = compareNodeJudgments(rebound, current);
     const row = { nodeId, previous, current };

@@ -2,7 +2,7 @@ import type { ReadArchive } from '../archive/readArchive';
 import type { Catalog } from '../catalog/definitions';
 import { applyNode, evaluateNode } from '../history/applyNode';
 import { failNode } from '../history/historyMessages';
-import type { ExecutableNode, HistoryNode } from '../history/history';
+import type { ExecutableNode, HistoricalView, HistoryNode } from '../history/history';
 import type { NodeId } from '../identifiers';
 import type { Diagnostic, Judgment } from '../judgment/judgment';
 import type { ObserveChoice } from '../history/activationTargets';
@@ -34,13 +34,26 @@ export type RevisionStep = { nodeId: NodeId; previousNodeId: NodeId | null } & (
   | { status: 'awaiting-recheck'; blockedBy: NodeId }
 );
 
+function makeReplayFallback(nodeId: NodeId, historical?: HistoricalView,
+  checkedStates?: Judgment['checkedStates']): Judgment {
+  // 操作ごとの確認内容だけを引き継ぎ、訂正前の失敗や検査した状態は引き継がない。
+  const canReuse = historical && historical.operationsApplied !== false
+    && historical.judgment.status === '自動判定未対応'
+    && historical.judgment.finding.code === 'move-not-evaluated';
+  const code = 'replayed-without-judgment';
+  const finding = canReuse
+    ? { nodeId, code: 'move-not-evaluated', path: ['nodes', nodeId],
+      reason: historical.judgment.finding.reason }
+    : { nodeId, code, path: [], reason: routeMessages[code](nodeId) };
+  return { status: '自動判定未対応', scope: 'move', origin: 'recomputed', evidenceIds: [],
+    finding, ...(checkedStates && { checkedStates }) };
+}
+
 /** 判定のない手や未確認の手にも、旧版とは独立した閲覧用記録を作る。 */
-export function revisionRecord(executable: ExecutableNode, judgment?: Judgment,
+export function revisionRecord(executable: ExecutableNode,
+  judgment: Judgment = makeReplayFallback(executable.id),
   operationsApplied?: boolean): HistoryNode {
   const { id: nodeId, versions } = executable;
-  const code = 'replayed-without-judgment';
-  judgment ??= { status: '自動判定未対応', scope: 'move', origin: 'recomputed', evidenceIds: [],
-    finding: { nodeId, code, path: [], reason: routeMessages[code](nodeId) } };
   return { executable, historical: { nodeId, versions, summary: judgment.finding.reason,
     judgment, labels: [], ...(operationsApplied !== undefined && { operationsApplied }) } };
 }
@@ -132,9 +145,9 @@ export function recheckRevision(archive: ReadArchive, branch: Branch, prefix: Ga
     }
     steps.set(node.id, { ...identity, status: 'replayed', state: result.value,
       judgment: result.judgment });
-    const record = revisionRecord(result.executable, result.judgment, true);
-    if (result.checkedStates) record.historical.judgment.checkedStates = result.checkedStates;
-    checked.set(node.id, record);
+    const judgment = result.judgment
+      ?? makeReplayFallback(node.id, historical, result.checkedStates);
+    checked.set(node.id, revisionRecord(result.executable, judgment, true));
   }
   return { steps, checked, failures };
 }

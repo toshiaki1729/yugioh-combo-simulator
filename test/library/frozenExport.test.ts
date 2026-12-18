@@ -28,7 +28,7 @@ const EXPECTED = {
     'メディウスの展開 / branch:move-106': unchanged(),
     'メディウスの展開 / branch:move-116': unchanged(),
     'メディウスの展開 / branch:move-126': {
-      blockedAt: null, changed: [], wordingOnly: ['node:move-140'], awaitingRecheck: [],
+      blockedAt: null, changed: [], wordingOnly: [], awaitingRecheck: [],
       manual: [['node:move-141', 'not-verifiable']], cardChanges: [],
     },
   },
