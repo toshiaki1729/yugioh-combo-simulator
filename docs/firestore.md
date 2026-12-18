@@ -235,8 +235,7 @@ keep their working records and derive status for their displayed IDs.
 ## Local storage failure
 
 An error opening, reading, writing or committing this browser's library
-storage stops work for the affected owner in this tab (a failed database
-open currently affects every owner; see C79 below). Observation reads,
+storage stops work for the affected owner in this tab. Observation reads,
 copy reads, settlement writes and receipt retention use their bounded
 immediate recovery first. A failed acknowledgement settlement can instead
 retain the receipt. If that succeeds, the editor continues normally.
@@ -245,8 +244,7 @@ card loading errors and remote failures alone do not enter this state.
 
 The first unrecovered failure freezes the last installed working records,
 accepted inputs still awaiting installation and distinct previously
-offered recovery, conflict and pending copies (except the cases C78, C81
-and C82 below). The editor captures inputs
+offered recovery, conflict and pending copies. The editor captures inputs
 when admitted to its local queue. Direct client saves capture the submitted
 record view before the write. Later typing can supersede the same draft.
 Opening picks, unfinished composer answers and unsubmitted note drafts are
@@ -279,40 +277,6 @@ again. Once storage works, restore a file with 「ファイルから読み込む
 Import into a non-empty library does not overwrite existing records or
 replay deletions. A fresh signed-out profile can restore each full view
 independently.
-
-## Temporary limitations (until T139)
-
-These deviations from the guarantees above are known in the Part B build and
-are documented for the author with workarounds in `docs/setup.md` →
-「一時的な制限」. T139 fixes them and removes both descriptions.
-
-- **C76** (T138 review-3 #4). With healthy storage, an older (skipped-predecessor) lookup
-  failure can overwrite a newer quota reason in the displayed status.
-- **C77** (review-3 #8). The feedback of a retry that could not proceed is
-  lost after a selection change.
-- **C78** (review-3 #9). A guest inspection during adoption can replace the
-  last displayed guest records in the guest working recovery file.
-- **C79** (review-3 #11). One failed database open puts every owner on the
-  adapter into the local storage failure state, not only the owner whose
-  partition was accessed.
-- **C80** (review-3 #12). An edit admitted during the sign-out check is not
-  counted, so sign-out can proceed without 「保存していない変更があります。」.
-- **C81** (review-4 #2). A committed change X whose response is held is
-  retired when a conflicting change Y installs the other view. After a later
-  local storage failure, X is in no recovery file; it stays only in the
-  unreadable local database.
-- **C82** (review-4 #3). With a peer's unrelated change, whole-library
-  equality never matches, so an installed capture is never retired. A later
-  failure can offer an obsolete input as 「最後の変更を含むライブラリ」, and
-  healthy narrow-screen redirect sign-in is suppressed.
-- **C83** (review-5 #1). When an account notification arrives during
-  narrow-screen redirect preparation and the redirect then fails, the sign-in
-  failure stays displayed, and a later failed sign-out shows no
-  「ログアウトできませんでした。もう一度お試しください。」. The reverse ordering
-  behaves as described.
-
-None of these permits a redirect to discard protected work, owner mixing or
-a viewer-initiated application-data write.
 
 ## Late receipts
 
