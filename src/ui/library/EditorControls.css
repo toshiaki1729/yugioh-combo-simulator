@@ -1,0 +1,56 @@
+.EditorControls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.EditorControls-recovery {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--space-2);
+}
+
+.EditorControls-line,
+.ItemControls-line,
+.EditorControls-line label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.EditorControls-line > *,
+.ItemControls-line > * {
+  max-width: 100%;
+}
+
+.EditorControls-line button {
+  min-height: 36px;
+  height: auto;
+}
+
+.EditorControls-line [role="group"] button {
+  margin-block-start: var(--space-2);
+  margin-inline-end: var(--space-2);
+}
+
+.EditorControls-routes {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.EditorControls-routes li {
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--border);
+}
+
+@media (width < 900px) {
+  .EditorControls-line button {
+    min-height: 40px;
+  }
+}

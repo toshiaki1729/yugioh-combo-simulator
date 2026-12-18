@@ -1,5 +1,5 @@
-import type { LandingCard } from '../../core';
-import { compareBookBranch, type RouteSession } from '../../moves';
+import type { Catalog, LandingCard } from '../../core';
+import type { compareBookBranch } from '../../moves';
 import { describePlace } from '../route/candidateRows';
 import { describeLandingCard } from '../route/zoneRows';
 import { comparisonScreenMessages as words } from './comparisonScreenMessages';
@@ -40,7 +40,7 @@ export function toLinesOrNone(values: readonly string[]): ComparisonSide {
 
 /** 停止・要確認・入力中の枝は、その枝が持てない値を「分かりません」と書く。 */
 export function describeUnknown(outcome: BookOutcome | undefined): ComparisonSide {
-  return { kind: 'unknown', text: words.unknown[outcome?.status ?? 'editing'] };
+  return { kind: 'unknown', text: outcome ? words.unknown[outcome.status] : words.unavailable };
 }
 
 /**
@@ -69,6 +69,7 @@ export function readPair<T>(comparison: BranchComparison,
 }
 
 /** 着地点のカードを、名前と場所の文にする。 */
-export function describeCards(names: RouteSession, cards: readonly LandingCard[]) {
+export function describeCards(catalog: Catalog, cards: readonly LandingCard[]) {
+  const names = { catalog, getCard: () => undefined };
   return cards.map(card => describeLandingCard(names, card, describePlace));
 }

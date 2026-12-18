@@ -16,7 +16,7 @@ export interface ResponsePointRowProps {
   marks?: readonly string[];
   /** 「相手の手札誘発を受ける枝を作る」を出すか。止めた枝では、そこから分岐しない。 */
   canFork?: boolean;
-  dispatch: (action: RouteAction) => void;
+  dispatch?: (action: RouteAction) => void;
 }
 
 // 確かめられない理由は効果ごとに出る。同じ文と、ほかの理由の文に含まれる文は 1 回だけにする。
@@ -37,7 +37,7 @@ export function ResponsePointRow({ point, session, problem, marks = [], canFork 
   const able = point.cards.filter(card => card.kind === 'can').map(card => nameOf(card.konamiId));
   const undecidable = point.cards.filter(card => card.kind === 'undecidable');
   function handleFork() {
-    dispatch({ type: 'fork', nodeId: point.nodeId, windowId: point.windowId });
+    dispatch?.({ type: 'fork', nodeId: point.nodeId, windowId: point.windowId });
   }
   return (
     <div className="ResponsePoint">
@@ -56,7 +56,7 @@ export function ResponsePointRow({ point, session, problem, marks = [], canFork 
           </ul>
         </details>
       )}
-      {canFork && (
+      {canFork && dispatch && (
         <button type="button" data-focus-key={getPointKey(point)}
           aria-label={words.forkLabel(point.description)} onClick={handleFork}>
           {words.fork}

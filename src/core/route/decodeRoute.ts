@@ -70,8 +70,7 @@ const decodeForkPoint: Decoder<ForkPoint> = variants('kind', { nodeId }, {
 const decodeMemoReference: Decoder<MemoReference> = object({
   document: readString, entry: readString, status: literals('recorded', 'unexplored'),
 });
-/** 版・初手・分岐元・先端を一つのルートの記録として読む。 */
-const decodeBranch: Decoder<Branch> = object({
+const branchFields = {
   id: branchId, revision: readString, previousRevision: optional(readString),
   landingViewer: optional(player),
   landingParent: optional(decodeBaseline),
@@ -79,7 +78,11 @@ const decodeBranch: Decoder<Branch> = object({
   tip: nodeId, fork: nullable(decodeForkPoint), goal,
   criticalWindows: array(windowId), memo: array(decodeMemoReference),
   notes: optional(object(noteFields)),
-});
+};
+/** 版・初手・分岐元・先端を一つのルートの記録として読む。 */
+const decodeBranch: Decoder<Branch> = object(branchFields);
+/** 初手のまま保存する場合に限り、先端のない枝も読めるようにする。 */
+export const decodeBranchWithNullableTip = object({ ...branchFields, tip: nullable(nodeId) });
 
 export {
   decodeBaseline, decodeBranch, decodeBranchPremise, decodeChoiceOrigin, decodeForkPoint,

@@ -180,10 +180,7 @@ it('rejudges all T75 branches against the current authored catalog while retaini
           "node:medius activation-not-evaluated → binding-complete",
         ],
         "fixture": "ashWindowFork",
-        "wordingOnly": [
-          "node:move-6 move-not-evaluated → move-not-evaluated",
-          "node:move-9 move-not-evaluated → move-not-evaluated",
-        ],
+        "wordingOnly": [],
       },
       {
         "awaiting": 0,

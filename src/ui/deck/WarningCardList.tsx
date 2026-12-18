@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef } from 'react';
+import { useId, useLayoutEffect, useState } from 'react';
 import type { WarningEnvironment } from '../../warnings';
 import { cardSearchMessages } from '../cards/cardSearchMessages';
 import type { RunWarningAction } from './WarningEnvironmentControls';
@@ -26,25 +26,22 @@ interface RowButton {
 interface FocusRequest {
   key: string;
   index: number;
+  previous: Element | null;
 }
 
 // 押したボタンが行ごと入れ替わるため、描き直した後に同じ行・次の行・前の行・見出しの順で移す。
 function useRowFocus(listId: string, headingId: string) {
-  const pending = useRef<FocusRequest>();
+  const [request, requestFocus] = useState<FocusRequest>();
   useLayoutEffect(() => {
-    const request = pending.current;
-    if (!request) return;
-    pending.current = undefined;
+    if (!request || request.previous?.isConnected) return;
     const list = document.getElementById(listId);
     const rows = [...list?.children ?? []];
     const row = rows.find(item => item.getAttribute('data-row-key') === request.key)
       ?? rows[request.index] ?? rows[request.index - 1];
     const target = row?.querySelector<HTMLElement>('button') ?? document.getElementById(headingId);
     target?.focus();
-  });
-  return (request: FocusRequest) => {
-    pending.current = request;
-  };
+  }, [request, listId, headingId]);
+  return requestFocus;
 }
 
 function listButtons(row: WarningRow, name: string, deckId: string,
@@ -59,7 +56,7 @@ function listButtons(row: WarningRow, name: string, deckId: string,
       action: { type: 'setDeckCard', deckId, konamiId, isWarned: false },
       notice: messages.removedForDeck(name) }, ...fromEnvironment];
     case 'removed': return [{ label: messages.undoRemoval, action: reset,
-      notice: messages.warnedForDeck(name) }, ...fromEnvironment];
+      notice: messages.removalUndone(name) }, ...fromEnvironment];
     case 'added': return [{ label: messages.undoAddition, action: reset,
       notice: messages.additionUndone(name) }];
     case 'removedOnly':
@@ -94,9 +91,10 @@ export function WarningCardList({
         const name = nameOf(row.konamiId);
         const mark = describeMark(row.kind);
         const definition = describeDefinition(definitions?.get(row.konamiId));
-        function handleClick(button: RowButton) {
-          requestFocus({ key: row.key, index });
-          run(button.action, button.notice);
+        async function handleClick(button: RowButton) {
+          const previous = document.activeElement;
+          const problem = await run(button.action, button.notice);
+          requestFocus({ key: row.key, index, previous: problem ? previous : null });
         }
         return (
           <li className="DeckRow" key={row.key} data-row-key={row.key}>

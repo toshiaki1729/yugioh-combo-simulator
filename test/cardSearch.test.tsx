@@ -1,3 +1,4 @@
+import { createMemoryStore } from '../src/library/store';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
@@ -5,6 +6,7 @@ import App from '../src/App';
 import type { CardData } from '../src/carddb';
 import type { CardDbLoadResult } from '../src/carddb/loadCardDb';
 import { loadAuthoredCatalog } from '../src/catalog/loadAuthoredCatalog';
+import { tabToField } from './routeScreen';
 
 const cards: CardData[] = [
   { konamiId: 12749, name: '十二獣モルモラット', kinds: ['monster'] },
@@ -40,23 +42,25 @@ async function waitForCardData() {
 
 async function searchFor(query: string) {
   const user = userEvent.setup();
-  render(<App loadCards={loadCards} />);
+  render(<App store={createMemoryStore()} loadCards={loadCards} />);
   await waitForCardData();
   await user.type(getField(), query);
   return user;
 }
 
 describe('カード検索', () => {
-  it('shows the loading message until the card data arrives', () => {
-    render(<App loadCards={() => new Promise(() => {})} />);
+  it('shows the loading message until the card data arrives', async () => {
+    render(<App store={createMemoryStore()} loadCards={() => new Promise(() => {})} />);
+    await screen.findByRole('searchbox');
     expect(getSearch().getByRole('status')).toHaveTextContent('カードデータを読み込んでいます');
   });
 
   it('is reached and used with the keyboard alone, then Tab reaches its add button', async () => {
     const user = userEvent.setup();
-    render(<App loadCards={loadCards} />);
+    render(<App store={createMemoryStore()} loadCards={loadCards} />);
+    await screen.findByRole('searchbox');
     // 検索欄の前には、ルールと登録方法の選択がある。
-    await user.tab();
+    await tabToField(user, 'マスターデュエル');
     expect(screen.getByRole('radio', { name: 'マスターデュエル' })).toHaveFocus();
     await user.tab();
     expect(screen.getByRole('radio', { name: 'すべてのカードを登録する' })).toHaveFocus();
@@ -96,7 +100,7 @@ describe('カード検索', () => {
   });
 
   it('shows the loader reason and disables the field when the card data fails to load', async () => {
-    render(<App loadCards={loadFailing} />);
+    render(<App store={createMemoryStore()} loadCards={loadFailing} />);
     expect(await screen.findByText(failureReason)).toHaveAttribute('role', 'status');
     expect(getField()).toBeDisabled();
     expect(getSearch().queryByRole('list')).not.toBeInTheDocument();
@@ -106,8 +110,8 @@ describe('カード検索', () => {
     const broken = loadAuthoredCatalog({ '/data/catalog/broken.json': { version: 0 } });
     if (broken.ok) throw new Error('the broken catalog must fail');
     const user = userEvent.setup();
-    render(<App loadCards={loadCards} loadAuthored={() => broken} />);
-    expect(screen.getByText(broken.diagnostic.reason)).toBeVisible();
+    render(<App store={createMemoryStore()} loadCards={loadCards} loadAuthored={() => broken} />);
+    expect(await screen.findByText(broken.diagnostic.reason)).toBeVisible();
     await waitForCardData();
     await user.type(getField(), '十二獣');
     expect(await screen.findByText('2 件見つかりました')).toBeVisible();

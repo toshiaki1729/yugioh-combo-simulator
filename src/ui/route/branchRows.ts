@@ -59,12 +59,6 @@ export function getBranchName(book: RouteBook, id: BranchId) {
   return listBranchNames(book).get(id) ?? '';
 }
 
-/** 訂正で止まった手（再生しなかった手）を、今の版に含むか。 */
-export function isBlockedRevision(book: RouteBook, revision: BookRevision) {
-  return revision.actions.some(group => group.some(id =>
-    book.nodes[id]?.historical?.operationsApplied === false));
-}
-
 /** 枝自身か、分岐元をたどった祖先に、分かれた時点を失った印があるか。 */
 export function hasInheritedForkReview(book: RouteBook, id: BranchId) {
   const visited = new Set<string>();
@@ -85,7 +79,7 @@ export function listBranchAssumptions(book: RouteBook, revision: BookRevision) {
   const labels = new Set<string>();
   for (const id of revision.actions.flat()) {
     const record = book.nodes[id];
-    if (record?.historical?.operationsApplied === false) break;
+    if (book.damage?.held.has(id) || record?.historical?.operationsApplied === false) break;
     const decoded = decodeExecutableNode(record?.executable);
     if (!decoded.ok) continue;
     const processing = getProcessingLabels(decoded.value.processing, []);
@@ -122,9 +116,8 @@ export function listBranchTree(book: RouteBook): BranchTreeNode[] {
     const revision = readHead(book, id);
     const children = ids.filter(child => parents.get(child) === id && !visited.has(child))
       .map(build);
-    const needsReview = (revision !== undefined && isBlockedRevision(book, revision))
-      || hasInheritedForkReview(book, id);
     const outcome = revision && readBookOutcome(book, revision);
+    const needsReview = outcome?.status === 'blocked' || hasInheritedForkReview(book, id);
     return { id, name: names.get(id) ?? '', ownName: revision ? getBookBranchName(revision) : '',
       status: readStatus(outcome), needsReview, children,
       assumptions: revision ? listBranchAssumptions(book, revision) : [],

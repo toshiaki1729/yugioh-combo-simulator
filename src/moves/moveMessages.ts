@@ -75,6 +75,8 @@ export const moveMessages = {
     pass: '応答の機会とパスの順番を確認しました。',
   },
   problems: {
+    'route-edit-unavailable': 'このルートには読み取れない記録があるため、この操作はできません。',
+    'archive-unavailable': 'このルートには読み取れない記録があるため、すべての枝をまとめて取得できません。',
     'response-card-data-missing': (name: string) => `「${name}」のカード情報を読み込めないため、発動を記録できません。`,
     'undo-at-fork': '分岐点までの操作は、この枝では取り消せません。直すときは、分岐元の枝で「この操作を直す」を使ってください。',
     'undo-shared-action': 'この操作から分かれた枝があるため、取り消せません。直すときは「この操作を直す」を使ってください。',

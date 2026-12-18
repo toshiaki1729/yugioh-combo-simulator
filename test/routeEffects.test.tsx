@@ -1,3 +1,4 @@
+import { createMemoryStore } from '../src/library/store';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { expect, it } from 'vitest';
@@ -47,9 +48,9 @@ async function addCopies(user: UserEvent, name: string, copies: number) {
 // モルモラット 1 枚と「その他」4 枚の初手。
 async function prepareOpening() {
   const user = userEvent.setup();
-  render(<App loadCards={loadCards} loadAuthored={loadAuthored}
+  render(<App store={createMemoryStore()} loadCards={loadCards} loadAuthored={loadAuthored}
     random={createSeededRandom(3)} />);
-  const field = screen.getByRole('searchbox', { name: 'カード名で検索' });
+  const field = await screen.findByRole('searchbox', { name: 'カード名で検索' });
   await waitFor(() => expect(field).toBeEnabled());
   await user.click(screen.getByRole('radio', { name: '一部のカードだけ登録する' }));
   await user.type(field, '十二獣');

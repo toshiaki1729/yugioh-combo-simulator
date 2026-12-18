@@ -3,7 +3,7 @@ import {
   actionEditMessages, getBookRevision, listBookRevisions, renameBookBranch, restoreBookRevision,
   type BookHistoryEntry, type RouteBook,
 } from '../../moves';
-import { openBranchInBook, type BookWorkspace } from './bookWorkspace';
+import { openEditableBranch, type BookWorkspace } from './bookWorkspace';
 import { editScreenMessages as words } from './editScreenMessages';
 
 /** 版の一覧の 1 行。number は古い版から数えた番号で、name はその呼び名（「版 1」など）。 */
@@ -74,5 +74,5 @@ export function restoreInBook(workspace: BookWorkspace, revision: string):
     const renamed = renameBookBranch(next, id, current.value.customName ?? '');
     if (renamed.ok) next = renamed.value;
   }
-  return { ok: true, value: openBranchInBook({ ...workspace, history: undefined }, id, next) };
+  return openEditableBranch(next, id, workspace.sources);
 }

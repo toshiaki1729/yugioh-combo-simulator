@@ -1,9 +1,10 @@
-import { useMemo } from 'react';
+import { useMemo, type RefObject } from 'react';
 import type { RandomSource } from '../../core';
 import { convertDeckDraft, type CardLookup } from '../../deck';
 import { createCryptoRandomSource } from '../../opening';
 import type { CardSearchProps } from '../cards/CardSearch';
-import { useCardDb } from '../cards/useCardDb';
+import type { CardDbLoadState } from '../cards/useCardDb';
+import type { DeckWorkspaceState } from './deckWorkspaceState';
 import { OpeningSection } from '../opening/OpeningSection';
 import type { MadeOpening } from '../opening/openingWorkspace';
 import { useOpeningActions } from '../opening/useOpeningActions';
@@ -17,35 +18,36 @@ import { readDeckWarnings, useDeckWarnings, type WarningBinding } from './useDec
 import { useDeckWorkspace } from './useDeckWorkspace';
 
 /** 読み込み処理・デッキの識別子の作り方・初手の乱数。テストでは差し替えられる。 */
-export interface DeckWorkspaceProps extends CardSearchProps {
+export interface DeckWorkspaceProps extends Pick<CardSearchProps, 'loadAuthored'> {
+  load: CardDbLoadState;
+  state: DeckWorkspaceState;
+  onChange: (change: (state: DeckWorkspaceState) => DeckWorkspaceState) => void;
+  lockReason?: string;
+  routeId: string | null;
+  openingHeading?: RefObject<HTMLHeadingElement>;
   createDeckId?: () => string;
   random?: RandomSource;
   /** ページの持ち主が持つ警戒する誘発の設定。渡したときだけ、設定の欄を出して展開に使う。 */
   warnings?: WarningBinding;
 }
 
-function createRandomDeckId(): string {
-  return crypto.randomUUID();
-}
-
 const findNoCard: CardLookup = () => undefined;
 const cryptoRandom = createCryptoRandomSource();
 
-/** カードデータと定義を一度だけ読み込み、デッキの下書き・初手・展開を持って各画面に渡す。 */
+/** 選択中のデッキを使って入力を組み立て、初手や正本の変更をページに返す。 */
 export function DeckWorkspace({
-  loadCards, loadAuthored, createDeckId = createRandomDeckId, random = cryptoRandom,
-  warnings,
+  load, loadAuthored, state, onChange, lockReason, routeId, openingHeading,
+  random = cryptoRandom, warnings,
 }: DeckWorkspaceProps) {
-  const load = useCardDb(loadCards);
   const authored = useMemo(() => loadAuthored(), [loadAuthored]);
   const cardDb = load.status === 'ready' ? load.cardDb : undefined;
   // 展開は、初手を作ったときのこのデッキの警戒する誘発で始める。後の変更は useDeckWarnings が伝える。
   const startRoute = useMemo(() => (made: MadeOpening) => createRouteWorkspace(made, cardDb,
     authored, readDeckWarnings(warnings, made.deck.deckId)), [cardDb, authored, warnings]);
-  const { state, actions, updateOpening, updateRoute } = useDeckWorkspace(createDeckId, startRoute);
+  const { actions, updateOpening, updateRoute } = useDeckWorkspace(state, startRoute, onChange);
   const warningSettings = useDeckWarnings(warnings, state.draft.deckId, updateRoute);
   const getCard = cardDb?.getCard ?? findNoCard;
-  const isRouteStarted = hasRouteMoves(state.route);
+  const isRouteStarted = !!lockReason || hasRouteMoves(state.route);
   // 問題が無ければ初手に使う版、あれば validateDeckDraft の問題をそのまま得る。
   const conversion = useMemo(
     () => convertDeckDraft(state.draft, getCard), [state.draft, getCard],
@@ -64,12 +66,17 @@ export function DeckWorkspace({
         problems={conversion.ok ? [] : conversion.problems}
         warnings={warningSettings}
       />
-      <OpeningSection draft={state.draft} workspace={state.opening} deck={deck} cardDb={cardDb}
+      <OpeningSection headingRef={openingHeading} draft={state.draft} workspace={state.opening}
+        deck={deck} cardDb={cardDb}
         getCard={getCard} isUseLocked={isRouteStarted}
         isLockedByEarlierRevisions={hasEarlierRevisionMoves(state.route)}
-        actions={openingActions} />
-      {state.route && <RouteSection route={state.route} dispatch={updateRoute} />}
-      {state.route?.book && <GoalSection route={state.route} dispatch={updateRoute} />}
+        actions={openingActions} lockReason={lockReason} />
+      {state.route && (
+        <RouteSection key={`route:${routeId}`} route={state.route} dispatch={updateRoute} />
+      )}
+      {state.route?.book && (
+        <GoalSection key={`goals:${routeId}`} route={state.route} dispatch={updateRoute} />
+      )}
     </>
   );
 }

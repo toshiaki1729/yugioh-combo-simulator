@@ -8,15 +8,14 @@ import { reissueSubmittedResults } from './actionResultIds';
 import { planActionEdit } from './actionEditPlan';
 import { recordLandingFacts } from './landingRecord';
 import { getComparisonReferences, retainReplyMark } from './branchAnnotations';
-import { actionEditMessages } from './actionEditMessages';
 import { readBookArchive } from './bookArchive';
 import { getWindowReplyName } from './responsePoints';
 import { projectSessionLanding } from './routeArchive';
 import { openChoicePrefix } from './bookFork';
 import { commitMoveDraft } from './moveDraft';
 import type { MoveDraft, NameSearch } from './draftTypes';
-import { getBookBranchName, type BookBranchRef, type BookEditor, type BookRevision,
-  type RouteBook } from './routeBook';
+import { getBookBranchName, refuseDamagedRoute, type BookBranchRef, type BookEditor,
+  type BookRevision, type RouteBook } from './routeBook';
 import type { RouteSession } from './routeSession';
 
 /** 盤面は保存せず、再生の成否と最初に止まった手への参照を残す。 */
@@ -45,6 +44,8 @@ export interface ActionEdit {
 export function startActionEdit(editor: BookEditor, index: number, kind: ActionEdit['kind']):
   DecodeResult<ActionEdit> {
   const { book, ref, session } = editor;
+  const refusal = refuseDamagedRoute(book);
+  if (refusal) return refusal;
   const head = book.revisions[branchKey(ref)];
   const target = head?.actions[index];
   if (book.heads[ref.id] !== ref.revision || !target?.length) {
@@ -107,13 +108,8 @@ function checkRevisedPath(edit: ActionEdit, plan: EditPlan, value: BookRevision,
     const row = check.checked.get(step.nodeId)!;
     const saved = nodes[step.nodeId].historical;
     const replayed = step.status === 'replayed';
-    let judgment = row.historical.judgment;
-    if (replayed && !step.judgment) {
-      const { checkedStates: previous, ...fallback } = saved.judgment;
-      const { checkedStates } = judgment;
-      judgment = checkedStates ? { ...fallback, checkedStates } : fallback;
-    }
-    nodes[step.nodeId] = { executable: row.executable, historical: { ...saved, judgment,
+    nodes[step.nodeId] = { executable: row.executable, historical: { ...saved,
+      judgment: row.historical.judgment,
       operationsApplied: replayed, labels: getMoveLabels(row.executable) } };
     if (!replayed) steps.push(step);
     else steps.push({ status: step.status, nodeId: step.nodeId, previousNodeId:
@@ -194,6 +190,8 @@ function finishReview(edit: ActionEdit, plan: EditPlan, submitted: NodeId[]):
 /** 完成した一操作を検査し、全枝の新しい版を一つの未公開の案として返す。 */
 export function prepareActionEdit(edit: ActionEdit, session: RouteSession):
   DecodeResult<ActionEditPreview> {
+  const refusal = refuseDamagedRoute(edit.book);
+  if (refusal) return refusal;
   const prefix = edit.session;
   const proposed = session.nodes.slice(prefix.nodes.length);
   const submitted = proposed.map(row => row.executable.id);
@@ -227,6 +225,8 @@ export function prepareActionEdit(edit: ActionEdit, session: RouteSession):
 
 /** 通常フォームの未回答・拒否はそのまま返し、全回答が通ったら訂正の確認に進む。 */
 export function previewActionEdit(edit: ActionEdit, draft: MoveDraft, searchCards?: NameSearch) {
+  const refusal = refuseDamagedRoute(edit.book);
+  if (refusal) return { kind: 'refusal' as const, diagnostic: refusal.diagnostic };
   const result = commitMoveDraft(edit.session, draft, searchCards);
   if (result.kind !== 'complete') return result;
   const preview = prepareActionEdit(edit, result.session);
@@ -234,16 +234,5 @@ export function previewActionEdit(edit: ActionEdit, draft: MoveDraft, searchCard
     : { kind: 'refusal' as const, diagnostic: preview.diagnostic };
 }
 
-/** 確認した版に対してだけ、履歴・再確認状態・全枝の先端を同時に公開する。 */
-export function publishActionEdit(book: RouteBook, preview: ActionEditPreview,
-  createdAt = Date.now()): DecodeResult<RouteBook> {
-  if (preview.base !== book) return { ok: false, diagnostic: { code: 'edit-preview-stale',
-    path: ['heads'], reason: actionEditMessages['edit-preview-stale'] } };
-  const revisions = { ...preview.result.revisions };
-  for (const ref of preview.revised) {
-    const key = branchKey(ref);
-    revisions[key] = { ...revisions[key], createdAt };
-  }
-  return { ok: true, value: { ...preview.result, revisions } };
-}
+export { publishActionEdit } from './actionEditPlan';
 

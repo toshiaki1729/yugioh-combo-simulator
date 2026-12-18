@@ -237,5 +237,8 @@ export function readMoveDraft(session: RouteSession, draft: MoveDraft, searchCar
 
 /** 指定の回答を再現し、コアが全手順を受け入れた場合だけ新しい経路を返す。 */
 export function commitMoveDraft(session: RouteSession, draft: MoveDraft, searchCards?: NameSearch) {
+  const diagnostic = session.bookContext?.readOnly;
+  if (diagnostic) return { kind: 'refusal' as const, diagnostic, draft,
+    preview: { state: session.state, operations: [] } };
   return evaluateDraft(session, draft, true, searchCards);
 }

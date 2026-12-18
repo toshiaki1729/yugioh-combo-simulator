@@ -3,7 +3,8 @@ import type { RecordPath } from '../decoding/decoder';
 import type { ClauseOutcome, ExecutableNode, LifecyclePoint } from '../history/history';
 import { getChoiceForEvaluation } from '../history/chain';
 import { CURRENT_EVALUATOR_VERSION } from '../history/history';
-import { failNode } from '../history/historyMessages';
+import type { CardNameResolver } from '../history/activationConditions';
+import { failNode, rejudgmentMessages } from '../history/historyMessages';
 import type { Judgment } from '../judgment/judgment';
 import { recheckManualNode } from '../manual/recheckManualNode';
 import { findCurrentDefinitions } from '../operations/effectPlacement';
@@ -46,13 +47,15 @@ function rebindOperation(op: Operation, at: RecordPath, resolve: Resolve): Opera
 
 /** 再確認用の写しでだけ各参照を現行版に結び直し、確定時の選択と操作を保つ。 */
 export function rebindDefinitions(node: ExecutableNode, catalog: Catalog,
-  path: readonly ExecutableNode[]) {
+  path: readonly ExecutableNode[], getName?: CardNameResolver) {
   let issue: Judgment | undefined;
   function resolve(ref: EffectReference, at: RecordPath) {
     const candidates = findCurrentDefinitions(catalog, ref);
     if (candidates.length === 1) return { ...ref, revision: candidates[0].revision };
     const code = candidates.length ? 'definition-ambiguous' : 'definition-missing';
     const { status, diagnostic } = failNode(code, node.id, at, ref.effectKey);
+    const name = getName?.({ kind: 'known', konamiId: ref.konamiId });
+    if (name) diagnostic.reason = rejudgmentMessages[code](name);
     issue ??= { status, scope: 'clause', origin: 'recomputed', finding: diagnostic,
       evidenceIds: [] };
     return ref;

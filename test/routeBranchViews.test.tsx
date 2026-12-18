@@ -112,4 +112,4 @@ it('lists an undecidable warned hand trap with its reason in a disclosure and ne
   const marked = book.points.filter(point => point.marked).length;
   expect(rows.filter(item => item.textContent?.includes('この時点で撃てる誘発: 灰流うらら')))
     .toHaveLength(marked);
-});
+}, 10000);

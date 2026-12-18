@@ -5,7 +5,7 @@ import { warningScreenMessages as messages } from './warningScreenMessages';
 import type { WarningAction } from './warningWorkspace';
 
 /** 操作を適用し、結果の文を読み上げる。受け付けなかった理由を返す（受け付けたら空）。 */
-export type RunWarningAction = (action: WarningAction, notice: string) => string;
+export type RunWarningAction = (action: WarningAction, notice: string) => Promise<string>;
 
 /** 環境の選択と、環境の作成・名前の変更・削除が受け取るもの。 */
 export interface WarningEnvironmentControlsProps {
@@ -44,22 +44,24 @@ export function WarningEnvironmentControls({
     setMode('idle');
     run({ type: 'selectEnvironment', deckId, id: event.target.value || null }, '');
   }
-  function handleCreate(name: string) {
+  async function handleCreate(name: string) {
     const action = { type: 'createEnvironment', deckId, id: createEnvironmentId(), name } as const;
-    const problem = run(action, messages.created(name.trim()));
+    const problem = await run(action, messages.created(name.trim()));
     if (!problem) close(focus.selectRef);
     return problem;
   }
-  function handleRename(name: string) {
+  async function handleRename(name: string) {
     if (!selected) return '';
-    const problem = run({ type: 'renameEnvironment', id: selected.id, name },
+    const problem = await run({ type: 'renameEnvironment', id: selected.id, name },
       messages.renamed(name.trim()));
     if (!problem) close(focus.renameRef);
     return problem;
   }
-  function handleDelete() {
+  async function handleDelete() {
     if (selected) {
-      run({ type: 'deleteEnvironment', id: selected.id }, messages.deleted(selected.name));
+      const problem = await run({ type: 'deleteEnvironment', id: selected.id },
+        messages.deleted(selected.name));
+      if (problem) return;
     }
     close(focus.selectRef);
   }

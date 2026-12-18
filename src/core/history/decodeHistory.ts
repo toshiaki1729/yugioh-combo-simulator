@@ -7,7 +7,7 @@ import {
 } from '../decoding/decoder';
 import type { Decoder, RecordPath } from '../decoding/decoder';
 import { fail } from '../decoding/messages';
-import { branchId, nodeId, occurrenceId, outcomePhase, phase, player, strings }
+import { branchId, handUse, instanceId, nodeId, occurrenceId, outcomePhase, phase, player, strings }
   from '../decoding/vocabulary';
 import { branchKey } from '../archive/decodeIndex';
 import { decodeJudgment } from '../judgment/decodeJudgment';
@@ -67,6 +67,8 @@ const decodeHistoricalView: Decoder<HistoricalView> = object({
   alternateLanding: optional(decodeLanding),
   operationsApplied: optional(readBoolean),
   landingBranches: optional(uniqueArray(object({ id: branchId, revision: readString,
+    handUse: optional(uniqueArray(object({ instanceId, use: handUse }), row => row.instanceId,
+      ['instanceId'])),
     baseline: optional(decodeBaseline) }), branchKey)),
 });
 /** 片方が欠けていても、もう片方の読み取り結果を残す。 */

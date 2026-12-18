@@ -1,8 +1,20 @@
 import {
   collectPathConditions, createRouteArchive, getArchivedLanding, matchesRecord, shareLandingBoard,
-  type Branch, type HistoryNode, type RouteArchive,
+  type Branch, type HistoryNode, type Landing, type RouteArchive,
 } from '../core';
 import type { RouteSession } from './routeSession';
+
+/** 同じ視点の共有盤面と異なる使用指定・比較元だけを、枝の版に結び付けて保存する。 */
+export function getLandingReference(branch: Branch, view: Landing, board: Landing) {
+  const { id, revision } = branch;
+  const hasOtherBaseline = view.baseline && !matchesRecord(view.baseline, board.baseline);
+  const uses = new Map(board.cards.map(card => [card.instanceId, card.use]));
+  const handUse = view.cards.flatMap(({ instanceId, use }) =>
+    use === undefined ? [] : [{ instanceId, use }]);
+  const hasDifferentUse = handUse.some(row => row.use !== uses.get(row.instanceId));
+  return { id, revision, ...(hasOtherBaseline && { baseline: view.baseline }),
+    ...(hasDifferentUse && { handUse }) };
+}
 
 // 旧形式は先端に注記を持つ。初めて先端を共有するときだけ、元の枝へ移す。
 function shareForkTip(session: RouteSession, original: HistoryNode, fork: Branch,
@@ -13,23 +25,23 @@ function shareForkTip(session: RouteSession, original: HistoryNode, fork: Branch
   if (!landing) return original;
   const conditions = collectPathConditions(session.nodes.map(node => node.executable));
   const members: NonNullable<typeof old.landingBranches>[number][] = [];
+  let alternate = old.alternateLanding;
   for (const [index, branch] of branches.entries()) {
     if (branch.tip !== fork.tip) continue;
     const view = branch === fork ? current.landing : getArchivedLanding(old, branch);
     if (!view) continue;
-    const otherBaseline = view.baseline && !matchesRecord(view.baseline, landing.baseline);
-    members.push({ id: branch.id, revision: branch.revision,
-      ...(otherBaseline && { baseline: view.baseline }) });
+    let board = landing;
+    if ((view.viewer ?? 'self') !== (landing.viewer ?? 'self')) {
+      alternate ??= view;
+      board = alternate;
+    }
+    members.push(getLandingReference(branch, view, board));
     if (branch !== fork && old.landingBranches) continue;
     const notes = branch.notes ?? { interruptionDetails: view.interruptionDetails,
       unresolved: view.unresolved,
       ...(view.stopReason !== undefined && { stopReason: view.stopReason }) };
     branches[index] = { ...branch, notes, ...(view.goal && !branch.goal && { goal: view.goal }),
       ...(branch === fork && view.viewer && { landingViewer: view.viewer }) };
-  }
-  let alternate = old.alternateLanding;
-  if (current.landing && (current.landing.viewer ?? 'self') !== (landing.viewer ?? 'self')) {
-    alternate ??= current.landing;
   }
   const labels = [...new Set([...old.labels, ...current.labels])];
   return { ...original, historical: { ...old, labels,

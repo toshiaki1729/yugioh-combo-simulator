@@ -73,7 +73,8 @@ export function checkActivationConditions(state: GameState, catalog: Catalog,
       reason, path: at } };
   }
   if (result.cause === 'unsupported') {
-    const name = getKnownCardName(catalog, effect.konamiId, String(effect.konamiId))!;
+    const name = options.getName?.({ kind: 'known', konamiId: effect.konamiId })
+      ?? getKnownCardName(catalog, effect.konamiId, String(effect.konamiId))!;
     const reason = result.sourceText
       ? activationConditionMessages.unreadSource(name, result.sourceText)
       : activationConditionMessages.unsupported();

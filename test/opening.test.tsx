@@ -1,3 +1,4 @@
+import { createMemoryStore } from '../src/library/store';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
@@ -7,6 +8,7 @@ import type { CardDbLoadResult } from '../src/carddb/loadCardDb';
 import { loadAuthoredCatalog } from '../src/catalog/loadAuthoredCatalog';
 import type { RandomSource } from '../src/core';
 import { createSeededRandom } from './core/helpers/openingDecks';
+import { tabToField } from './routeScreen';
 
 const twelveBeasts = ['十二獣モルモラット', '十二獣ラム', '十二獣ブルホーン', '十二獣ワイルドボウ'];
 const cards: CardData[] = [
@@ -38,7 +40,7 @@ function createCountingRandom(seed: number) {
 
 async function renderApp(random: RandomSource = createSeededRandom(7)) {
   const user = userEvent.setup();
-  render(<App loadCards={loadCards} loadAuthored={loadAuthoredCatalog} random={random} />);
+  render(<App store={createMemoryStore()} loadCards={loadCards} loadAuthored={loadAuthoredCatalog} random={random} />);
   await waitFor(() => expect(getField()).toBeEnabled());
   await waitFor(() => expect(screen.queryByText('カードデータを読み込んでいます')).toBeNull());
   return user;
@@ -260,8 +262,7 @@ describe('初手', () => {
 
   it('is used with the keyboard alone from the deck list to the earlier-version notice', async () => {
     const user = await renderApp();
-    await user.tab();
-    await user.tab();
+    await tabToField(user, 'すべてのカードを登録する');
     expect(screen.getByRole('radio', { name: 'すべてのカードを登録する' })).toHaveFocus();
     await user.keyboard('{ArrowDown}');
     await user.tab();

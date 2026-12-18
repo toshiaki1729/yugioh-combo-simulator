@@ -5,7 +5,8 @@ import { getBoardCardName } from './board';
 import { replayBookRevision } from './bookEditor';
 import { findBlockedAction } from './bookHistory';
 import { startBookFork } from './bookFork';
-import { getBookRevision, type BookBranchRef, type BookEditor } from './routeBook';
+import { getBookNode, getBookRevision, refuseDamagedRoute, type BookBranchRef, type BookEditor }
+  from './routeBook';
 import type { RouteSession } from './routeSession';
 import type { MoveDraft } from './draftTypes';
 import { forkMessages as words } from './forkMessages';
@@ -22,7 +23,7 @@ export interface BookResponsePoint {
 
 /** 表示文と枝名を同じ発動元・印刷番号から作る。 */
 export function describeResponsePoint(session: Pick<RouteSession, 'catalog' | 'getCard'>,
-  node: HistoryNode, state: GameState) {
+  node: Pick<HistoryNode, 'executable'>, state: GameState) {
   const { lifecycle, clauses } = node.executable;
   let timing: string = words.afterChain;
   if (lifecycle.kind === 'activate') {
@@ -70,12 +71,14 @@ export function listBookResponsePoints(editor: Pick<BookEditor, 'book' | 'ref'>
   function inspect(state: GameState) {
     const nodeId = state.history?.at(-1)?.nodeId;
     const window = state.window;
-    if (!nodeId || !window || checkResponseWindow(state, window, 'opponent', session.catalog)) {
+    const executable = nodeId && getBookNode(book, nodeId)?.executable;
+    if (!nodeId || !executable || !window
+      || checkResponseWindow(state, window, 'opponent', session.catalog)) {
       return;
     }
     const point = { branch: ref, nodeId, windowId: window.id,
       firstPlayer: getFirstResponsePlayer(state),
-      ...describeResponsePoint(session, book.nodes[nodeId], state) };
+      ...describeResponsePoint(session, { executable }, state) };
     points.push(point);
     visit?.(point, state);
   }
@@ -93,6 +96,8 @@ export function listBookResponsePoints(editor: Pick<BookEditor, 'book' | 'ref'>
 export function startWindowForkDraft(editor: BookEditor, point: BookResponsePoint,
   warned: readonly number[], getBaseDefinition = editor.session.getBaseDefinition) {
   const { book, ref, session } = editor;
+  const refusal = refuseDamagedRoute(book);
+  if (refusal) return refusal;
   if (point.branch.id !== ref.id || point.branch.revision !== book.heads[ref.id]
     || point.branch.revision !== ref.revision) return refuseRecord('missing-entry', ['revisions']);
   const { nodeId, windowId } = point;

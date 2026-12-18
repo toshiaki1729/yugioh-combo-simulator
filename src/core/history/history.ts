@@ -1,5 +1,6 @@
 import type { ClauseAction, ClausePhase, EffectReference, Phase } from '../catalog/definitions';
-import type { ChainId, LinkId, NodeId, OccurrenceId, Player } from '../identifiers';
+import type { HandUse } from '../deck/deck';
+import type { ChainId, InstanceId, LinkId, NodeId, OccurrenceId, Player } from '../identifiers';
 import type { FieldOccurrence, LocatedCard } from '../state/cards';
 import type { Judgment } from '../judgment/judgment';
 import type { ProcessingMode } from '../manual/manual';
@@ -120,6 +121,8 @@ export interface HistoricalView {
   landingBranches?: readonly (Pick<Branch, 'id' | 'revision'> & {
     /** この版が着地点を記録した時点で、共有盤面の比較元と異なっていた場合。 */
     baseline?: Landing['baseline'];
+    /** 共有盤面と使用指定が異なる版は、その視点での手札全体の指定を持つ。 */
+    handUse?: readonly { instanceId: InstanceId; use: HandUse }[];
   })[];
 }
 

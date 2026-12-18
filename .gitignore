@@ -5,4 +5,12 @@ CLAUDE.md
 node_modules/
 dist/
 data-src/
+/firebase-debug*.log
+/firestore-debug*.log
+/.firebase/
 .haori/
+# 手元で公開するときの Firebase の設定（docs/setup.md の手順 8）。値は秘密ではないが、手元だけに置く。
+.env.local
+.env.*.local
+# Windows がフォルダの表示設定を書くファイル。
+desktop.ini

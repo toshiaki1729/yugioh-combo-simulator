@@ -1,0 +1,84 @@
+.Viewer,
+.Viewer-level,
+.Viewer-block,
+.Viewer-status,
+.Viewer-marks {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.Viewer-status,
+.Viewer-marks {
+  gap: var(--space-1);
+}
+
+.Viewer-status:empty {
+  display: none;
+}
+
+.Viewer-heading {
+  margin: 0;
+}
+
+.Viewer-back {
+  justify-self: start;
+}
+
+.Viewer-list,
+.Viewer-lines {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.Viewer-item {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.Viewer-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.Viewer-name {
+  min-width: 0;
+}
+
+.Viewer-note {
+  color: var(--text-muted);
+}
+
+.Viewer-action {
+  justify-self: start;
+}
+
+/* 手順は番号付きの一覧として、何手目かを数字で示す。 */
+.Viewer .MoveList-actions {
+  list-style: decimal;
+  padding-left: var(--space-5);
+}
+
+/* グリッドの項目には番号が付かないため、一覧の項目として描く。 */
+.Viewer .MoveList-action {
+  display: list-item;
+}
+
+.Viewer .MoveList-action > * + * {
+  margin-top: var(--space-2);
+}
+
+.Viewer .MoveList-action::marker {
+  font-weight: var(--font-weight-heading);
+}

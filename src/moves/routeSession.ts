@@ -2,7 +2,7 @@ import {
   applyNode, createFieldOccurrenceId, createInitialState, CURRENT_EVALUATOR_VERSION,
   getMoveLabels, introduceHandCard, type Branch, type BranchPremise, type CardDefinition,
   type Catalog,
-  type DeckVersion, type DecodeResult,
+  type DeckVersion, type DecodeResult, type Diagnostic,
   type ExecutableNode, type GameState, type HistoryNode, type InstanceId, type Judgment,
   type NodeId, type OccurrenceId, type Opening, type RouteArchive,
 } from '../core';
@@ -25,6 +25,7 @@ export interface RouteSession {
   readonly counter: bigint;
   readonly fork?: { archive: RouteArchive; branch: Branch };
   readonly bookContext?: { ref: Pick<Branch, 'id' | 'revision'>;
+    readOnly?: Diagnostic;
     archiveFor(session: RouteSession): DecodeResult<RouteArchive> & {
       branch?: Pick<Branch, 'id' | 'revision'> } };
 }
@@ -178,6 +179,8 @@ export function startActionRecording(session: RouteSession, isPreparingOrder = f
 /** 全手順を仮の盤面に順に適用し、すべて通ったときだけ一つの操作として返す。 */
 export function commitPlayerAction(session: RouteSession,
   steps: readonly [ActionStep, ...ActionStep[]]) {
+  const diagnostic = session.bookContext?.readOnly;
+  if (diagnostic) return { ok: false, diagnostic } as const;
   const recording = startActionRecording(session);
   for (const build of steps) {
     const context = recording.nextStep();
@@ -190,7 +193,7 @@ export function commitPlayerAction(session: RouteSession,
 /** 直前のプレイヤー操作を丸ごと戻し、採番位置だけは保持する。 */
 export function undoPlayerAction(session: RouteSession): RouteSession {
   const action = session.actions.at(-1);
-  if (!action) return session;
+  if (!action || session.bookContext?.readOnly) return session;
   return { ...session, state: action.before, actions: session.actions.slice(0, -1),
     nodes: clearTipLanding(session.nodes.slice(0, -action.nodeIds.length)) };
 }

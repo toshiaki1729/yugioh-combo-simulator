@@ -1,16 +1,24 @@
 import { branchKey, refuseRecord, type BranchId, type DecodeResult, type NodeId } from '../core';
 import { bindBookEditor, updateBookSession } from './bookEditor';
-import { BASELINE_BRANCH_ID, getBookRevision, type BookEditor, type RouteBook } from './routeBook';
+import { BASELINE_BRANCH_ID, getBookRevision, refuseDamagedRoute, type BookEditor,
+  type BookRevision, type RouteBook } from './routeBook';
 import { refuseMove } from './moveMessages';
 import { undoPlayerAction } from './routeSession';
 import { checkBranchStop } from './branchAnnotations';
 
+/** 分岐で選び直した元の手順も、元の枝から取り消せない。 */
+function listBranchDependencies(revision: BookRevision) {
+  const ids = new Set(revision.actions.flat());
+  const { fork } = revision.branch;
+  if (fork) ids.add(fork.nodeId);
+  if (fork?.kind === 'decision') ids.add(fork.originNodeId);
+  return [...ids];
+}
+
 function keepReferencedNodes(book: RouteBook): RouteBook {
   const needed = new Set<NodeId>();
   for (const revision of Object.values(book.revisions)) {
-    for (const group of revision.actions) group.forEach(id => needed.add(id));
-    if (revision.branch.fork) needed.add(revision.branch.fork.nodeId);
-    if (revision.branch.fork?.kind === 'decision') needed.add(revision.branch.fork.originNodeId);
+    for (const id of listBranchDependencies(revision)) needed.add(id);
     if (revision.landing?.baseline) needed.add(revision.landing.baseline.tip);
     if (revision.landing?.parent) needed.add(revision.landing.parent.tip);
     if (!revision.edit) continue;
@@ -34,6 +42,8 @@ function keepReferencedNodes(book: RouteBook): RouteBook {
 /** 他の現行の枝が使う手順と、この枝の分岐点までの操作は残す。 */
 export function undoBookAction(editor: BookEditor): DecodeResult<BookEditor> {
   const { book, ref, session } = editor;
+  const refusal = refuseDamagedRoute(book);
+  if (refusal) return refusal;
   const found = getBookRevision(book, ref);
   if (!found.ok) return found;
   const stopped = checkBranchStop(book, ref);
@@ -45,11 +55,9 @@ export function undoBookAction(editor: BookEditor): DecodeResult<BookEditor> {
   const { fork } = found.value.branch;
   const boundary = fork?.kind === 'choice' ? fork.alternativeNodeId ?? fork.nodeId : fork?.nodeId;
   if (boundary && ids.has(boundary)) return refuseMove('undo-at-fork', ['actions']);
-  const shared = Object.values(book.revisions).some(({ branch, actions }) =>
-    branch.id !== ref.id && branch.revision === book.heads[branch.id]
-    && ((branch.fork && ids.has(branch.fork.nodeId))
-      || (branch.fork?.kind === 'decision' && ids.has(branch.fork.originNodeId))
-      || actions.some(group => group.some(id => ids.has(id)))));
+  const shared = Object.values(book.revisions).some(row =>
+    row.branch.id !== ref.id && row.branch.revision === book.heads[row.branch.id]
+    && listBranchDependencies(row).some(id => ids.has(id)));
   if (shared) return refuseMove('undo-shared-action', ['actions']);
   const updated = updateBookSession(editor, undoPlayerAction(session));
   const pruned = keepReferencedNodes(updated.book);
@@ -59,6 +67,8 @@ export function undoBookAction(editor: BookEditor): DecodeResult<BookEditor> {
 
 /** 確認前に削除対象の子孫を列挙する。先頭が指定した枝。 */
 export function previewBookDeletion(book: RouteBook, id: BranchId): DecodeResult<BranchId[]> {
+  const refused = refuseDamagedRoute(book);
+  if (refused) return refused;
   if (id === BASELINE_BRANCH_ID) return refuseMove('delete-baseline', ['heads', id]);
   const head = getBookRevision(book, id);
   if (!head.ok) return head;

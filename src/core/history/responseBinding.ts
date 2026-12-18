@@ -5,6 +5,7 @@ import type { GameState } from '../state/gameState';
 import { findFieldOccurrence, isField, sharesSlot } from '../state/locations';
 import { findPendingDisposal } from '../operations/negatedCardActivation';
 import type { ActivationChoices, ChainLink } from './chain';
+import type { CardNameResolver } from './activationConditions';
 import type { ClauseOutcome } from './history';
 import { activationContractMessages, failNode } from './historyMessages';
 import { CURRENT_EVALUATOR_VERSION, isEvaluatorAtLeast } from './history';
@@ -15,6 +16,7 @@ import { getKnownCardName } from '../state/cardProperties';
 
 interface TimingContext {
   catalog: Catalog;
+  getName?: CardNameResolver;
   actor: Player;
   source: LocatedCard;
   evaluator?: string;
@@ -23,13 +25,14 @@ interface TimingContext {
 
 /** 発動元と、その手が応答するリンクの発動元を同じ盤面から読む。 */
 export function createActivationTimingContext(state: GameState, catalog: Catalog, actor: Player,
-  source: LocatedCard, evaluator = CURRENT_EVALUATOR_VERSION, link?: ChainLink): TimingContext {
+  source: LocatedCard, evaluator = CURRENT_EVALUATOR_VERSION, link?: ChainLink,
+  getName?: CardNameResolver): TimingContext {
   const { chain, window } = state;
   const top = chain?.links.at(-1)?.link;
   const atWindow = window?.kind === 'link' && top?.id === window.linkId
     && top.chainId === window.chainId ? top : undefined;
   const responded = link ? getRespondedLink(state, link) : atWindow;
-  return { catalog, actor, source, evaluator,
+  return { catalog, actor, source, evaluator, getName,
     triggerSource: getActivationSource(state, responded) ?? null };
 }
 
@@ -146,8 +149,8 @@ export function checkActivationTiming(state: GameState, definition: EffectDefini
       return { ok: false, status: '情報不足', diagnostic: {
         ...condition.finding, path: [...path, ...condition.finding.path], nodeId } } as const;
     }
-    const name = getKnownCardName(context.catalog, definition.konamiId,
-      String(definition.konamiId))!;
+    const name = context.getName?.({ kind: 'known', konamiId: definition.konamiId })
+      ?? getKnownCardName(context.catalog, definition.konamiId, String(definition.konamiId))!;
     return { ok: false, status: '自動判定未対応', diagnostic: {
       code: 'activation-timing-unsupported', path, nodeId,
       reason: activationContractMessages.timing(name) } } as const;

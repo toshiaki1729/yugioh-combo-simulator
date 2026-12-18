@@ -1,3 +1,4 @@
+import { createMemoryStore } from '../src/library/store';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
@@ -6,6 +7,7 @@ import type { CardData } from '../src/carddb';
 import type { CardDbLoadResult } from '../src/carddb/loadCardDb';
 import { loadAuthoredCatalog } from '../src/catalog/loadAuthoredCatalog';
 import { deckMessages } from '../src/deck';
+import { tabToField } from './routeScreen';
 
 const problems = deckMessages.problems;
 const fillers: CardData[] = Array.from({ length: 14 }, (_, index) => ({
@@ -56,7 +58,7 @@ function button(name: string) {
 
 async function renderApp(loadAuthored = loadAuthoredCatalog) {
   const user = userEvent.setup();
-  render(<App loadCards={loadCards} loadAuthored={loadAuthored} />);
+  render(<App store={createMemoryStore()} loadCards={loadCards} loadAuthored={loadAuthored} />);
   await waitFor(() => expect(getField()).toBeEnabled());
   await waitFor(() => expect(screen.queryByText('カードデータを読み込んでいます')).toBeNull());
   return user;
@@ -290,7 +292,7 @@ describe('デッキの登録', () => {
 
   it('registers the S7 partial deck with the keyboard alone and removes a row', async () => {
     const user = await renderApp();
-    await user.tab();
+    await tabToField(user, 'マスターデュエル');
     expect(screen.getByRole('radio', { name: 'マスターデュエル' })).toHaveFocus();
     await user.tab();
     expect(screen.getByRole('radio', { name: 'すべてのカードを登録する' })).toHaveFocus();

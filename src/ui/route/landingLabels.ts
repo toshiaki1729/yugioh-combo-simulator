@@ -1,10 +1,16 @@
-import { matchesRecord, type ActiveRestriction, type InstanceId, type Landing }
+import { getKnownCardName, matchesRecord, type ActiveRestriction, type Catalog, type InstanceId,
+  type Landing }
   from '../../core';
 import { getBoardCardName, labelLandingUsage, type RouteSession } from '../../moves';
+import { comparisonScreenMessages as words } from '../goals/comparisonScreenMessages';
+import type { BookOutcome } from '../goals/goalRows';
 import { nameRouteCard } from './cardNames';
 import { routeScreenMessages as messages, type RestrictedAction } from './routeScreenMessages';
 
 type Usage = Landing['usages'][number];
+
+/** 着地点を記録した版の手順から、比較のモデルで確認できたもの。 */
+export type RecordedLabels = Pick<BookOutcome, 'usages' | 'restrictionSources'>;
 
 function nameInstance(session: RouteSession, instanceId: InstanceId) {
   const card = session.state.cards.find(entry => entry.instanceId === instanceId);
@@ -34,9 +40,25 @@ export function describeUsage(session: RouteSession, usage: Usage) {
   } else {
     label = messages.effectOf(nameSubject(session, usage.subject) ?? '', undefined);
   }
-  const { player, playerLabel } = labelLandingUsage(usage);
+  return formatUsage(label, labelLandingUsage(usage));
+}
+
+function formatUsage(label: string, usage: ReturnType<typeof labelLandingUsage>) {
+  const { player, playerLabel } = usage;
   if (player === 'opponent') label = messages.usageOwner(label, playerLabel);
   return messages.usage(label, usage.consumed);
+}
+
+/** 回数の消費と効果の対応が分からなくても、記録された側と回数は残す。 */
+export function describeRecordedUsage(catalog: Catalog,
+  usage: NonNullable<RecordedLabels['usages']>[number]) {
+  const { effect, subject, effectAvailability } = usage;
+  if (effectAvailability === 'absent' && subject.scope === 'cardName') {
+    return formatUsage(getKnownCardName(catalog, subject.konamiId) ?? words.unavailable, usage);
+  }
+  const name = effect && getKnownCardName(catalog, effect.konamiId);
+  return formatUsage(name ? messages.effectOf(name, effect?.printedLabel) : words.unknownEffect,
+    usage);
 }
 
 function readRestrictedAction({ definition }: ActiveRestriction): RestrictedAction {
@@ -50,6 +72,13 @@ export function describeRestriction(session: RouteSession, restriction: ActiveRe
   const name = nameInstance(session, restriction.source.instanceId) ?? '';
   return messages.restriction(messages.effectOf(name, undefined),
     readRestrictedAction(restriction), restriction.player);
+}
+
+/** その側の着地点から特定できた発生元だけに名前を付ける。 */
+export function describeRecordedRestriction(labels: RecordedLabels, entry: ActiveRestriction) {
+  const source = labels.restrictionSources?.find(row => row.id === entry.id);
+  const label = source?.name ? messages.effectOf(source.name, undefined) : words.unknownSource;
+  return messages.restriction(label, readRestrictedAction(entry), entry.player);
 }
 
 /** 着地点で確かめきれなかった事項と、記録を止めた理由。 */

@@ -13,6 +13,12 @@ const zones: Record<Location['zone'], string> = {
   fieldSpell: 'フィールドゾーン', graveyard: '墓地', banished: '除外', material: 'エクシーズ素材',
 };
 
+/** 現行の効果を特定できなくても、記録から分かるカード名を示す。 */
+export const rejudgmentMessages = {
+  'definition-missing': (name: string) => `この手順で使った「${name}」の効果には、現在の定義がありません。`,
+  'definition-ambiguous': (name: string) => `この手順で使った「${name}」の効果には現在の定義が複数あり、再確認に使う定義を特定できません。`,
+};
+
 /** 発動元の所在・表示形式が違うときだけ、必要な所在を理由に示す。 */
 export const activationConditionMessages = {
   unmet(name: string | undefined, location: Location, selector: Selector | undefined,

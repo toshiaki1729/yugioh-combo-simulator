@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, type RefObject } from 'react';
-import { BASELINE_BRANCH_ID } from '../../moves';
+import { BASELINE_BRANCH_ID, type RouteBook } from '../../moves';
 import type { BranchId } from '../../core';
 import { BranchNameForm, BranchRemoveConfirm } from './BranchRowForms';
 import { countForkedBranches, type BookWorkspace } from './bookWorkspace';
@@ -16,15 +16,15 @@ export interface BranchTreeProps {
   headingRef: RefObject<HTMLHeadingElement>;
 }
 
-interface RowProps {
-  node: BranchTreeNode;
-  openId: BranchId;
-  book: BookWorkspace;
-  dispatch: (action: RouteAction) => void;
+interface BranchSelection {
+  openId?: BranchId;
+  onSelectBranch: (id: BranchId) => void;
+  editing?: BranchTreeProps;
 }
 
 // 名前の変更と削除の確認は、その行の中で開く。閉じたら押したボタンへフォーカスを戻す。
-function BranchRow({ node, openId, book, dispatch }: RowProps) {
+function BranchRow({ node, openId, onSelectBranch, editing }:
+  BranchSelection & { node: BranchTreeNode }) {
   const [mode, setMode] = useState<'idle' | 'rename' | 'remove'>('idle');
   const renameRef = useRef<HTMLButtonElement>(null);
   const removeRef = useRef<HTMLButtonElement>(null);
@@ -35,11 +35,11 @@ function BranchRow({ node, openId, book, dispatch }: RowProps) {
   }
   function handleRename(name: string) {
     close(renameRef);
-    dispatch({ type: 'renameBranch', id: node.id, name });
+    editing?.dispatch({ type: 'renameBranch', id: node.id, name });
   }
   function handleRemove() {
     setMode('idle');
-    dispatch({ type: 'deleteBranch', id: node.id });
+    editing?.dispatch({ type: 'deleteBranch', id: node.id });
   }
   return (
     <div className="BranchTree-row" aria-current={isOpen || undefined}>
@@ -53,27 +53,29 @@ function BranchRow({ node, openId, book, dispatch }: RowProps) {
       ))}
       {isOpen ? <span className="BranchTree-status">{words.isOpen}</span> : (
         <button type="button" aria-label={words.openLabel(node.name)}
-          onClick={() => dispatch({ type: 'openBranch', id: node.id })}>{words.open}</button>
+          onClick={() => onSelectBranch(node.id)}>{words.open}</button>
       )}
-      <button type="button" ref={renameRef} aria-label={words.renameLabel(node.name)}
-        onClick={() => setMode('rename')}>{words.rename}</button>
-      {node.id !== BASELINE_BRANCH_ID && (
+      {editing && (
+        <button type="button" ref={renameRef} aria-label={words.renameLabel(node.name)}
+          onClick={() => setMode('rename')}>{words.rename}</button>
+      )}
+      {editing && node.id !== BASELINE_BRANCH_ID && (
         <button type="button" ref={removeRef} aria-label={words.removeLabel(node.name)}
           onClick={() => setMode('remove')}>{words.remove}</button>
       )}
-      {mode === 'rename' && (
+      {editing && mode === 'rename' && (
         <BranchNameForm name={node.ownName} onApply={handleRename}
           onCancel={() => close(renameRef)} />
       )}
-      {mode === 'remove' && (
-        <BranchRemoveConfirm forks={countForkedBranches(book.editor.book, node.id) ?? 0}
+      {editing && mode === 'remove' && (
+        <BranchRemoveConfirm forks={countForkedBranches(editing.book.editor.book, node.id) ?? 0}
           onConfirm={handleRemove} onCancel={() => close(removeRef)} />
       )}
     </div>
   );
 }
 
-function BranchList({ nodes, ...rest }: Omit<RowProps, 'node'> & {
+function BranchList({ nodes, ...rest }: BranchSelection & {
   nodes: readonly BranchTreeNode[];
 }) {
   return (
@@ -89,16 +91,23 @@ function BranchList({ nodes, ...rest }: Omit<RowProps, 'node'> & {
 }
 
 /** 無誘発ルートを先頭に、分岐した枝を分岐元の下に字下げして並べる。 */
-export function BranchTree({ book, dispatch, headingRef }: BranchTreeProps) {
-  const openId = book.view?.id ?? book.editor.ref.id;
-  const tree = useMemo(() => listBranchTree(book.editor.book), [book.editor.book]);
+export function BranchTreeView({ book, ...selection }: BranchSelection & { book: RouteBook }) {
+  const tree = useMemo(() => listBranchTree(book), [book]);
   return (
     <div className="BranchTree">
-      <h3 className="RouteSection-subheading" ref={headingRef} tabIndex={-1}>
+      <h3 className="RouteSection-subheading" ref={selection.editing?.headingRef} tabIndex={-1}>
         {words.treeHeading}
       </h3>
-      <BranchList nodes={tree} openId={openId} book={book}
-        dispatch={dispatch} />
+      <BranchList nodes={tree} {...selection} />
     </div>
+  );
+}
+
+/** 編集できる枝の一覧には、名前の変更と削除も置く。 */
+export function BranchTree(props: BranchTreeProps) {
+  const { book, dispatch } = props;
+  return (
+    <BranchTreeView book={book.editor.book} openId={book.view?.id ?? book.editor.ref.id}
+      onSelectBranch={id => dispatch({ type: 'openBranch', id })} editing={props} />
   );
 }

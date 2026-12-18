@@ -11,6 +11,8 @@ export interface MadeOpening {
   readonly state: GameState;
   /** 展開の入力は、今の下書きではなくこの版から組み立てる。 */
   readonly deck: DeckVersion;
+  /** 保存済みのルートを開くときは、見出しへフォーカスを移さない。 */
+  readonly shouldFocus?: boolean;
 }
 
 /** 手順を入力した後に初手を作り直す方法。確認を待つ間だけ持つ。 */
@@ -26,7 +28,7 @@ export interface OpeningWorkspace {
   readonly notice: string;
   /** コアや src/opening が受け付けなかった理由。 */
   readonly error: string;
-  /** 入力した手順が消える作り直しの確認を待っているとき、その作り方。 */
+  /** 新しいルートを作る確認を待っているとき、その作り方。 */
   readonly pendingRemake?: RemakeMethod;
 }
 
@@ -77,10 +79,11 @@ export function replaceOpening(
   picks: SpecifiedPicks | undefined, deck: DeckVersion,
 ): OpeningWorkspace {
   if (!result.ok) return { ...refuse(workspace, result.diagnostic), pendingRemake: undefined };
-  return { picks, made: { ...result.value, deck }, notice: messages.made, error: '' };
+  const made = { ...result.value, deck, shouldFocus: true };
+  return { picks, made, notice: messages.made, error: '' };
 }
 
-/** 作り直すと手順が消えるため、先に確認を求める。乱数はまだ使わない。 */
+/** 新しいルートを作る前に確認を求める。乱数はまだ使わない。 */
 export function requestRemake(workspace: OpeningWorkspace, method: RemakeMethod): OpeningWorkspace {
   return { ...workspace, pendingRemake: method, notice: '', error: '' };
 }

@@ -1,3 +1,4 @@
+import { createMemoryStore } from '../src/library/store';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { expect, it } from 'vitest';
@@ -28,8 +29,8 @@ const loadAuthored = () => emptyAuthored;
 
 async function renderApp() {
   const user = userEvent.setup();
-  render(<App loadCards={loadCards} loadAuthored={loadAuthored} random={createSeededRandom(3)} />);
-  const field = screen.getByRole('searchbox', { name: 'カード名で検索' });
+  render(<App store={createMemoryStore()} loadCards={loadCards} loadAuthored={loadAuthored} random={createSeededRandom(3)} />);
+  const field = await screen.findByRole('searchbox', { name: 'カード名で検索' });
   await waitFor(() => expect(field).toBeEnabled());
   return user;
 }

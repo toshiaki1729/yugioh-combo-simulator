@@ -8,7 +8,7 @@ import { getTriggerPermutation, matchesDecisionAction } from './decisionAction';
 import { forkMessages } from './forkMessages';
 import { commitMoveDraft, readMoveDraft, startMoveDraft } from './moveDraft';
 import type { MoveDraft, NameSearch } from './draftTypes';
-import { INITIAL_BRANCH_REVISION, type BookEditor } from './routeBook';
+import { INITIAL_BRANCH_REVISION, refuseDamagedRoute, type BookEditor } from './routeBook';
 import { startActionRecording, type RouteSession } from './routeSession';
 
 type DecisionPoint = Extract<ForkPoint, { kind: 'decision' }>;
@@ -41,7 +41,7 @@ function isOwnTrigger({ source: { location } }: OrderedTrigger) {
 
 function readDecision(editor: BookEditor, actionIndex: number) {
   const action = editor.session.actions[actionIndex];
-  if (!action) return;
+  if (!action || action.nodeIds.some(id => !editor.book.nodes[id])) return;
   const nodes = action.nodeIds.map(id => editor.book.nodes[id].executable);
   const actionNode = nodes.find(node => isAuthorAction(node, editor.session, action.before));
   const tip = nodes.at(-1)!;
@@ -66,6 +66,8 @@ export function listBookDecisions(editor: BookEditor) {
 /** 自分の操作を選び直す。通常の下書きに、先行パスも含めた操作の直前の盤面を渡す。 */
 export function startDecisionFork(editor: BookEditor, actionIndex: number):
   DecodeResult<DecisionFork> {
+  const refusal = refuseDamagedRoute(editor.book);
+  if (refusal) return refusal;
   if (!readDecision(editor, actionIndex)?.actionNode) return refuseDecision('decision-unavailable');
   return startActionEdit(editor, actionIndex, 'replace');
 }
@@ -101,6 +103,8 @@ function publishDecision(fork: DecisionFork, point: DecisionPoint, records: read
 export function commitDecisionFork(fork: DecisionFork, session: RouteSession):
   DecodeResult<BookEditor> {
   const { book, target, session: prefix } = fork;
+  const refusal = refuseDamagedRoute(book);
+  if (refusal) return refusal;
   const action = session.actions.at(-1);
   const records = session.nodes.slice(prefix.nodes.length);
   const ids = records.map(row => row.executable.id);
@@ -133,6 +137,9 @@ export function commitDecisionFork(fork: DecisionFork, session: RouteSession):
 /** 通常の下書きの質問と拒否を保ち、確定した場合だけ分岐先の編集状態を返す。 */
 export function commitDecisionForkDraft(fork: DecisionFork, draft: MoveDraft,
   searchCards?: NameSearch) {
+  const refusal = refuseDamagedRoute(fork.book);
+  if (refusal) return { kind: 'refusal' as const, diagnostic: refusal.diagnostic,
+    draft, preview: { state: fork.session.state, operations: [] } };
   const result = commitMoveDraft(fork.session, draft, searchCards);
   if (result.kind !== 'complete') return result;
   const next = commitDecisionFork(fork, result.session);
@@ -144,6 +151,8 @@ export function commitDecisionForkDraft(fork: DecisionFork, draft: MoveDraft,
 /** 元の操作の支払いと結果を保ち、同時に発動する効果の順番だけを選び直す。 */
 export function forkTriggerOrder(editor: BookEditor, actionIndex: number,
   order: readonly number[]): DecodeResult<BookEditor> {
+  const refusal = refuseDamagedRoute(editor.book);
+  if (refusal) return refusal;
   const decision = readDecision(editor, actionIndex);
   if (!decision?.order) return refuseDecision('decision-unavailable');
   const start = startActionEdit(editor, actionIndex, 'replace');

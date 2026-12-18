@@ -14,6 +14,7 @@ export const openingScreenMessages = {
   specify: '手札を指定する',
   random: `ランダムに ${OPENING_HAND_SIZE} 枚引く`,
   needsValidDeck: 'デッキの問題を解消すると、初手を作れます',
+  needsCardData: 'カードデータの読み込みが終わると、初手を作れます',
   candidatesHeading: 'メインデッキから選ぶ',
   remainingCopies: (copies: number) => `残り ${copies} 枚`,
   addToHand: '手札に加える',
@@ -38,7 +39,7 @@ export const openingScreenMessages = {
   useLocked: '手順を入力した後は「使わない」の切り替えができません。すべての手順を取り消すと切り替えられます。',
   /** 今の版の手順をすべて取り消しても、訂正の前の版などに手順が残っているとき。 */
   useLockedByEarlierRevisions: '前の版に手順が残っているため、「使わない」の切り替えはできません。切り替えるときは、初手を作り直してください。',
-  remakeWarning: '入力した手順は消えます。',
+  remakeWarning: '今のルートを残して、新しいルートを作ります。',
   remake: '作り直す',
   cancelRemake: 'やめる',
 };

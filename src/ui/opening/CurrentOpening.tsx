@@ -17,26 +17,21 @@ export interface CurrentOpeningProps {
   isUseLocked: boolean;
   /** 保持した前の版に手順があり、今の版の手順を取り消しても切り替えられないとき真。 */
   isLockedByEarlierRevisions?: boolean;
+  lockReason?: string;
   actions: OpeningActions;
-}
-
-// 新しい初手を作ったときだけ見出しへ移す。「使わない」の切り替えでは識別子が変わらない。
-function useFocusOnNewOpening(openingId: string) {
-  const headingRef = useRef<HTMLHeadingElement>(null);
-  useLayoutEffect(() => {
-    headingRef.current?.focus();
-  }, [openingId]);
-  return headingRef;
 }
 
 /** 記録した初手を、記録だけから表示する。今のデッキとは版の比較にだけ使う。 */
 export function CurrentOpening({
   made, draft, getCard, canRedraw, reasonId, isUseLocked, isLockedByEarlierRevisions = false,
-  actions,
+  actions, lockReason,
 }: CurrentOpeningProps) {
   const lockId = useId();
-  const { opening } = made;
-  const headingRef = useFocusOnNewOpening(opening.id);
+  const { opening, shouldFocus } = made;
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(() => {
+    if (shouldFocus) headingRef.current?.focus();
+  }, [opening.id, shouldFocus]);
   const summary = summarizeOpening(opening, getDraftReference(draft), getCard);
   const { remaining } = summary;
   return (
@@ -50,7 +45,8 @@ export function CurrentOpening({
       <p>{messages.method(summary.method)}</p>
       {isUseLocked && (
         <p className="CurrentOpening-locked" id={lockId}>
-          {isLockedByEarlierRevisions ? messages.useLockedByEarlierRevisions : messages.useLocked}
+          {lockReason ?? (isLockedByEarlierRevisions
+            ? messages.useLockedByEarlierRevisions : messages.useLocked)}
         </p>
       )}
       <ol className="OpeningSection-rows">

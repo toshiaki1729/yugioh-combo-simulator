@@ -1,3 +1,4 @@
+import { createMemoryStore } from '../src/library/store';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { expect, it } from 'vitest';
@@ -43,9 +44,9 @@ async function defineGoal(user: UserEvent) {
 
 it('keeps the goals when a new opening is made before any move', async () => {
   const user = userEvent.setup();
-  render(<App loadCards={async () => loaded} loadAuthored={() => authored}
+  render(<App store={createMemoryStore()} loadCards={async () => loaded} loadAuthored={() => authored}
     random={createSeededRandom(3)} />);
-  const field = screen.getByRole('searchbox', { name: 'カード名で検索' });
+  const field = await screen.findByRole('searchbox', { name: 'カード名で検索' });
   await waitFor(() => expect(field).toBeEnabled());
   await user.click(screen.getByRole('radio', { name: '一部のカードだけ登録する' }));
   await user.type(field, '十二獣');
@@ -58,7 +59,7 @@ it('keeps the goals when a new opening is made before any move', async () => {
   // 手順が無いので確認なしに引き直せる。新しい初手の展開にも、同じ目標が残る。
   await tabUntil(user, '引き直す', true);
   await user.keyboard('{Enter}');
-  expect(screen.queryByRole('group', { name: '入力した手順は消えます。' })).toBeNull();
+  expect(screen.queryByRole('group', { name: '今のルートを残して、新しいルートを作ります。' })).toBeNull();
   expect(getGoalTiers()).toEqual(expected);
   await tabUntil(user, '手札を指定する', true);
   await user.keyboard('{Enter}');
